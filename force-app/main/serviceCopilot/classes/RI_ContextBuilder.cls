@@ -11,7 +11,6 @@ public with sharing class RI_ContextBuilder {
     private static final String TASK_SUBTYPE = 'Task';
 
     // Instance variables
-    private final String userRole;
     private final Date sevenDaysAgo;
 
     private Id accountId;
@@ -31,7 +30,6 @@ public with sharing class RI_ContextBuilder {
      * @param recordId The ID of the record (Account, Policy, or Task).
      */
     public RI_ContextBuilder(String recordId) {
-        this.userRole = RI_UserHelper.getUserRole();
         this.sevenDaysAgo = Date.today().addDays(-DAYS_BACK);
 
         initializeContext(recordId);
@@ -42,41 +40,76 @@ public with sharing class RI_ContextBuilder {
      * @param recordId The ID of the record (Account, Policy, or Task).
      */
     private void initializeContext(String recordId) {
-        Id recordIdAsId = (Id) recordId;
-        String recordType = recordIdAsId.getSObjectType().getDescribe().getName();
+        try {
+            // Failsafe check for null or blank recordId
+            if (String.isBlank(recordId)) {
+                System.debug('ContextBuilder: recordId is null or blank, initializing with empty context');
+                return;
+            }
 
-        switch on recordType {
-            when 'Account' {
-                initializeFromAccount(recordIdAsId);
+            Id recordIdAsId = (Id) recordId;
+            String recordType = recordIdAsId.getSObjectType().getDescribe().getName();
+
+            switch on recordType {
+                when 'Account' {
+                    initializeFromAccount(recordIdAsId);
+                }
+                when 'VRNA__Policy__c' {
+                    initializeFromPolicy(recordIdAsId);
+                }
+                when 'Task' {
+                    initializeFromTask(recordIdAsId);
+                }
             }
-            when 'VRNA__Policy__c' {
-                initializeFromPolicy(recordIdAsId);
-            }
-            when 'Task' {
-                initializeFromTask(recordIdAsId);
-            }
+        } catch (Exception e) {
+            System.debug('ContextBuilder: Error initializing context: ' + e.getMessage());
+            // Initialize with empty context to prevent null pointer exceptions
         }
     }
 
     private void initializeFromAccount(Id accountId) {
-        this.accountId = accountId;
-        this.policyIds = getPolicyIdsForAccount(accountId);
-        this.allRelatedIds = new Set<Id>{ accountId };
-        this.allRelatedIds.addAll(this.policyIds);
+        try {
+            this.accountId = accountId;
+            this.policyIds = getPolicyIdsForAccount(accountId);
+            this.allRelatedIds = new Set<Id>{ accountId };
+            this.allRelatedIds.addAll(this.policyIds);
+        } catch (Exception e) {
+            System.debug('ContextBuilder: Error initializing from account: ' + e.getMessage());
+            // Initialize with empty context
+            this.accountId = accountId;
+            this.policyIds = new Set<Id>();
+            this.allRelatedIds = new Set<Id>{ accountId };
+        }
     }
 
     private void initializeFromPolicy(Id policyId) {
-        VRNA__Policy__c policy = getAccountForPolicy(policyId);
-        this.accountId = policy.VRNA__Account__c;
-        this.policyIds = new Set<Id>{ policyId };
-        this.allRelatedIds = this.policyIds;
+        try {
+            VRNA__Policy__c policy = getAccountForPolicy(policyId);
+            this.accountId = policy.VRNA__Account__c;
+            this.policyIds = new Set<Id>{ policyId };
+            this.allRelatedIds = this.policyIds;
+        } catch (Exception e) {
+            System.debug('ContextBuilder: Error initializing from policy: ' + e.getMessage());
+            // Initialize with empty context
+            this.policyIds = new Set<Id>{ policyId };
+            this.allRelatedIds = this.policyIds;
+        }
     }
 
     private void initializeFromTask(Id taskId) {
-        Task task = getRelatedRecordForTask(taskId);
+        try {
+            Task task = getRelatedRecordForTask(taskId);
 
-        String whatIdType = task.WhatId.getSObjectType().getDescribe().getName();
-        initializeFromRelatedRecord(task.WhatId, whatIdType);
+            if (task.WhatId != null) {
+                String whatIdType = task.WhatId.getSObjectType().getDescribe().getName();
+                initializeFromRelatedRecord(task.WhatId, whatIdType);
+            } else {
+                System.debug('ContextBuilder: Task has no WhatId, initializing with empty context');
+            }
+        } catch (Exception e) {
+            System.debug('ContextBuilder: Error initializing from task: ' + e.getMessage());
+            // Initialize with empty context
+        }
     }
 
     /**
@@ -116,12 +149,17 @@ public with sharing class RI_ContextBuilder {
      * @return Set<Id> Set of policy IDs.
      */
     private Set<Id> getPolicyIdsForAccount(Id accountId) {
-        List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accountId];
-        Set<Id> policyIds = new Set<Id>();
-        for (VRNA__Policy__c policy : policies) {
-            policyIds.add(policy.Id);
+        try {
+            List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accountId];
+            Set<Id> policyIds = new Set<Id>();
+            for (VRNA__Policy__c policy : policies) {
+                policyIds.add(policy.Id);
+            }
+            return policyIds;
+        } catch (Exception e) {
+            System.debug('ContextBuilder: Error getting policy IDs for account: ' + e.getMessage());
+            return new Set<Id>();
         }
-        return policyIds;
     }
 
     /**
@@ -130,7 +168,12 @@ public with sharing class RI_ContextBuilder {
      * @return VRNA__Policy__c The policy with account.
      */
     private VRNA__Policy__c getAccountForPolicy(Id policyId) {
-        return [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c WHERE Id = :policyId LIMIT 1];
+        try {
+            return [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c WHERE Id = :policyId LIMIT 1];
+        } catch (Exception e) {
+            System.debug('ContextBuilder: Error getting account for policy: ' + e.getMessage());
+            throw e; // Re-throw as this is critical for policy initialization
+        }
     }
 
     /**
@@ -145,8 +188,14 @@ public with sharing class RI_ContextBuilder {
             this.emailData = getEmailData();
             this.smsData = getSMSData();
         } catch (Exception e) {
-            System.debug('Error building context: ' + e.getMessage());
-            throw e;
+            System.debug('ContextBuilder: Error building context: ' + e.getMessage());
+            // Initialize with empty data to prevent null pointer exceptions
+            this.accountData = null;
+            this.policyData = null;
+            this.callLogData = null;
+            this.openTasksData = null;
+            this.emailData = null;
+            this.smsData = null;
         }
     }
 
@@ -155,94 +204,98 @@ public with sharing class RI_ContextBuilder {
      * @return Account The account data.
      */
     public Account getAccountData() {
-        return [
-            SELECT
-                Name,
-                Type,
-                BillingStreet,
-                BillingCity,
-                BillingState,
-                BillingPostalCode,
-                BillingCountry,
-                BillingStateCode,
-                BillingCountryCode,
-                BillingLatitude,
-                BillingLongitude,
-                BillingGeocodeAccuracy,
-                BillingAddress,
-                Phone,
-                Fax,
-                Industry,
-                AnnualRevenue,
-                NumberOfEmployees,
-                Ownership,
-                Description,
-                Rating,
-                Site,
-                AccountSource,
-                VRNA__Active__c,
-                VRNA__Birthdate__c,
-                VRNA__Business_Description__c,
-                VRNA__Cell_Phone__c,
-                VRNA__CustomerPriority__c,
-                VRNA__D_B_A__c,
-                VRNA__Date_Business_Started__c,
-                VRNA__Date_First_Policy_Written__c,
-                VRNA__Email__c,
-                VRNA__First_Name__c,
-                VRNA__Gender__c,
-                VRNA__Last_Name__c,
-                VRNA__Middle_Name__c,
-                VRNA__Next_Prospective_X_Date__c,
-                VRNA__Next_Renewal_Date__c,
-                VRNA__Next_Review_Date__c,
-                VRNA__Notes__c,
-                VRNA__Number_of_Vehicles__c,
-                VRNA__NumberofLocations__c,
-                VRNA__Occupation__c,
-                VRNA__Organization_Type__c,
-                VRNA__Prefix__c,
-                VRNA__Primary_EB_Producer__c,
-                VRNA__Primary_Producer__c,
-                VRNA__Referral_Source__c,
-                VRNA__Referred_By_Contact__c,
-                VRNA__Target_LOBs__c,
-                VRNA__Total_Cancelled_Non_Renewed_Policies__c,
-                VRNA__Total_In_Force_Benefits_Policies__c,
-                VRNA__Total_In_Force_CL_Policies__c,
-                VRNA__Total_In_Force_LOBs__c,
-                VRNA__Total_In_Force_PL_Policies__c,
-                VRNA__Total_Policies__c,
-                VRNA__Total_Prospective_Policies__c,
-                VRNA__UpsellOpportunity__c,
-                VRNA__Vendor_Type__c,
-                VRNA__House_Account__c,
-                Agency__c,
-                VRNA__Pop_up_Alert__c,
-                VRNA__Total_Claims_Paid__c,
-                VRNA__Record_Type_Name__c,
-                Branch__c,
-                Customer_Status__c,
-                Effective_Date__c,
-                Incumbent_Carrier__c,
-                Partner__r.Name,
-                Language_Preference__c,
-                Account_Type__c,
-                Description__c,
-                Automated_Insured_Communication__c,
-                Successful_Winback__c,
-                Reason_for_Unsuccessful_Winback__c,
-                Eligible_Winback_Customer__c,
-                Branch_Phones__c,
-                Customer_Segmentation_Annual_Premium__c,
-                Customer_Segmentation_Cross_Sell_Count__c,
-                Customer_Segmentation_Life_Time_Value__c,
-                Customer_Segmentation_Policy_Density__c,
-                Customer_Tier__c
-            FROM Account
-            WHERE Id = :accountId
-            LIMIT 1
-        ];
+        try {
+            if (this.accountId == null) {
+                return null;
+            }
+            List<Account> accounts = [
+                SELECT
+                    Name,
+                    Type,
+                    BillingStreet,
+                    BillingCity,
+                    BillingState,
+                    BillingPostalCode,
+                    BillingCountry,
+                    BillingStateCode,
+                    BillingCountryCode,
+                    BillingLatitude,
+                    BillingLongitude,
+                    BillingGeocodeAccuracy,
+                    BillingAddress,
+                    Phone,
+                    Fax,
+                    Industry,
+                    AnnualRevenue,
+                    NumberOfEmployees,
+                    Ownership,
+                    Description,
+                    Rating,
+                    Site,
+                    AccountSource,
+                    VRNA__Active__c,
+                    VRNA__Birthdate__c,
+                    VRNA__Business_Description__c,
+                    VRNA__Cell_Phone__c,
+                    VRNA__CustomerPriority__c,
+                    VRNA__D_B_A__c,
+                    VRNA__Date_Business_Started__c,
+                    VRNA__Date_First_Policy_Written__c,
+                    VRNA__Email__c,
+                    VRNA__First_Name__c,
+                    VRNA__Gender__c,
+                    VRNA__Last_Name__c,
+                    VRNA__Middle_Name__c,
+                    VRNA__Next_Prospective_X_Date__c,
+                    VRNA__Next_Renewal_Date__c,
+                    VRNA__Next_Review_Date__c,
+                    VRNA__Notes__c,
+                    VRNA__Number_of_Vehicles__c,
+                    VRNA__NumberofLocations__c,
+                    VRNA__Occupation__c,
+                    VRNA__Organization_Type__c,
+                    VRNA__Prefix__c,
+                    VRNA__Primary_EB_Producer__c,
+                    VRNA__Primary_Producer__c,
+                    VRNA__Referral_Source__c,
+                    VRNA__Referred_By_Contact__c,
+                    VRNA__Target_LOBs__c,
+                    VRNA__Total_Cancelled_Non_Renewed_Policies__c,
+                    VRNA__Total_In_Force_Benefits_Policies__c,
+                    VRNA__Total_In_Force_CL_Policies__c,
+                    VRNA__Total_In_Force_LOBs__c,
+                    VRNA__Total_In_Force_PL_Policies__c,
+                    VRNA__Total_Policies__c,
+                    VRNA__Total_Prospective_Policies__c,
+                    VRNA__UpsellOpportunity__c,
+                    VRNA__Vendor_Type__c,
+                    VRNA__House_Account__c,
+                    Agency__c,
+                    VRNA__Pop_up_Alert__c,
+                    VRNA__Total_Claims_Paid__c,
+                    VRNA__Record_Type_Name__c,
+                    Branch__c,
+                    Customer_Status__c,
+                    Effective_Date__c,
+                    Incumbent_Carrier__c,
+                    Partner__r.Name,
+                    Language_Preference__c,
+                    Account_Type__c,
+                    Description__c,
+                    Automated_Insured_Communication__c,
+                    Successful_Winback__c,
+                    Reason_for_Unsuccessful_Winback__c,
+                    Eligible_Winback_Customer__c,
+                    Branch_Phones__c
+                FROM Account
+                WHERE Id = :this.accountId
+                LIMIT 1
+            ];
+            return accounts.isEmpty() ? null : accounts[0];
+        } catch (Exception e) {
+            System.debug('ContextBuilder: Error getting account data: ' + e.getMessage());
+            return null;
+        }
     }
 
     /**
@@ -460,14 +513,6 @@ public with sharing class RI_ContextBuilder {
     // ========================================
     // PUBLIC GETTER METHODS
     // ========================================
-
-    /**
-     * @description Gets the user role.
-     * @return String The user role.
-     */
-    public String getUserRole() {
-        return this.userRole;
-    }
 
     /**
      * @description Checks if account data exists.

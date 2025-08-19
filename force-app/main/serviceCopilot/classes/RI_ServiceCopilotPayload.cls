@@ -31,15 +31,14 @@ public with sharing class RI_ServiceCopilotPayload {
     }
 
     /**
-     * @description Constructor with all fields.
+     * @description Constructor with user intent and triggered from.
      * @param userIntent The user's intent for the assistance.
-     * @param userRole The user's role in the organization.
      * @param triggeredFrom The record type where the copilot was triggered from.
      */
-    public RI_ServiceCopilotPayload(String userIntent, String userRole, String triggeredFrom) {
+    public RI_ServiceCopilotPayload(String userIntent, String triggeredFrom) {
         this();
         this.user_intent = userIntent;
-        this.user_role = userRole;
+        this.user_role = RI_UserHelper.getUserRole();
         this.triggered_from = triggeredFrom;
     }
 

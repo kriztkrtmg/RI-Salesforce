@@ -30,6 +30,26 @@ private class RI_AIEmailComposerAdapter_TEST {
         }
     }
 
+    private class SuccessMockUnparsableBody implements HttpCalloutMock {
+        /**
+         * @method respond
+         * @description
+         * Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 200 OK status, indicating a successful webhook call. It returns a JSON-formatted
+         * body with email subject and body.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 200 status and a valid response body.
+         */
+        public HTTPResponse respond(HTTPRequest req) {
+            HttpResponse res = new HttpResponse();
+            res.setHeader('Content-Type', 'application/json');
+            res.setBody('{"error": "Unparsable body"}');
+            res.setStatusCode(200);
+            return res;
+        }
+    }
+
     /**
      * @innerclass CreatedMock
      * @description
@@ -249,6 +269,29 @@ private class RI_AIEmailComposerAdapter_TEST {
     /**
      * @testmethod
      * @description
+     * Tests that AIEmailComposerException is thrown when response body is unparsable.
+     */
+    @isTest
+    static void testSendWebhookUnparsableBody() {
+        Test.setMock(HttpCalloutMock.class, new SuccessMockUnparsableBody());
+        RI_AIEmailComposerPayload payload = buildValidPayload();
+
+        Test.startTest();
+        try {
+            RI_AIEmailComposerAdapter.sendWebhook(payload);
+            System.assert(false, 'Expected AIEmailComposerException to be thrown');
+        } catch (RI_AIEmailComposerAdapter.AIEmailComposerException e) {
+            System.assert(
+                e.getMessage().contains('Error parsing AI Email Composer response'),
+                'Expected parsing error message. Actual: ' + e.getMessage()
+            );
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @testmethod
+     * @description
      * Tests that AIEmailComposerException is thrown when response list is empty.
      */
     @isTest
@@ -411,7 +454,6 @@ private class RI_AIEmailComposerAdapter_TEST {
     private static RI_AIEmailComposerPayload buildValidPayload() {
         RI_AIEmailComposerPayload payload = new RI_AIEmailComposerPayload(
             'Send policy renewal reminder',
-            'Agent',
             'Dear valued customer,'
         );
 

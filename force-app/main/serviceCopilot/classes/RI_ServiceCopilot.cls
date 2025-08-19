@@ -77,8 +77,6 @@ public with sharing class RI_ServiceCopilot {
             // Insert the record
             if (Schema.sObjectType.Feedback__c.isCreateable()) {
                 insert feedbackRecord;
-            } else {
-                RI_ExceptionUtils.throwAuraHandledException('You do not have permission to create Feedback records.');
             }
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error logging feedback: ' + e.getMessage());

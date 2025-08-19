@@ -31,15 +31,14 @@ public with sharing class RI_AIEmailComposerPayload {
     }
 
     /**
-     * @description Constructor with all fields.
+     * @description Constructor with user intent and email draft.
      * @param userIntent The user's intent for the email.
-     * @param userRole The user's role in the organization.
      * @param currentEmailDraft Current email draft content.
      */
-    public RI_AIEmailComposerPayload(String userIntent, String userRole, String currentEmailDraft) {
+    public RI_AIEmailComposerPayload(String userIntent, String currentEmailDraft) {
         this();
         this.user_intent = userIntent;
-        this.user_role = userRole;
+        this.user_role = RI_UserHelper.getUserRole();
         this.current_email_draft = currentEmailDraft != null ? currentEmailDraft : '';
     }
 

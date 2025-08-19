@@ -4,6 +4,7 @@
 public with sharing class RI_ServiceCopilotPayloadBuilder {
     private String userIntent;
     private String triggeredFrom;
+    private String recordId;
     private RI_ContextBuilder contextBuilder;
 
     /**
@@ -15,6 +16,7 @@ public with sharing class RI_ServiceCopilotPayloadBuilder {
     public RI_ServiceCopilotPayloadBuilder(String userIntent, String triggeredFrom, String recordId) {
         this.userIntent = userIntent;
         this.triggeredFrom = triggeredFrom;
+        this.recordId = recordId;
         this.contextBuilder = new RI_ContextBuilder(recordId);
         this.contextBuilder.buildContext();
     }
@@ -24,31 +26,19 @@ public with sharing class RI_ServiceCopilotPayloadBuilder {
      * @return RI_ServiceCopilotPayload The built payload.
      */
     public RI_ServiceCopilotPayload build() {
-        RI_ServiceCopilotPayload payload = new RI_ServiceCopilotPayload(
-            userIntent,
-            contextBuilder.getUserRole(),
-            triggeredFrom
-        );
+        RI_ServiceCopilotPayload payload = new RI_ServiceCopilotPayload(this.userIntent, this.triggeredFrom);
 
         // Add context data using the context builder
-        addAccountContext(payload);
-        addPolicyContext(payload);
-        addCallLogContext(payload);
-        addOpenTasksContext(payload);
-        addEmailContext(payload);
-        addSMSContext(payload);
+        if (String.isNotBlank(this.recordId)) {
+            addPolicyContext(payload);
+            addAccountContext(payload);
+            addOpenTasksContext(payload);
+            addCallLogContext(payload);
+            addEmailContext(payload);
+            addSMSContext(payload);
+        }
 
         return payload;
-    }
-
-    /**
-     * @description Adds account context to the payload.
-     * @param payload The payload to add context to.
-     */
-    private void addAccountContext(RI_ServiceCopilotPayload payload) {
-        if (contextBuilder.hasAccountData()) {
-            payload.addContextObject('account', contextBuilder.getAccountData());
-        }
     }
 
     /**
@@ -62,12 +52,12 @@ public with sharing class RI_ServiceCopilotPayloadBuilder {
     }
 
     /**
-     * @description Adds call log context to the payload.
+     * @description Adds account context to the payload.
      * @param payload The payload to add context to.
      */
-    private void addCallLogContext(RI_ServiceCopilotPayload payload) {
-        if (contextBuilder.hasCallLogData()) {
-            payload.addContextObject('call_log', contextBuilder.getCallLogData());
+    private void addAccountContext(RI_ServiceCopilotPayload payload) {
+        if (contextBuilder.hasAccountData()) {
+            payload.addContextObject('account', contextBuilder.getAccountData());
         }
     }
 
@@ -76,8 +66,18 @@ public with sharing class RI_ServiceCopilotPayloadBuilder {
      * @param payload The payload to add context to.
      */
     private void addOpenTasksContext(RI_ServiceCopilotPayload payload) {
-        if (contextBuilder.hasOpenTasksData()) {
-            payload.addContextObject('open_tasks', contextBuilder.getOpenTasksData());
+        if (contextBuilder.hasTaskData()) {
+            payload.addContextObject('tasks', contextBuilder.getOpenTasksData());
+        }
+    }
+
+    /**
+     * @description Adds call log context to the payload.
+     * @param payload The payload to add context to.
+     */
+    private void addCallLogContext(RI_ServiceCopilotPayload payload) {
+        if (contextBuilder.hasCallLogData()) {
+            payload.addContextObject('call_logs', contextBuilder.getCallLogData());
         }
     }
 
@@ -87,7 +87,7 @@ public with sharing class RI_ServiceCopilotPayloadBuilder {
      */
     private void addEmailContext(RI_ServiceCopilotPayload payload) {
         if (contextBuilder.hasEmailData()) {
-            payload.addContextObject('email', contextBuilder.getEmailData());
+            payload.addContextObject('emails', contextBuilder.getEmailData());
         }
     }
 
@@ -97,7 +97,7 @@ public with sharing class RI_ServiceCopilotPayloadBuilder {
      */
     private void addSMSContext(RI_ServiceCopilotPayload payload) {
         if (contextBuilder.hasSMSData()) {
-            payload.addContextObject('sms', contextBuilder.getSMSData());
+            payload.addContextObject('sms_events', contextBuilder.getSMSData());
         }
     }
 }

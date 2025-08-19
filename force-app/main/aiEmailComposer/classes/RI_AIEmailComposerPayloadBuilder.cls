@@ -11,24 +11,14 @@ public without sharing class RI_AIEmailComposerPayloadBuilder {
      * @description Constructor for RI_AIEmailComposerPayloadBuilder.
      * @param userIntent The user's intent for the email.
      * @param recordId The ID of the record to generate content for.
-     */
-    public RI_AIEmailComposerPayloadBuilder(String userIntent, String recordId) {
-        this.userIntent = userIntent;
-        this.recordId = recordId;
-        this.currentEmailDraft = '';
-        this.contextBuilder = new RI_ContextBuilder(recordId);
-        this.contextBuilder.buildContext();
-    }
-
-    /**
-     * @description Constructor with current email draft.
-     * @param userIntent The user's intent for the email.
-     * @param recordId The ID of the record to generate content for.
-     * @param currentEmailDraft Current email draft content.
+     * @param currentEmailDraft Current email draft content (optional, defaults to empty string).
      */
     public RI_AIEmailComposerPayloadBuilder(String userIntent, String recordId, String currentEmailDraft) {
-        this(userIntent, recordId);
+        this.userIntent = userIntent;
+        this.recordId = recordId;
         this.currentEmailDraft = currentEmailDraft != null ? currentEmailDraft : '';
+        this.contextBuilder = new RI_ContextBuilder(recordId);
+        this.contextBuilder.buildContext();
     }
 
     /**
@@ -37,11 +27,7 @@ public without sharing class RI_AIEmailComposerPayloadBuilder {
      */
     public RI_AIEmailComposerPayload build() {
         // Create a new payload with the mandatory fields
-        RI_AIEmailComposerPayload payload = new RI_AIEmailComposerPayload(
-            this.userIntent,
-            contextBuilder.getUserRole(),
-            this.currentEmailDraft
-        );
+        RI_AIEmailComposerPayload payload = new RI_AIEmailComposerPayload(this.userIntent, this.currentEmailDraft);
 
         // Add context objects if available
         if (String.isNotBlank(this.recordId)) {

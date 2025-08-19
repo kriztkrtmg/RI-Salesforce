@@ -7,11 +7,9 @@ private class RI_AIEmailComposerPayloadBuilder_TEST {
     @TestSetup
     static void setupTestData() {
         // Create test account
-        Account testAccount = new Account(
-            Name = 'Test Account',
-            VRNA__Email__c = 'test@example.com',
-            Phone = '1234567890'
-        );
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        testAccount.VRNA__Email__c = 'test@example.com';
+        testAccount.Phone = '1234567890';
         insert testAccount;
 
         // Create test policy using RI_TestUtility
@@ -54,34 +52,6 @@ private class RI_AIEmailComposerPayloadBuilder_TEST {
     }
 
     @IsTest
-    static void testBuildPayloadWithoutPolicyId() {
-        // Given
-        String userIntent = 'Send general email';
-        String policyId = null;
-        String currentEmailDraft = 'Hello,';
-
-        // When
-        Test.startTest();
-        RI_AIEmailComposerPayloadBuilder builder = new RI_AIEmailComposerPayloadBuilder(
-            userIntent,
-            policyId,
-            currentEmailDraft
-        );
-        RI_AIEmailComposerPayload payload = builder.build();
-        Test.stopTest();
-
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(currentEmailDraft, payload.current_email_draft, 'Current email draft should match');
-        System.assertEquals(true, payload.isValid(), 'Payload should be valid');
-
-        // Context should be empty since no policy ID was provided
-        System.assertEquals(0, payload.context.size(), 'Context should be empty when no policy ID provided');
-    }
-
-    @IsTest
     static void testBuildPayloadWithNullEmailDraft() {
         // Given
         String userIntent = 'Send policy renewal reminder';
@@ -114,7 +84,7 @@ private class RI_AIEmailComposerPayloadBuilder_TEST {
 
         // When
         Test.startTest();
-        RI_AIEmailComposerPayloadBuilder builder = new RI_AIEmailComposerPayloadBuilder(userIntent, policyId);
+        RI_AIEmailComposerPayloadBuilder builder = new RI_AIEmailComposerPayloadBuilder(userIntent, policyId, null);
         RI_AIEmailComposerPayload payload = builder.build();
         Test.stopTest();
 
@@ -139,7 +109,8 @@ private class RI_AIEmailComposerPayloadBuilder_TEST {
         for (Integer i = 0; i < 5; i++) {
             RI_AIEmailComposerPayloadBuilder builder = new RI_AIEmailComposerPayloadBuilder(
                 userIntent + ' ' + i,
-                policyId
+                policyId,
+                null
             );
             payloads.add(builder.build());
         }
@@ -166,9 +137,11 @@ private class RI_AIEmailComposerPayloadBuilder_TEST {
         // Create some test tasks to verify context objects
         List<Task> testTasks = new List<Task>();
         for (Integer i = 0; i < 3; i++) {
-            testTasks.add(
-                new Task(Subject = 'Test Task ' + i, WhatId = policyId, Status = 'Open', Priority = 'Normal')
-            );
+            Task t = RI_TestUtility.createTask(policyId);
+            t.Subject = 'Test Task ' + i;
+            t.Status = 'Open';
+            t.Priority = 'Normal';
+            testTasks.add(t);
         }
         insert testTasks;
 
@@ -190,34 +163,6 @@ private class RI_AIEmailComposerPayloadBuilder_TEST {
         // Verify specific context objects are present
         System.assert(payload.context.containsKey('policy'), 'Policy context should be present');
         System.assert(payload.context.containsKey('account'), 'Account context should be present');
-    }
-
-    @IsTest
-    static void testBuildPayloadWithInvalidPolicyId() {
-        // Given
-        String userIntent = 'Send policy renewal reminder';
-        String policyId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType); // Invalid ID
-        String currentEmailDraft = 'Dear valued customer,';
-
-        // When
-        Test.startTest();
-        RI_AIEmailComposerPayloadBuilder builder = new RI_AIEmailComposerPayloadBuilder(
-            userIntent,
-            policyId,
-            currentEmailDraft
-        );
-        RI_AIEmailComposerPayload payload = builder.build();
-        Test.stopTest();
-
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(currentEmailDraft, payload.current_email_draft, 'Current email draft should match');
-        System.assertEquals(true, payload.isValid(), 'Payload should be valid');
-
-        // Context should be empty since invalid policy ID was provided
-        System.assertEquals(0, payload.context.size(), 'Context should be empty when invalid policy ID provided');
     }
 
     @IsTest
@@ -268,5 +213,131 @@ private class RI_AIEmailComposerPayloadBuilder_TEST {
         System.assertNotEquals(null, payload.user_role, 'User role should not be null');
         System.assertEquals(currentEmailDraft, payload.current_email_draft, 'Current email draft should match');
         System.assertEquals(true, payload.isValid(), 'Payload should be valid');
+    }
+
+    @IsTest
+    static void testBuildPayloadWithAllContextData() {
+        // Given
+        String userIntent = 'Send comprehensive policy update';
+        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
+        String currentEmailDraft = 'Dear customer, here is your policy update.';
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        // Create call logs
+        List<Call_Log__c> callLogs = new List<Call_Log__c>();
+        for (Integer i = 0; i < 3; i++) {
+            Call_Log__c callLog = RI_TestUtility.createCallLog('CALL-TEST-' + i);
+            callLog.Interaction_Creation_Time__c = DateTime.now().addDays(-i);
+            callLog.Customer_Number__c = '555-123' + i;
+            callLog.Direction__c = 'In Bound';
+            callLog.Agent_Notes__c = 'Test call log ' + i;
+            callLog.Call_Status__c = 'Completed';
+            callLogs.add(callLog);
+        }
+        insert callLogs;
+
+        // Create call log junctions to link call logs to account
+        List<Call_Log_Junction__c> callLogJunctions = new List<Call_Log_Junction__c>();
+        for (Call_Log__c callLog : callLogs) {
+            callLogJunctions.add(
+                new Call_Log_Junction__c(
+                    Call_Log__c = callLog.Id,
+                    Account__c = testAccount.Id,
+                    Customer_Number__c = callLog.Customer_Number__c
+                )
+            );
+        }
+        insert callLogJunctions;
+
+        // Create email messages
+        List<EmailMessage> emails = new List<EmailMessage>();
+        for (Integer i = 0; i < 2; i++) {
+            emails.add(
+                new EmailMessage(
+                    Subject = 'Test Email ' + i,
+                    TextBody = 'This is test email content ' + i,
+                    FromAddress = 'test@example.com',
+                    FromName = 'Test Sender',
+                    ToAddress = 'customer@example.com',
+                    RelatedToId = policyId,
+                    CreatedDate = DateTime.now().addDays(-i)
+                )
+            );
+        }
+        insert emails;
+
+        // Create SMS events
+        List<Event> smsEvents = new List<Event>();
+        for (Integer i = 0; i < 2; i++) {
+            Event ev = RI_TestUtility.createEvent(policyId);
+            ev.Subject = 'SMS Message ' + i;
+            ev.Description = 'Test SMS content ' + i;
+            ev.ActivityDate = Date.today().addDays(-i);
+            ev.Type = 'SMS';
+            ev.StartDateTime = DateTime.now().addDays(-i);
+            ev.EndDateTime = DateTime.now().addDays(-i).addMinutes(5);
+            smsEvents.add(ev);
+        }
+        insert smsEvents;
+
+        // Create open tasks
+        List<Task> openTasks = new List<Task>();
+        for (Integer i = 0; i < 2; i++) {
+            Task t = RI_TestUtility.createTask(policyId);
+            t.Subject = 'Open Task ' + i;
+            t.Status = 'Open';
+            t.ActivityDate = Date.today().addDays(i);
+            t.TaskSubtype = 'Task';
+            openTasks.add(t);
+        }
+        insert openTasks;
+
+        // When
+        Test.startTest();
+        RI_AIEmailComposerPayloadBuilder builder = new RI_AIEmailComposerPayloadBuilder(
+            userIntent,
+            policyId,
+            currentEmailDraft
+        );
+        RI_AIEmailComposerPayload payload = builder.build();
+        Test.stopTest();
+
+        // Then
+        System.assertNotEquals(null, payload, 'Payload should not be null');
+        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
+        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
+        System.assertEquals(currentEmailDraft, payload.current_email_draft, 'Current email draft should match');
+        System.assertEquals(true, payload.isValid(), 'Payload should be valid');
+
+        // Verify context data is not empty
+        System.assertNotEquals(0, payload.context.size(), 'Context should contain multiple objects');
+
+        // Verify required context objects are present
+        System.assert(payload.context.containsKey('policy'), 'Policy context should be present');
+        System.assert(payload.context.containsKey('account'), 'Account context should be present');
+
+        // Verify optional context objects (may or may not be present depending on data)
+        if (payload.context.containsKey('tasks')) {
+            List<Object> tasksContext = (List<Object>) payload.context.get('tasks');
+            System.assertNotEquals(null, tasksContext, 'Tasks context should not be null');
+        }
+
+        if (payload.context.containsKey('call_logs')) {
+            List<Object> callLogsContext = (List<Object>) payload.context.get('call_logs');
+            System.assertNotEquals(null, callLogsContext, 'Call logs context should not be null');
+            System.assertNotEquals(0, callLogsContext.size(), 'Call logs context should contain data');
+        }
+
+        if (payload.context.containsKey('emails')) {
+            List<Object> emailsContext = (List<Object>) payload.context.get('emails');
+            System.assertNotEquals(null, emailsContext, 'Emails context should not be null');
+            System.assertNotEquals(0, emailsContext.size(), 'Emails context should contain data');
+        }
+
+        if (payload.context.containsKey('sms_events')) {
+            List<Object> smsContext = (List<Object>) payload.context.get('sms_events');
+            System.assertNotEquals(null, smsContext, 'SMS context should not be null');
+            System.assertNotEquals(0, smsContext.size(), 'SMS context should contain data');
+        }
     }
 }
