@@ -73,6 +73,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   // UI state
   @track showUploadModal = false;
   @track showDocumentRequestModal = false;
+  @track isLoading = false;
 
   falseValue = false;
 
@@ -626,6 +627,8 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     
     if (validation.isValid) {
       try {
+        this.isLoading = true;
+        
         // Handle compliance questions first
         await this.handlePendingComplianceQuestions();
         
@@ -646,6 +649,8 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       } catch (error) {
         console.error('Error updating policy:', error);
         this.showToast('Error', 'Failed to submit policy: ' + (error.body?.message || error.message), 'error');
+      } finally {
+        this.isLoading = false;
       }
     } else {
       this.showToast('Error', validation.message, 'error');
