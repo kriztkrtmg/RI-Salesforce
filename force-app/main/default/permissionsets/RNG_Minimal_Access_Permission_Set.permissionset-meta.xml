@@ -13209,4 +13209,8 @@
         <tab>Consolidated_Policy_Pipeline</tab>
         <visibility>Visible</visibility>
     </tabSettings>
+    <tabSettings>
+        <tab>Quick_Submission</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
 </PermissionSet>
