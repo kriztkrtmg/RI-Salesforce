@@ -26,7 +26,7 @@ public with sharing class RI_DocumentMapperSelector {
     };
 
     /**
-     * Retrieves a single `Document_Mapper__c` record by its Id.
+     * @description Retrieves a single `Document_Mapper__c` record by its Id.
      *
      * @param recordId The Id of the `Document_Mapper__c` record.
      * @return The `Document_Mapper__c` record matching the given Id.
@@ -38,7 +38,7 @@ public with sharing class RI_DocumentMapperSelector {
     }
 
     /**
-     * Retrieves `Document_Mapper__c` records based on the sObject type.
+     * @description Retrieves `Document_Mapper__c` records based on the sObject type.
      *
      * @param sObjectType The sObject type to filter records (e.g., Account, Case).
      * @return A list of `Document_Mapper__c` records matching the given sObject type.
@@ -50,7 +50,7 @@ public with sharing class RI_DocumentMapperSelector {
     }
 
     /**
-     * Retrieves `Document_Mapper__c` records based on department type, policy type, and sObject type.
+     * @description Retrieves `Document_Mapper__c` records based on department type, policy type, and sObject type.
      *
      * @param sObjectType The sObject type to filter records.
      * @param departmentType The department type to filter records.
@@ -88,7 +88,7 @@ public with sharing class RI_DocumentMapperSelector {
     }
 
     /**
-     * Retrieves `Document_Mapper__c` records based on a list of document labels.
+     * @description Retrieves `Document_Mapper__c` records based on a list of document labels.
      *
      * @param labels A list of document labels to filter records.
      * @return A list of `Document_Mapper__c` records matching the given labels.
@@ -106,7 +106,7 @@ public with sharing class RI_DocumentMapperSelector {
     }
 
     /**
-     * Executes a SOQL query and returns the results.
+     * @description Executes a SOQL query and returns the results.
      * Mockable for testing by overriding with `mockedData`.
      *
      * @param query The SOQL query to execute.

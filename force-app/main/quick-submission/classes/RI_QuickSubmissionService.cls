@@ -116,8 +116,9 @@ public with sharing class RI_QuickSubmissionService {
     }
 
     /**
-     * Calculate policy term in months from effective and expiration dates
+     * @description Calculate policy term in months from effective and expiration dates
      * Maps to valid picklist values: 3, 6, 9, 12, Other
+     *
      * @param effectiveDate - Effective date of the policy
      * @param expirationDate - Expiration date of the policy
      * @return String representation of policy term picklist value

@@ -2,26 +2,32 @@
  * @description       : Controller class for managing document mapping functionality.
  *                      This class provides methods to fetch document types and their mappings based on various criteria.
  * @author            : Ranjan
- * @last modified on  : 01-13-2025
+ * @last modified on  : 08-19-2025
  **/
 
 public with sharing class RI_DocumentMapperController {
     /**
-     * Data Transfer Object (DTO) class for Document Mapper.
+     * @description Data Transfer Object (DTO) class for Document Mapper.
      * Encapsulates the data of a Document_Mapper__c record into a structured format.
      */
     public class DocumentMapperDTO {
-        // Label of the document
+        /**
+         * @description Label of the document
+         */
         public String label { get; set; }
 
-        // GenCode of the document
+        /**
+         * @description GenCode of the document
+         */
         public String gencode { get; set; }
 
-        // Description of the document
+        /**
+         * @description Description of the document
+         */
         public String description { get; set; }
 
         /**
-         * Constructor to initialize the DTO with a Document_Mapper__c record.
+         * @description Constructor to initialize the DTO with a `Document_Mapper__c` record.
          *
          * @param record Document_Mapper__c record to map data from.
          */
@@ -33,7 +39,7 @@ public with sharing class RI_DocumentMapperController {
     }
 
     /**
-     * Fetches a list of document labels based on sObject type, department type, and policy type.
+     * @description Fetches a list of document labels based on sObject type, department type, and policy type.
      *
      * @param sObjectType The API name of the sObject (e.g., Account, Case).
      * @param departmentType The type of the department.
@@ -73,6 +79,14 @@ public with sharing class RI_DocumentMapperController {
         }
     }
 
+    /**
+     * @description Fetches a list of Document_Mapper__c records based on sObject type, department type, and policy type.
+     *
+     * @param sObjectType The API name of the sObject (e.g., Account, Case).
+     * @param departmentType Department associated with Policy.
+     * @param policyType Policy Type.
+     * @return A list of Document_Mapper__c records matching the criteria.
+     */
     @AuraEnabled(cacheable=true)
     public static List<Document_Mapper__c> getDocumentMapperByDepartmentByPolicyType(
         String sObjectType,

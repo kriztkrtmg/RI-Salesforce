@@ -90,8 +90,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   commonPersonalRequiredDocuments = ["Signed Application"];
   commonCommercialRequiredDocuments = ["Signed Application", "Policy Binder", "Quote Proposal"];
   commonTruckingRequiredDocuments = ["Signed Application", "FEIN/MC/DOT numbers", "Quote Proposal", "Policy Binder"];
-  commonTruckingRequiredDocuments = ["Signed Application", "FEIN/MC/DOT numbers", "Quote Proposal", "Policy Binder"];
-  
+
   requiredDocumentsMap = {
     // Personal
     "Personal Auto": ["Proof of Prior"],
@@ -766,7 +765,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
 
   // Handle upload success from ri-document-uploader
   handleUploadSuccess(event) {
-    const { documentId, documentName, documentType, fileName, complianceData } = event.detail;
+    const { documentId, documentName, documentType, fileName } = event.detail;
     
     const existingDoc = this.manualUploadedDocuments.find(doc => doc.docId === documentId);
     if (existingDoc) {
