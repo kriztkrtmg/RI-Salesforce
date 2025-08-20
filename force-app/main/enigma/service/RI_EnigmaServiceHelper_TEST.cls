@@ -39,25 +39,10 @@ private class RI_EnigmaServiceHelper_TEST {
         System.assertEquals('u|p|s', key, 'Group key should be u|p|s');
     }
 
-    @isTest static void buildStateProductKeyShouldReturnCorrectKey() {
-        String key = RI_EnigmaServiceHelper.buildStateProductKey('GA', 'Home');
-        System.assertEquals('GA|Home', key, 'StateProduct key should be GA|Home');
-    }
-
-    @isTest static void buildComboSetShouldReturnAllCombos() {
-        List<String> states = new List<String>{'GA', 'FL'};
-        List<String> products = new List<String>{'Home', 'Auto'};
-        Set<String> combos = RI_EnigmaServiceHelper.buildComboSet(states, products);
-        System.assertEquals(4, combos.size(), 'Should return all state|product combos');
-        System.assert(combos.contains('GA|Home'), 'Should contain GA|Home');
-        System.assert(combos.contains('GA|Auto'), 'Should contain GA|Auto');
-        System.assert(combos.contains('FL|Home'), 'Should contain FL|Home');
-        System.assert(combos.contains('FL|Auto'), 'Should contain FL|Auto');
-    }
-
     @isTest static void buildCredentialPayloadShouldMapFields() {
         Agent_Carrier_Credential__c cred = new Agent_Carrier_Credential__c(
-            Username__c='u', Password__c='p', Sub_Code__c='s', Agent__c='A', Carrier_Code__c='C', Name_Of_Carrier__c='N'
+            Username__c='u', Password__c='p', Sub_Code__c='s', Agent__c='A', Carrier_Code__c='C', Name_Of_Carrier__c='N',
+            State__c='GA', Policy_Type__c='Home', Is_Default__c=false
         );
         RI_EnigmaCredentialPayload payload = RI_EnigmaServiceHelper.buildCredentialPayload(cred);
         System.assertEquals('u', payload.username, 'Username should be u');
@@ -65,9 +50,27 @@ private class RI_EnigmaServiceHelper_TEST {
         System.assertEquals('A', payload.agentId, 'AgentId should be A');
         System.assertEquals('C', payload.carrierCode, 'CarrierCode should be C');
         System.assertEquals('N', payload.carrierName, 'CarrierName should be N');
+        System.assertEquals(false, payload.isDefault, 'IsDefault should be false');
         System.assertNotEquals(null, payload.states, 'States should not be null');
         System.assertNotEquals(null, payload.policyTypes, 'PolicyTypes should not be null');
         System.assertNotEquals(null, payload.recordIds, 'RecordIds should not be null');
+        System.assertEquals(1, payload.states.size(), 'Should have one state');
+        System.assertEquals(1, payload.policyTypes.size(), 'Should have one policy type');
+        System.assertEquals('GA', payload.states[0], 'State should be GA');
+        System.assertEquals('Home', payload.policyTypes[0], 'Policy type should be Home');
+    }
+
+    @isTest static void buildCredentialPayloadShouldHandleDefaultCredential() {
+        Agent_Carrier_Credential__c cred = new Agent_Carrier_Credential__c(
+            Username__c='u', Password__c='p', Sub_Code__c='s', Agent__c='A', Carrier_Code__c='C', Name_Of_Carrier__c='N',
+            State__c='GA', Policy_Type__c='Home', Is_Default__c=true
+        );
+        RI_EnigmaCredentialPayload payload = RI_EnigmaServiceHelper.buildCredentialPayload(cred);
+        System.assertEquals(true, payload.isDefault, 'IsDefault should be true');
+        System.assertEquals(1, payload.states.size(), 'Should have one state');
+        System.assertEquals(1, payload.policyTypes.size(), 'Should have one policy type');
+        System.assertEquals('All', payload.states[0], 'State should be All for default');
+        System.assertEquals('All', payload.policyTypes[0], 'Policy type should be All for default');
     }
 
     @isTest static void validateCredentialPayloadShouldThrowOnInvalid() {
@@ -81,80 +84,61 @@ private class RI_EnigmaServiceHelper_TEST {
         System.assert(thrown, 'Should throw on invalid payload');
     }
 
-    @isTest static void buildStateProductMapShouldMapCorrectly() {
-        List<Agent_Carrier_Credential__c> creds = new List<Agent_Carrier_Credential__c>{
-            new Agent_Carrier_Credential__c(State__c='GA', Policy_Type__c='Home'),
-            new Agent_Carrier_Credential__c(State__c='FL', Policy_Type__c='Auto')
-        };
-        Map<String, Agent_Carrier_Credential__c> mapResult = RI_EnigmaServiceHelper.buildStateProductMap(creds);
-        System.assertEquals(2, mapResult.size(), 'Should have 2 entries in stateProduct map');
-        System.assert(mapResult.containsKey('GA|Home'), 'Should contain GA|Home');
-        System.assert(mapResult.containsKey('FL|Auto'), 'Should contain FL|Auto');
-    }
-
-    @isTest static void getComboSetFromRecordsShouldReturnCombos() {
-        List<Agent_Carrier_Credential__c> creds = new List<Agent_Carrier_Credential__c>{
-            new Agent_Carrier_Credential__c(State__c='GA', Policy_Type__c='Home'),
-            new Agent_Carrier_Credential__c(State__c='FL', Policy_Type__c='Auto')
-        };
-        Set<String> combos = RI_EnigmaServiceHelper.getComboSetFromRecords(creds);
-        System.assertEquals(2, combos.size(), 'Should have 2 combos');
-        System.assert(combos.contains('GA|Home'), 'Should contain GA|Home');
-        System.assert(combos.contains('FL|Auto'), 'Should contain FL|Auto');
-    }
-
-    @isTest static void getCredentialsToUpdateShouldReturnChanged() {
-        insertEnigmaSetting();
-
-        Agent_Carrier_Credential__c rec = new Agent_Carrier_Credential__c(
-            Username__c='old', Password__c='old', Sub_Code__c='old', State__c='GA', Policy_Type__c='Home'
-        );
+    @isTest static void validateCredentialPayloadShouldThrowOnMissingRequiredFields() {
         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
-        payload.username = 'new';
-        payload.password = 'new';
-        payload.subcode = 'new';
-        payload.states.add('GA');
-        payload.policyTypes.add('Home');
         payload.agentId = 'A';
         payload.carrierCode = 'C';
-        payload.carrierName = 'N';
-        Set<String> combos = new Set<String>{'GA|Home'};
-        List<Agent_Carrier_Credential__c> toUpdate = RI_EnigmaServiceHelper.getCredentialsToUpdate(
-            new List<Agent_Carrier_Credential__c>{rec}, combos, payload
-        );
-        System.assertEquals(1, toUpdate.size(), 'Should return record to update');
-    }
-
-    @isTest static void getCredentialsToSoftDeleteShouldReturnCorrect() {
-        insertEnigmaSetting();
-
-        Agent_Carrier_Credential__c rec = new Agent_Carrier_Credential__c(State__c='GA', Policy_Type__c='Home');
-        Set<String> combos = new Set<String>{'FL|Auto'};
-        List<Agent_Carrier_Credential__c> toDelete = RI_EnigmaServiceHelper.getCredentialsToSoftDelete(
-            new List<Agent_Carrier_Credential__c>{rec}, combos
-        );
-        System.assertEquals(1, toDelete.size(), 'Should return record to soft delete');
-        System.assertEquals(true, toDelete[0].Is_Deleted__c, 'Should set Is_Deleted__c to true');
-    }
-
-    @isTest static void getCredentialsToInsertShouldReturnNewRecords() {
-        insertEnigmaSetting();
-
-        RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
         payload.username = 'u';
         payload.password = 'p';
-        payload.subcode = 's';
+        // Missing states and policy types for non-default credential
+        payload.isDefault = false;
+        
+        Boolean thrown = false;
+        try {
+            RI_EnigmaServiceHelper.validateCredentialPayload(payload);
+        } catch (Exception e) {
+            thrown = true;
+        }
+        System.assert(thrown, 'Should throw on missing states/policy types for non-default credential');
+    }
+
+    @isTest static void validateCredentialPayloadShouldPassOnValidPayload() {
+        RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
         payload.agentId = 'A';
         payload.carrierCode = 'C';
-        payload.carrierName = 'N';
-        payload.states.add('GA');
-        payload.policyTypes.add('Home');
-        Set<String> newCombos = new Set<String>{'GA|Home', 'FL|Auto'};
-        Set<String> existingCombos = new Set<String>{'GA|Home'};
-        List<Agent_Carrier_Credential__c> toInsert = RI_EnigmaServiceHelper.getCredentialsToInsert(newCombos, existingCombos, payload);
-        System.assertEquals(1, toInsert.size(), 'Should return only new combo');
-        System.assertEquals('FL', toInsert[0].State__c, 'State should be FL');
-        System.assertEquals('Auto', toInsert[0].Policy_Type__c, 'PolicyType should be Auto');
+        payload.username = 'u';
+        payload.password = 'p';
+        payload.states = new List<String>{'GA'};
+        payload.policyTypes = new List<String>{'Home'};
+        payload.isDefault = false;
+        
+        Boolean thrown = false;
+        try {
+            RI_EnigmaServiceHelper.validateCredentialPayload(payload);
+            thrown = false;
+        } catch (Exception e) {
+            thrown = true;
+        }
+        System.assert(!thrown, 'Should not throw on valid payload');
+    }
+
+    @isTest static void validateCredentialPayloadShouldPassOnValidDefaultPayload() {
+        RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
+        payload.agentId = 'A';
+        payload.carrierCode = 'C';
+        payload.username = 'u';
+        payload.password = 'p';
+        payload.isDefault = true;
+        // Default credentials don't need states/policy types
+        
+        Boolean thrown = false;
+        try {
+            RI_EnigmaServiceHelper.validateCredentialPayload(payload);
+            thrown = false;
+        } catch (Exception e) {
+            thrown = true;
+        }
+        System.assert(!thrown, 'Should not throw on valid default payload');
     }
 
     static void insertEnigmaSetting(){
