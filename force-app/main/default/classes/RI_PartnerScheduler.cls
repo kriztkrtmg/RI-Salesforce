@@ -3,7 +3,7 @@
  * @author            : Sushant Babu Luitel
  * @group             :
  * @last modified on  : 08-20-2025
- * @last modified by  : Sushant Babu Luitel
+ * @last modified by  : Ranjan Koirala
  **/
 public class RI_PartnerScheduler implements Database.Batchable<sObject>, Schedulable {
     /**
@@ -34,74 +34,57 @@ public class RI_PartnerScheduler implements Database.Batchable<sObject>, Schedul
      * @param partners The list of partners to update
      */
     public void execute(Database.BatchableContext bc, List<Partner__c> partners) {
-        if (
-            partners == null ||
-            partners.isEmpty() ||
-            !Schema.sObjectType.Partner__c.isAccessible() ||
-            !Schema.sObjectType.Partner__c.isUpdateable()
-        ) {
+        if (!isValidPartnersList(partners)) {
             return;
         }
 
         List<Partner__c> partnersToUpdate = getPartnersToUpdate(partners);
-        if (Schema.sObjectType.Partner__c.isUpdateable()) {
-            update partnersToUpdate;
-        }
+        update partnersToUpdate;
     }
 
+    /**
+     * @description Validates if the partners list is valid for processing
+     * @param partners List of partners to validate
+     * @return Boolean True if valid, false otherwise
+     */
+    private Boolean isValidPartnersList(List<Partner__c> partners) {
+        return partners != null &&
+            !partners.isEmpty() &&
+            Schema.sObjectType.Partner__c.isAccessible() &&
+            Schema.sObjectType.Partner__c.isUpdateable();
+    }
+
+    /**
+     * @description Gets the list of partners to update with calculated statistics
+     * @param partners List of partners to process
+     * @return List<Partner__c> List of updated partners
+     */
     private List<Partner__c> getPartnersToUpdate(List<Partner__c> partners) {
+        Set<Id> partnerIds = extractPartnerIds(partners);
+        RI_PartnerSchedulerHelper.PartnerStatistics stats = RI_PartnerSchedulerHelper.buildPartnerStatistics(
+            partnerIds
+        );
+
         List<Partner__c> partnersToUpdate = new List<Partner__c>();
         for (Partner__c partner : partners) {
-            Partner__c updatedPartner = getUpdatedPartner(partner);
+            Partner__c updatedPartner = RI_PartnerSchedulerHelper.updatePartnerWithStatistics(partner, stats);
             partnersToUpdate.add(updatedPartner);
         }
+
         return partnersToUpdate;
     }
 
-    private Partner__c getUpdatedPartner(Partner__c partner) {
-        if (Schema.sObjectType.Account.isAccessible()) {
-            // Set the total accounts referred
-            List<Account> totalAccountsReferred = [SELECT Id FROM Account WHERE Partner__c = :partner.Id];
-            partner.Total_Accounts_Referred__c = totalAccountsReferred.size();
-
-            // Set the total policies bound
-            if (totalAccountsReferred.size() > 0 && Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-                Integer totalPoliciesBound = getTotalPoliciesBound(totalAccountsReferred);
-                partner.Total_Referred_Policies_Bound__c = totalPoliciesBound;
-            }
-
-            // Set the total activities done
-            Integer totalEventsAssociated = getTotalEventsAssociated(totalAccountsReferred);
-            Integer totalTasksAssociated = getTotalTasksAssociated(totalAccountsReferred);
-            partner.Total_Activities_Done__c = totalEventsAssociated + totalTasksAssociated;
+    /**
+     * @description Extracts partner IDs from the list of partners
+     * @param partners List of partners
+     * @return Set<Id> Set of partner IDs
+     */
+    private Set<Id> extractPartnerIds(List<Partner__c> partners) {
+        Set<Id> partnerIds = new Set<Id>();
+        for (Partner__c partner : partners) {
+            partnerIds.add(partner.Id);
         }
-        return partner;
-    }
-
-    private Integer getTotalPoliciesBound(List<Account> totalAccountsReferred) {
-        if (totalAccountsReferred.isEmpty() || !Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            return 0;
-        }
-        List<VRNA__Policy__c> totalPoliciesBound = [
-            SELECT Id
-            FROM VRNA__Policy__c
-            WHERE VRNA__Account__c IN :totalAccountsReferred
-        ];
-        return totalPoliciesBound.size();
-    }
-
-    private Integer getTotalEventsAssociated(List<Account> totalAccountsReferred) {
-        if (Schema.sObjectType.Event.isAccessible()) {
-            return [SELECT COUNT() FROM Event WHERE AccountId IN :totalAccountsReferred];
-        }
-        return 0;
-    }
-
-    private Integer getTotalTasksAssociated(List<Account> totalAccountsReferred) {
-        if (Schema.sObjectType.Task.isAccessible()) {
-            return [SELECT COUNT() FROM Task WHERE WhatId IN :totalAccountsReferred];
-        }
-        return 0;
+        return partnerIds;
     }
 
     /**
