@@ -743,11 +743,16 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-					>&lt;p class=&quot;ql-indent-1&quot;&gt;Found an error? Email &lt;a href=&quot;mailto:carrierpartners@renegadeinsurance.com&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;carrierpartners@renegadeinsurance.com&lt;/a&gt;&lt;/p&gt;</value>
+                    <value>&lt;p class=&quot;ql-indent-1&quot;&gt;Found an error? Email &lt;a href=&quot;mailto:carrierpartners@renegadeinsurance.com&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;carrierpartners@renegadeinsurance.com&lt;/a&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_AccountAORInfo</componentName>
+                <identifier>c_ri_AccountAORInfo</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1295,6 +1300,80 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-b5564250-17c3-4e35-9ba7-bca8b39c0c68</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Introduction_Guidelines__c</fieldItem>
+                <identifier>RecordIntroduction_Guidelines_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-d08d1723-ff0d-4d74-b3dd-a87068c2eed3</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.AOR_SOP__c</fieldItem>
+                <identifier>RecordAOR_SOP_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-84ad1e54-3de1-4902-a8bf-b35c1d8af1c2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-d08d1723-ff0d-4d74-b3dd-a87068c2eed3</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column16</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-84ad1e54-3de1-4902-a8bf-b35c1d8af1c2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column17</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-c7b31b2c-fb54-473a-89d2-d3546cb38853</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-c7b31b2c-fb54-473a-89d2-d3546cb38853</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>AOR</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection9</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-e48fd41e-26f8-4881-923a-504565f0d4d5</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2004,6 +2083,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-e48fd41e-26f8-4881-923a-504565f0d4d5</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>AOR</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab6</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

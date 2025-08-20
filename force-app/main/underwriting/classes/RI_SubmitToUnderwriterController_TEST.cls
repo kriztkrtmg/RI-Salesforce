@@ -68,6 +68,16 @@ private class RI_SubmitToUnderwriterController_TEST {
             testPolicy.VRNA__Expiration_Date__c = Date.today().addYears(1);
             testPolicy.OwnerId = user1.Id;
             insert testPolicy;
+
+            // Create test underwriting submission
+            Underwriting_Submission__c testSubmission = new Underwriting_Submission__c(
+                Policy__c = testPolicy.Id,
+                Status__c = 'Unclaimed',
+                Required_Information__c = 'Please provide additional documentation.',
+                Submitted_By__c = user1.Id,
+                OwnerId = user2.Id
+            );
+            insert testSubmission;
         }
     }
 
@@ -197,7 +207,8 @@ private class RI_SubmitToUnderwriterController_TEST {
             data.put('numberOfLocations', 2);
             data.put('dba', 'Test DBA');
             data.put('federalTaxID', '12-3456789');
-            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            Id submissionId = RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            System.assertNotEquals(null, submissionId, 'Should return a submission ID');
             Test.stopTest();
 
             // Then
@@ -363,7 +374,8 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            Id submissionId = RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            System.assertNotEquals(null, submissionId, 'Should return a submission ID');
             Test.stopTest();
 
             // Then
@@ -891,7 +903,8 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            Id submissionId = RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            System.assertNotEquals(null, submissionId, 'Should return a submission ID');
             Test.stopTest();
 
             // Then
@@ -994,4 +1007,108 @@ private class RI_SubmitToUnderwriterController_TEST {
             );
         }
     }
+
+    /**
+     * @description Test successful submission of required information
+     */
+    @IsTest
+    static void testSubmitRequiredInformationSuccess() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        
+        System.runAs(user1) {
+            // Given
+            VRNA__Policy__c policy = [SELECT Id, VRNA__Status__c FROM VRNA__Policy__c LIMIT 1];
+            Underwriting_Submission__c submission = [SELECT Id, Status__c, Required_Information__c FROM Underwriting_Submission__c LIMIT 1];
+            
+            String testResponse = 'Here is the additional documentation as requested.';
+            
+            // When
+            Test.startTest();
+            RI_SubmitToUnderwriterController.submitRequiredInformation(
+                policy.Id, 
+                submission.Id, 
+                testResponse
+            );
+            Test.stopTest();
+            
+            // Then
+            VRNA__Policy__c updatedPolicy = [SELECT Id, VRNA__Status__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
+            Underwriting_Submission__c updatedSubmission = [SELECT Id, Status__c, Required_Information__c FROM Underwriting_Submission__c WHERE Id = :submission.Id];
+            
+            System.assertEquals('Submission to Underwriters', updatedPolicy.VRNA__Status__c, 'Policy status should be updated to Submission to Underwriters');
+            System.assertEquals('Resubmitted', updatedSubmission.Status__c, 'Submission status should be updated to Resubmitted');
+            System.assert(updatedSubmission.Required_Information__c.contains(testResponse), 'Response should be appended to required information');
+        }
+    }
+
+    /**
+     * @description Test submitRequiredInformation with null policy ID
+     */
+    @IsTest
+    static void testSubmitRequiredInformationNullPolicyId() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        
+        System.runAs(user1) {
+            // Given
+            Underwriting_Submission__c submission = [SELECT Id FROM Underwriting_Submission__c LIMIT 1];
+            
+            // When & Then
+            Test.startTest();
+            try {
+                RI_SubmitToUnderwriterController.submitRequiredInformation(null, submission.Id, 'Test response');
+                System.assert(false, 'Should have thrown an exception');
+            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+                System.assertEquals('Policy ID is required.', e.getMessage(), 'Should throw correct error message');
+            }
+            Test.stopTest();
+        }
+    }
+
+    /**
+     * @description Test submitRequiredInformation with null submission ID
+     */
+    @IsTest
+    static void testSubmitRequiredInformationNullSubmissionId() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        
+        System.runAs(user1) {
+            // Given
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+            
+            // When & Then
+            Test.startTest();
+            try {
+                RI_SubmitToUnderwriterController.submitRequiredInformation(policy.Id, null, 'Test response');
+                System.assert(false, 'Should have thrown an exception');
+            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+                System.assertEquals('Submission ID is required.', e.getMessage(), 'Should throw correct error message');
+            }
+            Test.stopTest();
+        }
+    }
+
+    /**
+     * @description Test submitRequiredInformation with null response
+     */
+    @IsTest
+    static void testSubmitRequiredInformationNullResponse() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        
+        System.runAs(user1) {
+            // Given
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+            Underwriting_Submission__c submission = [SELECT Id FROM Underwriting_Submission__c LIMIT 1];
+            
+            // When & Then
+            Test.startTest();
+            try {
+                RI_SubmitToUnderwriterController.submitRequiredInformation(policy.Id, submission.Id, null);
+                System.assert(false, 'Should have thrown an exception');
+            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+                System.assertEquals('Response is required.', e.getMessage(), 'Should throw correct error message');
+            }
+            Test.stopTest();
+        }
+    }
+
 }

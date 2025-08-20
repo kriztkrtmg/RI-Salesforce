@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : Binod Mishra
+ * @group             : 
+ * @last modified on  : 08-19-2025
+ * @last modified by  : Sumee
+**/
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
@@ -15,7 +22,7 @@ export default class RiDocumentUploader extends LightningElement {
     @api documentType;
     @api comments;
     @api customDocumentTypeName = 'Custom';
-    @api fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg';
+    @api fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg';
     @api showUploadButton = false;
     @api showDocumentType = false;
     @api showUploadedDocuments = false;
