@@ -1,3 +1,6 @@
+/**
+ * @description Batch class to share Partner records with Agency Members
+ */
 public with sharing class RI_Partner_AMSharing implements Database.Batchable<SObject> {
     private static final String ACCESS_LEVEL = 'Edit';
     private static final String ROW_CAUSE = 'Manual';
@@ -6,6 +9,10 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
     private String agencyType;
     private RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps;
 
+    /**
+     * @description Constructor to initialize the batch
+     * @param agencyId The ID of the agency to share partner records for
+     */
     public RI_Partner_AMSharing(Id agencyId) {
         this.agencyId = agencyId;
         this.sharingMaps = RI_AMSharing_Utility.getSharingMaps(RI_AMSharing_Utility.getAgencyMembersOfAgency(agencyId));
@@ -14,6 +21,11 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
         this.agencyType = agency.Agency_Type__c;
     }
 
+    /**
+     * @description Query locator to get the partner records to share
+     * @param bc The batchable context
+     * @return Database.QueryLocator The query locator for the partner records to share
+     */
     public Database.QueryLocator start(Database.BatchableContext bc) {
         return Database.getQueryLocator(
             [
@@ -24,6 +36,11 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
         );
     }
 
+    /**
+     * @description Execute the batch
+     * @param bc The batchable context
+     * @param scope The list of partner records to share
+     */
     public void execute(Database.BatchableContext bc, List<Partner__c> scope) {
         if (
             agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM ||
@@ -39,6 +56,11 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
         }
     }
 
+    /**
+     * @description Generate the partner shares for platform or hive
+     * @param scope The list of partner records to share
+     * @return List<Partner__Share> The list of partner shares
+     */
     private List<Partner__Share> generatePartnerSharesForPlatformOrHive(List<Partner__c> scope) {
         List<Partner__Share> partnerShares = new List<Partner__Share>();
         List<Id> sharingCreatedForIds = new List<Id>();
@@ -67,6 +89,11 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
         return partnerShares;
     }
 
+    /**
+     * @description Generate the partner shares for retail
+     * @param scope The list of partner records to share
+     * @return List<Partner__Share> The list of partner shares
+     */
     private List<Partner__Share> generatePartnerSharesForRetail(List<Partner__c> scope) {
         List<Partner__Share> partnerShares = new List<Partner__Share>();
 
@@ -88,6 +115,12 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
         return partnerShares;
     }
 
+    /**
+     * @description Get the partner share
+     * @param partner The partner record to share
+     * @param userOrGroupId The user or group ID to share with
+     * @return Partner__Share The partner share
+     */
     private Partner__Share getPartnerShare(Partner__c partner, Id userOrGroupId) {
         return new Partner__Share(
             ParentId = partner.Id,
@@ -97,6 +130,10 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
         );
     }
 
+    /**
+     * @description Insert the partner shares
+     * @param partnerShares The list of partner shares to insert
+     */
     private void insertPartnerShares(List<Partner__Share> partnerShares) {
         if (!partnerShares.isEmpty()) {
             List<Database.SaveResult> results = Database.insert(partnerShares, false);
@@ -105,6 +142,10 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
         }
     }
 
+    /**
+     * @description Log the save results
+     * @param results The list of save results
+     */
     private void logSaveResults(List<Database.SaveResult> results) {
         for (Database.SaveResult result : results) {
             if (!result.isSuccess()) {
@@ -113,6 +154,10 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
         }
     }
 
+    /**
+     * @description Finish the batch
+     * @param bc The batchable context
+     */
     public void finish(Database.BatchableContext bc) {
         Logger.info('RI_Partner_AMSharing Batch Completed');
         Logger.saveLog();

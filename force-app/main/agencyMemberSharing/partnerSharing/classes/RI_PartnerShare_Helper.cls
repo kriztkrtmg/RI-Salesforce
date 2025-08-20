@@ -1,9 +1,13 @@
+/**
+ * @description Helper class to share Partner records with Agency Members
+ */
 public with sharing class RI_PartnerShare_Helper {
     private static final String ACCESS_LEVEL = 'Edit';
     private static final String ROW_CAUSE = 'Manual';
 
     /**
-     * Method to share Partner records with Agency Members
+     * @description Method to share Partner records with Agency Members
+     * @param partners The list of Partner records to share
      */
     public static void sharePartnersWithAgencyMembers(Partner__c[] partners) {
         // Listing out all the partner's owner Ids
@@ -43,15 +47,31 @@ public with sharing class RI_PartnerShare_Helper {
         }
     }
 
+    /**
+     * @description Check if the agency is a retail agency
+     * @param agency The agency to check
+     * @return Boolean True if the agency is a retail agency, false otherwise
+     */
     private static Boolean isRetailAgency(Agency__c agency) {
         return agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL;
     }
 
+    /**
+     * @description Check if the agency is a platform or hive agency
+     * @param agency The agency to check
+     * @return Boolean True if the agency is a platform or hive agency, false otherwise
+     */
     private static Boolean isPlatformOrHiveAgency(Agency__c agency) {
         return (agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE ||
         agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM);
     }
 
+    /**
+     * @description Generate the partner shares for platform or hive
+     * @param partner The partner record to share
+     * @param sharingMaps The sharing maps
+     * @return List<Partner__Share> The list of partner shares
+     */
     private static List<Partner__Share> generatePartnerSharesForPlatformOrHive(
         Partner__c partner,
         RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
@@ -78,6 +98,12 @@ public with sharing class RI_PartnerShare_Helper {
         return partnerShares;
     }
 
+    /**
+     * @description Generate the partner shares for retail
+     * @param partner The partner record to share
+     * @param sharingMaps The sharing maps
+     * @return List<Partner__Share> The list of partner shares
+     */
     private static List<Partner__Share> generatePartnerSharesForRetail(
         Partner__c partner,
         RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
@@ -97,6 +123,12 @@ public with sharing class RI_PartnerShare_Helper {
         return partnerShares;
     }
 
+    /**
+     * @description Create a partner share
+     * @param partner The partner record to share
+     * @param userOrGroupId The user or group ID to share with
+     * @return Partner__Share The partner share
+     */
     private static Partner__Share createPartnerShare(Partner__c partner, Id userOrGroupId) {
         return new Partner__Share(
             ParentId = partner.Id,
@@ -107,12 +139,17 @@ public with sharing class RI_PartnerShare_Helper {
     }
 
     /**
-     * Without Sharing is used because we are trying to give access
+     * @description Without Sharing is used because we are trying to give access
      * of records to the User who doesn't have the access
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private without sharing class RI_Without_Sharing_Partner {
+        /**
+         * @description Insert the partner shares
+         * @param partnerShares The list of partner shares to insert
+         */
         private void insertPartnerShares(List<Partner__Share> partnerShares) {
-            List<Database.SaveResult> result = Database.insert(partnerShares, false);
+            Database.insert(partnerShares, false);
         }
     }
 }

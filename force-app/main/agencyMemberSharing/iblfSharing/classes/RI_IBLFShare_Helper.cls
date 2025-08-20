@@ -1,9 +1,13 @@
+/**
+ * @description Helper class to share IBLF records with Agency Members
+ */
 public with sharing class RI_IBLFShare_Helper {
     private static final String ACCESS_LEVEL = 'Edit';
     private static final String ROW_CAUSE = 'Manual';
 
     /**
-     * Method to share IBLF records with Agency Members
+     * @description Method to share IBLF records with Agency Members
+     * @param iblfs The list of IBLF records to share
      */
     public static void shareIBLFWithAgencyMembers(Inbound_Lead_Form__c[] iblfs) {
         // Listing out all the IBLF's owner Ids
@@ -43,15 +47,31 @@ public with sharing class RI_IBLFShare_Helper {
         }
     }
 
+    /**
+     * @description Check if the agency is a retail agency
+     * @param agency The agency to check
+     * @return Boolean True if the agency is a retail agency, false otherwise
+     */
     private static Boolean isRetailAgency(Agency__c agency) {
         return agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL;
     }
 
+    /**
+     * @description Check if the agency is a platform or hive agency
+     * @param agency The agency to check
+     * @return Boolean True if the agency is a platform or hive agency, false otherwise
+     */
     private static Boolean isPlatformOrHiveAgency(Agency__c agency) {
         return (agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE ||
         agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM);
     }
 
+    /**
+     * @description Generate the IBLF shares for platform or hive
+     * @param iblf The IBLF record to share
+     * @param sharingMaps The sharing maps
+     * @return List<Inbound_Lead_Form__Share> The list of IBLF shares
+     */
     private static List<Inbound_Lead_Form__Share> generateIBLFSharesForPlatformOrHive(
         Inbound_Lead_Form__c iblf,
         RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
@@ -78,6 +98,12 @@ public with sharing class RI_IBLFShare_Helper {
         return iblfShares;
     }
 
+    /**
+     * @description Generate the IBLF shares for retail
+     * @param iblf The IBLF record to share
+     * @param sharingMaps The sharing maps
+     * @return List<Inbound_Lead_Form__Share> The list of IBLF shares
+     */
     private static List<Inbound_Lead_Form__Share> generateIBLFSharesForRetail(
         Inbound_Lead_Form__c iblf,
         RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
@@ -97,6 +123,12 @@ public with sharing class RI_IBLFShare_Helper {
         return iblfShares;
     }
 
+    /**
+     * @description Create an IBLF share
+     * @param iblf The IBLF record to share
+     * @param userOrGroupId The user or group ID to share with
+     * @return Inbound_Lead_Form__Share The IBLF share
+     */
     private static Inbound_Lead_Form__Share createIBLFShare(Inbound_Lead_Form__c iblf, Id userOrGroupId) {
         return new Inbound_Lead_Form__Share(
             ParentId = iblf.Id,
@@ -107,12 +139,17 @@ public with sharing class RI_IBLFShare_Helper {
     }
 
     /**
-     * Without Sharing is used because we are trying to give access
+     * @description Without Sharing is used because we are trying to give access
      * of records to the User who doesn't have the access
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private without sharing class RI_Without_Sharing_IBLF {
+        /**
+         * @description Insert the IBLF shares
+         * @param iblfShares The list of IBLF shares to insert
+         */
         private void insertIBLFShares(List<Inbound_Lead_Form__Share> iblfShares) {
-            List<Database.SaveResult> result = Database.insert(iblfShares, false);
+            Database.insert(iblfShares, false);
         }
     }
 }

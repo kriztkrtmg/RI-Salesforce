@@ -1,3 +1,6 @@
+/**
+ * @description Batch class to share Inbound Lead Forms with Agency Members
+ */
 public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObject> {
     private static final String ACCESS_LEVEL = 'Edit';
     private static final String ROW_CAUSE = 'Manual';
@@ -6,6 +9,10 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
     private String agencyType;
     private RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps;
 
+    /**
+     * @description Constructor to initialize the batch
+     * @param agencyId The ID of the agency to share inbound lead forms for
+     */
     public RI_IBLF_AMSharing(Id agencyId) {
         this.agencyId = agencyId;
         this.sharingMaps = RI_AMSharing_Utility.getSharingMaps(RI_AMSharing_Utility.getAgencyMembersOfAgency(agencyId));
@@ -14,6 +21,11 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
         this.agencyType = agency.Agency_Type__c;
     }
 
+    /**
+     * @description Query locator to get the inbound lead forms to share
+     * @param bc The batchable context
+     * @return Database.QueryLocator The query locator for the inbound lead forms to share
+     */
     public Database.QueryLocator start(Database.BatchableContext bc) {
         return Database.getQueryLocator(
             [
@@ -24,6 +36,11 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
         );
     }
 
+    /**
+     * @description Execute the batch
+     * @param bc The batchable context
+     * @param scope The list of inbound lead forms to share
+     */
     public void execute(Database.BatchableContext bc, List<Inbound_Lead_Form__c> scope) {
         if (
             agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM ||
@@ -39,6 +56,11 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
         }
     }
 
+    /**
+     * @description Generate the inbound lead form shares for platform or hive
+     * @param scope The list of inbound lead forms to share
+     * @return List<Inbound_Lead_Form__Share> The list of inbound lead form shares
+     */
     private List<Inbound_Lead_Form__Share> generateIBLFSharesForPlatformOrHive(List<Inbound_Lead_Form__c> scope) {
         List<Inbound_Lead_Form__Share> iblfShares = new List<Inbound_Lead_Form__Share>();
         List<Id> sharingCreatedForIds = new List<Id>();
@@ -67,6 +89,11 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
         return iblfShares;
     }
 
+    /**
+     * @description Generate the inbound lead form shares for retail
+     * @param scope The list of inbound lead forms to share
+     * @return List<Inbound_Lead_Form__Share> The list of inbound lead form shares
+     */
     private List<Inbound_Lead_Form__Share> generateIBLFSharesForRetail(List<Inbound_Lead_Form__c> scope) {
         List<Inbound_Lead_Form__Share> iblfShares = new List<Inbound_Lead_Form__Share>();
 
@@ -88,6 +115,12 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
         return iblfShares;
     }
 
+    /**
+     * @description Get the inbound lead form share
+     * @param iblf The inbound lead form to share
+     * @param userOrGroupId The user or group ID to share with
+     * @return Inbound_Lead_Form__Share The inbound lead form share
+     */
     private Inbound_Lead_Form__Share getIBLFShare(Inbound_Lead_Form__c iblf, Id userOrGroupId) {
         return new Inbound_Lead_Form__Share(
             ParentId = iblf.Id,
@@ -97,6 +130,10 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
         );
     }
 
+    /**
+     * @description Insert the inbound lead form shares
+     * @param iblfShares The list of inbound lead form shares to insert
+     */
     private void insertIBLFShares(List<Inbound_Lead_Form__Share> iblfShares) {
         if (!iblfShares.isEmpty()) {
             List<Database.SaveResult> results = Database.insert(iblfShares, false);
@@ -105,6 +142,10 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
         }
     }
 
+    /**
+     * @description Log the save results
+     * @param results The list of save results
+     */
     private void logSaveResults(List<Database.SaveResult> results) {
         for (Database.SaveResult result : results) {
             if (!result.isSuccess()) {
@@ -113,6 +154,10 @@ public with sharing class RI_IBLF_AMSharing implements Database.Batchable<SObjec
         }
     }
 
+    /**
+     * @description Finish the batch
+     * @param bc The batchable context
+     */
     public void finish(Database.BatchableContext bc) {
         Logger.info('RI_IBLF_AMSharing Batch Completed');
         Logger.saveLog();

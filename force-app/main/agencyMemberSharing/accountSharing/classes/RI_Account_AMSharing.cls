@@ -1,3 +1,6 @@
+/**
+ * @description Batch class to share Accounts with Agency Members
+ */
 public with sharing class RI_Account_AMSharing implements Database.Batchable<SObject> {
     private static final String ACCOUNT_ACCESS_LEVEL = 'Edit';
     private static final String OPPORTUNITY_ACCESS_LEVEL = 'Edit';
@@ -8,6 +11,10 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
     private String agencyName;
     private RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps;
 
+    /**
+     * @description Constructor to initialize the batch
+     * @param agencyId The ID of the agency to share accounts for
+     */
     public RI_Account_AMSharing(Id agencyId) {
         this.agencyId = agencyId;
         this.sharingMaps = RI_AMSharing_Utility.getSharingMaps(RI_AMSharing_Utility.getAgencyMembersOfAgency(agencyId));
@@ -17,6 +24,11 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
         this.agencyName = agency.Name;
     }
 
+    /**
+     * @description Query locator to get the accounts to share
+     * @param bc The batchable context
+     * @return Database.QueryLocator The query locator for the accounts to share
+     */
     public Database.QueryLocator start(Database.BatchableContext bc) {
         if (agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL) {
             return Database.getQueryLocator(
@@ -37,6 +49,11 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
         }
     }
 
+    /**
+     * @description Execute the batch
+     * @param bc The batchable context
+     * @param scope The list of accounts to share
+     */
     public void execute(Database.BatchableContext bc, List<Account> scope) {
         if (
             agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM ||
@@ -52,6 +69,11 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
         }
     }
 
+    /**
+     * @description Generate the account shares for platform or hive
+     * @param scope The list of accounts to share
+     * @return List<AccountShare> The list of account shares
+     */
     private List<AccountShare> generateAccountSharesForPlatformOrHive(List<Account> scope) {
         List<AccountShare> accountShares = new List<AccountShare>();
         List<Id> sharingCreatedForIds = new List<Id>();
@@ -80,6 +102,11 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
         return accountShares;
     }
 
+    /**
+     * @description Generate the account shares for retail
+     * @param scope The list of accounts to share
+     * @return List<AccountShare> The list of account shares
+     */
     private List<AccountShare> generateAccountSharesForRetail(List<Account> scope) {
         List<AccountShare> accountShares = new List<AccountShare>();
 
@@ -101,6 +128,12 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
         return accountShares;
     }
 
+    /**
+     * @description Get the account share
+     * @param account The account to share
+     * @param userOrGroupId The user or group ID to share with
+     * @return AccountShare The account share
+     */
     private AccountShare getAccountShare(Account account, Id userOrGroupId) {
         return new AccountShare(
             AccountId = account.Id,
@@ -111,6 +144,10 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
         );
     }
 
+    /**
+     * @description Insert the account shares
+     * @param accountShares The list of account shares to insert
+     */
     private void insertAccountShares(List<AccountShare> accountShares) {
         if (!accountShares.isEmpty()) {
             List<Database.SaveResult> results = Database.insert(accountShares, false);
@@ -119,6 +156,10 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
         }
     }
 
+    /**
+     * @description Log the save results
+     * @param results The list of save results
+     */
     private void logSaveResults(List<Database.SaveResult> results) {
         for (Database.SaveResult result : results) {
             if (!result.isSuccess()) {
@@ -127,6 +168,10 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
         }
     }
 
+    /**
+     * @description Finish the batch
+     * @param bc The batchable context
+     */
     public void finish(Database.BatchableContext bc) {
         Logger.info('RI_Account_AMSharing Batch Completed');
         Logger.saveLog();

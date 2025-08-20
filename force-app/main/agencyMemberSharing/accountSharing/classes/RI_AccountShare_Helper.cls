@@ -1,9 +1,13 @@
+/**
+ * @description Helper class to share Account records with Agency Members
+ */
 public with sharing class RI_AccountShare_Helper {
     private static final String ACCESS_LEVEL = 'Edit';
     private static final String ROW_CAUSE = 'Manual';
 
     /**
-     * Method to share Account records with Agency Members
+     * @description Method to share Account records with Agency Members
+     * @param accounts The list of accounts to share
      */
     public static void shareAccountsWithAgencyMembers(Account[] accounts) {
         // Listing out all the account's owner Ids
@@ -43,15 +47,33 @@ public with sharing class RI_AccountShare_Helper {
         }
     }
 
+    /**
+     * @description Check if the agency is a retail agency
+     * @param agency The agency to check
+     * @param account The account to check
+     * @return Boolean True if the agency is a retail agency, false otherwise
+     */
     private static Boolean isRetailAgency(Agency__c agency, Account account) {
         return agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL && agency.Name == account.Branch__c;
     }
 
+    /**
+     * @description Check if the agency is a platform or hive agency
+     * @param agency The agency to check
+     * @param account The account to check
+     * @return Boolean True if the agency is a platform or hive agency, false otherwise
+     */
     private static Boolean isPlatformOrHiveAgency(Agency__c agency, Account account) {
         return (agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_HIVE ||
             agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM) && account.Branch__c == 'Platform';
     }
 
+    /**
+     * @description Generate the account shares for platform or hive
+     * @param account The account to share
+     * @param sharingMaps The sharing maps
+     * @return List<AccountShare> The list of account shares
+     */
     private static List<AccountShare> generateAccountSharesForPlatformOrHive(
         Account account,
         RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
@@ -78,6 +100,12 @@ public with sharing class RI_AccountShare_Helper {
         return accountShares;
     }
 
+    /**
+     * @description Generate the account shares for retail
+     * @param account The account to share
+     * @param sharingMaps The sharing maps
+     * @return List<AccountShare> The list of account shares
+     */
     private static List<AccountShare> generateAccountSharesForRetail(
         Account account,
         RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps
@@ -97,6 +125,12 @@ public with sharing class RI_AccountShare_Helper {
         return accountShares;
     }
 
+    /**
+     * @description Create an account share
+     * @param account The account to share
+     * @param userOrGroupId The user or group ID to share with
+     * @return AccountShare The account share
+     */
     private static AccountShare createAccountShare(Account account, Id userOrGroupId) {
         return new AccountShare(
             AccountId = account.Id,
@@ -108,12 +142,17 @@ public with sharing class RI_AccountShare_Helper {
     }
 
     /**
-     * Without Sharing is used because we are trying to give access
+     * @description Without Sharing is used because we are trying to give access
      * of records to the User who doesn't have the access
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private without sharing class RI_Without_Sharing_Account {
+        /**
+         * @description Insert the account shares
+         * @param accountShares The list of account shares to insert
+         */
         private void insertAccountShares(List<AccountShare> accountShares) {
-            List<Database.SaveResult> result = Database.insert(accountShares, false);
+            Database.insert(accountShares, false);
         }
     }
 }

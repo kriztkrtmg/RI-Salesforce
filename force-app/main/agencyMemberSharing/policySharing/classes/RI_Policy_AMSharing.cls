@@ -1,3 +1,6 @@
+/**
+ * @description Batch class to share Policy records with Agency Members
+ */
 public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObject> {
     private static final String ACCESS_LEVEL = 'Edit';
     private static final String ROW_CAUSE = 'Manual';
@@ -7,6 +10,10 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
     private String agencyName;
     private RI_AMSharing_Utility.AMSharingMapsWrapper sharingMaps;
 
+    /**
+     * @description Constructor to initialize the batch
+     * @param agencyId The ID of the agency to share policy records for
+     */
     public RI_Policy_AMSharing(Id agencyId) {
         this.agencyId = agencyId;
         this.sharingMaps = RI_AMSharing_Utility.getSharingMaps(RI_AMSharing_Utility.getAgencyMembersOfAgency(agencyId));
@@ -16,6 +23,11 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
         this.agencyName = agency.Name;
     }
 
+    /**
+     * @description Query locator to get the policy records to share
+     * @param bc The batchable context
+     * @return Database.QueryLocator The query locator for the policy records to share
+     */
     public Database.QueryLocator start(Database.BatchableContext bc) {
         if (agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL) {
             return Database.getQueryLocator(
@@ -36,6 +48,11 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
         }
     }
 
+    /**
+     * @description Execute the batch
+     * @param bc The batchable context
+     * @param scope The list of policy records to share
+     */
     public void execute(Database.BatchableContext bc, List<VRNA__Policy__c> scope) {
         if (
             agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_PLATFORM ||
@@ -51,6 +68,11 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
         }
     }
 
+    /**
+     * @description Generate the policy shares for platform or hive
+     * @param scope The list of policy records to share
+     * @return List<VRNA__Policy__Share> The list of policy shares
+     */
     private List<VRNA__Policy__Share> generatePolicySharesForPlatformOrHive(List<VRNA__Policy__c> scope) {
         List<VRNA__Policy__Share> policyShares = new List<VRNA__Policy__Share>();
         List<Id> sharingCreatedForIds = new List<Id>();
@@ -79,6 +101,11 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
         return policyShares;
     }
 
+    /**
+     * @description Generate the policy shares for retail
+     * @param scope The list of policy records to share
+     * @return List<VRNA__Policy__Share> The list of policy shares
+     */
     private List<VRNA__Policy__Share> generatePolicySharesForRetail(List<VRNA__Policy__c> scope) {
         List<VRNA__Policy__Share> policyShares = new List<VRNA__Policy__Share>();
 
@@ -100,6 +127,12 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
         return policyShares;
     }
 
+    /**
+     * @description Get the policy share
+     * @param policy The policy record to share
+     * @param userOrGroupId The user or group ID to share with
+     * @return VRNA__Policy__Share The policy share
+     */
     private VRNA__Policy__Share getPolicyShare(VRNA__Policy__c policy, Id userOrGroupId) {
         return new VRNA__Policy__Share(
             ParentId = policy.Id,
@@ -109,6 +142,10 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
         );
     }
 
+    /**
+     * @description Insert the policy shares
+     * @param policyShares The list of policy shares to insert
+     */
     private void insertPolicyShares(List<VRNA__Policy__Share> policyShares) {
         if (!policyShares.isEmpty()) {
             List<Database.SaveResult> results = Database.insert(policyShares, false);
@@ -117,6 +154,10 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
         }
     }
 
+    /**
+     * @description Log the save results
+     * @param results The list of save results
+     */
     private void logSaveResults(List<Database.SaveResult> results) {
         for (Database.SaveResult result : results) {
             if (!result.isSuccess()) {
@@ -125,6 +166,10 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
         }
     }
 
+    /**
+     * @description Finish the batch
+     * @param bc The batchable context
+     */
     public void finish(Database.BatchableContext bc) {
         Logger.info('RI_Policy_AMSharing Batch Completed');
         Logger.saveLog();
