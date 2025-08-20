@@ -18,6 +18,10 @@ export default class Ri_ProposedCarrierTable extends LightningElement {
 				target: "_self"
 			}
 		},
+        { label: "Billing Carrier", fieldName: "BillingCarrierUrl", type: "url", typeAttributes: {
+            label: { fieldName: "BillingCarrierName" },
+            target: "_self"
+        } },
 		{ label: "Premium", fieldName: "Premium__c" },
 		{ label: "Status", fieldName: "Status__c" },
 		{ label: "Recommended?", fieldName: "Competitive_Quote_Flag__c", type: "boolean" },
@@ -33,7 +37,8 @@ export default class Ri_ProposedCarrierTable extends LightningElement {
             "Proposed_Carrier__c.Status__c",
             "Proposed_Carrier__c.Competitive_Quote_Flag__c",
             "Proposed_Carrier__c.Comments__c",
-            "Proposed_Carrier__c.Carrier_Name__r.Name"
+            "Proposed_Carrier__c.Carrier_Name__r.Name",
+            "Proposed_Carrier__c.Billing_Carrier__r.Name"
         ]
     })
     wiredProposedCarriers({error,data}){
@@ -46,6 +51,8 @@ export default class Ri_ProposedCarrierTable extends LightningElement {
                     return {
                         CarrierUrl: `/lightning/r/${record.fields.Carrier_Name__c.value}/view`,
                         CarrierName: record.fields.Carrier_Name__r.displayValue,
+                        BillingCarrierUrl: `/lightning/r/${record.fields.Billing_Carrier__r.value}/view`,
+                        BillingCarrierName: record.fields.Billing_Carrier__r.displayValue,
                         Premium__c: record.fields.Premium__c.displayValue,
                         Status__c: record.fields.Status__c.value,
                         Competitive_Quote_Flag__c: record.fields.Competitive_Quote_Flag__c.value,
