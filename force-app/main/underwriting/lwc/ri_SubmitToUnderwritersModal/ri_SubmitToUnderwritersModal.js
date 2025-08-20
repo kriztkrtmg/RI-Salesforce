@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-19-2025
+ * @last modified on  : 08-20-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -203,16 +203,23 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       // Upload documents if any are selected
       const documentUploader = this.template.querySelector('c-ri_document-uploader');
       
-      try {
-        // Upload the documents (recordId will be automatically updated via the getter)
-        await documentUploader.uploadAllFiles();
-        
+      // Check if there are files to upload
+      const hasFiles = documentUploader && 
+                      documentUploader.selectedFiles && 
+                      documentUploader.selectedFiles.length > 0;
+      
+      if (hasFiles) {
+        try {
+          // Upload the documents (recordId will be automatically updated via the getter)
+          await documentUploader.uploadAllFiles();
+        } catch (uploadError) {
+          console.error('Document upload error:', uploadError);
+          // Success message for submission but no document uploaded
+          this.showToast('Success', 'Underwriting submission created successfully (no documents uploaded)', 'success');
+        }
+      } else {
         // Success message for submission with documents
-        this.showToast('Success', 'Underwriting submission and documents uploaded successfully', 'success');
-      } catch (uploadError) {
-        console.error('Document upload error:', uploadError);
-        // Success message for submission but document upload failed
-        this.showToast('Success', 'Underwriting submission created successfully (document upload failed)', 'success');
+        this.showToast('Success', 'Underwriting submission created successfully', 'success');
       }
       
       this.closeModal();
