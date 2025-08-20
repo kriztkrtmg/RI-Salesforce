@@ -97,12 +97,12 @@ private class RI_EnigmaUtilityController_TEST {
     static void testGetLabels() {
         // Test
         Test.startTest();
-        List<RI_EnigmaDynamicLabel> result = RI_EnigmaUtilityController.getLabels('STILLWATER');
+        List<RI_EnigmaDynamicLabel> result = RI_EnigmaUtilityController.getLabels('NONEXISTENT_CARRIER');
         Test.stopTest();
         
         // Assert
         System.assertNotEquals(null, result, 'Result should not be null');
-        // Since there's no metadata for 'STILLWATER' carrier, the list should be empty
+        // Since there's no metadata for 'NONEXISTENT_CARRIER' carrier, the list should be empty
         System.assertEquals(0, result.size(), 'Should return empty list for non-existent carrier');
         // If you want to test for a real carrier, add assertions for label/tooltip fields here
     }
