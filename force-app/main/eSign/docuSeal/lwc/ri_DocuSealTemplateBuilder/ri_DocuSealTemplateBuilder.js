@@ -273,13 +273,14 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
 
     getEmailBody(){
         try{
-            const body = 
+                const body = 
                 'Hi {{submitter.first_name}},\n\n'+
                 'You have been invited to sign the ' + 
                 this.documentType + ' by '+ 
                 this.currentUserName.split(' ')[0] +
                 ', your insurance agent at {{account.name}}.\n' +
-                'Please review and sign [here]({{submitter.link}}).\n' +
+                'Please review and sign [here](http://customer.renegadeinsurance.com/app/action-page/submission/{{submitter.slug}})' +
+                'If the above link doesn\'t work, please sign [here]({{submitter.link}}).\n' +
                 'Feel free to contact us by replying to this email if you have any questions.\n\n' +
                 'Thanks,\n' +
                 this.currentUserName;
