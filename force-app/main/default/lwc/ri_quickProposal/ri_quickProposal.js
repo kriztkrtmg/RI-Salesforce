@@ -79,6 +79,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@track selectedAccountId = "";
 	selectedPolicyName = "";
 	@track selectedCarrierAccountId = "";
+	@track selectedBillingCarrierAccountId = "";
 	selectedAccountManagerId = "";
 	carrierName = "";
 	@track premiumAmount = "";
@@ -184,6 +185,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				target: "_self"
 			}
 		},
+		{ label: "Billing Carrier", fieldName: "BillingCarrierName" },
 		{ label: "Premium", fieldName: "Premium__c" },
 		{ label: "Term (in months)", fieldName: "Policy_Term__c" },
 		{ label: "Status", fieldName: "Status__c" },
@@ -251,6 +253,27 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			}
 		],
 		filterLogic: "1 AND 2"
+	};
+
+	billingCarrierAccountFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Carrier_Broker_Billing_Company"
+			},
+			{
+				fieldPath: "VRNA__Billing_Company__c",
+				operator: "eq",
+				value: true
+			},
+			{
+				fieldPath: "VRNA__MGA_Broker_Checkbox__c",
+				operator: "eq",
+				value: true
+			}
+		],
+		filterLogic: "1 AND (2 OR 3)"
 	};
 
 	policyFilterCriteria = {
@@ -506,6 +529,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						Name: record.Name,
 						IssuingCarrierUrl: `/lightning/r/${record.Carrier_Name__c}/view`,
 						CarrierName: record.Carrier_Name__r ? record.Carrier_Name__r.Name : "N/A",
+						BillingCarrierUrl: `/lightning/r/${record.Billing_Carrier__c}/view`,
+						BillingCarrierName: record.Billing_Carrier__r ? record.Billing_Carrier__r.Name : "N/A",
 						Premium__c: "$" + record.Premium__c,
 						Status__c: record.Status__c,
 						Comments__c: record.Comments__c,
@@ -911,6 +936,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		} else {
 			this.isQuoteAdded = true;
 		}
+	}
+	handleBillingCarrierSelectChange(event) {
+		this.selectedBillingCarrierAccountId = event.detail.recordId;
 	}
 	handleAddQuotes() {
 		this.resetAll();
@@ -1469,6 +1497,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				// };
 				const createQuoteData = {
 					Carrier_Name__c: this.selectedCarrierAccountId,
+					Billing_Carrier__c: this.selectedBillingCarrierAccountId,
 					Premium__c: this.quotePremiumAmount,
 					Policy_Term__c: this.policyTerm,
 					Comments__c: this.comments,
@@ -1653,6 +1682,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		if (recordPicker) {
 			recordPicker.clearSelection();
 		}
+		const billingCarrierPicker = this.template.querySelector("lightning-record-picker[data-id='billingCarrierPicker']");
+		if (billingCarrierPicker) {
+			billingCarrierPicker.clearSelection();
+		}
 	}
 	resetAll() {
 		this.quoteDetails = [];
@@ -1673,6 +1706,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.comments = "";
 		this.recommendedQuote = false;
 		this.selectedCarrierAccountId = "";
+		this.selectedBillingCarrierAccountId = "";
 		this.selectedAccountId = "";
 		this.isRecommended = false;
 		this.emailBodyHtml = "";
@@ -1685,6 +1719,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrierPicker']");
 		if (recordPicker) {
 			recordPicker.clearSelection();
+		}
+		const billingCarrierPicker = this.template.querySelector("lightning-record-picker[data-id='billingCarrierPicker']");
+		if (billingCarrierPicker) {
+			billingCarrierPicker.clearSelection();
 		}
 		this.coverageDetail = [];
 		this.resetCoverageDetail();
@@ -1718,6 +1756,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		const recordPicker = this.template.querySelector("lightning-record-picker[data-id='accountManagerPicker']");
 		if (recordPicker) {
 			recordPicker.clearSelection();
+		}
+		const billingCarrierPicker = this.template.querySelector("lightning-record-picker[data-id='billingCarrierPicker']");
+		if (billingCarrierPicker) {
+			billingCarrierPicker.clearSelection();
 		}
 	}
 
