@@ -353,7 +353,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     
     if (this.uploadedDocuments && this.uploadedDocuments.length > 0) {
       const uploadedDoc = this.uploadedDocuments.find(uploadedDoc => 
-        uploadedDoc.genCode === doc.genCode || uploadedDoc.documentName === doc.name
+        uploadedDoc.genCode === doc.genCode && uploadedDoc.documentName === doc.name
       );
       
       if (uploadedDoc) {
@@ -369,7 +369,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   getUploadedFileForDocument(doc) {
     if (this.uploadedDocuments && this.uploadedDocuments.length > 0) {
       const uploadedDoc = this.uploadedDocuments.find(uploadedDoc => 
-        uploadedDoc.genCode === doc.genCode || uploadedDoc.documentName === doc.name
+        uploadedDoc.genCode === doc.genCode && uploadedDoc.documentName === doc.name
       );
       return uploadedDoc;
     }
@@ -383,7 +383,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
 
     if (this.uploadedDocuments && this.uploadedDocuments.length > 0) {
       const uploadedDoc = this.uploadedDocuments.find(uploadedDoc => 
-        uploadedDoc.genCode === doc.genCode || uploadedDoc.documentName === doc.name
+        uploadedDoc.genCode === doc.genCode && uploadedDoc.documentName === doc.name
       );
       
       if (uploadedDoc && uploadedDoc.uploadDate) {
@@ -534,7 +534,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     if (documentData) {
       // Handle deletion of document requirement documents
       const uploadedFile = this.uploadedDocuments.find(uploadedDoc => 
-        uploadedDoc.genCode === documentData.genCode || uploadedDoc.documentName === documentData.name
+        uploadedDoc.genCode === documentData.genCode && uploadedDoc.documentName === documentData.name
       );
       
       if (!uploadedFile) {
@@ -766,6 +766,10 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   // Handle upload success from ri-document-uploader
   handleUploadSuccess(event) {
     const { documentId, documentName, documentType, fileName } = event.detail;
+
+    if(!documentName || !documentType) {
+      return;
+    }
     
     const existingDoc = this.manualUploadedDocuments.find(doc => doc.docId === documentId);
     if (existingDoc) {
