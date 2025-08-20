@@ -170,6 +170,7 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
      * @param payload The request payload containing filter criteria.
      * @throws AuraHandledException if required fields are missing or permissions are insufficient.
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     public void deleteCredentials(RI_EnigmaCredentialPayload payload) {
         RI_EnigmaServiceHelper.validateCredentialPayload(payload);
         checkCredentialDmlPermissions();
@@ -243,6 +244,7 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
      * @param payload The credential payload to check.
      * @return Boolean True if a credential exists for the state and LOB, false otherwise.
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     public Boolean credentialExistsForStateAndLob(RI_EnigmaCredentialPayload payload) {
         checkCredentialDmlPermissions();
         return RI_AgentCarrierCredentialRepo.credentialExistsForStateAndLob(payload);
@@ -253,6 +255,7 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
      * @throws AuraHandledException if permissions are insufficient.
      */
     private void checkCredentialDmlPermissions() {
+        // Using DescribeSObjectResult since we only access single properties (isAccessible, isUpdateable, isCreateable)
         Schema.DescribeSObjectResult describeResult = Agent_Carrier_Credential__c.SObjectType.getDescribe();
         if (!describeResult.isAccessible()) {
             Logger.error('RI_EnigmaServiceImpl.saveCredential: You don\'t have permission to access Agent Carrier Credential records.');
