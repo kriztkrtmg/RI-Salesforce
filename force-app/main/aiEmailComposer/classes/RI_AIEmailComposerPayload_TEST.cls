@@ -18,15 +18,15 @@ private class RI_AIEmailComposerPayload_TEST {
     static void testConstructorWithAllFields() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String userRole = 'Agent';
         String currentEmailDraft = 'Dear valued customer,';
 
         // When
-        RI_AIEmailComposerPayload payload = new RI_AIEmailComposerPayload(userIntent, userRole, currentEmailDraft);
+        RI_AIEmailComposerPayload payload = new RI_AIEmailComposerPayload(userIntent, currentEmailDraft);
 
         // Then
         System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertEquals(userRole, payload.user_role, 'User role should match');
+        System.assertNotEquals(null, payload.user_role, 'User role should be automatically retrieved');
+        System.assertNotEquals('', payload.user_role, 'User role should not be empty');
         System.assertEquals(currentEmailDraft, payload.current_email_draft, 'Current email draft should match');
         System.assertNotEquals(null, payload.context, 'Context should be initialized');
         System.assertEquals(0, payload.context.size(), 'Context should be empty');
@@ -37,15 +37,15 @@ private class RI_AIEmailComposerPayload_TEST {
     static void testConstructorWithNullEmailDraft() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String userRole = 'Agent';
         String currentEmailDraft = null;
 
         // When
-        RI_AIEmailComposerPayload payload = new RI_AIEmailComposerPayload(userIntent, userRole, currentEmailDraft);
+        RI_AIEmailComposerPayload payload = new RI_AIEmailComposerPayload(userIntent, currentEmailDraft);
 
         // Then
         System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertEquals(userRole, payload.user_role, 'User role should match');
+        System.assertNotEquals(null, payload.user_role, 'User role should be automatically retrieved');
+        System.assertNotEquals('', payload.user_role, 'User role should not be empty');
         System.assertEquals('', payload.current_email_draft, 'Current email draft should be empty string when null');
         System.assertEquals(true, payload.isValid(), 'Payload should be valid with required fields');
     }
@@ -241,11 +241,10 @@ private class RI_AIEmailComposerPayload_TEST {
     static void testComplexPayloadScenario() {
         // Given
         String userIntent = 'Compose follow-up email for policy inquiry';
-        String userRole = 'Senior Agent';
         String currentEmailDraft = 'Thank you for your inquiry about our policy options.';
 
         // When
-        RI_AIEmailComposerPayload payload = new RI_AIEmailComposerPayload(userIntent, userRole, currentEmailDraft);
+        RI_AIEmailComposerPayload payload = new RI_AIEmailComposerPayload(userIntent, currentEmailDraft);
 
         // Add context objects
         payload.addContextObject(
@@ -272,7 +271,8 @@ private class RI_AIEmailComposerPayload_TEST {
 
         // Then
         System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertEquals(userRole, payload.user_role, 'User role should match');
+        System.assertNotEquals(null, payload.user_role, 'User role should be automatically retrieved');
+        System.assertNotEquals('', payload.user_role, 'User role should not be empty');
         System.assertEquals(currentEmailDraft, payload.current_email_draft, 'Current email draft should match');
         System.assertEquals(3, payload.context.size(), 'Context should have three objects');
         System.assertEquals(true, payload.isValid(), 'Complex payload should be valid');
