@@ -60,6 +60,7 @@ private class RI_QuickSubmissionService_TEST {
                 VRNA__Initial_Premium_Amount__c,
                 VRNA__Issuing_Carrier__c,
                 VRNA__Policy_Number__c,
+                Date_Bound__c,
                 Policy_Term__c
             FROM VRNA__Policy__c
             WHERE VRNA__Account__c = :account.Id
