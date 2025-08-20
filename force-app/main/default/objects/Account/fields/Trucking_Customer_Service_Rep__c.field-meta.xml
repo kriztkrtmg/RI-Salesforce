@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Trucking_Customer_Service_Rep__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>The Trucking Customer Service Rep that is assigned to this Account.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>The Trucking Customer Service Rep that is assigned to this Account.</inlineHelpText>
+    <label>Trucking Customer Service Representative</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>User.IsActive</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <filterItems>
+            <field>User.CSR__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Accounts_CSR</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>
