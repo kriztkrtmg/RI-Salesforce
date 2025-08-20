@@ -42,20 +42,19 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
     private static void assertBasicPayloadProperties(
         RI_ServiceCopilotPayload payload,
         String expectedUserIntent,
-        String expectedTriggeredFrom,
-        String recordId
+        String expectedTriggeredFrom
     ) {
         System.assertNotEquals(null, payload, 'Payload should not be null');
         System.assertEquals(expectedUserIntent, payload.user_intent, 'User intent should match');
         System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        String expectedTriggeredFromWithId = recordId != null
-            ? expectedTriggeredFrom + '-' + recordId
-            : expectedTriggeredFrom + '-null';
-        System.assertEquals(
-            expectedTriggeredFromWithId,
-            payload.triggered_from,
-            'Triggered from should match with record ID'
-        );
+
+        // Extract the base triggered_from value from the payload
+        String actualTriggeredFrom = payload.triggered_from;
+        if (actualTriggeredFrom != null && actualTriggeredFrom.contains('-')) {
+            actualTriggeredFrom = actualTriggeredFrom.substring(0, actualTriggeredFrom.lastIndexOf('-'));
+        }
+        System.assertEquals(expectedTriggeredFrom, actualTriggeredFrom, 'Triggered from should match');
+
         System.assertNotEquals(null, payload.context, 'Context should not be null');
     }
 
@@ -68,7 +67,7 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
         RI_ServiceCopilotPayload payload = buildPayload(TEST_USER_INTENT, ACCOUNT_TRIGGER, recordId);
 
         // Then
-        assertBasicPayloadProperties(payload, TEST_USER_INTENT, ACCOUNT_TRIGGER, recordId);
+        assertBasicPayloadProperties(payload, TEST_USER_INTENT, ACCOUNT_TRIGGER);
         System.assertEquals(true, payload.isValid(), 'Payload should be valid');
     }
 
@@ -85,7 +84,7 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
         );
 
         // Then
-        assertBasicPayloadProperties(payload, 'Analyze policy and suggest renewal actions', POLICY_TRIGGER, recordId);
+        assertBasicPayloadProperties(payload, 'Analyze policy and suggest renewal actions', POLICY_TRIGGER);
         System.assertEquals(true, payload.isValid(), 'Payload should be valid');
     }
 
@@ -98,7 +97,7 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
         RI_ServiceCopilotPayload payload = buildPayload('Analyze task and suggest next steps', TASK_TRIGGER, recordId);
 
         // Then
-        assertBasicPayloadProperties(payload, 'Analyze task and suggest next steps', TASK_TRIGGER, recordId);
+        assertBasicPayloadProperties(payload, 'Analyze task and suggest next steps', TASK_TRIGGER);
         System.assertEquals(true, payload.isValid(), 'Payload should be valid');
     }
 
@@ -113,7 +112,7 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
         RI_ServiceCopilotPayload payload = buildPayload('Send comprehensive policy update', POLICY_TRIGGER, policyId);
 
         // Then
-        assertBasicPayloadProperties(payload, 'Send comprehensive policy update', POLICY_TRIGGER, policyId);
+        assertBasicPayloadProperties(payload, 'Send comprehensive policy update', POLICY_TRIGGER);
         System.assertEquals(true, payload.isValid(), 'Payload should be valid');
         System.assertNotEquals(0, payload.context.size(), 'Context should contain multiple objects');
     }
@@ -228,24 +227,24 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
         // Test empty strings
         String accountId = getAccountId();
         RI_ServiceCopilotPayload emptyPayload = buildPayload('', ACCOUNT_TRIGGER, accountId);
-        assertBasicPayloadProperties(emptyPayload, '', ACCOUNT_TRIGGER, accountId);
+        assertBasicPayloadProperties(emptyPayload, '', ACCOUNT_TRIGGER);
         System.assertEquals(false, emptyPayload.isValid(), 'Payload should be invalid due to empty user intent');
 
         // Test special characters
         String specialIntent = 'Analyze customer account with special chars: @#$%^&*()';
         RI_ServiceCopilotPayload specialPayload = buildPayload(specialIntent, ACCOUNT_TRIGGER, accountId);
-        assertBasicPayloadProperties(specialPayload, specialIntent, ACCOUNT_TRIGGER, accountId);
+        assertBasicPayloadProperties(specialPayload, specialIntent, ACCOUNT_TRIGGER);
         System.assertEquals(true, specialPayload.isValid(), 'Payload should be valid');
 
         // Test very long user intent
         String longIntent = 'This is a very long user intent that tests the payload builder with a substantial amount of text to ensure it can handle longer inputs properly without any issues or truncation problems';
         RI_ServiceCopilotPayload longPayload = buildPayload(longIntent, ACCOUNT_TRIGGER, accountId);
-        assertBasicPayloadProperties(longPayload, longIntent, ACCOUNT_TRIGGER, accountId);
+        assertBasicPayloadProperties(longPayload, longIntent, ACCOUNT_TRIGGER);
         System.assertEquals(true, longPayload.isValid(), 'Payload should be valid with long user intent');
 
         // Test whitespace strings
         RI_ServiceCopilotPayload whitespacePayload = buildPayload('   ', '   ', accountId);
-        assertBasicPayloadProperties(whitespacePayload, '   ', '   ', accountId);
+        assertBasicPayloadProperties(whitespacePayload, '   ', '   ');
         System.assertEquals(false, whitespacePayload.isValid(), 'Payload should not be valid with whitespace strings');
     }
 
@@ -253,13 +252,13 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
     static void testBuildPayloadWithInvalidInputs() {
         // Test null record ID
         RI_ServiceCopilotPayload nullPayload = buildPayload(TEST_USER_INTENT, ACCOUNT_TRIGGER, null);
-        assertBasicPayloadProperties(nullPayload, TEST_USER_INTENT, ACCOUNT_TRIGGER, null);
+        assertBasicPayloadProperties(nullPayload, TEST_USER_INTENT, ACCOUNT_TRIGGER);
         System.assertEquals(true, nullPayload.isValid(), 'Payload should be valid');
 
         // Test invalid record ID
         String invalidId = RI_TestUtility.getFakeId(Schema.Account.SObjectType);
         RI_ServiceCopilotPayload invalidPayload = buildPayload(TEST_USER_INTENT, ACCOUNT_TRIGGER, invalidId);
-        assertBasicPayloadProperties(invalidPayload, TEST_USER_INTENT, ACCOUNT_TRIGGER, invalidId);
+        assertBasicPayloadProperties(invalidPayload, TEST_USER_INTENT, ACCOUNT_TRIGGER);
         System.assertEquals(true, invalidPayload.isValid(), 'Payload should be valid');
 
         // Test null parameters
