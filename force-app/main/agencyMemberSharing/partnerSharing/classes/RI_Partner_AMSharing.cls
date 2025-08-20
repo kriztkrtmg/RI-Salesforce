@@ -48,7 +48,10 @@ public with sharing class RI_Partner_AMSharing implements Database.Batchable<SOb
         ) {
             List<Partner__Share> partnerShares = generatePartnerSharesForPlatformOrHive(scope);
             insertPartnerShares(partnerShares);
-        } else if (agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL) {
+        } else if (
+            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
+        ) {
             List<Partner__Share> partnerShares = generatePartnerSharesForRetail(scope);
             insertPartnerShares(partnerShares);
         } else {

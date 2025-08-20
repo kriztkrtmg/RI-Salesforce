@@ -30,7 +30,10 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
      * @return Database.QueryLocator The query locator for the accounts to share
      */
     public Database.QueryLocator start(Database.BatchableContext bc) {
-        if (agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL) {
+        if (
+            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
+        ) {
             return Database.getQueryLocator(
                 [
                     SELECT Id, OwnerId
@@ -61,7 +64,10 @@ public with sharing class RI_Account_AMSharing implements Database.Batchable<SOb
         ) {
             List<AccountShare> accountShares = generateAccountSharesForPlatformOrHive(scope);
             insertAccountShares(accountShares);
-        } else if (agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL) {
+        } else if (
+            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
+        ) {
             List<AccountShare> accountShares = generateAccountSharesForRetail(scope);
             insertAccountShares(accountShares);
         } else {

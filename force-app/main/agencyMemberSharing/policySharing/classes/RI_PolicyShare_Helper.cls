@@ -78,13 +78,14 @@ public with sharing class RI_PolicyShare_Helper {
     }
 
     /**
-     * @description Check if the agency is a retail agency
+     * @description Check if the agency is a retail agency or franchise
      * @param agency The agency to check
      * @param policy The policy to check
-     * @return Boolean True if the agency is a retail agency, false otherwise
+     * @return Boolean True if the agency is a retail agency or franchise, false otherwise
      */
     private static Boolean isRetailAgency(Agency__c agency, VRNA__Policy__c policy) {
-        return agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL &&
+        return (agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+            agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE) &&
             agency.Name == policy.VRNA__Branch__c;
     }
 

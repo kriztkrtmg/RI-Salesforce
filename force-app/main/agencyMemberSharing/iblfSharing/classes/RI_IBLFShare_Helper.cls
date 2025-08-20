@@ -48,12 +48,13 @@ public with sharing class RI_IBLFShare_Helper {
     }
 
     /**
-     * @description Check if the agency is a retail agency
+     * @description Check if the agency is a retail agency or franchise
      * @param agency The agency to check
-     * @return Boolean True if the agency is a retail agency, false otherwise
+     * @return Boolean True if the agency is a retail agency or franchise, false otherwise
      */
     private static Boolean isRetailAgency(Agency__c agency) {
-        return agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL;
+        return agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+            agency.Agency_Type__c == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE;
     }
 
     /**

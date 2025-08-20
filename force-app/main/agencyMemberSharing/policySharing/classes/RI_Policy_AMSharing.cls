@@ -29,7 +29,10 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
      * @return Database.QueryLocator The query locator for the policy records to share
      */
     public Database.QueryLocator start(Database.BatchableContext bc) {
-        if (agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL) {
+        if (
+            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
+        ) {
             return Database.getQueryLocator(
                 [
                     SELECT Id, OwnerId
@@ -60,7 +63,10 @@ public with sharing class RI_Policy_AMSharing implements Database.Batchable<SObj
         ) {
             List<VRNA__Policy__Share> policyShares = generatePolicySharesForPlatformOrHive(scope);
             insertPolicyShares(policyShares);
-        } else if (agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL) {
+        } else if (
+            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_RETAIL ||
+            agencyType == RI_Agency_Member.AGENCY_MEMBER_TYPE_FRANCHISE
+        ) {
             List<VRNA__Policy__Share> policyShares = generatePolicySharesForRetail(scope);
             insertPolicyShares(policyShares);
         } else {
