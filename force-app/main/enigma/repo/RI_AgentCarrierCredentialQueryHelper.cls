@@ -6,6 +6,17 @@
  **/
 public with sharing class RI_AgentCarrierCredentialQueryHelper {
 
+    private static final Set<String> MALICIOUS_PATTERNS = new Set<String>{
+        'drop table', 'delete from', 'insert into', 'update ', 'union select', '--', ';'
+    };
+    
+    private static final String BASE_FIELDS = 'Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
+                                             'Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Default__c';
+    
+    private static final String BASE_WHERE = 'Is_Deleted__c = false';
+    
+    private static final Integer MAX_QUERY_LIMIT = 500;
+
     /**
      * @description Validates access to Agent_Carrier_Credential__c object.
      */
@@ -27,11 +38,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         }
         
         String lowerInput = inputValue.toLowerCase();
-        Set<String> maliciousPatterns = new Set<String>{
-            'drop table', 'delete from', 'insert into', 'update ', 'union select', '--', ';'
-        };
-        
-        for (String pattern : maliciousPatterns) {
+        for (String pattern : MALICIOUS_PATTERNS) {
             if (lowerInput.contains(pattern)) {
                 throw new AuraHandledException('Potentially malicious input detected in ' + context);
             }
@@ -39,33 +46,40 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     }
 
     /**
-     * @description Builds the base SOQL query.
-     * @return String The base query string.
+     * @description Validates agent ID format and security.
+     * @param agentId The ID of the agent to validate.
      */
-    public static String buildBaseQuery(String agentId) {
-        // Validate agentId to prevent injection
+    private static void validateAgentId(String agentId) {
         if (String.isBlank(agentId)) {
             throw new IllegalArgumentException('Agent ID cannot be null or empty');
         }
         
-        // Additional validation - ensure it's a valid Salesforce ID format
-        // Salesforce IDs are either 15 or 18 characters, alphanumeric
-        if (agentId.length() != 15 && agentId.length() != 18) {
-            throw new IllegalArgumentException('Invalid Agent ID length - must be 15 or 18 characters');
+        if (!isValidSalesforceId(agentId)) {
+            throw new IllegalArgumentException('Invalid Agent ID format');
         }
         
-        // Check if it contains only valid Salesforce ID characters (alphanumeric)
-        if (!Pattern.matches('^[a-zA-Z0-9]+$', agentId)) {
-            throw new IllegalArgumentException('Invalid Agent ID format - contains invalid characters');
-        }
-        
-        // Check for common SQL injection patterns
         validateInputSecurity(agentId, 'Agent ID');
+    }
+    
+    /**
+     * @description Checks if the provided ID is a valid Salesforce ID format.
+     * @param id The ID to validate.
+     * @return Boolean True if valid, false otherwise.
+     */
+    private static Boolean isValidSalesforceId(String id) {
+        return id.length() == 15 || id.length() == 18;
+    }
+
+    /**
+     * @description Builds the base SOQL query.
+     * @param agentId The ID of the agent to query.
+     * @return String The base query string.
+     */
+    public static String buildBaseQuery(String agentId) {
+        validateAgentId(agentId);
         
-        return 'SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
-               'Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Default__c ' +
-               'FROM Agent_Carrier_Credential__c ' +
-               'WHERE Is_Deleted__c = false AND Agent__c = \'' + String.escapeSingleQuotes(agentId) + '\'';
+        return String.format('SELECT {0} FROM Agent_Carrier_Credential__c WHERE {1} AND Agent__c = \'{2}\'',
+                           new List<String>{BASE_FIELDS, BASE_WHERE, String.escapeSingleQuotes(agentId)});
     }
 
     /**
@@ -75,19 +89,27 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      */
     public static String buildCompleteQuery(RI_EnigmaRequestPayload requestPayload) {
         String query = buildBaseQuery(requestPayload.agentId);
-        
-        List<String> conditions = new List<String>();
-        
-        // Add carrier code conditions (always required)
-        addCarrierCodeConditions(requestPayload.carrierCodes, conditions);
-        
-        // Build the OR condition for state/product OR default
-        String orCondition = buildStateProductOrDefaultCondition(requestPayload.states, requestPayload.policyTypes);
-        if (String.isNotBlank(orCondition)) {
-            conditions.add('(' + orCondition + ')');
-        }
+        List<String> conditions = buildFilterConditions(requestPayload);
         
         return buildFinalQuery(query, conditions);
+    }
+
+    /**
+     * @description Builds all filter conditions from the request payload.
+     * @param requestPayload The request payload containing filter criteria.
+     * @return List<String> List of filter conditions.
+     */
+    private static List<String> buildFilterConditions(RI_EnigmaRequestPayload requestPayload) {
+        List<String> conditions = new List<String>();
+        
+        addCarrierCodeConditions(requestPayload.carrierCodes, conditions);
+        
+        String stateProductCondition = buildStateProductOrDefaultCondition(requestPayload.states, requestPayload.policyTypes);
+        if (String.isNotBlank(stateProductCondition)) {
+            conditions.add('(' + stateProductCondition + ')');
+        }
+        
+        return conditions;
     }
 
     /**
@@ -96,7 +118,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      * @param conditions List to add conditions to.
      */
     public static void addStateConditions(List<String> states, List<String> conditions) {
-        if (states != null && !states.isEmpty()) {
+        if (hasValidValues(states)) {
             String escapedStates = buildEscapedList(states);
             conditions.add('State__c IN (' + escapedStates + ')');
         }
@@ -108,7 +130,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      * @param conditions List to add conditions to.
      */
     public static void addPolicyTypeConditions(List<String> policyTypes, List<String> conditions) {
-        if (policyTypes != null && !policyTypes.isEmpty()) {
+        if (hasValidValues(policyTypes)) {
             String escapedPolicyTypes = buildEscapedList(policyTypes);
             conditions.add('Policy_Type__c IN (' + escapedPolicyTypes + ')');
         }
@@ -120,10 +142,19 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      * @param conditions List to add conditions to.
      */
     public static void addCarrierCodeConditions(List<String> carrierCodes, List<String> conditions) {
-        if (carrierCodes != null && !carrierCodes.isEmpty()) {
+        if (hasValidValues(carrierCodes)) {
             String escapedCarrierCodes = buildEscapedList(carrierCodes);
             conditions.add('Carrier_Code__c IN (' + escapedCarrierCodes + ')');
         }
+    }
+
+    /**
+     * @description Checks if a list has valid values.
+     * @param values List to check.
+     * @return Boolean True if list has valid values, false otherwise.
+     */
+    private static Boolean hasValidValues(List<String> values) {
+        return values != null && !values.isEmpty();
     }
 
     /**
@@ -135,20 +166,38 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     public static String buildStateProductOrDefaultCondition(List<String> states, List<String> policyTypes) {
         List<String> orConditions = new List<String>();
         
-        // Add default condition
         orConditions.add('Is_Default__c = true');
         
-        // Add state and policy type conditions if provided
-        if (states != null && !states.isEmpty() && policyTypes != null && !policyTypes.isEmpty()) {
-            String stateCondition = buildEscapedList(states);
-            String policyTypeCondition = buildEscapedList(policyTypes);
-            
-            if (String.isNotBlank(stateCondition) && String.isNotBlank(policyTypeCondition)) {
-                orConditions.add('(State__c IN (' + stateCondition + ') AND Policy_Type__c IN (' + policyTypeCondition + '))');
-            }
+        if (hasStateAndPolicyTypeValues(states, policyTypes)) {
+            String combinedCondition = buildCombinedStatePolicyCondition(states, policyTypes);
+            orConditions.add(combinedCondition);
         }
         
         return String.join(orConditions, ' OR ');
+    }
+    
+    /**
+     * @description Checks if both states and policy types have valid values.
+     * @param states List of states.
+     * @param policyTypes List of policy types.
+     * @return Boolean True if both have valid values, false otherwise.
+     */
+    private static Boolean hasStateAndPolicyTypeValues(List<String> states, List<String> policyTypes) {
+        return hasValidValues(states) && hasValidValues(policyTypes);
+    }
+    
+    /**
+     * @description Builds the combined state and policy type condition.
+     * @param states List of states.
+     * @param policyTypes List of policy types.
+     * @return String The combined condition string.
+     */
+    private static String buildCombinedStatePolicyCondition(List<String> states, List<String> policyTypes) {
+        String stateCondition = buildEscapedList(states);
+        String policyTypeCondition = buildEscapedList(policyTypes);
+        
+        return String.format('(State__c IN ({0}) AND Policy_Type__c IN ({1}))',
+                           new List<String>{stateCondition, policyTypeCondition});
     }
 
     /**
@@ -157,17 +206,14 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      * @return String Comma-separated escaped values.
      */
     public static String buildEscapedList(List<String> values) {
-        if (values == null || values.isEmpty()) {
+        if (!hasValidValues(values)) {
             return '';
         }
         
         List<String> escapedValues = new List<String>();
         for (String value : values) {
             if (String.isNotBlank(value)) {
-                // Validate for SQL injection patterns before processing
                 validateInputSecurity(value, 'filter values');
-                
-                // Escape for SOQL safety
                 String escapedValue = String.escapeSingleQuotes(value);
                 escapedValues.add('\'' + escapedValue + '\'');
             }
@@ -186,7 +232,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         if (!conditions.isEmpty()) {
             query += ' AND ' + String.join(conditions, ' AND ');
         }
-        query += ' LIMIT 500';
+        query += ' LIMIT ' + MAX_QUERY_LIMIT;
         return query;
     }
 } 
