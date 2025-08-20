@@ -5,8 +5,8 @@ private class RI_EnigmaCarrierHelper_TEST {
     static void setupTestData() {
         Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer' LIMIT 1].Id;
         User testUser = RI_TestUtility.createUser('Test', 'User', profileId);
-        testUser.Username = 'test.user' + System.now().millisecond() + '@yopmail.com';
-        testUser.Email = 'test.user' + System.now().millisecond() + '@yopmail.com';
+        testUser.Username = 'test.user.carrier.helper' + System.now().millisecond() + Math.random() + '@yopmail.com';
+        testUser.Email = 'test.user.carrier.helper' + System.now().millisecond() + Math.random() + '@yopmail.com';
         testUser.Id = null; // Reset ID to allow insert
         insert testUser;
 

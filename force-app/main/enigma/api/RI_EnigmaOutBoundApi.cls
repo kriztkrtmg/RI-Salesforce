@@ -25,8 +25,6 @@ global with sharing class RI_EnigmaOutBoundApi {
             requestWrapper = (RI_EnigmaRequestPayload) JSON.deserialize(payload, RI_EnigmaRequestPayload.class);
             //convert lob code to policy type
             requestWrapper.policyTypes = convertLOBCodeToPolicyType(requestWrapper.policyTypes);
-
-            System.debug('requestWrapper: ' + JSON.serialize(requestWrapper));
         } catch (Exception e) {
             response.statusCode = 400;
             response.responseBody = Blob.valueOf(e.getMessage());
@@ -43,7 +41,11 @@ global with sharing class RI_EnigmaOutBoundApi {
             return;
         }
     }
-
+    /**
+     * @description Converts a list of lob codes to a list of policy types.
+     * @param lobCodes List of lob codes to convert.
+     * @return List<String> List of policy types.
+     */
     global static List<String> convertLOBCodeToPolicyType(List<String> lobCodes) {
         List<String> policyTypes = new List<String>();
         //update policy type to lob code

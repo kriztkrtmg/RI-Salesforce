@@ -91,12 +91,10 @@ public with sharing class RI_AgentCarrierCredentialRepo {
         List<Agent_Carrier_Credential__c> credentials = new List<Agent_Carrier_Credential__c>();
 
         credentials = Database.query(query);
-        System.debug('credentials: ' + JSON.serialize(credentials));
         if (credentials.isEmpty()) {
             String defaultQuery = RI_AgentCarrierCredentialQueryHelper.buildDefaultCredentialsQuery(requestPayload);
             credentials = Database.query(defaultQuery);
         }
-        System.debug('credentials: before return' + JSON.serialize(credentials));
         return credentials;
     }
 

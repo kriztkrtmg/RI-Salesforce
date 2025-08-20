@@ -14,8 +14,8 @@ private class RI_EnigmaController_TEST {
     static void setupTestData() {
         // Create test user
         User testUser = RI_TestUtility.createUser('Test', 'User', profileId);
-		testUser.Username = 'test.user' + System.now().millisecond() + '@yopmail.com';
-		testUser.Email = 'test.user' + System.now().millisecond() + '@yopmail.com';
+		testUser.Username = 'test.user.controller' + System.now().millisecond() + Math.random() + '@yopmail.com';
+		testUser.Email = 'test.user.controller' + System.now().millisecond() + Math.random() + '@yopmail.com';
 		testUser.Id = null;
         insert testUser;
 
@@ -113,7 +113,7 @@ private class RI_EnigmaController_TEST {
         payload.password = 'newpass';
         payload.subcode = 'newsub';
         payload.states = new List<String>{'TX'};
-        payload.policyTypes = new List<String>{'Auto'};
+        payload.policyTypes = new List<String>{'Personal Auto'};
         
         // Test
         Test.startTest();
@@ -130,7 +130,7 @@ private class RI_EnigmaController_TEST {
         System.assertEquals(1, createdCreds.size(), 'Should have created one credential');
         System.assertEquals('newuser', createdCreds[0].Username__c, 'Username should match');
         System.assertEquals('TX', createdCreds[0].State__c, 'State should match');
-        System.assertEquals('Auto', createdCreds[0].Policy_Type__c, 'Policy type should match');
+        System.assertEquals('Personal Auto', createdCreds[0].Policy_Type__c, 'Policy type should match');
     }
     
     @isTest
@@ -164,10 +164,14 @@ private class RI_EnigmaController_TEST {
         Test.stopTest();
         
         // Assert - verify credential was updated
+        // Query by carrier code and agent since edit creates a new record
         Agent_Carrier_Credential__c updatedCred = [
             SELECT Id, Username__c, Sub_Code__c
             FROM Agent_Carrier_Credential__c 
-            WHERE Id = :existingCred.Id
+            WHERE Carrier_Code__c = 'STILLWATER' 
+            AND Agent__c = :agentId 
+            AND Is_Deleted__c = false
+            LIMIT 1
         ];
         
         System.assertEquals('updateduser', updatedCred.Username__c, 'Username should be updated');

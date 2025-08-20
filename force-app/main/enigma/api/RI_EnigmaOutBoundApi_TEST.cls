@@ -20,7 +20,7 @@ private class RI_EnigmaOutBoundApi_TEST {
             // Prepare request payload
             RI_EnigmaRequestPayload reqPayload = new RI_EnigmaRequestPayload();
             reqPayload.agentId = adminUser.Id;
-            reqPayload.policyTypes = new List<String>{'Homeowners','Flood'};
+            reqPayload.policyTypes = new List<String>{'HOME','AUTO'}; // Use LOB codes
             reqPayload.states = new List<String>{'NY','CA'};
             reqPayload.carrierCodes = new List<String>{'CARRIER1'};
             String jsonPayload = JSON.serialize(reqPayload);
@@ -76,7 +76,7 @@ private class RI_EnigmaOutBoundApi_TEST {
             // Prepare request payload with valid JSON but no matching credentials
             RI_EnigmaRequestPayload reqPayload = new RI_EnigmaRequestPayload();
             reqPayload.agentId = adminUser.Id;
-            reqPayload.policyTypes = new List<String>{'AUTO'};
+            reqPayload.policyTypes = new List<String>{'AUTO'}; // Use LOB code
             reqPayload.states = new List<String>{'NY'};
             reqPayload.carrierCodes = new List<String>{'NONEXISTENT'};
             String jsonPayload = JSON.serialize(reqPayload);
