@@ -79,7 +79,11 @@ public with sharing class RI_EnigmaServiceHelper {
      * @return Boolean True if payload is valid, false otherwise.
      */
     private static Boolean isValidPayload(RI_EnigmaCredentialPayload payload) {
-        if (payload == null || payload.agentId == null) {
+        if (payload == null) {
+            return false;
+        }
+        
+        if (payload.agentId == null) {
             return false;
         }
         
@@ -87,7 +91,9 @@ public with sharing class RI_EnigmaServiceHelper {
             return false;
         }
 
-        if (!payload.isDefault && (payload.states == null || payload.states.isEmpty() || payload.policyTypes == null || payload.policyTypes.isEmpty())) {
+        // Check if it's not a default credential - handle null as false
+        Boolean isDefault = payload.isDefault != null && payload.isDefault;
+        if (!isDefault && (payload.states == null || payload.states.isEmpty() || payload.policyTypes == null || payload.policyTypes.isEmpty())) {
             return false;
         }
         

@@ -1848,12 +1848,13 @@ public class RI_TestUtility {
         return new Agent_Carrier_Credential__c(
             Agent__c = agentId,
             Carrier_Code__c = carrierCode,
-            // Carrier_Name__c = carrierName,
+            Name_Of_Carrier__c = carrierName,
             Username__c = 'testuser',
             Password__c = 'testpass',
             State__c = state,
             Policy_Type__c = policyType,
-            Sub_Code__c = subCode   
+            Sub_Code__c = subCode,
+            Is_Default__c = false
         );
     }
 

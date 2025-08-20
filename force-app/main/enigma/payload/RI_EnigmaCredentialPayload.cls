@@ -73,6 +73,7 @@ public with sharing class RI_EnigmaCredentialPayload {
         this.states = new List<String>();
         this.policyTypes = new List<String>();
         this.recordIds = new List<String>();
+        this.isDefault = false;
     }
     /**
      * @description Converts a credential payload to an Agent_Carrier_Credential__c record
