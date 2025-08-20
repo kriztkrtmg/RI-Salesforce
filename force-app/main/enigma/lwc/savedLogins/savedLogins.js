@@ -48,7 +48,7 @@ export default class SavedLogins extends LightningElement {
                     agentId: credential.agentId || '',
                     carrierCode: credential.carrierCode || '',
                     carrierName: credential.carrierName || '',
-                    subcode: credential.subcode || '',
+                    subcode: credential.subcode || 'N/A',
                     isDefault: credential.isDefault || false
                 }));
                 console.log('logins refreshed:');
