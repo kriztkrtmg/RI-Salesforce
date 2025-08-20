@@ -27,7 +27,8 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
     static void testBuildBaseQuery() {
         String agentId = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1].Id;
         String expected = 'SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
-            'Agent__c, Carrier_Code__c, Name_Of_Carrier__c FROM Agent_Carrier_Credential__c ' +
+            'Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Default__c ' +
+            'FROM Agent_Carrier_Credential__c ' +
             'WHERE Is_Deleted__c = false AND Agent__c = \'' + agentId + '\'';
         String query = RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(agentId);
         System.assertEquals(expected, query, 'Base query should match expected SOQL');
@@ -42,11 +43,11 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
         payload.carrierCodes = new List<String>{'CARRIER1', 'CARRIER2'};
         String expected =
             'SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
-            'Agent__c, Carrier_Code__c, Name_Of_Carrier__c FROM Agent_Carrier_Credential__c ' +
+            'Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Default__c ' +
+            'FROM Agent_Carrier_Credential__c ' +
             'WHERE Is_Deleted__c = false AND Agent__c = \'' + payload.agentId + '\'' +
-            ' AND State__c IN (\'GA\',\'FL\')' +
-            ' AND Policy_Type__c IN (\'Homeowners\',\'Auto\')' +
-            ' AND Carrier_Code__c IN (\'CARRIER1\',\'CARRIER2\') LIMIT 500';
+            ' AND Carrier_Code__c IN (\'CARRIER1\',\'CARRIER2\')' +
+            ' AND ((State__c IN (\'GA\',\'FL\') AND Policy_Type__c IN (\'Homeowners\',\'Auto\'))) LIMIT 500';
         String query = RI_AgentCarrierCredentialQueryHelper.buildCompleteQuery(payload);
         System.assertEquals(expected, query, 'Complete query with all filters should match expected SOQL');
     }
@@ -57,10 +58,28 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
             payload.agentId = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1].Id;
         String expected =
             'SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
-            'Agent__c, Carrier_Code__c, Name_Of_Carrier__c FROM Agent_Carrier_Credential__c ' +
-            'WHERE Is_Deleted__c = false AND Agent__c = \'' + payload.agentId + '\' LIMIT 500';
+            'Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Default__c ' +
+            'FROM Agent_Carrier_Credential__c ' +
+            'WHERE Is_Deleted__c = false AND Agent__c = \'' + payload.agentId + '\' AND (Is_Default__c = true) LIMIT 500';
         String query = RI_AgentCarrierCredentialQueryHelper.buildCompleteQuery(payload);
         System.assertEquals(expected, query, 'Complete query with no filters should match expected SOQL');
+    }
+    
+    @isTest
+    static void testBuildCompleteQueryWithStateProductComboOnly() {
+        // Test that when we have state/product combo, we DON'T query defaults
+        RI_EnigmaRequestPayload payload = new RI_EnigmaRequestPayload();
+        payload.agentId = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1].Id;
+        payload.states = new List<String>{'FL'};
+        payload.policyTypes = new List<String>{'Homeowners'};
+        payload.carrierCodes = new List<String>{'TRAVELERS'};
+        
+        String query = RI_AgentCarrierCredentialQueryHelper.buildCompleteQuery(payload);
+        
+        // Should contain state/product combo but NOT default
+        System.assert(query.contains('State__c IN (\'FL\')'), 'Should contain state condition');
+        System.assert(query.contains('Policy_Type__c IN (\'Homeowners\')'), 'Should contain policy type condition');
+        System.assert(!query.contains('Is_Default__c = true'), 'Should NOT contain default condition when combo exists');
     }
 
     @isTest
@@ -135,7 +154,14 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
     static void testBuildEscapedListEmpty() {
         List<String> input = new List<String>();
         String result = RI_AgentCarrierCredentialQueryHelper.buildEscapedList(input);
-        System.assertEquals('', result, 'Empty list should return empty string');
+        System.assertEquals(null, result, 'Empty list should return null');
+    }
+    
+    @isTest
+    static void testBuildEscapedListNull() {
+        List<String> input = null;
+        String result = RI_AgentCarrierCredentialQueryHelper.buildEscapedList(input);
+        System.assertEquals(null, result, 'Null list should return null');
     }
 
     @isTest
@@ -169,6 +195,43 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
         String expected = 'SELECT Id FROM Agent_Carrier_Credential__c WHERE Is_Deleted__c = false AND Agent__c = \'123\' LIMIT 500';
         String query = RI_AgentCarrierCredentialQueryHelper.buildFinalQuery(base, conditions);
         System.assertEquals(expected, query, 'Final query without conditions should match expected SOQL');
+    }
+    
+    @isTest
+    static void testBuildCompleteQueryWithEmptyLists() {
+        // Test the scenario that was causing the SOQL error
+        RI_EnigmaRequestPayload payload = new RI_EnigmaRequestPayload();
+        payload.agentId = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1].Id;
+        payload.states = new List<String>(); // Empty list
+        payload.policyTypes = new List<String>(); // Empty list
+        payload.carrierCodes = new List<String>(); // Empty list
+        
+        Test.startTest();
+        String query = RI_AgentCarrierCredentialQueryHelper.buildCompleteQuery(payload);
+        Test.stopTest();
+        
+        // Should build a valid query without IN () clauses
+        String expected = 'SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
+            'Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Default__c ' +
+            'FROM Agent_Carrier_Credential__c ' +
+            'WHERE Is_Deleted__c = false AND Agent__c = \'' + payload.agentId + '\' AND (Is_Default__c = true) LIMIT 500';
+        
+        System.assertEquals(expected, query, 'Query with empty lists should include default condition');
+        System.assert(query.contains('Is_Default__c = true'), 'Query should contain default condition when lists are empty');
+    }
+    
+    @isTest
+    static void testBuildStateProductOrDefaultConditionWithEmptyLists() {
+        // Test that the OR condition building handles empty lists correctly
+        String result = RI_AgentCarrierCredentialQueryHelper.buildStateProductOrDefaultCondition(
+            new List<String>(), // Empty states
+            new List<String>()   // Empty policy types
+        );
+        
+        // Should only contain the default condition, no combined condition
+        System.assertEquals('Is_Default__c = true', result, 'Should only contain default condition when lists are empty');
+        System.assert(!result.contains('State__c IN'), 'Should not contain state condition for empty states');
+        System.assert(!result.contains('Policy_Type__c IN'), 'Should not contain policy type condition for empty policy types');
     }
 
     @isTest
@@ -223,7 +286,7 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
             RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(invalidAgentId);
             System.assert(false, 'Should have thrown an exception for invalid length');
         } catch (IllegalArgumentException e) {
-            System.assert(e.getMessage().contains('length'), 'Should reject invalid length');
+            System.assert(e.getMessage().contains('Invalid Agent ID format'), 'Should reject invalid ID format');
         }
         Test.stopTest();
     }

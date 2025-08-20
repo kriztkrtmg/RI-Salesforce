@@ -78,8 +78,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     public static String buildBaseQuery(String agentId) {
         validateAgentId(agentId);
         
-        return String.format('SELECT {0} FROM Agent_Carrier_Credential__c WHERE {1} AND Agent__c = \'{2}\'',
-                           new List<String>{BASE_FIELDS, BASE_WHERE, String.escapeSingleQuotes(agentId)});
+        return 'SELECT ' + BASE_FIELDS + ' FROM Agent_Carrier_Credential__c WHERE ' + BASE_WHERE + ' AND Agent__c = \'' + String.escapeSingleQuotes(agentId) + '\'';
     }
 
     /**
@@ -120,7 +119,9 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     public static void addStateConditions(List<String> states, List<String> conditions) {
         if (hasValidValues(states)) {
             String escapedStates = buildEscapedList(states);
-            conditions.add('State__c IN (' + escapedStates + ')');
+            if (escapedStates != null) {
+                conditions.add('State__c IN (' + escapedStates + ')');
+            }
         }
     }
 
@@ -132,7 +133,9 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     public static void addPolicyTypeConditions(List<String> policyTypes, List<String> conditions) {
         if (hasValidValues(policyTypes)) {
             String escapedPolicyTypes = buildEscapedList(policyTypes);
-            conditions.add('Policy_Type__c IN (' + escapedPolicyTypes + ')');
+            if (escapedPolicyTypes != null) {
+                conditions.add('Policy_Type__c IN (' + escapedPolicyTypes + ')');
+            }
         }
     }
 
@@ -144,7 +147,9 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     public static void addCarrierCodeConditions(List<String> carrierCodes, List<String> conditions) {
         if (hasValidValues(carrierCodes)) {
             String escapedCarrierCodes = buildEscapedList(carrierCodes);
-            conditions.add('Carrier_Code__c IN (' + escapedCarrierCodes + ')');
+            if (escapedCarrierCodes != null) {
+                conditions.add('Carrier_Code__c IN (' + escapedCarrierCodes + ')');
+            }
         }
     }
 
@@ -166,11 +171,15 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     public static String buildStateProductOrDefaultCondition(List<String> states, List<String> policyTypes) {
         List<String> orConditions = new List<String>();
         
-        orConditions.add('Is_Default__c = true');
-        
         if (hasStateAndPolicyTypeValues(states, policyTypes)) {
+            // If we have state/product combo, query ONLY that (no defaults)
             String combinedCondition = buildCombinedStatePolicyCondition(states, policyTypes);
-            orConditions.add(combinedCondition);
+            if (combinedCondition != null) {
+                orConditions.add(combinedCondition);
+            }
+        } else {
+            // If NO state/product combo, query ONLY defaults
+            orConditions.add('Is_Default__c = true');
         }
         
         return String.join(orConditions, ' OR ');
@@ -196,8 +205,11 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         String stateCondition = buildEscapedList(states);
         String policyTypeCondition = buildEscapedList(policyTypes);
         
-        return String.format('(State__c IN ({0}) AND Policy_Type__c IN ({1}))',
-                           new List<String>{stateCondition, policyTypeCondition});
+        // Only build the condition if both parts are valid
+        if (stateCondition != null && policyTypeCondition != null) {
+            return '(State__c IN (' + stateCondition + ') AND Policy_Type__c IN (' + policyTypeCondition + '))';
+        }
+        return null;
     }
 
     /**
@@ -207,7 +219,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      */
     public static String buildEscapedList(List<String> values) {
         if (!hasValidValues(values)) {
-            return '';
+            return null; // Return null instead of empty string to indicate no values
         }
         
         List<String> escapedValues = new List<String>();
