@@ -2,14 +2,14 @@ import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import saveDocumentRequest from '@salesforce/apex/RI_DocumentRequestHandler.saveDocumentRequest';
 
-export default class Ri_DocumentRequestSection
- extends LightningElement {
+export default class Ri_DocumentRequestSection extends LightningElement {
   @api documents = [];
   @api policyId;
 
   @track documentRequestSearchText = '';
   @track additionalRequestedDocuments = [];
   @track selectedDocuments = []; // Array of _tempIds for selected documents
+  @track isLoading = false;
 
   connectedCallback() {
     this.resetComponentState();
@@ -31,11 +31,11 @@ export default class Ri_DocumentRequestSection
   }
 
   get isRequestButtonDisabled() {
-    return this.selectedDocuments.length === 0 && this.additionalRequestedDocuments.length === 0;
+    return this.isLoading || (this.selectedDocuments.length === 0 && this.additionalRequestedDocuments.length === 0);
   }
 
   get isAddButtonDisabled() {
-    return !this.documentRequestSearchText.trim();
+    return this.isLoading || !this.documentRequestSearchText.trim();
   }
 
   get totalDocumentsToRequest() {
@@ -111,6 +111,11 @@ export default class Ri_DocumentRequestSection
   }
 
   async handleSaveDocumentRequest() {
+    if (this.isLoading) {
+      return;
+    }
+
+    this.isLoading = true;
     try {
       if (!this.hasSelectedDocuments && this.additionalRequestedDocuments.length === 0) {
         this.showToast('Warning', 'No documents to request', 'warning');
@@ -147,6 +152,8 @@ export default class Ri_DocumentRequestSection
     } catch (error) {
       console.error('Error creating document request:', error);
       this.showToast('Error', `Failed to create document request: ${error.body?.message || error.message}`, 'error');
+    } finally {
+      this.isLoading = false;
     }
   }
 

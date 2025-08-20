@@ -806,10 +806,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       await updateRecord({ fields });
       
       // Update the local policy object to reflect the status change
-      this.policy = { ...this.policy, VRNA__Status__c: 'Written (Sold)' };
-      
-      this.showToast('Success', 'Policy submitted successfully', 'success');
-      
+      this.policy = { ...this.policy, VRNA__Status__c: 'Written (Sold)' };   
     } catch (error) {
       throw error; // Re-throw to be handled by the calling method
     }
