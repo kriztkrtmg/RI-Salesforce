@@ -51,7 +51,7 @@ public with sharing class RI_DocumentUploadControllerHelper {
             throw new IllegalArgumentException('Missing required parameters.');
         }
         documentUploadRequest.documentType = String.isEmpty(documentUploadRequest.documentType)
-            ? 'OTH'
+            ? (String.isEmpty(documentUploadRequest.fileType) ? 'OTH' : documentUploadRequest.fileType)
             : documentUploadRequest.documentType;
     }
 
