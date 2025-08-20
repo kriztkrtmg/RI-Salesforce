@@ -212,8 +212,8 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
         try {
           // Upload the documents (recordId will be automatically updated via the getter)
           await documentUploader.uploadAllFiles();
-           // Success message for submission with no documents to upload
-        this.showToast('Success', 'Underwriting submission created successfully (no documents to upload)', 'success');
+           // Success message for submission with documents uploaded successfully
+        this.showToast('Success', 'Underwriting submission created successfully', 'success');
          
         } catch (uploadError) {
           console.error('Document upload error:', uploadError);
@@ -221,7 +221,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
           this.showToast('Success', 'Underwriting submission created successfully (document upload failed)', 'success');
         }
       } else {
-         // Success message for submission with documents uploaded successfully
+         // Success message for submission with no documents to upload
          this.showToast('Success', 'Underwriting submission created successfully', 'success');
       }
       
