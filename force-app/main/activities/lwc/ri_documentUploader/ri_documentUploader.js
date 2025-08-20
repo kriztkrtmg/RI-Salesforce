@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Binod Mishra
  * @group             : 
- * @last modified on  : 08-19-2025
+ * @last modified on  : 08-20-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -205,6 +205,10 @@ export default class RiDocumentUploader extends LightningElement {
             if (this.isErrorAndOmissionChecked) {
                 this.handleCreateEvent(fileData.name, result.docId);
             }
+            
+            // Show success message for document upload
+            this.showToast('Success', `Document uploaded successfully`, 'success');
+            
             // Dispatch event for successful upload
             this.dispatchEvent(new CustomEvent('uploadsuccess', {
                 detail: {
