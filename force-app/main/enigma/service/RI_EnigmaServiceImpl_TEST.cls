@@ -302,7 +302,7 @@ private class RI_EnigmaServiceImpl_TEST {
         
         Test.startTest();
         try {
-            Set<String> result = service.getCarrierCodesThatHaveCredentials(null);
+            service.getCarrierCodesThatHaveCredentials(null);
             System.assert(false, 'Should have thrown an exception for null payload');
         } catch (Exception e) {
             System.assert(e.getMessage() != null, 'Should throw exception for null payload');
