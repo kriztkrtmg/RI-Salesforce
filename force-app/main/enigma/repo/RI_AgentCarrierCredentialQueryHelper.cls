@@ -125,12 +125,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      * @param conditions List to add conditions to.
      */
     public static void addStateConditions(List<String> states, List<String> conditions) {
-        if (hasValidValues(states)) {
-            String escapedStates = buildEscapedList(states);
-            if (escapedStates != null) {
-                conditions.add('State__c IN (' + escapedStates + ')');
-            }
-        }
+        addListCondition(states, conditions, 'State__c');
     }
 
     /**
@@ -139,12 +134,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      * @param conditions List to add conditions to.
      */
     public static void addPolicyTypeConditions(List<String> policyTypes, List<String> conditions) {
-        if (hasValidValues(policyTypes)) {
-            String escapedPolicyTypes = buildEscapedList(policyTypes);
-            if (escapedPolicyTypes != null) {
-                conditions.add('Policy_Type__c IN (' + escapedPolicyTypes + ')');
-            }
-        }
+        addListCondition(policyTypes, conditions, 'Policy_Type__c');
     }
 
     /**
@@ -153,11 +143,23 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      * @param conditions List to add conditions to.
      */
     public static void addCarrierCodeConditions(List<String> carrierCodes, List<String> conditions) {
-        if (hasValidValues(carrierCodes)) {
-            String escapedCarrierCodes = buildEscapedList(carrierCodes);
-            if (escapedCarrierCodes != null) {
-                conditions.add('Carrier_Code__c IN (' + escapedCarrierCodes + ')');
-            }
+        addListCondition(carrierCodes, conditions, 'Carrier_Code__c');
+    }
+
+    /**
+     * @description Generic method to add list-based filter conditions.
+     * @param values List of values to filter by.
+     * @param conditions List to add conditions to.
+     * @param fieldName The field name to filter on.
+     */
+    private static void addListCondition(List<String> values, List<String> conditions, String fieldName) {
+        if (!hasValidValues(values)) {
+            return;
+        }
+        
+        String escapedValues = buildEscapedList(values);
+        if (escapedValues != null) {
+            conditions.add(fieldName + ' IN (' + escapedValues + ')');
         }
     }
 
@@ -177,20 +179,11 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      * @return String The OR condition string.
      */
     public static String buildStateProductOrDefaultCondition(List<String> states, List<String> policyTypes) {
-        List<String> orConditions = new List<String>();
-        
         if (hasStateAndPolicyTypeValues(states, policyTypes)) {
-            // If we have state/product combo, query ONLY that (no defaults)
-            String combinedCondition = buildCombinedStatePolicyCondition(states, policyTypes);
-            if (combinedCondition != null) {
-                orConditions.add(combinedCondition);
-            }
-        } else {
-            // If NO state/product combo, query ONLY defaults
-            orConditions.add('Is_Default__c = true');
+            return buildCombinedStatePolicyCondition(states, policyTypes);
         }
-
-        return String.join(orConditions, ' OR ');
+        
+        return 'Is_Default__c = true';
     }
 
     /**
@@ -213,11 +206,11 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         String stateCondition = buildEscapedList(states);
         String policyTypeCondition = buildEscapedList(policyTypes);
         
-        // Only build the condition if both parts are valid
-        if (stateCondition != null && policyTypeCondition != null) {
-            return '(State__c IN (' + stateCondition + ') AND Policy_Type__c IN (' + policyTypeCondition + '))';
+        if (stateCondition == null || policyTypeCondition == null) {
+            return null;
         }
-        return null;
+        
+        return '(State__c IN (' + stateCondition + ') AND Policy_Type__c IN (' + policyTypeCondition + '))';
     }
 
     /**
@@ -227,10 +220,21 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      */
     public static String buildEscapedList(List<String> values) {
         if (!hasValidValues(values)) {
-            return null; // Return null instead of empty string to indicate no values
+            return null;
         }
 
+        List<String> escapedValues = buildEscapedValuesList(values);
+        return String.join(escapedValues, ',');
+    }
+
+    /**
+     * @description Builds a list of escaped values.
+     * @param values List of strings to escape.
+     * @return List<String> List of escaped values.
+     */
+    private static List<String> buildEscapedValuesList(List<String> values) {
         List<String> escapedValues = new List<String>();
+        
         for (String value : values) {
             if (String.isNotBlank(value)) {
                 validateInputSecurity(value, 'filter values');
@@ -238,7 +242,8 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
                 escapedValues.add('\'' + escapedValue + '\'');
             }
         }
-        return String.join(escapedValues, ',');
+        
+        return escapedValues;
     }
 
     /**
@@ -249,9 +254,11 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      */
     public static String buildFinalQuery(String baseQuery, List<String> conditions) {
         String query = baseQuery;
+        
         if (!conditions.isEmpty()) {
             query += ' AND ' + String.join(conditions, ' AND ');
         }
+        
         query += ' LIMIT ' + MAX_QUERY_LIMIT;
         return query;
     }
