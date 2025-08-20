@@ -2,19 +2,12 @@ import { LightningElement, track } from 'lwc';
 export default class RiQuickSubmissionCAOController extends LightningElement {
     accountRecord;
     policyRecord;
-    @track entryMode = 'existing';
-
-    get lobOptions() {
-        return [
-            { label: 'Personal', value: 'Personal' },
-            { label: 'Commercial', value: 'Commercial' }
-        ];
-    }
+    @track entryMode = 'manual';
 
     get entryModeOptions() {
         return [
-            { label: 'Start with an existing account', value: 'existing' },
-            { label: 'Add details manually', value: 'manual' }
+            { label: 'Add details manually', value: 'manual' },
+            { label: 'Start with an existing account', value: 'existing' }
         ];
     }
 

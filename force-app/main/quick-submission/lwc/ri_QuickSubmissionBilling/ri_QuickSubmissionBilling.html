@@ -2,9 +2,6 @@
     <form onsubmit={handleSaveAndContinue}>
         <div class="form-container">
             <h3 class="form-title">Provide The Billing Information</h3>
-            <p class="form-subtitle">
-                Once you create an account, you cannot change the insurance type.
-            </p>
             <div class="form-section" style="margin-bottom: 0.5rem">
                 <p class="form-header">Billing Information</p>
 
@@ -57,16 +54,19 @@
                         data-id="initialAmountCollected"
                     ></lightning-input>
 
-                    <lightning-input
-                        type="checkbox"
-                        label="Billed via Broker?"
-                        name="billedViaBroker"
-                        checked={localFormData.billedViaBroker}
-                        onchange={handleFieldChange}
-                    ></lightning-input>
-                    <lightning-helptext
-                        content="Check this box if you're working with a broker/MGA"
-                    ></lightning-helptext>
+                    <div>
+
+                        <lightning-input
+                            type="checkbox"
+                            label="Billed via Broker?"
+                            name="billedViaBroker"
+                            checked={localFormData.billedViaBroker}
+                            onchange={handleFieldChange}
+                        ></lightning-input>
+                        <lightning-helptext
+                            content="Check this box if you're working with a broker/MGA"
+                        ></lightning-helptext>
+                    </div>
 
                     <lightning-record-picker
                         label="Billing Company"
