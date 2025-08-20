@@ -58,8 +58,7 @@ private class RI_QuoteAssistController_TEST {
                 quoteSpecialist.Id,
                 'Quote Only',
                 'Test Carrier 1\nTest Carrier 2',
-                'Additional test information',
-                ''
+                'Additional test information'
             );
             Test.stopTest();
 
@@ -112,53 +111,6 @@ private class RI_QuoteAssistController_TEST {
     }
 
     /**
-     * @description Test Quote Assist task creation with file attachments
-     */
-    @isTest
-    static void testProcessQuoteAssistWithFiles() {
-        User adminUser = getAdminUser();
-        System.runAs(adminUser) {
-            VRNA__Policy__c policy = [SELECT Id, Name FROM VRNA__Policy__c LIMIT 1];
-            User quoteSpecialist = [SELECT Id FROM User WHERE Email = 'quotespecialist@test.com' LIMIT 1];
-
-            // Create test ContentVersion (file)
-            ContentVersion cv = new ContentVersion();
-            cv.Title = 'Test Document';
-            cv.PathOnClient = 'test.pdf';
-            cv.VersionData = Blob.valueOf('Test file content');
-            cv.IsMajorVersion = true;
-            insert cv;
-
-            // Re-query to retrieve ContentDocumentId populated by the platform
-            ContentVersion reloadedCv = [SELECT Id, ContentDocumentId FROM ContentVersion WHERE Id = :cv.Id];
-            Id cdId = reloadedCv.ContentDocumentId;
-
-            Test.startTest();
-            Id taskId = RI_QuoteAssistController.processQuoteAssist(
-                policy.Id,
-                quoteSpecialist.Id,
-                'Quote & Bind',
-                'Test Carrier',
-                'Test additional info',
-                JSON.serialize(new List<String>{ String.valueOf(cdId) })
-            );
-            Test.stopTest();
-
-            System.assertNotEquals(null, taskId, 'Task ID should not be null');
-
-            // Verify ContentDocumentLink was created
-            List<ContentDocumentLink> links = [
-                SELECT Id, ContentDocumentId, LinkedEntityId
-                FROM ContentDocumentLink
-                WHERE LinkedEntityId = :taskId
-            ];
-
-            System.assertEquals(1, links.size(), 'Should have one file linked to the task');
-            System.assertEquals(cdId, links[0].ContentDocumentId, 'File should be linked to the task');
-        }
-    }
-
-    /**
      * @description Test Quote Assist task creation for Written policy (should create remarket shell)
      */
     @isTest
@@ -179,8 +131,7 @@ private class RI_QuoteAssistController_TEST {
                 quoteSpecialist.Id,
                 'Quote Only',
                 'Test Carrier',
-                'Test info',
-                ''
+                'Test info'
             );
             Test.stopTest();
 
@@ -249,8 +200,7 @@ private class RI_QuoteAssistController_TEST {
                 quoteSpecialist.Id,
                 'Quote Only',
                 'Test Carrier',
-                'Test info',
-                ''
+                'Test info'
             );
             Test.stopTest();
 
@@ -308,8 +258,7 @@ private class RI_QuoteAssistController_TEST {
                 quoteSpecialist.Id,
                 'Quote Only',
                 'Test Carrier',
-                'Test info',
-                ''
+                'Test info'
             );
             Test.stopTest();
 
@@ -341,8 +290,7 @@ private class RI_QuoteAssistController_TEST {
                     quoteSpecialist.Id,
                     'Quote Only',
                     'Test Carrier',
-                    'Test info',
-                    ''
+                    'Test info'
                 );
                 System.assert(false, 'Should have thrown an exception');
             } catch (AuraHandledException e) {
@@ -372,8 +320,7 @@ private class RI_QuoteAssistController_TEST {
                     fakeUserId,
                     'Quote Only',
                     'Test Carrier',
-                    'Test info',
-                    ''
+                    'Test info'
                 );
                 System.assert(false, 'Should have thrown an exception');
             } catch (AuraHandledException e) {
@@ -406,8 +353,7 @@ private class RI_QuoteAssistController_TEST {
                 quoteSpecialist.Id,
                 'Quote & Bind',
                 'Test Carrier',
-                'Test info',
-                ''
+                'Test info'
             );
             Test.stopTest();
 
@@ -484,99 +430,12 @@ private class RI_QuoteAssistController_TEST {
                 quoteSpecialist.Id,
                 'Quote Only',
                 'Test Carrier',
-                'Info',
-                ''
+                'Info'
             );
             Test.stopTest();
 
             Task createdTask = [SELECT Id, WhatId FROM Task WHERE Id = :taskId];
             System.assertEquals(otherPolicy.Id, createdTask.WhatId, 'Fallback should link task to same policy');
-        }
-    }
-
-    /**
-     * @description Test document service behavior with empty array JSON (no links created)
-     */
-    @isTest
-    static void testProcessQuoteAssistWithEmptyFileArray() {
-        User adminUser = getAdminUser();
-        System.runAs(adminUser) {
-            VRNA__Policy__c policy = [SELECT Id, Name FROM VRNA__Policy__c LIMIT 1];
-            User quoteSpecialist = [SELECT Id FROM User WHERE Email = 'quotespecialist@test.com' LIMIT 1];
-
-            Test.startTest();
-            Id taskId = RI_QuoteAssistController.processQuoteAssist(
-                policy.Id,
-                quoteSpecialist.Id,
-                'Quote Only',
-                'Test Carrier',
-                'Info',
-                '[]'
-            );
-            Test.stopTest();
-
-            List<ContentDocumentLink> links = [SELECT Id FROM ContentDocumentLink WHERE LinkedEntityId = :taskId];
-            System.assertEquals(0, links.size(), 'No files should be linked when empty array provided');
-        }
-    }
-
-    /**
-     * @description Test document service behavior with invalid JSON (parse error -> no links)
-     */
-    @isTest
-    static void testProcessQuoteAssistWithInvalidJson() {
-        User adminUser = getAdminUser();
-        System.runAs(adminUser) {
-            VRNA__Policy__c policy = [SELECT Id, Name FROM VRNA__Policy__c LIMIT 1];
-            User quoteSpecialist = [SELECT Id FROM User WHERE Email = 'quotespecialist@test.com' LIMIT 1];
-
-            Test.startTest();
-            Id taskId = RI_QuoteAssistController.processQuoteAssist(
-                policy.Id,
-                quoteSpecialist.Id,
-                'Quote Only',
-                'Test Carrier',
-                'Info',
-                'not a json'
-            );
-            Test.stopTest();
-
-            List<ContentDocumentLink> links = [SELECT Id FROM ContentDocumentLink WHERE LinkedEntityId = :taskId];
-            System.assertEquals(0, links.size(), 'No files should be linked when invalid JSON provided');
-        }
-    }
-
-    /**
-     * @description Test document service error path when invalid document Id causes link failure
-     */
-    @isTest
-    static void testProcessQuoteAssistWithInvalidDocumentIds() {
-        User adminUser = getAdminUser();
-        System.runAs(adminUser) {
-            VRNA__Policy__c policy = [SELECT Id, Name FROM VRNA__Policy__c LIMIT 1];
-            User quoteSpecialist = [SELECT Id FROM User WHERE Email = 'quotespecialist@test.com' LIMIT 1];
-
-            Id bogusDocId = RI_TestUtility.getFakeId(ContentDocument.SObjectType);
-
-            Test.startTest();
-            try {
-                RI_QuoteAssistController.processQuoteAssist(
-                    policy.Id,
-                    quoteSpecialist.Id,
-                    'Quote Only',
-                    'Test Carrier',
-                    'Info',
-                    JSON.serialize(new List<String>{ String.valueOf(bogusDocId) })
-                );
-                System.assert(false, 'Should have thrown an exception due to invalid document id');
-            } catch (AuraHandledException e) {
-                System.assert(
-                    e.getMessage().contains('Error creating Quote Assist task') ||
-                    e.getMessage().contains('Error linking documents'),
-                    'Error should be related to document linking'
-                );
-            }
-            Test.stopTest();
         }
     }
 
@@ -609,8 +468,7 @@ private class RI_QuoteAssistController_TEST {
                 quoteSpecialist.Id,
                 'Quote Only',
                 'Test Carrier',
-                'Test info',
-                ''
+                'Test info'
             );
             Test.stopTest();
 

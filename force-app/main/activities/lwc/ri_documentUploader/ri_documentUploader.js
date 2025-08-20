@@ -3,7 +3,7 @@
  * @author            : Binod Mishra
  * @group             : 
  * @last modified on  : 08-20-2025
- * @last modified by  : Sumee
+ * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -60,25 +60,41 @@ export default class RiDocumentUploader extends LightningElement {
 	}
 
     handleDocumentTypeChange(event) {
-		this.documentType = event.detail.value;
-	}
+        this.documentType = event.detail.value;
+    }
+
+    getDocumentTypeLabel(value) {
+        if (!value || !this.documentTypeOptions) return '';
+        const option = this.documentTypeOptions.find(opt => opt.value === value);
+        return option ? option.label : value;
+    }
+
 
     @api
     async uploadAllFiles() {
+        // Check if we have a valid recordId
+        if (!this.recordId) {
+            this.fileError = 'No record ID provided for document upload';
+            return Promise.reject(new Error('No record ID provided for document upload'));
+        }
 
-        if (this.isUploadRequired) {
-            if (this.selectedFiles.length === 0 || this.documentType === null) {
-                this.fileError = 'Please select a document type and upload at least one file';
-                return Promise.reject(new Error('No files uploaded'));
-            }
+        if (this.isUploadRequired && this.selectedFiles.length === 0) {
+            this.fileError = 'Please upload at least one file';
+            console.error('No files selected for upload');
+            return Promise.reject(new Error('No files uploaded'));
         }
         this.fileError = '';
+
+        if (this.selectedFiles.length === 0) {
+            return Promise.resolve();
+        }
 
         this.isUploading = true;
         try {
             await this.uploadFilesSequentially(this.selectedFiles);
             console.log('Documents uploaded successfully');
             this.selectedFiles = [];
+            this.documentType = ''; // Clear the main document type field
             await this.loadExistingDocuments();
             return Promise.resolve();
         } catch (error) {
@@ -142,7 +158,9 @@ export default class RiDocumentUploader extends LightningElement {
             const newFiles = Array.from(files).map(file => ({
                 name: file.name,
                 file: file,
-                extension: file.name.split('.').pop()
+                extension: file.name.split('.').pop(),
+                documentType: this.documentType, // Store document type with each file
+                documentTypeLabel: this.getDocumentTypeLabel(this.documentType) // Store document type label
             }));
             this.selectedFiles = [...this.selectedFiles, ...newFiles];
         }
@@ -169,7 +187,7 @@ export default class RiDocumentUploader extends LightningElement {
                 fileName: fileData.name,
                 fileExtension: fileData.extension,
                 recordId: this.recordId,
-                documentType: this.documentType,
+                documentType: fileData.documentType, // Use the documentType from the fileData
                 notes: this.comments,
                 customDocumentTypeName: this.customDocumentTypeName
             };
@@ -212,10 +230,10 @@ export default class RiDocumentUploader extends LightningElement {
             // Dispatch event for successful upload
             this.dispatchEvent(new CustomEvent('uploadsuccess', {
                 detail: {
-                    documentType: this.documentType,
+                    documentType: fileData.documentType, // Use the documentType from the fileData
                     fileName: fileData.name,
                     complianceData: {
-                        documentsRelatedRisk: this.documentType,
+                        documentsRelatedRisk: fileData.documentType, // Use the documentType from the fileData
                         policyDocumentsUploaded: true,
                         uploadDate: new Date().toISOString(),
                         documentStatus: 'Uploaded'
@@ -283,6 +301,11 @@ export default class RiDocumentUploader extends LightningElement {
     }
 
     get isTypeNotSelected() {
+        // Check if any files don't have document types when files are selected
+        if (this.selectedFiles.length > 0) {
+            return this.selectedFiles.some(file => !file.documentType);
+        }
+        // If no files selected, check the main document type
         return this.documentType === null || this.documentType === '' || this.documentType === undefined;
     }
 
