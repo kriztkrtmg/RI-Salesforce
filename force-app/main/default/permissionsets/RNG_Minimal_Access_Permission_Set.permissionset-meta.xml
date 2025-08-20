@@ -1516,6 +1516,10 @@
         <apexClass>RI_EnigmaController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>RI_EnigmaUtilityController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>Carrier_Credential_Management__mdt</name>

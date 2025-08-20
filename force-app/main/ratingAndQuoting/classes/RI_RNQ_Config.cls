@@ -10,6 +10,12 @@ public class RI_RNQ_Config {
 		'Flood' => 'FLOOD'
 	};
 
+	public static final Map<String, String> LOB_POLICY_TYPE_MAPPING = new Map<String, String>{
+		'HOME' => 'Homeowners',
+		'AUTO' => 'Personal Auto',
+		'FLOOD' => 'Flood'
+	};
+
 	public static final Map<String, String> APPOINTMENT_STATUS_MAPPING = new Map<String, String>{
 		
 		'Completed; Appointed' => 'Appointed',

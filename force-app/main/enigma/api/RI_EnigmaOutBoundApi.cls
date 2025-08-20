@@ -23,6 +23,10 @@ global with sharing class RI_EnigmaOutBoundApi {
         RI_EnigmaRequestPayload requestWrapper;
         try {
             requestWrapper = (RI_EnigmaRequestPayload) JSON.deserialize(payload, RI_EnigmaRequestPayload.class);
+            //convert lob code to policy type
+            requestWrapper.policyTypes = convertLOBCodeToPolicyType(requestWrapper.policyTypes);
+
+            System.debug('requestWrapper: ' + JSON.serialize(requestWrapper));
         } catch (Exception e) {
             response.statusCode = 400;
             response.responseBody = Blob.valueOf(e.getMessage());
@@ -38,5 +42,14 @@ global with sharing class RI_EnigmaOutBoundApi {
             response.responseBody = Blob.valueOf(e.getMessage());
             return;
         }
+    }
+
+    global static List<String> convertLOBCodeToPolicyType(List<String> lobCodes) {
+        List<String> policyTypes = new List<String>();
+        //update policy type to lob code
+        for (String lobCode : lobCodes) {
+            policyTypes.add(RI_RNQ_Config.LOB_POLICY_TYPE_MAPPING.get(lobCode));
+        }
+        return policyTypes;
     }
 }

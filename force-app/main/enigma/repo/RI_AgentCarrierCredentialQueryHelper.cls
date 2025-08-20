@@ -38,14 +38,12 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      * @param context Context description for error messages.
      */
     private static void validateInputSecurity(String inputValue, String context) {
-        if (String.isBlank(inputValue)) {
-            return;
-        }
-
-        String lowerInput = inputValue.toLowerCase();
-        for (String pattern : MALICIOUS_PATTERNS) {
-            if (lowerInput.contains(pattern)) {
-                throw new AuraHandledException('Potentially malicious input detected in ' + context);
+        if (!String.isBlank(inputValue)) {
+            String lowerInput = inputValue.toLowerCase();
+            for (String pattern : MALICIOUS_PATTERNS) {
+                if (lowerInput.contains(pattern)) {
+                    throw new AuraHandledException('Potentially malicious input detected in ' + context);
+                }
             }
         }
     }
@@ -55,11 +53,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      * @param agentId The ID of the agent to validate.
      */
     private static void validateAgentId(String agentId) {
-        if (String.isBlank(agentId)) {
-            throw new IllegalArgumentException('Agent ID cannot be null or empty');
-        }
-
-        if (!isValidSalesforceId(agentId)) {
+        if (String.isBlank(agentId) || !isValidSalesforceId(agentId)) {
             throw new IllegalArgumentException('Invalid Agent ID format');
         }
 
@@ -184,6 +178,23 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         }
         
         return 'Is_Default__c = true';
+    }
+
+    /**
+     * @description Builds a query for default credentials with dynamic agent ID and carrier codes.
+     * @param requestPayload The request payload containing filter criteria.
+     * @return String The complete default query with agent and carrier filters.
+     */
+    public static String buildDefaultCredentialsQuery(RI_EnigmaRequestPayload requestPayload) {
+        String query = buildBaseQuery(requestPayload.agentId);
+        
+        if (hasValidValues(requestPayload.carrierCodes)) {
+            String escapedCarrierList = buildEscapedList(requestPayload.carrierCodes);
+            query += ' AND Carrier_Code__c IN (' + escapedCarrierList + ')';
+        }
+        query += ' AND Is_Default__c = true';
+        query += ' LIMIT ' + MAX_QUERY_LIMIT;
+        return query;
     }
 
     /**

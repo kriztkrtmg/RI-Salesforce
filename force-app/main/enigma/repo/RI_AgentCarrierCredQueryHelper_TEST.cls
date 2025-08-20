@@ -329,4 +329,59 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
         }
         Test.stopTest();
     }
+
+    @isTest
+    static void testBuildDefaultCredentialsQuery() {
+        // Test the new buildDefaultCredentialsQuery method
+        String agentId = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1].Id;
+        List<String> carrierCodes = new List<String>{'TRAVELERS', 'STATE_FARM'};
+
+        RI_EnigmaRequestPayload payload = new RI_EnigmaRequestPayload();
+        payload.agentId = agentId;
+        payload.carrierCodes = carrierCodes;
+        
+        String query = RI_AgentCarrierCredentialQueryHelper.buildDefaultCredentialsQuery(payload);
+        
+        // Should contain base query elements
+        System.assert(query.contains('SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Default__c'), 'Should contain base fields');
+        System.assert(query.contains('FROM Agent_Carrier_Credential__c'), 'Should contain from clause');
+        System.assert(query.contains('Is_Deleted__c = false'), 'Should contain deleted filter');
+        System.assert(query.contains('Agent__c = \'' + agentId + '\''), 'Should contain agent filter');
+        System.assert(query.contains('Carrier_Code__c IN (\'TRAVELERS\',\'STATE_FARM\')'), 'Should contain carrier codes filter');
+        System.assert(query.contains('Is_Default__c = true'), 'Should contain default filter');
+        System.assert(query.contains('LIMIT 500'), 'Should contain limit');
+    }
+
+    @isTest
+    static void testBuildDefaultCredentialsQueryWithNullCarrierCodes() {
+        // Test with null carrier codes
+        String agentId = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1].Id;
+        
+        RI_EnigmaRequestPayload payload = new RI_EnigmaRequestPayload();
+        payload.agentId = agentId;
+        payload.carrierCodes = null;
+        
+        String query = RI_AgentCarrierCredentialQueryHelper.buildDefaultCredentialsQuery(payload);
+        
+        // Should not contain carrier codes filter
+        System.assert(!query.contains('Carrier_Code__c IN'), 'Should not contain carrier codes filter when null');
+        System.assert(query.contains('Is_Default__c = true'), 'Should contain default filter');
+    }
+
+    @isTest
+    static void testBuildDefaultCredentialsQueryWithEmptyCarrierCodes() {
+        // Test with empty carrier codes
+        String agentId = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1].Id;
+        List<String> carrierCodes = new List<String>();
+        
+        RI_EnigmaRequestPayload payload = new RI_EnigmaRequestPayload();
+        payload.agentId = agentId;
+        payload.carrierCodes = carrierCodes;
+        
+        String query = RI_AgentCarrierCredentialQueryHelper.buildDefaultCredentialsQuery(payload);
+        
+        // Should not contain carrier codes filter
+        System.assert(!query.contains('Carrier_Code__c IN'), 'Should not contain carrier codes filter when empty');
+        System.assert(query.contains('Is_Default__c = true'), 'Should contain default filter');
+    }
 } 
