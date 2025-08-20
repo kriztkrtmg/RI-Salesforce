@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : Sumee
+  @group             : 
+  @last modified on  : 08-19-2025
+  @last modified by  : Sumee
+-->
 <template>
     <!-- HEADER -->
     <header class="slds-modal__header">
@@ -342,6 +349,24 @@
                                 {targetPremiumError}
                             </div>
                         </template>
+                    </div>
+                </div>
+            </lightning-accordion-section>
+
+            <!-- DOCUMENTS SECTION -->
+            <lightning-accordion-section name="documents" label="Supporting Documents">
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-1">
+                        <c-ri_document-uploader
+                            record-id={documentUploaderRecordId}
+                            comments="Supporting documents for underwriting submission"
+                            show-upload-button="false"
+                            show-document-type="true"
+                            is-multiple="true"
+                            is-upload-required="false"
+                            show-error-and-omission-toggle="false"
+                            ref="documentUploader"
+                        ></c-ri_document-uploader>
                     </div>
                 </div>
             </lightning-accordion-section>

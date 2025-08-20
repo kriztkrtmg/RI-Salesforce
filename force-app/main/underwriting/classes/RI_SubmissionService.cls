@@ -7,8 +7,9 @@ public with sharing class RI_SubmissionService {
     /**
      * @description Creates a new Underwriting_Submission__c record.
      * @param request The submission request containing all necessary data.
+     * @return The ID of the created submission record.
      */
-    public static void createSubmission(SubmissionRequest request) {
+    public static Id createSubmission(SubmissionRequest request) {
         validateCreateAccess();
 
         try {
@@ -19,7 +20,7 @@ public with sharing class RI_SubmissionService {
             updatePolicy(request.policy, request.data);
 
             SubmissionData submissionData = createSubmissionData(request.policy, request.data, user, queueId);
-            createSubmissionRecord(submissionData);
+            return createSubmissionRecord(submissionData);
         } catch (Exception e) {
             throw new RI_SubmitToUnderwriterException(e.getMessage());
         }
@@ -77,8 +78,9 @@ public with sharing class RI_SubmissionService {
     /**
      * @description Creates the submission record.
      * @param submissionData The submission data object.
+     * @return The ID of the created submission record.
      */
-    private static void createSubmissionRecord(SubmissionData submissionData) {
+    private static Id createSubmissionRecord(SubmissionData submissionData) {
         Underwriting_Submission__c underwriterSubmission = new Underwriting_Submission__c(
             Policy__c = submissionData.policyId,
             Reason_for_Submitting_to_Underwriter__c = submissionData.submissionReason,
@@ -91,6 +93,7 @@ public with sharing class RI_SubmissionService {
             OwnerId = submissionData.queueId
         );
         insert underwriterSubmission;
+        return underwriterSubmission.Id;
     }
 
     /**
