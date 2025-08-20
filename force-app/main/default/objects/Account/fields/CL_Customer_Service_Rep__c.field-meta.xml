@@ -21,7 +21,7 @@
         <isOptional>false</isOptional>
     </lookupFilter>
     <referenceTo>User</referenceTo>
-    <relationshipName>Accounts_CSR</relationshipName>
+    <relationshipName>Accounts_CL_CSR</relationshipName>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <type>Lookup</type>

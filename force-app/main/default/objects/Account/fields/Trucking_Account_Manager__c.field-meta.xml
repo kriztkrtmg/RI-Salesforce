@@ -19,7 +19,7 @@
         <isOptional>false</isOptional>
     </lookupFilter>
     <referenceTo>User</referenceTo>
-    <relationshipName>Accounts</relationshipName>
+    <relationshipName>Accounts_Trucking_Account_Manager</relationshipName>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <type>Lookup</type>
