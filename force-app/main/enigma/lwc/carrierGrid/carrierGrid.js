@@ -16,6 +16,7 @@ export default class CarrierGrid extends LightningElement {
             .then(result => {
                 this.carriers = result;
                 this.filteredCarriers = result;
+                this.filteredCarriers.sort((a, b) => a.carrierCode.localeCompare(b.carrierCode));
             })
             .catch(error => {
                 console.error('Error fetching carriers:', error);

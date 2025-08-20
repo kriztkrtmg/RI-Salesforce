@@ -8,4 +8,10 @@
     gap: 24px;
     justify-content: center;
     max-width: 1400px;
+}
+
+.slds-col > c-carrier-card {
+	display: block;
+	height: 100%;
+	width: 100%;
 } 

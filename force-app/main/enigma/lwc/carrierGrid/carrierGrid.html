@@ -1,18 +1,21 @@
 <template>
-    <c-carrier-search-bar onsearch={handleSearch}></c-carrier-search-bar>
-    <div class="grid slds-container_center slds-grid_align-center">
+    <div class="slds-grid slds-wrap slds-grid_pull-padded">
+        <div class="slds-col slds-size_1-of-1 slds-p-around_small">
+            <c-carrier-search-bar onsearch={handleSearch}></c-carrier-search-bar>
+        </div>
         <template for:each={filteredCarriers} for:item="carrier">
-            <c-carrier-card
-                key={carrier.id}
-                logo-url={carrier.carrierLogoUrl}
-                carrier-name={carrier.carrierName}
-                carrier-code={carrier.carrierCode}
-                carrier-url={carrier.carrierLoginUrl}
-                login-set={carrier.atLeastOneCredentialRecordSaved}
-                product-types={carrier.policyTypes}
-                state-count={carrier.states.length}
-                onlogin={handleLogin}
-            ></c-carrier-card>
+            <div key={carrier.id} class="slds-col slds-p-around_small slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                <c-carrier-card
+                    logo-url={carrier.carrierLogoUrl}
+                    carrier-name={carrier.carrierName}
+                    carrier-code={carrier.carrierCode}
+                    carrier-url={carrier.carrierLoginUrl}
+                    login-set={carrier.atLeastOneCredentialRecordSaved}
+                    product-types={carrier.policyTypes}
+                    state-count={carrier.states.length}
+                    onlogin={handleLogin}
+                ></c-carrier-card>
+            </div>
         </template>
     </div>
 </template> 
