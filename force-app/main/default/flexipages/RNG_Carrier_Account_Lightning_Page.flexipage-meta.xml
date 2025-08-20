@@ -751,6 +751,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_AccountAORInfo</componentName>
+                <identifier>c_ri_AccountAORInfo</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
                     <value>Facet-e42ee661-1a24-43f1-b89b-9a21a2ef89e8</value>

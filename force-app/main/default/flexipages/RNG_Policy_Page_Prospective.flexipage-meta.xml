@@ -306,7 +306,7 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>VRNA__Policy__c.Submit_to_UW</value>
+                            <value>VRNA__Policy__c.Submit_to_Underwriters_Smart</value>
                             <visibilityRule>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
