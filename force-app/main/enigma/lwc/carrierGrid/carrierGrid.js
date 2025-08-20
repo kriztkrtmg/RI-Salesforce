@@ -1,5 +1,5 @@
 import { LightningElement, track, api } from 'lwc';
-import getRaterEnabledCarriers from '@salesforce/apex/RI_EnigmaController.getRaterEnabledCarriers';
+import getRaterEnabledCarriers from '@salesforce/apex/RI_EnigmaUtilityController.getRaterEnabledCarriers';
 
 export default class CarrierGrid extends LightningElement {
     @track carriers = [];

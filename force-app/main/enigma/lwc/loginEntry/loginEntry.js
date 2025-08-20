@@ -1,10 +1,10 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
-import getLabels from '@salesforce/apex/RI_EnigmaController.getLabels';
+import getLabels from '@salesforce/apex/RI_EnigmaUtilityController.getLabels';
 import saveCredential from '@salesforce/apex/RI_EnigmaController.saveCredential';
 import editCredential from '@salesforce/apex/RI_EnigmaController.editCredential';
-import credentialExistsForStateAndLob from '@salesforce/apex/RI_EnigmaController.credentialExistsForStateAndLob';
+import credentialExistsForStateAndLob from '@salesforce/apex/RI_EnigmaUtilityController.credentialExistsForStateAndLob';
 import viewPassword from '@salesforce/apex/RI_QuotingCredsController.viewPassword';
 
 export default class LoginEntry extends LightningElement {
