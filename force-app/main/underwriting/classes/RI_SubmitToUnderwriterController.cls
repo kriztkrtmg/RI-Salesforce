@@ -19,10 +19,11 @@ public with sharing class RI_SubmitToUnderwriterController {
     /**
      * @description Persists only the underwriter's inputs back to the Policy record.
      * @param data              the data to persist
+     * @return The ID of the created submission record
      * @throws RI_SubmitToUnderwriterException if policyId is null or user lacks update access to Policy
      */
     @AuraEnabled
-    public static void saveUnderwriterInfo(Map<String, Object> data) {
+    public static Id saveUnderwriterInfo(Map<String, Object> data) {
         try {
             validateUpdateAccess(data);
             Id policyId = (Id) data.get('policyId');
@@ -30,7 +31,7 @@ public with sharing class RI_SubmitToUnderwriterController {
             validatePolicyStatus(policy);
 
             RI_SubmissionService.SubmissionRequest request = new RI_SubmissionService.SubmissionRequest(policy, data);
-            RI_SubmissionService.createSubmission(request);
+            return RI_SubmissionService.createSubmission(request);
         } catch (Exception e) {
             throw new RI_SubmitToUnderwriterException(e.getMessage());
         }

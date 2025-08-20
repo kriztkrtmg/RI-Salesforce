@@ -62,7 +62,7 @@ public with sharing class RI_DocumentUploadControllerHelper {
      */
     private static RI_IncomingDocumentUploadRequest buildUploadRequestBody(RI_DocumentUploadRequest request) {
         RI_IncomingDocumentUploadRequest requestBody = new RI_IncomingDocumentUploadRequest();
-        requestBody.parentId = request.recordId;
+        requestBody.parentId = getActualRecordId(request.recordId);
         requestBody.attachmentLabel = request.fileName;
         requestBody.attachmentType = request.fileExtension;
         requestBody.documentTypeCode = request.documentType;
@@ -87,7 +87,9 @@ public with sharing class RI_DocumentUploadControllerHelper {
             return null;
         }
 
-        Schema.SObjectType sObjectType = recordId.getSObjectType();
+        // Handle underwriting submissions - get the policy ID
+        Id actualRecordId = getActualRecordId(recordId);
+        Schema.SObjectType sObjectType = actualRecordId.getSObjectType();
         RI_VDocSearchRequestDto request = new RI_VDocSearchRequestDto.Builder()
             .withGenCode(genCode)
             .withKeywords(keyword)
@@ -106,11 +108,59 @@ public with sharing class RI_DocumentUploadControllerHelper {
 
         if (fieldMapping.containsKey(sObjectType)) {
             String fieldToSet = fieldMapping.get(sObjectType);
-            setFieldByName(request, fieldToSet, recordId);
+            setFieldByName(request, fieldToSet, actualRecordId);
             return RI_VDocAPIService.searchDocuments(request.toDto());
         }
 
         return null;
+    }
+
+    /**
+     * Validates CRUD permissions for required objects
+     * @description Checks if the current user has access to required objects
+     * @return Boolean True if user has required permissions, false otherwise
+     */
+    public static Boolean validatePermissions() {
+        if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * @description Gets the actual record ID for document operations.
+     * For underwriting submissions, returns the linked policy ID.
+     * For other records, returns the original record ID.
+     * @param recordId The original record ID.
+     * @return Id The actual record ID to use for document operations.
+     */
+    private static Id getActualRecordId(Id recordId) {
+        // Validate CRUD permissions
+        if (!validatePermissions()) {
+            return recordId;
+        }
+
+        try {
+            // Check if this is an underwriting submission record
+            if (recordId.getSObjectType() == Underwriting_Submission__c.SObjectType) {
+                List<Underwriting_Submission__c> submissions = [
+                    SELECT Policy__c
+                    FROM Underwriting_Submission__c
+                    WHERE Id = :recordId
+                    LIMIT 1
+                ];
+
+                if (!submissions.isEmpty() && submissions[0].Policy__c != null) {
+                    return submissions[0].Policy__c;
+                }
+            }
+
+            // Return original record ID for all other cases
+            return recordId;
+        } catch (Exception e) {
+            // If there's any error, return the original record ID
+            return recordId;
+        }
     }
 
     /**
