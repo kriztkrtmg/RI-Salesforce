@@ -4,8 +4,8 @@
     <description>This field is to store the Guidelines for Carrier</description>
     <externalId>false</externalId>
     <label>Introduction/ Guidelines</label>
-    <length>32768</length>
+    <length>131072</length>
     <trackHistory>false</trackHistory>
     <type>Html</type>
-    <visibleLines>25</visibleLines>
+    <visibleLines>50</visibleLines>
 </CustomField>
