@@ -6,13 +6,14 @@
  * @last modified on  : 07-25-2025
  **/
 public with sharing class RI_EnigmaServiceHelper {
-
     /**
      * @description Groups credentials by username, password, and subcode, and aggregates states, products, and record IDs.
      * @param credentials List of Agent_Carrier_Credential__c records.
      * @return Map<String, RI_EnigmaCredentialPayload> Grouped by unique key.
      */
-    public static Map<String, RI_EnigmaCredentialPayload> groupCredentials(List<Agent_Carrier_Credential__c> credentials) {
+    public static Map<String, RI_EnigmaCredentialPayload> groupCredentials(
+        List<Agent_Carrier_Credential__c> credentials
+    ) {
         Map<String, RI_EnigmaCredentialPayload> grouped = new Map<String, RI_EnigmaCredentialPayload>();
         for (Agent_Carrier_Credential__c cred : credentials) {
             String groupKey = buildGroupKey(cred);
@@ -53,14 +54,14 @@ public with sharing class RI_EnigmaServiceHelper {
         payload.agentId = cred.Agent__c;
         payload.carrierCode = cred.Carrier_Code__c;
         payload.carrierName = cred.Name_Of_Carrier__c;
-        payload.states = cred.Is_Default__c ? new List<String>{'All'} : new List<String>{cred.State__c};
-        payload.policyTypes = cred.Is_Default__c ? new List<String>{'All'} : new List<String>{cred.Policy_Type__c};
-        payload.recordIds = new List<String>{cred.Id};
+        payload.states = cred.Is_Default__c ? new List<String>{ 'All' } : new List<String>{ cred.State__c };
+        payload.policyTypes = cred.Is_Default__c ? new List<String>{ 'All' } : new List<String>{ cred.Policy_Type__c };
+        payload.recordIds = new List<String>{ cred.Id };
         payload.isDefault = cred.Is_Default__c;
         return payload;
     }
 
-        /**
+    /**
      * @description Validates the credential payload for both save and edit operations.
      * @param payload The credential payload to validate.
      * @throws AuraHandledException if required fields are missing.
@@ -72,7 +73,7 @@ public with sharing class RI_EnigmaServiceHelper {
             throw new AuraHandledException('Payload or required fields cannot be null or empty.');
         }
     }
-    
+
     /**
      * @description Checks if the payload is valid by validating all required fields.
      * @param payload The credential payload to validate.
@@ -82,15 +83,37 @@ public with sharing class RI_EnigmaServiceHelper {
         if (payload == null || payload.agentId == null) {
             return false;
         }
-        
-        if (String.isBlank(payload.carrierCode) || String.isBlank(payload.username) || String.isBlank(payload.password)) {
+
+        if (!hasValue(payload)) {
             return false;
         }
 
-        if (!payload.isDefault && (payload.states == null || payload.states.isEmpty() || payload.policyTypes == null || payload.policyTypes.isEmpty())) {
+        if (
+            !payload.isDefault &&
+            (payload.states == null ||
+            payload.states.isEmpty() ||
+            payload.policyTypes == null ||
+            payload.policyTypes.isEmpty())
+        ) {
             return false;
         }
-        
+
         return true;
     }
-} 
+
+    /**
+     * @description Checks if the payload has a value for the given field.
+     * @param payload The credential payload to validate.
+     * @return Boolean True if the field has a value, false otherwise.
+     */
+    private static Boolean hasValue(RI_EnigmaCredentialPayload payload) {
+        if (
+            String.isBlank(payload.carrierCode) ||
+            String.isBlank(payload.username) ||
+            String.isBlank(payload.password)
+        ) {
+            return false;
+        }
+        return true;
+    }
+}
