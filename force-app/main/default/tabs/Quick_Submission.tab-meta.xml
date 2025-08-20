@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Created by Lightning App Builder</description>
-    <flexiPage>Quick_Submission</flexiPage>
+    <description>Quick Submission flow</description>
     <label>Quick Submission</label>
-    <motif>Custom36: Train</motif>
+    <lwcComponent>ri_Quick_Submission</lwcComponent>
+    <motif>Custom1: Heart</motif>
 </CustomTab>
