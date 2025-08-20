@@ -24,7 +24,6 @@ public with sharing class RI_QuoteAssistController {
      * @param supportType The type of support requested
      * @param carriersRequested The carriers requested
      * @param additionalInfo Additional information
-     * @param fileDataJson JSON string containing document IDs
      * @return The ID of the created task
      */
     @AuraEnabled
@@ -33,8 +32,7 @@ public with sharing class RI_QuoteAssistController {
         String quoteSpecialistId,
         String supportType,
         String carriersRequested,
-        String additionalInfo,
-        String fileDataJson
+        String additionalInfo
     ) {
         Id taskId = null;
         try {
@@ -59,9 +57,6 @@ public with sharing class RI_QuoteAssistController {
                 additionalInfo,
                 targetRecordId
             );
-
-            // Link documents if provided
-            RI_QuoteAssistDocumentService.linkDocumentsIfProvided(quoteAssistTask.Id, fileDataJson, policyId);
 
             taskId = quoteAssistTask.Id;
         } catch (Exception e) {

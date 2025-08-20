@@ -25,9 +25,7 @@ export default class QuoteAssist extends LightningElement {
 	@track selectedSupportType = "";
 	@track selectedIssuingCarriers = [];
 	@track additionalInfo = "";
-	@track uploadedFiles = [];
 	@track carrierRecordId = null;
-	@track taskRecordId = null; // For file uploads
 
 	// Document uploader properties
 	@track showUploadButton = false;
@@ -57,7 +55,7 @@ export default class QuoteAssist extends LightningElement {
 		{ label: "Quote & Bind", value: "Quote & Bind" }
 	];
 
-	acceptedFormats = ['.pdf', '.png', '.jpg', '.jpeg', '.doc', '.docx'];
+
 
 	// ========================================
 	// WIRE SERVICES
@@ -242,9 +240,6 @@ export default class QuoteAssist extends LightningElement {
 
 			const carriersRequested = this.selectedIssuingCarriers.map(carrier => carrier.label).join('\n');
 
-			// Prepare file data for Apex - the document uploader handles the file data
-			const fileDataJson = '';
-
 			// Get the correct quote specialist value
 			const quoteSpecialistId = Array.isArray(this.selectedQuoteSpecialist)
 				? (this.selectedQuoteSpecialist.length > 0 ? this.selectedQuoteSpecialist[0] : '')
@@ -255,14 +250,25 @@ export default class QuoteAssist extends LightningElement {
 				quoteSpecialistId: quoteSpecialistId,
 				supportType: this.selectedSupportType,
 				carriersRequested: carriersRequested,
-				additionalInfo: this.additionalInfo,
-				fileDataJson: fileDataJson
+				additionalInfo: this.additionalInfo
 			});
 
 			// Upload documents using the child component first
 			const documentUploader = this.template.querySelector('c-ri_document-uploader');
+			
 			if (documentUploader) {
-				await documentUploader.uploadAllFiles();
+				// Set the recordId to the taskId before uploading
+				documentUploader.recordId = this.taskId;
+				
+				try {
+					await documentUploader.uploadAllFiles();
+				} catch (uploadError) {
+					console.error('Document upload failed:', uploadError);
+					// Don't fail the entire process if document upload fails
+					this.displayError(`Document upload failed: ${uploadError.message}`);
+				}
+			} else {
+				console.warn('No document uploader found');
 			}
 
 			this.displaySuccess("Quote Assist request created successfully!");
@@ -353,7 +359,6 @@ export default class QuoteAssist extends LightningElement {
 		this.selectedSupportType = "";
 		this.selectedIssuingCarriers = [];
 		this.additionalInfo = "";
-		this.uploadedFiles = [];
 		this.errorMessage = "";
 		this.clearMessages();
 		this.clearValidationErrors();

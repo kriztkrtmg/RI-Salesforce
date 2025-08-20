@@ -2,8 +2,8 @@
   @description       : Document Uploader Component
   @author            : Binod Mishra
   @group             : Document Management
-  @last modified on  : 06-23-2025
-  @last modified by  : Arijeet
+  @last modified on  : 08-20-2025
+  @last modified by  : Ranjan Koirala
 -->
 <template>
         <!-- Document Type Combobox -->
@@ -62,11 +62,18 @@
     <template if:true={selectedFiles.length}>
         <div class="slds-text slds-p-bottom_x-small">Selected Files</div>
             <ul class="slds-has-dividers_bottom-space">
-                <template for:each={selectedFiles} for:item="file">
+                <template for:each={selectedFiles} for:item="file" for:index="index">
                     <li key={file.name} class="slds-item slds-p-around_xx-small">
                         <div class="slds-grid slds-grid_align-spread">
-                            <div class="slds-col">
+                            <div class="slds-col slds-size_2-of-3">
                                 <p class="slds-text-body_small">{file.name}</p>
+                                <template if:true={showDocumentType}>
+                                    <div class="slds-m-top_xx-small">
+                                        <span class="slds-text-body_small slds-text-color_weak">
+                                            Type: {file.documentTypeLabel}
+                                        </span>
+                                    </div>
+                                </template>
                             </div>
                             <div class="slds-col slds-col_bump-left">
                                 <lightning-button-icon
