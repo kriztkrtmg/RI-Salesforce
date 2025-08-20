@@ -5,24 +5,29 @@
  * @last modified on  : 17-07-2025
  **/
 public with sharing class RI_AgentCarrierCredentialQueryHelper {
-
     private static final Set<String> MALICIOUS_PATTERNS = new Set<String>{
-        'drop table', 'delete from', 'insert into', 'update ', 'union select', '--', ';'
+        'drop table',
+        'delete from',
+        'insert into',
+        'update ',
+        'union select',
+        '--',
+        ';'
     };
-    
-    private static final String BASE_FIELDS = 'Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
-                                             'Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Default__c';
-    
+
+    private static final String BASE_FIELDS =
+        'Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
+        'Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Default__c';
+
     private static final String BASE_WHERE = 'Is_Deleted__c = false';
-    
+
     private static final Integer MAX_QUERY_LIMIT = 500;
 
     /**
      * @description Validates access to Agent_Carrier_Credential__c object.
      */
     public static void validateAccess() {
-        Schema.DescribeSObjectResult describeResult = Agent_Carrier_Credential__c.SObjectType.getDescribe();
-        if (!describeResult.isAccessible()) {
+        if (!Schema.sObjectType.Agent_Carrier_Credential__c.isAccessible()) {
             throw new AuraHandledException('You don\'t have permission to access Agent Carrier Credential records.');
         }
     }
@@ -36,7 +41,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         if (String.isBlank(inputValue)) {
             return;
         }
-        
+
         String lowerInput = inputValue.toLowerCase();
         for (String pattern : MALICIOUS_PATTERNS) {
             if (lowerInput.contains(pattern)) {
@@ -53,14 +58,14 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         if (String.isBlank(agentId)) {
             throw new IllegalArgumentException('Agent ID cannot be null or empty');
         }
-        
+
         if (!isValidSalesforceId(agentId)) {
             throw new IllegalArgumentException('Invalid Agent ID format');
         }
-        
+
         validateInputSecurity(agentId, 'Agent ID');
     }
-    
+
     /**
      * @description Checks if the provided ID is a valid Salesforce ID format.
      * @param id The ID to validate.
@@ -77,9 +82,11 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      */
     public static String buildBaseQuery(String agentId) {
         validateAgentId(agentId);
-        
-        return String.format('SELECT {0} FROM Agent_Carrier_Credential__c WHERE {1} AND Agent__c = \'{2}\'',
-                           new List<String>{BASE_FIELDS, BASE_WHERE, String.escapeSingleQuotes(agentId)});
+
+        return String.format(
+            'SELECT {0} FROM Agent_Carrier_Credential__c WHERE {1} AND Agent__c = \'{2}\'',
+            new List<String>{ BASE_FIELDS, BASE_WHERE, String.escapeSingleQuotes(agentId) }
+        );
     }
 
     /**
@@ -90,7 +97,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     public static String buildCompleteQuery(RI_EnigmaRequestPayload requestPayload) {
         String query = buildBaseQuery(requestPayload.agentId);
         List<String> conditions = buildFilterConditions(requestPayload);
-        
+
         return buildFinalQuery(query, conditions);
     }
 
@@ -101,14 +108,17 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      */
     private static List<String> buildFilterConditions(RI_EnigmaRequestPayload requestPayload) {
         List<String> conditions = new List<String>();
-        
+
         addCarrierCodeConditions(requestPayload.carrierCodes, conditions);
-        
-        String stateProductCondition = buildStateProductOrDefaultCondition(requestPayload.states, requestPayload.policyTypes);
+
+        String stateProductCondition = buildStateProductOrDefaultCondition(
+            requestPayload.states,
+            requestPayload.policyTypes
+        );
         if (String.isNotBlank(stateProductCondition)) {
             conditions.add('(' + stateProductCondition + ')');
         }
-        
+
         return conditions;
     }
 
@@ -165,17 +175,17 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      */
     public static String buildStateProductOrDefaultCondition(List<String> states, List<String> policyTypes) {
         List<String> orConditions = new List<String>();
-        
+
         orConditions.add('Is_Default__c = true');
-        
+
         if (hasStateAndPolicyTypeValues(states, policyTypes)) {
             String combinedCondition = buildCombinedStatePolicyCondition(states, policyTypes);
             orConditions.add(combinedCondition);
         }
-        
+
         return String.join(orConditions, ' OR ');
     }
-    
+
     /**
      * @description Checks if both states and policy types have valid values.
      * @param states List of states.
@@ -185,7 +195,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     private static Boolean hasStateAndPolicyTypeValues(List<String> states, List<String> policyTypes) {
         return hasValidValues(states) && hasValidValues(policyTypes);
     }
-    
+
     /**
      * @description Builds the combined state and policy type condition.
      * @param states List of states.
@@ -195,9 +205,11 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     private static String buildCombinedStatePolicyCondition(List<String> states, List<String> policyTypes) {
         String stateCondition = buildEscapedList(states);
         String policyTypeCondition = buildEscapedList(policyTypes);
-        
-        return String.format('(State__c IN ({0}) AND Policy_Type__c IN ({1}))',
-                           new List<String>{stateCondition, policyTypeCondition});
+
+        return String.format(
+            '(State__c IN ({0}) AND Policy_Type__c IN ({1}))',
+            new List<String>{ stateCondition, policyTypeCondition }
+        );
     }
 
     /**
@@ -209,7 +221,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         if (!hasValidValues(values)) {
             return '';
         }
-        
+
         List<String> escapedValues = new List<String>();
         for (String value : values) {
             if (String.isNotBlank(value)) {
@@ -235,4 +247,4 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         query += ' LIMIT ' + MAX_QUERY_LIMIT;
         return query;
     }
-} 
+}
