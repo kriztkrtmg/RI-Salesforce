@@ -15,7 +15,7 @@ public with sharing class RI_ServiceCopilotPayloadBuilder {
      */
     public RI_ServiceCopilotPayloadBuilder(String userIntent, String triggeredFrom, String recordId) {
         this.userIntent = userIntent;
-        this.triggeredFrom = triggeredFrom;
+        this.triggeredFrom = triggeredFrom + '-' + recordId;
         this.recordId = recordId;
         this.contextBuilder = new RI_ContextBuilder(recordId);
         this.contextBuilder.buildContext();

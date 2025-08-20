@@ -210,6 +210,7 @@ public with sharing class RI_ContextBuilder {
             }
             List<Account> accounts = [
                 SELECT
+                    Id,
                     Name,
                     Type,
                     BillingStreet,
@@ -305,6 +306,7 @@ public with sharing class RI_ContextBuilder {
     public List<VRNA__Policy__c> getPolicyData() {
         return [
             SELECT
+                Id,
                 VRNA__Account_Manager__r.Name,
                 VRNA__Account__c,
                 VRNA__Agency__c,
@@ -405,6 +407,7 @@ public with sharing class RI_ContextBuilder {
         Set<Id> callLogIds = getCallLogIds();
         return [
             SELECT
+                Id,
                 Direction__c,
                 Media_Type__c,
                 Agent_Names__c,
@@ -438,6 +441,7 @@ public with sharing class RI_ContextBuilder {
     public List<Task> getOpenTasksData() {
         return [
             SELECT
+                Id,
                 WhatId,
                 Subject,
                 ActivityDate,
@@ -463,6 +467,7 @@ public with sharing class RI_ContextBuilder {
     public List<EmailMessage> getEmailData() {
         return [
             SELECT
+                Id,
                 CreatedDate,
                 Subject,
                 TextBody,
@@ -486,7 +491,7 @@ public with sharing class RI_ContextBuilder {
      */
     public List<Event> getSMSData() {
         return [
-            SELECT Subject, Description, ActivityDate, Owner.Name
+            SELECT Id, Subject, Description, ActivityDate, Owner.Name
             FROM Event
             WHERE WhatId IN :allRelatedIds AND Type = 'SMS' AND ActivityDate >= :sevenDaysAgo
             ORDER BY ActivityDate DESC
