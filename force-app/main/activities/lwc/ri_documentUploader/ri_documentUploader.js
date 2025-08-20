@@ -223,6 +223,10 @@ export default class RiDocumentUploader extends LightningElement {
             if (this.isErrorAndOmissionChecked) {
                 this.handleCreateEvent(fileData.name, result.docId);
             }
+            
+            // Show success message for document upload
+            this.showToast('Success', `Document uploaded successfully`, 'success');
+            
             // Dispatch event for successful upload
             this.dispatchEvent(new CustomEvent('uploadsuccess', {
                 detail: {
