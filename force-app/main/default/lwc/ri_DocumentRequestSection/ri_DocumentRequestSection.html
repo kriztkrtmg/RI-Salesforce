@@ -37,8 +37,9 @@
                         value={documentRequestSearchText}
                         onchange={handleDocumentRequestSearchChange}
                         class="search-input"
+                        disabled={isLoading}
                     />
-                    <button type="submit" class="add-button">Add</button>
+                    <button type="submit" class="add-button" disabled={isAddButtonDisabled}>Add</button>
                 </form>
                 
                 <!-- Additional Documents Chips -->
@@ -63,9 +64,10 @@
         </div>
         
         <div class="content-footer">
-            <button class="back-button" onclick={handleClose}>Back</button>
+            <button class="back-button" onclick={handleClose} type="button" disabled={isRequestButtonDisabled}>Back</button>
             <button 
-                class="request-button" 
+                class="request-button"
+                type="button"
                 onclick={handleSaveDocumentRequest}
                 disabled={isRequestButtonDisabled}
             >
