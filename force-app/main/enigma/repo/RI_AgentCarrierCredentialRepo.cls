@@ -81,6 +81,7 @@ public with sharing class RI_AgentCarrierCredentialRepo {
     /**
      * @description Saves a credential.
      * @param credential The credential to save.
+     * @return Agent_Carrier_Credential__c The saved credential.
      */
     public static Agent_Carrier_Credential__c saveCredential(Agent_Carrier_Credential__c credential) {
         Schema.DescribeSObjectResult describeResult = Agent_Carrier_Credential__c.SObjectType.getDescribe();
@@ -103,6 +104,7 @@ public with sharing class RI_AgentCarrierCredentialRepo {
     /**
      * @description Soft deletes a credential.
      * @param credential The credential to soft delete.
+     * @return void
      */
     public static void softDeleteCredential(Agent_Carrier_Credential__c credential) {
         Schema.DescribeSObjectResult describeResult = Agent_Carrier_Credential__c.SObjectType.getDescribe();
@@ -119,6 +121,11 @@ public with sharing class RI_AgentCarrierCredentialRepo {
      * @return Boolean True if a credential exists for the state and LOB, false otherwise.
      */
     public static Boolean credentialExistsForStateAndLob(RI_EnigmaCredentialPayload payload) {
+        Schema.DescribeSObjectResult describeResult = Agent_Carrier_Credential__c.SObjectType.getDescribe();
+        if (!describeResult.isAccessible()) {
+            throw new AuraHandledException('You don\'t have permission to access Agent Carrier Credential records.');
+        }
+        
         return [
             SELECT COUNT()
             FROM Agent_Carrier_Credential__c
