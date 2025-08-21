@@ -100,17 +100,13 @@ public with sharing class RI_OnboardingSequenceController {
      */
     private static String getObjectTypeFromId(String recordId) {
         try {
-            System.debug('Getting object type for recordId: ' + recordId);
-
             // Use getSObjectType() to determine the object type
             Id recordIdObj = recordId;
             Schema.SObjectType objectType = recordIdObj.getSObjectType();
             String objectTypeName = objectType.getDescribe().getName();
 
-            System.debug('Object type determined: ' + objectTypeName);
             return objectTypeName;
         } catch (Exception e) {
-            System.debug('Error in getObjectTypeFromId: ' + e.getMessage());
             throw new AuraHandledException('Invalid record ID format: ' + recordId);
         }
     }
@@ -195,7 +191,6 @@ public with sharing class RI_OnboardingSequenceController {
             List<SObject> matchingRecords = Database.query(query);
             return !matchingRecords.isEmpty();
         } catch (Exception e) {
-            System.debug('Error checking record criteria: ' + e.getMessage());
             return false; // If there's an error in the query, don't include this automation
         }
     }
@@ -212,8 +207,6 @@ public with sharing class RI_OnboardingSequenceController {
         SObject record,
         String objectType
     ) {
-        System.debug('Building automation data for: ' + automation.Name);
-
         AutomationData data = new AutomationData();
 
         data.id = automation.Id;
@@ -225,12 +218,9 @@ public with sharing class RI_OnboardingSequenceController {
         data.isActive = automation.Is_Active__c;
         data.isCompleted = automation.Last_Execution_Time__c != null;
 
-        System.debug('Execution time: ' + data.executionTime);
-
         // Format execution date
         if (automation.Execution_Time__c != null) {
             data.formattedExecutionDate = automation.Execution_Time__c.format('dd MMM, yyyy');
-            System.debug('Formatted execution date: ' + data.formattedExecutionDate);
         }
 
         // Get email template info
@@ -258,16 +248,8 @@ public with sharing class RI_OnboardingSequenceController {
 
         // Get the current onboarding status for this automation and record
         try {
-            System.debug(
-                '=== Getting onboarding status for automation: ' + automation.Id + ', record: ' + record.Id + ' ==='
-            );
             data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
-            System.debug(
-                'Onboarding status result: ' + data.isOnboardingEnabled + ' for automation: ' + automation.Name
-            );
         } catch (Exception e) {
-            System.debug('Error getting onboarding status: ' + e.getMessage());
-            System.debug('Stack trace: ' + e.getStackTraceString());
             data.isOnboardingEnabled = true; // Default to enabled if there's an error
         }
 
@@ -280,7 +262,6 @@ public with sharing class RI_OnboardingSequenceController {
             data.statusClass = 'status-pending';
         }
 
-        System.debug('Built automation data: ' + data);
         return data;
     }
 
@@ -325,17 +306,6 @@ public with sharing class RI_OnboardingSequenceController {
             // Determine object type from record ID
             String objectType = getObjectTypeFromId(recordId);
 
-            System.debug(
-                'Toggle automation ' +
-                    automationId +
-                    ' for record ' +
-                    recordId +
-                    ' (type: ' +
-                    objectType +
-                    ') to ' +
-                    isEnabled
-            );
-
             // Use the RI_OnboardingAutomationController to handle the toggle
             Boolean success = RI_OnboardingAutomationController.handleOnboardingToggle(
                 automationId,
@@ -344,16 +314,8 @@ public with sharing class RI_OnboardingSequenceController {
                 isEnabled
             );
 
-            if (success) {
-                System.debug('Successfully toggled automation for record');
-            } else {
-                System.debug('Failed to toggle automation for record');
-            }
-
             return success;
         } catch (Exception e) {
-            System.debug('Error toggling automation: ' + e.getMessage());
-            System.debug('Stack trace: ' + e.getStackTraceString());
             throw new AuraHandledException('Error updating automation: ' + e.getMessage());
         }
     }
@@ -383,7 +345,6 @@ public with sharing class RI_OnboardingSequenceController {
 
             return preview;
         } catch (Exception e) {
-            System.debug('Error getting email preview: ' + e.getMessage());
             throw new AuraHandledException('Error loading email preview: ' + e.getMessage());
         }
     }
@@ -405,7 +366,6 @@ public with sharing class RI_OnboardingSequenceController {
 
             return null;
         } catch (Exception e) {
-            System.debug('Error getting contact for email template: ' + e.getMessage());
             return null;
         }
     }
@@ -468,13 +428,8 @@ public with sharing class RI_OnboardingSequenceController {
     @AuraEnabled
     public static String rescheduleAutomation(String automationId, String recordId, String newExecutionDateTime) {
         try {
-            System.debug(
-                'Rescheduling automation: ' + automationId + ' for record: ' + recordId + ' to: ' + newExecutionDateTime
-            );
             return createRecordSpecificAutomation(automationId, recordId, newExecutionDateTime, false);
         } catch (Exception e) {
-            System.debug('Error rescheduling automation: ' + e.getMessage());
-            System.debug('Stack trace: ' + e.getStackTraceString());
             throw new AuraHandledException('Error rescheduling automation: ' + e.getMessage());
         }
     }
@@ -512,11 +467,9 @@ public with sharing class RI_OnboardingSequenceController {
     @AuraEnabled
     public static Boolean triggerAutomationImmediately(String automationId, String recordId) {
         try {
-            System.debug('Triggering automation immediately: ' + automationId + ' for record: ' + recordId);
             String newAutomationId = createRecordSpecificAutomation(automationId, recordId, null, true);
             return newAutomationId != null;
         } catch (Exception e) {
-            System.debug('Error triggering automation immediately: ' + e.getMessage());
             throw new AuraHandledException('Error triggering automation: ' + e.getMessage());
         }
     }

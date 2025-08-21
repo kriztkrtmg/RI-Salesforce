@@ -23,14 +23,10 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
      */
     public void execute(SchedulableContext context) {
         try {
-            System.debug('=== SCHEDULABLE EXECUTE CALLED ===');
-            System.debug('Processing automation: ' + this.automationId);
-
             // Process the specific automation
             Database.executeBatch(new RI_CommAutomationScheduler(this.automationId), 10);
         } catch (Exception e) {
-            System.debug('Error in schedulable execute: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
+            return;
         }
     }
 
@@ -41,28 +37,18 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
      */
     public Database.QueryLocator start(Database.BatchableContext context) {
         try {
-            System.debug('=== BATCH START ===');
-
             // Load the automation configuration
             loadAutomation();
 
             if (this.automation == null) {
-                System.debug('No automation found, returning empty query');
                 return Database.getQueryLocator('SELECT Id FROM Account WHERE Id = null');
             }
 
-            System.debug('Processing automation: ' + this.automation.Name);
-            System.debug('Target Object: ' + this.automation.Target_Object__c);
-            System.debug('Where Clause: ' + this.automation.Where_Clause__c);
-
             // Build the query for target records
             String targetQuery = RI_CommAutomationSchedulerHelper.buildTargetQuery(this.automation);
-            System.debug('Target Query: ' + targetQuery);
 
             return Database.getQueryLocator(targetQuery);
         } catch (Exception e) {
-            System.debug('Error in batch start: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
             return Database.getQueryLocator('SELECT Id FROM Account WHERE Id = null');
         }
     }
@@ -74,9 +60,6 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
      */
     public void execute(Database.BatchableContext context, List<sObject> scope) {
         try {
-            System.debug('=== BATCH EXECUTE ===');
-            System.debug('Processing ' + scope.size() + ' target records');
-
             // Check onboarding automation toggle and filter records
             Date executionDate = Date.today();
             List<sObject> recordsToProcess = RI_SkippedAutomationHandler.processAutomationWithOnboardingCheck(
@@ -85,16 +68,7 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
                 executionDate
             );
 
-            System.debug(
-                'After onboarding check: ' +
-                    recordsToProcess.size() +
-                    ' records to process out of ' +
-                    scope.size() +
-                    ' total records'
-            );
-
             if (recordsToProcess.isEmpty()) {
-                System.debug('No records to process after onboarding check');
                 return;
             }
 
@@ -118,13 +92,11 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
                         this.recordsFailed++;
                     }
                 } catch (Exception e) {
-                    System.debug('Error processing target record ' + targetRecord.Id + ': ' + e.getMessage());
                     this.recordsFailed++;
                 }
             }
         } catch (Exception e) {
-            System.debug('Error in batch execute: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
+            return;
         }
     }
 
@@ -134,10 +106,6 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
      */
     public void finish(Database.BatchableContext context) {
         try {
-            System.debug('=== BATCH FINISH ===');
-            System.debug('Records processed: ' + this.recordsProcessed);
-            System.debug('Records failed: ' + this.recordsFailed);
-
             if (this.automation != null) {
                 // Update the automation's last execution time
                 this.automation.Last_Execution_Time__c = DateTime.now();
@@ -151,20 +119,16 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
                 if (this.automation.Schedule_Frequency__c == 'Once') {
                     this.automation.Is_Active__c = false;
                     this.automation.Next_Execution_Time__c = null; // No next execution for "Once" automations
-                    System.debug('Deactivating "Once" automation after execution: ' + this.automation.Name);
 
                     // Remove the scheduled job from the scheduler
                     try {
                         RI_CommAutomationSchedulerUtils.removeAutomationSchedule(this.automation.Id);
-                        System.debug('Successfully removed "Once" automation from scheduler: ' + this.automation.Name);
                     } catch (Exception e) {
-                        System.debug('Error removing "Once" automation from scheduler: ' + e.getMessage());
+                        Logger.error('Error removing automation schedule: ' + e.getMessage());
                     }
                 }
 
                 update this.automation;
-                System.debug('Updated automation: ' + this.automation.Name);
-                System.debug('Next execution time set to: ' + this.automation.Next_Execution_Time__c);
             }
 
             // Log the batch execution
@@ -174,8 +138,7 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
             Logger.info('Records processed: ' + this.recordsProcessed + ', Records failed: ' + this.recordsFailed);
             Logger.saveLog();
         } catch (Exception e) {
-            System.debug('Error in batch finish: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
+            return;
         }
     }
 

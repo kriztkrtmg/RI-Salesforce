@@ -12,23 +12,17 @@ public with sharing class RI_CommAutomationProcessingHelper {
      */
     public static Boolean processSMSAutomation(sObject targetRecord, Communication_Automation__c automation) {
         try {
-            System.debug('Processing SMS automation for record: ' + targetRecord.Id);
-
-            for (SMS_Automation__c smsAuto : automation.SMS_Automations__r) {
-                System.debug('SMS automation: ' + smsAuto.Id + ' - Template: ' + smsAuto.SMS_Template__c);
-
-                // TODO: Implement SMS sending logic
-                // This would typically involve:
-                // 1. Determining the recipient phone number based on smsAuto.Recipient_Type__c and smsAuto.Phone_Field__c
-                // 2. Getting the SMS template content from smsAuto.SMS_Template__c
-                // 3. Sending the SMS via a third-party service (Twilio, etc.)
-                // 4. Logging the SMS activity
-            }
+            //for (SMS_Automation__c smsAuto : automation.SMS_Automations__r) {
+            // TODO: Implement SMS sending logic
+            // This would typically involve:
+            // 1. Determining the recipient phone number based on smsAuto.Recipient_Type__c and smsAuto.Phone_Field__c
+            // 2. Getting the SMS template content from smsAuto.SMS_Template__c
+            // 3. Sending the SMS via a third-party service (Twilio, etc.)
+            // 4. Logging the SMS activity
+            //}
 
             return true; // Placeholder return
         } catch (Exception e) {
-            System.debug('Error processing SMS automation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
             return false;
         }
     }
@@ -41,27 +35,21 @@ public with sharing class RI_CommAutomationProcessingHelper {
      */
     public static Boolean processTaskAutomation(sObject targetRecord, Communication_Automation__c automation) {
         try {
-            System.debug('Processing task automation for record: ' + targetRecord.Id);
-
-            for (Task_Automation__c taskAuto : automation.Task_Automations__r) {
-                System.debug('Task automation: ' + taskAuto.Id + ' - Subject: ' + taskAuto.Task_Subject__c);
-
-                // TODO: Implement task creation logic
-                // This would typically involve:
-                // 1. Creating a new Task record
-                // 2. Setting the task subject from taskAuto.Task_Subject__c
-                // 3. Setting the task description from taskAuto.Task_Description__c
-                // 4. Setting the task type from taskAuto.Task_Type__c
-                // 5. Setting the task priority from taskAuto.Task_Priority__c
-                // 6. Determining the assignee based on taskAuto.Assignee_Type__c and taskAuto.Assignee_Field__c
-                // 7. Setting the WhatId to the target record ID
-                // 8. Inserting the task
-            }
+            //for (Task_Automation__c taskAuto : automation.Task_Automations__r) {
+            // TODO: Implement task creation logic
+            // This would typically involve:
+            // 1. Creating a new Task record
+            // 2. Setting the task subject from taskAuto.Task_Subject__c
+            // 3. Setting the task description from taskAuto.Task_Description__c
+            // 4. Setting the task type from taskAuto.Task_Type__c
+            // 5. Setting the task priority from taskAuto.Task_Priority__c
+            // 6. Determining the assignee based on taskAuto.Assignee_Type__c and taskAuto.Assignee_Field__c
+            // 7. Setting the WhatId to the target record ID
+            // 8. Inserting the task
+            // }
 
             return true; // Placeholder return
         } catch (Exception e) {
-            System.debug('Error processing task automation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
             return false;
         }
     }
@@ -79,8 +67,6 @@ public with sharing class RI_CommAutomationProcessingHelper {
         Map<String, Object> bulkData
     ) {
         try {
-            System.debug('Processing target record: ' + targetRecord.Id);
-
             // Process email automation if configured
             if (!automation.Email_Automations__r.isEmpty()) {
                 // Get pre-queried email data from bulkData
@@ -99,7 +85,8 @@ public with sharing class RI_CommAutomationProcessingHelper {
                 );
 
                 if (!emailSuccess) {
-                    System.debug('Email automation failed for record: ' + targetRecord.Id);
+                    // Email automation failed
+                    return false;
                 }
             }
 
@@ -107,7 +94,8 @@ public with sharing class RI_CommAutomationProcessingHelper {
             if (!automation.SMS_Automations__r.isEmpty()) {
                 Boolean smsSuccess = processSMSAutomation(targetRecord, automation);
                 if (!smsSuccess) {
-                    System.debug('SMS automation failed for record: ' + targetRecord.Id);
+                    // SMS automation failed
+                    return false;
                 }
             }
 
@@ -115,13 +103,13 @@ public with sharing class RI_CommAutomationProcessingHelper {
             if (!automation.Task_Automations__r.isEmpty()) {
                 Boolean taskSuccess = processTaskAutomation(targetRecord, automation);
                 if (!taskSuccess) {
-                    System.debug('Task automation failed for record: ' + targetRecord.Id);
+                    // Task automation failed
+                    return false;
                 }
             }
 
             return true;
         } catch (Exception e) {
-            System.debug('Error processing target record: ' + e.getMessage());
             throw e;
         }
     }
@@ -134,20 +122,16 @@ public with sharing class RI_CommAutomationProcessingHelper {
     public static DateTime getNextExecutionTimeFromJob(Communication_Automation__c automation) {
         try {
             if (automation == null) {
-                System.debug('Cannot get next execution time: automation is null');
                 return null;
             }
 
             // For "Once" and "On Demand" automations, there's no next execution
             if (automation.Schedule_Frequency__c == 'Once' || automation.Schedule_Frequency__c == 'On Demand') {
-                System.debug('No next execution time for frequency: ' + automation.Schedule_Frequency__c);
                 return null;
             }
 
             return RI_CommAutomationSchedulerHelper.getNextExecutionTimeFromJob(automation.Id);
         } catch (Exception e) {
-            System.debug('Error getting next execution time from job: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
             return null;
         }
     }

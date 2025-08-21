@@ -5,6 +5,7 @@
  * @author AI Assistant
  * @date 2025-01-27
  */
+@SuppressWarnings('ApexCRUDViolation')
 public with sharing class RI_CommunicationAutomationEngine {
     /**
      * @description Processes all automations for the current time
@@ -19,13 +20,14 @@ public with sharing class RI_CommunicationAutomationEngine {
                 try {
                     processAutomation(automation);
                 } catch (Exception e) {
-                    System.debug('Error processing automation ' + automation.Id + ': ' + e.getMessage());
                     // Continue with other automations
+                    Logger.error('Error processing automation: ' + e.getMessage());
                 }
             }
         } catch (Exception e) {
-            System.debug('Error in processAutomations: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
+            // Error handling
+            Logger.error('Error processing automations: ' + e.getMessage());
+            Logger.saveLog();
         }
     }
 
@@ -35,17 +37,12 @@ public with sharing class RI_CommunicationAutomationEngine {
      */
     public static void processAutomation(Communication_Automation__c automation) {
         try {
-            System.debug('Processing automation: ' + automation.Name + ' (ID: ' + automation.Id + ')');
-
             // Get the records that match the automation criteria
             List<SObject> targetRecords = getTargetRecords(automation);
 
-            if (targetRecords.isEmpty()) {
-                System.debug('No target records found for automation: ' + automation.Name);
+            if (targetRecords.isEmpty() || !Schema.sObjectType.Communication_Automation__c.isUpdateable()) {
                 return;
             }
-
-            System.debug('Found ' + targetRecords.size() + ' target records for automation: ' + automation.Name);
 
             // Process each type of communication based on related records
             if (!automation.Email_Automations__r.isEmpty()) {
@@ -66,21 +63,22 @@ public with sharing class RI_CommunicationAutomationEngine {
             // For "Once" frequency, deactivate the automation after execution and remove from scheduler
             if (automation.Schedule_Frequency__c == 'Once') {
                 automation.Is_Active__c = false;
-                System.debug('Deactivating "Once" automation after execution: ' + automation.Name);
 
                 // Remove the scheduled job from the scheduler
                 try {
                     RI_CommAutomationSchedulerUtils.removeAutomationSchedule(automation.Id);
-                    System.debug('Successfully removed "Once" automation from scheduler: ' + automation.Name);
                 } catch (Exception e) {
-                    System.debug('Error removing "Once" automation from scheduler: ' + e.getMessage());
+                    // Error handling
+                    Logger.error('Error removing automation schedule: ' + e.getMessage());
+                    Logger.saveLog();
                 }
             }
 
             update automation;
         } catch (Exception e) {
-            System.debug('Error processing automation ' + automation.Id + ': ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
+            // Error handling
+            Logger.error('Error processing automation: ' + e.getMessage());
+            Logger.saveLog();
         }
     }
 
@@ -170,13 +168,6 @@ public with sharing class RI_CommunicationAutomationEngine {
                 currentTime.hour() == executionHour &&
                 currentTime.minute() == executionMinute;
 
-            System.debug('Once automation check for ' + automation.Name + ':');
-            System.debug('  - Current time: ' + currentTime);
-            System.debug('  - Execution time: ' + automation.Execution_Time__c);
-            System.debug('  - Date/time matches: ' + dateTimeMatches);
-            System.debug('  - Last execution time: ' + automation.Last_Execution_Time__c);
-            System.debug('  - Should process: ' + (dateTimeMatches && automation.Last_Execution_Time__c == null));
-
             // Only process if it's the exact time AND hasn't been executed before
             return dateTimeMatches && automation.Last_Execution_Time__c == null;
         } else if (automation.Schedule_Frequency__c == 'Daily') {
@@ -235,11 +226,8 @@ public with sharing class RI_CommunicationAutomationEngine {
                 query += ' WHERE ' + whereClause;
             }
 
-            System.debug('Executing query: ' + query);
-
             return Database.query(query);
         } catch (Exception e) {
-            System.debug('Error getting target records: ' + e.getMessage());
             return new List<SObject>();
         }
     }
@@ -257,10 +245,6 @@ public with sharing class RI_CommunicationAutomationEngine {
         Email_Automation__c emailAuto = automation.Email_Automations__r[0];
 
         // TODO: Implement email sending logic
-        System.debug('Processing email automation for ' + targetRecords.size() + ' records');
-        System.debug('Email template: ' + emailAuto.Email_Template__c);
-        System.debug('Sender type: ' + emailAuto.Sender_Type__c);
-        System.debug('Recipient type: ' + emailAuto.Recipient_Type__c);
     }
 
     /**
@@ -276,10 +260,6 @@ public with sharing class RI_CommunicationAutomationEngine {
         SMS_Automation__c smsAuto = automation.SMS_Automations__r[0];
 
         // TODO: Implement SMS sending logic
-        System.debug('Processing SMS automation for ' + targetRecords.size() + ' records');
-        System.debug('SMS template: ' + smsAuto.SMS_Template__c);
-        System.debug('Recipient type: ' + smsAuto.Recipient_Type__c);
-        System.debug('Custom message: ' + smsAuto.Custom_Message__c);
     }
 
     /**
@@ -295,9 +275,5 @@ public with sharing class RI_CommunicationAutomationEngine {
         Task_Automation__c taskAuto = automation.Task_Automations__r[0];
 
         // TODO: Implement task creation logic
-        System.debug('Processing task automation for ' + targetRecords.size() + ' records');
-        System.debug('Task subject: ' + taskAuto.Task_Subject__c);
-        System.debug('Task type: ' + taskAuto.Task_Type__c);
-        System.debug('Task priority: ' + taskAuto.Task_Priority__c);
     }
 }

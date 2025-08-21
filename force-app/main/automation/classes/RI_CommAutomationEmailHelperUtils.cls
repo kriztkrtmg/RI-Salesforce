@@ -44,7 +44,6 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
                 }
             }
         } catch (Exception e) {
-            System.debug('Error determining email recipient: ' + e.getMessage());
             return null;
         }
     }
@@ -162,7 +161,6 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
                 }
             }
         } catch (Exception e) {
-            System.debug('Error setting email sender: ' + e.getMessage());
             return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
         }
     }

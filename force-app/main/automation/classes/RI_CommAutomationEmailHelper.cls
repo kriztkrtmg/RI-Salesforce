@@ -24,8 +24,6 @@ public with sharing class RI_CommAutomationEmailHelper {
         Map<Id, List<Contact>> accountContactsMap
     ) {
         try {
-            System.debug('Processing email automation for record: ' + targetRecord.Id);
-
             // Determine recipient based on automation configuration
             Id recipientId = RI_CommAutomationEmailHelperUtils.getEmailRecipient(
                 targetRecord,
@@ -35,7 +33,6 @@ public with sharing class RI_CommAutomationEmailHelper {
             ); // Assuming only one email automation for now
 
             if (recipientId == null) {
-                System.debug('No valid recipient found for email automation: ' + automation.Email_Automations__r[0].Id);
                 return false;
             }
 
@@ -64,16 +61,12 @@ public with sharing class RI_CommAutomationEmailHelper {
             // Send email
             try {
                 Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ email }, false);
-                System.debug('Successfully sent email for record: ' + targetRecord.Id);
                 return true;
             } catch (Exception e) {
-                System.debug('Error sending email: ' + e.getMessage());
                 Logger.Error('Error sending email: ' + e.getMessage());
                 return false;
             }
         } catch (Exception e) {
-            System.debug('Error in processEmailAutomation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
             Logger.Error('Error in processEmailAutomation: ' + e.getMessage());
             return false;
         }

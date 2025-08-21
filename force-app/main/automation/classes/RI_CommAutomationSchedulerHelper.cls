@@ -63,15 +63,11 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
             if (!automations.isEmpty()) {
                 Communication_Automation__c automation = automations[0];
-                System.debug('Loaded automation: ' + automation.Name);
                 return automation;
             } else {
-                System.debug('No active automation found for ID: ' + automationId);
                 return null;
             }
         } catch (Exception e) {
-            System.debug('Error loading automation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
             return null;
         }
     }
@@ -121,7 +117,6 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
         baseQuery += ' FROM ' + targetObject + ' WHERE ' + whereClause;
 
-        System.debug('Built target query: ' + baseQuery);
         return baseQuery;
     }
 
@@ -339,17 +334,11 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
             if (!triggers.isEmpty()) {
                 DateTime nextFireTime = triggers[0].NextFireTime;
-                System.debug('Found scheduled job: ' + triggers[0].CronJobDetail.Name);
-                System.debug('Job state: ' + triggers[0].State);
-                System.debug('Next fire time: ' + nextFireTime);
                 return nextFireTime;
             } else {
-                System.debug('No active scheduled job found for automation: ' + automationId);
                 return null;
             }
         } catch (Exception e) {
-            System.debug('Error getting next execution time from job: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
             return null;
         }
     }
@@ -370,7 +359,8 @@ public with sharing class RI_CommAutomationSchedulerHelper {
                 return Id.valueOf(idString);
             }
         } catch (Exception e) {
-            System.debug('Error extracting automation ID from job name: ' + jobName + ' - ' + e.getMessage());
+            // Error handling
+            Logger.error('Error extracting automation ID from job name: ' + jobName + ' - ' + e.getMessage());
         }
 
         return null;

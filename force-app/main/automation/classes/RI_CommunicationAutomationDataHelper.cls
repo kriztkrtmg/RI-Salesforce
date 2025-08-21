@@ -81,7 +81,6 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                 insert relatedRecords;
             }
         } catch (Exception e) {
-            System.debug('Error updating related automations: ' + e.getMessage());
             throw new AuraHandledException('Error updating related automations: ' + e.getMessage());
         }
     }
@@ -93,17 +92,11 @@ public with sharing class RI_CommunicationAutomationDataHelper {
      */
     public static Integer getRecordCountForAutomation(Communication_Automation__c automation) {
         try {
-            System.debug('=== getRecordCountForAutomation called for: ' + automation.Name + ' ===');
-
             String targetObject = automation.Target_Object__c;
             String whereClause = automation.Where_Clause__c;
 
-            System.debug('Target Object: ' + targetObject);
-            System.debug('Original Where Clause: ' + whereClause);
-
             // Process dynamic date replacements
             whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
-            System.debug('Processed Where Clause: ' + whereClause);
 
             // Build the count query
             String countQuery = 'SELECT COUNT() FROM ' + targetObject;
@@ -113,7 +106,6 @@ public with sharing class RI_CommunicationAutomationDataHelper {
             // Add the main where clause if it exists
             if (String.isNotBlank(whereClause)) {
                 conditions.add('(' + whereClause + ')');
-                System.debug('Added main where clause: ' + whereClause);
             }
 
             // Combine all conditions
@@ -121,18 +113,11 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                 countQuery += ' WHERE ' + String.join(conditions, ' AND ');
             }
 
-            System.debug('Final count query for automation ' + automation.Name + ': ' + countQuery);
-            System.debug('Number of conditions: ' + conditions.size());
-            System.debug('Conditions: ' + conditions);
-
             // Get the actual records to filter out skipped ones
             String recordsQuery = countQuery.replace('SELECT COUNT()', 'SELECT Id');
             recordsQuery += ' LIMIT 10000'; // Reasonable limit for counting
 
-            System.debug('Records query for filtering: ' + recordsQuery);
-
             List<SObject> allRecords = Database.query(recordsQuery);
-            System.debug('Total records found for automation ' + automation.Name + ': ' + allRecords.size());
 
             // Filter out records that should be skipped based on Skipped_Automation__c records
             Date currentExecutionDate = Date.today();
@@ -143,13 +128,9 @@ public with sharing class RI_CommunicationAutomationDataHelper {
             );
 
             Integer recordCount = filteredRecords.size();
-            System.debug(
-                'Record count after filtering skipped records for automation ' + automation.Name + ': ' + recordCount
-            );
 
             return recordCount;
         } catch (Exception e) {
-            System.debug('Error executing count query for automation ' + automation.Name + ': ' + e.getMessage());
             throw e;
         }
     }
