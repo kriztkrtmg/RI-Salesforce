@@ -1,0 +1,221 @@
+/**
+ * @description Utility class for RI_CommAutomationEmailHelper
+ *              Contains utility methods for email recipient and sender handling
+ * @author AI Assistant
+ */
+@SuppressWarnings('PMD.ExcessiveParameterList')
+public with sharing class RI_CommAutomationEmailHelperUtils {
+    /**
+     * @description Determines the email recipient based on automation configuration
+     * @param targetRecord The target record
+     * @param emailAuto The email automation configuration
+     * @param automation The automation configuration
+     * @param accountContactsMap Map of account IDs to their contacts (optional)
+     * @return Id The recipient ID (Contact or User)
+     */
+    public static Id getEmailRecipient(
+        sObject targetRecord,
+        Email_Automation__c emailAuto,
+        Communication_Automation__c automation,
+        Map<Id, List<Contact>> accountContactsMap
+    ) {
+        try {
+            String recipientType = emailAuto.Recipient_Type__c;
+            String targetObject = automation.Target_Object__c;
+
+            switch on recipientType {
+                when 'Primary Contact' {
+                    return getPrimaryContactRecipient(targetRecord, targetObject, accountContactsMap);
+                }
+                when 'Primary Producer' {
+                    return getPrimaryProducerRecipient(targetRecord, targetObject);
+                }
+                when 'Account Manager' {
+                    return getAccountManagerRecipient(targetRecord, targetObject);
+                }
+                when 'Owner' {
+                    return (Id) targetRecord.get('OwnerId');
+                }
+                when 'Custom Field' {
+                    return getCustomFieldRecipient(targetRecord, emailAuto);
+                }
+                when else {
+                    return null;
+                }
+            }
+        } catch (Exception e) {
+            System.debug('Error determining email recipient: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @description Gets primary contact recipient based on target object
+     */
+    private static Id getPrimaryContactRecipient(
+        sObject targetRecord,
+        String targetObject,
+        Map<Id, List<Contact>> accountContactsMap
+    ) {
+        switch on targetObject {
+            when 'Account' {
+                List<Contact> contacts = accountContactsMap.get(targetRecord.Id);
+                if (contacts != null && !contacts.isEmpty()) {
+                    return contacts[0].Id;
+                }
+            }
+            when 'Contact' {
+                return (Id) targetRecord.get('Id');
+            }
+            when 'VRNA__Policy__c' {
+                Id accountId = (Id) targetRecord.get('VRNA__Account__c');
+                if (
+                    accountId != null &&
+                    accountContactsMap.containsKey(accountId) &&
+                    accountContactsMap.get(accountId) != null
+                ) {
+                    return accountContactsMap.get(accountId)[0].Id;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @description Gets primary producer recipient
+     */
+    private static Id getPrimaryProducerRecipient(sObject targetRecord, String targetObject) {
+        if (targetObject == 'VRNA__Policy__c') {
+            Id producerId = (Id) targetRecord.get('VRNA__Primary_Producer__c');
+            if (producerId != null) {
+                return producerId; // Return User ID
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @description Gets account manager recipient
+     */
+    private static Id getAccountManagerRecipient(sObject targetRecord, String targetObject) {
+        if (targetObject == 'VRNA__Policy__c') {
+            Id accountManagerId = (Id) targetRecord.get('VRNA__Account_Manager__c');
+            if (accountManagerId != null) {
+                return accountManagerId; // Return User ID
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @description Gets custom field recipient
+     */
+    private static Id getCustomFieldRecipient(sObject targetRecord, Email_Automation__c emailAuto) {
+        if (String.isNotBlank(emailAuto.Contact_Field__c)) {
+            Object contactValue = targetRecord.get(emailAuto.Contact_Field__c);
+            if (contactValue != null) {
+                return (Id) contactValue;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @description Sets the email sender based on automation configuration
+     * @param email The email message to configure
+     * @param emailAuto The email automation configuration
+     * @param targetRecord The target record
+     * @param automation The automation configuration
+     * @param orgWideEmailMap Map of org-wide email addresses
+     * @param producerUserMap Map of producer users
+     * @param accountManagerUserMap Map of account manager users
+     * @return Id The org-wide email address ID if set
+     */
+    public static Id setEmailSender(
+        Messaging.SingleEmailMessage email,
+        Email_Automation__c emailAuto,
+        sObject targetRecord,
+        Communication_Automation__c automation,
+        Map<String, Id> orgWideEmailMap,
+        Map<Id, User> producerUserMap,
+        Map<Id, User> accountManagerUserMap
+    ) {
+        try {
+            String senderType = emailAuto.Sender_Type__c;
+            String targetObject = automation.Target_Object__c;
+
+            switch on senderType {
+                when 'DoNotReply' {
+                    return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
+                }
+                when 'PrimaryProducer' {
+                    return getPrimaryProducerSender(targetRecord, targetObject, orgWideEmailMap, producerUserMap);
+                }
+                when 'AccountManager' {
+                    return getAccountManagerSender(targetRecord, targetObject, orgWideEmailMap, accountManagerUserMap);
+                }
+                when 'Owner' {
+                    return getOwnerSender(targetRecord, orgWideEmailMap);
+                }
+                when else {
+                    return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
+                }
+            }
+        } catch (Exception e) {
+            System.debug('Error setting email sender: ' + e.getMessage());
+            return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
+        }
+    }
+
+    /**
+     * @description Gets primary producer sender
+     */
+    private static Id getPrimaryProducerSender(
+        sObject targetRecord,
+        String targetObject,
+        Map<String, Id> orgWideEmailMap,
+        Map<Id, User> producerUserMap
+    ) {
+        if (targetObject == 'VRNA__Policy__c') {
+            Id producerId = (Id) targetRecord.get('VRNA__Primary_Producer__c');
+            if (producerId != null && producerUserMap.containsKey(producerId)) {
+                User producer = producerUserMap.get(producerId);
+                return orgWideEmailMap.get(producer.Email);
+            }
+        }
+        return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
+    }
+
+    /**
+     * @description Gets account manager sender
+     */
+    private static Id getAccountManagerSender(
+        sObject targetRecord,
+        String targetObject,
+        Map<String, Id> orgWideEmailMap,
+        Map<Id, User> accountManagerUserMap
+    ) {
+        if (targetObject == 'VRNA__Policy__c') {
+            Id accountManagerId = (Id) targetRecord.get('VRNA__Account_Manager__c');
+            if (accountManagerId != null && accountManagerUserMap.containsKey(accountManagerId)) {
+                User accountManager = accountManagerUserMap.get(accountManagerId);
+                return orgWideEmailMap.get(accountManager.Email);
+            }
+        }
+        return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
+    }
+
+    /**
+     * @description Gets owner sender
+     */
+    private static Id getOwnerSender(sObject targetRecord, Map<String, Id> orgWideEmailMap) {
+        Id ownerId = (Id) targetRecord.get('OwnerId');
+        if (ownerId != null && Schema.sObjectType.User.isAccessible()) {
+            User owner = [SELECT Id, Email FROM User WHERE Id = :ownerId LIMIT 1];
+            if (owner != null && String.isNotBlank(owner.Email)) {
+                return orgWideEmailMap.get(owner.Email);
+            }
+        }
+        return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
+    }
+}

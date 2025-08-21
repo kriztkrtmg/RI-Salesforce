@@ -686,7 +686,7 @@ public with sharing class RI_OnboardingSequenceController {
             } else {
                 // Schedule the new automation
                 if (newAutomation.Is_Active__c) {
-                    String jobId = RI_CommAutomationScheduler.scheduleAutomation(newAutomation);
+                    String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(newAutomation);
                     System.debug('New automation scheduled with job ID: ' + jobId);
                 }
             }

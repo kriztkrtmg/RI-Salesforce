@@ -123,7 +123,7 @@ public with sharing class RI_CommunicationAutomationController {
             if (automation.Is_Active__c && automationData.scheduleFrequency != 'On Demand') {
                 System.debug('Attempting to schedule automation...');
                 try {
-                    String jobId = RI_CommAutomationScheduler.scheduleAutomation(automation);
+                    String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
                     if (String.isNotBlank(jobId)) {
                         System.debug('Automation scheduled with job ID: ' + jobId);
                     } else {
@@ -436,11 +436,11 @@ public with sharing class RI_CommunicationAutomationController {
     private static void handleSchedulingUpdate(Communication_Automation__c automation, AutomationData automationData) {
         try {
             // Remove existing schedule
-            RI_CommAutomationScheduler.removeAutomationSchedule(automation.Id);
+            RI_CommAutomationSchedulerUtils.removeAutomationSchedule(automation.Id);
 
             // Schedule if active and not on-demand
             if (automation.Is_Active__c && automationData.scheduleFrequency != 'On Demand') {
-                String jobId = RI_CommAutomationScheduler.scheduleAutomation(automation);
+                String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
                 if (String.isNotBlank(jobId)) {
                     System.debug('Automation rescheduled with job ID: ' + jobId);
                 }
@@ -691,7 +691,7 @@ public with sharing class RI_CommunicationAutomationController {
             // Schedule the automation if it's not on-demand
             if (automation.Schedule_Frequency__c != 'On Demand') {
                 try {
-                    String jobId = RI_CommAutomationScheduler.scheduleAutomation(automation);
+                    String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
                     if (String.isNotBlank(jobId)) {
                         System.debug(
                             'Successfully scheduled automation: ' + automation.Name + ' with job ID: ' + jobId
@@ -736,7 +736,7 @@ public with sharing class RI_CommunicationAutomationController {
 
             // Always remove the schedule first, regardless of frequency
             try {
-                RI_CommAutomationScheduler.removeAutomationSchedule(automationId);
+                RI_CommAutomationSchedulerUtils.removeAutomationSchedule(automationId);
                 System.debug('Successfully removed schedule for automation: ' + automation.Name);
             } catch (Exception e) {
                 System.debug('Error removing automation schedule: ' + e.getMessage());

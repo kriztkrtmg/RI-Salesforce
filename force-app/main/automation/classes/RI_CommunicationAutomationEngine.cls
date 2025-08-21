@@ -70,7 +70,7 @@ public with sharing class RI_CommunicationAutomationEngine {
 
                 // Remove the scheduled job from the scheduler
                 try {
-                    RI_CommAutomationScheduler.removeAutomationSchedule(automation.Id);
+                    RI_CommAutomationSchedulerUtils.removeAutomationSchedule(automation.Id);
                     System.debug('Successfully removed "Once" automation from scheduler: ' + automation.Name);
                 } catch (Exception e) {
                     System.debug('Error removing "Once" automation from scheduler: ' + e.getMessage());
