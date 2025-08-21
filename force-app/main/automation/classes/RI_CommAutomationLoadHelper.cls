@@ -254,6 +254,7 @@ public with sharing class RI_CommAutomationLoadHelper {
                         FROM Task_Automations__r
                     )
                 FROM Communication_Automation__c
+                WHERE Id != NULL
                 ORDER BY CreatedDate DESC
             ];
 

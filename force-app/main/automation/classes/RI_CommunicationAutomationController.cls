@@ -114,8 +114,8 @@ public with sharing class RI_CommunicationAutomationController {
     /**
      * @description Gets skipped automation records for a specific automation
      * @param automationId The ID of the communication automation
-     * @param startDate Start date for filtering (optional)
-     * @param endDate End date for filtering (optional)
+     * @param startDateStr Start date for filtering (optional)
+     * @param endDateStr End date for filtering (optional)
      * @return List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper> List of skipped automation records
      */
     @AuraEnabled

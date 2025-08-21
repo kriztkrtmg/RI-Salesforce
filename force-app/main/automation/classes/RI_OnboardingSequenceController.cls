@@ -289,6 +289,7 @@ public with sharing class RI_OnboardingSequenceController {
      * @param automationId The automation ID
      * @param recordId The record ID
      * @param isEnabled Whether to enable or disable the automation
+     * @return Boolean True if successful
      */
     @AuraEnabled
     public static Boolean toggleAutomationForRecord(String automationId, String recordId, Boolean isEnabled) {
