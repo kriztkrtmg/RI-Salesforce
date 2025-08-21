@@ -43,17 +43,17 @@ private class RI_QuoteAssistController_TEST {
     }
 
     /**
-     * @description Test successful Quote Assist task creation
+     * @description Test successful Quote Assist task creation for Non-Written policy
      */
     @isTest
-    static void testProcessQuoteAssistSuccess() {
+    static void testProcessQuoteAssistNonWrittenPolicy() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             VRNA__Policy__c policy = [SELECT Id, Name FROM VRNA__Policy__c LIMIT 1];
             User quoteSpecialist = [SELECT Id FROM User WHERE Email = 'quotespecialist@test.com' LIMIT 1];
 
             Test.startTest();
-            Id taskId = RI_QuoteAssistController.processQuoteAssist(
+            RI_QuoteAssistController.QuoteAssistResponse response = RI_QuoteAssistController.processQuoteAssist(
                 policy.Id,
                 quoteSpecialist.Id,
                 'Quote Only',
@@ -62,9 +62,15 @@ private class RI_QuoteAssistController_TEST {
             );
             Test.stopTest();
 
-            // Verify task was created
-            System.assertNotEquals(null, taskId, 'Task ID should not be null');
+            // Verify response
+            System.assertNotEquals(null, response, 'Response should not be null');
+            System.assertNotEquals(null, response.taskId, 'Task ID should not be null');
+            System.assertEquals(policy.Id, response.redirectRecordId, 'Should redirect to same policy');
+            System.assertEquals('same', response.redirectType, 'Redirect type should be same');
+            System.assertEquals(null, response.warningMessage, 'No warning message should be present');
+            System.assertEquals(true, response.shouldRedirect, 'Should redirect flag should be true');
 
+            // Verify task was created
             Task createdTask = [
                 SELECT
                     Id,
@@ -77,9 +83,10 @@ private class RI_QuoteAssistController_TEST {
                     Support_Type__c,
                     Carriers_Requested__c,
                     SLA_1__c,
-                    ActivityDate
+                    ActivityDate,
+                    WhatId
                 FROM Task
-                WHERE Id = :taskId
+                WHERE Id = :response.taskId
             ];
 
             System.assertEquals(
@@ -87,6 +94,7 @@ private class RI_QuoteAssistController_TEST {
                 createdTask.Subject,
                 'Task subject should match expected format'
             );
+            System.assertEquals(policy.Id, createdTask.WhatId, 'Task should be linked to the same policy');
             System.assert(
                 createdTask.Description != null && createdTask.Description.contains('Additional test information'),
                 'Task description should include input'
@@ -107,14 +115,153 @@ private class RI_QuoteAssistController_TEST {
                 createdTask.ActivityDate,
                 'Activity date should match SLA date'
             );
+
+            // Verify quote specialist was updated on policy
+            VRNA__Policy__c updatedPolicy = [
+                SELECT Id, Quote_Specialist__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policy.Id
+            ];
+            System.assertEquals(
+                quoteSpecialist.Id,
+                updatedPolicy.Quote_Specialist__c,
+                'Quote specialist should be set on policy'
+            );
         }
     }
 
     /**
-     * @description Test Quote Assist task creation for Written policy (should create remarket shell)
+     * @description Test Quote Assist for Written policy with Written superseding (should show warning)
      */
     @isTest
-    static void testProcessQuoteAssistWrittenPolicy() {
+    static void testProcessQuoteAssistWrittenPolicyWithWrittenSuperseding() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account LIMIT 1];
+            User quoteSpecialist = [SELECT Id FROM User WHERE Email = 'quotespecialist@test.com' LIMIT 1];
+
+            // Create a Written policy
+            VRNA__Policy__c writtenPolicy = RI_TestUtility.createWrittenPolicy(testAccount.Id, false);
+            writtenPolicy.VRNA__Status__c = 'Active';
+            insert writtenPolicy;
+
+            // Create a Written superseding policy
+            VRNA__Policy__c supersedingPolicy = RI_TestUtility.createWrittenPolicy(testAccount.Id, false);
+            supersedingPolicy.VRNA__Status__c = 'Active';
+            insert supersedingPolicy;
+
+            // Link them
+            writtenPolicy.VRNA__Superseded_By__c = supersedingPolicy.Id;
+            update writtenPolicy;
+
+            Test.startTest();
+            RI_QuoteAssistController.QuoteAssistResponse response = RI_QuoteAssistController.processQuoteAssist(
+                writtenPolicy.Id,
+                quoteSpecialist.Id,
+                'Quote Only',
+                'Test Carrier',
+                'Test info'
+            );
+            Test.stopTest();
+
+            // Verify response
+            System.assertNotEquals(null, response, 'Response should not be null');
+            System.assertEquals(null, response.taskId, 'No task should be created');
+            System.assertEquals(
+                supersedingPolicy.Id,
+                response.redirectRecordId,
+                'Should redirect to superseding policy'
+            );
+            System.assertEquals('warning', response.redirectType, 'Redirect type should be warning');
+            System.assertNotEquals(null, response.warningMessage, 'Warning message should be present');
+            System.assertEquals(true, response.shouldRedirect, 'Should redirect flag should be true');
+            System.assert(
+                response.warningMessage.contains('superseded by a Written policy'),
+                'Warning message should mention Written policy'
+            );
+
+            // Verify no task was created
+            List<Task> tasks = [
+                SELECT Id
+                FROM Task
+                WHERE WhatId = :writtenPolicy.Id OR WhatId = :supersedingPolicy.Id
+            ];
+            System.assertEquals(0, tasks.size(), 'No tasks should be created');
+        }
+    }
+
+    /**
+     * @description Test Quote Assist for Written policy with Non-Written superseding
+     */
+    @isTest
+    static void testProcessQuoteAssistWrittenPolicyWithNonWrittenSuperseding() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account LIMIT 1];
+            User quoteSpecialist = [SELECT Id FROM User WHERE Email = 'quotespecialist@test.com' LIMIT 1];
+
+            // Create a Written policy
+            VRNA__Policy__c writtenPolicy = RI_TestUtility.createWrittenPolicy(testAccount.Id, false);
+            writtenPolicy.VRNA__Status__c = 'Active';
+            insert writtenPolicy;
+
+            // Create a Non-Written superseding policy (Prospective)
+            VRNA__Policy__c supersedingPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            insert supersedingPolicy;
+
+            // Link them
+            writtenPolicy.VRNA__Superseded_By__c = supersedingPolicy.Id;
+            update writtenPolicy;
+
+            Test.startTest();
+            RI_QuoteAssistController.QuoteAssistResponse response = RI_QuoteAssistController.processQuoteAssist(
+                writtenPolicy.Id,
+                quoteSpecialist.Id,
+                'Quote Only',
+                'Test Carrier',
+                'Test info'
+            );
+            Test.stopTest();
+
+            // Verify response
+            System.assertNotEquals(null, response, 'Response should not be null');
+            System.assertNotEquals(null, response.taskId, 'Task ID should not be null');
+            System.assertEquals(
+                supersedingPolicy.Id,
+                response.redirectRecordId,
+                'Should redirect to superseding policy'
+            );
+            System.assertEquals('superseding', response.redirectType, 'Redirect type should be superseding');
+            System.assertEquals(null, response.warningMessage, 'No warning message should be present');
+            System.assertEquals(true, response.shouldRedirect, 'Should redirect flag should be true');
+
+            // Verify task was created on superseding policy
+            Task createdTask = [SELECT Id, WhatId FROM Task WHERE Id = :response.taskId];
+            System.assertEquals(
+                supersedingPolicy.Id,
+                createdTask.WhatId,
+                'Task should be linked to superseding policy'
+            );
+
+            // Verify quote specialist was updated on superseding policy
+            VRNA__Policy__c updatedSupersedingPolicy = [
+                SELECT Id, Quote_Specialist__c
+                FROM VRNA__Policy__c
+                WHERE Id = :supersedingPolicy.Id
+            ];
+            System.assertEquals(
+                quoteSpecialist.Id,
+                updatedSupersedingPolicy.Quote_Specialist__c,
+                'Quote specialist should be set on superseding policy'
+            );
+        }
+    }
+
+    /**
+     * @description Test Quote Assist for Written policy with no superseding (should create shell)
+     */
+    @isTest
+    static void testProcessQuoteAssistWrittenPolicyNoSuperseding() {
         User adminUser = getAdminUser();
         System.runAs(adminUser) {
             Account testAccount = [SELECT Id FROM Account LIMIT 1];
@@ -126,7 +273,7 @@ private class RI_QuoteAssistController_TEST {
             insert writtenPolicy;
 
             Test.startTest();
-            Id taskId = RI_QuoteAssistController.processQuoteAssist(
+            RI_QuoteAssistController.QuoteAssistResponse response = RI_QuoteAssistController.processQuoteAssist(
                 writtenPolicy.Id,
                 quoteSpecialist.Id,
                 'Quote Only',
@@ -135,15 +282,20 @@ private class RI_QuoteAssistController_TEST {
             );
             Test.stopTest();
 
-            System.assertNotEquals(null, taskId, 'Task ID should not be null');
+            // Verify response
+            System.assertNotEquals(null, response, 'Response should not be null');
+            System.assertNotEquals(null, response.taskId, 'Task ID should not be null');
+            System.assertNotEquals(null, response.redirectRecordId, 'Should have redirect record ID');
+            System.assertEquals('shell', response.redirectType, 'Redirect type should be shell');
+            System.assertEquals(null, response.warningMessage, 'No warning message should be present');
+            System.assertEquals(true, response.shouldRedirect, 'Should redirect flag should be true');
 
-            Task createdTask = [SELECT Id, WhatId FROM Task WHERE Id = :taskId];
-
-            // Verify task is linked to a remarket shell (different from original policy)
+            // Verify task was created on remarket shell
+            Task createdTask = [SELECT Id, WhatId FROM Task WHERE Id = :response.taskId];
             System.assertNotEquals(
                 writtenPolicy.Id,
                 createdTask.WhatId,
-                'Task should be linked to remarket shell, not original policy'
+                'Task should not be linked to original policy'
             );
 
             // Verify remarket shell was created
@@ -171,66 +323,6 @@ private class RI_QuoteAssistController_TEST {
     }
 
     /**
-     * @description Test Quote Assist task creation for Written policy with existing superseding policy
-     */
-    @isTest
-    static void testProcessQuoteAssistWrittenPolicyWithSuperseding() {
-        User adminUser = getAdminUser();
-        System.runAs(adminUser) {
-            Account testAccount = [SELECT Id FROM Account LIMIT 1];
-            User quoteSpecialist = [SELECT Id FROM User WHERE Email = 'quotespecialist@test.com' LIMIT 1];
-
-            // Create a Written policy
-            VRNA__Policy__c writtenPolicy = RI_TestUtility.createWrittenPolicy(testAccount.Id, false);
-            writtenPolicy.VRNA__Status__c = 'Active';
-            insert writtenPolicy;
-
-            // Create a superseding policy
-            VRNA__Policy__c supersedingPolicy = RI_TestUtility.createWrittenPolicy(testAccount.Id, false);
-            supersedingPolicy.VRNA__Status__c = 'Active';
-            insert supersedingPolicy;
-
-            // Link them
-            writtenPolicy.VRNA__Superseded_By__c = supersedingPolicy.Id;
-            update writtenPolicy;
-
-            Test.startTest();
-            Id taskId = RI_QuoteAssistController.processQuoteAssist(
-                writtenPolicy.Id,
-                quoteSpecialist.Id,
-                'Quote Only',
-                'Test Carrier',
-                'Test info'
-            );
-            Test.stopTest();
-
-            System.assertNotEquals(null, taskId, 'Task ID should not be null');
-
-            Task createdTask = [SELECT Id, WhatId FROM Task WHERE Id = :taskId];
-
-            // Verify task is linked to the superseding policy
-            System.assertEquals(
-                supersedingPolicy.Id,
-                createdTask.WhatId,
-                'Task should be linked to superseding policy'
-            );
-
-            // Verify quote specialist was updated on superseding policy
-            VRNA__Policy__c updatedSupersedingPolicy = [
-                SELECT Id, Quote_Specialist__c
-                FROM VRNA__Policy__c
-                WHERE Id = :supersedingPolicy.Id
-            ];
-
-            System.assertEquals(
-                quoteSpecialist.Id,
-                updatedSupersedingPolicy.Quote_Specialist__c,
-                'Quote specialist should be set on superseding policy'
-            );
-        }
-    }
-
-    /**
      * @description Test that existing Quote Assist tasks are completed when creating new ones
      */
     @isTest
@@ -253,7 +345,7 @@ private class RI_QuoteAssistController_TEST {
             insert existingTask;
 
             Test.startTest();
-            Id newTaskId = RI_QuoteAssistController.processQuoteAssist(
+            RI_QuoteAssistController.QuoteAssistResponse response = RI_QuoteAssistController.processQuoteAssist(
                 policy.Id,
                 quoteSpecialist.Id,
                 'Quote Only',
@@ -267,8 +359,8 @@ private class RI_QuoteAssistController_TEST {
             System.assertEquals('Completed - Back to Agent', completedTask.Status, 'Existing task should be completed');
 
             // Verify new task was created
-            System.assertNotEquals(null, newTaskId, 'New task ID should not be null');
-            System.assertNotEquals(existingTask.Id, newTaskId, 'New task should be different from existing task');
+            System.assertNotEquals(null, response.taskId, 'New task ID should not be null');
+            System.assertNotEquals(existingTask.Id, response.taskId, 'New task should be different from existing task');
         }
     }
 
@@ -334,52 +426,6 @@ private class RI_QuoteAssistController_TEST {
     }
 
     /**
-     * @description Test Quote Assist task creation for Prospective policy
-     */
-    @isTest
-    static void testProcessQuoteAssistProspectivePolicy() {
-        User adminUser = getAdminUser();
-        System.runAs(adminUser) {
-            Account testAccount = [SELECT Id FROM Account LIMIT 1];
-            User quoteSpecialist = [SELECT Id FROM User WHERE Email = 'quotespecialist@test.com' LIMIT 1];
-
-            // Create a Prospective policy
-            VRNA__Policy__c prospectivePolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
-            insert prospectivePolicy;
-
-            Test.startTest();
-            Id taskId = RI_QuoteAssistController.processQuoteAssist(
-                prospectivePolicy.Id,
-                quoteSpecialist.Id,
-                'Quote & Bind',
-                'Test Carrier',
-                'Test info'
-            );
-            Test.stopTest();
-
-            System.assertNotEquals(null, taskId, 'Task ID should not be null');
-
-            Task createdTask = [SELECT Id, WhatId FROM Task WHERE Id = :taskId];
-
-            // Verify task is linked to the same policy
-            System.assertEquals(prospectivePolicy.Id, createdTask.WhatId, 'Task should be linked to the same policy');
-
-            // Verify quote specialist was updated on policy
-            VRNA__Policy__c updatedPolicy = [
-                SELECT Id, Quote_Specialist__c
-                FROM VRNA__Policy__c
-                WHERE Id = :prospectivePolicy.Id
-            ];
-
-            System.assertEquals(
-                quoteSpecialist.Id,
-                updatedPolicy.Quote_Specialist__c,
-                'Quote specialist should be set on policy'
-            );
-        }
-    }
-
-    /**
      * @description Test determineTargetRecord fallback when record type does not match Prospective/Remarket/Written
      */
     @isTest
@@ -425,7 +471,7 @@ private class RI_QuoteAssistController_TEST {
             }
 
             Test.startTest();
-            Id taskId = RI_QuoteAssistController.processQuoteAssist(
+            RI_QuoteAssistController.QuoteAssistResponse response = RI_QuoteAssistController.processQuoteAssist(
                 otherPolicy.Id,
                 quoteSpecialist.Id,
                 'Quote Only',
@@ -434,7 +480,13 @@ private class RI_QuoteAssistController_TEST {
             );
             Test.stopTest();
 
-            Task createdTask = [SELECT Id, WhatId FROM Task WHERE Id = :taskId];
+            // Verify response
+            System.assertNotEquals(null, response, 'Response should not be null');
+            System.assertNotEquals(null, response.taskId, 'Task ID should not be null');
+            System.assertEquals(otherPolicy.Id, response.redirectRecordId, 'Should redirect to same policy');
+            System.assertEquals('same', response.redirectType, 'Redirect type should be same');
+
+            Task createdTask = [SELECT Id, WhatId FROM Task WHERE Id = :response.taskId];
             System.assertEquals(otherPolicy.Id, createdTask.WhatId, 'Fallback should link task to same policy');
         }
     }
@@ -463,7 +515,7 @@ private class RI_QuoteAssistController_TEST {
             insert remarketPolicy;
 
             Test.startTest();
-            Id taskId = RI_QuoteAssistController.processQuoteAssist(
+            RI_QuoteAssistController.QuoteAssistResponse response = RI_QuoteAssistController.processQuoteAssist(
                 remarketPolicy.Id,
                 quoteSpecialist.Id,
                 'Quote Only',
@@ -472,11 +524,14 @@ private class RI_QuoteAssistController_TEST {
             );
             Test.stopTest();
 
-            System.assertNotEquals(null, taskId, 'Task ID should not be null');
-
-            Task createdTask = [SELECT Id, WhatId FROM Task WHERE Id = :taskId];
+            // Verify response
+            System.assertNotEquals(null, response, 'Response should not be null');
+            System.assertNotEquals(null, response.taskId, 'Task ID should not be null');
+            System.assertEquals(remarketPolicy.Id, response.redirectRecordId, 'Should redirect to same policy');
+            System.assertEquals('same', response.redirectType, 'Redirect type should be same');
 
             // Verify task is linked to the same policy
+            Task createdTask = [SELECT Id, WhatId FROM Task WHERE Id = :response.taskId];
             System.assertEquals(remarketPolicy.Id, createdTask.WhatId, 'Task should be linked to the same policy');
 
             // Verify quote specialist was updated on policy
@@ -490,6 +545,81 @@ private class RI_QuoteAssistController_TEST {
                 quoteSpecialist.Id,
                 updatedPolicy.Quote_Specialist__c,
                 'Quote specialist should be set on policy'
+            );
+        }
+    }
+
+    /**
+     * @description Test Quote Assist for Written policy with Remarket superseding
+     */
+    @isTest
+    static void testProcessQuoteAssistWrittenPolicyWithRemarketSuperseding() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            Account testAccount = [SELECT Id FROM Account LIMIT 1];
+            User quoteSpecialist = [SELECT Id FROM User WHERE Email = 'quotespecialist@test.com' LIMIT 1];
+
+            // Create a Written policy
+            VRNA__Policy__c writtenPolicy = RI_TestUtility.createWrittenPolicy(testAccount.Id, false);
+            writtenPolicy.VRNA__Status__c = 'Active';
+            insert writtenPolicy;
+
+            // Create a Remarket superseding policy
+            VRNA__Policy__c supersedingPolicy = new VRNA__Policy__c();
+            supersedingPolicy.VRNA__Account__c = testAccount.Id;
+            supersedingPolicy.RecordTypeId = RI_TestUtility.POLICY_REMARKET;
+            supersedingPolicy.VRNA__Status__c = 'Pre-Qualification';
+            supersedingPolicy.VRNA__Effective_Date__c = System.today();
+            supersedingPolicy.VRNA__Expiration_Date__c = System.today();
+            supersedingPolicy.VRNA__Target_Premium__c = 1200;
+            supersedingPolicy.VRNA__Annualized_Premium__c = 1200;
+            supersedingPolicy.VRNA__Initial_Premium_Amount__c = 1200;
+            supersedingPolicy.VRNA__Policy_Type__c = 'Homeowners';
+            insert supersedingPolicy;
+
+            // Link them
+            writtenPolicy.VRNA__Superseded_By__c = supersedingPolicy.Id;
+            update writtenPolicy;
+
+            Test.startTest();
+            RI_QuoteAssistController.QuoteAssistResponse response = RI_QuoteAssistController.processQuoteAssist(
+                writtenPolicy.Id,
+                quoteSpecialist.Id,
+                'Quote Only',
+                'Test Carrier',
+                'Test info'
+            );
+            Test.stopTest();
+
+            // Verify response
+            System.assertNotEquals(null, response, 'Response should not be null');
+            System.assertNotEquals(null, response.taskId, 'Task ID should not be null');
+            System.assertEquals(
+                supersedingPolicy.Id,
+                response.redirectRecordId,
+                'Should redirect to superseding policy'
+            );
+            System.assertEquals('superseding', response.redirectType, 'Redirect type should be superseding');
+            System.assertEquals(null, response.warningMessage, 'No warning message should be present');
+
+            // Verify task was created on superseding policy
+            Task createdTask = [SELECT Id, WhatId FROM Task WHERE Id = :response.taskId];
+            System.assertEquals(
+                supersedingPolicy.Id,
+                createdTask.WhatId,
+                'Task should be linked to superseding policy'
+            );
+
+            // Verify quote specialist was updated on superseding policy
+            VRNA__Policy__c updatedSupersedingPolicy = [
+                SELECT Id, Quote_Specialist__c
+                FROM VRNA__Policy__c
+                WHERE Id = :supersedingPolicy.Id
+            ];
+            System.assertEquals(
+                quoteSpecialist.Id,
+                updatedSupersedingPolicy.Quote_Specialist__c,
+                'Quote specialist should be set on superseding policy'
             );
         }
     }
