@@ -492,10 +492,14 @@ export default class LoginEntry extends LightningElement {
     }
 
     async handleSave() {
-        // Prevent multiple save clicks
+        // Prevent multiple save clicks - guard against fast clicking
         if (this.isSaving) {
+            console.log('Save operation already in progress, ignoring click');
             return;
         }
+        
+        this.isSaving = true;
+    
 
         // Clear any existing errors first
         this.clearValidationErrors();
@@ -566,15 +570,17 @@ export default class LoginEntry extends LightningElement {
                 const credentialExists = await credentialExistsForStateAndLob({payload: payload});
                 if(credentialExists){
                     this.showErrorMessage('Error', 'Credential already exists for this state and LOB');
+                    this.isSaving = false;
                     return;
                 }
             }
-            this.isSaving = true; // Disable save button
+
             const savePromise = this.isEditMode 
                 ? editCredential({payload: payload}) 
                 : saveCredential({payload: payload});
             
             savePromise.then(() => { 
+                this.isSaving = false; // Re-enable save button
                 this.dispatchEvent(new CustomEvent('loginsaved', { detail: true }));
                 this.clearForm(); // Clear form after successful save
                 this.clearEditMode(); // Clear edit mode after successful save
@@ -585,6 +591,7 @@ export default class LoginEntry extends LightningElement {
             });
         } catch (error) {
             console.error('Error in handleSave:', error);
+            this.isSaving = false; // Re-enable save button
         }
     }
 
