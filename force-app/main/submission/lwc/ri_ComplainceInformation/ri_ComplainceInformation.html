@@ -2,8 +2,8 @@
   @description       : Compliance Information Form
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-07-2025
-  @last modified by  : Sankalpa KC
+  @last modified on  : 08-21-2025
+  @last modified by  : Ranjan Koirala
 -->
 <template>
   <div class="modal-form">
@@ -27,7 +27,7 @@
                 <div class="upload-section">
                   <c-ri_document-uploader record-id={recordId} document-type={documentType} comments={comments}
                     custom-document-type-name="" show-upload-button={showUploadButton}
-                    show-document-type={showDocumentType} is-multiple={isMultiple} is-upload-required={isUploadRequired}
+                    show-document-type={showDocumentType} show-file-notes={showFileNotes} is-multiple={isMultiple} is-upload-required={isUploadRequired}
                     onuploadsuccess={handleUploadSuccess} ref="documentUploader">
                   </c-ri_document-uploader>
                   <template if:true={item.fileName}>
