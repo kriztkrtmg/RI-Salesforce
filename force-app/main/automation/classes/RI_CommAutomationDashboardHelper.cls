@@ -9,24 +9,36 @@ public with sharing class RI_CommAutomationDashboardHelper {
      */
     public static Map<String, Integer> getAutomationSummaryCounts() {
         try {
-            Map<String, Integer> summaryCounts = new Map<String, Integer>();
             if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
-                return summaryCounts;
+                return new Map<String, Integer>();
             }
             // Get all automations
             List<Communication_Automation__c> automations = [
                 SELECT Id, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, Next_Execution_Time__c
                 FROM Communication_Automation__c
-                WHERE Is_Active__c = TRUE
+                WHERE Id != NULL
             ];
 
+            return getAutomationSummaryCounts(automations);
+        } catch (Exception e) {
+            return new Map<String, Integer>();
+        }
+    }
+
+    /**
+     * @description Gets summary counts for a list of automations
+     * @param automations List of automations
+     * @return Map<String, Integer> Summary counts for active, inactive, daily, and today
+     */
+    private static Map<String, Integer> getAutomationSummaryCounts(List<Communication_Automation__c> automations) {
+        try {
+            Map<String, Integer> summaryCounts = new Map<String, Integer>();
             Integer activeCount = 0;
             Integer inactiveCount = 0;
             Integer dailyCount = 0;
             Integer todayCount = 0;
 
             Date today = Date.today();
-
             for (Communication_Automation__c automation : automations) {
                 if (automation.Is_Active__c == true) {
                     activeCount++;
@@ -34,14 +46,13 @@ public with sharing class RI_CommAutomationDashboardHelper {
                     inactiveCount++;
                 }
 
-                if (automation.Schedule_Frequency__c == 'Daily') {
+                if (automation.Is_Active__c == true && automation.Schedule_Frequency__c == 'Daily') {
                     dailyCount++;
                 }
 
                 // Check if automation is triggering today based on Next_Execution_Time__c
                 if (automation.Is_Active__c == true && automation.Next_Execution_Time__c != null) {
-                    Date nextExecutionDate = automation.Next_Execution_Time__c.date();
-                    if (nextExecutionDate == today) {
+                    if (automation.Next_Execution_Time__c.date() == today) {
                         todayCount++;
                     }
                 }
@@ -51,11 +62,9 @@ public with sharing class RI_CommAutomationDashboardHelper {
             summaryCounts.put('inactive', inactiveCount);
             summaryCounts.put('daily', dailyCount);
             summaryCounts.put('today', todayCount);
-
             return summaryCounts;
         } catch (Exception e) {
-            Logger.error('Error getting automation summary counts: ' + e.getMessage(), e);
-            throw new AuraHandledException('Error getting summary counts: ' + e.getMessage());
+            return new Map<String, Integer>();
         }
     }
 

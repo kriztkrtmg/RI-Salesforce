@@ -15,15 +15,9 @@ public with sharing class RI_CommunicationAutomationDataHelper {
     ) {
         try {
             if (
-                !Schema.sObjectType.Communication_Automation__c.isAccessible() ||
-                !Schema.sObjectType.Communication_Automation__c.isUpdateable() ||
                 !Schema.sObjectType.Email_Automation__c.isAccessible() ||
-                !Schema.sObjectType.Email_Automation__c.isUpdateable() ||
                 !Schema.sObjectType.SMS_Automation__c.isAccessible() ||
-                !Schema.sObjectType.SMS_Automation__c.isUpdateable() ||
-                !Schema.sObjectType.Task_Automation__c.isAccessible() ||
-                !Schema.sObjectType.Task_Automation__c.isUpdateable() ||
-                !Schema.sObjectType.Skipped_Automation__c.isAccessible()
+                !Schema.sObjectType.Task_Automation__c.isAccessible()
             ) {
                 return;
             }
@@ -35,6 +29,33 @@ public with sharing class RI_CommunicationAutomationDataHelper {
             // Create new related records
             List<SObject> relatedRecords = new List<SObject>();
 
+            createEmailAutomation(automationData, automationId, relatedRecords);
+
+            createSMSAutomation(automationData, automationId, relatedRecords);
+
+            createTaskAutomation(automationData, automationId, relatedRecords);
+
+            // Insert related records
+            if (!relatedRecords.isEmpty()) {
+                insert relatedRecords;
+            }
+        } catch (Exception e) {
+            return;
+        }
+    }
+
+    /**
+     * @description Creates an email automation record
+     * @param automationData The automation data
+     * @param automationId The automation ID
+     * @param relatedRecords The list of related records
+     */
+    private static void createEmailAutomation(
+        RI_CommAutomationWrapperHelper.AutomationData automationData,
+        String automationId,
+        List<SObject> relatedRecords
+    ) {
+        try {
             // Email automation
             if (automationData.enableEmail && String.isNotBlank(automationData.emailTemplateId)) {
                 Email_Automation__c emailAuto = new Email_Automation__c(
@@ -46,7 +67,23 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                 );
                 relatedRecords.add(emailAuto);
             }
+        } catch (Exception e) {
+            return;
+        }
+    }
 
+    /**
+     * @description Creates an SMS automation record
+     * @param automationData The automation data
+     * @param automationId The automation ID
+     * @param relatedRecords The list of related records
+     */
+    private static void createSMSAutomation(
+        RI_CommAutomationWrapperHelper.AutomationData automationData,
+        String automationId,
+        List<SObject> relatedRecords
+    ) {
+        try {
             // SMS automation
             if (
                 automationData.enableSMS &&
@@ -61,7 +98,23 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                 );
                 relatedRecords.add(smsAuto);
             }
+        } catch (Exception e) {
+            return;
+        }
+    }
 
+    /**
+     * @description Creates a task automation record
+     * @param automationData The automation data
+     * @param automationId The automation ID
+     * @param relatedRecords The list of related records
+     */
+    private static void createTaskAutomation(
+        RI_CommAutomationWrapperHelper.AutomationData automationData,
+        String automationId,
+        List<SObject> relatedRecords
+    ) {
+        try {
             // Task automation
             if (automationData.enableTask && String.isNotBlank(automationData.taskSubject)) {
                 Task_Automation__c taskAuto = new Task_Automation__c(
@@ -75,13 +128,8 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                 );
                 relatedRecords.add(taskAuto);
             }
-
-            // Insert related records
-            if (!relatedRecords.isEmpty()) {
-                insert relatedRecords;
-            }
         } catch (Exception e) {
-            throw new AuraHandledException('Error updating related automations: ' + e.getMessage());
+            return;
         }
     }
 
