@@ -1,15 +1,24 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
-import saveAutomation from '@salesforce/apex/RI_CommunicationAutomationController.saveAutomation';
-import updateAutomation from '@salesforce/apex/RI_CommunicationAutomationController.updateAutomation';
-import loadAutomation from '@salesforce/apex/RI_CommunicationAutomationController.loadAutomation';
-import getEmailTemplates from '@salesforce/apex/RI_CommunicationAutomationController.getEmailTemplates';
-import getPolicyFieldOptions from '@salesforce/apex/RI_CommunicationAutomationController.getPolicyFieldOptions';
-import validateCondition from '@salesforce/apex/RI_CommunicationAutomationController.validateCondition';
-import getEmailTemplatePreview from '@salesforce/apex/RI_CommunicationAutomationController.getEmailTemplatePreview';
-import checkDuplicateAutomation from '@salesforce/apex/RI_CommunicationAutomationController.checkDuplicateAutomation';
-import getRecordName from '@salesforce/apex/RI_CommunicationAutomationController.getRecordName';
+
+// Core operations
+import saveAutomation from '@salesforce/apex/RI_CommAutomationCoreController.saveAutomation';
+import updateAutomation from '@salesforce/apex/RI_CommAutomationCoreController.updateAutomation';
+import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loadAutomation';
+
+// Options operations
+import getEmailTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplates';
+import getPolicyFieldOptions from '@salesforce/apex/RI_CommAutomationOptionsController.getPolicyFieldOptions';
+import getEmailTemplatePreview from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplatePreview';
+
+// Validation operations
+import validateCondition from '@salesforce/apex/RI_CommAutomationValidationController.validateCondition';
+import checkDuplicateAutomation from '@salesforce/apex/RI_CommAutomationValidationController.checkDuplicateAutomation';
+
+// Dashboard operations
+import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController.getRecordName';
+
 // Import field references
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
 import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';

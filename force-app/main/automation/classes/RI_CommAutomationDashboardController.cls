@@ -1,0 +1,65 @@
+/**
+ * @description Dashboard controller for Communication Automation operations
+ *              Handles dashboard-related operations
+ * @author Binod Mishra
+ */
+public with sharing class RI_CommAutomationDashboardController {
+    /**
+     * @description Gets record counts for all automations based on their where clauses
+     * @return List<RI_CommAutomationWrapperHelper.RecordCountWrapper> List of automation record counts
+     */
+    @AuraEnabled
+    public static List<RI_CommAutomationWrapperHelper.RecordCountWrapper> getAutomationRecordCounts() {
+        return RI_CommAutomationDashboardHelper.getAutomationRecordCounts();
+    }
+
+    /**
+     * @description Gets summary counts for automation dashboard
+     * @return Map<String, Integer> Summary counts for active, inactive, daily, and today
+     */
+    @AuraEnabled
+    public static Map<String, Integer> getAutomationSummaryCounts() {
+        return RI_CommAutomationDashboardHelper.getAutomationSummaryCounts();
+    }
+
+    /**
+     * @description Gets skipped automation records for a specific automation
+     * @param automationId The ID of the communication automation
+     * @param startDateStr Start date for filtering (optional)
+     * @param endDateStr End date for filtering (optional)
+     * @return List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper> List of skipped automation records
+     */
+    @AuraEnabled
+    public static List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper> getSkippedAutomationRecords(
+        String automationId,
+        String startDateStr,
+        String endDateStr
+    ) {
+        return RI_CommAutomationSkippedHelper.getSkippedAutomationRecords(automationId, startDateStr, endDateStr);
+    }
+
+    /**
+     * @description Returns up to maxRecords records for the given automation using its target object and where clause
+     * @param automationId The automation ID
+     * @param maxRecords Optional max number of records to return (defaults to 200)
+     * @return List<RI_CommAutomationWrapperHelper.AutomationListRecord> List of automation records
+     */
+    @AuraEnabled
+    public static List<RI_CommAutomationWrapperHelper.AutomationListRecord> getAutomationRecords(
+        String automationId,
+        Integer maxRecords
+    ) {
+        return RI_CommAutomationRecordsHelper.getAutomationRecords(automationId, maxRecords);
+    }
+
+    /**
+     * @description Gets the name of a record by its ID
+     * @param recordId The ID of the record
+     * @param targetObject The target object type
+     * @return String The name of the record
+     */
+    @AuraEnabled
+    public static String getRecordName(String recordId, String targetObject) {
+        return RI_CommunicationAutomationRecordHelper.getRecordName(recordId, targetObject);
+    }
+}

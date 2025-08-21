@@ -1,14 +1,19 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getPicklistValues } from 'lightning/uiObjectInfoApi';
-import getAllAutomations from '@salesforce/apex/RI_CommunicationAutomationController.getAllAutomations';
-import startAutomation from '@salesforce/apex/RI_CommunicationAutomationController.startAutomation';
-import stopAutomation from '@salesforce/apex/RI_CommunicationAutomationController.stopAutomation';
-import deleteAutomation from '@salesforce/apex/RI_CommunicationAutomationController.deleteAutomation';
-import getAutomationRecords from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecords';
 
-import getAutomationRecordCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecordCounts';
-import getAutomationSummaryCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationSummaryCounts';
+// Core operations
+import getAllAutomations from '@salesforce/apex/RI_CommAutomationCoreController.getAllAutomations';
+
+// Lifecycle operations
+import startAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.startAutomation';
+import stopAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.stopAutomation';
+import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.deleteAutomation';
+
+// Dashboard operations
+import getAutomationRecords from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecords';
+import getAutomationRecordCounts from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCounts';
+import getAutomationSummaryCounts from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationSummaryCounts';
 
 // Import field reference
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
