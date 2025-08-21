@@ -31,7 +31,7 @@ export default class QuoteAssist extends NavigationMixin(LightningElement) {
 	// Document uploader properties
 	@track showUploadButton = false;
 	@track showDocumentType = true;
-	@track showFileNotes = true;
+	
 	@track isMultiple = true;
 	@track isUploadRequired = false;
 	@track showUploadedDocuments = false;

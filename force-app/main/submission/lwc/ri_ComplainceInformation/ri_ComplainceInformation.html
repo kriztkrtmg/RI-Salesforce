@@ -27,7 +27,7 @@
                 <div class="upload-section">
                   <c-ri_document-uploader record-id={recordId} document-type={documentType} comments={comments}
                     custom-document-type-name="" show-upload-button={showUploadButton}
-                    show-document-type={showDocumentType} show-file-notes={showFileNotes} is-multiple={isMultiple} is-upload-required={isUploadRequired}
+                    show-document-type={showDocumentType} is-multiple={isMultiple} is-upload-required={isUploadRequired}
                     onuploadsuccess={handleUploadSuccess} ref="documentUploader">
                   </c-ri_document-uploader>
                   <template if:true={item.fileName}>

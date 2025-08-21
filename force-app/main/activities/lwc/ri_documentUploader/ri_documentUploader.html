@@ -21,16 +21,14 @@
     </template>
     
     <!-- File Notes Input -->
-    <template if:true={shouldShowFileNotes}>
-        <lightning-textarea
-            name="fileNotes"
-            label="File Notes"
-            value={fileNotes}
-            placeholder="Enter notes for the files (optional)"
-            onchange={handleFileNotesChange}
-            class="slds-m-bottom_xx-small"
-        ></lightning-textarea>
-    </template>
+    <lightning-textarea
+        name="fileNotes"
+        label="File Notes"
+        value={fileNotes}
+        placeholder="Enter notes for the files (optional)"
+        onchange={handleFileNotesChange}
+        class="slds-m-bottom_xx-small"
+    ></lightning-textarea>
     
     <lightning-input
         type="file"
@@ -88,8 +86,8 @@
                                         </span>
                                     </div>
                                 </template>
-                                <template if:true={showFileNotes}>
-                                    <div class="slds-m-top_xx-small" if:true={file.notes}>
+                                <template if:true={file.notes}>
+                                    <div class="slds-m-top_xx-small">
                                         <span class="slds-text-body_small slds-text-color_weak">
                                             Notes: {file.notes}
                                         </span>

@@ -18,7 +18,7 @@ export default class Ri_QuoteForm extends LightningElement {
     @track isSubmitting = false;
     @track isFetchingCoverages = false;
     @track error;
-    @track showFileNotes = true;
+
     @track currentProposalId = null;
     @track formData = {
         selectedCarrierAccountId: null,
