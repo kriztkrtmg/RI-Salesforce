@@ -12,8 +12,8 @@ public with sharing class RI_PartnerSchedulerHelper {
     public class PartnerStatistics {
         public Map<Id, List<Account>> partnerToAccountsMap;
         public Map<Id, Integer> accountToPoliciesMap;
-        public Map<Id, Integer> accountToEventsMap;
-        public Map<Id, Integer> accountToTasksMap;
+        public Map<Id, Integer> partnerToEventsMap;
+        public Map<Id, Integer> partnerToTasksMap;
 
         /**
          * @description Constructor for PartnerStatistics
@@ -21,8 +21,8 @@ public with sharing class RI_PartnerSchedulerHelper {
         public PartnerStatistics() {
             this.partnerToAccountsMap = new Map<Id, List<Account>>();
             this.accountToPoliciesMap = new Map<Id, Integer>();
-            this.accountToEventsMap = new Map<Id, Integer>();
-            this.accountToTasksMap = new Map<Id, Integer>();
+            this.partnerToEventsMap = new Map<Id, Integer>();
+            this.partnerToTasksMap = new Map<Id, Integer>();
         }
     }
 
@@ -38,13 +38,14 @@ public with sharing class RI_PartnerSchedulerHelper {
             return stats;
         }
 
+        stats.partnerToEventsMap = buildPartnerToEventsMap(partnerIds);
+        stats.partnerToTasksMap = buildPartnerToTasksMap(partnerIds);
+
         stats.partnerToAccountsMap = buildPartnerToAccountsMap(partnerIds);
         Set<Id> accountIds = extractAccountIds(stats.partnerToAccountsMap);
 
         if (!accountIds.isEmpty()) {
             stats.accountToPoliciesMap = buildAccountToPoliciesMap(accountIds);
-            stats.accountToEventsMap = buildAccountToEventsMap(accountIds);
-            stats.accountToTasksMap = buildAccountToTasksMap(accountIds);
         }
 
         return stats;
@@ -106,7 +107,10 @@ public with sharing class RI_PartnerSchedulerHelper {
         List<AggregateResult> policyCounts = [
             SELECT VRNA__Account__c accountId, COUNT(Id) policyCount
             FROM VRNA__Policy__c
-            WHERE VRNA__Account__c IN :accountIds
+            WHERE
+                VRNA__Account__c IN :accountIds
+                AND RecordType.Name LIKE 'Written%'
+                AND (NOT RecordType.Name LIKE '%LOB')
             GROUP BY VRNA__Account__c
         ];
 
@@ -121,67 +125,68 @@ public with sharing class RI_PartnerSchedulerHelper {
 
     /**
      * @description Builds account to events count mapping
-     * @param accountIds Set of account IDs
-     * @return Map<Id, Integer> Account to events count mapping
+     * @param partnerIds Set of partner IDs
+     * @return Map<Id, Integer> Partner to events count mapping
      */
-    private static Map<Id, Integer> buildAccountToEventsMap(Set<Id> accountIds) {
-        Map<Id, Integer> accountToEventsMap = new Map<Id, Integer>();
+    private static Map<Id, Integer> buildPartnerToEventsMap(Set<Id> partnerIds) {
+        Map<Id, Integer> partnerToEventsMap = new Map<Id, Integer>();
 
         if (!Schema.sObjectType.Event.isAccessible()) {
-            return accountToEventsMap;
+            return partnerToEventsMap;
         }
 
         List<AggregateResult> eventCounts = [
-            SELECT AccountId accountId, COUNT(Id) eventCount
+            SELECT WhatId partnerId, COUNT(Id) eventCount
             FROM Event
-            WHERE AccountId IN :accountIds
-            GROUP BY AccountId
+            WHERE WhatId IN :partnerIds
+            GROUP BY WhatId
         ];
 
         for (AggregateResult ar : eventCounts) {
-            Id accountId = (Id) ar.get('accountId');
+            Id partnerId = (Id) ar.get('partnerId');
             Integer count = (Integer) ar.get('eventCount');
-            accountToEventsMap.put(accountId, count);
+            partnerToEventsMap.put(partnerId, count);
         }
 
-        return accountToEventsMap;
+        return partnerToEventsMap;
     }
 
     /**
      * @description Builds account to tasks count mapping
-     * @param accountIds Set of account IDs
-     * @return Map<Id, Integer> Account to tasks count mapping
+     * @param partnerIds Set of partner IDs
+     * @return Map<Id, Integer> Partner to tasks count mapping
      */
-    private static Map<Id, Integer> buildAccountToTasksMap(Set<Id> accountIds) {
-        Map<Id, Integer> accountToTasksMap = new Map<Id, Integer>();
+    private static Map<Id, Integer> buildPartnerToTasksMap(Set<Id> partnerIds) {
+        Map<Id, Integer> partnerToTasksMap = new Map<Id, Integer>();
 
         if (!Schema.sObjectType.Task.isAccessible()) {
-            return accountToTasksMap;
+            return partnerToTasksMap;
         }
 
         List<AggregateResult> taskCounts = [
-            SELECT WhatId accountId, COUNT(Id) taskCount
+            SELECT WhatId partnerId, COUNT(Id) taskCount
             FROM Task
-            WHERE WhatId IN :accountIds
+            WHERE WhatId IN :partnerIds
             GROUP BY WhatId
         ];
 
         for (AggregateResult ar : taskCounts) {
-            Id accountId = (Id) ar.get('accountId');
+            Id partnerId = (Id) ar.get('partnerId');
             Integer count = (Integer) ar.get('taskCount');
-            accountToTasksMap.put(accountId, count);
+            partnerToTasksMap.put(partnerId, count);
         }
 
-        return accountToTasksMap;
+        return partnerToTasksMap;
     }
 
     /**
      * @description Updates partner with calculated statistics
      * @param partner Partner record to update
      * @param stats PartnerStatistics object containing all the maps
+     * @param partnerId Partner ID
      * @return Partner__c Updated partner record
      */
-    public static Partner__c updatePartnerWithStatistics(Partner__c partner, PartnerStatistics stats) {
+    public static Partner__c updatePartnerWithStatistics(Partner__c partner, PartnerStatistics stats, Id partnerId) {
         List<Account> accounts = stats.partnerToAccountsMap.get(partner.Id);
         if (accounts == null) {
             accounts = new List<Account>();
@@ -190,9 +195,9 @@ public with sharing class RI_PartnerSchedulerHelper {
         partner.Total_Accounts_Referred__c = accounts.size();
         partner.Total_Referred_Policies_Bound__c = calculateTotalPolicies(accounts, stats.accountToPoliciesMap);
         partner.Total_Activities_Done__c = calculateTotalActivities(
-            accounts,
-            stats.accountToEventsMap,
-            stats.accountToTasksMap
+            partnerId,
+            stats.partnerToEventsMap,
+            stats.partnerToTasksMap
         );
 
         return partner;
@@ -219,31 +224,27 @@ public with sharing class RI_PartnerSchedulerHelper {
 
     /**
      * @description Calculates total activities (events + tasks) for accounts
-     * @param accounts List of accounts
-     * @param accountToEventsMap Account to events mapping
-     * @param accountToTasksMap Account to tasks mapping
+     * @param partnerId Partner ID
+     * @param partnerToEventsMap Partner to events mapping
+     * @param partnerToTasksMap Partner to tasks mapping
      * @return Integer Total activities count
      */
     private static Integer calculateTotalActivities(
-        List<Account> accounts,
-        Map<Id, Integer> accountToEventsMap,
-        Map<Id, Integer> accountToTasksMap
+        Id partnerId,
+        Map<Id, Integer> partnerToEventsMap,
+        Map<Id, Integer> partnerToTasksMap
     ) {
-        Integer totalEvents = 0;
-        Integer totalTasks = 0;
+        Integer eventsCount = partnerToEventsMap.get(partnerId);
+        Integer tasksCount = partnerToTasksMap.get(partnerId);
 
-        for (Account acc : accounts) {
-            Integer eventsCount = accountToEventsMap.get(acc.Id);
-            if (eventsCount != null) {
-                totalEvents += eventsCount;
-            }
-
-            Integer tasksCount = accountToTasksMap.get(acc.Id);
-            if (tasksCount != null) {
-                totalTasks += tasksCount;
-            }
+        Integer totalActivities = 0;
+        if (eventsCount != null) {
+            totalActivities += eventsCount;
+        }
+        if (tasksCount != null) {
+            totalActivities += tasksCount;
         }
 
-        return totalEvents + totalTasks;
+        return totalActivities;
     }
 }
