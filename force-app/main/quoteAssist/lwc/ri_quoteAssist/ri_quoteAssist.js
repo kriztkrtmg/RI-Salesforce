@@ -2,10 +2,11 @@ import { LightningElement, api, track, wire } from "lwc";
 import { CloseActionScreenEvent } from "lightning/actions";
 import { getRecord } from "lightning/uiRecordApi";
 import { CurrentPageReference } from "lightning/navigation";
+import { NavigationMixin } from "lightning/navigation";
 import processQuoteAssist from "@salesforce/apex/RI_QuoteAssistController.processQuoteAssist";
 import NAME_FIELD from '@salesforce/schema/Account.Name';
 
-export default class QuoteAssist extends LightningElement {
+export default class QuoteAssist extends NavigationMixin(LightningElement) {
 	// ========================================
 	// PUBLIC PROPERTIES
 	// ========================================
@@ -30,6 +31,7 @@ export default class QuoteAssist extends LightningElement {
 	// Document uploader properties
 	@track showUploadButton = false;
 	@track showDocumentType = true;
+	@track showFileNotes = true;
 	@track isMultiple = true;
 	@track isUploadRequired = false;
 	@track showUploadedDocuments = false;
@@ -54,8 +56,6 @@ export default class QuoteAssist extends LightningElement {
 		{ label: "Quote Only", value: "Quote Only" },
 		{ label: "Quote & Bind", value: "Quote & Bind" }
 	];
-
-
 
 	// ========================================
 	// WIRE SERVICES
@@ -237,7 +237,6 @@ export default class QuoteAssist extends LightningElement {
 		this.clearMessages();
 
 		try {
-
 			const carriersRequested = this.selectedIssuingCarriers.map(carrier => carrier.label).join('\n');
 
 			// Get the correct quote specialist value
@@ -245,7 +244,7 @@ export default class QuoteAssist extends LightningElement {
 				? (this.selectedQuoteSpecialist.length > 0 ? this.selectedQuoteSpecialist[0] : '')
 				: this.selectedQuoteSpecialist;
 
-			this.taskId = await processQuoteAssist({
+			const response = await processQuoteAssist({
 				policyId: this.recordId,
 				quoteSpecialistId: quoteSpecialistId,
 				supportType: this.selectedSupportType,
@@ -253,13 +252,43 @@ export default class QuoteAssist extends LightningElement {
 				additionalInfo: this.additionalInfo
 			});
 
-			// Upload documents using the child component first
+			// Handle the response based on the business logic
+			await this.handleQuoteAssistResponse(response);
+
+		} catch (error) {
+			this.handleSaveError(error);
+		} finally {
+			this.isSaving = false;
+			this.showOverlay = false;
+		}
+	}
+
+	/**
+	 * @description Handles the Quote Assist response based on business logic
+	 * @param response The response from the Apex controller
+	 */
+	async handleQuoteAssistResponse(response) {
+		// Handle warning case (Written Policy + Written Superseding)
+		if (response.redirectType === 'warning') {
+			this.displayError(response.warningMessage);
+			// Redirect to superseding policy after showing warning
+			setTimeout(() => {
+				this.navigateToRecord(response.redirectRecordId);
+			}, 3000);
+			return;
+		}
+
+		// Handle task creation cases
+		if (response.taskId) {
+			this.taskId = response.taskId;
+
+			// Upload documents using the child component
 			const documentUploader = this.template.querySelector('c-ri_document-uploader');
-			
+
 			if (documentUploader) {
 				// Set the recordId to the taskId before uploading
 				documentUploader.recordId = this.taskId;
-				
+
 				try {
 					await documentUploader.uploadAllFiles();
 				} catch (uploadError) {
@@ -271,24 +300,58 @@ export default class QuoteAssist extends LightningElement {
 				console.warn('No document uploader found');
 			}
 
-			this.displaySuccess("Quote Assist request created successfully!");
+			// Show success message
+			let successMessage = "Quote Assist request created successfully!";
+
+			// Add specific messages based on redirect type
+			if (response.redirectType === 'superseding') {
+				successMessage += " Redirecting to the superseding policy...";
+			} else if (response.redirectType === 'shell') {
+				successMessage += " A renewal shell has been created. Redirecting...";
+			} else if (response.redirectType === 'same') {
+				successMessage += " The current policy has been refreshed.";
+			}
+
+			this.displaySuccess(successMessage);
+
+			// Dispatch completion event
 			this.dispatchEvent(new CustomEvent('quoteassistcompleted', {
-				detail: { recordId: this.recordId, taskId: this.taskId },
+				detail: {
+					recordId: this.recordId,
+					taskId: this.taskId,
+					redirectRecordId: response.redirectRecordId,
+					redirectType: response.redirectType
+				},
 				bubbles: true,
 				composed: true
 			}));
 
-			// Close modal after showing success message for longer duration
-			setTimeout(() => {
-				this.closeModal();
-			}, 1500);
-
-		} catch (error) {
-			this.handleSaveError(error);
-		} finally {
-			this.isSaving = false;
-			this.showOverlay = false;
+			// Handle redirects
+			if (response.shouldRedirect) {
+				setTimeout(() => {
+					this.navigateToRecord(response.redirectRecordId);
+				}, 1500);
+			} else {
+				// Close modal after showing success message
+				setTimeout(() => {
+					this.closeModal();
+				}, 1500);
+			}
 		}
+	}
+
+	/**
+	 * @description Navigates to a specific record
+	 * @param recordId The record ID to navigate to
+	 */
+	navigateToRecord(recordId) {
+		this[NavigationMixin.Navigate]({
+			type: 'standard__recordPage',
+			attributes: {
+				recordId: recordId,
+				actionName: 'view'
+			}
+		});
 	}
 
 	// ========================================
