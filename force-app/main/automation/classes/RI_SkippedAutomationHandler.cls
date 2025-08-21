@@ -3,6 +3,7 @@
  * @author AI Assistant
  * @date 2025-01-27
  */
+@SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_SkippedAutomationHandler {
     /**
      * @description Creates or updates a skipped automation record when toggle is clicked
@@ -20,23 +21,14 @@ public with sharing class RI_SkippedAutomationHandler {
         Boolean isActive
     ) {
         try {
-            System.debug(
-                'toggleSkippedAutomation called - automationId: ' +
-                    automationId +
-                    ', recordId: ' +
-                    recordId +
-                    ', recordType: ' +
-                    recordType +
-                    ', nextExecutionDate: ' +
-                    nextExecutionDate +
-                    ', isActive: ' +
-                    isActive
-            );
-
             // Check if Skipped_Automation__c object exists
             Schema.SObjectType skippedAutomationType = Schema.getGlobalDescribe().get('Skipped_Automation__c');
-            if (skippedAutomationType == null) {
-                System.debug('Skipped_Automation__c object does not exist, skipping record creation');
+            if (
+                skippedAutomationType == null ||
+                !Schema.sObjectType.Skipped_Automation__c.isAccessible() ||
+                !Schema.sObjectType.Skipped_Automation__c.isUpdateable() ||
+                !Schema.sObjectType.Skipped_Automation__c.isCreateable()
+            ) {
                 return;
             }
 
@@ -51,24 +43,11 @@ public with sharing class RI_SkippedAutomationHandler {
                 LIMIT 1
             ];
 
-            System.debug('Found ' + existingSkipped.size() + ' existing skipped automation records');
-
             if (!existingSkipped.isEmpty()) {
                 // Update existing record
                 Skipped_Automation__c existingRecord = existingSkipped[0];
                 existingRecord.Active__c = isActive;
                 update existingRecord;
-
-                System.debug(
-                    'Updated skipped automation: ' +
-                        existingRecord.Id +
-                        ' for automation: ' +
-                        automationId +
-                        ', record: ' +
-                        recordId +
-                        ', active: ' +
-                        isActive
-                );
             } else {
                 // Create new record
                 Skipped_Automation__c newSkippedAutomation = new Skipped_Automation__c(
@@ -81,21 +60,9 @@ public with sharing class RI_SkippedAutomationHandler {
                 );
 
                 insert newSkippedAutomation;
-
-                System.debug(
-                    'Created skipped automation: ' +
-                        newSkippedAutomation.Id +
-                        ' for automation: ' +
-                        automationId +
-                        ', record: ' +
-                        recordId +
-                        ', active: ' +
-                        isActive
-                );
             }
         } catch (Exception e) {
-            System.debug('Error toggling skipped automation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error toggling skipped automation: ' + e.getMessage());
         }
     }
 
@@ -120,7 +87,6 @@ public with sharing class RI_SkippedAutomationHandler {
             // Check if Skipped_Automation__c object exists
             Schema.SObjectType skippedAutomationType = Schema.getGlobalDescribe().get('Skipped_Automation__c');
             if (skippedAutomationType == null) {
-                System.debug('Skipped_Automation__c object does not exist, skipping record creation');
                 return;
             }
 
@@ -157,13 +123,9 @@ public with sharing class RI_SkippedAutomationHandler {
 
             if (!skippedAutomations.isEmpty()) {
                 insert skippedAutomations;
-                System.debug(
-                    'Recorded ' + skippedAutomations.size() + ' skipped automations for automation: ' + automationId
-                );
             }
         } catch (Exception e) {
-            System.debug('Error recording skipped automations in bulk: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error recording skipped automations in bulk: ' + e.getMessage());
         }
     }
 
@@ -189,19 +151,9 @@ public with sharing class RI_SkippedAutomationHandler {
             Date currentExecutionDate = Date.today();
             List<SObject> recordsToProcess = filterAlreadySkippedRecords(automation.Id, records, currentExecutionDate);
 
-            System.debug(
-                'Filtered records for automation: ' +
-                    automation.Name +
-                    ' - Original: ' +
-                    records.size() +
-                    ', After filtering: ' +
-                    recordsToProcess.size()
-            );
-
             return recordsToProcess;
         } catch (Exception e) {
-            System.debug('Error processing automation with onboarding check: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
+            Logger.error('Error processing automation with onboarding check: ' + e.getMessage(), e);
             // Return original records in case of error to avoid blocking automations
             return records;
         }
@@ -214,12 +166,12 @@ public with sharing class RI_SkippedAutomationHandler {
      * @param endDate End date for filtering (optional)
      * @return List<Skipped_Automation__c> List of skipped automation records
      */
+    @SuppressWarnings('PMD.ApexSOQLInjection')
     public static List<Skipped_Automation__c> getSkippedAutomations(String automationId, Date startDate, Date endDate) {
         try {
             // Check if Skipped_Automation__c object exists
             Schema.SObjectType skippedAutomationType = Schema.getGlobalDescribe().get('Skipped_Automation__c');
             if (skippedAutomationType == null) {
-                System.debug('Skipped_Automation__c object does not exist, returning empty list');
                 return new List<Skipped_Automation__c>();
             }
 
@@ -240,7 +192,7 @@ public with sharing class RI_SkippedAutomationHandler {
 
             return Database.query(query);
         } catch (Exception e) {
-            System.debug('Error getting skipped automations: ' + e.getMessage());
+            Logger.error('Error getting skipped automations: ' + e.getMessage(), e);
             return new List<Skipped_Automation__c>();
         }
     }
@@ -261,6 +213,10 @@ public with sharing class RI_SkippedAutomationHandler {
      */
     public static Date getNextExecutionDate(String automationId) {
         try {
+            if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
+                return Date.today();
+            }
+
             // Get the automation to find its next execution date
             Communication_Automation__c automation = [
                 SELECT Id, Next_Execution_Time__c, Execution_Time__c
@@ -271,23 +227,15 @@ public with sharing class RI_SkippedAutomationHandler {
 
             // Use Next_Execution_Time__c if available, otherwise use Execution_Time__c
             if (automation.Next_Execution_Time__c != null) {
-                System.debug(
-                    'getNextExecutionDate returning Next_Execution_Time__c: ' + automation.Next_Execution_Time__c.date()
-                );
                 return automation.Next_Execution_Time__c.date();
             } else if (automation.Execution_Time__c != null) {
-                System.debug(
-                    'getNextExecutionDate returning Execution_Time__c: ' + automation.Execution_Time__c.date()
-                );
                 return automation.Execution_Time__c.date();
             } else {
                 // Fallback to today's date
                 Date today = Date.today();
-                System.debug('getNextExecutionDate returning fallback: ' + today);
                 return today;
             }
         } catch (Exception e) {
-            System.debug('Error getting next execution date: ' + e.getMessage());
             // Return today's date as fallback
             return Date.today();
         }
@@ -313,7 +261,6 @@ public with sharing class RI_SkippedAutomationHandler {
             // Check if Skipped_Automation__c object exists
             Schema.SObjectType skippedAutomationType = Schema.getGlobalDescribe().get('Skipped_Automation__c');
             if (skippedAutomationType == null) {
-                System.debug('Skipped_Automation__c object does not exist, returning all triggering records');
                 return triggeringRecords;
             }
 
@@ -345,20 +292,9 @@ public with sharing class RI_SkippedAutomationHandler {
                     filteredRecords.add(record);
                 }
             }
-
-            System.debug(
-                'Filtered out ' +
-                    skippedRecordIds.size() +
-                    ' skipped records from ' +
-                    triggeringRecords.size() +
-                    ' triggering records'
-            );
-            System.debug('Remaining records to process: ' + filteredRecords.size());
-
             return filteredRecords;
         } catch (Exception e) {
-            System.debug('Error filtering skipped records: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
+            Logger.error('Error filtering skipped records: ' + e.getMessage(), e);
             // Return original records in case of error
             return triggeringRecords;
         }

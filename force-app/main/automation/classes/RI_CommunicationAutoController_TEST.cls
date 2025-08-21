@@ -61,7 +61,7 @@ private class RI_CommunicationAutoController_TEST {
         }
 
         // Prepare test data
-        RI_CommunicationAutomationController.AutomationData data = new RI_CommunicationAutomationController.AutomationData();
+        RI_CommAutomationWrapperHelper.AutomationData data = new RI_CommAutomationWrapperHelper.AutomationData();
         data.automationName = 'Test Email Automation';
         data.targetObject = 'Account';
         data.lifecycleStage = 'Prospective';
@@ -145,7 +145,7 @@ private class RI_CommunicationAutoController_TEST {
     @IsTest
     static void testSaveAutomation_SMSOnly() {
         // Prepare test data
-        RI_CommunicationAutomationController.AutomationData data = new RI_CommunicationAutomationController.AutomationData();
+        RI_CommAutomationWrapperHelper.AutomationData data = new RI_CommAutomationWrapperHelper.AutomationData();
         data.automationName = 'Test SMS Automation';
         data.targetObject = 'VRNA__Policy__c';
         data.lifecycleStage = 'Renewal';
@@ -208,7 +208,7 @@ private class RI_CommunicationAutoController_TEST {
     @IsTest
     static void testSaveAutomation_TaskOnly() {
         // Prepare test data
-        RI_CommunicationAutomationController.AutomationData data = new RI_CommunicationAutomationController.AutomationData();
+        RI_CommAutomationWrapperHelper.AutomationData data = new RI_CommAutomationWrapperHelper.AutomationData();
         data.automationName = 'Test Task Automation';
         data.targetObject = 'Account';
         data.lifecycleStage = 'Onboarding';
@@ -284,7 +284,7 @@ private class RI_CommunicationAutoController_TEST {
         }
 
         // Prepare test data
-        RI_CommunicationAutomationController.AutomationData data = new RI_CommunicationAutomationController.AutomationData();
+        RI_CommAutomationWrapperHelper.AutomationData data = new RI_CommAutomationWrapperHelper.AutomationData();
         data.automationName = 'Test Full Automation';
         data.targetObject = 'VRNA__Policy__c';
         data.lifecycleStage = 'Cross-Sell';

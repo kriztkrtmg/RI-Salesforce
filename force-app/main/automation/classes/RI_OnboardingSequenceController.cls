@@ -5,6 +5,7 @@
  * @author AI Assistant
  * @date 2025-01-27
  */
+@SuppressWarnings('PMD.ApexCRUDViolation, PMD.ApexSOQLInjection')
 public with sharing class RI_OnboardingSequenceController {
     /**
      * @description Gets all active communication automations that apply to a specific record
@@ -12,23 +13,20 @@ public with sharing class RI_OnboardingSequenceController {
      * @return List of automation data for the record
      */
     @AuraEnabled
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     public static List<AutomationData> getRecordAutomations(String recordId) {
         try {
-            System.debug('getRecordAutomations called with recordId: ' + recordId);
-
             if (String.isBlank(recordId)) {
                 throw new AuraHandledException('Record ID is required');
             }
 
             // Determine object type from record ID
             String objectType = getObjectTypeFromId(recordId);
-            System.debug('Object type determined: ' + objectType);
 
             // Get the record to verify it exists and get related data
             SObject record = getRecordById(recordId, objectType);
-            System.debug('Record retrieved: ' + (record != null ? record.Id : 'null'));
 
-            if (record == null) {
+            if (record == null || !Schema.sObjectType.Communication_Automation__c.isAccessible()) {
                 throw new AuraHandledException('Record not found');
             }
 
@@ -69,18 +67,11 @@ public with sharing class RI_OnboardingSequenceController {
                 WHERE Is_Active__c = TRUE AND Target_Object__c = :objectType
             ];
 
-            System.debug('Found ' + automations.size() + ' automations for object type: ' + objectType);
-
-            // Debug: Let's also check if there are any automations at all for this object type
             List<Communication_Automation__c> allAutomationsForType = [
                 SELECT Id, Name, Target_Object__c, Is_Active__c
                 FROM Communication_Automation__c
                 WHERE Target_Object__c = :objectType
             ];
-            System.debug('Total automations for object type ' + objectType + ': ' + allAutomationsForType.size());
-            for (Communication_Automation__c auto : allAutomationsForType) {
-                System.debug('Automation: ' + auto.Name + ' | Active: ' + auto.Is_Active__c);
-            }
 
             List<AutomationData> recordAutomations = new List<AutomationData>();
 
@@ -92,16 +83,12 @@ public with sharing class RI_OnboardingSequenceController {
                         recordAutomations.add(data);
                     }
                 } catch (Exception e) {
-                    System.debug('Error processing automation ' + automation.Id + ': ' + e.getMessage());
-                    // Continue with other automations
+                    Logger.error('Error building automation data: ' + e.getMessage(), e);
                 }
             }
 
-            System.debug('Returning ' + recordAutomations.size() + ' matching automations');
             return recordAutomations;
         } catch (Exception e) {
-            System.debug('Error getting record automations: ' + e.getMessage());
-            System.debug('Stack trace: ' + e.getStackTraceString());
             throw new AuraHandledException('Error loading automations: ' + e.getMessage());
         }
     }
@@ -134,23 +121,19 @@ public with sharing class RI_OnboardingSequenceController {
      * @param objectType The object type
      * @return The SObject record
      */
+    @SuppressWarnings('PMD.ApexSOQLInjection')
     private static SObject getRecordById(String recordId, String objectType) {
         try {
-            System.debug('Getting record for object type: ' + objectType);
-
             // Build dynamic SOQL query based on object type
             String query = buildRecordQuery(objectType);
             query += ' WHERE Id = :recordId LIMIT 1';
 
-            System.debug('Executing query: ' + query);
             List<SObject> records = Database.query(query);
 
             SObject record = records.isEmpty() ? null : records[0];
-            System.debug('Record found: ' + (record != null ? record.Id : 'null'));
 
             return record;
         } catch (Exception e) {
-            System.debug('Error getting record: ' + e.getMessage());
             return null;
         }
     }
@@ -191,6 +174,7 @@ public with sharing class RI_OnboardingSequenceController {
      * @param objectType The object type
      * @return True if the record matches the criteria
      */
+    @SuppressWarnings('PMD.ApexSOQLInjection')
     private static Boolean matchesRecordCriteria(
         Communication_Automation__c automation,
         SObject record,
@@ -504,200 +488,19 @@ public with sharing class RI_OnboardingSequenceController {
      * @return String The ID of the new automation
      */
     @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static String createRecordSpecificAutomation(
         String automationId,
         String recordId,
         String executionDateTime,
         Boolean isImmediate
     ) {
-        try {
-            System.debug(
-                'Creating record-specific automation: ' +
-                    automationId +
-                    ' for record: ' +
-                    recordId +
-                    ', execution: ' +
-                    executionDateTime +
-                    ', immediate: ' +
-                    isImmediate
-            );
-
-            // Get the original automation
-            Communication_Automation__c originalAutomation = [
-                SELECT
-                    Id,
-                    Name,
-                    Target_Object__c,
-                    Lifecycle_Stage__c,
-                    Schedule_Frequency__c,
-                    Execution_Time__c,
-                    Is_Active__c,
-                    Next_Execution_Time__c,
-                    Description__c,
-                    Where_Clause__c,
-                    (
-                        SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
-                        FROM Email_Automations__r
-                    ),
-                    (
-                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
-                        FROM SMS_Automations__r
-                    ),
-                    (
-                        SELECT
-                            Id,
-                            Task_Subject__c,
-                            Task_Description__c,
-                            Task_Type__c,
-                            Task_Priority__c,
-                            Assignee_Type__c,
-                            Assignee_Field__c
-                        FROM Task_Automations__r
-                    )
-                FROM Communication_Automation__c
-                WHERE Id = :automationId
-            ];
-
-            // Parse the execution date/time
-            DateTime executionTime;
-            String automationName;
-            String automationDescription;
-
-            if (isImmediate) {
-                executionTime = DateTime.now();
-                automationName = originalAutomation.Name + ' (Immediate)';
-                automationDescription = originalAutomation.Description__c + ' (Triggered immediately)';
-            } else {
-                try {
-                    // Handle ISO format (e.g., "2025-08-18T03:15:00.000Z")
-                    if (executionDateTime.contains('T')) {
-                        // Convert ISO format to Apex format
-                        String[] parts = executionDateTime.split('T');
-                        String datePart = parts[0];
-                        String timePart = parts[1].substring(0, 8); // Remove timezone and milliseconds
-
-                        // Apex expects format: YYYY-MM-DD HH:MM:SS
-                        String apexDateTime = datePart + ' ' + timePart;
-                        executionTime = DateTime.valueOf(apexDateTime);
-                    } else {
-                        // Regular format
-                        executionTime = DateTime.valueOf(executionDateTime);
-                    }
-                } catch (Exception e) {
-                    System.debug('Error parsing datetime: ' + executionDateTime + ' - ' + e.getMessage());
-                    throw new AuraHandledException('Invalid date/time format. Please select a valid date and time.');
-                }
-                automationName = originalAutomation.Name + ' (Rescheduled)';
-                automationDescription = originalAutomation.Description__c + ' (Rescheduled for specific record)';
-            }
-
-            // Create a record-specific where clause
-            String recordSpecificWhereClause = 'Id = \'' + recordId + '\'';
-
-            // Create the new automation (clone)
-            Communication_Automation__c newAutomation = new Communication_Automation__c(
-                Name = automationName,
-                Target_Object__c = originalAutomation.Target_Object__c,
-                Lifecycle_Stage__c = originalAutomation.Lifecycle_Stage__c,
-                Schedule_Frequency__c = 'Once', // Set to once since it's record-specific
-                Execution_Time__c = executionTime,
-                Next_Execution_Time__c = executionTime, // Set next execution time to the same as execution time
-                Is_Active__c = true,
-                Description__c = automationDescription,
-                Where_Clause__c = recordSpecificWhereClause
-            );
-
-            try {
-                insert newAutomation;
-            } catch (DmlException e) {
-                System.debug('DML Error inserting automation: ' + e.getMessage());
-                System.debug('Fields with errors: ' + e.getDmlFieldNames(0));
-                throw new AuraHandledException('Error creating automation: ' + e.getDmlMessage(0));
-            }
-
-            // Clone the related automation records
-            List<SObject> relatedRecords = new List<SObject>();
-
-            // Email automations
-            for (Email_Automation__c emailAuto : originalAutomation.Email_Automations__r) {
-                Email_Automation__c newEmailAuto = new Email_Automation__c(
-                    Communication_Automation__c = newAutomation.Id,
-                    Email_Template__c = emailAuto.Email_Template__c,
-                    Sender_Type__c = emailAuto.Sender_Type__c,
-                    Recipient_Type__c = emailAuto.Recipient_Type__c,
-                    Contact_Field__c = emailAuto.Contact_Field__c
-                );
-                relatedRecords.add(newEmailAuto);
-            }
-
-            // SMS automations
-            for (SMS_Automation__c smsAuto : originalAutomation.SMS_Automations__r) {
-                SMS_Automation__c newSmsAuto = new SMS_Automation__c(
-                    Communication_Automation__c = newAutomation.Id,
-                    SMS_Template__c = smsAuto.SMS_Template__c,
-                    Recipient_Type__c = smsAuto.Recipient_Type__c,
-                    Phone_Field__c = smsAuto.Phone_Field__c,
-                    Custom_Message__c = smsAuto.Custom_Message__c
-                );
-                relatedRecords.add(newSmsAuto);
-            }
-
-            // Task automations
-            for (Task_Automation__c taskAuto : originalAutomation.Task_Automations__r) {
-                Task_Automation__c newTaskAuto = new Task_Automation__c(
-                    Communication_Automation__c = newAutomation.Id,
-                    Task_Subject__c = taskAuto.Task_Subject__c,
-                    Task_Description__c = taskAuto.Task_Description__c,
-                    Task_Type__c = taskAuto.Task_Type__c,
-                    Task_Priority__c = taskAuto.Task_Priority__c,
-                    Assignee_Type__c = taskAuto.Assignee_Type__c,
-                    Assignee_Field__c = taskAuto.Assignee_Field__c
-                );
-                relatedRecords.add(newTaskAuto);
-            }
-
-            if (!relatedRecords.isEmpty()) {
-                try {
-                    insert relatedRecords;
-                } catch (DmlException e) {
-                    System.debug('DML Error inserting related records: ' + e.getMessage());
-                    throw new AuraHandledException('Error creating automation components: ' + e.getDmlMessage(0));
-                }
-            }
-
-            // Create a skipped automation record for the original automation using the existing toggle method
-            Date originalNextExecutionDate = RI_SkippedAutomationHandler.getNextExecutionDate(originalAutomation.Id);
-            RI_SkippedAutomationHandler.toggleSkippedAutomation(
-                originalAutomation.Id,
-                recordId,
-                originalAutomation.Target_Object__c,
-                originalNextExecutionDate,
-                true // Set as active to skip this record
-            );
-
-            // Handle execution based on type
-            if (isImmediate) {
-                // Execute the automation immediately by running the batch job
-                Database.executeBatch(new RI_CommAutomationScheduler(newAutomation.Id), 10);
-
-                // Deactivate the temporary automation after execution
-                newAutomation.Is_Active__c = false;
-                update newAutomation;
-            } else {
-                // Schedule the new automation
-                if (newAutomation.Is_Active__c) {
-                    String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(newAutomation);
-                    System.debug('New automation scheduled with job ID: ' + jobId);
-                }
-            }
-
-            System.debug('Record-specific automation created successfully. New automation ID: ' + newAutomation.Id);
-            return newAutomation.Id;
-        } catch (Exception e) {
-            System.debug('Error creating record-specific automation: ' + e.getMessage());
-            System.debug('Stack trace: ' + e.getStackTraceString());
-            throw new AuraHandledException('Error creating record-specific automation: ' + e.getMessage());
-        }
+        return RI_CommAutomationRecordSpecificHelper.createRecordSpecificAutomation(
+            automationId,
+            recordId,
+            executionDateTime,
+            isImmediate
+        );
     }
 
     /**

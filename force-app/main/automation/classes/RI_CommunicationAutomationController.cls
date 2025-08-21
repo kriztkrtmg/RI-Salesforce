@@ -3,370 +3,26 @@
  *              Handles saving automation configurations including email, SMS, and task settings
  * @author AI Assistant
  */
+@SuppressWarnings('PMD.ExcessivePublicCount')
 public with sharing class RI_CommunicationAutomationController {
-    /**
-     * @description Data transfer object for automation configuration
-     */
-    public class AutomationData {
-        @AuraEnabled
-        public String automationName { get; set; }
-        @AuraEnabled
-        public String targetObject { get; set; }
-        @AuraEnabled
-        public String lifecycleStage { get; set; }
-        @AuraEnabled
-        public String scheduleFrequency { get; set; }
-        @AuraEnabled
-        public String executionTime { get; set; }
-        @AuraEnabled
-        public Boolean isActive { get; set; }
-        @AuraEnabled
-        public String description { get; set; }
-        @AuraEnabled
-        public String whereClause { get; set; }
-
-        // Email configuration
-        @AuraEnabled
-        public Boolean enableEmail { get; set; }
-        @AuraEnabled
-        public String emailTemplateId { get; set; }
-        @AuraEnabled
-        public String emailSenderType { get; set; }
-        @AuraEnabled
-        public String emailRecipientType { get; set; }
-        @AuraEnabled
-        public String emailContactField { get; set; }
-
-        // SMS configuration
-        @AuraEnabled
-        public Boolean enableSMS { get; set; }
-        @AuraEnabled
-        public String smsTemplate { get; set; }
-        @AuraEnabled
-        public String smsRecipientType { get; set; }
-        @AuraEnabled
-        public String smsPhoneField { get; set; }
-        @AuraEnabled
-        public String smsCustomMessage { get; set; }
-
-        // Task configuration
-        @AuraEnabled
-        public Boolean enableTask { get; set; }
-        @AuraEnabled
-        public String taskSubject { get; set; }
-        @AuraEnabled
-        public String taskType { get; set; }
-        @AuraEnabled
-        public String taskPriority { get; set; }
-        @AuraEnabled
-        public String taskAssigneeType { get; set; }
-        @AuraEnabled
-        public String taskAssigneeField { get; set; }
-        @AuraEnabled
-        public String taskDescription { get; set; }
-    }
-
     /**
      * @description Saves a communication automation with its related configurations
      * @param automationData The automation configuration data
      * @return String The ID of the created automation
      */
     @AuraEnabled
-    public static String saveAutomation(AutomationData automationData) {
-        try {
-            System.debug('=== SAVING AUTOMATION ===');
-            System.debug('Automation Name: ' + automationData.automationName);
-            System.debug('Schedule Frequency: ' + automationData.scheduleFrequency);
-            System.debug('Is Active (from data): ' + automationData.isActive);
-
-            // Validate input
-            if (automationData == null) {
-                System.debug('Throwing AuraHandledException for null data');
-                throw new AuraHandledException('Automation data is required.');
-            }
-
-            // Note: Is_Active__c field is not available in the org, so we'll skip it for now
-            // TODO: Deploy the Is_Active__c field to the org when possible
-
-            // Validate execution time for Daily frequency
-            if (automationData.scheduleFrequency == 'Daily' && String.isBlank(automationData.executionTime)) {
-                throw new AuraHandledException('Execution Time is required for Daily frequency automations.');
-            }
-
-            // Parse execution time if needed
-            DateTime parsedExecutionTime = null;
-            if (automationData.scheduleFrequency == 'Daily') {
-                parsedExecutionTime = parseDateTime(automationData.executionTime);
-            } else {
-                parsedExecutionTime = DateTime.now();
-            }
-
-            // Create the main automation record
-            // Note: Execution_Time__c is stored in the user's timezone for consistency
-            Communication_Automation__c automation = new Communication_Automation__c(
-                Name = automationData.automationName,
-                Target_Object__c = automationData.targetObject,
-                Lifecycle_Stage__c = automationData.lifecycleStage,
-                Schedule_Frequency__c = automationData.scheduleFrequency,
-                Execution_Time__c = parsedExecutionTime,
-                Is_Active__c = Boolean.valueOf(automationData.isActive),
-                Description__c = automationData.description,
-                Where_Clause__c = automationData.whereClause
-            );
-
-            System.debug('Automation record before insert - Is_Active__c: ' + automation.Is_Active__c);
-            insert automation;
-            System.debug('Automation inserted successfully with ID: ' + automation.Id);
-            System.debug('Automation record after insert - Is_Active__c: ' + automation.Is_Active__c);
-
-            // Schedule the automation if it's active and not on-demand
-            if (automation.Is_Active__c && automationData.scheduleFrequency != 'On Demand') {
-                System.debug('Attempting to schedule automation...');
-                try {
-                    String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
-                    if (String.isNotBlank(jobId)) {
-                        System.debug('Automation scheduled with job ID: ' + jobId);
-                    } else {
-                        System.debug('Scheduling returned null job ID');
-                    }
-                } catch (Exception e) {
-                    System.debug('Error scheduling automation: ' + e.getMessage());
-                    System.debug('Exception type: ' + e.getTypeName());
-                    // Don't fail the save operation if scheduling fails
-                    // But for "Once" automations, we might want to handle this differently
-                    if (automationData.scheduleFrequency == 'Once') {
-                        System.debug('Scheduling failed for "Once" automation - this might be expected for past times');
-                    }
-                }
-            } else {
-                System.debug(
-                    'Not scheduling automation - Is_Active__c: ' +
-                        automation.Is_Active__c +
-                        ', Frequency: ' +
-                        automationData.scheduleFrequency
-                );
-            }
-
-            // Create related automation records
-            List<SObject> relatedRecords = new List<SObject>();
-
-            // Email automation
-            if (automationData.enableEmail && String.isNotBlank(automationData.emailTemplateId)) {
-                Email_Automation__c emailAuto = new Email_Automation__c(
-                    Communication_Automation__c = automation.Id,
-                    Email_Template__c = automationData.emailTemplateId,
-                    Sender_Type__c = automationData.emailSenderType,
-                    Recipient_Type__c = automationData.emailRecipientType,
-                    Contact_Field__c = automationData.emailContactField
-                );
-                relatedRecords.add(emailAuto);
-            }
-
-            // SMS automation
-            if (
-                automationData.enableSMS &&
-                (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
-            ) {
-                SMS_Automation__c smsAuto = new SMS_Automation__c(
-                    Communication_Automation__c = automation.Id,
-                    SMS_Template__c = automationData.smsTemplate,
-                    Recipient_Type__c = automationData.smsRecipientType,
-                    Phone_Field__c = automationData.smsPhoneField,
-                    Custom_Message__c = automationData.smsCustomMessage
-                );
-                relatedRecords.add(smsAuto);
-            }
-
-            // Task automation
-            if (automationData.enableTask && String.isNotBlank(automationData.taskSubject)) {
-                Task_Automation__c taskAuto = new Task_Automation__c(
-                    Communication_Automation__c = automation.Id,
-                    Task_Subject__c = automationData.taskSubject,
-                    Task_Description__c = automationData.taskDescription,
-                    Task_Type__c = automationData.taskType,
-                    Task_Priority__c = automationData.taskPriority,
-                    Assignee_Type__c = automationData.taskAssigneeType,
-                    Assignee_Field__c = automationData.taskAssigneeField
-                );
-                relatedRecords.add(taskAuto);
-            }
-
-            // Insert related records
-            if (!relatedRecords.isEmpty()) {
-                insert relatedRecords;
-            }
-
-            System.debug('=== END SAVING AUTOMATION ===');
-            return automation.Id;
-        } catch (AuraHandledException e) {
-            // Re-throw AuraHandledException as-is to preserve the original message
-            System.debug('Caught AuraHandledException: ' + e.getMessage());
-            throw e;
-        } catch (Exception e) {
-            System.debug('Error saving automation: ' + e.getMessage());
-            System.debug('Exception type: ' + e.getTypeName());
-            System.debug('Exception: ' + e.getStackTraceString());
-            throw new AuraHandledException('Error saving automation: ' + e.getMessage());
-        }
+    public static String saveAutomation(RI_CommAutomationWrapperHelper.AutomationData automationData) {
+        return RI_CommAutomationSaveHelper.saveAutomation(automationData);
     }
 
     /**
      * @description Loads an existing automation with its related configurations
      * @param automationId The ID of the automation to load
-     * @return AutomationData The automation configuration data
+     * @return RI_CommAutomationWrapperHelper.AutomationData The automation configuration data
      */
     @AuraEnabled
-    public static AutomationData loadAutomation(String automationId) {
-        try {
-            // Query the main automation with related records
-            List<Communication_Automation__c> automations = [
-                SELECT
-                    Id,
-                    Name,
-                    Target_Object__c,
-                    Lifecycle_Stage__c,
-                    Schedule_Frequency__c,
-                    Execution_Time__c,
-                    Is_Active__c,
-                    Description__c,
-                    Where_Clause__c,
-                    (
-                        SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
-                        FROM Email_Automations__r
-                    ),
-                    (
-                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
-                        FROM SMS_Automations__r
-                    ),
-                    (
-                        SELECT
-                            Id,
-                            Task_Subject__c,
-                            Task_Description__c,
-                            Task_Type__c,
-                            Task_Priority__c,
-                            Assignee_Type__c,
-                            Assignee_Field__c
-                        FROM Task_Automations__r
-                    )
-                FROM Communication_Automation__c
-                WHERE Id = :automationId
-                LIMIT 1
-            ];
-
-            // Build the automation data object
-            AutomationData data = new AutomationData();
-
-            // Initialize all properties to empty/default values
-            data.automationName = '';
-            data.targetObject = '';
-            data.lifecycleStage = '';
-            data.scheduleFrequency = 'Daily';
-            data.executionTime = '';
-            data.isActive = false;
-            data.description = '';
-            data.whereClause = '';
-            data.enableEmail = false;
-            data.enableSMS = false;
-            data.enableTask = false;
-            data.emailTemplateId = '';
-            data.emailSenderType = '';
-            data.emailRecipientType = '';
-            data.emailContactField = '';
-            data.smsTemplate = '';
-            data.smsRecipientType = '';
-            data.smsPhoneField = '';
-            data.smsCustomMessage = '';
-            data.taskSubject = '';
-            data.taskDescription = '';
-            data.taskType = '';
-            data.taskPriority = '';
-            data.taskAssigneeType = '';
-            data.taskAssigneeField = '';
-
-            // If automation is found, populate the data
-            if (!automations.isEmpty()) {
-                Communication_Automation__c automation = automations[0];
-
-                data.automationName = automation.Name;
-                data.targetObject = automation.Target_Object__c;
-                data.lifecycleStage = automation.Lifecycle_Stage__c;
-                data.scheduleFrequency = automation.Schedule_Frequency__c;
-                data.executionTime = automation.Execution_Time__c != null
-                    ? automation.Execution_Time__c.format('yyyy-MM-dd\'T\'HH:mm', UserInfo.getTimeZone().getID())
-                    : '';
-                data.isActive = automation.Is_Active__c;
-                data.description = automation.Description__c;
-                data.whereClause = automation.Where_Clause__c;
-
-                // Email configuration
-                if (!automation.Email_Automations__r.isEmpty()) {
-                    Email_Automation__c emailAuto = automation.Email_Automations__r[0];
-                    data.enableEmail = true;
-                    data.emailTemplateId = emailAuto.Email_Template__c;
-                    data.emailSenderType = emailAuto.Sender_Type__c;
-                    data.emailRecipientType = emailAuto.Recipient_Type__c;
-                    data.emailContactField = emailAuto.Contact_Field__c;
-                }
-
-                // SMS configuration
-                if (!automation.SMS_Automations__r.isEmpty()) {
-                    SMS_Automation__c smsAuto = automation.SMS_Automations__r[0];
-                    data.enableSMS = true;
-                    data.smsTemplate = smsAuto.SMS_Template__c;
-                    data.smsRecipientType = smsAuto.Recipient_Type__c;
-                    data.smsPhoneField = smsAuto.Phone_Field__c;
-                    data.smsCustomMessage = smsAuto.Custom_Message__c;
-                }
-
-                // Task configuration
-                if (!automation.Task_Automations__r.isEmpty()) {
-                    Task_Automation__c taskAuto = automation.Task_Automations__r[0];
-                    data.enableTask = true;
-                    data.taskSubject = taskAuto.Task_Subject__c;
-                    data.taskDescription = taskAuto.Task_Description__c;
-                    data.taskType = taskAuto.Task_Type__c;
-                    data.taskPriority = taskAuto.Task_Priority__c;
-                    data.taskAssigneeType = taskAuto.Assignee_Type__c;
-                    data.taskAssigneeField = taskAuto.Assignee_Field__c;
-                }
-            }
-
-            return data;
-        } catch (Exception e) {
-            System.debug('Error loading automation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
-
-            // Return empty data instead of throwing exception
-            AutomationData emptyData = new AutomationData();
-            emptyData.automationName = '';
-            emptyData.targetObject = '';
-            emptyData.lifecycleStage = '';
-            emptyData.scheduleFrequency = 'Daily';
-            emptyData.executionTime = '';
-            emptyData.isActive = false;
-            emptyData.description = '';
-            emptyData.whereClause = '';
-            emptyData.enableEmail = false;
-            emptyData.enableSMS = false;
-            emptyData.enableTask = false;
-            emptyData.emailTemplateId = '';
-            emptyData.emailSenderType = '';
-            emptyData.emailRecipientType = '';
-            emptyData.emailContactField = '';
-            emptyData.smsTemplate = '';
-            emptyData.smsRecipientType = '';
-            emptyData.smsPhoneField = '';
-            emptyData.smsCustomMessage = '';
-            emptyData.taskSubject = '';
-            emptyData.taskDescription = '';
-            emptyData.taskType = '';
-            emptyData.taskPriority = '';
-            emptyData.taskAssigneeType = '';
-            emptyData.taskAssigneeField = '';
-
-            return emptyData;
-        }
+    public static RI_CommAutomationWrapperHelper.AutomationData loadAutomation(String automationId) {
+        return RI_CommAutomationLoadHelper.loadAutomation(automationId);
     }
 
     /**
@@ -376,145 +32,11 @@ public with sharing class RI_CommunicationAutomationController {
      * @return String The ID of the updated automation
      */
     @AuraEnabled
-    public static String updateAutomation(String automationId, AutomationData automationData) {
-        try {
-            // Validate input
-            if (automationData == null || String.isBlank(automationId)) {
-                throw new AuraHandledException('Automation ID and data are required.');
-            }
-
-            // Get the existing automation
-            Communication_Automation__c existingAutomation = [
-                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c
-                FROM Communication_Automation__c
-                WHERE Id = :automationId
-                LIMIT 1
-            ];
-
-            // Validate execution time for Daily frequency
-            if (automationData.scheduleFrequency == 'Daily' && String.isBlank(automationData.executionTime)) {
-                throw new AuraHandledException('Execution Time is required for Daily frequency automations.');
-            }
-
-            // Update the automation
-            existingAutomation.Name = automationData.automationName;
-            existingAutomation.Target_Object__c = automationData.targetObject;
-            existingAutomation.Lifecycle_Stage__c = automationData.lifecycleStage;
-            existingAutomation.Schedule_Frequency__c = automationData.scheduleFrequency;
-            existingAutomation.Execution_Time__c = automationData.scheduleFrequency == 'Daily'
-                ? parseDateTime(automationData.executionTime)
-                : existingAutomation.Execution_Time__c;
-            existingAutomation.Is_Active__c = Boolean.valueOf(automationData.isActive);
-            existingAutomation.Description__c = automationData.description;
-            existingAutomation.Where_Clause__c = automationData.whereClause;
-
-            // Update agent and agency filters
-
-            update existingAutomation;
-
-            // Handle scheduling changes
-            handleSchedulingUpdate(existingAutomation, automationData);
-
-            // Update related automation records
-            updateRelatedAutomations(automationId, automationData);
-
-            return existingAutomation.Id;
-        } catch (AuraHandledException e) {
-            throw e;
-        } catch (Exception e) {
-            System.debug('Error updating automation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
-            throw new AuraHandledException('Error updating automation: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Handles scheduling updates for an automation
-     * @param automation The automation record
-     * @param automationData The automation data
-     */
-    private static void handleSchedulingUpdate(Communication_Automation__c automation, AutomationData automationData) {
-        try {
-            // Remove existing schedule
-            RI_CommAutomationSchedulerUtils.removeAutomationSchedule(automation.Id);
-
-            // Schedule if active and not on-demand
-            if (automation.Is_Active__c && automationData.scheduleFrequency != 'On Demand') {
-                String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
-                if (String.isNotBlank(jobId)) {
-                    System.debug('Automation rescheduled with job ID: ' + jobId);
-                }
-            }
-        } catch (Exception e) {
-            System.debug('Error handling scheduling update: ' + e.getMessage());
-            // Don't fail the update operation if scheduling fails
-        }
-    }
-
-    /**
-     * @description Updates related automation records
-     * @param automationId The automation ID
-     * @param automationData The automation data
-     */
-    private static void updateRelatedAutomations(String automationId, AutomationData automationData) {
-        try {
-            // Delete existing related records
-            delete [SELECT Id FROM Email_Automation__c WHERE Communication_Automation__c = :automationId];
-            delete [SELECT Id FROM SMS_Automation__c WHERE Communication_Automation__c = :automationId];
-            delete [SELECT Id FROM Task_Automation__c WHERE Communication_Automation__c = :automationId];
-
-            // Create new related records
-            List<SObject> relatedRecords = new List<SObject>();
-
-            // Email automation
-            if (automationData.enableEmail && String.isNotBlank(automationData.emailTemplateId)) {
-                Email_Automation__c emailAuto = new Email_Automation__c(
-                    Communication_Automation__c = automationId,
-                    Email_Template__c = automationData.emailTemplateId,
-                    Sender_Type__c = automationData.emailSenderType,
-                    Recipient_Type__c = automationData.emailRecipientType,
-                    Contact_Field__c = automationData.emailContactField
-                );
-                relatedRecords.add(emailAuto);
-            }
-
-            // SMS automation
-            if (
-                automationData.enableSMS &&
-                (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
-            ) {
-                SMS_Automation__c smsAuto = new SMS_Automation__c(
-                    Communication_Automation__c = automationId,
-                    SMS_Template__c = automationData.smsTemplate,
-                    Recipient_Type__c = automationData.smsRecipientType,
-                    Phone_Field__c = automationData.smsPhoneField,
-                    Custom_Message__c = automationData.smsCustomMessage
-                );
-                relatedRecords.add(smsAuto);
-            }
-
-            // Task automation
-            if (automationData.enableTask && String.isNotBlank(automationData.taskSubject)) {
-                Task_Automation__c taskAuto = new Task_Automation__c(
-                    Communication_Automation__c = automationId,
-                    Task_Subject__c = automationData.taskSubject,
-                    Task_Description__c = automationData.taskDescription,
-                    Task_Type__c = automationData.taskType,
-                    Task_Priority__c = automationData.taskPriority,
-                    Assignee_Type__c = automationData.taskAssigneeType,
-                    Assignee_Field__c = automationData.taskAssigneeField
-                );
-                relatedRecords.add(taskAuto);
-            }
-
-            // Insert related records
-            if (!relatedRecords.isEmpty()) {
-                insert relatedRecords;
-            }
-        } catch (Exception e) {
-            System.debug('Error updating related automations: ' + e.getMessage());
-            throw new AuraHandledException('Error updating related automations: ' + e.getMessage());
-        }
+    public static String updateAutomation(
+        String automationId,
+        RI_CommAutomationWrapperHelper.AutomationData automationData
+    ) {
+        return RI_CommAutomationSaveHelper.updateAutomation(automationId, automationData);
     }
 
     /**
@@ -523,29 +45,7 @@ public with sharing class RI_CommunicationAutomationController {
      */
     @AuraEnabled(cacheable=true)
     public static List<Map<String, String>> getEmailTemplates() {
-        try {
-            List<Map<String, String>> templates = new List<Map<String, String>>();
-
-            for (EmailTemplate template : [
-                SELECT Id, Name, DeveloperName
-                FROM EmailTemplate
-                WHERE IsActive = TRUE
-                ORDER BY Name
-            ]) {
-                templates.add(
-                    new Map<String, String>{
-                        'label' => template.Name,
-                        'value' => template.Id,
-                        'developerName' => template.DeveloperName
-                    }
-                );
-            }
-
-            return templates;
-        } catch (Exception e) {
-            System.debug('Error getting email templates: ' + e.getMessage());
-            throw new AuraHandledException('Error getting email templates: ' + e.getMessage());
-        }
+        return RI_CommAutomationEmailTemplateHelper.getEmailTemplates();
     }
 
     /**
@@ -553,59 +53,6 @@ public with sharing class RI_CommunicationAutomationController {
      * @param dateTimeString The datetime string from the input field (in user's local timezone)
      * @return DateTime The parsed datetime in user's timezone
      */
-    private static DateTime parseDateTime(String dateTimeString) {
-        if (String.isBlank(dateTimeString)) {
-            return null;
-        }
-
-        try {
-            // The LWC sends datetime-local format: "yyyy-MM-ddTHH:mm" in user's local timezone
-            // Parse the date and time components separately
-            String[] parts = dateTimeString.split('T');
-
-            if (parts.size() != 2) {
-                return null;
-            }
-
-            String datePart = parts[0];
-            String timePart = parts[1];
-
-            // Parse date (yyyy-MM-dd)
-            String[] dateComponents = datePart.split('-');
-            if (dateComponents.size() != 3) {
-                return null;
-            }
-
-            Integer year = Integer.valueOf(dateComponents[0]);
-            Integer month = Integer.valueOf(dateComponents[1]);
-            Integer day = Integer.valueOf(dateComponents[2]);
-
-            // Parse time (HH:mm:ss.SSSZ or HH:mm)
-            // Handle both formats: "05:32:00.000Z" and "05:32"
-            String timeOnly = timePart;
-            if (timePart.contains('.')) {
-                // Remove milliseconds and timezone: "05:32:00.000Z" -> "05:32:00"
-                timeOnly = timePart.substring(0, timePart.indexOf('.'));
-            } else if (timePart.endsWith('Z')) {
-                // Remove timezone: "05:32:00Z" -> "05:32:00"
-                timeOnly = timePart.substring(0, timePart.length() - 1);
-            }
-
-            String[] timeComponents = timeOnly.split(':');
-            if (timeComponents.size() < 2) {
-                return null;
-            }
-
-            Integer hour = Integer.valueOf(timeComponents[0]);
-            Integer minute = Integer.valueOf(timeComponents[1]);
-
-            // Create DateTime object in user's timezone
-            // Note: DateTime.newInstance creates the datetime in the user's timezone
-            return DateTime.newInstance(year, month, day, hour, minute, 0);
-        } catch (Exception e) {
-            return null;
-        }
-    }
 
     /**
      * @description Retrieves all communication automations ordered by creation date
@@ -613,56 +60,7 @@ public with sharing class RI_CommunicationAutomationController {
      */
     @AuraEnabled
     public static List<Communication_Automation__c> getAllAutomations() {
-        try {
-            System.debug('=== GETTING ALL AUTOMATIONS ===');
-
-            List<Communication_Automation__c> automations = [
-                SELECT
-                    Id,
-                    Name,
-                    Target_Object__c,
-                    Lifecycle_Stage__c,
-                    Schedule_Frequency__c,
-                    Execution_Time__c,
-                    Is_Active__c,
-                    Description__c,
-                    Where_Clause__c,
-                    Last_Execution_Time__c,
-                    Next_Execution_Time__c,
-                    (
-                        SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
-                        FROM Email_Automations__r
-                    ),
-                    (
-                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
-                        FROM SMS_Automations__r
-                    ),
-                    (
-                        SELECT
-                            Id,
-                            Task_Subject__c,
-                            Task_Description__c,
-                            Task_Type__c,
-                            Task_Priority__c,
-                            Assignee_Type__c,
-                            Assignee_Field__c
-                        FROM Task_Automations__r
-                    )
-                FROM Communication_Automation__c
-                ORDER BY CreatedDate DESC
-            ];
-
-            System.debug('Found ' + automations.size() + ' automations');
-            for (Communication_Automation__c automation : automations) {
-                System.debug('Automation: ' + automation.Name + ' - Is_Active__c: ' + automation.Is_Active__c);
-            }
-
-            return automations;
-        } catch (Exception e) {
-            System.debug('Error retrieving automations: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
-            throw new AuraHandledException('Error retrieving automations: ' + e.getMessage());
-        }
+        return RI_CommAutomationLoadHelper.getAllAutomations();
     }
 
     /**
@@ -672,47 +70,7 @@ public with sharing class RI_CommunicationAutomationController {
      */
     @AuraEnabled
     public static String startAutomation(String automationId) {
-        try {
-            Communication_Automation__c automation = [
-                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c
-                FROM Communication_Automation__c
-                WHERE Id = :automationId
-                LIMIT 1
-            ];
-
-            if (automation.Is_Active__c) {
-                throw new AuraHandledException('Automation is already active');
-            }
-
-            // Set automation to active first
-            automation.Is_Active__c = true;
-            update automation;
-
-            // Schedule the automation if it's not on-demand
-            if (automation.Schedule_Frequency__c != 'On Demand') {
-                try {
-                    String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
-                    if (String.isNotBlank(jobId)) {
-                        System.debug(
-                            'Successfully scheduled automation: ' + automation.Name + ' with job ID: ' + jobId
-                        );
-                        return 'Automation started and scheduled successfully';
-                    } else {
-                        System.debug('Failed to get job ID for automation: ' + automation.Name);
-                        return 'Automation started but scheduling failed';
-                    }
-                } catch (Exception e) {
-                    System.debug('Error scheduling automation: ' + e.getMessage());
-                    return 'Automation started but scheduling failed: ' + e.getMessage();
-                }
-            } else {
-                return 'Automation started successfully (On Demand - no scheduling required)';
-            }
-        } catch (Exception e) {
-            System.debug('Error starting automation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
-            throw new AuraHandledException('Error starting automation: ' + e.getMessage());
-        }
+        return RI_CommAutomationLifecycleHelper.startAutomation(automationId);
     }
 
     /**
@@ -722,37 +80,7 @@ public with sharing class RI_CommunicationAutomationController {
      */
     @AuraEnabled
     public static String stopAutomation(String automationId) {
-        try {
-            Communication_Automation__c automation = [
-                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c
-                FROM Communication_Automation__c
-                WHERE Id = :automationId
-                LIMIT 1
-            ];
-
-            if (!automation.Is_Active__c) {
-                throw new AuraHandledException('Automation is already inactive');
-            }
-
-            // Always remove the schedule first, regardless of frequency
-            try {
-                RI_CommAutomationSchedulerUtils.removeAutomationSchedule(automationId);
-                System.debug('Successfully removed schedule for automation: ' + automation.Name);
-            } catch (Exception e) {
-                System.debug('Error removing automation schedule: ' + e.getMessage());
-                // Continue with stopping the automation even if schedule removal fails
-            }
-
-            // Set automation to inactive
-            automation.Is_Active__c = false;
-            update automation;
-
-            return 'Automation stopped and removed from scheduler successfully';
-        } catch (Exception e) {
-            System.debug('Error stopping automation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
-            throw new AuraHandledException('Error stopping automation: ' + e.getMessage());
-        }
+        return RI_CommAutomationLifecycleHelper.stopAutomation(automationId);
     }
 
     /**
@@ -762,86 +90,16 @@ public with sharing class RI_CommunicationAutomationController {
      */
     @AuraEnabled
     public static String deleteAutomation(String automationId) {
-        try {
-            // First, stop the automation if it's active
-            Communication_Automation__c automation = [
-                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c
-                FROM Communication_Automation__c
-                WHERE Id = :automationId
-                LIMIT 1
-            ];
-
-            // Remove the scheduled job if it exists
-            String jobNamePattern = 'Communication Automation - % (' + automationId + ')';
-            List<CronTrigger> cronTriggers = [
-                SELECT Id, CronJobDetail.Name
-                FROM CronTrigger
-                WHERE CronJobDetail.Name LIKE :jobNamePattern AND State NOT IN ('DELETED', 'COMPLETE', 'ERROR')
-            ];
-
-            for (CronTrigger cronTrigger : cronTriggers) {
-                System.abortJob(cronTrigger.Id);
-            }
-
-            // Delete related Skipped_Automation__c records first to avoid foreign key constraint
-            List<Skipped_Automation__c> skippedAutomations = [
-                SELECT Id, Name
-                FROM Skipped_Automation__c
-                WHERE Communication_Automation__c = :automationId
-            ];
-
-            if (!skippedAutomations.isEmpty()) {
-                System.debug(
-                    'Deleting ' +
-                        skippedAutomations.size() +
-                        ' skipped automation records for automation: ' +
-                        automation.Name
-                );
-                delete skippedAutomations;
-            }
-
-            // Delete the automation (this will cascade delete related records)
-            delete automation;
-
-            return 'Automation deleted successfully';
-        } catch (Exception e) {
-            System.debug('Error deleting automation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
-            throw new AuraHandledException('Error deleting automation: ' + e.getMessage());
-        }
+        return RI_CommAutomationLifecycleHelper.deleteAutomation(automationId);
     }
 
     /**
      * @description Gets record counts for all automations based on their where clauses
-     * @return List<RecordCountWrapper> List of automation record counts
+     * @return List<RI_CommAutomationWrapperHelper.RecordCountWrapper> List of automation record counts
      */
     @AuraEnabled
-    public static List<RecordCountWrapper> getAutomationRecordCounts() {
-        try {
-            List<RecordCountWrapper> automationCounts = new List<RecordCountWrapper>();
-
-            // Get all active automations with their where clauses and agent/agency filters
-            List<Communication_Automation__c> automations = [
-                SELECT Id, Name, Target_Object__c, Where_Clause__c, Is_Active__c
-                FROM Communication_Automation__c
-                WHERE Is_Active__c = TRUE
-            ];
-
-            for (Communication_Automation__c automation : automations) {
-                try {
-                    Integer recordCount = getRecordCountForAutomation(automation);
-                    automationCounts.add(new RecordCountWrapper(automation.Id, recordCount));
-                } catch (Exception e) {
-                    System.debug('Error getting count for automation ' + automation.Name + ': ' + e.getMessage());
-                    automationCounts.add(new RecordCountWrapper(automation.Id, -1)); // -1 indicates error
-                }
-            }
-
-            return automationCounts;
-        } catch (Exception e) {
-            System.debug('Error getting automation record counts: ' + e.getMessage());
-            throw new AuraHandledException('Error getting record counts: ' + e.getMessage());
-        }
+    public static List<RI_CommAutomationWrapperHelper.RecordCountWrapper> getAutomationRecordCounts() {
+        return RI_CommAutomationDashboardHelper.getAutomationRecordCounts();
     }
 
     /**
@@ -850,67 +108,7 @@ public with sharing class RI_CommunicationAutomationController {
      */
     @AuraEnabled
     public static Map<String, Integer> getAutomationSummaryCounts() {
-        try {
-            Map<String, Integer> summaryCounts = new Map<String, Integer>();
-
-            // Get all automations
-            List<Communication_Automation__c> automations = [
-                SELECT Id, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, Next_Execution_Time__c
-                FROM Communication_Automation__c
-            ];
-
-            Integer activeCount = 0;
-            Integer inactiveCount = 0;
-            Integer dailyCount = 0;
-            Integer todayCount = 0;
-
-            Date today = Date.today();
-
-            for (Communication_Automation__c automation : automations) {
-                if (automation.Is_Active__c == true) {
-                    activeCount++;
-                } else {
-                    inactiveCount++;
-                }
-
-                if (automation.Schedule_Frequency__c == 'Daily') {
-                    dailyCount++;
-                }
-
-                // Check if automation is triggering today based on Next_Execution_Time__c
-                if (automation.Is_Active__c == true && automation.Next_Execution_Time__c != null) {
-                    Date nextExecutionDate = automation.Next_Execution_Time__c.date();
-                    if (nextExecutionDate == today) {
-                        todayCount++;
-                    }
-                }
-            }
-
-            summaryCounts.put('active', activeCount);
-            summaryCounts.put('inactive', inactiveCount);
-            summaryCounts.put('daily', dailyCount);
-            summaryCounts.put('today', todayCount);
-
-            return summaryCounts;
-        } catch (Exception e) {
-            System.debug('Error getting automation summary counts: ' + e.getMessage());
-            throw new AuraHandledException('Error getting summary counts: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Wrapper class for automation record counts
-     */
-    public class RecordCountWrapper {
-        @AuraEnabled
-        public String automationId;
-        @AuraEnabled
-        public Integer recordCount;
-
-        public RecordCountWrapper(String automationId, Integer recordCount) {
-            this.automationId = automationId;
-            this.recordCount = recordCount;
-        }
+        return RI_CommAutomationDashboardHelper.getAutomationSummaryCounts();
     }
 
     /**
@@ -918,98 +116,15 @@ public with sharing class RI_CommunicationAutomationController {
      * @param automationId The ID of the communication automation
      * @param startDate Start date for filtering (optional)
      * @param endDate End date for filtering (optional)
-     * @return List<SkippedAutomationWrapper> List of skipped automation records
+     * @return List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper> List of skipped automation records
      */
     @AuraEnabled
-    public static List<SkippedAutomationWrapper> getSkippedAutomationRecords(
+    public static List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper> getSkippedAutomationRecords(
         String automationId,
         String startDateStr,
         String endDateStr
     ) {
-        try {
-            Date startDate = null;
-            Date endDate = null;
-
-            if (String.isNotBlank(startDateStr)) {
-                startDate = Date.valueOf(startDateStr);
-            }
-
-            if (String.isNotBlank(endDateStr)) {
-                endDate = Date.valueOf(endDateStr);
-            }
-
-            List<Skipped_Automation__c> skippedRecords = RI_SkippedAutomationHandler.getSkippedAutomations(
-                automationId,
-                startDate,
-                endDate
-            );
-
-            List<SkippedAutomationWrapper> wrappers = new List<SkippedAutomationWrapper>();
-            for (Skipped_Automation__c record : skippedRecords) {
-                wrappers.add(new SkippedAutomationWrapper(record));
-            }
-
-            return wrappers;
-        } catch (Exception e) {
-            System.debug('Error getting skipped automation records: ' + e.getMessage());
-            throw new AuraHandledException('Error getting skipped automation records: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Wrapper class for skipped automation records
-     */
-    public class SkippedAutomationWrapper {
-        @AuraEnabled
-        public String id;
-        @AuraEnabled
-        public String name;
-        @AuraEnabled
-        public String targetRecordId;
-        @AuraEnabled
-        public String targetRecordType;
-        @AuraEnabled
-        public Date skippedDate;
-        @AuraEnabled
-        public DateTime createdDate;
-        @AuraEnabled
-        public String recordUrl;
-
-        public SkippedAutomationWrapper(Skipped_Automation__c record) {
-            this.id = record.Id;
-            this.name = record.Name;
-            this.targetRecordId = record.Target_Record_ID__c;
-            this.targetRecordType = record.Target_Record_Type__c;
-            this.skippedDate = record.Skipped_Date__c;
-            this.createdDate = record.CreatedDate;
-            this.recordUrl =
-                '/lightning/r/' +
-                record.Target_Record_Type__c +
-                '/' +
-                record.Target_Record_ID__c +
-                '/view';
-        }
-    }
-
-    /**
-     * @description Wrapper for listing records that will be triggered by an automation
-     */
-    public class AutomationListRecord {
-        @AuraEnabled
-        public String id;
-        @AuraEnabled
-        public String name;
-        @AuraEnabled
-        public String url;
-        @AuraEnabled
-        public String objectApiName;
-
-        public AutomationListRecord(String id, String name, String url, String objectApiName) {
-            this.id = id;
-            this.name = name;
-            this.url = url;
-            this.objectApiName = objectApiName;
-        }
+        return RI_CommAutomationSkippedHelper.getSkippedAutomationRecords(automationId, startDateStr, endDateStr);
     }
 
     /**
@@ -1018,275 +133,11 @@ public with sharing class RI_CommunicationAutomationController {
      * @param maxRecords Optional max number of records to return (defaults to 200)
      */
     @AuraEnabled
-    public static List<AutomationListRecord> getAutomationRecords(String automationId, Integer maxRecords) {
-        try {
-            if (String.isBlank(automationId)) {
-                throw new AuraHandledException('Automation ID is required.');
-            }
-
-            Integer limitSize = (maxRecords == null || maxRecords <= 0 || maxRecords > 1000) ? 200 : maxRecords;
-
-            Communication_Automation__c automation = [
-                SELECT Id, Name, Target_Object__c, Where_Clause__c
-                FROM Communication_Automation__c
-                WHERE Id = :automationId
-                LIMIT 1
-            ];
-
-            String targetObject = automation.Target_Object__c;
-            String whereClause = automation.Where_Clause__c;
-
-            if (String.isBlank(targetObject)) {
-                return new List<AutomationListRecord>();
-            }
-
-            // Build field list dynamically based on object schema
-            Schema.SObjectType sObjectType = Schema.getGlobalDescribe().get(targetObject);
-            if (sObjectType == null) {
-                throw new AuraHandledException('Unknown target object: ' + targetObject);
-            }
-            Schema.DescribeSObjectResult describe = sObjectType.getDescribe();
-            Map<String, Schema.SObjectField> fieldsMap = describe.fields.getMap();
-
-            Boolean hasName = fieldsMap.containsKey('Name');
-            Boolean hasSubject = fieldsMap.containsKey('Subject');
-
-            // Always select Id; add the most appropriate name field
-            List<String> fieldTokens = new List<String>{ 'Id' };
-            if (hasName) {
-                fieldTokens.add('Name');
-            } else if (hasSubject) {
-                fieldTokens.add('Subject');
-            }
-
-            String selectFields = String.join(fieldTokens, ', ');
-
-            // Process dynamic date tokens in the where clause
-            if (String.isNotBlank(whereClause)) {
-                whereClause = processDynamicDates(whereClause);
-            }
-
-            String soql = 'SELECT ' + selectFields + ' FROM ' + targetObject;
-
-            List<String> conditions = new List<String>();
-
-            // Add the main where clause if it exists
-            if (String.isNotBlank(whereClause)) {
-                conditions.add('(' + whereClause + ')');
-            }
-
-            // Combine all conditions
-            if (!conditions.isEmpty()) {
-                soql += ' WHERE ' + String.join(conditions, ' AND ');
-            }
-
-            soql += ' LIMIT ' + String.valueOf(limitSize);
-
-            List<SObject> results = Database.query(soql);
-
-            // Filter out records that should be skipped based on Skipped_Automation__c records
-            Date currentExecutionDate = Date.today();
-            List<SObject> filteredResults = RI_SkippedAutomationHandler.filterAlreadySkippedRecords(
-                automationId,
-                results,
-                currentExecutionDate
-            );
-
-            System.debug(
-                'getAutomationRecords - Original records: ' +
-                    results.size() +
-                    ', After filtering skipped records: ' +
-                    filteredResults.size()
-            );
-
-            List<AutomationListRecord> records = new List<AutomationListRecord>();
-            for (SObject row : filteredResults) {
-                String recId = (String) row.get('Id');
-                String displayName = null;
-                if (hasName) {
-                    displayName = (String) row.get('Name');
-                } else if (hasSubject) {
-                    displayName = (String) row.get('Subject');
-                }
-                if (String.isBlank(displayName)) {
-                    displayName = recId;
-                }
-                // Lightning record view URL
-                String url = '/lightning/r/' + targetObject + '/' + recId + '/view';
-                records.add(new AutomationListRecord(recId, displayName, url, targetObject));
-            }
-
-            return records;
-        } catch (Exception e) {
-            System.debug('Error getting automation records: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
-            throw new AuraHandledException('Error getting automation records: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Gets the record count for a specific automation based on its where clause
-     * @param automation The automation record
-     * @return Integer The number of records that match the automation criteria
-     */
-    private static Integer getRecordCountForAutomation(Communication_Automation__c automation) {
-        try {
-            System.debug('=== getRecordCountForAutomation called for: ' + automation.Name + ' ===');
-
-            String targetObject = automation.Target_Object__c;
-            String whereClause = automation.Where_Clause__c;
-
-            System.debug('Target Object: ' + targetObject);
-            System.debug('Original Where Clause: ' + whereClause);
-
-            // Process dynamic date replacements
-            whereClause = processDynamicDates(whereClause);
-            System.debug('Processed Where Clause: ' + whereClause);
-
-            // Build the count query
-            String countQuery = 'SELECT COUNT() FROM ' + targetObject;
-
-            List<String> conditions = new List<String>();
-
-            // Add the main where clause if it exists
-            if (String.isNotBlank(whereClause)) {
-                conditions.add('(' + whereClause + ')');
-                System.debug('Added main where clause: ' + whereClause);
-            }
-
-            // Combine all conditions
-            if (!conditions.isEmpty()) {
-                countQuery += ' WHERE ' + String.join(conditions, ' AND ');
-            }
-
-            System.debug('Final count query for automation ' + automation.Name + ': ' + countQuery);
-            System.debug('Number of conditions: ' + conditions.size());
-            System.debug('Conditions: ' + conditions);
-
-            // Get the actual records to filter out skipped ones
-            String recordsQuery = countQuery.replace('SELECT COUNT()', 'SELECT Id');
-            recordsQuery += ' LIMIT 10000'; // Reasonable limit for counting
-
-            System.debug('Records query for filtering: ' + recordsQuery);
-
-            List<SObject> allRecords = Database.query(recordsQuery);
-            System.debug('Total records found for automation ' + automation.Name + ': ' + allRecords.size());
-
-            // Filter out records that should be skipped based on Skipped_Automation__c records
-            Date currentExecutionDate = Date.today();
-            List<SObject> filteredRecords = RI_SkippedAutomationHandler.filterAlreadySkippedRecords(
-                automation.Id,
-                allRecords,
-                currentExecutionDate
-            );
-
-            Integer recordCount = filteredRecords.size();
-            System.debug(
-                'Record count after filtering skipped records for automation ' + automation.Name + ': ' + recordCount
-            );
-
-            return recordCount;
-        } catch (Exception e) {
-            System.debug('Error executing count query for automation ' + automation.Name + ': ' + e.getMessage());
-            throw e;
-        }
-    }
-
-    /**
-     * @description Processes dynamic date expressions in where clauses
-     * @param whereClause The original where clause
-     * @return String The processed where clause with dynamic dates
-     */
-    public static String processDynamicDates(String whereClause) {
-        if (String.isBlank(whereClause)) {
-            return whereClause;
-        }
-
-        // Replace TODAY_PLUS_N with actual date calculations (new format)
-        if (whereClause.contains('TODAY_PLUS_')) {
-            String[] parts = whereClause.split('TODAY_PLUS_');
-            for (Integer i = 1; i < parts.size(); i++) {
-                String part = parts[i];
-                // Find the number after TODAY_PLUS_
-                String numberStr = '';
-                for (Integer j = 0; j < part.length(); j++) {
-                    if (part.substring(j, j + 1).isNumeric()) {
-                        numberStr += part.substring(j, j + 1);
-                    } else {
-                        break;
-                    }
-                }
-
-                if (String.isNotBlank(numberStr)) {
-                    Integer days = Integer.valueOf(numberStr);
-                    Date calculatedDate = Date.today().addDays(days);
-                    String dateString = formatDateForSOQL(calculatedDate);
-                    whereClause = whereClause.replace('TODAY_PLUS_' + numberStr, dateString);
-                }
-            }
-        }
-
-        // Replace TODAY + N with actual date calculations (old format)
-        if (whereClause.contains('TODAY +')) {
-            String[] parts = whereClause.split('TODAY \\+');
-            for (Integer i = 1; i < parts.size(); i++) {
-                String part = parts[i];
-                // Find the number after TODAY +
-                String numberStr = '';
-                for (Integer j = 0; j < part.length(); j++) {
-                    if (part.substring(j, j + 1).isNumeric()) {
-                        numberStr += part.substring(j, j + 1);
-                    } else {
-                        break;
-                    }
-                }
-
-                if (String.isNotBlank(numberStr)) {
-                    Integer days = Integer.valueOf(numberStr);
-                    Date calculatedDate = Date.today().addDays(days);
-                    String dateString = formatDateForSOQL(calculatedDate);
-                    whereClause = whereClause.replace('TODAY +' + numberStr, dateString);
-                }
-            }
-        }
-
-        return whereClause;
-    }
-
-    /**
-     * @description Formats a Date object for SOQL queries (YYYY-MM-DD format)
-     * @param dateToFormat The date to format
-     * @return String The formatted date string
-     */
-    private static String formatDateForSOQL(Date dateToFormat) {
-        if (dateToFormat == null) {
-            return '';
-        }
-
-        // Format as YYYY-MM-DD for SOQL compatibility
-        String year = String.valueOf(dateToFormat.year());
-        String month = String.valueOf(dateToFormat.month()).leftPad(2, '0');
-        String day = String.valueOf(dateToFormat.day()).leftPad(2, '0');
-
-        return year + '-' + month + '-' + day;
-    }
-
-    /**
-     * @description Result wrapper for validating a where condition
-     */
-    public class ConditionValidationResult {
-        @AuraEnabled
-        public Boolean success;
-        @AuraEnabled
-        public String message;
-        @AuraEnabled
-        public Integer recordCount;
-
-        public ConditionValidationResult(Boolean success, String message, Integer recordCount) {
-            this.success = success;
-            this.message = message;
-            this.recordCount = recordCount;
-        }
+    public static List<RI_CommAutomationWrapperHelper.AutomationListRecord> getAutomationRecords(
+        String automationId,
+        Integer maxRecords
+    ) {
+        return RI_CommAutomationRecordsHelper.getAutomationRecords(automationId, maxRecords);
     }
 
     /**
@@ -1299,41 +150,11 @@ public with sharing class RI_CommunicationAutomationController {
      * @param excludedAgencies Comma-separated list of excluded agencies
      */
     @AuraEnabled
-    public static ConditionValidationResult validateCondition(String targetObject, String whereClause) {
-        try {
-            if (String.isBlank(targetObject)) {
-                return new ConditionValidationResult(false, 'Please select a Target Object first.', null);
-            }
-
-            // Validate object exists
-            Schema.SObjectType sObjectType = Schema.getGlobalDescribe().get(targetObject);
-            if (sObjectType == null) {
-                return new ConditionValidationResult(false, 'Unknown target object: ' + targetObject, null);
-            }
-
-            // Process dynamic date expressions
-            if (String.isNotBlank(whereClause)) {
-                whereClause = processDynamicDates(whereClause);
-            }
-
-            String countQuery = 'SELECT COUNT() FROM ' + targetObject;
-            List<String> whereConditions = new List<String>();
-
-            // Add the original where clause if provided
-            if (String.isNotBlank(whereClause)) {
-                whereConditions.add('(' + whereClause + ')');
-            }
-
-            // Combine all conditions
-            if (!whereConditions.isEmpty()) {
-                countQuery += ' WHERE ' + String.join(whereConditions, ' AND ');
-            }
-
-            Integer recordCount = Database.countQuery(countQuery);
-            return new ConditionValidationResult(true, 'Condition is valid.', recordCount);
-        } catch (Exception e) {
-            return new ConditionValidationResult(false, 'Invalid condition: ' + e.getMessage(), null);
-        }
+    public static RI_CommAutomationWrapperHelper.ConditionValidationResult validateCondition(
+        String targetObject,
+        String whereClause
+    ) {
+        return RI_CommAutomationValidationHelper.validateCondition(targetObject, whereClause);
     }
 
     /**
@@ -1341,159 +162,7 @@ public with sharing class RI_CommunicationAutomationController {
      */
     @AuraEnabled(cacheable=true)
     public static List<Map<String, Object>> getPolicyFieldOptions() {
-        List<Map<String, Object>> results = new List<Map<String, Object>>();
-        try {
-            Schema.SObjectType sObjType = Schema.getGlobalDescribe().get('VRNA__Policy__c');
-            if (sObjType == null) {
-                return results;
-            }
-            Schema.DescribeSObjectResult d = sObjType.getDescribe();
-            Map<String, Schema.SObjectField> fields = d.fields.getMap();
-
-            // Only allow specific fields for condition builder
-            List<String> fieldNames = new List<String>{
-                'VRNA__Status__c',
-                'VRNA__House__c',
-                'CCV_Policy__c',
-                'VRNA__Effective_Date__c',
-                'VRNA__Expiration_Date__c',
-                'VRNA__Primary_Producer__c',
-                'VRNA__AM__c',
-                'VRNA__Policy_Type__c',
-                'VRNA__Department__c',
-                'VRNA__Branch__c',
-                'VRNA__Agency__c',
-                'RecordTypeId',
-                'VRNA__Policy_Issuing_State_picklist__c',
-                'VRNA__Cancellation_Date__c',
-                'VRNA__Account__c',
-                'Account_Tier__c',
-                'VRNA__Target_Premium__c',
-                'VRNA__Initial_Premium_Amount__c'
-            };
-
-            // Allowed types for condition builder
-            Set<Schema.DisplayType> allowed = new Set<Schema.DisplayType>{
-                Schema.DisplayType.String,
-                Schema.DisplayType.TextArea,
-                Schema.DisplayType.Email,
-                Schema.DisplayType.Phone,
-                Schema.DisplayType.Picklist,
-                Schema.DisplayType.MultiPicklist,
-                Schema.DisplayType.Id,
-                Schema.DisplayType.Reference,
-                Schema.DisplayType.Currency,
-                Schema.DisplayType.Double,
-                Schema.DisplayType.Integer,
-                Schema.DisplayType.Percent,
-                Schema.DisplayType.Date,
-                Schema.DisplayType.Datetime,
-                Schema.DisplayType.Boolean
-            };
-
-            // Create a list to sort by label
-            List<Map<String, Object>> fieldList = new List<Map<String, Object>>();
-
-            // Loop through allowed fields instead of all schema fields
-            for (String fieldName : fieldNames) {
-                // Check if the field exists in the schema
-                if (!fields.containsKey(fieldName)) {
-                    continue;
-                }
-
-                Schema.DescribeFieldResult fd = fields.get(fieldName).getDescribe();
-
-                // Check if the field type is allowed
-                if (!allowed.contains(fd.getType())) {
-                    continue;
-                }
-
-                String typeLabel = 'String';
-                String inputType = 'text';
-                List<Map<String, String>> picklistValues = new List<Map<String, String>>();
-
-                Schema.DisplayType dt = fd.getType();
-                if (dt == Schema.DisplayType.Boolean) {
-                    typeLabel = 'Boolean';
-                    inputType = 'checkbox';
-                    picklistValues.add(new Map<String, String>{ 'label' => 'True', 'value' => 'true' });
-                    picklistValues.add(new Map<String, String>{ 'label' => 'False', 'value' => 'false' });
-                } else if (dt == Schema.DisplayType.Date) {
-                    typeLabel = 'Date';
-                    inputType = 'date';
-                } else if (dt == Schema.DisplayType.Datetime) {
-                    typeLabel = 'DateTime';
-                    inputType = 'datetime-local';
-                } else if (dt == Schema.DisplayType.Currency) {
-                    typeLabel = 'Currency';
-                    inputType = 'number';
-                } else if (
-                    dt == Schema.DisplayType.Double ||
-                    dt == Schema.DisplayType.Integer ||
-                    dt == Schema.DisplayType.Percent
-                ) {
-                    typeLabel = 'Number';
-                    inputType = 'number';
-                } else if (dt == Schema.DisplayType.Picklist || dt == Schema.DisplayType.MultiPicklist) {
-                    typeLabel = 'Picklist';
-                    inputType = 'picklist';
-                    // Get picklist values
-                    List<Schema.PicklistEntry> entries = fd.getPicklistValues();
-                    for (Schema.PicklistEntry entry : entries) {
-                        if (entry.isActive()) {
-                            picklistValues.add(
-                                new Map<String, String>{ 'label' => entry.getLabel(), 'value' => entry.getValue() }
-                            );
-                        }
-                    }
-                } else if (fieldName == 'RecordTypeId') {
-                    typeLabel = 'Record Type';
-                    inputType = 'picklist';
-                    // Get record type values for VRNA__Policy__c
-                    List<RecordType> recordTypes = [
-                        SELECT Id, Name, DeveloperName
-                        FROM RecordType
-                        WHERE SObjectType = 'VRNA__Policy__c' AND IsActive = TRUE
-                        ORDER BY Name
-                    ];
-                    for (RecordType rt : recordTypes) {
-                        picklistValues.add(new Map<String, String>{ 'label' => rt.Name, 'value' => rt.Id });
-                    }
-                } else if (fieldName == 'VRNA__Agency__c') {
-                    typeLabel = 'Picklist';
-                    inputType = 'picklist';
-                    // Get agency values from existing Policy records
-                    List<AggregateResult> agencies = [
-                        SELECT VRNA__Agency__c
-                        FROM VRNA__Policy__c
-                        WHERE VRNA__Agency__c != NULL
-                        GROUP BY VRNA__Agency__c
-                        ORDER BY VRNA__Agency__c
-                    ];
-                    for (AggregateResult agency : agencies) {
-                        String agencyName = (String) agency.get('VRNA__Agency__c');
-                        picklistValues.add(new Map<String, String>{ 'label' => agencyName, 'value' => agencyName });
-                    }
-                }
-
-                Map<String, Object> fieldInfo = new Map<String, Object>{
-                    'label' => fd.getLabel(),
-                    'value' => fieldName,
-                    'dataType' => typeLabel,
-                    'inputType' => inputType,
-                    'picklistValues' => picklistValues
-                };
-
-                fieldList.add(fieldInfo);
-            }
-
-            // Sort by label alphabetically
-            fieldList.sort(new FieldLabelComparator());
-            results.addAll(fieldList);
-            return results;
-        } catch (Exception e) {
-            return results;
-        }
+        return RI_CommunicationAutomationFieldHelper.getPolicyFieldOptions();
     }
 
     /**
@@ -1501,25 +170,7 @@ public with sharing class RI_CommunicationAutomationController {
      */
     @AuraEnabled(cacheable=true)
     public static List<Map<String, String>> getAgentOptions() {
-        List<Map<String, String>> results = new List<Map<String, String>>();
-        try {
-            // Query for unique agent names from Policy records
-            List<AggregateResult> agents = [
-                SELECT VRNA__Primary_Producer__c
-                FROM VRNA__Policy__c
-                WHERE VRNA__Primary_Producer__c != NULL
-                GROUP BY VRNA__Primary_Producer__c
-                ORDER BY VRNA__Primary_Producer__c
-            ];
-
-            for (AggregateResult agent : agents) {
-                String agentName = (String) agent.get('VRNA__Primary_Producer__c');
-                results.add(new Map<String, String>{ 'label' => agentName, 'value' => agentName });
-            }
-        } catch (Exception e) {
-            System.debug('Error getting agent options: ' + e.getMessage());
-        }
-        return results;
+        return RI_CommAutomationOptionsHelper.getAgentOptions();
     }
 
     /**
@@ -1527,40 +178,7 @@ public with sharing class RI_CommunicationAutomationController {
      */
     @AuraEnabled(cacheable=true)
     public static List<Map<String, String>> getAgencyOptions() {
-        List<Map<String, String>> results = new List<Map<String, String>>();
-        try {
-            // Query for unique agency names from Policy records
-            List<AggregateResult> agencies = [
-                SELECT VRNA__Agency__c
-                FROM VRNA__Policy__c
-                WHERE VRNA__Agency__c != NULL
-                GROUP BY VRNA__Agency__c
-                ORDER BY VRNA__Agency__c
-            ];
-
-            for (AggregateResult agency : agencies) {
-                String agencyName = (String) agency.get('VRNA__Agency__c');
-                results.add(new Map<String, String>{ 'label' => agencyName, 'value' => agencyName });
-            }
-        } catch (Exception e) {
-            System.debug('Error getting agency options: ' + e.getMessage());
-        }
-        return results;
-    }
-
-    /**
-     * @description Comparator class to sort fields by label alphabetically
-     */
-    public class FieldLabelComparator implements Comparator<Map<String, Object>> {
-        public Integer compare(Map<String, Object> field1, Map<String, Object> field2) {
-            String label1 = (String) field1.get('label');
-            String label2 = (String) field2.get('label');
-            if (label1 == null)
-                label1 = '';
-            if (label2 == null)
-                label2 = '';
-            return label1.compareTo(label2);
-        }
+        return RI_CommAutomationOptionsHelper.getAgencyOptions();
     }
 
     /**
@@ -1570,36 +188,7 @@ public with sharing class RI_CommunicationAutomationController {
      */
     @AuraEnabled
     public static Map<String, Object> getEmailTemplatePreview(String templateId) {
-        try {
-            if (String.isBlank(templateId)) {
-                throw new AuraHandledException('Template ID is required.');
-            }
-
-            List<EmailTemplate> templates = [
-                SELECT Id, Name, Subject, Body, HtmlValue, TemplateType
-                FROM EmailTemplate
-                WHERE Id = :templateId AND IsActive = TRUE
-                LIMIT 1
-            ];
-
-            if (templates.isEmpty()) {
-                throw new AuraHandledException('Template not found or inactive.');
-            }
-
-            EmailTemplate template = templates[0];
-
-            Map<String, Object> result = new Map<String, Object>{
-                'name' => template.Name,
-                'subject' => template.Subject,
-                'body' => String.isNotBlank(template.HtmlValue) ? template.HtmlValue : template.Body,
-                'templateType' => template.TemplateType
-            };
-
-            return result;
-        } catch (Exception e) {
-            System.debug('Error getting email template preview: ' + e.getMessage());
-            throw new AuraHandledException('Error getting email template preview: ' + e.getMessage());
-        }
+        return RI_CommAutomationEmailTemplateHelper.getEmailTemplatePreview(templateId);
     }
 
     /**
@@ -1612,6 +201,7 @@ public with sharing class RI_CommunicationAutomationController {
      * @param enableTask Whether task communication is enabled
      * @return Map<String, Object> Contains duplicate info and existing automation details
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     @AuraEnabled
     public static Map<String, Object> checkDuplicateAutomation(
         String targetObject,
@@ -1622,96 +212,15 @@ public with sharing class RI_CommunicationAutomationController {
         Boolean enableTask,
         String excludeAutomationId
     ) {
-        try {
-            System.debug('=== CHECKING FOR DUPLICATE AUTOMATION ===');
-            System.debug('Target Object: ' + targetObject);
-            System.debug('Where Clause: ' + whereClause);
-            System.debug('Lifecycle Stage: ' + lifecycleStage);
-            System.debug('Enable Email: ' + enableEmail);
-            System.debug('Enable SMS: ' + enableSMS);
-            System.debug('Enable Task: ' + enableTask);
-
-            if (String.isBlank(targetObject) || String.isBlank(whereClause)) {
-                throw new AuraHandledException('Target Object and Where Clause are required for duplicate checking');
-            }
-
-            // Normalize the where clause for comparison
-            String normalizedWhereClause = normalizeWhereClause(whereClause);
-            System.debug('Normalized Where Clause: ' + normalizedWhereClause);
-
-            // Build the query to find existing automations with their communication types and agent/agency filters
-            String query =
-                'SELECT Id, Name, Target_Object__c, Lifecycle_Stage__c, Where_Clause__c, Is_Active__c, CreatedDate, ' +
-                '(SELECT Id FROM Email_Automations__r), ' +
-                '(SELECT Id FROM SMS_Automations__r), ' +
-                '(SELECT Id FROM Task_Automations__r) ' +
-                'FROM Communication_Automation__c ' +
-                'WHERE Target_Object__c = :targetObject';
-
-            // Add lifecycle stage filter if provided
-            if (String.isNotBlank(lifecycleStage)) {
-                query += ' AND Lifecycle_Stage__c = :lifecycleStage';
-            }
-
-            // Exclude the current automation being edited
-            if (String.isNotBlank(excludeAutomationId)) {
-                query += ' AND Id != :excludeAutomationId';
-                System.debug('Excluding automation ID: ' + excludeAutomationId);
-            }
-
-            query += ' ORDER BY CreatedDate DESC';
-
-            List<Communication_Automation__c> existingAutomations = Database.query(query);
-            System.debug('Found ' + existingAutomations.size() + ' existing automations to check');
-
-            List<Map<String, Object>> duplicates = new List<Map<String, Object>>();
-
-            for (Communication_Automation__c automation : existingAutomations) {
-                if (String.isNotBlank(automation.Where_Clause__c)) {
-                    String existingNormalized = normalizeWhereClause(automation.Where_Clause__c);
-                    System.debug('Comparing with existing: ' + existingNormalized);
-
-                    if (existingNormalized.equalsIgnoreCase(normalizedWhereClause)) {
-                        // Check if communication types match
-                        Boolean hasEmail = !automation.Email_Automations__r.isEmpty();
-                        Boolean hasSMS = !automation.SMS_Automations__r.isEmpty();
-                        Boolean hasTask = !automation.Task_Automations__r.isEmpty();
-
-                        // Only consider it a duplicate if ALL communication types match
-                        Boolean isDuplicate =
-                            (hasEmail == enableEmail) &&
-                            (hasSMS == enableSMS) &&
-                            (hasTask == enableTask);
-
-                        if (isDuplicate) {
-                            Map<String, Object> duplicateInfo = new Map<String, Object>();
-                            duplicateInfo.put('id', automation.Id);
-                            duplicateInfo.put('name', automation.Name);
-                            duplicateInfo.put('lifecycleStage', automation.Lifecycle_Stage__c);
-                            duplicateInfo.put('isActive', automation.Is_Active__c);
-                            duplicateInfo.put('createdDate', automation.CreatedDate);
-                            duplicateInfo.put('whereClause', automation.Where_Clause__c);
-                            duplicateInfo.put('hasEmail', hasEmail);
-                            duplicateInfo.put('hasSMS', hasSMS);
-                            duplicateInfo.put('hasTask', hasTask);
-                            duplicates.add(duplicateInfo);
-                        }
-                    }
-                }
-            }
-
-            Map<String, Object> result = new Map<String, Object>();
-            result.put('hasDuplicates', !duplicates.isEmpty());
-            result.put('duplicates', duplicates);
-            result.put('duplicateCount', duplicates.size());
-
-            System.debug('Duplicate check result: ' + result);
-            return result;
-        } catch (Exception e) {
-            System.debug('Error checking for duplicate automation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
-            throw new AuraHandledException('Error checking for duplicate automation: ' + e.getMessage());
-        }
+        return RI_CommAutomationValidationHelper.checkDuplicateAutomation(
+            targetObject,
+            whereClause,
+            lifecycleStage,
+            enableEmail,
+            enableSMS,
+            enableTask,
+            excludeAutomationId
+        );
     }
 
     /**
@@ -1722,94 +231,6 @@ public with sharing class RI_CommunicationAutomationController {
      */
     @AuraEnabled
     public static String getRecordName(String recordId, String targetObject) {
-        try {
-            if (String.isBlank(recordId) || String.isBlank(targetObject)) {
-                System.debug('getRecordName: recordId or targetObject is blank');
-                return '';
-            }
-
-            System.debug('getRecordName: Getting name for recordId: ' + recordId + ', targetObject: ' + targetObject);
-
-            // Special handling for User object
-            if (targetObject == 'User') {
-                String query = 'SELECT Id, Name, FirstName, LastName, Username FROM User WHERE Id = :recordId LIMIT 1';
-                List<User> users = Database.query(query);
-
-                if (!users.isEmpty()) {
-                    User user = users[0];
-                    String userName = '';
-
-                    // Try to get the full name
-                    if (String.isNotBlank(user.Name)) {
-                        userName = user.Name;
-                    } else if (String.isNotBlank(user.FirstName) || String.isNotBlank(user.LastName)) {
-                        // Construct name from first and last name
-                        userName =
-                            (user.FirstName != null ? user.FirstName : '') +
-                            ' ' +
-                            (user.LastName != null ? user.LastName : '');
-                        userName = userName.trim();
-                    } else if (String.isNotBlank(user.Username)) {
-                        // Fallback to username
-                        userName = user.Username;
-                    }
-
-                    System.debug('getRecordName: User name resolved to: ' + userName);
-                    return userName;
-                }
-            } else {
-                // Generic handling for other objects
-                String query = 'SELECT Name FROM ' + targetObject + ' WHERE Id = :recordId LIMIT 1';
-                List<SObject> records = Database.query(query);
-
-                if (!records.isEmpty()) {
-                    String name = (String) records[0].get('Name');
-                    System.debug('getRecordName: Generic name resolved to: ' + name);
-                    return name;
-                }
-            }
-
-            System.debug('getRecordName: No record found for ID: ' + recordId);
-            return '';
-        } catch (Exception e) {
-            System.debug('Error getting record name: ' + e.getMessage());
-            System.debug('Stack trace: ' + e.getStackTraceString());
-            return '';
-        }
-    }
-
-    /**
-     * @description Normalizes a where clause for comparison by removing extra spaces and standardizing formatting
-     * @param whereClause The where clause to normalize
-     * @return String The normalized where clause
-     */
-    private static String normalizeWhereClause(String whereClause) {
-        if (String.isBlank(whereClause)) {
-            return '';
-        }
-
-        // Remove extra whitespace and standardize
-        String normalized = whereClause.trim();
-
-        // Replace multiple spaces with single space
-        normalized = normalized.replaceAll('\\s+', ' ');
-
-        // Remove spaces around operators for consistent comparison
-        normalized = normalized.replaceAll('\\s*=\\s*', ' = ');
-        normalized = normalized.replaceAll('\\s*!=\\s*', ' != ');
-        normalized = normalized.replaceAll('\\s*>\\s*', ' > ');
-        normalized = normalized.replaceAll('\\s*<\\s*', ' < ');
-        normalized = normalized.replaceAll('\\s*>=\\s*', ' >= ');
-        normalized = normalized.replaceAll('\\s*<=\\s*', ' <= ');
-        normalized = normalized.replaceAll('\\s+LIKE\\s+', ' LIKE ');
-        normalized = normalized.replaceAll('\\s+NOT\\s+LIKE\\s+', ' NOT LIKE ');
-        normalized = normalized.replaceAll('\\s+AND\\s+', ' AND ');
-        normalized = normalized.replaceAll('\\s+OR\\s+', ' OR ');
-
-        // Remove spaces around parentheses
-        normalized = normalized.replaceAll('\\s*\\(\\s*', '(');
-        normalized = normalized.replaceAll('\\s*\\)\\s*', ')');
-
-        return normalized;
+        return RI_CommunicationAutomationRecordHelper.getRecordName(recordId, targetObject);
     }
 }

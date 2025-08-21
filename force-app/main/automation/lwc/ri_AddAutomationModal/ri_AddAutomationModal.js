@@ -10,9 +10,6 @@ import validateCondition from '@salesforce/apex/RI_CommunicationAutomationContro
 import getEmailTemplatePreview from '@salesforce/apex/RI_CommunicationAutomationController.getEmailTemplatePreview';
 import checkDuplicateAutomation from '@salesforce/apex/RI_CommunicationAutomationController.checkDuplicateAutomation';
 import getRecordName from '@salesforce/apex/RI_CommunicationAutomationController.getRecordName';
-import getAgentOptions from '@salesforce/apex/RI_CommunicationAutomationController.getAgentOptions';
-import getAgencyOptions from '@salesforce/apex/RI_CommunicationAutomationController.getAgencyOptions';
-
 // Import field references
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
 import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';
@@ -225,8 +222,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             
             // Ensure field options are loaded before populating form
             await this.loadPolicyFields();
-            await this.loadAgentOptions();
-            await this.loadAgencyOptions();
+    
             
             await this.populateFormWithAutomationData(automationData);
         } catch (error) {
@@ -242,8 +238,6 @@ export default class RI_AddAutomationModal extends LightningElement {
             
             // Ensure field options are loaded before populating form
             await this.loadPolicyFields();
-            await this.loadAgentOptions();
-            await this.loadAgencyOptions();
             
             // Modify the data for cloning
             const clonedData = {
@@ -2129,28 +2123,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
-    // Load agent options
-    async loadAgentOptions() {
-        try {
-            const agents = await getAgentOptions();
-            this.agentOptions = agents;
-        } catch (error) {
-            console.error('Error loading agent options:', error);
-            this.showToast('Error', 'Failed to load agent options. Please refresh the page and try again.', 'error');
-        }
-    }
-
-    // Load agency options
-    async loadAgencyOptions() {
-        try {
-            const agencies = await getAgencyOptions();
-            this.agencyOptions = agencies;
-        } catch (error) {
-            console.error('Error loading agency options:', error);
-            this.showToast('Error', 'Failed to load agency options. Please refresh the page and try again.', 'error');
-        }
-    }
-
     // Condition builder handlers
     addConditionRow(event) {
         // Prevent event from bubbling up to accordion header
@@ -3049,9 +3021,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         await Promise.all([
             this.loadEmailTemplates(),
-            this.loadPolicyFields(),
-            this.loadAgentOptions(),
-            this.loadAgencyOptions()
+            this.loadPolicyFields()
         ]);
         
         // Load record name if recordId is provided

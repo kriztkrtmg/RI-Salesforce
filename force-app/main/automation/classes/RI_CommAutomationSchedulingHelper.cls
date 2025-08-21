@@ -1,0 +1,45 @@
+/**
+ * @description Helper class for Communication Automation scheduling operations
+ * @author AI Assistant
+ */
+public with sharing class RI_CommAutomationSchedulingHelper {
+    /**
+     * @description Handles scheduling updates for automation
+     * @param automation The automation record
+     * @param automationData The automation data
+     */
+    public static void handleSchedulingUpdate(
+        Communication_Automation__c automation,
+        RI_CommAutomationWrapperHelper.AutomationData automationData
+    ) {
+        // Parse execution time if needed
+        if (!Schema.sObjectType.Communication_Automation__c.isUpdateable()) {
+            return;
+        }
+        DateTime parsedExecutionTime = null;
+        if (automationData.scheduleFrequency == 'Daily') {
+            parsedExecutionTime = RI_CommunicationAutomationUtils.parseDateTime(automationData.executionTime);
+        } else {
+            parsedExecutionTime = DateTime.now();
+        }
+
+        // Update the automation
+        automation.Execution_Time__c = parsedExecutionTime;
+        update automation;
+
+        // Handle scheduling changes
+        if (automation.Is_Active__c && automationData.scheduleFrequency != 'Once') {
+            try {
+                RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+            } catch (Exception e) {
+                Logger.error('Error scheduling automation: ' + e.getMessage(), e);
+            }
+        } else if (!automation.Is_Active__c) {
+            try {
+                RI_CommAutomationSchedulerUtils.removeAutomationSchedule(automation.Id);
+            } catch (Exception e) {
+                Logger.error('Error removing automation schedule: ' + e.getMessage(), e);
+            }
+        }
+    }
+}

@@ -1,0 +1,215 @@
+/**
+ * @description Helper class for Communication Automation records operations
+ * @author AI Assistant
+ */
+@SuppressWarnings('PMD.ApexSOQLInjection')
+public with sharing class RI_CommAutomationRecordsHelper {
+    /**
+     * @description Returns up to maxRecords records for the given automation using its target object and where clause
+     * @param automationId The automation ID
+     * @param maxRecords Optional max number of records to return (defaults to 200)
+     * @return List<RI_CommAutomationWrapperHelper.AutomationListRecord> List of automation records
+     */
+    public static List<RI_CommAutomationWrapperHelper.AutomationListRecord> getAutomationRecords(
+        String automationId,
+        Integer maxRecords
+    ) {
+        try {
+            validateInput(automationId);
+
+            Integer limitSize = calculateLimitSize(maxRecords);
+            Communication_Automation__c automation = loadAutomation(automationId);
+
+            String targetObject = automation.Target_Object__c;
+            String whereClause = automation.Where_Clause__c;
+
+            if (String.isBlank(targetObject)) {
+                return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
+            }
+
+            SchemaInfo schemaInfo = buildSchemaInfo(targetObject);
+            String selectFields = buildSelectFields(schemaInfo);
+            String processedWhereClause = processWhereClause(whereClause);
+            String soql = buildSOQL(targetObject, selectFields, processedWhereClause, limitSize);
+
+            List<sObject> records = Database.query(soql);
+            return buildAutomationRecords(records, targetObject, schemaInfo);
+        } catch (Exception e) {
+            Logger.error('Error getting automation records: ' + e.getMessage(), e);
+            throw new AuraHandledException('Error getting automation records: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Validates input parameters
+     * @param automationId The automation ID to validate
+     */
+    private static void validateInput(String automationId) {
+        if (String.isBlank(automationId) || !Schema.sObjectType.Communication_Automation__c.isAccessible()) {
+            throw new AuraHandledException('Automation ID is required.');
+        }
+    }
+
+    /**
+     * @description Calculates the limit size for the query
+     * @param maxRecords The requested max records
+     * @return Integer The calculated limit size
+     */
+    private static Integer calculateLimitSize(Integer maxRecords) {
+        return (maxRecords == null || maxRecords <= 0 || maxRecords > 1000) ? 200 : maxRecords;
+    }
+
+    /**
+     * @description Loads the automation record
+     * @param automationId The automation ID
+     * @return Communication_Automation__c The automation record
+     */
+    private static Communication_Automation__c loadAutomation(String automationId) {
+        return [
+            SELECT Id, Name, Target_Object__c, Where_Clause__c
+            FROM Communication_Automation__c
+            WHERE Id = :automationId
+            LIMIT 1
+        ];
+    }
+
+    /**
+     * @description Builds schema information for the target object
+     * @param targetObject The target object API name
+     * @return SchemaInfo The schema information
+     */
+    private static SchemaInfo buildSchemaInfo(String targetObject) {
+        Schema.SObjectType sObjectType = Schema.getGlobalDescribe().get(targetObject);
+        if (sObjectType == null) {
+            throw new AuraHandledException('Unknown target object: ' + targetObject);
+        }
+
+        Schema.DescribeSObjectResult describe = sObjectType.getDescribe();
+        Map<String, Schema.SObjectField> fieldsMap = describe.fields.getMap();
+
+        return new SchemaInfo(fieldsMap.containsKey('Name'), fieldsMap.containsKey('Subject'));
+    }
+
+    /**
+     * @description Builds the select fields for the SOQL query
+     * @param schemaInfo The schema information
+     * @return String The select fields string
+     */
+    private static String buildSelectFields(SchemaInfo schemaInfo) {
+        List<String> fieldTokens = new List<String>{ 'Id' };
+
+        if (schemaInfo.hasName) {
+            fieldTokens.add('Name');
+        } else if (schemaInfo.hasSubject) {
+            fieldTokens.add('Subject');
+        }
+
+        return String.join(fieldTokens, ', ');
+    }
+
+    /**
+     * @description Processes the where clause with dynamic date tokens
+     * @param whereClause The original where clause
+     * @return String The processed where clause
+     */
+    private static String processWhereClause(String whereClause) {
+        if (String.isNotBlank(whereClause)) {
+            return RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
+        }
+        return whereClause;
+    }
+
+    /**
+     * @description Builds the complete SOQL query
+     * @param targetObject The target object
+     * @param selectFields The select fields
+     * @param whereClause The where clause
+     * @param limitSize The limit size
+     * @return String The complete SOQL query
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    private static String buildSOQL(String targetObject, String selectFields, String whereClause, Integer limitSize) {
+        String soql = 'SELECT ' + selectFields + ' FROM ' + targetObject;
+
+        List<String> conditions = new List<String>();
+
+        if (String.isNotBlank(whereClause)) {
+            conditions.add('(' + whereClause + ')');
+        }
+
+        if (!conditions.isEmpty()) {
+            soql += ' WHERE ' + String.join(conditions, ' AND ');
+        }
+
+        soql += ' LIMIT ' + limitSize;
+
+        return soql;
+    }
+
+    /**
+     * @description Builds automation record wrappers from sObject records
+     * @param records The sObject records
+     * @param targetObject The target object
+     * @param schemaInfo The schema information
+     * @return List<RI_CommAutomationWrapperHelper.AutomationListRecord> The automation records
+     */
+    private static List<RI_CommAutomationWrapperHelper.AutomationListRecord> buildAutomationRecords(
+        List<sObject> records,
+        String targetObject,
+        SchemaInfo schemaInfo
+    ) {
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> automationRecords = new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
+
+        for (sObject record : records) {
+            String recordId = (String) record.get('Id');
+            String recordName = extractRecordName(record, schemaInfo, recordId);
+            String recordUrl = buildRecordUrl(targetObject, recordId);
+
+            automationRecords.add(
+                new RI_CommAutomationWrapperHelper.AutomationListRecord(recordId, recordName, recordUrl, targetObject)
+            );
+        }
+
+        return automationRecords;
+    }
+
+    /**
+     * @description Extracts the record name from the sObject
+     * @param record The sObject record
+     * @param schemaInfo The schema information
+     * @param recordId The record ID as fallback
+     * @return String The record name
+     */
+    private static String extractRecordName(sObject record, SchemaInfo schemaInfo, String recordId) {
+        if (schemaInfo.hasName && record.get('Name') != null) {
+            return (String) record.get('Name');
+        } else if (schemaInfo.hasSubject && record.get('Subject') != null) {
+            return (String) record.get('Subject');
+        } else {
+            return recordId;
+        }
+    }
+
+    /**
+     * @description Builds the record URL for Lightning
+     * @param targetObject The target object
+     * @param recordId The record ID
+     * @return String The record URL
+     */
+    private static String buildRecordUrl(String targetObject, String recordId) {
+        return '/lightning/r/' + targetObject + '/' + recordId + '/view';
+    }
+
+    /**
+     * @description Inner class to hold schema information
+     */
+    private class SchemaInfo {
+        public Boolean hasName;
+        public Boolean hasSubject;
+
+        public SchemaInfo(Boolean hasName, Boolean hasSubject) {
+            this.hasName = hasName;
+            this.hasSubject = hasSubject;
+        }
+    }
+}

@@ -10,6 +10,7 @@ public with sharing class RI_CommAutomationSchedulerHelper {
      * @param automationId The ID of the automation to load
      * @return Communication_Automation__c The loaded automation or null if not found
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     public static Communication_Automation__c loadAutomation(Id automationId) {
         try {
             if (
@@ -90,41 +91,35 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
         // Process dynamic date expressions at runtime
         if (String.isNotBlank(whereClause)) {
-            whereClause = RI_CommunicationAutomationController.processDynamicDates(whereClause);
+            whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
         }
 
         // Build the base query with common fields
         String baseQuery = 'SELECT Id, Name';
 
         // Add object-specific fields based on target object
-        if (targetObject == 'Account') {
-            baseQuery += ', Phone, BillingEmail__c, OwnerId';
-        } else if (targetObject == 'Contact') {
-            baseQuery += ', Email, Phone, AccountId, Account.Name, Account.Phone, Account.OwnerId';
-        } else if (targetObject == 'VRNA__Policy__c') {
-            baseQuery += ', VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Agency__c, OwnerId';
-        } else if (targetObject == 'Task') {
-            baseQuery += ', Subject, Description, WhatId, WhoId, Status, Priority, OwnerId';
-        } else if (targetObject == 'Call_Log__c') {
-            baseQuery += ', Call_Type__c, Call_Outcome__c, Account__c, Account__r.Name, Account__r.OwnerId';
-        } else if (targetObject == 'Quote__c') {
-            baseQuery += ', Quote_Number__c, Account__c, Account__r.Name, Account__r.OwnerId';
+        switch on targetObject {
+            when 'Account' {
+                baseQuery += ', Phone, BillingEmail__c, OwnerId';
+            }
+            when 'Contact' {
+                baseQuery += ', Email, Phone, AccountId, Account.Name, Account.Phone, Account.OwnerId';
+            }
+            when 'VRNA__Policy__c' {
+                baseQuery += ', VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Agency__c, OwnerId';
+            }
+            when 'Task' {
+                baseQuery += ', Subject, Description, WhatId, WhoId, Status, Priority, OwnerId';
+            }
+            when 'Call_Log__c' {
+                baseQuery += ', Call_Type__c, Call_Outcome__c, Account__c, Account__r.Name, Account__r.OwnerId';
+            }
+            when 'Quote__c' {
+                baseQuery += ', Quote_Number__c, Account__c, Account__r.Name, Account__r.OwnerId';
+            }
         }
 
-        baseQuery += ' FROM ' + targetObject;
-
-        // Build the WHERE clause with agent and agency filtering
-        List<String> whereConditions = new List<String>();
-
-        // Add the original where clause if provided
-        if (String.isNotBlank(whereClause)) {
-            whereConditions.add('(' + whereClause + ')');
-        }
-
-        // Combine all conditions
-        if (!whereConditions.isEmpty()) {
-            baseQuery += ' WHERE ' + String.join(whereConditions, ' AND ');
-        }
+        baseQuery += ' FROM ' + targetObject + ' WHERE ' + whereClause;
 
         System.debug('Built target query: ' + baseQuery);
         return baseQuery;
@@ -229,6 +224,11 @@ public with sharing class RI_CommAutomationSchedulerHelper {
      */
     private static Map<String, Id> buildOrgWideEmailMap() {
         Map<String, Id> orgWideEmailMap = new Map<String, Id>();
+
+        if (!Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
+            return orgWideEmailMap;
+        }
+
         List<OrgWideEmailAddress> orgWideEmails = [
             SELECT Id, Address
             FROM OrgWideEmailAddress

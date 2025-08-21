@@ -6,7 +6,6 @@
 public with sharing class RI_CommAutomationScheduler implements Schedulable, Database.Batchable<sObject>, Database.Stateful {
     private Id automationId; // The automation to process
     private Communication_Automation__c automation; // The automation being processed
-    private DateTime executionTime;
     private Integer recordsProcessed = 0;
     private Integer recordsFailed = 0;
 
@@ -16,7 +15,6 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
      */
     public RI_CommAutomationScheduler(Id automationId) {
         this.automationId = automationId;
-        this.executionTime = DateTime.now();
     }
 
     /**
