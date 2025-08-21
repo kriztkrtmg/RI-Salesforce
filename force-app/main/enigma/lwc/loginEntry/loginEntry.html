@@ -145,8 +145,14 @@
                 
 
                 <div class="slds-m-top_medium" style="display: flex; justify-content: right;">
-                    <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_small"></lightning-button>
-                    <lightning-button variant="brand" label={saveButtonLabel} onclick={handleSave}></lightning-button>
+                    <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_small" disabled={isSaving}></lightning-button>
+                    <lightning-button 
+                        variant="brand" 
+                        label={saveButtonLabel} 
+                        onclick={handleSave}
+                        disabled={isSaving}
+                        loading={isSaving}>
+                    </lightning-button>
                 </div>
             </div>
         </lightning-card>

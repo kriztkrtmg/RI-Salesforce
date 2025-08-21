@@ -54,6 +54,7 @@ export default class LoginEntry extends LightningElement {
     @track subcode = '';
     @track isEditMode = false; // Track if we're in edit mode
     @track hasDefaultCredentialResult = false; // Track if default credential exists
+    @track isSaving = false; // Track if save operation is in progress
 
     get highlightClass() {
         return this.isEditMode ? 'edit-mode-highlight' : '';
@@ -302,6 +303,7 @@ export default class LoginEntry extends LightningElement {
     clearEditMode() {
         this.isEditMode = false;
         this._editData = null;
+        this.isSaving = false; // Reset saving state
     }
 
     // Method to clear the form completely
@@ -312,6 +314,7 @@ export default class LoginEntry extends LightningElement {
         this.subcode = '';
         this.isEditMode = false;
         this.hasDefaultCredentialResult = true;
+        this.isSaving = false; // Reset saving state
         
         // Reset LOB and state based on parent context
         if (this.parent === 'quotingTool' && this._selectedCarrier) {
@@ -377,6 +380,9 @@ export default class LoginEntry extends LightningElement {
     }
 
     get saveButtonLabel() {
+        if (this.isSaving) {
+            return this.isEditMode ? 'Updating...' : 'Saving...';
+        }
         return this.isEditMode ? 'Update' : 'Save';
     }
 
@@ -467,12 +473,14 @@ export default class LoginEntry extends LightningElement {
     resetForm() {
         this.clearForm();
         this.clearEditMode();
+        this.isSaving = false; // Reset saving state
     }
 
     handleCancel() {
         try {
             this.clearForm();
             this.clearEditMode();
+            this.isSaving = false; // Reset saving state
             
             // Dispatch a cancel event to notify the parent component
             this.dispatchEvent(new CustomEvent('editcancelled', { detail: null }));
@@ -484,6 +492,10 @@ export default class LoginEntry extends LightningElement {
     }
 
     async handleSave() {
+        // Prevent multiple save clicks
+        if (this.isSaving) {
+            return;
+        }
 
         // Clear any existing errors first
         this.clearValidationErrors();
@@ -557,6 +569,7 @@ export default class LoginEntry extends LightningElement {
                     return;
                 }
             }
+            this.isSaving = true; // Disable save button
             const savePromise = this.isEditMode 
                 ? editCredential({payload: payload}) 
                 : saveCredential({payload: payload});
@@ -567,6 +580,8 @@ export default class LoginEntry extends LightningElement {
                 this.clearEditMode(); // Clear edit mode after successful save
             }).catch((error) => {
                 console.error('Error saving login:', error);
+            }).finally(() => {
+                this.isSaving = false; // Re-enable save button
             });
         } catch (error) {
             console.error('Error in handleSave:', error);
