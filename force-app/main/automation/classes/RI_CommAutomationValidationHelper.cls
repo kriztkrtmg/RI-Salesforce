@@ -155,25 +155,22 @@ public with sharing class RI_CommAutomationValidationHelper {
         List<Map<String, Object>> duplicates = new List<Map<String, Object>>();
 
         for (Communication_Automation__c automation : existingAutomations) {
-            if (String.isNotBlank(automation.Where_Clause__c)) {
-                String existingNormalized = RI_CommunicationAutomationUtils.normalizeWhereClause(
-                    automation.Where_Clause__c
-                );
-                Logger.info('Comparing with existing: ' + existingNormalized);
+            if (
+                String.isNotBlank(automation.Where_Clause__c) &&
+                RI_CommunicationAutomationUtils.normalizeWhereClause(automation.Where_Clause__c)
+                    .equals(normalizedWhereClause)
+            ) {
+                // Check if communication types match
+                Boolean hasEmail = !automation.Email_Automations__r.isEmpty();
+                Boolean hasSMS = !automation.SMS_Automations__r.isEmpty();
+                Boolean hasTask = !automation.Task_Automations__r.isEmpty();
 
-                if (existingNormalized.equalsIgnoreCase(normalizedWhereClause)) {
-                    // Check if communication types match
-                    Boolean hasEmail = !automation.Email_Automations__r.isEmpty();
-                    Boolean hasSMS = !automation.SMS_Automations__r.isEmpty();
-                    Boolean hasTask = !automation.Task_Automations__r.isEmpty();
+                // Only consider it a duplicate if ALL communication types match
+                Boolean isDuplicate = (hasEmail == enableEmail) && (hasSMS == enableSMS) && (hasTask == enableTask);
 
-                    // Only consider it a duplicate if ALL communication types match
-                    Boolean isDuplicate = (hasEmail == enableEmail) && (hasSMS == enableSMS) && (hasTask == enableTask);
-
-                    if (isDuplicate) {
-                        Map<String, Object> duplicateInfo = buildDuplicateInfo(automation, hasEmail, hasSMS, hasTask);
-                        duplicates.add(duplicateInfo);
-                    }
+                if (isDuplicate) {
+                    Map<String, Object> duplicateInfo = buildDuplicateInfo(automation, hasEmail, hasSMS, hasTask);
+                    duplicates.add(duplicateInfo);
                 }
             }
         }

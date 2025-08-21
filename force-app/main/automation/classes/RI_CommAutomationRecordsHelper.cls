@@ -78,6 +78,7 @@ public with sharing class RI_CommAutomationRecordsHelper {
      * @param targetObject The target object API name
      * @return SchemaInfo The schema information
      */
+    @SuppressWarnings('PMD.EagerlyLoadedDescribeSObjectResult')
     private static SchemaInfo buildSchemaInfo(String targetObject) {
         Schema.SObjectType sObjectType = Schema.getGlobalDescribe().get(targetObject);
         if (sObjectType == null) {

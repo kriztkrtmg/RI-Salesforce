@@ -5,7 +5,6 @@
  * @author Binod Mishra
  * @date 2025-01-27
  */
-@SuppressWarnings('PMD.ApexCRUDViolation, PMD.ApexSOQLInjection')
 public with sharing class RI_OnboardingSequenceController {
     /**
      * @description Gets all active communication automations that apply to a specific record
@@ -13,275 +12,21 @@ public with sharing class RI_OnboardingSequenceController {
      * @return List of automation data for the record
      */
     @AuraEnabled
-    @SuppressWarnings('PMD.ApexCRUDViolation')
     public static List<AutomationData> getRecordAutomations(String recordId) {
         try {
-            if (String.isBlank(recordId)) {
-                throw new AuraHandledException('Record ID is required');
-            }
+            RI_OnboardingSequenceHelper.validateRecordId(recordId);
 
-            // Determine object type from record ID
-            String objectType = getObjectTypeFromId(recordId);
+            String objectType = RI_OnboardingSequenceHelper.getObjectTypeFromId(recordId);
+            SObject record = RI_OnboardingSequenceHelper.getRecordById(recordId, objectType);
+            RI_OnboardingSequenceHelper.validateRecord(record);
 
-            // Get the record to verify it exists and get related data
-            SObject record = getRecordById(recordId, objectType);
-
-            if (record == null || !Schema.sObjectType.Communication_Automation__c.isAccessible()) {
-                throw new AuraHandledException('Record not found');
-            }
-
-            // Get all active communication automations for the object type
-            List<Communication_Automation__c> automations = [
-                SELECT
-                    Id,
-                    Name,
-                    Target_Object__c,
-                    Lifecycle_Stage__c,
-                    Schedule_Frequency__c,
-                    Execution_Time__c,
-                    Is_Active__c,
-                    Description__c,
-                    Where_Clause__c,
-                    Last_Execution_Time__c,
-                    Next_Execution_Time__c,
-                    (
-                        SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
-                        FROM Email_Automations__r
-                    ),
-                    (
-                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
-                        FROM SMS_Automations__r
-                    ),
-                    (
-                        SELECT
-                            Id,
-                            Task_Subject__c,
-                            Task_Description__c,
-                            Task_Type__c,
-                            Task_Priority__c,
-                            Assignee_Type__c,
-                            Assignee_Field__c
-                        FROM Task_Automations__r
-                    )
-                FROM Communication_Automation__c
-                WHERE Is_Active__c = TRUE AND Target_Object__c = :objectType
-            ];
-
-            List<AutomationData> recordAutomations = new List<AutomationData>();
-
-            for (Communication_Automation__c automation : automations) {
-                try {
-                    // Check if this record matches the automation criteria
-                    if (matchesRecordCriteria(automation, record, objectType)) {
-                        AutomationData data = buildAutomationData(automation, record, objectType);
-                        recordAutomations.add(data);
-                    }
-                } catch (Exception e) {
-                    Logger.error('Error building automation data: ' + e.getMessage(), e);
-                }
-            }
-
-            return recordAutomations;
+            List<Communication_Automation__c> automations = RI_OnboardingSequenceHelper.getActiveAutomationsForObjectType(
+                objectType
+            );
+            return RI_OnboardingSequenceHelper.buildRecordAutomationsList(automations, record, objectType);
         } catch (Exception e) {
             throw new AuraHandledException('Error loading automations: ' + e.getMessage());
         }
-    }
-
-    /**
-     * @description Determines the object type from a Salesforce record ID using getSObjectType()
-     * @param recordId The record ID
-     * @return The object type (e.g., 'VRNA__Policy__c', 'Account', etc.)
-     */
-    private static String getObjectTypeFromId(String recordId) {
-        try {
-            // Use getSObjectType() to determine the object type
-            Id recordIdObj = recordId;
-            Schema.SObjectType objectType = recordIdObj.getSObjectType();
-            String objectTypeName = objectType.getDescribe().getName();
-
-            return objectTypeName;
-        } catch (Exception e) {
-            throw new AuraHandledException('Invalid record ID format: ' + recordId);
-        }
-    }
-
-    /**
-     * @description Gets a record by ID and object type using dynamic SOQL
-     * @param recordId The record ID
-     * @param objectType The object type
-     * @return The SObject record
-     */
-    @SuppressWarnings('PMD.ApexSOQLInjection')
-    private static SObject getRecordById(String recordId, String objectType) {
-        try {
-            // Build dynamic SOQL query based on object type
-            String query = buildRecordQuery(objectType);
-            query += ' WHERE Id = :recordId LIMIT 1';
-
-            List<SObject> records = Database.query(query);
-
-            SObject record = records.isEmpty() ? null : records[0];
-
-            return record;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    /**
-     * @description Builds a dynamic SOQL query based on object type
-     * @param objectType The object type
-     * @return The SOQL query string
-     */
-    private static String buildRecordQuery(String objectType) {
-        switch on objectType {
-            when 'VRNA__Policy__c' {
-                return 'SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Policy_Number__c FROM VRNA__Policy__c';
-            }
-            when 'Account' {
-                return 'SELECT Id, Name, Type, Industry FROM Account';
-            }
-            when 'Contact' {
-                return 'SELECT Id, Name, Email, AccountId, Account.Name FROM Contact';
-            }
-            when 'Opportunity' {
-                return 'SELECT Id, Name, AccountId, Account.Name, StageName, Amount FROM Opportunity';
-            }
-            when 'Lead' {
-                return 'SELECT Id, Name, Email, Company, Status FROM Lead';
-            }
-            when else {
-                // For any other object type, try to get basic fields
-                return 'SELECT Id, Name FROM ' + objectType;
-            }
-        }
-    }
-
-    /**
-     * @description Checks if a record matches the automation criteria
-     * @param automation The automation configuration
-     * @param record The record
-     * @param objectType The object type
-     * @return True if the record matches the criteria
-     */
-    @SuppressWarnings('PMD.ApexSOQLInjection')
-    private static Boolean matchesRecordCriteria(
-        Communication_Automation__c automation,
-        SObject record,
-        String objectType
-    ) {
-        try {
-            if (String.isBlank(automation.Where_Clause__c)) {
-                return true; // No criteria means all records match
-            }
-
-            // Build the query with the record ID constraint
-            String query = 'SELECT Id FROM ' + objectType + ' WHERE Id = \'' + record.Id + '\'';
-
-            if (String.isNotBlank(automation.Where_Clause__c)) {
-                query += ' AND ' + automation.Where_Clause__c;
-            }
-
-            List<SObject> matchingRecords = Database.query(query);
-            return !matchingRecords.isEmpty();
-        } catch (Exception e) {
-            return false; // If there's an error in the query, don't include this automation
-        }
-    }
-
-    /**
-     * @description Builds automation data for the LWC
-     * @param automation The automation record
-     * @param record The record
-     * @param objectType The object type
-     * @return AutomationData object
-     */
-    private static AutomationData buildAutomationData(
-        Communication_Automation__c automation,
-        SObject record,
-        String objectType
-    ) {
-        AutomationData data = new AutomationData();
-
-        data.id = automation.Id;
-        data.name = automation.Name;
-        data.description = automation.Description__c;
-        data.lifecycleStage = automation.Lifecycle_Stage__c;
-        data.scheduleFrequency = automation.Schedule_Frequency__c;
-        data.executionTime = automation.Next_Execution_Time__c; // Use Execution_Time__c instead of Next_Execution_Time__c
-        data.isActive = automation.Is_Active__c;
-        data.isCompleted = automation.Last_Execution_Time__c != null;
-
-        // Format execution date
-        if (automation.Execution_Time__c != null) {
-            data.formattedExecutionDate = automation.Execution_Time__c.format('dd MMM, yyyy');
-        }
-
-        // Get email template info
-        if (!automation.Email_Automations__r.isEmpty()) {
-            Email_Automation__c emailAuto = automation.Email_Automations__r[0];
-            data.emailTemplateId = emailAuto.Email_Template__c;
-            data.senderType = emailAuto.Sender_Type__c;
-            data.recipientType = emailAuto.Recipient_Type__c;
-
-            // Get email template name separately if needed
-            if (String.isNotBlank(emailAuto.Email_Template__c)) {
-                try {
-                    EmailTemplate template = [
-                        SELECT Name
-                        FROM EmailTemplate
-                        WHERE Id = :emailAuto.Email_Template__c
-                        LIMIT 1
-                    ];
-                    data.emailTemplateName = template.Name;
-                } catch (Exception e) {
-                    data.emailTemplateName = 'Unknown Template';
-                }
-            }
-        }
-
-        // Get the current onboarding status for this automation and record
-        try {
-            data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
-        } catch (Exception e) {
-            data.isOnboardingEnabled = true; // Default to enabled if there's an error
-        }
-
-        // Determine status class for styling
-        if (data.isCompleted) {
-            data.statusClass = 'status-completed';
-        } else if (data.isActive) {
-            data.statusClass = 'status-active';
-        } else {
-            data.statusClass = 'status-pending';
-        }
-
-        return data;
-    }
-
-    /**
-     * @description Gets the email template description for the automation
-     * @param automation The automation record
-     * @return The email template description
-     */
-    private static String getEmailTemplateDescription(Communication_Automation__c automation) {
-        if (!automation.Email_Automations__r.isEmpty()) {
-            Email_Automation__c emailAuto = automation.Email_Automations__r[0];
-            if (String.isNotBlank(emailAuto.Email_Template__c)) {
-                try {
-                    EmailTemplate template = [
-                        SELECT Name
-                        FROM EmailTemplate
-                        WHERE Id = :emailAuto.Email_Template__c
-                        LIMIT 1
-                    ];
-                    return 'Email Template: ' + template.Name;
-                } catch (Exception e) {
-                    return 'Email Template: Unknown Template';
-                }
-            }
-        }
-        return 'No Email Template';
     }
 
     /**
@@ -299,7 +44,7 @@ public with sharing class RI_OnboardingSequenceController {
             }
 
             // Determine object type from record ID
-            String objectType = getObjectTypeFromId(recordId);
+            String objectType = RI_OnboardingSequenceHelper.getObjectTypeFromId(recordId);
 
             // Use the RI_OnboardingAutomationController to handle the toggle
             Boolean success = RI_OnboardingAutomationController.handleOnboardingToggle(
@@ -370,6 +115,7 @@ public with sharing class RI_OnboardingSequenceController {
      * @description Data transfer object for automation information
      * @author Binod Mishra
      */
+    @SuppressWarnings('PMD.TooManyFields')
     public class AutomationData {
         @AuraEnabled
         public String id;

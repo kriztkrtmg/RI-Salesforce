@@ -22,62 +22,39 @@ public with sharing class RI_CommunicationAutomationUtils {
                 return null;
             }
 
-            String datePart = parts[0];
-            String timePart = parts[1];
-
             // Parse date (yyyy-MM-dd)
-            String[] dateComponents = datePart.split('-');
+            String[] dateComponents = parts[0].split('-');
             if (dateComponents.size() != 3) {
                 return null;
             }
-
-            Integer year = Integer.valueOf(dateComponents[0]);
-            Integer month = Integer.valueOf(dateComponents[1]);
-            Integer day = Integer.valueOf(dateComponents[2]);
-
             // Parse time (HH:mm:ss.SSSZ or HH:mm)
             // Handle both formats: "05:32:00.000Z" and "05:32"
-            String timeOnly = timePart;
-            if (timePart.contains('.')) {
+            String timeOnly = parts[1];
+            if (timeOnly.contains('.')) {
                 // Remove milliseconds and timezone: "05:32:00.000Z" -> "05:32:00"
-                timeOnly = timePart.substring(0, timePart.indexOf('.'));
-            } else if (timePart.endsWith('Z')) {
+                timeOnly = timeOnly.substring(0, timeOnly.indexOf('.'));
+            } else if (timeOnly.endsWith('Z')) {
                 // Remove timezone: "05:32:00Z" -> "05:32:00"
-                timeOnly = timePart.substring(0, timePart.length() - 1);
+                timeOnly = timeOnly.substring(0, timeOnly.length() - 1);
             }
 
             String[] timeComponents = timeOnly.split(':');
             if (timeComponents.size() < 2) {
                 return null;
             }
-
-            Integer hour = Integer.valueOf(timeComponents[0]);
-            Integer minute = Integer.valueOf(timeComponents[1]);
-
             // Create DateTime object in user's timezone
             // Note: DateTime.newInstance creates the datetime in the user's timezone
-            return DateTime.newInstance(year, month, day, hour, minute, 0);
+            return DateTime.newInstance(
+                Integer.valueOf(dateComponents[0]),
+                Integer.valueOf(dateComponents[1]),
+                Integer.valueOf(dateComponents[2]),
+                Integer.valueOf(timeComponents[0]),
+                Integer.valueOf(timeComponents[1]),
+                0
+            );
         } catch (Exception e) {
             return null;
         }
-    }
-
-    /**
-     * @description Formats a Date object for SOQL queries (YYYY-MM-DD format)
-     * @param dateToFormat The date to format
-     * @return String The formatted date string
-     */
-    public static String formatDateForSOQL(Date dateToFormat) {
-        if (dateToFormat == null) {
-            return '';
-        }
-
-        // Format as YYYY-MM-DD for SOQL compatibility
-        String year = String.valueOf(dateToFormat.year());
-        String month = String.valueOf(dateToFormat.month()).leftPad(2, '0');
-        String day = String.valueOf(dateToFormat.day()).leftPad(2, '0');
-
-        return year + '-' + month + '-' + day;
     }
 
     /**
@@ -117,8 +94,12 @@ public with sharing class RI_CommunicationAutomationUtils {
             if (String.isNotBlank(numberStr)) {
                 Integer days = Integer.valueOf(numberStr);
                 Date calculatedDate = Date.today().addDays(days);
-                String dateString = formatDateForSOQL(calculatedDate);
-                whereClause = whereClause.replace('TODAY_PLUS_' + numberStr, dateString);
+
+                String year = String.valueOf(calculatedDate.year());
+                String month = String.valueOf(calculatedDate.month()).leftPad(2, '0');
+                String day = String.valueOf(calculatedDate.day()).leftPad(2, '0');
+
+                whereClause = whereClause.replace('TODAY_PLUS_' + numberStr, year + '-' + month + '-' + day);
             }
         }
         return whereClause;
@@ -138,8 +119,11 @@ public with sharing class RI_CommunicationAutomationUtils {
             if (String.isNotBlank(numberStr)) {
                 Integer days = Integer.valueOf(numberStr);
                 Date calculatedDate = Date.today().addDays(days);
-                String dateString = formatDateForSOQL(calculatedDate);
-                whereClause = whereClause.replace('TODAY +' + numberStr, dateString);
+                String year = String.valueOf(calculatedDate.year());
+                String month = String.valueOf(calculatedDate.month()).leftPad(2, '0');
+                String day = String.valueOf(calculatedDate.day()).leftPad(2, '0');
+
+                whereClause = whereClause.replace('TODAY +' + numberStr, year + '-' + month + '-' + day);
             }
         }
         return whereClause;

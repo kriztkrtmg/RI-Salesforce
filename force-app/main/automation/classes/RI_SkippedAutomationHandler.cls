@@ -20,113 +20,13 @@ public with sharing class RI_SkippedAutomationHandler {
         Date nextExecutionDate,
         Boolean isActive
     ) {
-        try {
-            // Check if Skipped_Automation__c object exists
-            Schema.SObjectType skippedAutomationType = Schema.getGlobalDescribe().get('Skipped_Automation__c');
-            if (
-                skippedAutomationType == null ||
-                !Schema.sObjectType.Skipped_Automation__c.isAccessible() ||
-                !Schema.sObjectType.Skipped_Automation__c.isUpdateable() ||
-                !Schema.sObjectType.Skipped_Automation__c.isCreateable()
-            ) {
-                return;
-            }
-
-            // Find existing skipped automation record
-            List<Skipped_Automation__c> existingSkipped = [
-                SELECT Id, Active__c, Next_Execution_Date__c
-                FROM Skipped_Automation__c
-                WHERE
-                    Communication_Automation__c = :automationId
-                    AND Target_Record_ID__c = :recordId
-                    AND Next_Execution_Date__c = :nextExecutionDate
-                LIMIT 1
-            ];
-
-            if (!existingSkipped.isEmpty()) {
-                // Update existing record
-                Skipped_Automation__c existingRecord = existingSkipped[0];
-                existingRecord.Active__c = isActive;
-                update existingRecord;
-            } else {
-                // Create new record
-                Skipped_Automation__c newSkippedAutomation = new Skipped_Automation__c(
-                    Communication_Automation__c = automationId,
-                    Target_Record_ID__c = recordId,
-                    Target_Record_Type__c = recordType,
-                    Next_Execution_Date__c = nextExecutionDate,
-                    Skipped_Date__c = Date.today(),
-                    Active__c = isActive
-                );
-
-                insert newSkippedAutomation;
-            }
-        } catch (Exception e) {
-            throw new AuraHandledException('Error toggling skipped automation: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Records multiple skipped automations in bulk
-     * @param automationId The ID of the communication automation
-     * @param records List of records that were supposed to be processed
-     * @param recordType The type of records
-     * @param skippedDate The date when the automation was supposed to execute
-     */
-    public static void recordSkippedAutomations(
-        String automationId,
-        List<SObject> records,
-        String recordType,
-        Date skippedDate
-    ) {
-        try {
-            if (records == null || records.isEmpty()) {
-                return;
-            }
-
-            // Check if Skipped_Automation__c object exists
-            Schema.SObjectType skippedAutomationType = Schema.getGlobalDescribe().get('Skipped_Automation__c');
-            if (skippedAutomationType == null) {
-                return;
-            }
-
-            // Get existing skipped automations to avoid duplicates
-            Set<String> existingRecordIds = new Set<String>();
-            for (Skipped_Automation__c existing : [
-                SELECT Target_Record_ID__c
-                FROM Skipped_Automation__c
-                WHERE Communication_Automation__c = :automationId AND Skipped_Date__c = :skippedDate
-            ]) {
-                existingRecordIds.add(existing.Target_Record_ID__c);
-            }
-
-            // Create skipped automation records for new records
-            List<Skipped_Automation__c> skippedAutomations = new List<Skipped_Automation__c>();
-
-            for (SObject record : records) {
-                String recordId = (String) record.get('Id');
-
-                // Skip if already recorded
-                if (existingRecordIds.contains(recordId)) {
-                    continue;
-                }
-
-                Skipped_Automation__c skippedAutomation = new Skipped_Automation__c(
-                    Communication_Automation__c = automationId,
-                    Target_Record_ID__c = recordId,
-                    Target_Record_Type__c = recordType,
-                    Skipped_Date__c = skippedDate
-                );
-
-                skippedAutomations.add(skippedAutomation);
-            }
-
-            if (!skippedAutomations.isEmpty()) {
-                insert skippedAutomations;
-            }
-        } catch (Exception e) {
-            throw new AuraHandledException('Error recording skipped automations in bulk: ' + e.getMessage());
-        }
+        RI_SkippedAutomationHelper.toggleSkippedAutomation(
+            automationId,
+            recordId,
+            recordType,
+            nextExecutionDate,
+            isActive
+        );
     }
 
     /**
@@ -157,53 +57,6 @@ public with sharing class RI_SkippedAutomationHandler {
             // Return original records in case of error to avoid blocking automations
             return records;
         }
-    }
-
-    /**
-     * @description Gets skipped automation records for a specific automation
-     * @param automationId The ID of the communication automation
-     * @param startDate Start date for filtering (optional)
-     * @param endDate End date for filtering (optional)
-     * @return List<Skipped_Automation__c> List of skipped automation records
-     */
-    @SuppressWarnings('PMD.ApexSOQLInjection')
-    public static List<Skipped_Automation__c> getSkippedAutomations(String automationId, Date startDate, Date endDate) {
-        try {
-            // Check if Skipped_Automation__c object exists
-            Schema.SObjectType skippedAutomationType = Schema.getGlobalDescribe().get('Skipped_Automation__c');
-            if (skippedAutomationType == null) {
-                return new List<Skipped_Automation__c>();
-            }
-
-            String query =
-                'SELECT Id, Name, Communication_Automation__c, Target_Record_ID__c, Target_Record_Type__c, Skipped_Date__c, CreatedDate ' +
-                'FROM Skipped_Automation__c ' +
-                'WHERE Communication_Automation__c = :automationId';
-
-            if (startDate != null) {
-                query += ' AND Skipped_Date__c >= :startDate';
-            }
-
-            if (endDate != null) {
-                query += ' AND Skipped_Date__c <= :endDate';
-            }
-
-            query += ' ORDER BY Skipped_Date__c DESC';
-
-            return Database.query(query);
-        } catch (Exception e) {
-            Logger.error('Error getting skipped automations: ' + e.getMessage(), e);
-            return new List<Skipped_Automation__c>();
-        }
-    }
-
-    /**
-     * @description Gets skipped automation records for a specific automation (all records)
-     * @param automationId The ID of the communication automation
-     * @return List<Skipped_Automation__c> List of skipped automation records
-     */
-    public static List<Skipped_Automation__c> getSkippedAutomations(String automationId) {
-        return getSkippedAutomations(automationId, null, null);
     }
 
     /**
@@ -254,49 +107,106 @@ public with sharing class RI_SkippedAutomationHandler {
         Date currentExecutionDate
     ) {
         try {
-            if (triggeringRecords == null || triggeringRecords.isEmpty()) {
+            if (!validateFilterInput(triggeringRecords)) {
                 return new List<SObject>();
             }
 
-            // Check if Skipped_Automation__c object exists
-            Schema.SObjectType skippedAutomationType = Schema.getGlobalDescribe().get('Skipped_Automation__c');
-            if (skippedAutomationType == null) {
+            if (!validateSkippedAutomationObject()) {
                 return triggeringRecords;
             }
 
-            // Get all record IDs from the triggering records
-            Set<String> triggeringRecordIds = new Set<String>();
-            for (SObject record : triggeringRecords) {
-                triggeringRecordIds.add((String) record.get('Id'));
-            }
+            Set<String> triggeringRecordIds = extractTriggeringRecordIds(triggeringRecords);
+            Set<String> skippedRecordIds = getSkippedRecordIds(automationId, currentExecutionDate, triggeringRecordIds);
 
-            // Get active skipped records for this automation and current execution date
-            Set<String> skippedRecordIds = new Set<String>();
-            for (Skipped_Automation__c skipped : [
-                SELECT Target_Record_ID__c
-                FROM Skipped_Automation__c
-                WHERE
-                    Communication_Automation__c = :automationId
-                    AND Next_Execution_Date__c = :currentExecutionDate
-                    AND Active__c = TRUE
-                    AND Target_Record_ID__c IN :triggeringRecordIds
-            ]) {
-                skippedRecordIds.add(skipped.Target_Record_ID__c);
-            }
-
-            // Filter out skipped records
-            List<SObject> filteredRecords = new List<SObject>();
-            for (SObject record : triggeringRecords) {
-                String recordId = (String) record.get('Id');
-                if (!skippedRecordIds.contains(recordId)) {
-                    filteredRecords.add(record);
-                }
-            }
-            return filteredRecords;
+            return filterOutSkippedRecords(triggeringRecords, skippedRecordIds);
         } catch (Exception e) {
             Logger.error('Error filtering skipped records: ' + e.getMessage(), e);
             // Return original records in case of error
             return triggeringRecords;
         }
+    }
+
+    /**
+     * @description Validates input for filtering
+     * @param triggeringRecords The triggering records to validate
+     * @return Boolean True if input is valid
+     */
+    private static Boolean validateFilterInput(List<SObject> triggeringRecords) {
+        return triggeringRecords != null &&
+            !triggeringRecords.isEmpty() &&
+            Schema.sObjectType.Skipped_Automation__c.isAccessible();
+    }
+
+    /**
+     * @description Validates that Skipped_Automation__c object exists
+     * @return Boolean True if object exists
+     */
+    private static Boolean validateSkippedAutomationObject() {
+        Schema.SObjectType skippedAutomationType = Schema.getGlobalDescribe().get('Skipped_Automation__c');
+        return skippedAutomationType != null;
+    }
+
+    /**
+     * @description Extracts record IDs from triggering records
+     * @param triggeringRecords The triggering records
+     * @return Set<String> Set of record IDs
+     */
+    private static Set<String> extractTriggeringRecordIds(List<SObject> triggeringRecords) {
+        Set<String> triggeringRecordIds = new Set<String>();
+        for (SObject record : triggeringRecords) {
+            triggeringRecordIds.add((String) record.get('Id'));
+        }
+        return triggeringRecordIds;
+    }
+
+    /**
+     * @description Gets skipped record IDs for the automation
+     * @param automationId The automation ID
+     * @param currentExecutionDate The current execution date
+     * @param triggeringRecordIds Set of triggering record IDs
+     * @return Set<String> Set of skipped record IDs
+     */
+    private static Set<String> getSkippedRecordIds(
+        String automationId,
+        Date currentExecutionDate,
+        Set<String> triggeringRecordIds
+    ) {
+        Set<String> skippedRecordIds = new Set<String>();
+        if (!Schema.sObjectType.Skipped_Automation__c.isAccessible()) {
+            return skippedRecordIds;
+        }
+
+        for (Skipped_Automation__c skipped : [
+            SELECT Target_Record_ID__c
+            FROM Skipped_Automation__c
+            WHERE
+                Communication_Automation__c = :automationId
+                AND Next_Execution_Date__c = :currentExecutionDate
+                AND Active__c = TRUE
+                AND Target_Record_ID__c IN :triggeringRecordIds
+        ]) {
+            skippedRecordIds.add(skipped.Target_Record_ID__c);
+        }
+        return skippedRecordIds;
+    }
+
+    /**
+     * @description Filters out skipped records from triggering records
+     * @param triggeringRecords The triggering records
+     * @param skippedRecordIds Set of skipped record IDs
+     * @return List<SObject> Filtered records
+     */
+    private static List<SObject> filterOutSkippedRecords(
+        List<SObject> triggeringRecords,
+        Set<String> skippedRecordIds
+    ) {
+        List<SObject> filteredRecords = new List<SObject>();
+        for (SObject record : triggeringRecords) {
+            String recordId = (String) record.get('Id');
+            if (!skippedRecordIds.contains(recordId)) {
+                filteredRecords.add(record);
+            }
+        }
+        return filteredRecords;
     }
 }

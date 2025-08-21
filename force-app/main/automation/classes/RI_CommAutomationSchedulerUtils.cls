@@ -16,13 +16,8 @@ public with sharing class RI_CommAutomationSchedulerUtils {
             }
 
             // Special handling for "Once" automations with past execution times
-            if (automation.Schedule_Frequency__c == 'Once') {
-                DateTime now = DateTime.now();
-                if (automation.Execution_Time__c <= now) {
-                    throw new AuraHandledException(
-                        'Cannot schedule "Once" automation for past time. Please set a future execution time.'
-                    );
-                }
+            if (automation.Schedule_Frequency__c == 'Once' && automation.Execution_Time__c <= DateTime.now()) {
+                return null;
             }
 
             // Remove any existing schedule for this automation
@@ -31,37 +26,14 @@ public with sharing class RI_CommAutomationSchedulerUtils {
             // Create the cron expression based on frequency and execution time
             String cronExpression = buildCronExpression(automation);
 
-            if (String.isBlank(cronExpression)) {
-                if (automation.Schedule_Frequency__c == 'Once') {
-                    throw new AuraHandledException(
-                        'Could not schedule "Once" automation. Please check the execution time.'
-                    );
-                }
-                return null;
-            }
-
-            // Schedule the job
-            String jobName = 'Communication Automation - ' + automation.Name + ' (' + automation.Id + ')';
-
-            String jobId = System.schedule(jobName, cronExpression, new RI_CommAutomationScheduler(automation.Id));
-
-            // Set the initial next execution time from the scheduled job
-            if (
-                automation.Schedule_Frequency__c != 'Once' &&
-                automation.Schedule_Frequency__c != 'On Demand' &&
-                Schema.sObjectType.Communication_Automation__c.isUpdateable()
-            ) {
-                automation.Next_Execution_Time__c = RI_CommAutomationSchedulerHelper.getNextExecutionTimeFromJob(
-                    automation.Id
+            if (String.isBlank(cronExpression) && automation.Schedule_Frequency__c == 'Once') {
+                throw new AuraHandledException(
+                    'Could not schedule "Once" automation. Please check the execution time.'
                 );
-                update automation;
             }
 
-            return jobId;
+            return scheduleJobAndUpdateAutomation(automation, cronExpression);
         } catch (Exception e) {
-            if (e instanceof AuraHandledException) {
-                throw e;
-            }
             return null;
         }
     }
@@ -111,6 +83,10 @@ public with sharing class RI_CommAutomationSchedulerUtils {
      */
     public static void cleanupExecutedOnceAutomations() {
         try {
+            if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
+                return;
+            }
+
             // Get all "Once" automations that have been executed
             List<Communication_Automation__c> executedOnceAutomations = [
                 SELECT Id, Name, Last_Execution_Time__c
@@ -174,5 +150,33 @@ public with sharing class RI_CommAutomationSchedulerUtils {
         }
 
         return null;
+    }
+
+    /**
+     * @description Schedules the job and updates the automation with next execution time
+     * @param automation The automation to schedule
+     * @param cronExpression The cron expression for scheduling
+     * @return String The job ID if successful, null otherwise
+     */
+    private static String scheduleJobAndUpdateAutomation(
+        Communication_Automation__c automation,
+        String cronExpression
+    ) {
+        // Schedule the job
+        String jobName = 'Communication Automation - ' + automation.Name + ' (' + automation.Id + ')';
+
+        String jobId = System.schedule(jobName, cronExpression, new RI_CommAutomationScheduler(automation.Id));
+
+        // Set the initial next execution time from the scheduled job
+        if (
+            automation.Schedule_Frequency__c != 'Once' && Schema.sObjectType.Communication_Automation__c.isUpdateable()
+        ) {
+            automation.Next_Execution_Time__c = RI_CommAutomationSchedulerHelper.getNextExecutionTimeFromJob(
+                automation.Id
+            );
+            update automation;
+        }
+
+        return jobId;
     }
 }
