@@ -1,10 +1,11 @@
 /**
  * @description Helper class for Communication Automation field operations
- * @author AI Assistant
+ * @author Binod Mishra
  */
 public with sharing class RI_CommunicationAutomationFieldHelper {
     /**
      * @description Returns a curated list of fields for Policy object for building conditions
+     * @return List<Map<String, Object>> List of field options for Policy object
      */
     public static List<Map<String, Object>> getPolicyFieldOptions() {
         List<Map<String, Object>> results = new List<Map<String, Object>>();
@@ -76,6 +77,7 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
 
     /**
      * @description Comparator class for sorting fields by label
+     * @author Binod Mishra
      */
     private class FieldLabelComparator implements Comparator<Map<String, Object>> {
         public Integer compare(Map<String, Object> a, Map<String, Object> b) {

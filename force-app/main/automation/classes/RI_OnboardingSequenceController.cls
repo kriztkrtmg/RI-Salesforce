@@ -2,7 +2,7 @@
  * @description Controller for the Onboarding Sequence LWC component
  * Handles automation queries and management for different object types
  *
- * @author AI Assistant
+ * @author Binod Mishra
  * @date 2025-01-27
  */
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ApexSOQLInjection')
@@ -324,6 +324,7 @@ public with sharing class RI_OnboardingSequenceController {
      * @description Gets email template preview for a record
      * @param templateId The email template ID
      * @param recordId The record ID
+     * @param recipientType The recipient type
      * @return EmailPreviewData object
      */
     @AuraEnabled
@@ -372,6 +373,7 @@ public with sharing class RI_OnboardingSequenceController {
 
     /**
      * @description Data transfer object for automation information
+     * @author Binod Mishra
      */
     public class AutomationData {
         @AuraEnabled

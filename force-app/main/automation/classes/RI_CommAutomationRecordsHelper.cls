@@ -1,6 +1,6 @@
 /**
  * @description Helper class for Communication Automation records operations
- * @author AI Assistant
+ * @author Binod Mishra
  */
 @SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_CommAutomationRecordsHelper {

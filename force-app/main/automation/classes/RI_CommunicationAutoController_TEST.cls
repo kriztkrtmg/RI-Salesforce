@@ -1,6 +1,6 @@
 /**
  * @description Test class for RI_CommunicationAutomationController
- * @author AI Assistant
+ * @author Binod Mishra
  */
 @IsTest
 private class RI_CommunicationAutoController_TEST {
@@ -20,13 +20,6 @@ private class RI_CommunicationAutoController_TEST {
             Body = 'Test email body content'
         );
         insert template;
-
-        // Debug: Check if template was created
-        System.debug('Email Template created with ID: ' + template.Id);
-        System.debug(
-            'Template query result: ' +
-            [SELECT Id, Name, DeveloperName FROM EmailTemplate WHERE DeveloperName = 'Test_Template']
-        );
     }
 
     /**
@@ -40,19 +33,17 @@ private class RI_CommunicationAutoController_TEST {
             IsActive__c = true
         );
         insert smsTemplate;
-        System.debug('SMS Template created with ID: ' + smsTemplate.Id);
         return smsTemplate.Id;
     }
 
     @IsTest
     static void testSaveAutomation_EmailOnly() {
-        // Debug: Check if template exists
+        // Check if template exists
         List<EmailTemplate> templates = [
             SELECT Id, Name, DeveloperName
             FROM EmailTemplate
             WHERE DeveloperName = 'Test_Template'
         ];
-        System.debug('Found templates: ' + templates);
 
         // Ensure we have a template to work with
         if (templates.isEmpty()) {
@@ -82,17 +73,12 @@ private class RI_CommunicationAutoController_TEST {
         data.enableSMS = false;
         data.enableTask = false;
 
-        System.debug('Data prepared: ' + data);
-
         Test.startTest();
 
         String automationId;
         try {
             automationId = RI_CommunicationAutomationController.saveAutomation(data);
-            System.debug('Automation created with ID: ' + automationId);
         } catch (Exception e) {
-            System.debug('Error in saveAutomation: ' + e.getMessage());
-            System.debug('Stack trace: ' + e.getStackTraceString());
             throw e;
         }
 
@@ -114,13 +100,13 @@ private class RI_CommunicationAutoController_TEST {
             WHERE Id = :automationId
         ];
 
-        System.assertEquals('Test Email Automation', automation.Name);
-        System.assertEquals('Account', automation.Target_Object__c);
-        System.assertEquals('Prospective', automation.Lifecycle_Stage__c);
-        System.assertEquals('Daily', automation.Schedule_Frequency__c);
-        System.assertEquals(true, automation.Is_Active__c);
-        System.assertEquals('Test automation for email', automation.Description__c);
-        System.assertEquals('Name != null', automation.Where_Clause__c);
+        System.assertEquals('Test Email Automation', automation.Name, 'Automation name should match');
+        System.assertEquals('Account', automation.Target_Object__c, 'Target object should be Account');
+        System.assertEquals('Prospective', automation.Lifecycle_Stage__c, 'Lifecycle stage should be Prospective');
+        System.assertEquals('Daily', automation.Schedule_Frequency__c, 'Schedule frequency should be Daily');
+        System.assertEquals(true, automation.Is_Active__c, 'Automation should be active');
+        System.assertEquals('Test automation for email', automation.Description__c, 'Description should match');
+        System.assertEquals('Name != null', automation.Where_Clause__c, 'Where clause should match');
 
         // Verify email automation was created
         List<Email_Automation__c> emailAutomations = [
@@ -135,11 +121,19 @@ private class RI_CommunicationAutoController_TEST {
             WHERE Communication_Automation__c = :automationId
         ];
 
-        System.assertEquals(1, emailAutomations.size());
-        System.assertEquals(data.emailTemplateId, emailAutomations[0].Email_Template__c);
-        System.assertEquals('DoNotReply', emailAutomations[0].Sender_Type__c);
-        System.assertEquals('Primary Contact', emailAutomations[0].Recipient_Type__c);
-        System.assertEquals('VRNA__Primary_Contact__c', emailAutomations[0].Contact_Field__c);
+        System.assertEquals(1, emailAutomations.size(), 'Should have one email automation');
+        System.assertEquals(data.emailTemplateId, emailAutomations[0].Email_Template__c, 'Email template should match');
+        System.assertEquals('DoNotReply', emailAutomations[0].Sender_Type__c, 'Sender type should be DoNotReply');
+        System.assertEquals(
+            'Primary Contact',
+            emailAutomations[0].Recipient_Type__c,
+            'Recipient type should be Primary Contact'
+        );
+        System.assertEquals(
+            'VRNA__Primary_Contact__c',
+            emailAutomations[0].Contact_Field__c,
+            'Contact field should match'
+        );
     }
 
     @IsTest
@@ -180,10 +174,10 @@ private class RI_CommunicationAutoController_TEST {
             WHERE Id = :automationId
         ];
 
-        System.assertEquals('Test SMS Automation', automation.Name);
-        System.assertEquals('VRNA__Policy__c', automation.Target_Object__c);
-        System.assertEquals('Renewal', automation.Lifecycle_Stage__c);
-        System.assertEquals('Weekly', automation.Schedule_Frequency__c);
+        System.assertEquals('Test SMS Automation', automation.Name, 'Automation name should match');
+        System.assertEquals('VRNA__Policy__c', automation.Target_Object__c, 'Target object should be Policy');
+        System.assertEquals('Renewal', automation.Lifecycle_Stage__c, 'Lifecycle stage should be Renewal');
+        System.assertEquals('Weekly', automation.Schedule_Frequency__c, 'Schedule frequency should be Weekly');
 
         // Verify SMS automation was created
         List<SMS_Automation__c> smsAutomations = [
@@ -198,11 +192,23 @@ private class RI_CommunicationAutoController_TEST {
             WHERE Communication_Automation__c = :automationId
         ];
 
-        System.assertEquals(1, smsAutomations.size());
-        System.assertEquals(smsTemplateId, smsAutomations[0].SMS_Template__c);
-        System.assertEquals('Primary Contact Mobile', smsAutomations[0].Recipient_Type__c);
-        System.assertEquals('VRNA__Account__r.VRNA__Primary_Contact__r.MobilePhone', smsAutomations[0].Phone_Field__c);
-        System.assertEquals('Hello {!Name}, your policy renewal is due soon.', smsAutomations[0].Custom_Message__c);
+        System.assertEquals(1, smsAutomations.size(), 'Should have one SMS automation');
+        System.assertEquals(smsTemplateId, smsAutomations[0].SMS_Template__c, 'SMS template should match');
+        System.assertEquals(
+            'Primary Contact Mobile',
+            smsAutomations[0].Recipient_Type__c,
+            'Recipient type should match'
+        );
+        System.assertEquals(
+            'VRNA__Account__r.VRNA__Primary_Contact__r.MobilePhone',
+            smsAutomations[0].Phone_Field__c,
+            'Phone field should match'
+        );
+        System.assertEquals(
+            'Hello {!Name}, your policy renewal is due soon.',
+            smsAutomations[0].Custom_Message__c,
+            'Custom message should match'
+        );
     }
 
     @IsTest
@@ -244,10 +250,10 @@ private class RI_CommunicationAutoController_TEST {
             WHERE Id = :automationId
         ];
 
-        System.assertEquals('Test Task Automation', automation.Name);
-        System.assertEquals('Account', automation.Target_Object__c);
-        System.assertEquals('Onboarding', automation.Lifecycle_Stage__c);
-        System.assertEquals('Monthly', automation.Schedule_Frequency__c);
+        System.assertEquals('Test Task Automation', automation.Name, 'Automation name should match');
+        System.assertEquals('Account', automation.Target_Object__c, 'Target object should be Account');
+        System.assertEquals('Onboarding', automation.Lifecycle_Stage__c, 'Lifecycle stage should be Onboarding');
+        System.assertEquals('Monthly', automation.Schedule_Frequency__c, 'Schedule frequency should be Monthly');
 
         // Verify Task automation was created
         List<Task_Automation__c> taskAutomations = [
@@ -264,13 +270,25 @@ private class RI_CommunicationAutoController_TEST {
             WHERE Communication_Automation__c = :automationId
         ];
 
-        System.assertEquals(1, taskAutomations.size());
-        System.assertEquals('Follow up on account {!Name}', taskAutomations[0].Task_Subject__c);
-        System.assertEquals('Account follow up needed for {!Name}', taskAutomations[0].Task_Description__c);
-        System.assertEquals('Call', taskAutomations[0].Task_Type__c);
-        System.assertEquals('High', taskAutomations[0].Task_Priority__c);
-        System.assertEquals('Account Owner', taskAutomations[0].Assignee_Type__c);
-        System.assertEquals('OwnerId', taskAutomations[0].Assignee_Field__c);
+        System.assertEquals(1, taskAutomations.size(), 'Should have one task automation');
+        System.assertEquals(
+            'Follow up on account {!Name}',
+            taskAutomations[0].Task_Subject__c,
+            'Task subject should match'
+        );
+        System.assertEquals(
+            'Account follow up needed for {!Name}',
+            taskAutomations[0].Task_Description__c,
+            'Task description should match'
+        );
+        System.assertEquals('Call', taskAutomations[0].Task_Type__c, 'Task type should be Call');
+        System.assertEquals('High', taskAutomations[0].Task_Priority__c, 'Task priority should be High');
+        System.assertEquals(
+            'Account Owner',
+            taskAutomations[0].Assignee_Type__c,
+            'Assignee type should be Account Owner'
+        );
+        System.assertEquals('OwnerId', taskAutomations[0].Assignee_Field__c, 'Assignee field should be OwnerId');
     }
 
     @IsTest
@@ -331,10 +349,10 @@ private class RI_CommunicationAutoController_TEST {
             WHERE Id = :automationId
         ];
 
-        System.assertEquals('Test Full Automation', automation.Name);
-        System.assertEquals('VRNA__Policy__c', automation.Target_Object__c);
-        System.assertEquals('Cross-Sell', automation.Lifecycle_Stage__c);
-        System.assertEquals('Daily', automation.Schedule_Frequency__c);
+        System.assertEquals('Test Full Automation', automation.Name, 'Automation name should match');
+        System.assertEquals('VRNA__Policy__c', automation.Target_Object__c, 'Target object should be Policy');
+        System.assertEquals('Cross-Sell', automation.Lifecycle_Stage__c, 'Lifecycle stage should be Cross-Sell');
+        System.assertEquals('Daily', automation.Schedule_Frequency__c, 'Schedule frequency should be Daily');
 
         // Verify all related automations were created
         List<Email_Automation__c> emailAutomations = [
@@ -342,21 +360,21 @@ private class RI_CommunicationAutoController_TEST {
             FROM Email_Automation__c
             WHERE Communication_Automation__c = :automationId
         ];
-        System.assertEquals(1, emailAutomations.size());
+        System.assertEquals(1, emailAutomations.size(), 'Should have one email automation');
 
         List<SMS_Automation__c> smsAutomations = [
             SELECT Id
             FROM SMS_Automation__c
             WHERE Communication_Automation__c = :automationId
         ];
-        System.assertEquals(1, smsAutomations.size());
+        System.assertEquals(1, smsAutomations.size(), 'Should have one SMS automation');
 
         List<Task_Automation__c> taskAutomations = [
             SELECT Id
             FROM Task_Automation__c
             WHERE Communication_Automation__c = :automationId
         ];
-        System.assertEquals(1, taskAutomations.size());
+        System.assertEquals(1, taskAutomations.size(), 'Should have one task automation');
     }
 
     @IsTest
@@ -366,10 +384,10 @@ private class RI_CommunicationAutoController_TEST {
 
         try {
             RI_CommunicationAutomationController.saveAutomation(null);
-            System.assert(false, 'Should have thrown an exception');
+            System.assert(false, 'Should have thrown an exception for null data');
         } catch (AuraHandledException e) {
             // In test context, AuraHandledException messages get wrapped, so we just verify an exception was thrown
-            System.assert(true, 'Exception was thrown as expected');
+            System.assert(true, 'Exception was thrown as expected for null data');
         }
 
         Test.stopTest();
@@ -387,8 +405,8 @@ private class RI_CommunicationAutoController_TEST {
 
         // Verify template structure
         Map<String, String> firstTemplate = templates[0];
-        System.assert(firstTemplate.containsKey('label'), 'Template should have label');
-        System.assert(firstTemplate.containsKey('value'), 'Template should have value');
-        System.assert(firstTemplate.containsKey('developerName'), 'Template should have developerName');
+        System.assert(firstTemplate.containsKey('label'), 'Template should have label field');
+        System.assert(firstTemplate.containsKey('value'), 'Template should have value field');
+        System.assert(firstTemplate.containsKey('developerName'), 'Template should have developerName field');
     }
 }

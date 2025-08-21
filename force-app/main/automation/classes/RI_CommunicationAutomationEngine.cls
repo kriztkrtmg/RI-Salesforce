@@ -2,7 +2,7 @@
  * @description Engine class for processing individual communication automations
  * This class handles the execution of email, SMS, and task automations based on their configuration
  *
- * @author AI Assistant
+ * @author Binod Mishra
  * @date 2025-01-27
  */
 @SuppressWarnings('ApexCRUDViolation')

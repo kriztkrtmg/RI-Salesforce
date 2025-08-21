@@ -1,6 +1,6 @@
 /**
  * @description Helper class for Communication Automation lifecycle operations
- * @author AI Assistant
+ * @author Binod Mishra
  */
 @SuppressWarnings('PMD.ApexDoc')
 public with sharing class RI_CommAutomationLifecycleHelper {

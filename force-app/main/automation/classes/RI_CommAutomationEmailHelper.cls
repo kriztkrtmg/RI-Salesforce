@@ -1,7 +1,7 @@
 /**
  * @description Helper class for RI_CommAutomationScheduler
  *              Contains methods for email automation processing
- * @author AI Assistant
+ * @author Binod Mishra
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationEmailHelper {

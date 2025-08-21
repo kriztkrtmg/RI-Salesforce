@@ -1,6 +1,6 @@
 /**
  * @description Controller for handling onboarding automation toggle functionality
- * @author AI Assistant
+ * @author Binod Mishra
  * @date 2025-01-27
  */
 public with sharing class RI_OnboardingAutomationController {

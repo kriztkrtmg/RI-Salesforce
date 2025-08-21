@@ -1,7 +1,7 @@
 /**
  * @description Helper class for RI_CommAutomationScheduler
  *              Contains methods for scheduling and utility functions
- * @author AI Assistant
+ * @author Binod Mishra
  */
 public with sharing class RI_CommAutomationSchedulerUtils {
     /**

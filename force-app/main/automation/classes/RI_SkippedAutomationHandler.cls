@@ -1,6 +1,6 @@
 /**
  * @description Handler class for managing skipped automations when onboarding toggle is off
- * @author AI Assistant
+ * @author Binod Mishra
  * @date 2025-01-27
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')

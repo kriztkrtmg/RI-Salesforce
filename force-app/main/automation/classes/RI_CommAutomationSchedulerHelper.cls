@@ -1,7 +1,7 @@
 /**
  * @description Helper class for RI_CommAutomationScheduler
  *              Contains methods for automation loading, query building, and data collection
- * @author AI Assistant
+ * @author Binod Mishra
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationSchedulerHelper {
@@ -152,6 +152,9 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
     /**
      * @description Collects IDs from scope based on target object
+     * @param scope The list of target records
+     * @param automation The automation configuration
+     * @return BulkDataIds The collected IDs
      */
     private static BulkDataIds collectIdsFromScope(List<sObject> scope, Communication_Automation__c automation) {
         Set<Id> producerIds = new Set<Id>();
@@ -174,6 +177,10 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
     /**
      * @description Collects IDs from policy record
+     * @param targetRecord The policy record
+     * @param producerIds Set to collect producer IDs
+     * @param accountManagerIds Set to collect account manager IDs
+     * @param accountIds Set to collect account IDs
      */
     private static void collectPolicyIds(
         sObject targetRecord,
@@ -194,6 +201,10 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
     /**
      * @description Collects IDs from account record
+     * @param targetRecord The account record
+     * @param producerIds Set to collect producer IDs
+     * @param accountManagerIds Set to collect account manager IDs
+     * @param accountIds Set to collect account IDs
      */
     private static void collectAccountIds(
         sObject targetRecord,
@@ -216,6 +227,7 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
     /**
      * @description Builds org-wide email map
+     * @return Map<String, Id> Map of email addresses to org-wide email IDs
      */
     private static Map<String, Id> buildOrgWideEmailMap() {
         Map<String, Id> orgWideEmailMap = new Map<String, Id>();
@@ -238,6 +250,8 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
     /**
      * @description Builds producer user map
+     * @param producerIds Set of producer user IDs
+     * @return Map<Id, User> Map of producer user IDs to User records
      */
     private static Map<Id, User> buildProducerUserMap(Set<Id> producerIds) {
         if (producerIds.isEmpty() || !Schema.sObjectType.User.isAccessible()) {
@@ -255,6 +269,8 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
     /**
      * @description Builds account manager user map
+     * @param accountManagerIds Set of account manager user IDs
+     * @return Map<Id, User> Map of account manager user IDs to User records
      */
     private static Map<Id, User> buildAccountManagerUserMap(Set<Id> accountManagerIds) {
         if (accountManagerIds.isEmpty() || !Schema.sObjectType.User.isAccessible()) {
@@ -272,6 +288,8 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
     /**
      * @description Builds account contacts map
+     * @param accountIds Set of account IDs
+     * @return Map<Id, List<Contact>> Map of account IDs to their contacts
      */
     private static Map<Id, List<Contact>> buildAccountContactsMap(Set<Id> accountIds) {
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
@@ -299,6 +317,7 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
     /**
      * @description Inner class to hold bulk data IDs
+     * @author Binod Mishra
      */
     private class BulkDataIds {
         public Set<Id> producerIds;

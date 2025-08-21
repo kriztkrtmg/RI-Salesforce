@@ -1,6 +1,6 @@
 /**
  * @description Helper class for Communication Automation data processing and record counting
- * @author AI Assistant
+ * @author Binod Mishra
  */
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_CommunicationAutomationDataHelper {

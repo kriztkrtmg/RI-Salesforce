@@ -1,6 +1,6 @@
 /**
  * @description Helper class for Communication Automation validation operations
- * @author AI Assistant
+ * @author Binod Mishra
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationValidationHelper {

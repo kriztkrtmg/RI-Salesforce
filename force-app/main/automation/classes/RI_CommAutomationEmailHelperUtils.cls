@@ -1,7 +1,7 @@
 /**
  * @description Utility class for RI_CommAutomationEmailHelper
  *              Contains utility methods for email recipient and sender handling
- * @author AI Assistant
+ * @author Binod Mishra
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationEmailHelperUtils {
@@ -50,6 +50,10 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
 
     /**
      * @description Gets primary contact recipient based on target object
+     * @param targetRecord The target record
+     * @param targetObject The target object type
+     * @param accountContactsMap Map of account IDs to their contacts
+     * @return Id The contact ID if found, null otherwise
      */
     private static Id getPrimaryContactRecipient(
         sObject targetRecord,
@@ -82,6 +86,9 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
 
     /**
      * @description Gets primary producer recipient
+     * @param targetRecord The target record
+     * @param targetObject The target object type
+     * @return Id The producer user ID if found, null otherwise
      */
     private static Id getPrimaryProducerRecipient(sObject targetRecord, String targetObject) {
         if (targetObject == 'VRNA__Policy__c') {
@@ -95,6 +102,9 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
 
     /**
      * @description Gets account manager recipient
+     * @param targetRecord The target record
+     * @param targetObject The target object type
+     * @return Id The account manager user ID if found, null otherwise
      */
     private static Id getAccountManagerRecipient(sObject targetRecord, String targetObject) {
         if (targetObject == 'VRNA__Policy__c') {
@@ -108,6 +118,9 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
 
     /**
      * @description Gets custom field recipient
+     * @param targetRecord The target record
+     * @param emailAuto The email automation configuration
+     * @return Id The contact ID from custom field if found, null otherwise
      */
     private static Id getCustomFieldRecipient(sObject targetRecord, Email_Automation__c emailAuto) {
         if (String.isNotBlank(emailAuto.Contact_Field__c)) {
@@ -167,6 +180,11 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
 
     /**
      * @description Gets primary producer sender
+     * @param targetRecord The target record
+     * @param targetObject The target object type
+     * @param orgWideEmailMap Map of org-wide email addresses
+     * @param producerUserMap Map of producer users
+     * @return Id The org-wide email address ID for the producer
      */
     private static Id getPrimaryProducerSender(
         sObject targetRecord,
@@ -186,6 +204,11 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
 
     /**
      * @description Gets account manager sender
+     * @param targetRecord The target record
+     * @param targetObject The target object type
+     * @param orgWideEmailMap Map of org-wide email addresses
+     * @param accountManagerUserMap Map of account manager users
+     * @return Id The org-wide email address ID for the account manager
      */
     private static Id getAccountManagerSender(
         sObject targetRecord,
@@ -205,6 +228,9 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
 
     /**
      * @description Gets owner sender
+     * @param targetRecord The target record
+     * @param orgWideEmailMap Map of org-wide email addresses
+     * @return Id The org-wide email address ID for the owner
      */
     private static Id getOwnerSender(sObject targetRecord, Map<String, Id> orgWideEmailMap) {
         Id ownerId = (Id) targetRecord.get('OwnerId');

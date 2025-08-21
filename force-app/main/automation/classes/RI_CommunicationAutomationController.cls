@@ -1,7 +1,7 @@
 /**
  * @description Controller for Communication Automation LWC
  *              Handles saving automation configurations including email, SMS, and task settings
- * @author AI Assistant
+ * @author Binod Mishra
  */
 @SuppressWarnings('PMD.ExcessivePublicCount')
 public with sharing class RI_CommunicationAutomationController {
@@ -131,6 +131,7 @@ public with sharing class RI_CommunicationAutomationController {
      * @description Returns up to maxRecords records for the given automation using its target object and where clause
      * @param automationId The automation ID
      * @param maxRecords Optional max number of records to return (defaults to 200)
+     * @return List<RI_CommAutomationWrapperHelper.AutomationListRecord> List of automation records
      */
     @AuraEnabled
     public static List<RI_CommAutomationWrapperHelper.AutomationListRecord> getAutomationRecords(
@@ -144,10 +145,7 @@ public with sharing class RI_CommunicationAutomationController {
      * @description Validates a condition (where clause) against a target object and returns record count
      * @param targetObject API name of the SObject (e.g., Account)
      * @param whereClause The condition to validate (without the WHERE keyword)
-     * @param includedAgents Comma-separated list of included agents
-     * @param excludedAgents Comma-separated list of excluded agents
-     * @param includedAgencies Comma-separated list of included agencies
-     * @param excludedAgencies Comma-separated list of excluded agencies
+     * @return RI_CommAutomationWrapperHelper.ConditionValidationResult Validation result with record count
      */
     @AuraEnabled
     public static RI_CommAutomationWrapperHelper.ConditionValidationResult validateCondition(
@@ -159,6 +157,7 @@ public with sharing class RI_CommunicationAutomationController {
 
     /**
      * @description Returns a curated list of fields for Policy object for building conditions
+     * @return List<Map<String, Object>> List of field options for Policy object
      */
     @AuraEnabled(cacheable=true)
     public static List<Map<String, Object>> getPolicyFieldOptions() {
@@ -167,6 +166,7 @@ public with sharing class RI_CommunicationAutomationController {
 
     /**
      * @description Returns a list of agents for selection
+     * @return List<Map<String, String>> List of agent options
      */
     @AuraEnabled(cacheable=true)
     public static List<Map<String, String>> getAgentOptions() {
@@ -175,6 +175,7 @@ public with sharing class RI_CommunicationAutomationController {
 
     /**
      * @description Returns a list of agencies for selection
+     * @return List<Map<String, String>> List of agency options
      */
     @AuraEnabled(cacheable=true)
     public static List<Map<String, String>> getAgencyOptions() {
@@ -199,6 +200,7 @@ public with sharing class RI_CommunicationAutomationController {
      * @param enableEmail Whether email communication is enabled
      * @param enableSMS Whether SMS communication is enabled
      * @param enableTask Whether task communication is enabled
+     * @param excludeAutomationId The automation ID to exclude from duplicate check
      * @return Map<String, Object> Contains duplicate info and existing automation details
      */
     @SuppressWarnings('PMD.ExcessiveParameterList')

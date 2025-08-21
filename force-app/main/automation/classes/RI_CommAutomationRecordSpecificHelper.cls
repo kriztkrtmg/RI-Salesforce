@@ -1,6 +1,6 @@
 /**
  * @description Helper class for record-specific automation operations
- * @author AI Assistant
+ * @author Binod Mishra
  */
 public with sharing class RI_CommAutomationRecordSpecificHelper {
     /**

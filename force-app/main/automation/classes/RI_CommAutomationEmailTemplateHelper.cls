@@ -1,6 +1,6 @@
 /**
  * @description Helper class for Communication Automation email template operations
- * @author AI Assistant
+ * @author Binod Mishra
  */
 public with sharing class RI_CommAutomationEmailTemplateHelper {
     /**

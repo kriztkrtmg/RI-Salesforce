@@ -1,76 +1,105 @@
 /**
  * @description Helper class containing wrapper classes for Communication Automation
- * @author AI Assistant
+ * @author Binod Mishra
  */
 public with sharing class RI_CommAutomationWrapperHelper {
     /**
      * @description Data transfer object for automation configuration
+     * @author Binod Mishra
      */
     public class AutomationData {
+        /** @description Name of the automation */
         @AuraEnabled
         public String automationName { get; set; }
+        /** @description Target object for the automation */
         @AuraEnabled
         public String targetObject { get; set; }
+        /** @description Lifecycle stage for the automation */
         @AuraEnabled
         public String lifecycleStage { get; set; }
+        /** @description Schedule frequency for the automation */
         @AuraEnabled
         public String scheduleFrequency { get; set; }
+        /** @description Execution time for the automation */
         @AuraEnabled
         public String executionTime { get; set; }
+        /** @description Whether the automation is active */
         @AuraEnabled
         public Boolean isActive { get; set; }
+        /** @description Description of the automation */
         @AuraEnabled
         public String description { get; set; }
+        /** @description Where clause for the automation */
         @AuraEnabled
         public String whereClause { get; set; }
 
         // Email configuration
+        /** @description Whether email automation is enabled */
         @AuraEnabled
         public Boolean enableEmail { get; set; }
+        /** @description Email template ID */
         @AuraEnabled
         public String emailTemplateId { get; set; }
+        /** @description Email sender type */
         @AuraEnabled
         public String emailSenderType { get; set; }
+        /** @description Email recipient type */
         @AuraEnabled
         public String emailRecipientType { get; set; }
+        /** @description Email contact field */
         @AuraEnabled
         public String emailContactField { get; set; }
 
         // SMS configuration
+        /** @description Whether SMS automation is enabled */
         @AuraEnabled
         public Boolean enableSMS { get; set; }
+        /** @description SMS template */
         @AuraEnabled
         public String smsTemplate { get; set; }
+        /** @description SMS recipient type */
         @AuraEnabled
         public String smsRecipientType { get; set; }
+        /** @description SMS phone field */
         @AuraEnabled
         public String smsPhoneField { get; set; }
+        /** @description SMS custom message */
         @AuraEnabled
         public String smsCustomMessage { get; set; }
 
         // Task configuration
+        /** @description Whether task automation is enabled */
         @AuraEnabled
         public Boolean enableTask { get; set; }
+        /** @description Task subject */
         @AuraEnabled
         public String taskSubject { get; set; }
+        /** @description Task type */
         @AuraEnabled
         public String taskType { get; set; }
+        /** @description Task priority */
         @AuraEnabled
         public String taskPriority { get; set; }
+        /** @description Task assignee type */
         @AuraEnabled
         public String taskAssigneeType { get; set; }
+        /** @description Task assignee field */
         @AuraEnabled
         public String taskAssigneeField { get; set; }
+        /** @description Task description */
         @AuraEnabled
         public String taskDescription { get; set; }
     }
 
     /**
      * @description Wrapper class for automation record counts
+     * @author Binod Mishra
      */
     public class RecordCountWrapper {
+        /** @description The automation ID */
         @AuraEnabled
         public String automationId;
+        /** @description The record count */
         @AuraEnabled
         public Integer recordCount;
 
@@ -82,20 +111,28 @@ public with sharing class RI_CommAutomationWrapperHelper {
 
     /**
      * @description Wrapper class for skipped automation records
+     * @author Binod Mishra
      */
     public class SkippedAutomationWrapper {
+        /** @description The record ID */
         @AuraEnabled
         public String id;
+        /** @description The record name */
         @AuraEnabled
         public String name;
+        /** @description The target record ID */
         @AuraEnabled
         public String targetRecordId;
+        /** @description The target record type */
         @AuraEnabled
         public String targetRecordType;
+        /** @description The skipped date */
         @AuraEnabled
         public Date skippedDate;
+        /** @description The created date */
         @AuraEnabled
         public DateTime createdDate;
+        /** @description The record URL */
         @AuraEnabled
         public String recordUrl;
 
@@ -122,15 +159,20 @@ public with sharing class RI_CommAutomationWrapperHelper {
 
     /**
      * @description Wrapper for listing records that will be triggered by an automation
+     * @author Binod Mishra
      */
     @SuppressWarnings('PMD.ApexSOQLInjection')
     public class AutomationListRecord {
+        /** @description The record ID */
         @AuraEnabled
         public String id;
+        /** @description The record name */
         @AuraEnabled
         public String name;
+        /** @description The record URL */
         @AuraEnabled
         public String url;
+        /** @description The object API name */
         @AuraEnabled
         public String objectApiName;
 
@@ -144,12 +186,16 @@ public with sharing class RI_CommAutomationWrapperHelper {
 
     /**
      * @description Result wrapper for validating a where condition
+     * @author Binod Mishra
      */
     public class ConditionValidationResult {
+        /** @description Whether the validation was successful */
         @AuraEnabled
         public Boolean success;
+        /** @description The validation message */
         @AuraEnabled
         public String message;
+        /** @description The record count */
         @AuraEnabled
         public Integer recordCount;
 

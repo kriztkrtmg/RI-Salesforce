@@ -1,7 +1,7 @@
 /**
  * @description Test class for RI_CommunicationAutomationEngine
  *
- * @author AI Assistant
+ * @author Binod Mishra
  * @date 2025-01-27
  */
 @IsTest
