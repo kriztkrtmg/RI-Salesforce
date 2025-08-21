@@ -79,4 +79,12 @@ public interface RI_EnigmaService {
      */
     Boolean credentialExistsForStateAndLob(RI_EnigmaCredentialPayload payload);
 
+    /**
+     * @description Checks if a default credential exists for a carrier.
+     * @param agentId The agent ID.
+     * @param carrierCode The carrier code.
+     * @return Boolean True if a default credential exists for the carrier, false otherwise.
+     */
+    Boolean hasDefaultCredential(String agentId, String carrierCode);
+
 } 

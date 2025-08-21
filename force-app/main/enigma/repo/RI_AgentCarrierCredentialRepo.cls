@@ -152,4 +152,21 @@ public with sharing class RI_AgentCarrierCredentialRepo {
                     AND Policy_Type__c IN :payload.policyTypes
             ] > 0;
     }
+
+    /**
+     * @description Checks if a default credential exists for a carrier.
+     * @param agentId The agent ID.
+     * @param carrierCode The carrier code.
+     * @return Boolean True if a default credential exists for the carrier, false otherwise.
+     */
+    public static Boolean hasDefaultCredential(String agentId, String carrierCode) {
+        if (!Schema.sObjectType.Agent_Carrier_Credential__c.isAccessible()) {
+            throw new AuraHandledException('You don\'t have permission to access Agent Carrier Credential records.');
+        }
+        return [
+            SELECT COUNT()
+            FROM Agent_Carrier_Credential__c
+            WHERE Agent__c = :agentId AND Carrier_Code__c = :carrierCode AND Is_Default__c = TRUE AND Is_Deleted__c = FALSE
+        ] > 0;
+    }
 }

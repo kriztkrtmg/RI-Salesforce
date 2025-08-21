@@ -6,6 +6,7 @@ import saveCredential from '@salesforce/apex/RI_EnigmaController.saveCredential'
 import editCredential from '@salesforce/apex/RI_EnigmaController.editCredential';
 import credentialExistsForStateAndLob from '@salesforce/apex/RI_EnigmaUtilityController.credentialExistsForStateAndLob';
 import viewPassword from '@salesforce/apex/RI_QuotingCredsController.viewPassword';
+import hasDefaultCredential from '@salesforce/apex/RI_EnigmaUtilityController.hasDefaultCredential';
 
 export default class LoginEntry extends LightningElement {
     @api parent;
@@ -20,6 +21,11 @@ export default class LoginEntry extends LightningElement {
         console.log('selectedCarrier setter called with:', value);
         console.log('parent:', this.parent);
         this._selectedCarrier = value;
+        
+        // Check for default credentials when carrier changes
+        if (value?.carrierCode && this.agentId) {
+            this.checkDefaultCredential();
+        }
         
         // Prefill states and policy types from selectedCarrier if not in edit mode
         if (value && !this.isEditMode && this.parent === 'quotingTool'){
@@ -47,6 +53,7 @@ export default class LoginEntry extends LightningElement {
     @track password = '';
     @track subcode = '';
     @track isEditMode = false; // Track if we're in edit mode
+    @track hasDefaultCredentialResult = false; // Track if default credential exists
 
     get highlightClass() {
         return this.isEditMode ? 'edit-mode-highlight' : '';
@@ -55,10 +62,14 @@ export default class LoginEntry extends LightningElement {
     get title() {
         if(this.isLoginSet){
             return this.isEditMode ? 
-            (this.isDefaultCredentialEditMode ? 'Update Default login' : 'Update state login') 
-            : 'Add state login';
+            //edit mode
+            (this.isDefaultCredentialEditMode ? 'Update Default login' : 'Update state login') :
+            //add mode
+            (this.hasDefaultCredentialResult ? 'Add state login' : 
+                this.parent == 'quotingTool' ? 'Add state login' : 'Add Default login');
         } else {
-            return 'Add Default login';
+            //add mode
+            return (this.hasDefaultCredentialResult ) ? 'Add state login' : 'Add Default login';
         }
     }
 
@@ -67,7 +78,13 @@ export default class LoginEntry extends LightningElement {
     }
 
     get renderLobAndStateSelector() {
-        return !this.isDefaultCredentialEditMode && this.isLoginSet && this.parent != 'quotingTool';
+        // Show LOB and state selector if:
+        // 1. Not editing a default credential, AND
+        // 2. Login is set AND default credential exists, AND  
+        // 3. Not in quoting tool context
+        return !this.isDefaultCredentialEditMode && 
+               this.isLoginSet && this.hasDefaultCredentialResult && 
+               this.parent != 'quotingTool';
     }
 
     // Watchers for combobox values
@@ -138,12 +155,33 @@ export default class LoginEntry extends LightningElement {
         console.log('LoginEntry connectedCallback - carrierCode:', this._selectedCarrier?.carrierCode);
         console.log('LoginEntry connectedCallback - parent:', this.parent);
         
+        // Check for default credentials if we have a carrier and agent
+        if (this._selectedCarrier?.carrierCode && this.agentId) {
+            this.checkDefaultCredential();
+        }
+        
         // Only clear form if we're not in edit mode
         if (!this.isEditMode) {
             this.clearForm();
         } else {
             // If in edit mode, still ensure default labels are set
             this.setDefaultLabels();
+        }
+    }
+
+    // Method to check if default credential exists
+    checkDefaultCredential() {
+        if (this._selectedCarrier?.carrierCode && this.agentId) {
+            hasDefaultCredential({ 
+                agentId: this.agentId, 
+                carrierCode: this._selectedCarrier.carrierCode 
+            }).then(result => {
+                this.hasDefaultCredentialResult = result;
+                console.log('Default credential check result:', result);
+            }).catch(error => {
+                console.error('Error checking default credential:', error);
+                this.hasDefaultCredentialResult = false;
+            });
         }
     }
 
@@ -273,6 +311,7 @@ export default class LoginEntry extends LightningElement {
         this.password = '';
         this.subcode = '';
         this.isEditMode = false;
+        this.hasDefaultCredentialResult = true;
         
         // Reset LOB and state based on parent context
         if (this.parent === 'quotingTool' && this._selectedCarrier) {
@@ -453,7 +492,7 @@ export default class LoginEntry extends LightningElement {
         let hasErrors = false;
 
         // Check if we are in default mode
-        const isDefault = !this.isLoginSet || this.isDefaultCredentialEditMode;
+        const isDefault = !this.isLoginSet || this.isDefaultCredentialEditMode || (!this.hasDefaultCredentialResult && this.parent != 'quotingTool');
 
         // Validate basic fields
         if (!this.username || this.username.trim() === '') {

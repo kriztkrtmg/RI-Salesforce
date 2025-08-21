@@ -56,4 +56,21 @@ public with sharing class RI_EnigmaUtilityController {
             throw new AuraHandledException('Error checking if credential exists for state and LOB: ' + e.getMessage());
         }
     }
+
+    /**
+     * @description Checks if a default credential exists for the agent and its specific carrier.
+     * @param agentId The agent ID.
+     * @param carrierCode The carrier code of specific carrier.
+     * @return Boolean True if a default credential exists for the carrier, false otherwise.
+     */
+    @AuraEnabled(cacheable=true)
+    public static Boolean hasDefaultCredential(String agentId, String carrierCode) {
+        try {
+            return ENIGMA_SERVICE.hasDefaultCredential(agentId, carrierCode);
+        } catch (Exception e) {
+            Logger.error('RI_EnigmaController.hasDefaultCredential: Error checking if default credential exists for agent and carrier: ' + e.getMessage());
+            Logger.saveLog();
+            throw new AuraHandledException('Error checking if default credential exists for agent and carrier: ' + e.getMessage());
+        }
+    }
 }

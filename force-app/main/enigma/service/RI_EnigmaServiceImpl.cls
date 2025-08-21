@@ -264,6 +264,18 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService {
     }
 
     /**
+     * @description Checks if a default credential exists for the agent and its specific carrier.
+     * @param agentId The agent ID.
+     * @param carrierCode The carrier code of specific carrier.
+     * @return Boolean True if a default credential exists for the carrier, false otherwise.
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public Boolean hasDefaultCredential(String agentId, String carrierCode) {
+        checkCredentialDmlPermissions();
+        return RI_AgentCarrierCredentialRepo.hasDefaultCredential(agentId, carrierCode);
+    }
+
+    /**
      * @description Checks if the running user has permission to perform DML on Agent_Carrier_Credential__c.
      * @throws AuraHandledException if permissions are insufficient.
      */
