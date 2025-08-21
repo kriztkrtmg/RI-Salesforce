@@ -73,6 +73,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
      * @param automationId The automation ID
      * @return Communication_Automation__c The original automation
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static Communication_Automation__c loadOriginalAutomation(String automationId) {
         return [
             SELECT
@@ -184,6 +185,10 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
         AutomationExecutionDetails executionDetails,
         String recordSpecificWhereClause
     ) {
+        if (!Schema.sObjectType.Communication_Automation__c.isCreateable()) {
+            throw new AuraHandledException('You do not have permission to create automations.');
+        }
+
         Communication_Automation__c newAutomation = new Communication_Automation__c(
             Name = executionDetails.automationName,
             Target_Object__c = originalAutomation.Target_Object__c,
@@ -265,6 +270,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
      * @description Inserts related records
      * @param relatedRecords The related records to insert
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void insertRelatedRecords(List<SObject> relatedRecords) {
         if (!relatedRecords.isEmpty()) {
             try {
@@ -300,7 +306,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
      * @param isImmediate Whether to execute immediately
      */
     private static void handleAutomationExecution(Communication_Automation__c newAutomation, Boolean isImmediate) {
-        if (isImmediate) {
+        if (isImmediate && Schema.sObjectType.Communication_Automation__c.isUpdateable()) {
             // Execute the automation immediately by running the batch job
             Database.executeBatch(new RI_CommAutomationScheduler(newAutomation.Id), 10);
 

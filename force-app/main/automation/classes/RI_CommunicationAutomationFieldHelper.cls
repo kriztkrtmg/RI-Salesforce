@@ -80,6 +80,12 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
      * @author Binod Mishra
      */
     private class FieldLabelComparator implements Comparator<Map<String, Object>> {
+        /**
+         * @description Compares two field maps by their label values
+         * @param a First field map
+         * @param b Second field map
+         * @return Integer Comparison result
+         */
         public Integer compare(Map<String, Object> a, Map<String, Object> b) {
             String labelA = (String) a.get('label');
             String labelB = (String) b.get('label');

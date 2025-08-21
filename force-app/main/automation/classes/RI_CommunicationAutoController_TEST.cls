@@ -37,7 +37,7 @@ private class RI_CommunicationAutoController_TEST {
     }
 
     @IsTest
-    static void testSaveAutomation_EmailOnly() {
+    static void testSaveAutomationEmailOnly() {
         // Check if template exists
         List<EmailTemplate> templates = [
             SELECT Id, Name, DeveloperName
@@ -137,7 +137,7 @@ private class RI_CommunicationAutoController_TEST {
     }
 
     @IsTest
-    static void testSaveAutomation_SMSOnly() {
+    static void testSaveAutomationSMSOnly() {
         // Prepare test data
         RI_CommAutomationWrapperHelper.AutomationData data = new RI_CommAutomationWrapperHelper.AutomationData();
         data.automationName = 'Test SMS Automation';
@@ -212,7 +212,7 @@ private class RI_CommunicationAutoController_TEST {
     }
 
     @IsTest
-    static void testSaveAutomation_TaskOnly() {
+    static void testSaveAutomationTaskOnly() {
         // Prepare test data
         RI_CommAutomationWrapperHelper.AutomationData data = new RI_CommAutomationWrapperHelper.AutomationData();
         data.automationName = 'Test Task Automation';
@@ -292,7 +292,7 @@ private class RI_CommunicationAutoController_TEST {
     }
 
     @IsTest
-    static void testSaveAutomation_AllTypes() {
+    static void testSaveAutomationAllTypes() {
         // Get email template for this test
         List<EmailTemplate> templates = [SELECT Id FROM EmailTemplate WHERE DeveloperName = 'Test_Template' LIMIT 1];
 
@@ -378,7 +378,7 @@ private class RI_CommunicationAutoController_TEST {
     }
 
     @IsTest
-    static void testSaveAutomation_ValidationError() {
+    static void testSaveAutomationValidationError() {
         // Test with null data
         Test.startTest();
 

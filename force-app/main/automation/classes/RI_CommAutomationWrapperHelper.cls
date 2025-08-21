@@ -7,6 +7,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
      * @description Data transfer object for automation configuration
      * @author Binod Mishra
      */
+    @SuppressWarnings('PMD.ExcessivePublicCount')
     public class AutomationData {
         /** @description Name of the automation */
         @AuraEnabled
@@ -103,6 +104,11 @@ public with sharing class RI_CommAutomationWrapperHelper {
         @AuraEnabled
         public Integer recordCount;
 
+        /**
+         * @description Constructor for RecordCountWrapper
+         * @param automationId The automation ID
+         * @param recordCount The record count
+         */
         public RecordCountWrapper(String automationId, Integer recordCount) {
             this.automationId = automationId;
             this.recordCount = recordCount;
@@ -136,6 +142,10 @@ public with sharing class RI_CommAutomationWrapperHelper {
         @AuraEnabled
         public String recordUrl;
 
+        /**
+         * @description Constructor for SkippedAutomationWrapper
+         * @param record The Skipped_Automation__c record
+         */
         public SkippedAutomationWrapper(Skipped_Automation__c record) {
             this.id = record.Id;
             this.name = record.Name;
@@ -161,7 +171,6 @@ public with sharing class RI_CommAutomationWrapperHelper {
      * @description Wrapper for listing records that will be triggered by an automation
      * @author Binod Mishra
      */
-    @SuppressWarnings('PMD.ApexSOQLInjection')
     public class AutomationListRecord {
         /** @description The record ID */
         @AuraEnabled
@@ -176,6 +185,14 @@ public with sharing class RI_CommAutomationWrapperHelper {
         @AuraEnabled
         public String objectApiName;
 
+        /**
+         * @description Constructor for AutomationListRecord
+         * @param id The record ID
+         * @param name The record name
+         * @param url The record URL
+         * @param objectApiName The object API name
+         */
+        @SuppressWarnings('PMD.ExcessiveParameterList')
         public AutomationListRecord(String id, String name, String url, String objectApiName) {
             this.id = id;
             this.name = name;
@@ -199,6 +216,12 @@ public with sharing class RI_CommAutomationWrapperHelper {
         @AuraEnabled
         public Integer recordCount;
 
+        /**
+         * @description Constructor for ConditionValidationResult
+         * @param success Whether the validation was successful
+         * @param message The validation message
+         * @param recordCount The record count
+         */
         public ConditionValidationResult(Boolean success, String message, Integer recordCount) {
             this.success = success;
             this.message = message;

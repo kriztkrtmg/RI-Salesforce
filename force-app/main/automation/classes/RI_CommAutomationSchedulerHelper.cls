@@ -320,10 +320,19 @@ public with sharing class RI_CommAutomationSchedulerHelper {
      * @author Binod Mishra
      */
     private class BulkDataIds {
+        /** @description Set of producer IDs */
         public Set<Id> producerIds;
+        /** @description Set of account manager IDs */
         public Set<Id> accountManagerIds;
+        /** @description Set of account IDs */
         public Set<Id> accountIds;
 
+        /**
+         * @description Constructor for BulkDataIds
+         * @param producerIds Set of producer IDs
+         * @param accountManagerIds Set of account manager IDs
+         * @param accountIds Set of account IDs
+         */
         public BulkDataIds(Set<Id> producerIds, Set<Id> accountManagerIds, Set<Id> accountIds) {
             this.producerIds = producerIds;
             this.accountManagerIds = accountManagerIds;

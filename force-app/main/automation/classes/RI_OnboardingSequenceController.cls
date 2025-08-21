@@ -325,7 +325,7 @@ public with sharing class RI_OnboardingSequenceController {
      * @param templateId The email template ID
      * @param recordId The record ID
      * @param recipientType The recipient type
-     * @return EmailPreviewData object
+     * @return EmailPreviewData The email preview data
      */
     @AuraEnabled
     public static EmailPreviewData getEmailTemplatePreview(String templateId, String recordId, String recipientType) {

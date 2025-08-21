@@ -202,11 +202,19 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
     /**
      * @description Inner class to hold schema information
+     * @author Binod Mishra
      */
     private class SchemaInfo {
+        /** @description Whether the object has a Name field */
         public Boolean hasName;
+        /** @description Whether the object has a Subject field */
         public Boolean hasSubject;
 
+        /**
+         * @description Constructor for SchemaInfo
+         * @param hasName Whether the object has a Name field
+         * @param hasSubject Whether the object has a Subject field
+         */
         public SchemaInfo(Boolean hasName, Boolean hasSubject) {
             this.hasName = hasName;
             this.hasSubject = hasSubject;

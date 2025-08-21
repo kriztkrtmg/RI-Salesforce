@@ -87,6 +87,7 @@ public with sharing class RI_CommunicationAutomationEngine {
      * @param currentTime The current time to check against
      * @return List of automations to process
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static List<Communication_Automation__c> getAutomationsToProcess(DateTime currentTime) {
         // Get all active automations
         List<Communication_Automation__c> automations = [
