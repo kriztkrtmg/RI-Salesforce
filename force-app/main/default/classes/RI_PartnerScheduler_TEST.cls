@@ -59,21 +59,22 @@ public class RI_PartnerScheduler_TEST {
 
         List<VRNA__Policy__c> testPolicies = new List<VRNA__Policy__c>();
         for (Account account : accounts) {
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(account.Id, 'Pre-Qualification', false);
+            VRNA__Policy__c testPolicy = RI_TestUtility.createWrittenPolicy(account.Id, false);
+            testPolicy.Date_Bound__c = Date.today().addDays(-7);
             testPolicies.add(testPolicy);
         }
         insert testPolicies;
 
         List<Event> testEvents = new List<Event>();
-        for (Account account : accounts) {
-            Event testEvent = RI_TestUtility.createEvent(account.Id);
+        for (Partner__c partner : partners) {
+            Event testEvent = RI_TestUtility.createEvent(partner.Id);
             testEvents.add(testEvent);
         }
         insert testEvents;
 
         List<Task> testTasks = new List<Task>();
-        for (Account account : accounts) {
-            Task testTask = RI_TestUtility.createTask(account.Id);
+        for (Partner__c partner : partners) {
+            Task testTask = RI_TestUtility.createTask(partner.Id);
             testTasks.add(testTask);
         }
         insert testTasks;
