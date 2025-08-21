@@ -67,7 +67,11 @@ public class RI_PartnerScheduler implements Database.Batchable<sObject>, Schedul
 
         List<Partner__c> partnersToUpdate = new List<Partner__c>();
         for (Partner__c partner : partners) {
-            Partner__c updatedPartner = RI_PartnerSchedulerHelper.updatePartnerWithStatistics(partner, stats);
+            Partner__c updatedPartner = RI_PartnerSchedulerHelper.updatePartnerWithStatistics(
+                partner,
+                stats,
+                partner.Id
+            );
             partnersToUpdate.add(updatedPartner);
         }
 
