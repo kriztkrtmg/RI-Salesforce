@@ -122,7 +122,8 @@ public with sharing class RI_CommAutomationSchedulerUtils {
                 removeAutomationSchedule(automation.Id);
             }
         } catch (Exception e) {
-            // Error handling
+            Logger.error('Error cleaning up executed once automations: ' + e.getMessage());
+            Logger.saveLog();
         }
     }
 

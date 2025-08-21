@@ -67,12 +67,6 @@ public with sharing class RI_OnboardingSequenceController {
                 WHERE Is_Active__c = TRUE AND Target_Object__c = :objectType
             ];
 
-            List<Communication_Automation__c> allAutomationsForType = [
-                SELECT Id, Name, Target_Object__c, Is_Active__c
-                FROM Communication_Automation__c
-                WHERE Target_Object__c = :objectType
-            ];
-
             List<AutomationData> recordAutomations = new List<AutomationData>();
 
             for (Communication_Automation__c automation : automations) {
