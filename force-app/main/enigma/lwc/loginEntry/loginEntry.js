@@ -546,6 +546,7 @@ export default class LoginEntry extends LightningElement {
 
         // Stop if there are validation errors
         if (hasErrors) {
+            this.isSaving = false; // Re-enable save button
             return;
         }
 
