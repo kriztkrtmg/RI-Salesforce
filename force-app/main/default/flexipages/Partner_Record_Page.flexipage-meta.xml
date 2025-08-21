@@ -228,6 +228,36 @@
                 <identifier>RecordEstimated_Premium_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Total_Accounts_Referred__c</fieldItem>
+                <identifier>RecordTotal_Accounts_Referred_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Total_Referred_Policies_Bound__c</fieldItem>
+                <identifier>RecordTotal_Referred_Policies_Bound_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Total_Activities_Done__c</fieldItem>
+                <identifier>RecordTotal_Activities_Done_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-8ea4d929-ee2d-466f-b17f-0fd2325c98a8</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -737,6 +767,36 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Estimated_Premium__c</fieldItem>
                 <identifier>RecordEstimated_Premium_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Total_Accounts_Referred__c</fieldItem>
+                <identifier>RecordTotal_Accounts_Referred_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Total_Referred_Policies_Bound__c</fieldItem>
+                <identifier>RecordTotal_Referred_Policies_Bound_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Total_Activities_Done__c</fieldItem>
+                <identifier>RecordTotal_Activities_Done_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-jadx3vtq7cb</name>

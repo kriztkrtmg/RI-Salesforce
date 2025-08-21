@@ -4,8 +4,8 @@
     <description>This field to store AOR SOP of Carrier Record Type</description>
     <externalId>false</externalId>
     <label>AOR SOP</label>
-    <length>32768</length>
+    <length>131072</length>
     <trackHistory>false</trackHistory>
     <type>Html</type>
-    <visibleLines>25</visibleLines>
+    <visibleLines>50</visibleLines>
 </CustomField>
