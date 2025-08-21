@@ -111,6 +111,7 @@ public with sharing class RI_PartnerSchedulerHelper {
                 VRNA__Account__c IN :accountIds
                 AND RecordType.Name LIKE 'Written%'
                 AND (NOT RecordType.Name LIKE '%LOB')
+                AND CCV_Policy__c = FALSE
             GROUP BY VRNA__Account__c
         ];
 
