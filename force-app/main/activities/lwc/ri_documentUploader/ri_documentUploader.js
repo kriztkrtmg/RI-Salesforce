@@ -25,7 +25,7 @@ export default class RiDocumentUploader extends LightningElement {
     @api fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg';
     @api showUploadButton = false;
     @api showDocumentType = false;
-    @api showFileNotes = false;
+
     @api showUploadedDocuments = false;
     @api showErrorAndOmmissionToggle = false;
     @api isMultiple = false;
@@ -46,13 +46,10 @@ export default class RiDocumentUploader extends LightningElement {
         if (this.recordId) {
             this.loadExistingDocuments();
         }
-        console.log('DocumentUploader - showFileNotes:', this.showFileNotes);
+
     }
 
-    // Add a getter to ensure the property is always boolean
-    get shouldShowFileNotes() {
-        return Boolean(this.showFileNotes);
-    }
+
 
     @wire(getDocumentTypeOptions)
 	wiredDocumentTypeOptions(result) {
