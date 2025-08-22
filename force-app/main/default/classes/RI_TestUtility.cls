@@ -93,19 +93,18 @@ public class RI_TestUtility {
      */
     @TestVisible
     static User createAdminUser() {
-        String unique = String.valueOf(System.currentTimeMillis());
         List<Profile> adminProfiles = [
             SELECT Id
             FROM Profile
             WHERE Name = 'System Administrator'
         ];
 
-        UserRole role = new UserRole(DeveloperName = 'Role' + unique, Name = 'Role' + unique);
+        UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
         insert role;
 
         User adminUser = new User(
-            Username = 'unitTestUser' + unique + '@renegadeinsurance.com',
-            Email = 'unitTestUser' + unique + '@renegadeinsurance.com',
+            Username = 'unitTestUser@renegadeinsurance.com',
+            Email = 'unitTestUser@renegadeinsurance.com',
             LastName = 'Admin',
             Alias = 'admin',
             TimeZoneSidKey = 'America/Los_Angeles',
@@ -1230,8 +1229,7 @@ public class RI_TestUtility {
     static Id getFakeId(Schema.SObjectType sObjectType) {
         String result = String.valueOf(counter++);
         // Get only the key prefix without loading the full describe result
-        Schema.DescribeSObjectResult describeResult = sObjectType.getDescribe();
-        String keyPrefix = describeResult.getKeyPrefix();
+        String keyPrefix = sObjectType.getDescribe().getKeyPrefix();
         return keyPrefix + '0'.repeat(12 - result.length()) + result;
     }
 

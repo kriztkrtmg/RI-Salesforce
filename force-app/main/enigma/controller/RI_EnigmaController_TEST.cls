@@ -14,8 +14,8 @@ private class RI_EnigmaController_TEST {
     static void setupTestData() {
         // Create test user
         User testUser = RI_TestUtility.createUser('Test', 'User', profileId);
-		testUser.Username = 'test.user.controller' + System.now().millisecond() + Math.random() + '@yopmail.com';
-		testUser.Email = 'test.user.controller' + System.now().millisecond() + Math.random() + '@yopmail.com';
+		testUser.Username = 'test.user.controller0001@yopmail.com';
+		testUser.Email = 'test.user.controller0001@yopmail.com';
 		testUser.Id = null;
         insert testUser;
 
@@ -80,7 +80,7 @@ private class RI_EnigmaController_TEST {
         
         insertEnigmaSetting();
 
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id; 
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user.controller0001@yopmail.com' LIMIT 1].Id; 
         // Test
         Test.startTest();
         List<RI_EnigmaCredentialPayload> result = RI_EnigmaController.getCredentials(agentId, 'STILLWATER');
@@ -137,7 +137,7 @@ private class RI_EnigmaController_TEST {
     static void testEditCredential() {
         insertEnigmaSetting();
         
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user.controller0001@yopmail.com' LIMIT 1].Id;
         
         // Get existing credential
         Agent_Carrier_Credential__c existingCred = [
@@ -209,7 +209,7 @@ private class RI_EnigmaController_TEST {
 
         insertEnigmaSetting();
 
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id; 
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user.controller0001@yopmail.com' LIMIT 1].Id; 
 
         // Test
         Test.startTest();
