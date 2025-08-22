@@ -37,18 +37,31 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
      */
     public Database.QueryLocator start(Database.BatchableContext context) {
         try {
+            Logger.info('Starting batch execution for automation ID: ' + this.automationId);
+
             // Load the automation configuration
             loadAutomation();
 
             if (this.automation == null) {
+                Logger.error('Failed to load automation configuration for ID: ' + this.automationId);
                 return Database.getQueryLocator('SELECT Id FROM Account WHERE Id = null');
             }
 
+            Logger.info('Loaded automation: ' + this.automation.Name + ' (ID: ' + this.automation.Id + ')');
+            Logger.info(
+                'Automation status - Is_Active__c: ' +
+                    this.automation.Is_Active__c +
+                    ', Schedule_Frequency__c: ' +
+                    this.automation.Schedule_Frequency__c
+            );
+
             // Build the query for target records
             String targetQuery = RI_CommAutomationSchedulerHelper.buildTargetQuery(this.automation);
+            Logger.info('Built target query: ' + targetQuery);
 
             return Database.getQueryLocator(targetQuery);
         } catch (Exception e) {
+            Logger.error('Error in batch start method: ' + e.getMessage(), e);
             return Database.getQueryLocator('SELECT Id FROM Account WHERE Id = null');
         }
     }
@@ -60,15 +73,39 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
      */
     public void execute(Database.BatchableContext context, List<sObject> scope) {
         try {
+            Logger.info(
+                'Execute method called with ' + scope.size() + ' records for automation: ' + this.automation.Name
+            );
+
+            if (scope.isEmpty()) {
+                Logger.info('No records in scope to process');
+                return;
+            }
+
+            // Check if automation is active before processing
+            if (this.automation != null && !this.automation.Is_Active__c) {
+                Logger.info(
+                    'Automation is inactive, skipping processing. Automation: ' +
+                        this.automation.Name +
+                        ', Is_Active__c: ' +
+                        this.automation.Is_Active__c
+                );
+                return;
+            }
+
             // Check onboarding automation toggle and filter records
             Date executionDate = Date.today();
+
             List<sObject> recordsToProcess = RI_SkippedAutomationHandler.processAutomationWithOnboardingCheck(
                 this.automation,
                 scope,
                 executionDate
             );
 
+            Logger.info('After onboarding check: ' + recordsToProcess.size() + ' records remain for processing');
+
             if (recordsToProcess.isEmpty()) {
+                Logger.info('No records to process after filtering');
                 return;
             }
 
@@ -81,6 +118,9 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
             // Process each target record with pre-collected data
             for (sObject targetRecord : recordsToProcess) {
                 try {
+                    String recordId = (String) targetRecord.get('Id');
+                    Logger.info('Processing record: ' + recordId);
+
                     Boolean success = RI_CommAutomationProcessingHelper.processTargetRecord(
                         targetRecord,
                         this.automation,
@@ -88,14 +128,23 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
                     );
                     if (success) {
                         this.recordsProcessed++;
+                        Logger.info('Successfully processed record: ' + recordId);
                     } else {
                         this.recordsFailed++;
+                        Logger.error('Failed to process record: ' + recordId);
                     }
                 } catch (Exception e) {
+                    String recordId = (String) targetRecord.get('Id');
                     this.recordsFailed++;
+                    Logger.error('Exception processing record ' + recordId + ': ' + e.getMessage(), e);
                 }
             }
+
+            Logger.info(
+                'Execute method completed - Processed: ' + this.recordsProcessed + ', Failed: ' + this.recordsFailed
+            );
         } catch (Exception e) {
+            Logger.error('Error in execute method: ' + e.getMessage(), e);
             return;
         }
     }
@@ -136,9 +185,10 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
                 'Batch completed for automation: ' + (this.automation != null ? this.automation.Name : 'Unknown')
             );
             Logger.info('Records processed: ' + this.recordsProcessed + ', Records failed: ' + this.recordsFailed);
-            Logger.saveLog();
         } catch (Exception e) {
-            return;
+            Logger.error('Error in finish method: ' + e.getMessage(), e);
+        } finally {
+            Logger.saveLog();
         }
     }
 

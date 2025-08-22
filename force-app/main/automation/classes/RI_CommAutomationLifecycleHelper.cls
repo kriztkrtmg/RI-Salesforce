@@ -108,13 +108,14 @@ public with sharing class RI_CommAutomationLifecycleHelper {
             ) {
                 return 'Automation is not accessible.';
             }
-            // Remove the schedule first
             try {
                 RI_CommAutomationSchedulerUtils.removeAutomationSchedule(automationId);
             } catch (Exception e) {
                 Logger.error('Error removing schedule during deletion: ' + e.getMessage(), e);
                 // Continue with deletion even if schedule removal fails
             }
+
+            deleteSkippedAutomationRecords(automationId);
 
             // Delete the automation (related records will be deleted via cascade)
             delete new Communication_Automation__c(Id = automationId);
@@ -124,6 +125,36 @@ public with sharing class RI_CommAutomationLifecycleHelper {
             Logger.error('Error deleting automation: ' + e.getMessage(), e);
             Logger.saveLog();
             throw new AuraHandledException('Error deleting automation: ' + e.getMessage());
+        }
+    }
+
+    public static void deleteSkippedAutomationRecords(String automationId) {
+        // Delete Skipped_Automation__c records associated with this automation
+        try {
+            if (
+                Schema.sObjectType.Skipped_Automation__c.isAccessible() &&
+                Schema.sObjectType.Skipped_Automation__c.isDeletable()
+            ) {
+                List<Skipped_Automation__c> skippedRecords = [
+                    SELECT Id
+                    FROM Skipped_Automation__c
+                    WHERE Communication_Automation__c = :automationId
+                ];
+
+                if (!skippedRecords.isEmpty()) {
+                    Logger.info(
+                        'Deleting ' +
+                            skippedRecords.size() +
+                            ' skipped automation records for automation: ' +
+                            automationId
+                    );
+                    delete skippedRecords;
+                    Logger.info('Successfully deleted ' + skippedRecords.size() + ' skipped automation records');
+                }
+            }
+        } catch (Exception e) {
+            Logger.error('Error deleting skipped automation records: ' + e.getMessage(), e);
+            // Continue with deletion even if skipped records deletion fails
         }
     }
 }

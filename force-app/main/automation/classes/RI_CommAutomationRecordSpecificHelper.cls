@@ -288,7 +288,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
      * @param originalAutomation The original automation
      * @param recordId The record ID
      */
-    private static void handleSkippedAutomation(Communication_Automation__c originalAutomation, String recordId) {
+    public static void handleSkippedAutomation(Communication_Automation__c originalAutomation, String recordId) {
         // Create a skipped automation record for the original automation using the existing toggle method
         Date originalNextExecutionDate = RI_SkippedAutomationHandler.getNextExecutionDate(originalAutomation.Id);
         RI_SkippedAutomationHandler.toggleSkippedAutomation(

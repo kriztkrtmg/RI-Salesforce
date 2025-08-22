@@ -13,6 +13,8 @@ public with sharing class RI_CommAutomationSchedulerHelper {
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static Communication_Automation__c loadAutomation(Id automationId) {
         try {
+            Logger.info('Loading automation with ID: ' + automationId);
+
             if (
                 automationId == null ||
                 !Schema.sObjectType.Communication_Automation__c.isAccessible() ||
@@ -21,6 +23,7 @@ public with sharing class RI_CommAutomationSchedulerHelper {
                 !Schema.sObjectType.Task_Automation__c.isAccessible() ||
                 !Schema.sObjectType.OrgWideEmailAddress.isAccessible()
             ) {
+                Logger.warn('Schema access check failed for automation ID: ' + automationId);
                 return null;
             }
 
@@ -57,17 +60,28 @@ public with sharing class RI_CommAutomationSchedulerHelper {
                         FROM Task_Automations__r
                     )
                 FROM Communication_Automation__c
-                WHERE Id = :automationId AND Is_Active__c = TRUE
+                WHERE Id = :automationId
                 LIMIT 1
             ];
 
+            Logger.info('Query returned ' + automations.size() + ' automations');
+
             if (!automations.isEmpty()) {
                 Communication_Automation__c automation = automations[0];
+                Logger.info(
+                    'Successfully loaded automation: ' +
+                        automation.Name +
+                        ' (Is_Active__c: ' +
+                        automation.Is_Active__c +
+                        ')'
+                );
                 return automation;
             } else {
+                Logger.warn('No automation found for ID: ' + automationId);
                 return null;
             }
         } catch (Exception e) {
+            Logger.error('Error loading automation: ' + e.getMessage(), e);
             return null;
         }
     }
@@ -78,16 +92,23 @@ public with sharing class RI_CommAutomationSchedulerHelper {
      * @return String The SOQL query for target records
      */
     public static String buildTargetQuery(Communication_Automation__c automation) {
+        Logger.info('Building target query for automation: ' + (automation != null ? automation.Name : 'null'));
+
         if (automation == null || String.isBlank(automation.Target_Object__c)) {
+            Logger.warn('Automation is null or Target_Object__c is blank');
             return 'SELECT Id FROM Account WHERE Id = null';
         }
 
         String targetObject = automation.Target_Object__c;
         String whereClause = automation.Where_Clause__c;
 
+        Logger.info('Target Object: ' + targetObject);
+        Logger.info('Original Where Clause: ' + whereClause);
+
         // Process dynamic date expressions at runtime
         if (String.isNotBlank(whereClause)) {
             whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
+            Logger.info('Processed Where Clause: ' + whereClause);
         }
 
         // Build the base query with common fields

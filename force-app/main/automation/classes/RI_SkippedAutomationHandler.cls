@@ -43,13 +43,18 @@ public with sharing class RI_SkippedAutomationHandler {
     ) {
         try {
             if (records == null || records.isEmpty()) {
+                Logger.info('No records to process for automation: ' + automation.Name);
                 return records;
             }
+
+            Logger.info('Processing ' + records.size() + ' records for automation: ' + automation.Name);
 
             // Filter out records that should be skipped based on active toggle settings
             // Use today's date as the current execution date
             Date currentExecutionDate = Date.today();
             List<SObject> recordsToProcess = filterAlreadySkippedRecords(automation.Id, records, currentExecutionDate);
+
+            Logger.info('After filtering, ' + recordsToProcess.size() + ' records remain for processing');
 
             return recordsToProcess;
         } catch (Exception e) {
@@ -173,20 +178,34 @@ public with sharing class RI_SkippedAutomationHandler {
     ) {
         Set<String> skippedRecordIds = new Set<String>();
         if (!Schema.sObjectType.Skipped_Automation__c.isAccessible()) {
+            Logger.warn('Skipped_Automation__c object not accessible');
             return skippedRecordIds;
         }
 
-        for (Skipped_Automation__c skipped : [
-            SELECT Target_Record_ID__c
+        List<Skipped_Automation__c> skippedRecords = [
+            SELECT Target_Record_ID__c, Next_Execution_Date__c
             FROM Skipped_Automation__c
             WHERE
                 Communication_Automation__c = :automationId
-                AND Next_Execution_Date__c = :currentExecutionDate
+                AND Next_Execution_Date__c >= :currentExecutionDate
                 AND Active__c = TRUE
                 AND Target_Record_ID__c IN :triggeringRecordIds
-        ]) {
+        ];
+
+        for (Skipped_Automation__c skipped : skippedRecords) {
             skippedRecordIds.add(skipped.Target_Record_ID__c);
         }
+
+        Logger.info(
+            'Found ' +
+                skippedRecordIds.size() +
+                ' skipped records for automation ' +
+                automationId +
+                ' (current date: ' +
+                currentExecutionDate +
+                ')'
+        );
+
         return skippedRecordIds;
     }
 

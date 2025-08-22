@@ -181,28 +181,59 @@ public with sharing class RI_OnboardingSequenceHelper {
      * @param objectType The object type
      * @return Boolean True if the record matches the criteria
      */
+    @SuppressWarnings('PMD.ApexSOQLInjection')
     public static Boolean matchesRecordCriteria(
         Communication_Automation__c automation,
         SObject record,
         String objectType
     ) {
         try {
-            if (String.isBlank(automation.Where_Clause__c)) {
-                return true; // No criteria means all records match
+            Logger.info(
+                'Checking record criteria for automation: ' +
+                    automation.Name +
+                    ', record: ' +
+                    record.Id +
+                    ', object type: ' +
+                    objectType
+            );
+
+            if (automation == null || record == null || String.isBlank(objectType)) {
+                Logger.warn('Invalid parameters for record criteria check');
+                return false;
             }
 
-            // Process dynamic date replacements in the where clause
-            String processedWhereClause = RI_CommunicationAutomationUtils.processDynamicDates(
-                automation.Where_Clause__c
-            );
+            String whereClause = automation.Where_Clause__c;
+            if (String.isBlank(whereClause)) {
+                Logger.info('No where clause specified, record matches by default');
+                return true;
+            }
+
+            Logger.info('Processing where clause: ' + whereClause);
+
+            // Process dynamic date expressions
+            String processedWhereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
+            Logger.info('Processed where clause: ' + processedWhereClause);
 
             // Build and execute the query to check if the record matches
             String query = buildRecordQuery(objectType);
-            query += ' WHERE Id = :recordId AND (' + processedWhereClause + ') LIMIT 1';
+            query += ' WHERE Id = \'' + record.Id + '\' AND (' + processedWhereClause + ') LIMIT 1';
+
+            Logger.info('Executing criteria query: ' + query);
 
             List<SObject> matchingRecords = Database.query(query);
 
-            return !matchingRecords.isEmpty();
+            Boolean matches = !matchingRecords.isEmpty();
+            Logger.info(
+                'Record ' +
+                    record.Id +
+                    ' matches criteria: ' +
+                    matches +
+                    ' (found ' +
+                    matchingRecords.size() +
+                    ' matching records)'
+            );
+
+            return matches;
         } catch (Exception e) {
             Logger.error('Error checking record criteria: ' + e.getMessage(), e);
             return false;
@@ -234,7 +265,7 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.appliesTo = objectType;
         data.formattedExecutionDate = formatExecutionDate(automation.Execution_Time__c);
         data.statusClass = getStatusClass(automation);
-        data.isOnboardingEnabled = true; // Default to true for onboarding sequences
+        data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
 
         // Set email configuration if available
         if (!automation.Email_Automations__r.isEmpty()) {

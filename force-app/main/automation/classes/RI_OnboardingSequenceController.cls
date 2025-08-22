@@ -171,8 +171,21 @@ public with sharing class RI_OnboardingSequenceController {
     @AuraEnabled
     public static String rescheduleAutomation(String automationId, String recordId, String newExecutionDateTime) {
         try {
+            Logger.info(
+                'Rescheduling automation: ' + automationId + ' for record: ' + recordId + ' to: ' + newExecutionDateTime
+            );
+
+            // If executionDateTime is null, use immediate batch instead of creating new automation
+            if (String.isBlank(newExecutionDateTime)) {
+                Logger.info('Using immediate batch for null execution date');
+                Boolean success = triggerAutomationImmediately(automationId, recordId);
+                return success ? 'IMMEDIATE_BATCH_QUEUED' : null;
+            }
+
+            // Otherwise, create a record-specific automation for future execution
             return createRecordSpecificAutomation(automationId, recordId, newExecutionDateTime, false);
         } catch (Exception e) {
+            Logger.error('Error rescheduling automation: ' + e.getMessage(), e);
             throw new AuraHandledException('Error rescheduling automation: ' + e.getMessage());
         }
     }
@@ -210,9 +223,24 @@ public with sharing class RI_OnboardingSequenceController {
     @AuraEnabled
     public static Boolean triggerAutomationImmediately(String automationId, String recordId) {
         try {
-            String newAutomationId = createRecordSpecificAutomation(automationId, recordId, null, true);
-            return newAutomationId != null;
+            Logger.info(
+                'Triggering automation immediately for automation ID: ' + automationId + ', record ID: ' + recordId
+            );
+
+            if (String.isBlank(automationId) || String.isBlank(recordId)) {
+                Logger.error('Automation ID or Record ID is blank');
+                return false;
+            }
+
+            // Execute the immediate batch with single record ID
+            Database.executeBatch(new RI_CommAutomationImmediateBatch(automationId, recordId), 1);
+
+            Logger.info(
+                'Immediate batch queued successfully for automation: ' + automationId + ', record: ' + recordId
+            );
+            return true;
         } catch (Exception e) {
+            Logger.error('Error triggering automation immediately: ' + e.getMessage(), e);
             throw new AuraHandledException('Error triggering automation: ' + e.getMessage());
         }
     }
