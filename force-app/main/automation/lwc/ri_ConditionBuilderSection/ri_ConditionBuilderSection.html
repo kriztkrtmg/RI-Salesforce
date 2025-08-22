@@ -254,7 +254,19 @@
                         <template if:true={conditionValidationMessage}>
                             <div class="slds-m-top_x-small">
                                 <div class="slds-text-body_small {conditionValidationClass}">
-                                    {conditionValidationMessage}
+                                    <template if:true={showGeneratedCondition}>
+                                        <template if:true={isValidationSuccess}>
+                                            <a href="#" onclick={handleConditionMessageClick} class="slds-text-link">
+                                                {conditionValidationMessage}
+                                            </a>
+                                        </template>
+                                        <template if:false={isValidationSuccess}>
+                                            {conditionValidationMessage}
+                                        </template>
+                                    </template>
+                                    <template if:false={showGeneratedCondition}>
+                                        {conditionValidationMessage}
+                                    </template>
                                 </div>
                             </div>
                         </template>

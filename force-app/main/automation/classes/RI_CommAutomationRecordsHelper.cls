@@ -50,6 +50,41 @@ public with sharing class RI_CommAutomationRecordsHelper {
     }
 
     /**
+     * @description Returns up to maxRecords records for the given target object and where clause (for condition validation)
+     * @param targetObject The target object API name (e.g., VRNA__Policy__c)
+     * @param whereClause The where clause to filter records (without the WHERE keyword)
+     * @param maxRecords Optional max number of records to return (defaults to 200)
+     * @return List<RI_CommAutomationWrapperHelper.AutomationListRecord> List of matching records
+     */
+    public static List<RI_CommAutomationWrapperHelper.AutomationListRecord> getAutomationRecords(
+        String targetObject,
+        String whereClause,
+        Integer maxRecords
+    ) {
+        try {
+            if (String.isBlank(targetObject)) {
+                throw new AuraHandledException('Target Object is required.');
+            }
+
+            Integer limitSize = calculateLimitSize(maxRecords);
+
+            SchemaInfo schemaInfo = buildSchemaInfo(targetObject);
+            String selectFields = buildSelectFields(schemaInfo);
+            String processedWhereClause = processWhereClause(whereClause);
+            String soql = buildSOQL(targetObject, selectFields, processedWhereClause, limitSize);
+
+            List<sObject> records = Database.query(soql);
+
+            // For condition validation, we don't filter out skipped records
+            // since we want to show all records that match the condition
+            return buildAutomationRecords(records, targetObject, schemaInfo);
+        } catch (Exception e) {
+            Logger.error('Error getting automation records by condition: ' + e.getMessage(), e);
+            throw new AuraHandledException('Error getting automation records by condition: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Validates input parameters
      * @param automationId The automation ID to validate
      */

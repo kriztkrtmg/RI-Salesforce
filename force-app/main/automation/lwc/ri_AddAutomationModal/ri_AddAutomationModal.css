@@ -143,4 +143,82 @@
     padding: 2rem;
 }
 
+/* Sliding Panel from Right */
+.sliding-panel-right {
+    position: fixed;
+    top: 0;
+    right: -600px; /* Start off-screen */
+    width: 600px;
+    height: 100vh;
+    background: white;
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
+    z-index: 9001;
+    transition: right 0.3s ease-in-out;
+    display: flex;
+    flex-direction: column;
+}
+
+.sliding-panel-right.show {
+    right: 0;
+}
+
+.sliding-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #dddbda;
+    background: #f3f2f2;
+    min-height: 60px;
+}
+
+.sliding-panel-header h2 {
+    margin: 0;
+    flex: 1;
+}
+
+.sliding-panel-content {
+    flex: 1;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+}
+
+/* Animation for sliding panel */
+.sliding-panel-right {
+    animation: slideInRight 0.3s ease-in-out;
+}
+
+@keyframes slideInRight {
+    from {
+        right: -600px;
+    }
+    to {
+        right: 0;
+    }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .sliding-panel-right {
+        width: 100vw;
+        right: -100vw;
+    }
+    
+    @keyframes slideInRight {
+        from {
+            right: -100vw;
+        }
+        to {
+            right: 0;
+        }
+    }
+}
+
 

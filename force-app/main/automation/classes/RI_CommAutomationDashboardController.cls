@@ -53,6 +53,22 @@ public with sharing class RI_CommAutomationDashboardController {
     }
 
     /**
+     * @description Returns up to maxRecords records for the given target object and where clause (for condition validation)
+     * @param targetObject The target object API name (e.g., VRNA__Policy__c)
+     * @param whereClause The where clause to filter records (without the WHERE keyword)
+     * @param maxRecords Optional max number of records to return (defaults to 200)
+     * @return List<RI_CommAutomationWrapperHelper.AutomationListRecord> List of matching records
+     */
+    @AuraEnabled
+    public static List<RI_CommAutomationWrapperHelper.AutomationListRecord> getAutomationRecordsForValidation(
+        String targetObject,
+        String whereClause,
+        Integer maxRecords
+    ) {
+        return RI_CommAutomationRecordsHelper.getAutomationRecords(targetObject, whereClause, maxRecords);
+    }
+
+    /**
      * @description Gets the name of a record by its ID
      * @param recordId The ID of the record
      * @param targetObject The target object type

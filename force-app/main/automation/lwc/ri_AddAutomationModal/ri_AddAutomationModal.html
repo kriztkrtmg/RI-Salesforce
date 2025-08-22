@@ -116,6 +116,7 @@
                         onaddconditionrow={addConditionRow}
                         onremoveconditionrow={removeConditionRow}
                         onvalidatecondition={handleValidateCondition}
+                        onconditioncountclick={handleConditionCountClick}
                     ></c-ri-_-condition-builder-section>
 
                 </div>
@@ -168,6 +169,51 @@
                     <div class="loading-content">
                         <lightning-spinner alternative-text="Loading template preview..."></lightning-spinner>
                     </div>
+                </template>
+            </div>
+        </div>
+    </template>
+
+    <!-- Records Modal (sliding panel from right) -->
+    <template if:true={showRecordsModal}>
+        <div class="slds-backdrop slds-backdrop_open" onclick={handleCloseRecordsModal}></div>
+        <div class="sliding-panel-right">
+            <div class="sliding-panel-header">
+                <h2 class="slds-text-heading_medium">{recordsModalAutomationName}</h2>
+                <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCloseRecordsModal}>
+                    <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                </button>
+            </div>
+
+            <div class="sliding-panel-content">
+                <template if:true={isLoadingRecords}>
+                    <div class="loading-container">
+                        <lightning-spinner alternative-text="Loading records..." size="medium"></lightning-spinner>
+                    </div>
+                </template>
+
+                <template if:false={isLoadingRecords}>
+                    <template if:true={recordsList.length}>
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                            <thead>
+                                <tr class="slds-line-height_reset">
+                                    <th scope="col"><div class="slds-truncate">Record</div></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={recordsList} for:item="rec">
+                                    <tr key={rec.id} class="slds-hint-parent">
+                                        <td data-label="Record">
+                                            <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.name}</a>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </template>
+                    <template if:false={recordsList.length}>
+                        <div class="slds-text-body_regular slds-text-color_weak">No records found matching the condition.</div>
+                    </template>
                 </template>
             </div>
         </div>

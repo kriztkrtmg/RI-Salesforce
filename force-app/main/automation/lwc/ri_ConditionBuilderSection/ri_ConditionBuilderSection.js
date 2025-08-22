@@ -38,6 +38,11 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     get showGeneratedCondition() {
         return hasGeneratedConditionAccess;
     }
+
+    // Computed property to check if validation was successful
+    get isValidationSuccess() {
+        return this.conditionValidationVariant === 'success';
+    }
     
     handleToggle() {
         this.isExpanded = !this.isExpanded;
@@ -192,5 +197,13 @@ export default class RI_ConditionBuilderSection extends LightningElement {
         }
         
         this.dispatchEvent(new CustomEvent('validatecondition'));
+    }
+
+    // Handle click on condition validation message to show records
+    handleConditionMessageClick() {
+        // Only allow if validation was successful
+        if (this.conditionValidationVariant === 'success' && this.conditionValidationMessage) {
+            this.dispatchEvent(new CustomEvent('conditioncountclick'));
+        }
     }
 }

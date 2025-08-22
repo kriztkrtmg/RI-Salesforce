@@ -18,6 +18,7 @@ import checkDuplicateAutomation from '@salesforce/apex/RI_CommAutomationValidati
 
 // Dashboard operations
 import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController.getRecordName';
+import getAutomationRecords from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordsForValidation';
 
 // Import field references
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
@@ -87,6 +88,12 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track duplicateCheckResult = null;
     @track recordName = '';
 
+    // Records modal state (reusing same pattern as layout)
+    @track showRecordsModal = false;
+    @track recordsModalAutomationName = '';
+    @track recordsList = [];
+    @track isLoadingRecords = false;
+    
     // Primary Producer and Agency filtering
 
     
@@ -985,6 +992,50 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
+    // Handle click on condition validation count to show records
+    async handleConditionCountClick() {
+        if (this.conditionValidationVariant !== 'success') {
+            return; // Only show records if validation was successful
+        }
+
+        try {
+            this.isLoadingRecords = true;
+            this.recordsModalAutomationName = `Records Matching Condition: ${this.targetObject}`;
+            this.showRecordsModal = true;
+            this.recordsList = [];
+
+            // Build the final whereClause with record ID if available
+            let finalWhereClause = this.whereClause;
+            if (this.recordId) {
+                if (finalWhereClause && finalWhereClause.trim() !== '') {
+                    finalWhereClause = `Id = '${this.recordId}' AND ${finalWhereClause}`;
+                } else {
+                    finalWhereClause = `Id = '${this.recordId}'`;
+                }
+            }
+
+            const records = await getAutomationRecords({ 
+                targetObject: this.targetObject, 
+                whereClause: finalWhereClause,
+                maxRecords: 200
+            });
+            
+            this.recordsList = Array.isArray(records) ? records : [];
+        } catch (error) {
+            this.showToast('Error', error.body?.message || 'Failed to load matching records', 'error');
+            this.recordsList = [];
+        } finally {
+            this.isLoadingRecords = false;
+        }
+    }
+
+    // Close records modal (reusing same pattern as layout)
+    handleCloseRecordsModal() {
+        this.showRecordsModal = false;
+        this.recordsModalAutomationName = '';
+        this.recordsList = [];
+    }
+
     // Auto-validate condition without updating UI (for save process)
     async autoValidateCondition() {
         try {
@@ -1544,7 +1595,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                     const pillIndex = this.excludedCSRPills.findIndex(pill => pill.id === userId);
                     if (pillIndex !== -1) {
                         this.excludedCSRPills[pillIndex].name = fallbackName;
-                        this.excludedCSRPills = [...this.includedCSRPills];
+                        this.excludedCSRPills = [...this.excludedCSRPills];
                     }
                 }
             }
@@ -2967,6 +3018,13 @@ export default class RI_AddAutomationModal extends LightningElement {
                         valForSoql = "('')"; // All records will match (NOT IN empty set)
                     }
                 }
+            } else if (row.isLookup && (op === '=' || op === '!=')) {
+                if (row.selectedLookupRecords && row.selectedLookupRecords.length > 0) {
+                    // Use the first record for single-select operators
+                    valForSoql = `'${row.selectedLookupRecords[0].id}'`;
+                } else {
+                    valForSoql = "''"; // Empty string for no selection
+                }
             } else if ((typeLabel === 'Lookup' || typeLabel === 'Picklist' || typeLabel === 'Record Type') && (op === 'IN' || op === 'NOT IN')) {
                 if (rawVal && rawVal.trim() !== '') {
                     // For lookup/picklist fields, the value should be comma-separated quoted values
@@ -3078,6 +3136,17 @@ export default class RI_AddAutomationModal extends LightningElement {
         } else {
             // Remove attribute to restore body scroll
             this.template.host.removeAttribute('data-modal-open');
+        }
+
+        // Handle sliding panel animation for records modal
+        if (this.showRecordsModal) {
+            // Add the show class after a brief delay to trigger the animation
+            setTimeout(() => {
+                const slidingPanel = this.template.querySelector('.sliding-panel-right');
+                if (slidingPanel) {
+                    slidingPanel.classList.add('show');
+                }
+            }, 10);
         }
     }
 
