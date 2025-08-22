@@ -93,18 +93,19 @@ public class RI_TestUtility {
      */
     @TestVisible
     static User createAdminUser() {
+        String unique = String.valueOf(System.currentTimeMillis());
         List<Profile> adminProfiles = [
             SELECT Id
             FROM Profile
             WHERE Name = 'System Administrator'
         ];
 
-        UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
+        UserRole role = new UserRole(DeveloperName = 'Role' + unique, Name = 'Role' + unique);
         insert role;
 
         User adminUser = new User(
-            Username = 'unitTestUser@renegadeinsurance.com',
-            Email = 'unitTestUser@renegadeinsurance.com',
+            Username = 'unitTestUser' + unique + '@renegadeinsurance.com',
+            Email = 'unitTestUser' + unique + '@renegadeinsurance.com',
             LastName = 'Admin',
             Alias = 'admin',
             TimeZoneSidKey = 'America/Los_Angeles',
@@ -1229,7 +1230,8 @@ public class RI_TestUtility {
     static Id getFakeId(Schema.SObjectType sObjectType) {
         String result = String.valueOf(counter++);
         // Get only the key prefix without loading the full describe result
-        String keyPrefix = sObjectType.getDescribe().getKeyPrefix();
+        Schema.DescribeSObjectResult describeResult = sObjectType.getDescribe();
+        String keyPrefix = describeResult.getKeyPrefix();
         return keyPrefix + '0'.repeat(12 - result.length()) + result;
     }
 
@@ -1829,6 +1831,31 @@ public class RI_TestUtility {
             VRNA__Status__c = status
         );
         return downloadDetail;
+    }
+
+    /**
+     * @description Creates an agent carrier credential record for testing
+     * @param agentId The agent ID
+     * @param carrierCode The carrier code
+     * @param carrierName The carrier name
+     * @param state The state
+     * @param policyType The policy type    
+     * @param subCode The sub code
+     * @return Agent_Carrier_Credential__c The created agent carrier credential record
+     */
+    @TestVisible
+    static Agent_Carrier_Credential__c createAgentCarrierCredential(Id agentId, String carrierCode, String carrierName, String state, String policyType, String subCode) {
+        return new Agent_Carrier_Credential__c(
+            Agent__c = agentId,
+            Carrier_Code__c = carrierCode,
+            Name_Of_Carrier__c = carrierName,
+            Username__c = 'testuser',
+            Password__c = 'testpass',
+            State__c = state,
+            Policy_Type__c = policyType,
+            Sub_Code__c = subCode,
+            Is_Default__c = false
+        );
     }
 
     /**
