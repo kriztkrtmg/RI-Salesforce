@@ -90,6 +90,34 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Introduction_Guidelines__c</fieldItem>
+                <identifier>RecordIntroduction_Guidelines_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-00a2d1e3-0f15-4aaa-b15f-077ca025836a</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-00a2d1e3-0f15-4aaa-b15f-077ca025836a</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column17</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-3838f4bd-4053-4141-9e7e-cf2df5af880a</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Name</fieldItem>
@@ -738,15 +766,19 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>decorate</name>
-                    <value>true</value>
+                    <name>columns</name>
+                    <value>Facet-3838f4bd-4053-4141-9e7e-cf2df5af880a</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
-                    <name>richTextValue</name>
-                    <value>&lt;p class=&quot;ql-indent-1&quot;&gt;Found an error? Email &lt;a href=&quot;mailto:carrierpartners@renegadeinsurance.com&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;carrierpartners@renegadeinsurance.com&lt;/a&gt;&lt;/p&gt;</value>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
                 </componentInstanceProperties>
-                <componentName>flexipage:richText</componentName>
-                <identifier>flexipage_richText2</identifier>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Introduction/ Guidelines</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection10</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1303,25 +1335,11 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Introduction_Guidelines__c</fieldItem>
-                <identifier>RecordIntroduction_Guidelines_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-d08d1723-ff0d-4d74-b3dd-a87068c2eed3</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.AOR_SOP__c</fieldItem>
                 <identifier>RecordAOR_SOP_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-84ad1e54-3de1-4902-a8bf-b35c1d8af1c2</name>
+        <name>Facet-d08d1723-ff0d-4d74-b3dd-a87068c2eed3</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -1333,16 +1351,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
                 <identifier>flexipage_column16</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-84ad1e54-3de1-4902-a8bf-b35c1d8af1c2</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column17</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-c7b31b2c-fb54-473a-89d2-d3546cb38853</name>

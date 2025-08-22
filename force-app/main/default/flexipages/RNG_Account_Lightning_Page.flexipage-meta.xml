@@ -4362,6 +4362,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_serviceCopilot</componentName>
+                <identifier>c_ri_serviceCopilot</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_Activities</componentName>
                 <identifier>c_ri_Activities</identifier>
             </componentInstance>

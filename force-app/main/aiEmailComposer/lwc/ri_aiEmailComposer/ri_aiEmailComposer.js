@@ -6,7 +6,7 @@ export default class AiEmailComposer extends LightningElement {
     // PUBLIC PROPERTIES
     // ========================================
     @api isOpen = false;
-    @api policyId;
+    @api recordId;
     @api emailDraft;
     @api isImproveMode = false;
 
@@ -158,7 +158,7 @@ export default class AiEmailComposer extends LightningElement {
     callAIService() {
         const params = {
             userIntent: this.aiPrompt,
-            policyId: this.policyId,
+            recordId: this.recordId,
             currentEmailDraft: this.emailDraft
         };
 

@@ -30,17 +30,17 @@ public with sharing class RI_AIEmailComposer {
     }
 
     /**
-     * @description Generates AI content for email based on user intent and policy information
+     * @description Generates AI content for email based on user intent and record information
      * @param userIntent The user's intent for the email (mandatory)
-     * @param policyId The ID of the policy to generate content for
+     * @param recordId The ID of the record to generate content for
      * @param currentEmailDraft Current email draft content (optional)
      * @return AIContentResponse The generated AI content and subject
      */
     @AuraEnabled
-    public static AIContentResponse generateAIContent(String userIntent, String policyId, String currentEmailDraft) {
+    public static AIContentResponse generateAIContent(String userIntent, String recordId, String currentEmailDraft) {
         AIContentResponse aiContentResponse = null;
         try {
-            RI_AIEmailComposerPayload payload = buildPayload(userIntent, policyId, currentEmailDraft);
+            RI_AIEmailComposerPayload payload = buildPayload(userIntent, recordId, currentEmailDraft);
             RI_AIEmailComposerResponseWrapper response = sendRequest(payload);
             aiContentResponse = createResponse(response);
         } catch (RI_AIEmailComposerAdapter.AIEmailComposerException e) {
@@ -54,18 +54,18 @@ public with sharing class RI_AIEmailComposer {
     /**
      * @description Builds the payload for the AI Email Composer service
      * @param userIntent The user's intent for the email
-     * @param policyId The ID of the policy to generate content for
+     * @param recordId The ID of the record to generate content for
      * @param currentEmailDraft Current email draft content
      * @return RI_AIEmailComposerPayload The built payload
      */
     private static RI_AIEmailComposerPayload buildPayload(
         String userIntent,
-        String policyId,
+        String recordId,
         String currentEmailDraft
     ) {
         RI_AIEmailComposerPayloadBuilder payloadBuilder = new RI_AIEmailComposerPayloadBuilder(
             userIntent,
-            policyId,
+            recordId,
             currentEmailDraft
         );
         return payloadBuilder.build();

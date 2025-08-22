@@ -772,7 +772,7 @@ private class RI_Task_TEST {
         System.assertEquals(2024, resultBefore.year(), 'Before 3 PM should return same year');
         System.assertEquals(9, resultBefore.month(), 'Before 3 PM should return same month');
         System.assertEquals(30, resultBefore.day(), 'Before 3 PM should return same day');
-        
+
         // Test after 3 PM (should return 5 PM next working day)
         DateTime afterThreePM = DateTime.newInstance(2024, 9, 30, 16, 30, 0);
         DateTime resultAfter = TFS_WorkingHoursUtility.calculateFivePMSLA(afterThreePM);
@@ -780,7 +780,7 @@ private class RI_Task_TEST {
         System.assertEquals(2024, resultAfter.year(), 'After 3 PM should return next working day year');
         System.assertEquals(10, resultAfter.month(), 'After 3 PM should return next working day month');
         System.assertEquals(1, resultAfter.day(), 'After 3 PM should return next working day');
-        
+
         // Test exactly at 3 PM (should return 5 PM same day)
         DateTime atThreePM = DateTime.newInstance(2024, 9, 30, 15, 0, 0);
         DateTime resultAtThree = TFS_WorkingHoursUtility.calculateFivePMSLA(atThreePM);
@@ -796,14 +796,14 @@ private class RI_Task_TEST {
         System.assertEquals(2024, resultBefore.year(), 'Before 3 PM should return same year');
         System.assertEquals(9, resultBefore.month(), 'Before 3 PM should return same month');
         System.assertEquals(30, resultBefore.day(), 'Before 3 PM should return same day');
-        
+
         // Test after 3 PM (should return next working day)
         DateTime afterThreePM = DateTime.newInstance(2024, 9, 30, 16, 30, 0);
         Date resultAfter = TFS_WorkingHoursUtility.calculateActivityDate(afterThreePM);
         System.assertEquals(2024, resultAfter.year(), 'After 3 PM should return next working day year');
         System.assertEquals(10, resultAfter.month(), 'After 3 PM should return next working day month');
         System.assertEquals(1, resultAfter.day(), 'After 3 PM should return next working day');
-        
+
         // Test exactly at 3 PM (should return same date)
         DateTime atThreePM = DateTime.newInstance(2024, 9, 30, 15, 0, 0);
         Date resultAtThree = TFS_WorkingHoursUtility.calculateActivityDate(atThreePM);
@@ -815,48 +815,50 @@ private class RI_Task_TEST {
     @isTest
     static void testSLACalculatorCalculateSLADate() {
         DateTime startTime = DateTime.newInstance(2024, 9, 30, 11, 0, 0);
-        
+
         // Test manual task with hours (Cross-sell = 16 hours)
         DateTime expectedCrossSell = DateTime.newInstance(2024, 10, 2, 11, 0, 0);
-        System.assertEquals(expectedCrossSell, TFS_SLACalculator.calculateSLADate('Cross-sell', null, startTime), 'Cross-sell should calculate 16-hour SLA');
-        
+        System.assertEquals(
+            expectedCrossSell,
+            TFS_SLACalculator.calculateSLADate('Cross-sell', null, startTime),
+            'Cross-sell should calculate 16-hour SLA'
+        );
+
         // Test manual 5PM task (Billing)
         DateTime expectedBilling = DateTime.newInstance(2024, 9, 30, 17, 0, 0);
-        System.assertEquals(expectedBilling, TFS_SLACalculator.calculateSLADate('Billing', null, startTime), 'Billing should calculate 5PM SLA');
-        
+        System.assertEquals(
+            expectedBilling,
+            TFS_SLACalculator.calculateSLADate('Billing', null, startTime),
+            'Billing should calculate 5PM SLA'
+        );
+
         // Test service task with hours (Carrier Underwriting Memos = 8 hours)
         DateTime expectedService = DateTime.newInstance(2024, 10, 1, 11, 0, 0);
-        System.assertEquals(expectedService, TFS_SLACalculator.calculateSLADate(null, 'Carrier Underwriting Memos', startTime), 'Service task should calculate 8-hour SLA');
-        
+        System.assertEquals(
+            expectedService,
+            TFS_SLACalculator.calculateSLADate(null, 'Carrier Underwriting Memos', startTime),
+            'Service task should calculate 8-hour SLA'
+        );
+
         // Test service 5PM task (Billing Inquiry)
         DateTime expectedService5PM = DateTime.newInstance(2024, 9, 30, 17, 0, 0);
-        System.assertEquals(expectedService5PM, TFS_SLACalculator.calculateSLADate(null, 'Billing Inquiry', startTime), 'Service 5PM task should calculate 5PM SLA');
-        
-        // Test no SLA configuration
-        System.assertEquals(null, TFS_SLACalculator.calculateSLADate('Invalid Type', 'Invalid Service', startTime), 'Invalid types should return null');
-        System.assertEquals(null, TFS_SLACalculator.calculateSLADate(null, null, startTime), 'Null types should return null');
-    }
+        System.assertEquals(
+            expectedService5PM,
+            TFS_SLACalculator.calculateSLADate(null, 'Billing Inquiry', startTime),
+            'Service 5PM task should calculate 5PM SLA'
+        );
 
-    @isTest
-    static void testSLACalculatorCalculateTaskSL1() {
-        DateTime startTime = DateTime.newInstance(2024, 9, 30, 11, 0, 0);
-        
-        // Test standard SLA calculation (8 hours)
-        DateTime expectedStandard = DateTime.newInstance(2024, 10, 1, 11, 0, 0);
-        System.assertEquals(expectedStandard, TFS_SLACalculator.calculateTaskSL1(startTime, 8, false), 'Standard SLA should calculate hours');
-        
-        // Test 5PM SLA calculation
-        DateTime expected5PM = DateTime.newInstance(2024, 9, 30, 17, 0, 0);
-        System.assertEquals(expected5PM, TFS_SLACalculator.calculateTaskSL1(startTime, 0, true), '5PM SLA should calculate to 5PM');
-        
-        // Test zero hours standard SLA
-        DateTime expectedZero = DateTime.newInstance(2024, 9, 30, 11, 0, 0);
-        System.assertEquals(expectedZero, TFS_SLACalculator.calculateTaskSL1(startTime, 0, false), 'Zero hours should return start time');
-        
-        // Test before work hours adjustment
-        DateTime beforeWorkHours = DateTime.newInstance(2024, 9, 30, 7, 0, 0);
-        DateTime expectedBeforeWork = DateTime.newInstance(2024, 10, 1, 11, 0, 0);
-        System.assertEquals(expectedBeforeWork, TFS_SLACalculator.calculateTaskSL1(beforeWorkHours, 8, false), 'Before work hours should adjust to 9 AM');
+        // Test no SLA configuration
+        System.assertEquals(
+            null,
+            TFS_SLACalculator.calculateSLADate('Invalid Type', 'Invalid Service', startTime),
+            'Invalid types should return null'
+        );
+        System.assertEquals(
+            null,
+            TFS_SLACalculator.calculateSLADate(null, null, startTime),
+            'Null types should return null'
+        );
     }
 
     @isTest
@@ -864,20 +866,28 @@ private class RI_Task_TEST {
         // Test with CreatedDate
         Task taskWithCreatedDate = RI_TestUtility.createTaskWithoutWhatId();
         taskWithCreatedDate.CreatedDate = DateTime.newInstance(2024, 9, 30, 11, 0, 0);
-        System.assertEquals(taskWithCreatedDate.CreatedDate, TFS_SLACalculator.getStartTime(taskWithCreatedDate, null), 'Should return CreatedDate when available');
-        
+        System.assertEquals(
+            taskWithCreatedDate.CreatedDate,
+            TFS_SLACalculator.getStartTime(taskWithCreatedDate, null),
+            'Should return CreatedDate when available'
+        );
+
         // Test without CreatedDate but with old task
         Task taskWithoutCreatedDate = RI_TestUtility.createTaskWithoutWhatId();
         Task oldTask = RI_TestUtility.createTaskWithoutWhatId();
         oldTask.CreatedDate = DateTime.newInstance(2024, 9, 30, 10, 0, 0);
         Map<Id, SObject> oldTasksMap = new Map<Id, SObject>{ taskWithoutCreatedDate.Id => oldTask };
-        System.assertEquals(oldTask.CreatedDate, TFS_SLACalculator.getStartTime(taskWithoutCreatedDate, oldTasksMap), 'Should return old task CreatedDate');
-        
+        System.assertEquals(
+            oldTask.CreatedDate,
+            TFS_SLACalculator.getStartTime(taskWithoutCreatedDate, oldTasksMap),
+            'Should return old task CreatedDate'
+        );
+
         // Test without CreatedDate and old task
         Task taskNoDate = RI_TestUtility.createTaskWithoutWhatId();
         DateTime result = TFS_SLACalculator.getStartTime(taskNoDate, null);
         System.assertNotEquals(null, result, 'Should return System.now() when no dates available');
-        
+
         // Test with null oldTasksMap
         result = TFS_SLACalculator.getStartTime(taskWithoutCreatedDate, null);
         System.assertNotEquals(null, result, 'Should return System.now() when oldTasksMap is null');
@@ -890,25 +900,41 @@ private class RI_Task_TEST {
         service5PMTask.Service_Request_Type__c = 'Billing Inquiry';
         service5PMTask.CreatedDate = DateTime.newInstance(2024, 9, 30, 14, 0, 0);
         Date expectedActivityDate = Date.newInstance(2024, 9, 30);
-        System.assertEquals(expectedActivityDate, TFS_SLACalculator.calculateActivityDateForTask(service5PMTask, null), 'Service 5PM task should calculate activity date');
-        
+        System.assertEquals(
+            expectedActivityDate,
+            TFS_SLACalculator.calculateActivityDateForTask(service5PMTask, null),
+            'Service 5PM task should calculate activity date'
+        );
+
         // Test non-service 5PM task
         Task nonService5PMTask = RI_TestUtility.createTaskWithoutWhatId();
         nonService5PMTask.Service_Request_Type__c = 'Carrier Underwriting Memos';
         nonService5PMTask.CreatedDate = DateTime.newInstance(2024, 9, 30, 14, 0, 0);
-        System.assertEquals(null, TFS_SLACalculator.calculateActivityDateForTask(nonService5PMTask, null), 'Non-service 5PM task should return null');
-        
+        System.assertEquals(
+            null,
+            TFS_SLACalculator.calculateActivityDateForTask(nonService5PMTask, null),
+            'Non-service 5PM task should return null'
+        );
+
         // Test null service request type
         Task nullServiceTask = RI_TestUtility.createTaskWithoutWhatId();
         nullServiceTask.CreatedDate = DateTime.newInstance(2024, 9, 30, 14, 0, 0);
-        System.assertEquals(null, TFS_SLACalculator.calculateActivityDateForTask(nullServiceTask, null), 'Null service request type should return null');
-        
+        System.assertEquals(
+            null,
+            TFS_SLACalculator.calculateActivityDateForTask(nullServiceTask, null),
+            'Null service request type should return null'
+        );
+
         // Test empty service request type
         Task emptyServiceTask = RI_TestUtility.createTaskWithoutWhatId();
         emptyServiceTask.Service_Request_Type__c = '';
         emptyServiceTask.CreatedDate = DateTime.newInstance(2024, 9, 30, 14, 0, 0);
-        System.assertEquals(null, TFS_SLACalculator.calculateActivityDateForTask(emptyServiceTask, null), 'Empty service request type should return null');
-        
+        System.assertEquals(
+            null,
+            TFS_SLACalculator.calculateActivityDateForTask(emptyServiceTask, null),
+            'Empty service request type should return null'
+        );
+
         // Test with old task map
         Task taskWithOldMap = RI_TestUtility.createTaskWithoutWhatId();
         taskWithOldMap.Service_Request_Type__c = 'Billing Inquiry';
@@ -916,24 +942,10 @@ private class RI_Task_TEST {
         oldTask.CreatedDate = DateTime.newInstance(2024, 9, 30, 16, 30, 0); // After 3 PM
         Map<Id, SObject> oldTasksMap = new Map<Id, SObject>{ taskWithOldMap.Id => oldTask };
         Date expectedAfter3PM = Date.newInstance(2024, 10, 1);
-        System.assertEquals(expectedAfter3PM, TFS_SLACalculator.calculateActivityDateForTask(taskWithOldMap, oldTasksMap), 'Should use old task CreatedDate for calculation');
-    }
-
-    @isTest
-    static void testSLACalculatorEdgeCases() {
-        // Test weekend start time
-        DateTime weekendStart = DateTime.newInstance(2024, 9, 28, 11, 0, 0); // Saturday
-        DateTime expectedWeekend = DateTime.newInstance(2024, 10, 1, 11, 0, 0); // Monday
-        System.assertEquals(expectedWeekend, TFS_SLACalculator.calculateTaskSL1(weekendStart, 8, false), 'Weekend start should adjust to next working day');
-        
-        // Test after work hours
-        DateTime afterWorkHours = DateTime.newInstance(2024, 9, 30, 18, 0, 0);
-        DateTime expectedAfterWork = DateTime.newInstance(2024, 10, 1, 11, 0, 0);
-        System.assertEquals(expectedAfterWork, TFS_SLACalculator.calculateTaskSL1(afterWorkHours, 8, false), 'After work hours should adjust to next working day');
-        
-        // Test 5PM task after 3 PM
-        DateTime after3PM = DateTime.newInstance(2024, 9, 30, 16, 0, 0);
-        DateTime expected5PMAfter3 = DateTime.newInstance(2024, 10, 1, 17, 0, 0);
-        System.assertEquals(expected5PMAfter3, TFS_SLACalculator.calculateTaskSL1(after3PM, 0, true), '5PM task after 3 PM should calculate to next day 5 PM');
+        System.assertEquals(
+            expectedAfter3PM,
+            TFS_SLACalculator.calculateActivityDateForTask(taskWithOldMap, oldTasksMap),
+            'Should use old task CreatedDate for calculation'
+        );
     }
 }

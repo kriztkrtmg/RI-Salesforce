@@ -2,8 +2,8 @@
   @description       : Document Uploader Component
   @author            : Binod Mishra
   @group             : Document Management
-  @last modified on  : 06-23-2025
-  @last modified by  : Arijeet
+  @last modified on  : 08-20-2025
+  @last modified by  : Ranjan Koirala
 -->
 <template>
         <!-- Document Type Combobox -->
@@ -16,8 +16,20 @@
             options={documentTypeOptions}
             onchange={handleDocumentTypeChange}
             class="slds-m-bottom_xx-small"
+            required={isDocumentTypeRequired}
         ></lightning-combobox>
     </template>
+    
+    <!-- File Notes Input -->
+    <lightning-textarea
+        name="fileNotes"
+        label="File Notes"
+        value={fileNotes}
+        placeholder="Enter notes for the files (optional)"
+        onchange={handleFileNotesChange}
+        class="slds-m-bottom_xx-small"
+    ></lightning-textarea>
+    
     <lightning-input
         type="file"
         accept={fileAccept}
@@ -26,7 +38,7 @@
         multiple={isMultiple}
         class="slds-p-bottom_small"
         required={isUploadRequired}
-        disabled={isTypeNotSelected}
+        disabled={isFileInputDisabled}
     ></lightning-input>
     <div class="slds-form-element__help slds-text-color_error" if:true={fileError}>
         {fileError}
@@ -62,11 +74,25 @@
     <template if:true={selectedFiles.length}>
         <div class="slds-text slds-p-bottom_x-small">Selected Files</div>
             <ul class="slds-has-dividers_bottom-space">
-                <template for:each={selectedFiles} for:item="file">
+                <template for:each={selectedFiles} for:item="file" for:index="index">
                     <li key={file.name} class="slds-item slds-p-around_xx-small">
                         <div class="slds-grid slds-grid_align-spread">
-                            <div class="slds-col">
+                            <div class="slds-col slds-size_2-of-3">
                                 <p class="slds-text-body_small">{file.name}</p>
+                                <template if:true={showDocumentType}>
+                                    <div class="slds-m-top_xx-small">
+                                        <span class="slds-text-body_small slds-text-color_weak">
+                                            Type: {file.documentTypeLabel}
+                                        </span>
+                                    </div>
+                                </template>
+                                <template if:true={file.notes}>
+                                    <div class="slds-m-top_xx-small">
+                                        <span class="slds-text-body_small slds-text-color_weak">
+                                            Notes: {file.notes}
+                                        </span>
+                                    </div>
+                                </template>
                             </div>
                             <div class="slds-col slds-col_bump-left">
                                 <lightning-button-icon
