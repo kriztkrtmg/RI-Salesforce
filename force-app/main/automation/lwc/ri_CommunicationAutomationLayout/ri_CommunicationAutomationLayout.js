@@ -264,11 +264,16 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         const automationId = event.currentTarget.dataset.id;
         const newState = event.detail.checked; // This is the new state the user wants
         
-        const confirmMessage = newState 
-            ? 'Are you sure you want to start this automation?' 
-            : 'Are you sure you want to stop this automation?';
+        // Find the automation details
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
         
-        if (!confirm(confirmMessage)) {
+        // Show detailed confirmation dialog
+        const confirmed = await this.showDetailedConfirmation(automation, newState);
+        if (!confirmed) {
             // Revert the toggle state since user cancelled
             event.target.checked = !newState;
             return;
@@ -297,12 +302,52 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         }
     }
 
+    // Show detailed confirmation dialog
+    showDetailedConfirmation(automation, newState) {
+        return new Promise((resolve) => {
+            const action = newState ? 'start' : 'stop';
+            const actionTitle = newState ? 'Start' : 'Stop';
+            
+            // Build communication types text
+            const communicationTypes = automation.channels || [];
+            const communicationText = communicationTypes.length > 0 
+                ? communicationTypes.join(', ') 
+                : 'No communication types configured';
+            
+            // Build confirmation message
+            let message = `Are you sure you want to ${action} the automation "${automation.Name}"?\n\n`;
+            message += `📅 Next Scheduled Execution: ${automation.formattedNextExecution || 'Not scheduled'}\n`;
+            message += `📊 Total Records Affected: ${automation.recordCount || 0}\n`;
+            message += `📧 Communication Types: ${communicationText}\n`;
+            message += `🎯 Target Object: ${automation.targetObjectLabel || automation.Target_Object__c}\n`;
+            
+            if (automation.Description__c) {
+                message += `📝 Description: ${automation.Description__c}\n`;
+            }
+            
+            if (automation.Lifecycle_Stage__c) {
+                message += `🔄 Lifecycle Stage: ${automation.Lifecycle_Stage__c}\n`;
+            }
+                        
+            const confirmed = confirm(message);
+            resolve(confirmed);
+        });
+    }
+
     // Delete automation
     async handleDeleteAutomation(event) {
         const automationId = event.currentTarget.dataset.id;
-        const automationName = event.currentTarget.dataset.name || 'this automation';
         
-        if (!confirm(`Are you sure you want to delete ${automationName}? This action cannot be undone.`)) {
+        // Find the automation details
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+        
+        // Show detailed deletion confirmation
+        const confirmed = await this.showDeleteConfirmation(automation);
+        if (!confirmed) {
             return;
         }
 
@@ -326,11 +371,52 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         }
     }
 
+    // Show detailed deletion confirmation
+    showDeleteConfirmation(automation) {
+        return new Promise((resolve) => {
+            // Build communication types text
+            const communicationTypes = automation.channels || [];
+            const communicationText = communicationTypes.length > 0 
+                ? communicationTypes.join(', ') 
+                : 'No communication types configured';
+            
+            // Build confirmation message
+            let message = `Are you sure you want to delete the automation "${automation.Name}"?\n\n`;
+            message += `⚠️  This action cannot be undone!\n\n`;
+            message += `📅 Next Scheduled Execution: ${automation.formattedNextExecution || 'Not scheduled'}\n`;
+            message += `📊 Total Records Affected: ${automation.recordCount || 0}\n`;
+            message += `📧 Communication Types: ${communicationText}\n`;
+            message += `🎯 Target Object: ${automation.targetObjectLabel || automation.Target_Object__c}\n`;
+            
+            if (automation.Description__c) {
+                message += `📝 Description: ${automation.Description__c}\n`;
+            }
+            
+            if (automation.Lifecycle_Stage__c) {
+                message += `🔄 Lifecycle Stage: ${automation.Lifecycle_Stage__c}\n`;
+            }
+            
+            message += `\nThis will permanently delete the automation and all its associated communication configurations.`;
+            
+            const confirmed = confirm(message);
+            resolve(confirmed);
+        });
+    }
+
     // Start automation
     async handleStartAutomation(event) {
         const automationId = event.currentTarget.dataset.id;
         
-        if (!confirm('Are you sure you want to start this automation?')) {
+        // Find the automation details
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+        
+        // Show detailed start confirmation
+        const confirmed = await this.showDetailedConfirmation(automation, true);
+        if (!confirmed) {
             return;
         }
 

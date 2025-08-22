@@ -33,7 +33,16 @@ public with sharing class RI_CommAutomationRecordsHelper {
             String soql = buildSOQL(targetObject, selectFields, processedWhereClause, limitSize);
 
             List<sObject> records = Database.query(soql);
-            return buildAutomationRecords(records, targetObject, schemaInfo);
+
+            // Filter out records that should be skipped based on Skipped_Automation__c records
+            Date currentExecutionDate = Date.today();
+            List<sObject> filteredRecords = RI_SkippedAutomationHandler.filterAlreadySkippedRecords(
+                automation.Id,
+                records,
+                currentExecutionDate
+            );
+
+            return buildAutomationRecords(filteredRecords, targetObject, schemaInfo);
         } catch (Exception e) {
             Logger.error('Error getting automation records: ' + e.getMessage(), e);
             throw new AuraHandledException('Error getting automation records: ' + e.getMessage());

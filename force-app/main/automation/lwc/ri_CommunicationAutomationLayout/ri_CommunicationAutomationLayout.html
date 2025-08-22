@@ -579,18 +579,14 @@
                             <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
                                 <thead>
                                     <tr class="slds-line-height_reset">
-                                        <th scope="col"><div class="slds-truncate">Name</div></th>
-                                        <th scope="col"><div class="slds-truncate">Object</div></th>
+                                        <th scope="col"><div class="slds-truncate">Record</div></th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <template for:each={recordsList} for:item="rec">
                                         <tr key={rec.id} class="slds-hint-parent">
-                                            <td data-label="Name">
+                                            <td data-label="Record">
                                                 <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.name}</a>
-                                            </td>
-                                            <td data-label="Object">
-                                                <div class="slds-truncate">{rec.objectApiName}</div>
                                             </td>
                                         </tr>
                                     </template>

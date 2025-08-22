@@ -156,15 +156,18 @@ export default class RiOnboardingSequence extends LightningElement {
         const automationId = event.target.dataset.id;
         const isEnabled = event.target.checked;
 
-        // Find automation name for friendlier confirmation
+        // Find automation details for confirmation
         const automation =
             (this.allAutomations && this.allAutomations.find(a => a.id === automationId)) ||
             (this.automations && this.automations.find(a => a.id === automationId));
-        const automationName = automation ? (automation.name || automation.Name || 'this automation') : 'this automation';
+        
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
 
-        // Ask for confirmation before enabling/disabling
-        const actionLabel = isEnabled ? 'enable' : 'disable';
-        const confirmed = confirm(`Are you sure you want to ${actionLabel} "${automationName}"?`);
+        // Show detailed confirmation
+        const confirmed = this.showOnboardingToggleConfirmation(automation, isEnabled);
         if (!confirmed) {
             // Revert UI toggle if cancelled
             event.target.checked = !isEnabled;
@@ -196,6 +199,38 @@ export default class RiOnboardingSequence extends LightningElement {
             .finally(() => {
                 this.loading = false;
             });
+    }
+
+    // Show detailed onboarding toggle confirmation
+    showOnboardingToggleConfirmation(automation, isEnabled) {
+        const action = isEnabled ? 'enable' : 'disable';
+        const actionTitle = isEnabled ? 'Enable' : 'Disable';
+        
+        // Build communication types text
+        const communicationTypes = [];
+        if (automation.emailTemplateId) communicationTypes.push('Email');
+        if (automation.smsTemplate) communicationTypes.push('SMS');
+        if (automation.taskSubject) communicationTypes.push('Task');
+        const communicationText = communicationTypes.length > 0 
+            ? communicationTypes.join(', ') 
+            : 'No communication types configured';
+        
+        // Build confirmation message
+        let message = `Are you sure you want to ${action} the automation "${automation.name || automation.Name}"?\n\n`;
+        message += `📅 Next Scheduled Execution: ${automation.formattedExecutionDateTime || 'Not scheduled'}\n`;
+        message += `📧 Communication Types: ${communicationText}\n`;
+        message += `🎯 Target Record: This specific record only\n`;
+        
+        if (automation.description) {
+            message += `📝 Description: ${automation.description}\n`;
+        }
+        
+        if (automation.lifecycleStage) {
+            message += `🔄 Lifecycle Stage: ${automation.lifecycleStage}\n`;
+        }
+        
+        
+        return confirm(message);
     }
 
     updateAutomationStatus(automationId, isEnabled) {

@@ -1,4 +1,5 @@
 import { LightningElement, track, api } from 'lwc';
+import hasGeneratedConditionAccess from "@salesforce/customPermission/Bypass_Object_Validation_Rules";
 
 export default class RI_ConditionBuilderSection extends LightningElement {
     @api whereClause = '';
@@ -31,6 +32,11 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     
     get conditionValidationClass() {
         return this.conditionValidationVariant === 'error' ? 'slds-text-color_error' : 'slds-text-color_success';
+    }
+    
+    // Computed property to show/hide the Generated Condition section based on custom permission
+    get showGeneratedCondition() {
+        return hasGeneratedConditionAccess;
     }
     
     handleToggle() {
@@ -179,6 +185,12 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     }
     
     handleValidateCondition() {
+        // Only allow validation if user has the custom permission
+        if (!hasGeneratedConditionAccess) {
+            console.warn('User does not have permission to validate conditions');
+            return;
+        }
+        
         this.dispatchEvent(new CustomEvent('validatecondition'));
     }
 }
