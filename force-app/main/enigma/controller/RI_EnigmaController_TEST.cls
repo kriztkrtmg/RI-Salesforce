@@ -102,7 +102,7 @@ private class RI_EnigmaController_TEST {
     static void testSaveCredential() {
         insertEnigmaSetting();
         
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user.controller0001@yopmail.com' LIMIT 1].Id;
         
         // Create test payload
         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
