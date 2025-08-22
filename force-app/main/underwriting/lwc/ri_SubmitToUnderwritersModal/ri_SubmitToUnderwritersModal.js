@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-20-2025
+ * @last modified on  : 08-22-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -203,12 +203,12 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       // Upload documents if any are selected
       const documentUploader = this.template.querySelector('c-ri_document-uploader');
       
-      // Check if there are files to upload
-      const hasFiles = documentUploader && 
-                      documentUploader.selectedFiles && 
-                      documentUploader.selectedFiles.length > 0;
+      // Update the document uploader's recordId to use the submission ID
+      if (documentUploader) {
+        documentUploader.recordId = this.submissionId;
+      }
       
-      if (hasFiles) {
+      if (documentUploader) {
         try {
           // Upload the documents (recordId will be automatically updated via the getter)
           await documentUploader.uploadAllFiles();

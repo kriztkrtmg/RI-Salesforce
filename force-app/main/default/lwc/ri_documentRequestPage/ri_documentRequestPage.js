@@ -2,6 +2,8 @@ import { LightningElement, api, track, wire } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import getDocumentTypesByDepartmentByPolicyType from "@salesforce/apex/RI_DocumentMapperController.getDocumentTypesByDepartmentByPolicyType";
 import saveDocumentRequest from "@salesforce/apex/RI_DocumentRequestHandler.saveDocumentRequest";
+import getPolicyIdFromUnderwritingSubmission from "@salesforce/apex/RI_DocumentRequestHandler.getPolicyIdFromUnderwritingSubmission";
+import getPolicyDataForDocumentRequest from "@salesforce/apex/RI_DocumentRequestHandler.getPolicyDataForDocumentRequest";
 import { CloseActionScreenEvent } from "lightning/actions";
 import { getRecord } from "lightning/uiRecordApi";
 
@@ -22,11 +24,49 @@ export default class DocumentRequestForm extends LightningElement {
 	})
 	wiredPolicy({ error, data }) {
 		if (data) {
+			// This is a policy record
 			this.departmentType = data.fields.VRNA__Department__c.value;
 			this.policyType = data.fields.VRNA__Policy_Type__c.value;
 		} else if (error) {
-			this.showToast("Error", error.body.message, "error");
+			// If we can't access policy fields, this might be an underwriting submission
+			if (error.body && error.body.message && 
+				error.body.message.includes('VRNA__Policy__c')) {
+				// Try to get policy data from underwriting submission
+				this.getPolicyDataForUnderwritingSubmission(null);
+			} else {
+				this.showToast("Error", error.body.message, "error");
+			}
 		}
+	}
+
+	getPolicyDataForUnderwritingSubmission(policyId) {
+		if (!policyId) {
+			// If no policy ID, try to get it from the record ID
+			getPolicyIdFromUnderwritingSubmission({ recordId: this.recordId })
+				.then(result => {
+					if (result) {
+						this.getPolicyData(result);
+					} else {
+						this.showToast("Error", "No policy found for this underwriting submission", "error");
+					}
+				})
+				.catch(error => {
+					this.showToast("Error", error.body.message, "error");
+				});
+		} else {
+			this.getPolicyData(policyId);
+		}
+	}
+
+	getPolicyData(policyId) {
+		getPolicyDataForDocumentRequest({ policyId: policyId })
+			.then(result => {
+				this.departmentType = result.departmentType;
+				this.policyType = result.policyType;
+			})
+			.catch(error => {
+				this.showToast("Error", error.body.message, "error");
+			});
 	}
 
 	get isVisible() {

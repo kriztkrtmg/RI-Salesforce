@@ -1,24 +1,92 @@
+/**
+ * @description Handler class for Document Request operations
+ * @author Arijeet
+ * @date 2025-08-21
+ */
 public with sharing class RI_DocumentRequestHandler {
-	// Method to save Document Request record
-	@AuraEnabled
-	public static Document_Request__c saveDocumentRequest(String documentTypes, String otherDocuments, Id recordId) {
-		if (!String.isBlank(recordId) && (!String.isBlank(documentTypes) || !String.isBlank(otherDocuments))) {
-			List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(recordId);
-			if (policies != null) {
-				Document_Request__c docRequest = new Document_Request__c();
-				docRequest.Document_Types__c = documentTypes;
-				docRequest.Other_Documents__c = otherDocuments;
-				docRequest.Policy__c = policies[0].Id;
-				docRequest.Type__c = policies[0].VRNA__Department__c;
-				docRequest.Product_Type__c = 'ANY';
-				docRequest.Status__c = 'New';
-				docRequest.Policy_Type__c = policies[0].VRNA__Policy_Type__c;
+    /**
+     * @description Method to save Document Request record
+     * @param documentTypes The types of documents being requested
+     * @param otherDocuments Additional documents description
+     * @param recordId The ID of the record (Policy or Underwriting Submission)
+     * @return Document_Request__c The created document request record
+     * @throws AuraHandledException When no policy is found or invalid record ID
+     */
+    @AuraEnabled
+    public static Document_Request__c saveDocumentRequest(String documentTypes, String otherDocuments, Id recordId) {
+        // Validate CRUD permissions
+        if (!RI_DocumentRequestHelper.validatePermissions()) {
+            throw new AuraHandledException('Insufficient permissions to perform this operation');
+        }
 
-				insert docRequest;
-				return docRequest;
-			}
-		}
+        // Validate inputs
+        if (!RI_DocumentRequestHelper.validateInputs(documentTypes, otherDocuments, recordId)) {
+            return null;
+        }
 
-		return null;
-	}
+        // Get the actual policy ID
+        Id actualRecordId = getActualPolicyId(recordId);
+
+        // Get policy data
+        VRNA__Policy__c policy = RI_DocumentRequestHelper.getPolicyData(actualRecordId);
+        if (policy == null) {
+            throw new AuraHandledException('No policy found with the provided ID');
+        }
+
+        // Create and insert document request
+        Document_Request__c docRequest = RI_DocumentRequestHelper.createDocumentRequest(
+            documentTypes,
+            otherDocuments,
+            policy
+        );
+
+        // Validate insert permission before DML operation
+        if (!Schema.sObjectType.Document_Request__c.isCreateable()) {
+            throw new AuraHandledException('Insufficient permissions to create Document Request records');
+        }
+        insert docRequest;
+
+        return docRequest;
+    }
+
+    /**
+     * @description Method to get policy ID from underwriting submission
+     * @param recordId The ID of the underwriting submission record
+     * @return Id The policy ID associated with the underwriting submission, or null if not found
+     */
+    @AuraEnabled
+    public static Id getPolicyIdFromUnderwritingSubmission(Id recordId) {
+        if (!RI_DocumentRequestHelper.isUnderwritingSubmission(recordId)) {
+            return null;
+        }
+
+        try {
+            return RI_DocumentRequestHelper.getPolicyIdFromUnderwritingSubmission(recordId);
+        } catch (AuraHandledException e) {
+            return null;
+        }
+    }
+
+    /**
+     * @description Method to get policy data for document request
+     * @param policyId The ID of the policy record
+     * @return Map<String, String> Map containing policy type and department information
+     */
+    @AuraEnabled
+    public static Map<String, String> getPolicyDataForDocumentRequest(Id policyId) {
+        return RI_DocumentRequestHelper.getPolicyDataForDocumentRequest(policyId);
+    }
+
+    /**
+     * @description Gets the actual policy ID, handling underwriting submission conversion
+     * @param recordId The original record ID
+     * @return Id The actual policy ID
+     * @throws AuraHandledException When no policy is found for underwriting submission
+     */
+    private static Id getActualPolicyId(Id recordId) {
+        if (RI_DocumentRequestHelper.isUnderwritingSubmission(recordId)) {
+            return RI_DocumentRequestHelper.getPolicyIdFromUnderwritingSubmission(recordId);
+        }
+        return recordId;
+    }
 }

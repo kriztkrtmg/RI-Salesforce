@@ -18,6 +18,7 @@
             <property name="fileAccept" type="String" label="Accepted File Types" description="Comma-separated list of accepted file extensions" default=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"/>
             <property name="showUploadButton" type="Boolean" label="Show Upload Button" description="Show the upload button" default="false"/>
             <property name="showDocumentType" type="Boolean" label="Show Document Type" description="Show the document type" default="false"/>
+            <property name="hideUploadButtonForUnderwriting" type="Boolean" label="Hide Upload Button for Underwriting" description="Hide the upload button specifically for underwriting modals" default="false"/>
             <property name="isMultiple" type="Boolean" label="Is Multiple" description="Is multiple" default="false"/>
         </targetConfig>
     </targetConfigs>

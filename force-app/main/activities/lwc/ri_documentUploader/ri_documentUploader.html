@@ -110,14 +110,16 @@
                 </template>
             </ul>
             <template if:true={showUploadButton}>
-                <div class="slds-grid slds-grid_align-end slds-m-top_small">
-                    <lightning-button
-                        label="Upload"
-                        variant="brand"
-                        onclick={handleUploadAll}
-                        disabled={isUploading}
-                    ></lightning-button>
-                </div>
+                <template if:false={hideUploadButtonForUnderwriting}>
+                    <div class="slds-grid slds-grid_align-end slds-m-top_small">
+                        <lightning-button
+                            label="Upload"
+                            variant="brand"
+                            onclick={handleUploadAll}
+                            disabled={isUploading}
+                        ></lightning-button>
+                    </div>
+                </template>
             </template>
     </template>
     <!-- Document List Section -->

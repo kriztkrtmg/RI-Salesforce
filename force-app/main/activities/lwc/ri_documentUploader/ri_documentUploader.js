@@ -25,6 +25,7 @@ export default class RiDocumentUploader extends LightningElement {
     @api fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg';
     @api showUploadButton = false;
     @api showDocumentType = false;
+    @api hideUploadButtonForUnderwriting = false;
 
     @api showUploadedDocuments = false;
     @api showErrorAndOmmissionToggle = false;
