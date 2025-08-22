@@ -61,8 +61,8 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
             // Create a list to sort by label
             List<Map<String, Object>> fieldList = new List<Map<String, Object>>();
 
-            // Process fields and build field list
-            fieldList = processFields(fieldNames, fields, allowed);
+            // Process specific fields from the include list
+            fieldList = processSpecificFields(fieldNames, fields, allowed);
 
             // Sort by label
             fieldList.sort(new FieldLabelComparator());
@@ -94,20 +94,20 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
     }
 
     /**
-     * @description Processes fields and builds field information list
-     * @param fieldNames List of field names to process
-     * @param fields Map of field schema information
+     * @description Processes specific fields and builds field information list
+     * @param fieldNames List of field names to include
+     * @param fields Map of all field schema information
      * @param allowed Set of allowed field types
      * @return List<Map<String, Object>> List of processed field information
      */
-    private static List<Map<String, Object>> processFields(
+    private static List<Map<String, Object>> processSpecificFields(
         List<String> fieldNames,
         Map<String, Schema.SObjectField> fields,
         Set<Schema.DisplayType> allowed
     ) {
         List<Map<String, Object>> fieldList = new List<Map<String, Object>>();
 
-        // Loop through allowed fields instead of all schema fields
+        // Loop through specific fields from the include list
         for (String fieldName : fieldNames) {
             // Check if the field exists in the schema
             if (!fields.containsKey(fieldName)) {
@@ -115,6 +115,11 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
             }
 
             Schema.DescribeFieldResult fd = fields.get(fieldName).getDescribe();
+
+            // Check if the field is accessible to the current user
+            if (!fd.isAccessible()) {
+                continue;
+            }
 
             // Check if the field type is allowed
             if (!allowed.contains(fd.getType())) {
@@ -141,12 +146,53 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
         fieldInfo.put('required', fd.isNillable() == false);
         fieldInfo.put('defaultValue', fd.getDefaultValue());
 
-        // Add picklist values if it's a picklist field
-        if (fd.getType() == Schema.DisplayType.Picklist || fd.getType() == Schema.DisplayType.MultiPicklist) {
-            List<Map<String, String>> options = buildPicklistOptions(fd.getPicklistValues());
-            fieldInfo.put('picklistValues', options);
-        }
+        // Add field type-specific properties
+        buildRecordTypeInfo(fieldInfo, fd);
 
+        return fieldInfo;
+    }
+
+    private static Map<String, Object> buildRecordTypeInfo(
+        Map<String, Object> fieldInfo,
+        Schema.DescribeFieldResult fd
+    ) {
+        switch on fd.getType() {
+            when PICKLIST, MULTIPICKLIST {
+                fieldInfo.put('dataType', 'Picklist');
+                fieldInfo.put('inputType', 'multiselect');
+                fieldInfo.put('isPicklist', true);
+                fieldInfo.put('isMultiSelect', fd.getType() == Schema.DisplayType.MultiPicklist);
+                List<Map<String, String>> options = buildPicklistOptions(fd.getPicklistValues());
+                fieldInfo.put('picklistValues', options);
+            }
+            when BOOLEAN {
+                fieldInfo.put('dataType', 'Boolean');
+                fieldInfo.put('inputType', 'checkbox');
+                fieldInfo.put('isBoolean', true);
+            }
+            when DATE, DATETIME {
+                fieldInfo.put('dataType', 'Date');
+                fieldInfo.put('inputType', 'date');
+                fieldInfo.put('isDate', true);
+            }
+            when CURRENCY, DOUBLE, INTEGER, PERCENT {
+                fieldInfo.put('dataType', fd.getType().name());
+                fieldInfo.put('inputType', 'number');
+                fieldInfo.put('isCurrency', fd.getType() == Schema.DisplayType.Currency);
+                fieldInfo.put('isPercent', fd.getType() == Schema.DisplayType.Percent);
+            }
+            when REFERENCE {
+                buildLookupTypeInfo(fieldInfo, fd);
+            }
+            when STRING, TEXTAREA, EMAIL, PHONE {
+                fieldInfo.put('dataType', fd.getType().name());
+                fieldInfo.put('inputType', fd.getType() == Schema.DisplayType.TextArea ? 'textarea' : 'text');
+            }
+            when else {
+                fieldInfo.put('dataType', fd.getType().name());
+                fieldInfo.put('inputType', 'text');
+            }
+        }
         return fieldInfo;
     }
 
@@ -165,6 +211,62 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
                 options.add(option);
             }
         }
+        return options;
+    }
+
+    private static Map<String, Object> buildLookupTypeInfo(
+        Map<String, Object> fieldInfo,
+        Schema.DescribeFieldResult fd
+    ) {
+        fieldInfo.put('dataType', 'Lookup');
+        fieldInfo.put('inputType', 'multiselect');
+        fieldInfo.put('isLookup', true);
+        List<Schema.SObjectType> referenceTo = fd.getReferenceTo();
+        if (!referenceTo.isEmpty()) {
+            String lookupObject = referenceTo[0].getDescribe().getName();
+            fieldInfo.put('lookupObject', lookupObject);
+
+            if (lookupObject == 'User') {
+                fieldInfo.put('isUserField', true);
+            }
+        }
+
+        if (fd.getName() == 'RecordTypeId') {
+            fieldInfo.put('dataType', 'Record Type');
+            fieldInfo.put('isRecordType', true);
+
+            List<Map<String, String>> recordTypeOptions = getRecordTypeOptions('VRNA__Policy__c');
+            fieldInfo.put('picklistValues', recordTypeOptions);
+        }
+        return fieldInfo;
+    }
+    /**
+     * @description Gets record type options for a given object
+     * @param objectName The API name of the object
+     * @return List<Map<String, String>> List of record type options
+     */
+    private static List<Map<String, String>> getRecordTypeOptions(String objectName) {
+        List<Map<String, String>> options = new List<Map<String, String>>();
+
+        try {
+            Schema.SObjectType sObjType = Schema.getGlobalDescribe().get(objectName);
+            if (sObjType != null) {
+                Schema.DescribeSObjectResult describe = sObjType.getDescribe();
+                Map<Id, Schema.RecordTypeInfo> recordTypeInfos = describe.getRecordTypeInfosById();
+
+                for (Schema.RecordTypeInfo rti : recordTypeInfos.values()) {
+                    if (rti.isActive() && rti.isAvailable()) {
+                        Map<String, String> option = new Map<String, String>();
+                        option.put('value', rti.getRecordTypeId());
+                        option.put('label', rti.getName());
+                        options.add(option);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Logger.error('Error getting record type options for ' + objectName + ': ' + e.getMessage(), e);
+        }
+
         return options;
     }
 }

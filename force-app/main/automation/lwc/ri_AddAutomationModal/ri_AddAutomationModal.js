@@ -370,12 +370,12 @@ export default class RI_AddAutomationModal extends LightningElement {
                         dataType: fieldMeta.dataType,
                         inputType: fieldMeta.inputType,
                         isBoolean: fieldMeta.dataType === 'Boolean',
-                        isPicklist: fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type',
+                        isPicklist: fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type' || fieldMeta.isRecordType,
                         isUserField: fieldMeta.isUserField || false,
                         isLookup: fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference',
-                        lookupObject: fieldMeta.lookupObject || fieldMeta.referenceTo,
+                        lookupObject: fieldMeta.referenceTo || fieldMeta.lookupObject,
                         picklistValues: fieldMeta.picklistValues || [],
-                        isDate: fieldMeta.dataType === 'Date' || fieldMeta.dataType === 'DateTime',
+                        isDate: fieldMeta.dataType === 'Date',
                         // Preserve multi-select state based on operator
                         isMultiSelect: (row.operator === 'IN' || row.operator === 'NOT IN')
                     };
@@ -559,10 +559,10 @@ export default class RI_AddAutomationModal extends LightningElement {
                     let isMultiSelect = false;
                 
                 if (fieldMeta) {
-                    isPicklist = fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type';
+                    isPicklist = fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type' || fieldMeta.isRecordType;
                     isUserField = fieldMeta.isUserField || false;
                     isLookup = fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference';
-                    lookupObject = fieldMeta.lookupObject || fieldMeta.referenceTo;
+                    lookupObject = fieldMeta.referenceTo || fieldMeta.lookupObject;
                     picklistValues = fieldMeta.picklistValues || [];
                     
                     // Determine if it's multi-select based on operator
@@ -2004,27 +2004,22 @@ export default class RI_AddAutomationModal extends LightningElement {
     async loadPolicyFields() {
         try {
             this.policyFieldOptions = await getPolicyFieldOptions();
+            console.log('Dynamic policy field options loaded:', this.policyFieldOptions);
             
-            // Update existing fields that should be user fields
+            // The server now provides all field information dynamically
+            // We only need to add specific configurations for special field types
+            
+            // Update existing fields that should be user fields (lookup to User object)
             const userFieldConfigs = {
                 'VRNA__Account_Manager__c': {
-                    label: 'Account Manager',
-                    dataType: 'Lookup',
-                    inputType: 'multiselect',
                     isUserField: true,
                     lookupObject: 'User'
                 },
                 'VRNA__Primary_Producer__c': {
-                    label: 'Primary Producer',
-                    dataType: 'Lookup',
-                    inputType: 'multiselect',
                     isUserField: true,
                     lookupObject: 'User'
                 },
                 'Customer_Service_Representative__c': {
-                    label: 'CSR',
-                    dataType: 'Lookup',
-                    inputType: 'multiselect',
                     isUserField: true,
                     lookupObject: 'User'
                 }
@@ -2033,21 +2028,8 @@ export default class RI_AddAutomationModal extends LightningElement {
             // Update existing fields that should be lookup fields (non-User)
             const lookupFieldConfigs = {
                 'VRNA__Account__c': {
-                    label: 'Account',
-                    dataType: 'Lookup',
-                    inputType: 'multiselect',
                     isLookup: true,
                     lookupObject: 'Account'
-                }
-            };
-            
-            // Update existing fields that should be picklist fields
-            const picklistFieldConfigs = {
-                'VRNA__Agency__c': {
-                    label: 'Agency',
-                    dataType: 'Picklist',
-                    inputType: 'multiselect',
-                    isPicklist: true
                 }
             };
             
@@ -2069,49 +2051,52 @@ export default class RI_AddAutomationModal extends LightningElement {
                 return field;
             });
             
-            // Update existing fields with picklist field configuration
-            this.policyFieldOptions = this.policyFieldOptions.map(field => {
-                const picklistConfig = picklistFieldConfigs[field.value];
-                if (picklistConfig) {
-                    return { ...field, ...picklistConfig };
-                }
-                return field;
-            });
+            console.log('Final policy field options with configurations:', this.policyFieldOptions);
             
-            // Add any missing user fields
-            const existingFieldValues = this.policyFieldOptions.map(f => f.value);
-            Object.entries(userFieldConfigs).forEach(([fieldValue, config]) => {
-                if (!existingFieldValues.includes(fieldValue)) {
-                    this.policyFieldOptions.push({
-                        value: fieldValue,
-                        ...config
-                    });
-                }
-            });
-            
-            // Add any missing lookup fields
-            Object.entries(lookupFieldConfigs).forEach(([fieldValue, config]) => {
-                if (!existingFieldValues.includes(fieldValue)) {
-                    this.policyFieldOptions.push({
-                        value: fieldValue,
-                        ...config
-                    });
-                }
-            });
-            
-            // Add any missing picklist fields
-            Object.entries(picklistFieldConfigs).forEach(([fieldValue, config]) => {
-                if (!existingFieldValues.includes(fieldValue)) {
-                    this.policyFieldOptions.push({
-                        value: fieldValue,
-                        ...config
-                    });
-                }
-            });
+            // Log specific field configurations for debugging
+            this.logFieldConfigurations();
         } catch (error) {
-            console.error('Error loading policy fields:', error);
-            this.showToast('Error', 'Failed to load field options. Please refresh the page and try again.', 'error');
+            console.error('Error loading policy field options:', error);
+            this.showToast('Error', 'Failed to load field options', 'error');
         }
+    }
+
+    // Debug method to log field configurations
+    logFieldConfigurations() {
+        console.log('=== Field Configuration Debug ===');
+        
+        // Check for specific fields mentioned in the user's issues
+        const fieldsToCheck = [
+            'VRNA__Branch__c',
+            'VRNA__Department__c', 
+            'VRNA__Policy_Type__c',
+            'CCV_Policy__c',
+            'VRNA__House__c',
+            'VRNA__Effective_Date__c',
+            'VRNA__Risk_State__c',
+            'VRNA__Status__c',
+            'VRNA__Policy_Number__c'
+        ];
+        
+        fieldsToCheck.forEach(fieldName => {
+            const field = this.policyFieldOptions.find(f => f.value === fieldName);
+            if (field) {
+                console.log(`${fieldName}:`, {
+                    label: field.label,
+                    dataType: field.dataType,
+                    inputType: field.inputType,
+                    isPicklist: field.isPicklist,
+                    isBoolean: field.isBoolean,
+                    isDate: field.isDate,
+                    isCurrency: field.isCurrency,
+                    picklistValues: field.picklistValues
+                });
+            } else {
+                console.warn(`${fieldName}: NOT FOUND in field options`);
+            }
+        });
+        
+        console.log('=== End Field Configuration Debug ===');
     }
 
     // Load record name
@@ -2211,11 +2196,12 @@ export default class RI_AddAutomationModal extends LightningElement {
                 copy[idx].inputType = fieldMeta.inputType;
                 copy[idx].picklistValues = fieldMeta.picklistValues || [];
                 copy[idx].isBoolean = fieldMeta.dataType === 'Boolean';
-                copy[idx].isPicklist = fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type';
+                copy[idx].isPicklist = fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type' || fieldMeta.isRecordType;
                 copy[idx].isDate = fieldMeta.dataType === 'Date';
                 copy[idx].isUserField = fieldMeta.isUserField || false;
                 copy[idx].isLookup = fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference';
                 copy[idx].lookupObject = fieldMeta.referenceTo || fieldMeta.lookupObject;
+                copy[idx].isRecordType = fieldMeta.isRecordType || false;
                 
                 // For user fields, ensure lookupObject is set to 'User'
                 if (fieldMeta.isUserField) {
@@ -2904,12 +2890,33 @@ export default class RI_AddAutomationModal extends LightningElement {
             // Quote string-like values for SOQL
             const selectedField = this.policyFieldOptions.find(f => f.value === row.field);
             const typeLabel = row.dataType || (selectedField ? selectedField.dataType : 'String');
-            const needsQuotes = (typeLabel === 'String' || typeLabel === 'Picklist' || typeLabel === 'Record Type' || typeLabel === 'Email' || typeLabel === 'Phone');
+            const needsQuotes = (typeLabel === 'String' || typeLabel === 'Picklist' || typeLabel === 'Record Type' || typeLabel === 'Email' || typeLabel === 'Phone' || row.isRecordType);
 
             let valForSoql = rawVal;
             
-            // Handle user fields
-            if (row.isUserField) {
+            // Special handling for RecordTypeId field
+            if (row.field === 'RecordTypeId' || row.isRecordType) {
+                if (op === 'IN' || op === 'NOT IN') {
+                    if (rawVal && rawVal.trim() !== '') {
+                        // For RecordTypeId, the value should be comma-separated quoted values
+                        if (rawVal.includes(',')) {
+                            valForSoql = `(${rawVal})`;
+                        } else {
+                            valForSoql = `('${rawVal}')`;
+                        }
+                    } else {
+                        // Empty selection
+                        if (op === 'IN') {
+                            valForSoql = "('')"; // No records will match
+                        } else {
+                            valForSoql = "('')"; // All records will match (NOT IN empty set)
+                        }
+                    }
+                } else if (op === '=' || op === '!=') {
+                    // For single value operators, always quote RecordTypeId
+                    valForSoql = `'${rawVal}'`;
+                }
+            } else if (row.isUserField) {
                 if (op === 'IN' || op === 'NOT IN') {
                     if (row.selectedUsers && row.selectedUsers.length > 0) {
                         // Format user IDs for IN/NOT IN operators
