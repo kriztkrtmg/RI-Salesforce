@@ -24,7 +24,7 @@ public class RI_PartnerScheduler implements Database.Batchable<sObject>, Schedul
             return Database.getQueryLocator('SELECT Id FROM Partner__c WHERE Id = null');
         }
         return Database.getQueryLocator(
-            'SELECT Id, Stage__c, Total_Accounts_Referred__c, Total_Activities_Done__c, Total_Referred_Policies_Bound__c FROM Partner__c WHERE (Stage__c = \'Active\' OR Stage__c = \'Nurturing\')'
+            'SELECT Id, Stage__c, Total_Accounts_Referred__c, Total_Activities_Done__c, Total_Referred_Policies_Bound__c FROM Partner__c WHERE Stage__c != \'Dropped\''
         );
     }
 
