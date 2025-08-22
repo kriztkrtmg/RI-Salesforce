@@ -2,6 +2,7 @@
  * @description Helper class containing wrapper classes for Communication Automation
  * @author Binod Mishra
  */
+@SuppressWarnings('PMD.ExcessivePublicCount')
 public with sharing class RI_CommAutomationWrapperHelper {
     /**
      * @description Data transfer object for automation configuration
@@ -119,6 +120,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
      * @description Wrapper class for skipped automation records
      * @author Binod Mishra
      */
+    @SuppressWarnings('PMD.ExcessivePublicCount')
     public class SkippedAutomationWrapper {
         /** @description The record ID */
         @AuraEnabled
@@ -171,6 +173,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
      * @description Wrapper for listing records that will be triggered by an automation
      * @author Binod Mishra
      */
+    @SuppressWarnings('PMD.ExcessivePublicCount')
     public class AutomationListRecord {
         /** @description The record ID */
         @AuraEnabled
@@ -205,6 +208,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
      * @description Result wrapper for validating a where condition
      * @author Binod Mishra
      */
+    @SuppressWarnings('PMD.ExcessivePublicCount')
     public class ConditionValidationResult {
         /** @description Whether the validation was successful */
         @AuraEnabled
