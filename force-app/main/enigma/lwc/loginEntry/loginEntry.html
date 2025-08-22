@@ -1,0 +1,159 @@
+<template>
+    <div class={highlightClass}>
+        <lightning-card title={title}>
+            <div class="slds-p-around_medium">
+                <template if:true={renderLobAndStateSelector}>
+                    
+                    <!-- LOB Selection -->
+                    <div class="slds-m-bottom_medium">
+                        <div class="slds-form-element" data-field="lob">
+                            <div class="slds-form-element__control">
+                                <lightning-combobox
+                                    id="lobSelector"
+                                    name="lobSelector"
+                                    label="Select LOB"
+                                    placeholder="Choose LOB to add"
+                                    options={availableLobOptions}
+                                    value={selectedLob}
+                                    onchange={handleLobChange}
+                                    required>
+                                </lightning-combobox>
+                            </div>
+                            <div class="slds-form-element__help slds-hide" data-error="lob">Please select a LOB</div>
+                        </div>
+                    </div>
+
+                    <!-- State Selection -->
+                    <div class="slds-m-bottom_medium">
+                        <div class="slds-form-element" data-field="state">
+                            <div class="slds-form-element__control">
+                                <div if:true={isDataLoading} class="slds-spinner_container">
+                                    <lightning-spinner alternative-text="Loading states..." size="small"></lightning-spinner>
+                                </div>
+                                <div if:true={shouldShowNoStatesMessage} class="slds-text-body_small slds-text-color_weak">
+                                    No states available for this carrier.
+                                </div>
+                                <div if:false={isDataLoading}>
+                                    <lightning-combobox
+                                        label="Select state"
+                                        id="stateSelector"
+                                        name="stateSelector"
+                                        placeholder="Choose state to add"
+                                        options={availableStateOptions}
+                                        value={selectedState}
+                                        onchange={handleStateChange}
+                                        required>
+                                    </lightning-combobox>
+                                </div>
+                            </div>
+                            <div class="slds-form-element__help slds-hide" data-error="state">Please select a state</div>
+                        </div>
+                    </div>
+                </template>
+                
+                <div class="slds-m-bottom_medium">
+                    <div class="slds-form-element" data-field="username">
+                        <label class="slds-form-element__label">
+                            <span class="slds-grid slds-grid_align-center slds-gutters_small">
+                                <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
+                                    <abbr class="slds-required" title="required">*</abbr>
+                                    {usernameLabel}
+                                </span>
+                                <span if:true={hasUsernameHelpText} style="padding: 0px; padding-left: 1px">
+                                    <lightning-helptext 
+                                        content={usernameHelperText}
+                                        icon-name="utility:info_alt">
+                                    </lightning-helptext>
+                                </span>
+                            </span>
+                        </label>
+                        <div class="slds-form-element__control">
+                            <lightning-input
+                                type="text"
+                                value={username}
+                                onchange={handleUsernameChange}>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-form-element__help slds-hide" data-error="username">Username is required</div>
+                    </div>
+                </div>
+                
+                <div class="slds-m-bottom_medium">
+                    <div class="slds-form-element" data-field="password">
+                        <label class="slds-form-element__label">
+                            <span class="slds-grid slds-grid_align-center slds-gutters_small">
+                                <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
+                                    <abbr class="slds-required" title="required">*</abbr>
+                                    {passwordLabel}
+                                </span>
+                                <span if:true={hasPasswordHelpText} style="padding: 0px; padding-left: 1px">
+                                    <lightning-helptext 
+                                        content={passwordHelperText}
+                                        icon-name="utility:info_alt">
+                                    </lightning-helptext>
+                                </span>
+                            </span>
+                        </label>
+                        <div class="slds-form-element__control">
+                            <lightning-input
+                                type="password"
+                                value={password}
+                                onchange={handlePasswordChange}>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-form-element__help slds-hide" data-error="password">Password is required</div>
+                    </div>
+                </div>
+
+                <div class="slds-m-bottom_medium" if:true={shouldShowSubcode}>
+                    <div class="slds-form-element" data-field="subcode">
+                        <label class="slds-form-element__label">
+                            <span class="slds-grid slds-grid_align-center slds-gutters_small">
+                                <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
+                                    <abbr class="slds-required" title="required">*</abbr>
+                                    {subcodeLabel}
+                                </span>
+                                <span if:true={hasSubcodeHelpText} style="padding: 0px; padding-left: 1px">
+                                    <lightning-helptext 
+                                        content={subcodeHelperText}
+                                        icon-name="utility:info_alt">
+                                    </lightning-helptext>
+                                </span>
+                            </span>
+                        </label>
+                        <div class="slds-form-element__control">
+                            <lightning-input
+                                type="text"
+                                value={subcode}
+                                onchange={handleSubcodeChange}>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-form-element__help slds-hide" data-error="subcode">{subcodeLabel} is required</div>
+                    </div>
+                </div>
+
+                <!-- General validation error message -->
+                <div if:true={hasGeneralError} class="slds-m-bottom_medium">
+                    <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                        <span class="slds-assistive-text">error</span>
+                        <h2>
+                            <lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                            {generalErrorMessage}
+                        </h2>
+                    </div>
+                </div>
+                
+
+                <div class="slds-m-top_medium" style="display: flex; justify-content: right;">
+                    <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_small" disabled={isSaving}></lightning-button>
+                    <lightning-button 
+                        variant="brand" 
+                        label={saveButtonLabel} 
+                        onclick={handleSave}
+                        disabled={isSaving}>
+                    </lightning-button>
+                </div>
+            </div>
+        </lightning-card>
+    </div>
+</template>
