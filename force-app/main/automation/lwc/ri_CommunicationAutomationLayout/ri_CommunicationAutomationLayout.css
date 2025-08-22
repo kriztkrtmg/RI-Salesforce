@@ -49,7 +49,7 @@
     display: flex;
     align-items: stretch;
     padding: 0.75rem;
-    gap: 2rem;
+    gap: 1rem;
     min-height: 80px;
 }
 
@@ -191,6 +191,32 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* Special styling for date fields */
+.detail-value.date-field {
+    font-size: 0.75rem;
+    max-width: 80px;
+    cursor: help;
+    position: relative;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Use title attribute for tooltip instead of CSS pseudo-elements */
+.detail-value.date-field:hover {
+    overflow: visible;
+    z-index: 1000;
+}
+
+/* Alternative: Use a simple background color change on hover */
+.detail-value.date-field:hover {
+    background-color: #f3f2f2;
+    border-radius: 0.25rem;
+    padding: 0.25rem;
+    margin: -0.25rem;
+}
+
+
 
 .detail-value.not-scheduled {
     color: #706e6b;

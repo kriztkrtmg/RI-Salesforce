@@ -193,7 +193,7 @@
                                                     <div class="detail-column">
                                                         <div class="detail-label">Next Schedule</div>
                                                         <template if:true={automation.Next_Execution_Time__c}>
-                                                            <div class="detail-value">
+                                                            <div class="detail-value date-field" data-full-date={automation.formattedNextExecutionFull} title={automation.formattedNextExecutionFull}>
                                                                 {automation.formattedNextExecution}
                                                             </div>
                                                         </template>
@@ -208,7 +208,7 @@
                                                     <div class="detail-column">
                                                         <div class="detail-label">Last Execution</div>
                                                         <template if:true={automation.Last_Execution_Time__c}>
-                                                            <div class="detail-value">
+                                                            <div class="detail-value date-field" data-full-date={automation.formattedLastExecutionFull} title={automation.formattedLastExecutionFull}>
                                                                 {automation.formattedLastExecution}
                                                             </div>
                                                         </template>

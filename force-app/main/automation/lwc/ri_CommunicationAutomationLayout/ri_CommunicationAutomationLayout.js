@@ -559,8 +559,10 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 ...automation,
                 channels: this.extractChannels(automation),
                 targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
-                formattedNextExecution: this.formatDateTime(automation.Next_Execution_Time__c),
-                formattedLastExecution: this.formatDateTime(automation.Last_Execution_Time__c),
+                formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
+                formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
+                formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
+                formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
                 recordCount: this.getRecordCountForAutomation(automation.Id)
             }));
             
@@ -634,6 +636,43 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     formatDateTime(dateTimeString) {
         if (!dateTimeString) return null;
         
+        try {
+            const date = new Date(dateTimeString);
+            if (isNaN(date.getTime())) return null;
+            
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        } catch (error) {
+            console.error('Error formatting date:', error);
+            return null;
+        }
+    }
+
+    formatDateTimeShort(dateTimeString) {
+        if (!dateTimeString) return null;
+        try {
+            const date = new Date(dateTimeString);
+            if (isNaN(date.getTime())) return null;
+            
+            // Show shorter format: "MM/DD HH:MM AM/PM"
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            const hours = date.getHours();
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            const displayHours = hours % 12 || 12;
+            
+            return `${month}/${day} ${displayHours}:${minutes} ${ampm}`;
+        } catch (error) {
+            console.error('Error formatting date:', error);
+            return null;
+        }
+    }
+
+    formatDateTimeFull(dateTimeString) {
+        if (!dateTimeString) return null;
         try {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
