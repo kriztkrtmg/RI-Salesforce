@@ -6,8 +6,8 @@ private class RI_EnigmaServiceImpl_TEST {
     static void setupTestData() {
         // Create test user
         User testUser = RI_TestUtility.createUser('Test', 'User', profileId);
-        testUser.Username = 'test.user' + System.now().millisecond() + '@yopmail.com';
-        testUser.Email = 'test.user' + System.now().millisecond() + '@yopmail.com';
+        testUser.Username = 'test.user002@yopmail.com';
+        testUser.Email = 'test.user002@yopmail.com';
         testUser.Id = null;
         insert testUser;
 
@@ -49,7 +49,7 @@ private class RI_EnigmaServiceImpl_TEST {
     }
 
     static void insertEnigmaSetting() {
-        User adminUser = [SELECT Id FROM User WHERE LastName = 'Admin' AND Alias = 'admin'];
+        User adminUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
         System.runAs(adminUser) {
             Renegade_Org_Settings__c settings = new Renegade_Org_Settings__c();
             settings.Enigma_Key__c = EncodingUtil.base64Encode(Blob.valueOf('ENIGMAKEY32BYTES1234561234566546'));
@@ -60,8 +60,8 @@ private class RI_EnigmaServiceImpl_TEST {
 
     @isTest static void getRaterEnabledCarriersShouldReturnCarriers() {
         insertEnigmaSetting();
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
-        RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
+        RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();  
         Test.startTest();
         List<RI_EnigmaRaterEnabledCarrier> result = service.getRaterEnabledCarriers(agentId);
         Test.stopTest();
@@ -71,7 +71,7 @@ private class RI_EnigmaServiceImpl_TEST {
 
     @isTest static void getCarriersShouldReturnCarriersWithFilter() {
         insertEnigmaSetting();
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
         RI_CarrierAttributeFilter filter = new RI_CarrierAttributeFilter();
         filter.raterAvailable = 'true';
@@ -84,7 +84,7 @@ private class RI_EnigmaServiceImpl_TEST {
 
     @isTest static void getCredentialsShouldReturnGroupedPayloads() {
         insertEnigmaSetting();
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
         Test.startTest();
         List<RI_EnigmaCredentialPayload> result = service.getCredentials(agentId, 'STILLWATER');
@@ -132,7 +132,7 @@ private class RI_EnigmaServiceImpl_TEST {
 
     @isTest static void saveCredentialShouldInsert() {
         insertEnigmaSetting();
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
         
@@ -171,7 +171,7 @@ private class RI_EnigmaServiceImpl_TEST {
 
     @isTest static void editCredentialShouldUpdateInsertAndSoftDelete() {
         insertEnigmaSetting();
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         Agent_Carrier_Credential__c existingCred = [
             SELECT Id, State__c, Policy_Type__c, Username__c, Password__c, Sub_Code__c FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'STILLWATER' LIMIT 1
         ];
@@ -223,7 +223,7 @@ private class RI_EnigmaServiceImpl_TEST {
 
     @isTest static void deleteCredentialsByPayloadShouldSoftDelete() {
         insertEnigmaSetting();
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
         
         // Get an existing credential to delete
@@ -244,7 +244,7 @@ private class RI_EnigmaServiceImpl_TEST {
 
     @isTest static void getCarrierCodesThatHaveCredentialsShouldReturnCarrierCodes() {
         insertEnigmaSetting();
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
         
         // Create request payload with filters
@@ -268,7 +268,7 @@ private class RI_EnigmaServiceImpl_TEST {
 
     @isTest static void getCarrierCodesThatHaveCredentialsWithNoMatchingCredentials() {
         insertEnigmaSetting();
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
         
         // Create request payload with filters that don't match any existing credentials
@@ -289,7 +289,7 @@ private class RI_EnigmaServiceImpl_TEST {
 
     @isTest static void getCarrierCodesThatHaveCredentialsWithEmptyFilters() {
         insertEnigmaSetting();
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user002@yopmail.com' LIMIT 1].Id;
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
         
         // Create request payload with empty filters

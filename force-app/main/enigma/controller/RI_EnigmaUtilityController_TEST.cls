@@ -14,8 +14,8 @@ private class RI_EnigmaUtilityController_TEST {
     static void setupTestData() {
         // Create test user
         User testUser = RI_TestUtility.createUser('Test', 'User', profileId);
-		testUser.Username = 'test.user' + System.now().millisecond() + '@yopmail.com';
-		testUser.Email = 'test.user' + System.now().millisecond() + '@yopmail.com';
+		testUser.Username = 'test.user003@yopmail.com';
+		testUser.Email = 'test.user003@yopmail.com';
 		testUser.Id = null;
         insert testUser;
 
@@ -69,7 +69,7 @@ private class RI_EnigmaUtilityController_TEST {
     static void testGetRaterEnabledCarriers() {
         insertEnigmaSetting();
 
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id; 
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user003@yopmail.com' LIMIT 1].Id; 
         // Test
         Test.startTest();
         List<RI_EnigmaRaterEnabledCarrier> result = RI_EnigmaUtilityController.getRaterEnabledCarriers(agentId);
@@ -126,8 +126,8 @@ private class RI_EnigmaUtilityController_TEST {
 
         // Create a new user without credentials
         User newTestUser = RI_TestUtility.createUser('Test_No_Credentials', 'User', profileId);
-        newTestUser.Username = 'test.userTest_No_Credentials' + System.now().millisecond() + '@yopmail.com';
-        newTestUser.Email = 'Test_No_Credentials' + System.now().millisecond() + '@yopmail.com';
+        newTestUser.Username = 'test.userTest_No_Credentials009@yopmail.com';
+        newTestUser.Email = 'test.userTest_No_Credentials009@yopmail.com';
         newTestUser.Id = null;
         insert newTestUser;
         
@@ -147,7 +147,7 @@ private class RI_EnigmaUtilityController_TEST {
     static void testCredentialExistsForStateAndLob() {
         insertEnigmaSetting();
         
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user003@yopmail.com' LIMIT 1].Id; 
         
         // Create test payload
         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
@@ -169,7 +169,7 @@ private class RI_EnigmaUtilityController_TEST {
     static void testCredentialExistsForStateAndLobWithNonExistent() {
         insertEnigmaSetting();
         
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user003@yopmail.com' LIMIT 1].Id;
         
         // Create test payload for non-existent combination
         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
@@ -188,7 +188,7 @@ private class RI_EnigmaUtilityController_TEST {
     }
 
     static void insertEnigmaSetting(){
-        User adminUser = [SELECT Id FROM User WHERE LastName = 'Admin' AND  Alias = 'admin'];
+        User adminUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
         System.runAs(adminUser) {
             // Setup test data
             Renegade_Org_Settings__c settings = new Renegade_Org_Settings__c();
