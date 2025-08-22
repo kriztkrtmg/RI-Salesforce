@@ -152,10 +152,10 @@
                                                 <div class="content-section">
                                                     <div class="automation-name">{automation.Name}</div>
                                                     <div class="automation-description">
-                                                        <template if:true={automation.Description__c}>
-                                                            {automation.Description__c}
+                                                        <template if:true={automation.displayDescription}>
+                                                            {automation.displayDescription}
                                                         </template>
-                                                        <template if:false={automation.Description__c}>
+                                                        <template if:false={automation.displayDescription}>
                                                             The description of this automation goes here.
                                                         </template>
                                                     </div>

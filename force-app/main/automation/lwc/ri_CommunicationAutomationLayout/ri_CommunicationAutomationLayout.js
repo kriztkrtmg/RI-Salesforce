@@ -563,7 +563,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
                 formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
                 formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
-                recordCount: this.getRecordCountForAutomation(automation.Id)
+                recordCount: this.getRecordCountForAutomation(automation.Id),
+                displayDescription: automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c
             }));
             
             this.filterAutomations();

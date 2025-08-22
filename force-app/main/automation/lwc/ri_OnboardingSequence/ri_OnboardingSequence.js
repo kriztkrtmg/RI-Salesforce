@@ -18,11 +18,13 @@ export default class RiOnboardingSequence extends LightningElement {
     @track showAddAutomationModal = false;
     @track showRescheduleModal = false;
     @track newExecutionDateTime = '';
+    @track rescheduleReason = '';
     @track isRescheduling = false;
     @track selectedAutomationForReschedule = null;
     @track showTriggerModal = false;
     @track isTriggering = false;
     @track selectedAutomationForTrigger = null;
+    @track triggerReason = '';
 
     // All automations in a single list
     @track allAutomations = [];
@@ -130,7 +132,7 @@ export default class RiOnboardingSequence extends LightningElement {
                     isEnabled: automation.isOnboardingEnabled, // Use the onboarding status
                     formattedExecutionDateTime: formattedExecutionDateTime,
                     executionDate: executionDate, // Store for sorting
-                    displayDescription: automation.description || automation.appliesTo || 'No description'
+                    displayDescription: automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description')
                 };
                 
                 this.allAutomations.push(enhancedAutomation);
@@ -142,7 +144,7 @@ export default class RiOnboardingSequence extends LightningElement {
                     isEnabled: automation.isOnboardingEnabled || true, // Default to true if not set
                     formattedExecutionDateTime: automation.formattedExecutionDate || '',
                     executionDate: null,
-                    displayDescription: automation.description || automation.appliesTo || 'No description'
+                    displayDescription: automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description')
                 };
                 this.allAutomations.push(enhancedAutomation);
             }
@@ -362,36 +364,165 @@ export default class RiOnboardingSequence extends LightningElement {
     }
 
     handleExecutionDateTimeChange(event) {
-        this.newExecutionDateTime = event.target.value;
+        this.newExecutionDateTime = event.detail.value;
+        this.clearFieldError('executionDateTime');
+        
+        // Real-time validation for past dates
+        if (this.newExecutionDateTime) {
+            try {
+                const selectedDateTime = new Date(this.newExecutionDateTime);
+                const currentDateTime = new Date();
+                
+                // Check if the date is valid
+                if (isNaN(selectedDateTime.getTime())) {
+                    this.showFieldError('executionDateTime', 'Please enter a valid date and time');
+                    return;
+                }
+                
+                const minimumBuffer = 5 * 60 * 1000; // 5 minutes in milliseconds
+                
+                if (selectedDateTime <= currentDateTime) {
+                    this.showFieldError('executionDateTime', 'Execution date and time must be in the future');
+                } else if (selectedDateTime.getTime() - currentDateTime.getTime() < minimumBuffer) {
+                    this.showFieldError('executionDateTime', 'Execution time must be at least 5 minutes in the future');
+                }
+            } catch (error) {
+                console.error('Error validating execution date:', error);
+                this.showFieldError('executionDateTime', 'Please enter a valid date and time');
+            }
+        }
+    }
+
+    handleRescheduleReasonChange(event) {
+        this.rescheduleReason = event.detail.value;
+        this.clearFieldError('rescheduleReason');
+    }
+
+    handleTriggerReasonChange(event) {
+        this.triggerReason = event.detail.value;
+        this.clearFieldError('triggerReason');
+    }
+
+    showFieldError(fieldId, message) {
+        const errorElement = this.template.querySelector(`[data-id="${fieldId}-error"]`);
+        const inputElement = this.template.querySelector(`[data-id="${fieldId}"]`);
+        
+        if (errorElement) {
+            errorElement.textContent = message;
+            errorElement.classList.add('slds-text-color_error');
+        }
+        
+        if (inputElement) {
+            inputElement.classList.add('slds-has-error');
+        }
+    }
+
+    clearFieldError(fieldId) {
+        const errorElement = this.template.querySelector(`[data-id="${fieldId}-error"]`);
+        const inputElement = this.template.querySelector(`[data-id="${fieldId}"]`);
+        
+        if (errorElement) {
+            errorElement.textContent = '';
+            errorElement.classList.remove('slds-text-color_error');
+        }
+        
+        if (inputElement) {
+            inputElement.classList.remove('slds-has-error');
+        }
     }
 
     handleCloseRescheduleModal() {
         this.showRescheduleModal = false;
         this.newExecutionDateTime = '';
+        this.rescheduleReason = '';
         this.selectedAutomationForReschedule = null;
     }
 
     async handleConfirmReschedule() {
         if (!this.newExecutionDateTime) {
-            this.showToast('Error', 'Please select a new execution date and time', 'error');
+            this.showFieldError('executionDateTime', 'Please select a new execution date and time');
+            return;
+        }
+
+        // Validate that the execution date is not in the past
+        try {
+            const selectedDateTime = new Date(this.newExecutionDateTime);
+            const currentDateTime = new Date();
+            
+            // Check if the date is valid
+            if (isNaN(selectedDateTime.getTime())) {
+                this.showFieldError('executionDateTime', 'Please enter a valid date and time');
+                return;
+            }
+            
+            const minimumBuffer = 5 * 60 * 1000; // 5 minutes in milliseconds
+            
+            if (selectedDateTime <= currentDateTime) {
+                this.showFieldError('executionDateTime', 'Execution date and time must be in the future');
+                return;
+            }
+            
+            // Check if the time is at least 5 minutes in the future
+            if (selectedDateTime.getTime() - currentDateTime.getTime() < minimumBuffer) {
+                this.showFieldError('executionDateTime', 'Execution time must be at least 5 minutes in the future');
+                return;
+            }
+        } catch (error) {
+            console.error('Error validating execution date:', error);
+            this.showFieldError('executionDateTime', 'Please enter a valid date and time');
+            return;
+        }
+
+        if (!this.rescheduleReason || this.rescheduleReason.trim() === '') {
+            this.showFieldError('rescheduleReason', 'Please provide a reason for rescheduling the automation');
             return;
         }
 
         this.isRescheduling = true;
-        
+        this.clearFieldError('executionDateTime');
+        this.clearFieldError('rescheduleReason');
+
         try {
-            // Call Apex method to reschedule automation
-            await rescheduleAutomation({
+            // Validate that we have the required data
+            if (!this.selectedAutomationForReschedule || !this.selectedAutomationForReschedule.id) {
+                throw new Error('No automation selected for rescheduling');
+            }
+
+            if (!this.recordId) {
+                throw new Error('No record ID available');
+            }
+
+            console.log('Rescheduling automation with data:', {
                 automationId: this.selectedAutomationForReschedule.id,
                 recordId: this.recordId,
-                newExecutionDateTime: this.newExecutionDateTime
+                newExecutionDateTime: this.newExecutionDateTime,
+                rescheduleReason: this.rescheduleReason
             });
-            this.showToast('Success', 'Automation rescheduled successfully!', 'success');
+
+            // Call Apex method to reschedule automation
+            if (typeof rescheduleAutomation !== 'function') {
+                throw new Error('rescheduleAutomation method is not available');
+            }
+
+            const result = await rescheduleAutomation({
+                automationId: this.selectedAutomationForReschedule.id,
+                recordId: this.recordId,
+                newExecutionDateTime: this.newExecutionDateTime,
+                rescheduleReason: this.rescheduleReason
+            });
+
+            console.log('Reschedule result:', result);
+            this.showToast('Success', 'Automation rescheduled successfully', 'success');
             this.handleCloseRescheduleModal();
             this.loadAutomations(); // Reload to show updated data
         } catch (error) {
             console.error('Error rescheduling automation:', error);
-            this.showToast('Error', error.body?.message || 'Failed to reschedule automation', 'error');
+            console.error('Error details:', {
+                message: error.message,
+                body: error.body,
+                stack: error.stack
+            });
+            this.showToast('Error', error.body?.message || error.message || 'Failed to reschedule automation', 'error');
         } finally {
             this.isRescheduling = false;
         }
@@ -400,26 +531,35 @@ export default class RiOnboardingSequence extends LightningElement {
     handleCloseTriggerModal() {
         this.showTriggerModal = false;
         this.selectedAutomationForTrigger = null;
+        this.triggerReason = '';
     }
 
-    async handleConfirmTrigger() {
-        this.isTriggering = true;
-        
-        try {
-            // Call Apex method to trigger automation immediately
-            await triggerAutomationImmediately({
-                automationId: this.selectedAutomationForTrigger.id,
-                recordId: this.recordId
-            });
-            this.showToast('Success', 'Automation triggered successfully!', 'success');
-            this.handleCloseTriggerModal();
-            this.loadAutomations(); // Reload to show updated data
-        } catch (error) {
-            console.error('Error triggering automation:', error);
-            this.showToast('Error', error.body?.message || 'Failed to trigger automation', 'error');
-        } finally {
-            this.isTriggering = false;
+    handleConfirmTrigger() {
+        if (!this.triggerReason || this.triggerReason.trim() === '') {
+            this.showFieldError('triggerReason', 'Please provide a reason for triggering the automation');
+            return;
         }
+
+        this.isTriggering = true;
+        this.clearFieldError('triggerReason');
+
+        triggerAutomationImmediately({
+            automationId: this.selectedAutomationForTrigger.id,
+            recordId: this.recordId,
+            triggerReason: this.triggerReason
+        })
+            .then(result => {
+                this.showToast('Success', 'Automation triggered successfully', 'success');
+                this.handleCloseTriggerModal();
+                this.loadAutomations();
+            })
+            .catch(error => {
+                console.error('Error triggering automation:', error);
+                this.showToast('Error', error.body?.message || error.message || 'Error triggering automation', 'error');
+            })
+            .finally(() => {
+                this.isTriggering = false;
+            });
     }
 
     async triggerAutomationNow(automation) {

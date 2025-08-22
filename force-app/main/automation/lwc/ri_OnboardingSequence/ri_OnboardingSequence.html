@@ -215,24 +215,48 @@
                         <!-- New Schedule Form -->
                         <div class="slds-form">
                             <div class="slds-form-element slds-m-bottom_medium">
-                                <label class="slds-form-element__label">
+                                <label class="slds-form-element__label" for="executionDateTime">
                                     <abbr class="slds-required" title="required">*</abbr>
                                     New Execution Date & Time
                                 </label>
                                 <div class="slds-form-element__control">
                                     <div class="datetime-input-container">
                                         <lightning-input
-                                            type="datetime-local"
+                                            type="datetime"
+                                            id="executionDateTime"
+                                            name="executionDateTime"
                                             value={newExecutionDateTime}
                                             onchange={handleExecutionDateTimeChange}
-                                            required
                                             class="datetime-input"
+                                            required
+                                            data-id="executionDateTime"
                                         ></lightning-input>
-                                        <div class="datetime-hint">
-                                            <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
-                                            Select a future date and time for the new automation
-                                        </div>
                                     </div>
+                                    <div class="datetime-hint">
+                                        <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                        <span>Select when you want this automation to run for this specific record</span>
+                                    </div>
+                                    <div class="slds-form-element__help" data-id="executionDateTime-error"></div>
+                                </div>
+                            </div>
+
+                            <div class="slds-form-element slds-m-bottom_medium">
+                                <label class="slds-form-element__label" for="rescheduleReason">
+                                    <abbr class="slds-required" title="required">*</abbr>
+                                    Reschedule Reason
+                                </label>
+                                <div class="slds-form-element__control">
+                                    <lightning-textarea
+                                        id="rescheduleReason"
+                                        name="rescheduleReason"
+                                        value={rescheduleReason}
+                                        onchange={handleRescheduleReasonChange}
+                                        placeholder="Enter the reason for rescheduling this automation..."
+                                        rows="3"
+                                        required
+                                        data-id="rescheduleReason"
+                                    ></lightning-textarea>
+                                    <div class="slds-form-element__help" data-id="rescheduleReason-error"></div>
                                 </div>
                             </div>
                         </div>
@@ -248,7 +272,6 @@
                                     <li>A new record-specific automation will be created</li>
                                     <li>The original automation will be skipped for this record</li>
                                     <li>The new automation will run once at the specified time</li>
-                                    <li>No agent or agency filters will be applied to the new automation</li>
                                 </ul>
                             </div>
                         </div>
@@ -336,6 +359,29 @@
                             </div>
                         </div>
 
+                        <!-- Trigger Reason -->
+                        <div class="slds-form slds-m-top_large">
+                            <div class="slds-form-element slds-m-bottom_medium">
+                                <label class="slds-form-element__label" for="triggerReason">
+                                    <abbr class="slds-required" title="required">*</abbr>
+                                    Trigger Reason
+                                </label>
+                                <div class="slds-form-element__control">
+                                    <lightning-textarea
+                                        id="triggerReason"
+                                        name="triggerReason"
+                                        value={triggerReason}
+                                        onchange={handleTriggerReasonChange}
+                                        placeholder="Enter the reason for triggering this automation..."
+                                        rows="3"
+                                        required
+                                        data-id="triggerReason"
+                                    ></lightning-textarea>
+                                    <div class="slds-form-element__help" data-id="triggerReason-error"></div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- What Will Happen -->
                         <div class="what-will-happen slds-m-top_large">
                             <div class="slds-text-heading_small slds-m-bottom_small">
@@ -348,7 +394,6 @@
                                     <li>The automation will execute immediately</li>
                                     <li>All email, SMS, and task actions will be triggered</li>
                                     <li>The temporary automation will be deactivated after execution</li>
-                                    <li>No agent or agency filters will be applied</li>
                                 </ul>
                             </div>
                         </div>

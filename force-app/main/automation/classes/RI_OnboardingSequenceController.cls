@@ -149,6 +149,10 @@ public with sharing class RI_OnboardingSequenceController {
         public String statusClass;
         @AuraEnabled
         public Boolean isOnboardingEnabled;
+        @AuraEnabled
+        public Boolean isReschedule;
+        @AuraEnabled
+        public String rescheduleReason;
     }
 
     /**
@@ -166,24 +170,44 @@ public with sharing class RI_OnboardingSequenceController {
      * @param automationId The ID of the automation to reschedule
      * @param recordId The ID of the record
      * @param newExecutionDateTime The new execution date and time
+     * @param rescheduleReason The reason for rescheduling
      * @return String The ID of the new automation
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     @AuraEnabled
-    public static String rescheduleAutomation(String automationId, String recordId, String newExecutionDateTime) {
+    public static String rescheduleAutomation(
+        String automationId,
+        String recordId,
+        String newExecutionDateTime,
+        String rescheduleReason
+    ) {
         try {
             Logger.info(
-                'Rescheduling automation: ' + automationId + ' for record: ' + recordId + ' to: ' + newExecutionDateTime
+                'Rescheduling automation: ' +
+                    automationId +
+                    ' for record: ' +
+                    recordId +
+                    ' to: ' +
+                    newExecutionDateTime +
+                    ' with reason: ' +
+                    rescheduleReason
             );
 
             // If executionDateTime is null, use immediate batch instead of creating new automation
             if (String.isBlank(newExecutionDateTime)) {
                 Logger.info('Using immediate batch for null execution date');
-                Boolean success = triggerAutomationImmediately(automationId, recordId);
+                Boolean success = triggerAutomationImmediately(automationId, recordId, rescheduleReason);
                 return success ? 'IMMEDIATE_BATCH_QUEUED' : null;
             }
 
             // Otherwise, create a record-specific automation for future execution
-            return createRecordSpecificAutomation(automationId, recordId, newExecutionDateTime, false);
+            return createRecordSpecificAutomation(
+                automationId,
+                recordId,
+                newExecutionDateTime,
+                false,
+                rescheduleReason
+            );
         } catch (Exception e) {
             Logger.error('Error rescheduling automation: ' + e.getMessage(), e);
             throw new AuraHandledException('Error rescheduling automation: ' + e.getMessage());
@@ -196,6 +220,7 @@ public with sharing class RI_OnboardingSequenceController {
      * @param recordId The ID of the record
      * @param executionDateTime The execution date and time (null for immediate execution)
      * @param isImmediate Whether this is for immediate execution
+     * @param rescheduleReason The reason for rescheduling (optional)
      * @return String The ID of the new automation
      */
     @AuraEnabled
@@ -204,13 +229,15 @@ public with sharing class RI_OnboardingSequenceController {
         String automationId,
         String recordId,
         String executionDateTime,
-        Boolean isImmediate
+        Boolean isImmediate,
+        String rescheduleReason
     ) {
         return RI_CommAutomationRecordSpecificHelper.createRecordSpecificAutomation(
             automationId,
             recordId,
             executionDateTime,
-            isImmediate
+            isImmediate,
+            rescheduleReason
         );
     }
 
@@ -218,13 +245,19 @@ public with sharing class RI_OnboardingSequenceController {
      * @description Triggers an automation immediately for a specific record
      * @param automationId The ID of the automation to trigger
      * @param recordId The ID of the record
+     * @param triggerReason The reason for triggering the automation
      * @return Boolean True if successful
      */
     @AuraEnabled
-    public static Boolean triggerAutomationImmediately(String automationId, String recordId) {
+    public static Boolean triggerAutomationImmediately(String automationId, String recordId, String triggerReason) {
         try {
             Logger.info(
-                'Triggering automation immediately for automation ID: ' + automationId + ', record ID: ' + recordId
+                'Triggering automation immediately for automation ID: ' +
+                    automationId +
+                    ', record ID: ' +
+                    recordId +
+                    ' with reason: ' +
+                    triggerReason
             );
 
             if (String.isBlank(automationId) || String.isBlank(recordId)) {
@@ -232,11 +265,16 @@ public with sharing class RI_OnboardingSequenceController {
                 return false;
             }
 
-            // Execute the immediate batch with single record ID
-            Database.executeBatch(new RI_CommAutomationImmediateBatch(automationId, recordId), 1);
+            // Create a temporary automation for immediate execution with the trigger reason
+            String tempAutomationId = createRecordSpecificAutomation(automationId, recordId, null, true, triggerReason);
 
             Logger.info(
-                'Immediate batch queued successfully for automation: ' + automationId + ', record: ' + recordId
+                'Immediate automation created successfully: ' +
+                    tempAutomationId +
+                    ' for automation: ' +
+                    automationId +
+                    ', record: ' +
+                    recordId
             );
             return true;
         } catch (Exception e) {

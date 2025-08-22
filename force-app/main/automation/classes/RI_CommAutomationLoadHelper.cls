@@ -23,6 +23,8 @@ public with sharing class RI_CommAutomationLoadHelper {
                     Is_Active__c,
                     Description__c,
                     Where_Clause__c,
+                    Is_Reschedule__c,
+                    Reschedule_Reason__c,
                     (
                         SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                         FROM Email_Automations__r
@@ -234,6 +236,8 @@ public with sharing class RI_CommAutomationLoadHelper {
                     Where_Clause__c,
                     Last_Execution_Time__c,
                     Next_Execution_Time__c,
+                    Is_Reschedule__c,
+                    Reschedule_Reason__c,
                     (
                         SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                         FROM Email_Automations__r

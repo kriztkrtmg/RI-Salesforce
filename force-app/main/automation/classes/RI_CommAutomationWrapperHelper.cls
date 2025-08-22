@@ -34,6 +34,12 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Where clause for the automation */
         @AuraEnabled
         public String whereClause { get; set; }
+        /** @description Whether this automation is a rescheduled version */
+        @AuraEnabled
+        public Boolean isReschedule { get; set; }
+        /** @description Reason for rescheduling this automation */
+        @AuraEnabled
+        public String rescheduleReason { get; set; }
 
         // Email configuration
         /** @description Whether email automation is enabled */

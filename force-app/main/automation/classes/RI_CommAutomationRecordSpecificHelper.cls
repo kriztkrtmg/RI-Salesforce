@@ -9,6 +9,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
      * @param recordId The ID of the specific record
      * @param executionDateTime The execution date/time (optional for immediate execution)
      * @param isImmediate Whether to execute immediately
+     * @param rescheduleReason The reason for rescheduling (optional)
      * @return String The ID of the new automation
      */
     @AuraEnabled
@@ -17,16 +18,25 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
         String automationId,
         String recordId,
         String executionDateTime,
-        Boolean isImmediate
+        Boolean isImmediate,
+        String rescheduleReason
     ) {
         try {
             Logger.info('=== CREATING RECORD-SPECIFIC AUTOMATION ===');
             Logger.info('Automation ID: ' + automationId);
             Logger.info('Record ID: ' + recordId);
             Logger.info('Is Immediate: ' + isImmediate);
+            Logger.info('Reschedule Reason: ' + rescheduleReason);
 
             // Get the original automation
             Communication_Automation__c originalAutomation = loadOriginalAutomation(automationId);
+
+            // Check if this is already a rescheduled automation
+            if (originalAutomation.Is_Reschedule__c == true) {
+                throw new AuraHandledException(
+                    'Cannot reschedule an automation that has already been rescheduled. Please use the original automation for rescheduling.'
+                );
+            }
 
             // Parse the execution date/time and prepare automation details
             AutomationExecutionDetails executionDetails = prepareExecutionDetails(
@@ -42,7 +52,8 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
             Communication_Automation__c newAutomation = createNewAutomation(
                 originalAutomation,
                 executionDetails,
-                recordSpecificWhereClause
+                recordSpecificWhereClause,
+                rescheduleReason
             );
 
             // Clone the related automation records
@@ -87,6 +98,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                 Next_Execution_Time__c,
                 Description__c,
                 Where_Clause__c,
+                Is_Reschedule__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -178,12 +190,15 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
      * @param originalAutomation The original automation
      * @param executionDetails The execution details
      * @param recordSpecificWhereClause The record-specific where clause
+     * @param rescheduleReason The reason for rescheduling (optional)
      * @return Communication_Automation__c The new automation
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private static Communication_Automation__c createNewAutomation(
         Communication_Automation__c originalAutomation,
         AutomationExecutionDetails executionDetails,
-        String recordSpecificWhereClause
+        String recordSpecificWhereClause,
+        String rescheduleReason
     ) {
         if (!Schema.sObjectType.Communication_Automation__c.isCreateable()) {
             throw new AuraHandledException('You do not have permission to create automations.');
@@ -198,7 +213,9 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
             Next_Execution_Time__c = executionDetails.executionTime, // Set next execution time to the same as execution time
             Is_Active__c = true,
             Description__c = executionDetails.automationDescription,
-            Where_Clause__c = recordSpecificWhereClause
+            Where_Clause__c = recordSpecificWhereClause,
+            Is_Reschedule__c = true, // Mark as rescheduled automation
+            Reschedule_Reason__c = rescheduleReason // Add reschedule reason
         );
 
         try {

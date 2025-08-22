@@ -891,6 +891,31 @@ export default class RI_AddAutomationModal extends LightningElement {
         if (this.fieldErrors.executionTime) {
             this.fieldErrors.executionTime = '';
         }
+        
+        // Validate that the execution time is not in the past
+        if (this.executionTime) {
+            try {
+                const selectedDateTime = new Date(this.executionTime);
+                const currentDateTime = new Date();
+                
+                // Check if the date is valid
+                if (isNaN(selectedDateTime.getTime())) {
+                    this.fieldErrors.executionTime = 'Please enter a valid date and time';
+                    return;
+                }
+                
+                const minimumBuffer = 5 * 60 * 1000; // 5 minutes in milliseconds
+                
+                if (selectedDateTime <= currentDateTime) {
+                    this.fieldErrors.executionTime = 'Execution time must be in the future';
+                } else if (selectedDateTime.getTime() - currentDateTime.getTime() < minimumBuffer) {
+                    this.fieldErrors.executionTime = 'Execution time must be at least 5 minutes in the future';
+                }
+            } catch (error) {
+                console.error('Error validating execution time:', error);
+                this.fieldErrors.executionTime = 'Please enter a valid date and time';
+            }
+        }
     }
 
     handleIsActiveChange(event) {
@@ -1654,6 +1679,38 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.fieldErrors.executionTime = 'Execution Time is required for Daily frequency.';
             errorMessages.push('• Execution Time is required for Daily frequency');
             hasErrors = true;
+        }
+
+        // Validate that execution time is not in the past
+        if (this.executionTime) {
+            try {
+                const selectedDateTime = new Date(this.executionTime);
+                const currentDateTime = new Date();
+                
+                // Check if the date is valid
+                if (isNaN(selectedDateTime.getTime())) {
+                    this.fieldErrors.executionTime = 'Please enter a valid date and time';
+                    errorMessages.push('• Please enter a valid date and time');
+                    hasErrors = true;
+                } else {
+                    const minimumBuffer = 5 * 60 * 1000; // 5 minutes in milliseconds
+                    
+                    if (selectedDateTime <= currentDateTime) {
+                        this.fieldErrors.executionTime = 'Execution time must be in the future';
+                        errorMessages.push('• Execution time must be in the future');
+                        hasErrors = true;
+                    } else if (selectedDateTime.getTime() - currentDateTime.getTime() < minimumBuffer) {
+                        this.fieldErrors.executionTime = 'Execution time must be at least 5 minutes in the future';
+                        errorMessages.push('• Execution time must be at least 5 minutes in the future');
+                        hasErrors = true;
+                    }
+                }
+            } catch (error) {
+                console.error('Error validating execution time:', error);
+                this.fieldErrors.executionTime = 'Please enter a valid date and time';
+                errorMessages.push('• Please enter a valid date and time');
+                hasErrors = true;
+            }
         }
 
         if (!this.enableEmail && !this.enableSMS && !this.enableTask) {

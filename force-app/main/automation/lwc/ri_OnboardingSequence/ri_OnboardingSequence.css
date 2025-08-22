@@ -497,3 +497,38 @@ lightning-button-icon[type="button"] {
     color: #856404;
     margin: 0;
 }
+
+/* Field Error Message Styles */
+.slds-form-element__help[data-id$="-error"] {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    min-height: 1rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.slds-form-element__help[data-id$="-error"].slds-text-color_error {
+    color: #c23934;
+    font-weight: 500;
+    animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+}
+
+/* Error state for input fields */
+lightning-input[data-id="executionDateTime"].slds-has-error,
+lightning-textarea[data-id="rescheduleReason"].slds-has-error,
+lightning-textarea[data-id="triggerReason"].slds-has-error {
+    --slds-c-input-color-border: #c23934;
+    --slds-c-input-color-border-focus: #c23934;
+}
+
+/* Error state styling for textarea */
+lightning-textarea.slds-has-error {
+    --slds-c-textarea-color-border: #c23934;
+    --slds-c-textarea-color-border-focus: #c23934;
+}

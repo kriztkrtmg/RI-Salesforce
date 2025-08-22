@@ -48,6 +48,8 @@ public with sharing class RI_OnboardingSequenceHelper {
                 Where_Clause__c,
                 Last_Execution_Time__c,
                 Next_Execution_Time__c,
+                Is_Reschedule__c,
+                Reschedule_Reason__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -266,6 +268,8 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.formattedExecutionDate = formatExecutionDate(automation.Execution_Time__c);
         data.statusClass = getStatusClass(automation);
         data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
+        data.isReschedule = automation.Is_Reschedule__c;
+        data.rescheduleReason = automation.Reschedule_Reason__c;
 
         // Set email configuration if available
         if (!automation.Email_Automations__r.isEmpty()) {
