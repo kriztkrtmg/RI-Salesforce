@@ -1,106 +1,118 @@
 <template>
     <div class="document-management-container">
         <div class="header">
-            <h1 class="page-title">Upload / Request Documents</h1>
+            <h1 class="page-title">Request / Upload Documents</h1>
             <p class="page-description">
                 Select all the documents applicable for the policy. All required fields are marked
                 as (*)
             </p>
         </div>
         <div class="main-content">
-            <div class="document-table-container">
-                <table class="document-table">
-                    <thead>
-                        <tr>
-                            <th>Document name</th>
-                            <th>Status</th>
-                            <th>Uploaded/Requested date</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <template for:each={allDocumentTypes} for:item="document" for:index="index">
-                            <tr key={document.name} class="document-row">
-                                <td class="document-name">
-                                    {document.name}
-                                    <template if:true={document.isRequired}>
-                                        <span class="required-indicator">*</span>
-                                    </template>
-                                </td>
-                                <td class="document-status">
-                                    <template if:true={document.status}>
-                                        <span class={document.statusClass}>
-                                            {document.statusText}
-                                        </span>
-                                    </template>
-                                    <template if:false={document.status}>
-                                        <span class="status-pending">-</span>
-                                    </template>
-                                </td>
-                                <td class="document-date">{document.date}</td>
-                                <td>
-                                    <div class="document-actions">
-                                        <template if:true={document.isUploaded}>
-                                            <lightning-button-icon
-                                                icon-name="utility:delete"
-                                                variant="bare"
-                                                alternative-text="Delete"
-                                                data-id={document._tempId}
-                                                onclick={handleDeleteDocument}
-                                                class="delete-button"
-                                            ></lightning-button-icon>
-                                        </template>
-
-                                        <template if:true={document.isPending}>
-                                            <label>
-                                                <input
-                                                    type="file"
-                                                    hidden
-                                                    accept={fileAccept}
-                                                    onchange={handleFileChange}
-                                                    multiple={isMultiple}
-                                                    required={document.isRequired}
-                                                    data-id={document._tempId}
-                                                ></input>
-                                                <div class="action-button">Upload</div>
-                                            </label>
-                                        </template>
-                                    </div>
-                                </td>
+            <div class="left-content">
+                <div>
+                    <c-ri-_-document-request-section
+                        documents={availableDocuments}
+                        policy-id={policy.Id}
+                        ondocumentsrequested={handleDocumentsRequested}
+                        onclose={handleCloseDocumentRequestModal}
+                    ></c-ri-_-document-request-section>
+                </div>
+                <div class="document-table-container">
+                    <table class="document-table">
+                        <thead>
+                            <tr>
+                                <th>Document name</th>
+                                <th>Status</th>
+                                <th>Uploaded/Requested date</th>
+                                <th>Actions</th>
                             </tr>
-                        </template>
-                    </tbody>
-                </table>
-                <div class="upload-cta" onclick={handleOpenUploadModal}>
-                    <span>Upload New Document</span>
+                        </thead>
+                        <tbody>
+                            <template for:each={allDocumentTypes} for:item="document" for:index="index">
+                                <tr key={document.name} class="document-row">
+                                    <td class="document-name">
+                                        {document.name}
+                                        <template if:true={document.isRequired}>
+                                            <span class="required-indicator">*</span>
+                                        </template>
+                                    </td>
+                                    <td class="document-status">
+                                        <template if:true={document.status}>
+                                            <span class={document.statusClass}>
+                                                {document.statusText}
+                                            </span>
+                                        </template>
+                                        <template if:false={document.status}>
+                                            <span class="status-pending">-</span>
+                                        </template>
+                                    </td>
+                                    <td class="document-date">{document.date}</td>
+                                    <td>
+                                        <div class="document-actions">
+                                            <template if:true={document.isUploaded}>
+                                                <lightning-button-icon
+                                                    icon-name="utility:delete"
+                                                    variant="bare"
+                                                    alternative-text="Delete"
+                                                    data-id={document._tempId}
+                                                    onclick={handleDeleteDocument}
+                                                    class="delete-button"
+                                                ></lightning-button-icon>
+                                            </template>
+
+                                            <template if:true={document.isPending}>
+                                                <label>
+                                                    <input
+                                                        type="file"
+                                                        hidden
+                                                        accept={fileAccept}
+                                                        onchange={handleFileChange}
+                                                        multiple={isMultiple}
+                                                        required={document.isRequired}
+                                                        data-id={document._tempId}
+                                                    ></input>
+                                                    <div class="action-button">Upload</div>
+                                                </label>
+                                            </template>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                    
                 </div>
             </div>
             <div class="sidebar">
                 <div class="action-buttons">
-                    <button class="primary-button" onclick={handleRequestDocumentsFromInsured}>
+                    <!-- <button class="primary-button" onclick={handleRequestDocumentsFromInsured}>
                         Request Documents From Insured
                     </button>
-                    
+                     -->
                     <c-ri-_-compliance-documents-e-sign 
                         record-id={policy.Id} 
                         object-api-name="VRNA__Policy__c"
                         onesignrequested={handleESignRequested}
                     >
                         <button class="secondary-button esign-request-button">
-                            Send E-Sign Request
+                            Send Signed Application for E-Sign
                         </button>
                     </c-ri-_-compliance-documents-e-sign>
+
+                    <button class="secondary-button" onclick={handleOpenUploadModal}>
+                        <span>Upload Other Documents</span>
+                    </button>
                 </div>
             </div>
         </div>
 
         <div class="bottom-navigation">
             <template if:false={isLoading}>
-                <button class="next-button" onclick={handleNext}>Next</button>
+                <button class="next-button" onclick={handleNext}>Save and Continue</button>
             </template>
             <template if:true={isLoading}>
                 <button class="next-button" disabled>
-                    Processing...
+                    Saving...
                 </button>
             </template>
         </div>
@@ -131,7 +143,8 @@
                 <h2 class="modal-title">Upload New Document</h2>
                 <c-ri_document-uploader
                     record-id={policy.Id}
-                    show-document-type="true"
+                    document-type="OTH"
+                    show-document-type={falseValue}
                     show-upload-button="true"
                     show-uploaded-documents={falseValue}
                     show-error-and-ommission-toggle={falseValue}

@@ -11,6 +11,13 @@
   gap: 2rem;
 }
 
+.left-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
 .header {
   margin-bottom: 2rem;
 }
@@ -202,7 +209,7 @@
 
 .bottom-navigation {
   position: fixed;
-  width: 100%;
+  width: -webkit-fill-available;
   display: flex;
   justify-content: flex-end;
   padding-right: 40px;

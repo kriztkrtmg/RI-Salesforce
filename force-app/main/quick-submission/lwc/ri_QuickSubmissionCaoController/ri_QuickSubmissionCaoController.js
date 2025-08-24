@@ -6,7 +6,7 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
 
     get entryModeOptions() {
         return [
-            { label: 'Add details manually', value: 'manual' },
+            { label: 'Create a new account', value: 'manual' },
             { label: 'Start with an existing account', value: 'existing' }
         ];
     }

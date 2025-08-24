@@ -263,7 +263,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     
     return this.documentRequirements.filter(doc => {
       const status = this.determineDocumentStatus(doc);
-      return status === this.STATUS.PENDING;
+      return status === this.STATUS.PENDING && doc.genCode !== 'SIGNAPP';
     });
   }
 

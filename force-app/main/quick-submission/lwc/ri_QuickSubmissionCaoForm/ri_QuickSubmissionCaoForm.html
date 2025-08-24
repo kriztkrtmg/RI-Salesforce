@@ -30,11 +30,11 @@
         </div>
         <div class="bottom-navigation">
             <template if:false={isLoading}>
-                <button class="next-button" type="submit">Continue</button>
+                <button class="next-button" type="submit">Save and Continue</button>
             </template>
             <template if:true={isLoading}>
                 <button class="next-button" disabled>
-                    Processing...
+                    Saving...
                 </button>
             </template>
         </div>

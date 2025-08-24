@@ -42,6 +42,10 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         return formData;
     }
 
+    get now() {
+        return new Date().toISOString().split('T')[0];
+    }
+
     setFormData(data) {
         this.policyData = { ...data };
     }

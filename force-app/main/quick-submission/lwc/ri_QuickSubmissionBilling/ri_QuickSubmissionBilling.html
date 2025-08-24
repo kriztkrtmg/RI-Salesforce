@@ -24,6 +24,7 @@
                         value={localFormData.initialPremiumAmount}
                         onchange={handleFieldChange}
                         required
+                        min="0.1"
                         type="currency"
                         placeholder="Enter Initial Premium Amount"
                         message-when-value-missing="Initial Premium Amount is required"
@@ -48,6 +49,7 @@
                         value={localFormData.initialAmountCollected}
                         onchange={handleFieldChange}
                         required
+                        min="0.1"
                         type="currency"
                         placeholder="Enter Initial Amount Collected"
                         message-when-value-missing="Initial Amount Collected is required"
@@ -55,7 +57,6 @@
                     ></lightning-input>
 
                     <div>
-
                         <lightning-input
                             type="checkbox"
                             label="Billed via Broker?"
