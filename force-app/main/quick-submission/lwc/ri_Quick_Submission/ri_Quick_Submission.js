@@ -6,7 +6,6 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     @api recordId;
     
     @track currentStepIndex = 0;
-    @track isLoading = false;
     
     @track account = null;
     @track policy = null;
@@ -82,23 +81,6 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         });
     }
 
-    handleBackClick() {
-        if (this.currentStepIndex > 0) {
-            this.currentStepIndex = this.currentStepIndex - 1;
-        }
-    }
-    
-    handleFileUpload(event) {
-        const files = event.detail.files;
-        this.uploadedFiles = files;
-        this.showToast("Success", `${files.length} file(s) uploaded successfully`, "success");
-    }
-    
-    // Handle close
-    handleClose() {
-        this.dispatchEvent(new CustomEvent('close'));
-    }
-    
     showToast(title, message, variant) {
         const event = new ShowToastEvent({
             title: title,

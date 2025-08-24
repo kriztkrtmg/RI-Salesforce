@@ -35,6 +35,7 @@
                 onchange={handleFieldChange}
                 type="date"
                 required
+                min={policyData.policyBoundDate}
                 message-when-value-missing="Effective Date is required"
             ></lightning-input>
 
@@ -58,7 +59,7 @@
                 onchange={handleFieldChange}
                 type="date"
                 required
-                min={policyData.policyBoundDate}
+                max={now}
                 message-when-value-missing="Policy Bound Date is required"
             ></lightning-input>
 
@@ -83,21 +84,9 @@
                 formatter="currency"
                 required
                 step="0.01"
-                min="0"
+                min="0.1"
                 message-when-value-missing="Premium is required"
             ></lightning-input>
-            
-
-            <div class="full-width">
-                <lightning-textarea
-                    name="wonQuoteOtherDetails"
-                    data-id="wonQuoteOtherDetails"
-                    label="Won Quote Other Details"
-                    value={policyData.wonQuoteOtherDetails}
-                    onchange={handleFieldChange}
-                    rows="3"
-                ></lightning-textarea>
-            </div>
         </div>
     </div>
 </template>

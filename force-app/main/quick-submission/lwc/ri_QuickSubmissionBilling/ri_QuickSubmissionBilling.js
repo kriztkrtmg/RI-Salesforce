@@ -194,7 +194,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         this.clearFieldError(name);
         if (name === 'paymentMethod' && ['Cheque', 'Cash', 'Money Order'].includes(value)) {
             this.localFormData.payMode = 'Manual';
-            this.clearFieldError('payMode');
         }
         if (['initialPremiumAmount', 'initialAmountCollected', 'billingFrequency'].includes(name)) {
             this.validatePremiumAmounts();
