@@ -123,7 +123,7 @@ public class RI_BrizaConfig {
                 'Required' => 'true',
                 'Description' => 'The producer client that Hiscox assigns.'
             }
-        }
+        },
         'markel' => new List<Map<String, String>>{
             new Map<String, String>{
                 'Portal Username' => 'portalUsername',
