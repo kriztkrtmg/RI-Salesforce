@@ -42,6 +42,30 @@ public class RI_BrizaConfig {
                 'Description' => 'The contact name of the agent.'
             }
         },
+        'btis-clearspring' => new List<Map<String, String>>{
+            new Map<String, String>{
+                'Client ID' => 'clientId',
+                'Required' => 'true',
+                'Description' => 'The client ID of the agent registered with BTIS.'
+            },
+            new Map<String, String>{
+                'Client Secret' => 'clientSecret',
+                'Required' => 'true',
+                'Description' => 'The client secret of the agent registered with BTIS.'
+            }
+        },
+        'btis-cna' => new List<Map<String, String>>{
+            new Map<String, String>{
+                'Client ID' => 'clientId',
+                'Required' => 'true',
+                'Description' => 'The client ID of the agent registered with BTIS.'
+            },
+            new Map<String, String>{
+                'Client Secret' => 'clientSecret',
+                'Required' => 'true',
+                'Description' => 'The client secret of the agent registered with BTIS.'
+            }
+        },
         'chubb' => new List<Map<String, String>>{
             new Map<String, String>{
                 'App ID' => 'appId',
@@ -62,28 +86,6 @@ public class RI_BrizaConfig {
                 'Contract Number' => 'contractNumber',
                 'Required' => 'false',
                 'Description' => 'Contract number you received from Chubb.'
-            }
-        },
-        'cna' => new List<Map<String, String>>{
-            new Map<String, String>{
-                'Contract Number' => 'contractNumber',
-                'Required' => 'true',
-                'Description' => 'The contract number. Sometimes, it is also referenced as Producer code or Customer number.'
-            },
-            new Map<String, String>{
-                'Branch Code' => 'branchCode',
-                'Required' => 'true',
-                'Description' => 'The branch code.'
-            },
-            new Map<String, String>{
-                'Agent First Name' => 'agentFirstName',
-                'Required' => 'false',
-                'Description' => 'Agent first name.'
-            },
-            new Map<String, String>{
-                'Agent Last Name' => 'agentLastName',
-                'Required' => 'false',
-                'Description' => 'Agent last name.'
             }
         },
         'coalition' => new List<Map<String, String>>{
@@ -115,79 +117,13 @@ public class RI_BrizaConfig {
                 'Description' => 'The secret key that Coterie generated for an agency.'
             }
         },
-        'employers' => new List<Map<String, String>>{
-            new Map<String, String>{
-                'Agency Code' => 'agencyCode',
-                'Required' => 'true',
-                'Description' => 'The agency code. This is a 7-digit number.'
-            },
-            new Map<String, String>{
-                'Customer Number' => 'customerNumber',
-                'Required' => 'true',
-                'Description' => 'The primary contact number.'
-            }
-        },
-        'guard' => new List<Map<String, String>>{
-            new Map<String, String>{
-                'Customer Login ID' => 'customerLoginId',
-                'Required' => 'true',
-                'Description' => 'API access key or Agency Service Center username issued by Guard.'
-            },
-            new Map<String, String>{
-                'Auth Password' => 'authPassword',
-                'Required' => 'true',
-                'Description' => 'API secret key or Agency Service Center password issued by Guard.'
-            },
-            new Map<String, String>{
-                'Contract Number' => 'contractNumber',
-                'Required' => 'true',
-                'Description' => 'Agency code used for the Guard Agency Service Center.'
-            },
-            new Map<String, String>{
-                'Producer Sub Code' => 'producerSubCode',
-                'Required' => 'true',
-                'Description' => 'Producer user code used for the Guard Agency Service Center.'
-            }
-        },
         'hiscox' => new List<Map<String, String>>{
             new Map<String, String>{
                 'Producer Client' => 'producerClient',
                 'Required' => 'true',
                 'Description' => 'The producer client that Hiscox assigns.'
             }
-        },
-        'liberty-mutual' => new List<Map<String, String>>{
-            new Map<String, String>{
-                'Agency Code' => 'agencyCode',
-                'Required' => 'true',
-                'Description' => 'The agency code. It is a 7 digit number. Also known as producer contract number.'
-            },
-            new Map<String, String>{
-                'Partner ID' => 'partnerId',
-                'Required' => 'true',
-                'Description' => 'The partner ID, also knows as customer login Id.'
-            },
-            new Map<String, String>{
-                'Agent First Name' => 'agentFirstName',
-                'Required' => 'true',
-                'Description' => 'The first name of the primary agent.'
-            },
-            new Map<String, String>{
-                'Agent Last Name' => 'agentLastName',
-                'Required' => 'true',
-                'Description' => 'The last name of the primary agent.'
-            },
-            new Map<String, String>{
-                'NIPR ID' => 'niprId',
-                'Required' => 'true',
-                'Description' => 'The NIPR ID of the agency.'
-            },
-            new Map<String, String>{
-                'Client App Name' => 'clientAppName',
-                'Required' => 'true',
-                'Description' => 'The Client App Name that was given by Liberty Mutual.'
-            }
-        },
+        }
         'markel' => new List<Map<String, String>>{
             new Map<String, String>{
                 'Portal Username' => 'portalUsername',
