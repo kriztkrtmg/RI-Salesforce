@@ -1,0 +1,445 @@
+/**
+ * @description Comprehensive test class for RI_CommAutomationDashboardController
+ * @author Assistant
+ * @date 2024
+ */
+@IsTest
+private class RI_CommAutomationDashboardControllerTest {
+    @TestSetup
+    static void setupTestData() {
+        // Create test account
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        // Create test policy
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
+
+        // Create test contact
+        Contact testContact = new Contact(
+            FirstName = 'Test',
+            LastName = 'Contact',
+            AccountId = testAccount.Id,
+            Email = 'test@example.com'
+        );
+        insert testContact;
+
+        // Create test automation
+        Communication_Automation__c testAutomation = new Communication_Automation__c(
+            Name = 'Test Automation',
+            Target_Object__c = 'VRNA__Policy__c',
+            Where_Clause__c = 'Status__c = \'Active\'',
+            Lifecycle_Stage__c = 'Onboarding',
+            Schedule_Frequency__c = 'Daily',
+            Execution_Time__c = DateTime.now().addDays(1),
+            Is_Active__c = true
+        );
+        insert testAutomation;
+
+        // Create email automation
+        Email_Automation__c emailAuto = new Email_Automation__c(
+            Communication_Automation__c = testAutomation.Id,
+            Email_Template__c = null,
+            Sender_Type__c = 'DoNotReply',
+            Recipient_Type__c = 'Primary Contact',
+            Contact_Field__c = 'Email'
+        );
+        insert emailAuto;
+
+        // Create skipped automation record
+        Skipped_Automation__c skippedRecord = new Skipped_Automation__c(
+            Communication_Automation__c = testAutomation.Id,
+            Target_Record_ID__c = testPolicy.Id,
+            Target_Record_Type__c = 'VRNA__Policy__c',
+            Skipped_Date__c = Date.today(),
+            Next_Execution_Date__c = Date.today().addDays(1),
+            Active__c = true
+        );
+        insert skippedRecord;
+    }
+
+    @IsTest
+    static void testGetAutomationRecordCounts() {
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.RecordCountWrapper> result = RI_CommAutomationDashboardController.getAutomationRecordCounts();
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return record count wrapper list');
+    }
+
+    @IsTest
+    static void testGetAutomationSummaryCounts() {
+        Test.startTest();
+
+        Map<String, Integer> result = RI_CommAutomationDashboardController.getAutomationSummaryCounts();
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return summary counts map');
+        System.assert(result.containsKey('active'), 'Should contain active count');
+        System.assert(result.containsKey('inactive'), 'Should contain inactive count');
+        System.assert(result.containsKey('daily'), 'Should contain daily count');
+        System.assert(result.containsKey('today'), 'Should contain today count');
+    }
+
+    @IsTest
+    static void testGetSkippedAutomationRecords() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper> result = RI_CommAutomationDashboardController.getSkippedAutomationRecords(
+            automation.Id,
+            Date.today().addDays(-7).format(),
+            Date.today().addDays(7).format()
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return skipped automation records');
+    }
+
+    @IsTest
+    static void testGetSkippedAutomationRecordsWithNullDates() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper> result = RI_CommAutomationDashboardController.getSkippedAutomationRecords(
+            automation.Id,
+            null,
+            null
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return skipped automation records with null dates');
+    }
+
+    @IsTest
+    static void testGetSkippedAutomationRecordsWithBlankDates() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper> result = RI_CommAutomationDashboardController.getSkippedAutomationRecords(
+            automation.Id,
+            '',
+            ''
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return skipped automation records with blank dates');
+    }
+
+    @IsTest
+    static void testGetSkippedAutomationRecordsWithInvalidAutomationId() {
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper> result = RI_CommAutomationDashboardController.getSkippedAutomationRecords(
+            'invalid-id',
+            Date.today().format(),
+            Date.today().format()
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return empty list for invalid automation ID');
+    }
+
+    @IsTest
+    static void testGetAutomationRecords() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecords(
+            automation.Id,
+            100
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return automation records');
+    }
+
+    @IsTest
+    static void testGetAutomationRecordsWithNullMaxRecords() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecords(
+            automation.Id,
+            null
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return automation records with null max records');
+    }
+
+    @IsTest
+    static void testGetAutomationRecordsWithInvalidAutomationId() {
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecords(
+            'invalid-id',
+            100
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return empty list for invalid automation ID');
+    }
+
+    @IsTest
+    static void testGetAutomationRecordsForValidation() {
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
+            'VRNA__Policy__c',
+            'Status__c = \'Active\'',
+            100
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return automation records for validation');
+    }
+
+    @IsTest
+    static void testGetAutomationRecordsForValidationWithNullMaxRecords() {
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
+            'VRNA__Policy__c',
+            'Status__c = \'Active\'',
+            null
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return automation records for validation with null max records');
+    }
+
+    @IsTest
+    static void testGetAutomationRecordsForValidationWithInvalidObject() {
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
+            'InvalidObject__c',
+            'Status__c = \'Active\'',
+            100
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return empty list for invalid object');
+    }
+
+    @IsTest
+    static void testGetAutomationRecordsForValidationWithInvalidWhereClause() {
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
+            'VRNA__Policy__c',
+            'InvalidField__c = \'InvalidValue\'',
+            100
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return empty list for invalid where clause');
+    }
+
+    @IsTest
+    static void testGetAutomationRecordsForValidationWithNullParameters() {
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
+            null,
+            null,
+            null
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return empty list for null parameters');
+    }
+
+    @IsTest
+    static void testGetRecordName() {
+        VRNA__Policy__c testPolicy = [SELECT Id, Name FROM VRNA__Policy__c LIMIT 1];
+
+        Test.startTest();
+
+        String result = RI_CommAutomationDashboardController.getRecordName(testPolicy.Id, 'VRNA__Policy__c');
+
+        Test.stopTest();
+
+        System.assertEquals(testPolicy.Name, result, 'Should return correct record name');
+    }
+
+    @IsTest
+    static void testGetRecordNameWithInvalidRecordId() {
+        Test.startTest();
+
+        String result = RI_CommAutomationDashboardController.getRecordName('invalid-id', 'VRNA__Policy__c');
+
+        Test.stopTest();
+
+        System.assertEquals('', result, 'Should return empty string for invalid record ID');
+    }
+
+    @IsTest
+    static void testGetRecordNameWithInvalidObject() {
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        Test.startTest();
+
+        String result = RI_CommAutomationDashboardController.getRecordName(testPolicy.Id, 'InvalidObject__c');
+
+        Test.stopTest();
+
+        System.assertEquals('', result, 'Should return empty string for invalid object');
+    }
+
+    @IsTest
+    static void testGetRecordNameWithNullParameters() {
+        Test.startTest();
+
+        String result = RI_CommAutomationDashboardController.getRecordName(null, null);
+
+        Test.stopTest();
+
+        System.assertEquals('', result, 'Should return empty string for null parameters');
+    }
+
+    @IsTest
+    static void testGetRecordNameWithBlankParameters() {
+        Test.startTest();
+
+        String result = RI_CommAutomationDashboardController.getRecordName('', '');
+
+        Test.stopTest();
+
+        System.assertEquals('', result, 'Should return empty string for blank parameters');
+    }
+
+    @IsTest
+    static void testGetAutomationRecordsWithZeroMaxRecords() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecords(
+            automation.Id,
+            0
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return automation records with zero max records');
+    }
+
+    @IsTest
+    static void testGetAutomationRecordsForValidationWithZeroMaxRecords() {
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
+            'VRNA__Policy__c',
+            'Status__c = \'Active\'',
+            0
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return automation records for validation with zero max records');
+    }
+
+    @IsTest
+    static void testGetAutomationRecordsForValidationWithComplexWhereClause() {
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
+            'VRNA__Policy__c',
+            'Status__c = \'Active\' AND CreatedDate > 2024-01-01',
+            100
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(
+            null,
+            result,
+            'Should return automation records for validation with complex where clause'
+        );
+    }
+
+    @IsTest
+    static void testGetAutomationRecordsForValidationWithAccountObject() {
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
+            'Account',
+            'Name LIKE \'%Test%\'',
+            100
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return automation records for validation with Account object');
+    }
+
+    @IsTest
+    static void testGetAutomationRecordsForValidationWithContactObject() {
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
+            'Contact',
+            'FirstName = \'Test\'',
+            100
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return automation records for validation with Contact object');
+    }
+
+    @IsTest
+    static void testGetSkippedAutomationRecordsWithFutureDates() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper> result = RI_CommAutomationDashboardController.getSkippedAutomationRecords(
+            automation.Id,
+            Date.today().addDays(1).format(),
+            Date.today().addDays(30).format()
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return skipped automation records with future dates');
+    }
+
+    @IsTest
+    static void testGetSkippedAutomationRecordsWithPastDates() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+
+        Test.startTest();
+
+        List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper> result = RI_CommAutomationDashboardController.getSkippedAutomationRecords(
+            automation.Id,
+            Date.today().addDays(-30).format(),
+            Date.today().addDays(-1).format()
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return skipped automation records with past dates');
+    }
+}

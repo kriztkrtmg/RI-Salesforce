@@ -15,8 +15,13 @@ public with sharing class RI_CommAutomationRelatedRecordsHelper {
     ) {
         List<SObject> relatedRecords = new List<SObject>();
 
+        // Return empty list if automationData is null
+        if (automationData == null) {
+            return relatedRecords;
+        }
+
         // Email automation
-        if (automationData.enableEmail && String.isNotBlank(automationData.emailTemplateId)) {
+        if (automationData.enableEmail == true && String.isNotBlank(automationData.emailTemplateId)) {
             Email_Automation__c emailAuto = new Email_Automation__c(
                 Communication_Automation__c = automationId,
                 Email_Template__c = automationData.emailTemplateId,
@@ -29,7 +34,7 @@ public with sharing class RI_CommAutomationRelatedRecordsHelper {
 
         // SMS automation
         if (
-            automationData.enableSMS &&
+            automationData.enableSMS == true &&
             (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
         ) {
             SMS_Automation__c smsAuto = new SMS_Automation__c(
@@ -43,7 +48,7 @@ public with sharing class RI_CommAutomationRelatedRecordsHelper {
         }
 
         // Task automation
-        if (automationData.enableTask && String.isNotBlank(automationData.taskSubject)) {
+        if (automationData.enableTask == true && String.isNotBlank(automationData.taskSubject)) {
             Task_Automation__c taskAuto = new Task_Automation__c(
                 Communication_Automation__c = automationId,
                 Task_Subject__c = automationData.taskSubject,
@@ -65,7 +70,7 @@ public with sharing class RI_CommAutomationRelatedRecordsHelper {
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static void insertRelatedRecords(List<SObject> relatedRecords) {
-        if (!relatedRecords.isEmpty()) {
+        if (relatedRecords != null && !relatedRecords.isEmpty()) {
             // Check CRUD permissions before insert
             if (
                 !Schema.sObjectType.Email_Automation__c.isCreateable() ||
