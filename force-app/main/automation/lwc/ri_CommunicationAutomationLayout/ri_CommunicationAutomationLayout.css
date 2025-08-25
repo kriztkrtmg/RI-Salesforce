@@ -821,3 +821,34 @@
     white-space: nowrap;
 }
 
+/* Horizontal table scrolling for policy detail modal */
+.table-scroll-container {
+    overflow-x: auto;
+    max-width: 100%;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+}
+
+.table-scroll-container table {
+    min-width: 1200px; /* Ensure table has minimum width to trigger horizontal scroll */
+    width: 100%;
+}
+
+.table-scroll-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-scroll-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+

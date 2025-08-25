@@ -28,7 +28,7 @@ public with sharing class RI_CommAutomationRecordsHelper {
             }
 
             SchemaInfo schemaInfo = buildSchemaInfo(targetObject);
-            String selectFields = buildSelectFields(schemaInfo);
+            String selectFields = buildSelectFields(schemaInfo, targetObject);
             String processedWhereClause = processWhereClause(whereClause);
             String soql = buildSOQL(targetObject, selectFields, processedWhereClause, limitSize);
 
@@ -69,7 +69,7 @@ public with sharing class RI_CommAutomationRecordsHelper {
             Integer limitSize = calculateLimitSize(maxRecords);
 
             SchemaInfo schemaInfo = buildSchemaInfo(targetObject);
-            String selectFields = buildSelectFields(schemaInfo);
+            String selectFields = buildSelectFields(schemaInfo, targetObject);
             String processedWhereClause = processWhereClause(whereClause);
             String soql = buildSOQL(targetObject, selectFields, processedWhereClause, limitSize);
 
@@ -138,15 +138,36 @@ public with sharing class RI_CommAutomationRecordsHelper {
     /**
      * @description Builds the select fields for the SOQL query
      * @param schemaInfo The schema information
+     * @param targetObject The target object API name
      * @return String The select fields string
      */
-    private static String buildSelectFields(SchemaInfo schemaInfo) {
+    private static String buildSelectFields(SchemaInfo schemaInfo, String targetObject) {
         List<String> fieldTokens = new List<String>{ 'Id' };
 
         if (schemaInfo.hasName) {
             fieldTokens.add('Name');
         } else if (schemaInfo.hasSubject) {
             fieldTokens.add('Subject');
+        }
+
+        // Add additional fields for VRNA__Policy__c records
+        if (targetObject == 'VRNA__Policy__c') {
+            fieldTokens.addAll(
+                new List<String>{
+                    'VRNA__Account__r.Name',
+                    'VRNA__Policy_Number__c',
+                    'VRNA__Effective_Date__c',
+                    'VRNA__Cancellation_Date__c',
+                    'VRNA__Status__c',
+                    'VRNA__Policy_Issuing_State_picklist__c',
+                    'VRNA__Initial_Premium_Amount__c',
+                    'VRNA__Issuing_Carrier__r.Name',
+                    'VRNA__Branch__c',
+                    'VRNA__Primary_Producer__r.Name',
+                    'VRNA__House__c',
+                    'VRNA__Account_Manager__r.Name'
+                }
+            );
         }
 
         return String.join(fieldTokens, ', ');
@@ -210,8 +231,21 @@ public with sharing class RI_CommAutomationRecordsHelper {
             String recordName = extractRecordName(record, schemaInfo, recordId);
             String recordUrl = buildRecordUrl(targetObject, recordId);
 
+            Map<String, Object> additionalFields = new Map<String, Object>();
+
+            // Populate additional fields for VRNA__Policy__c records
+            if (targetObject == 'VRNA__Policy__c') {
+                additionalFields = extractPolicyFields(record);
+            }
+
             automationRecords.add(
-                new RI_CommAutomationWrapperHelper.AutomationListRecord(recordId, recordName, recordUrl, targetObject)
+                new RI_CommAutomationWrapperHelper.AutomationListRecord(
+                    recordId,
+                    recordName,
+                    recordUrl,
+                    targetObject,
+                    additionalFields
+                )
             );
         }
 
@@ -243,6 +277,66 @@ public with sharing class RI_CommAutomationRecordsHelper {
      */
     private static String buildRecordUrl(String targetObject, String recordId) {
         return '/lightning/r/' + targetObject + '/' + recordId + '/view';
+    }
+
+    /**
+     * @description Extracts additional fields from VRNA__Policy__c records
+     * @param record The VRNA__Policy__c record
+     * @return Map<String, Object> Map of additional fields
+     */
+    private static Map<String, Object> extractPolicyFields(sObject record) {
+        Map<String, Object> fields = new Map<String, Object>();
+
+        try {
+            // Account Name and URL
+            if (record.getSObject('VRNA__Account__r') != null) {
+                fields.put('AccountName', record.getSObject('VRNA__Account__r').get('Name'));
+                String accountId = (String) record.get('VRNA__Account__c');
+                fields.put('AccountId', accountId);
+                fields.put('AccountUrl', '/lightning/r/Account/' + accountId + '/view');
+            }
+
+            // Policy fields
+            fields.put('PolicyName', record.get('Name'));
+            fields.put('PolicyNumber', record.get('VRNA__Policy_Number__c'));
+            fields.put('EffectiveDate', record.get('VRNA__Effective_Date__c'));
+            fields.put('CancellationDate', record.get('VRNA__Cancellation_Date__c'));
+            fields.put('Status', record.get('VRNA__Status__c'));
+            fields.put('PolicyIssuingState', record.get('VRNA__Policy_Issuing_State_picklist__c'));
+            fields.put('InitialPremiumAmount', record.get('VRNA__Initial_Premium_Amount__c'));
+
+            // Issuing Carrier (Company) Name and URL
+            if (record.getSObject('VRNA__Issuing_Carrier__r') != null) {
+                fields.put('IssuingCarrierName', record.getSObject('VRNA__Issuing_Carrier__r').get('Name'));
+                String issuingCarrierId = (String) record.get('VRNA__Issuing_Carrier__c');
+                fields.put('IssuingCarrierId', issuingCarrierId);
+                fields.put('IssuingCarrierUrl', '/lightning/r/Account/' + issuingCarrierId + '/view');
+            }
+
+            fields.put('Branch', record.get('VRNA__Branch__c'));
+
+            // Producer Name and URL
+            if (record.getSObject('VRNA__Primary_Producer__r') != null) {
+                fields.put('Producer', record.getSObject('VRNA__Primary_Producer__r').get('Name'));
+                String producerId = (String) record.get('VRNA__Primary_Producer__c');
+                fields.put('ProducerId', producerId);
+                fields.put('ProducerUrl', '/lightning/r/Contact/' + producerId + '/view');
+            }
+
+            fields.put('House', record.get('VRNA__House__c'));
+
+            // Account Manager Name and URL
+            if (record.getSObject('VRNA__Account_Manager__r') != null) {
+                fields.put('AccountManager', record.getSObject('VRNA__Account_Manager__r').get('Name'));
+                String accountManagerId = (String) record.get('VRNA__Account_Manager__c');
+                fields.put('AccountManagerId', accountManagerId);
+                fields.put('AccountManagerUrl', '/lightning/r/Contact/' + accountManagerId + '/view');
+            }
+        } catch (Exception e) {
+            Logger.error('Error extracting policy fields: ' + e.getMessage(), e);
+        }
+
+        return fields;
     }
 
     /**

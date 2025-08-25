@@ -12,7 +12,8 @@ private class RI_CommAutomationDashboard_TEST {
         insert testAccount;
 
         // Create test policy
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
+        insert testPolicy;
 
         // Create test contact
         Contact testContact = new Contact(
@@ -27,7 +28,7 @@ private class RI_CommAutomationDashboard_TEST {
         Communication_Automation__c testAutomation = new Communication_Automation__c(
             Name = 'Test Automation',
             Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
+            Where_Clause__c = 'VRNA__Status__c = \'Active\'',
             Lifecycle_Stage__c = 'Onboarding',
             Schedule_Frequency__c = 'Daily',
             Execution_Time__c = DateTime.now().addDays(1),

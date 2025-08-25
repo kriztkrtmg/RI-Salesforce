@@ -193,6 +193,9 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description The object API name */
         @AuraEnabled
         public String objectApiName;
+        /** @description Additional fields for policy records */
+        @AuraEnabled
+        public Map<String, Object> additionalFields;
 
         /**
          * @description Constructor for AutomationListRecord
@@ -207,6 +210,30 @@ public with sharing class RI_CommAutomationWrapperHelper {
             this.name = name;
             this.url = url;
             this.objectApiName = objectApiName;
+            this.additionalFields = new Map<String, Object>();
+        }
+
+        /**
+         * @description Constructor for AutomationListRecord with additional fields
+         * @param id The record ID
+         * @param name The record name
+         * @param url The record URL
+         * @param objectApiName The object API name
+         * @param additionalFields Additional fields map
+         */
+        @SuppressWarnings('PMD.ExcessiveParameterList')
+        public AutomationListRecord(
+            String id,
+            String name,
+            String url,
+            String objectApiName,
+            Map<String, Object> additionalFields
+        ) {
+            this.id = id;
+            this.name = name;
+            this.url = url;
+            this.objectApiName = objectApiName;
+            this.additionalFields = additionalFields != null ? additionalFields : new Map<String, Object>();
         }
     }
 

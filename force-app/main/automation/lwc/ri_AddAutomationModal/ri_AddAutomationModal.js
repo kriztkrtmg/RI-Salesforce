@@ -3229,4 +3229,12 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         return `${year}-${month}-${day}`;
     }
+
+    // Computed property to determine if current automation targets VRNA__Policy__c
+    get isPolicyObject() {
+        if (!this.recordsList || this.recordsList.length === 0) {
+            return false;
+        }
+        return this.recordsList[0].objectApiName === 'VRNA__Policy__c';
+    }
 }

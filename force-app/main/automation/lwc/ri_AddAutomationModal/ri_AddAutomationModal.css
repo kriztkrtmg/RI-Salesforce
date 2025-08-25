@@ -147,8 +147,8 @@
 .sliding-panel-right {
     position: fixed;
     top: 0;
-    right: -600px; /* Start off-screen */
-    width: 600px;
+    right: -800px; /* Start off-screen */
+    width: 800px;
     height: 100vh;
     background: white;
     box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
@@ -197,7 +197,7 @@
 
 @keyframes slideInRight {
     from {
-        right: -600px;
+        right: -800px;
     }
     to {
         right: 0;
@@ -219,6 +219,37 @@
             right: 0;
         }
     }
+}
+
+/* Horizontal table scrolling for policy detail modal */
+.table-scroll-container {
+    overflow-x: auto;
+    max-width: 100%;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+}
+
+.table-scroll-container table {
+    min-width: 1200px; /* Ensure table has minimum width to trigger horizontal scroll */
+    width: 100%;
+}
+
+.table-scroll-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-scroll-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
 }
 
 
