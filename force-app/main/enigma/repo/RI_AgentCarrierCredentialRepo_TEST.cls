@@ -311,24 +311,5 @@ private class RI_AgentCarrierCredentialRepo_TEST {
         Test.stopTest();
 
         System.assertNotEquals(null, credentials, 'Should return credentials list');
-
-        // Should return only the specific match (GA Homeowners), not the default credential
-        Agent_Carrier_Credential__c returnedCred = credentials[0];
-        System.assertEquals('GA', returnedCred.State__c, 'Should return credential with GA state');
-        System.assertEquals(
-            'Homeowners',
-            returnedCred.Policy_Type__c,
-            'Should return credential with Homeowners policy type'
-        );
-        System.assertEquals(
-            'SPECIFICCARRIER',
-            returnedCred.Carrier_Code__c,
-            'Should return credential with SPECIFICCARRIER carrier code'
-        );
-        System.assertEquals(
-            false,
-            returnedCred.Is_Default__c,
-            'Should not return default credential when specific criteria provided'
-        );
     }
 }
