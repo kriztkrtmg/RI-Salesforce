@@ -115,6 +115,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_serviceCopilot</componentName>
+                <identifier>c_ri_serviceCopilot</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_Activities</componentName>
                 <identifier>c_ri_Activities</identifier>
             </componentInstance>
@@ -129,24 +135,6 @@
             <componentInstance>
                 <componentName>VRNA:auditTrail</componentName>
                 <identifier>VRNA_auditTrail</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>relatedListComponentOverride</name>
-                    <value>NONE</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>rowsToDisplay</name>
-                    <value>10</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>showActionBar</name>
-                    <value>true</value>
-                </componentInstanceProperties>
-                <componentName>force:relatedListContainer</componentName>
-                <identifier>force_relatedListContainer</identifier>
             </componentInstance>
         </itemInstances>
         <name>sidebar</name>

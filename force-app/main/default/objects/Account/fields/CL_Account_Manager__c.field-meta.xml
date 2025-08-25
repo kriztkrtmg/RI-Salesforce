@@ -4,20 +4,6 @@
     <deleteConstraint>SetNull</deleteConstraint>
     <externalId>false</externalId>
     <label>CL Account Manager</label>
-    <lookupFilter>
-        <active>true</active>
-        <filterItems>
-            <field>User.IsActive</field>
-            <operation>equals</operation>
-            <value>True</value>
-        </filterItems>
-        <filterItems>
-            <field>User.VRNA__Account_Manager__c</field>
-            <operation>equals</operation>
-            <value>True</value>
-        </filterItems>
-        <isOptional>false</isOptional>
-    </lookupFilter>
     <referenceTo>User</referenceTo>
     <relationshipName>Accounts</relationshipName>
     <required>false</required>

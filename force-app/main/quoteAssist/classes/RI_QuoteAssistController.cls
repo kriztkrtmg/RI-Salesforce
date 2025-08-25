@@ -15,7 +15,38 @@ public with sharing class RI_QuoteAssistController {
     );
     private static final String TASK_SUBJECT_PREFIX = 'Quote Assist Request - ';
     private static final String QUOTE_ASSIST_TYPE = 'Quote Assist Request';
-    private static final Integer SLA_HOURS = 24;
+    private static final Integer SLA_HOURS = 8; // SLA of 24 hrs -> 1 working day -> 8 hrs (working hours adjusted SLA hours)
+
+    /**
+     * @description Response wrapper for Quote Assist processing
+     */
+    public class QuoteAssistResponse {
+        @AuraEnabled
+        public Id taskId;
+        @AuraEnabled
+        public Id redirectRecordId;
+        @AuraEnabled
+        public String redirectType; // 'superseding', 'shell', 'same', 'warning'
+        @AuraEnabled
+        public String warningMessage;
+        @AuraEnabled
+        public Boolean shouldRedirect;
+
+        /**
+         * @description Constructor for QuoteAssistResponse
+         * @param taskId The ID of the task
+         * @param redirectRecordId The ID of the record to redirect to
+         * @param redirectType The type of redirect
+         * @param warningMessage The warning message
+         */
+        public QuoteAssistResponse(Id taskId, Id redirectRecordId, String redirectType, String warningMessage) {
+            this.taskId = taskId;
+            this.redirectRecordId = redirectRecordId;
+            this.redirectType = redirectType;
+            this.warningMessage = warningMessage;
+            this.shouldRedirect = redirectRecordId != null;
+        }
+    }
 
     /**
      * @description Creates a Quote Assist task for a policy
@@ -24,51 +55,109 @@ public with sharing class RI_QuoteAssistController {
      * @param supportType The type of support requested
      * @param carriersRequested The carriers requested
      * @param additionalInfo Additional information
-     * @param fileDataJson JSON string containing document IDs
-     * @return The ID of the created task
+     * @return QuoteAssistResponse The response containing task ID and redirect information
      */
     @AuraEnabled
-    public static Id processQuoteAssist(
+    public static QuoteAssistResponse processQuoteAssist(
         String policyId,
         String quoteSpecialistId,
         String supportType,
         String carriersRequested,
-        String additionalInfo,
-        String fileDataJson
+        String additionalInfo
     ) {
-        Id taskId = null;
         try {
             // Get policy details
             VRNA__Policy__c policy = getPolicyDetails(policyId);
 
-            // Determine target record for task creation and document attachment
-            Id targetRecordId = determineTargetRecord(policy);
+            // Determine the action based on business rules
+            QuoteAssistResponse response = determineAction(
+                policy,
+                quoteSpecialistId,
+                supportType,
+                carriersRequested,
+                additionalInfo
+            );
 
-            // Persist the selected Quote Specialist on the target policy/shell
-            updateTargetPolicyQuoteSpecialist(targetRecordId, quoteSpecialistId);
+            return response;
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error creating Quote Assist task: ' + e.getMessage());
+        }
+        return null;
+    }
 
-            // Remove existing Quote Assist/Remarket tasks
-            removeExistingTasks(policyId, targetRecordId);
+    /**
+     * @description Determines the action to take based on business rules
+     * @param policy The policy record
+     * @param quoteSpecialistId The quote specialist ID
+     * @param supportType The support type
+     * @param carriersRequested The carriers requested
+     * @param additionalInfo Additional information
+     * @return QuoteAssistResponse The response with action details
+     */
+    private static QuoteAssistResponse determineAction(
+        VRNA__Policy__c policy,
+        String quoteSpecialistId,
+        String supportType,
+        String carriersRequested,
+        String additionalInfo
+    ) {
+        String recordType = policy.RecordType.DeveloperName;
 
-            // Create Quote Assist task
-            Task quoteAssistTask = createQuoteAssistTask(
+        // Case 1: Non-Written Policy - Create task on same policy, refresh current policy
+        if (!recordType.startsWith('Written_')) {
+            Id taskId = createQuoteAssistTask(
                 policy,
                 quoteSpecialistId,
                 supportType,
                 carriersRequested,
                 additionalInfo,
-                targetRecordId
+                policy.Id
             );
-
-            // Link documents if provided
-            RI_QuoteAssistDocumentService.linkDocumentsIfProvided(quoteAssistTask.Id, fileDataJson, policyId);
-
-            taskId = quoteAssistTask.Id;
-        } catch (Exception e) {
-            RI_ExceptionUtils.throwAuraHandledException('Error creating Quote Assist task: ' + e.getMessage());
+            updateTargetPolicyQuoteSpecialist(policy.Id, quoteSpecialistId);
+            return new QuoteAssistResponse(taskId, policy.Id, 'same', null);
         }
 
-        return taskId;
+        // Case 2: Written Policy - Check for superseding policy
+        if (policy.VRNA__Superseded_By__c != null) {
+            VRNA__Policy__c supersedingPolicy = getSupersedingPolicyDetails(policy.VRNA__Superseded_By__c);
+            String supersedingRecordType = supersedingPolicy.RecordType.DeveloperName;
+
+            // Case 2a: Written Policy + Written Superseding - Show warning, redirect to superseding
+            if (supersedingRecordType.startsWith('Written_')) {
+                String warningMessage = 'This policy has been superseded by a Written policy. Please use the Quote Assist feature on the superseding policy instead.';
+                return new QuoteAssistResponse(null, policy.VRNA__Superseded_By__c, 'warning', warningMessage);
+            }
+
+            // Case 2b: Written Policy + Non-Written Superseding - Create task on superseding policy
+            Id taskId = createQuoteAssistTask(
+                policy,
+                quoteSpecialistId,
+                supportType,
+                carriersRequested,
+                additionalInfo,
+                policy.VRNA__Superseded_By__c
+            );
+            updateTargetPolicyQuoteSpecialist(policy.VRNA__Superseded_By__c, quoteSpecialistId);
+            return new QuoteAssistResponse(taskId, policy.VRNA__Superseded_By__c, 'superseding', null);
+        }
+
+        // Case 3: Written Policy + No Superseding - Create renewal shell and task
+        Id remarketShellId = createRemarketShell(policy.Id);
+        try {
+            Id taskId = createQuoteAssistTask(
+                policy,
+                quoteSpecialistId,
+                supportType,
+                carriersRequested,
+                additionalInfo,
+                remarketShellId
+            );
+            updateTargetPolicyQuoteSpecialist(remarketShellId, quoteSpecialistId);
+            return new QuoteAssistResponse(taskId, remarketShellId, 'shell', null);
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error creating Quote Assist task: ' + e.getMessage());
+            return new QuoteAssistResponse(null, null, null, null);
+        }
     }
 
     /**
@@ -77,6 +166,7 @@ public with sharing class RI_QuoteAssistController {
      * @return VRNA__Policy__c The policy record
      */
     private static VRNA__Policy__c getPolicyDetails(Id policyId) {
+        VRNA__Policy__c policy = null;
         if (Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
             List<VRNA__Policy__c> policies = [
                 SELECT
@@ -93,35 +183,42 @@ public with sharing class RI_QuoteAssistController {
             ];
 
             if (policies.isEmpty()) {
-                throw new AuraHandledException('Policy not found.');
+                RI_ExceptionUtils.throwAuraHandledException('Policy not found.');
             }
 
-            return policies[0];
+            policy = policies[0];
         } else {
-            throw new AuraHandledException('You do not have access to this policy.');
+            RI_ExceptionUtils.throwAuraHandledException('You do not have access to this policy.');
         }
+
+        return policy;
     }
 
     /**
-     * @description Determines the target record for task creation based on business rules
-     * @param policy The policy record
-     * @return Id The target record ID (policy or shell)
+     * @description Gets superseding policy details
+     * @param supersedingPolicyId The superseding policy ID
+     * @return VRNA__Policy__c The superseding policy record
      */
-    private static Id determineTargetRecord(VRNA__Policy__c policy) {
-        String rt = policy.RecordType.DeveloperName;
-        // Prospective and Remarket: use same policy
-        if (rt.startsWith('Prospective_') || rt.startsWith('Remarket')) {
-            return policy.Id;
-        }
-        // Written: use superseding if exists; else create shell and use it
-        if (rt.startsWith('Written_')) {
-            if (policy.VRNA__Superseded_By__c != null) {
-                return policy.VRNA__Superseded_By__c;
+    private static VRNA__Policy__c getSupersedingPolicyDetails(Id supersedingPolicyId) {
+        VRNA__Policy__c supersedingPolicy = null;
+        if (Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            List<VRNA__Policy__c> policies = [
+                SELECT Id, Name, VRNA__Status__c, RecordType.DeveloperName
+                FROM VRNA__Policy__c
+                WHERE Id = :supersedingPolicyId
+                LIMIT 1
+            ];
+
+            if (policies.isEmpty()) {
+                RI_ExceptionUtils.throwAuraHandledException('Superseding policy not found.');
             }
-            return createRemarketShell(policy.Id);
+
+            supersedingPolicy = policies[0];
+        } else {
+            RI_ExceptionUtils.throwAuraHandledException('You do not have access to the superseding policy.');
         }
-        // Fallback: use policy
-        return policy.Id;
+
+        return supersedingPolicy;
     }
 
     /**
@@ -130,12 +227,15 @@ public with sharing class RI_QuoteAssistController {
      * @return Id The created remarket shell ID
      */
     private static Id createRemarketShell(Id policyId) {
+        Id remarketShellId = null;
         try {
             // Use existing remarket shell creation logic
-            return RI_RemarketController.createRemarketingShell(policyId);
+            remarketShellId = RI_RemarketController.createRemarketingShell(policyId);
         } catch (Exception e) {
-            throw new AuraHandledException('Error creating remarket shell: ' + e.getMessage());
+            RI_ExceptionUtils.throwAuraHandledException('Error creating remarket shell: ' + e.getMessage());
         }
+
+        return remarketShellId;
     }
 
     /**
@@ -175,9 +275,9 @@ public with sharing class RI_QuoteAssistController {
      * @param carriersRequested The carriers requested
      * @param additionalInfo Additional information
      * @param targetRecordId The target record ID
-     * @return Task The created task
+     * @return Id The created task ID
      */
-    private static Task createQuoteAssistTask(
+    private static Id createQuoteAssistTask(
         VRNA__Policy__c policy,
         String quoteSpecialistId,
         String supportType,
@@ -185,6 +285,9 @@ public with sharing class RI_QuoteAssistController {
         String additionalInfo,
         Id targetRecordId
     ) {
+        // Remove existing tasks before creating new one
+        removeExistingTasks(policy.Id, targetRecordId);
+
         Task quoteAssistTask = new Task();
         quoteAssistTask.RecordTypeId = QUOTE_ASSIST_TASK_RECORD_TYPE_ID;
         quoteAssistTask.WhatId = targetRecordId;
@@ -210,12 +313,17 @@ public with sharing class RI_QuoteAssistController {
         if (Schema.sObjectType.Task.isCreateable()) {
             insert quoteAssistTask;
         } else {
-            throw new AuraHandledException('You do not have access to create a task.');
+            RI_ExceptionUtils.throwAuraHandledException('You do not have access to create a task.');
         }
 
-        return quoteAssistTask;
+        return quoteAssistTask.Id;
     }
 
+    /**
+     * @description Updates the quote specialist on the target policy
+     * @param targetRecordId The target record ID
+     * @param quoteSpecialistId The quote specialist ID
+     */
     private static void updateTargetPolicyQuoteSpecialist(Id targetRecordId, Id quoteSpecialistId) {
         if (targetRecordId == null || quoteSpecialistId == null || !Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
             return;
