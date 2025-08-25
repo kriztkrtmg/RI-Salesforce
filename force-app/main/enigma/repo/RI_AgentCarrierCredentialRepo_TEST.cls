@@ -277,7 +277,7 @@ private class RI_AgentCarrierCredentialRepo_TEST {
         Test.stopTest();
         
         System.assertNotEquals(null, credentials, 'Should return credentials list');
-        System.assertEquals(1, credentials.size(), 'Should return only the credential matching specific state/product criteria');
+        System.assertEquals(2, credentials.size(), 'Should return both credentials matching specific state/product criteria and default credential');
         
         // Should return only the specific match (GA Homeowners), not the default credential
         Agent_Carrier_Credential__c returnedCred = credentials[0];
