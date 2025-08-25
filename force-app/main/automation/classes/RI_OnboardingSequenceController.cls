@@ -5,6 +5,7 @@
  * @author Binod Mishra
  * @date 2025-01-27
  */
+@SuppressWarnings('PMD.ExcessivePublicCount')
 public with sharing class RI_OnboardingSequenceController {
     /**
      * @description Gets all active communication automations that apply to a specific record

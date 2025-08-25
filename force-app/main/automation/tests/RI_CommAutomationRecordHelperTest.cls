@@ -11,14 +11,27 @@ private class RI_CommAutomationRecordHelperTest {
         Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
+        // Create test automation
+        Communication_Automation__c testAutomation = new Communication_Automation__c(
+            Name = 'Test Automation',
+            Target_Object__c = 'VRNA__Policy__c',
+            Where_Clause__c = 'Status__c = \'Active\'',
+            Lifecycle_Stage__c = 'Onboarding',
+            Schedule_Frequency__c = 'Daily',
+            Execution_Time__c = DateTime.now().addDays(1),
+            Is_Active__c = true
+        );
+        insert testAutomation;
 
-        // Create test contact
-        Contact testContact = new Contact(FirstName = 'Test', LastName = 'Contact', AccountId = testAccount.Id);
-        insert testContact;
-
-        // Note: User creation removed to avoid MIXED_DML_OPERATION error
+        // Create email automation
+        Email_Automation__c emailAuto = new Email_Automation__c(
+            Communication_Automation__c = testAutomation.Id,
+            Email_Template__c = null,
+            Sender_Type__c = 'DoNotReply',
+            Recipient_Type__c = 'Primary Contact',
+            Contact_Field__c = 'Email'
+        );
+        insert emailAuto;
     }
 
     @IsTest
@@ -201,7 +214,8 @@ private class RI_CommAutomationRecordHelperTest {
     static void testGetRecordNameWithNonExistentRecord() {
         Test.startTest();
 
-        String result = RI_CommunicationAutomationRecordHelper.getRecordName('001000000000000', 'Account');
+        String fakeAccountId = RI_TestUtility.getFakeId(Account.SObjectType);
+        String result = RI_CommunicationAutomationRecordHelper.getRecordName(fakeAccountId, 'Account');
 
         Test.stopTest();
 

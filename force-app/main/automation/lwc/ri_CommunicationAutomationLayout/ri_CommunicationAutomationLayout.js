@@ -306,7 +306,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     showDetailedConfirmation(automation, newState) {
         return new Promise((resolve) => {
             const action = newState ? 'start' : 'stop';
-            const actionTitle = newState ? 'Start' : 'Stop';
             
             // Build communication types text
             const communicationTypes = automation.channels || [];
@@ -467,8 +466,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         this.editingAutomationId = null; // This resets both editing and cloning state
     }
 
-    handleAutomationCreated(event) {
-        const { automationId } = event.detail;
+    handleAutomationCreated() {
         // Don't show duplicate toast - the modal already shows the appropriate message
         this.loadAllAutomations(false);
         this.isEditing = false;
@@ -563,7 +561,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
                 formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
                 formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
-                recordCount: this.getRecordCountForAutomation(automation.Id),
+                recordCount: this.getRecordCountForAutomation(),
                 displayDescription: automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c
             }));
             
@@ -688,7 +686,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         }
     }
 
-    getRecordCountForAutomation(automationId) {
+    getRecordCountForAutomation() {
         // This will be populated when we load individual automation record counts
         // For now, return a placeholder
         return 'Loading...';

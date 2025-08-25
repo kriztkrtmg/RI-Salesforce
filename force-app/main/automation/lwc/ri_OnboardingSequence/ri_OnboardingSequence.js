@@ -1,4 +1,4 @@
-import { LightningElement, api, wire, track } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
 import getRecordAutomations from '@salesforce/apex/RI_OnboardingSequenceController.getRecordAutomations';
 import toggleAutomationForRecord from '@salesforce/apex/RI_OnboardingSequenceController.toggleAutomationForRecord';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
@@ -68,7 +68,9 @@ export default class RiOnboardingSequence extends LightningElement {
         getRecordAutomations({ recordId: this.recordId })
             .then(result => {
                 if (result && result.length > 0) {
+                    // Automations found, continue processing
                 } else {
+                    // No automations found, continue with empty array
                 }
                 this.automations = result || [];
                 this.processAutomations();
@@ -206,7 +208,6 @@ export default class RiOnboardingSequence extends LightningElement {
     // Show detailed onboarding toggle confirmation
     showOnboardingToggleConfirmation(automation, isEnabled) {
         const action = isEnabled ? 'enable' : 'disable';
-        const actionTitle = isEnabled ? 'Enable' : 'Disable';
         
         // Build communication types text
         const communicationTypes = [];
@@ -548,7 +549,7 @@ export default class RiOnboardingSequence extends LightningElement {
             recordId: this.recordId,
             triggerReason: this.triggerReason
         })
-            .then(result => {
+            .then(() => {
                 this.showToast('Success', 'Automation triggered successfully', 'success');
                 this.handleCloseTriggerModal();
                 this.loadAutomations();
@@ -638,7 +639,7 @@ export default class RiOnboardingSequence extends LightningElement {
         this.showAddAutomationModal = false;
     }
 
-    handleAutomationCreated(event) {
+    handleAutomationCreated() {
         this.showAddAutomationModal = false;
         this.showToast('Success', 'Automation created successfully!', 'success');
         

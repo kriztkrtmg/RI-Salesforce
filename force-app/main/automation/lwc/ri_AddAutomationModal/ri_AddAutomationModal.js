@@ -1,6 +1,6 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
+import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 
 // Core operations
 import saveAutomation from '@salesforce/apex/RI_CommAutomationCoreController.saveAutomation';
@@ -192,16 +192,7 @@ export default class RI_AddAutomationModal extends LightningElement {
 
 
     // Watcher for edit mode - use a more reliable approach
-    renderedCallback() {
-        // Check if we need to load automation data for editing
-        if (this.showModal && this.isEditing && this.editingAutomationId && !this._hasLoadedForEditing) {
-            this._hasLoadedForEditing = true;
-            // Use setTimeout to ensure the modal is fully rendered
-            setTimeout(() => {
-                this.loadAutomationForEditing();
-            }, 100);
-        }
-    }
+    // Note: This functionality is now handled in the main renderedCallback method
 
     // Wire services for picklist values
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: LIFECYCLE_STAGE_FIELD })
@@ -437,9 +428,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 const inPattern = /\s+IN\s*\(/;
                 const notInPattern = /\s+NOT\s+IN\s*\(/;
                 
-                // Also try a more flexible pattern for NOT IN
-                const notInPatternFlexible = /\s+NOT\s+IN\s*\(/i;
-                
                 const inMatch = part.match(inPattern);
                 const notInMatch = part.match(notInPattern);
                 
@@ -583,7 +571,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                             const userIds = value.split(',').map(v => v.trim());
                             selectedUsers = userIds.map(id => ({ id: id, name: `User ${id.substring(0, 8)}...` }));
                             // Fetch actual user names asynchronously
-                            userIds.forEach((userId, idx) => {
+                            userIds.forEach((userId) => {
                                 this.fetchUserNameForCondition(userId, conditions.length);
                             });
                         } else {
@@ -596,7 +584,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                             const recordIds = value.split(',').map(v => v.trim());
                             selectedLookupRecords = recordIds.map(id => ({ id: id, name: `Record ${id.substring(0, 8)}...` }));
                             // Fetch actual record names asynchronously
-                            recordIds.forEach((recordId, idx) => {
+                            recordIds.forEach((recordId) => {
                                 this.fetchLookupRecordNameForCondition(recordId, conditions.length);
                             });
                         } else {
@@ -653,6 +641,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                     console.error('Error processing field metadata for field:', field, 'error:', fieldError);
                 }
             } else {
+                // Field not found in metadata, continue with default values
             }
 
             } catch (error) {
@@ -2091,14 +2080,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         this._hasLoadedForEditing = false;
     }
 
-    showToast(title, message, variant) {
-        this.dispatchEvent(new ShowToastEvent({
-            title,
-            message,
-            variant
-        }));
-    }
-
     // Load email templates
     async loadEmailTemplates() {
         try {
@@ -2542,6 +2523,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                     // Fetch the actual user name
                     this.fetchUserNameForCondition(userId, idx);
                 } else {
+                    // User already exists in the list, skip
                 }
             }
             
@@ -2570,6 +2552,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                             copy[idx].selectedUsers = [...copy[idx].selectedUsers, newUser];
                         }
                     } else {
+                        // User already exists in the list, skip
                     }
                 });
             }
@@ -2678,6 +2661,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                             copy[idx].selectedLookupRecords = [...copy[idx].selectedLookupRecords, newRecord];
                         }
                     } else {
+                        // Record already exists in the list, skip
                     }
                 });
             }
@@ -2727,6 +2711,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                     this.conditionRows = copy;
                 }
             } else {
+                // User name not found or empty, keep existing name
             }
         } catch (error) {
             console.error('Error fetching user name for condition:', error);
@@ -2762,6 +2747,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                     this.conditionRows = copy;
                 }
             } else {
+                // Record name not found or empty, keep existing name
             }
         } catch (error) {
             console.error('Error fetching lookup record name for condition:', error);
@@ -3116,12 +3102,11 @@ export default class RI_AddAutomationModal extends LightningElement {
             } else if (typeLabel === 'Date') {
                 // Handle date values - could be YYYY-MM-DD or dynamic expressions
                 if (valForSoql && /\d{4}-\d{2}-\d{2}/.test(valForSoql)) {
-                    // Static date - keep unquoted
-                    valForSoql = valForSoql;
+                    // Static date - keep unquoted (no need to reassign)
                 } else if (valForSoql && this.isDateLiteral(valForSoql)) {
                     // Keep dynamic expressions as-is for runtime calculation
                     // The Apex controller will handle the dynamic date calculation when the automation runs
-                    valForSoql = valForSoql;
+                    // No need to reassign valForSoql to itself
                 }
             } else if (needsQuotes) {
                 valForSoql = `'${valForSoql}'`;

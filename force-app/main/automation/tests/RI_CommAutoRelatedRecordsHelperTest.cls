@@ -11,9 +11,6 @@ private class RI_CommAutoRelatedRecordsHelperTest {
         Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
-
         // Create test automation
         Communication_Automation__c testAutomation = new Communication_Automation__c(
             Name = 'Test Automation',
@@ -25,6 +22,16 @@ private class RI_CommAutoRelatedRecordsHelperTest {
             Is_Active__c = true
         );
         insert testAutomation;
+
+        // Create email automation
+        Email_Automation__c emailAuto = new Email_Automation__c(
+            Communication_Automation__c = testAutomation.Id,
+            Email_Template__c = null,
+            Sender_Type__c = 'DoNotReply',
+            Recipient_Type__c = 'Primary Contact',
+            Contact_Field__c = 'Email'
+        );
+        insert emailAuto;
     }
 
     @IsTest

@@ -11,9 +11,6 @@ private class RI_CommAutomationLoadHelperTest {
         Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
-
         // Create test automation
         Communication_Automation__c testAutomation = new Communication_Automation__c(
             Name = 'Test Automation',
@@ -22,8 +19,7 @@ private class RI_CommAutomationLoadHelperTest {
             Lifecycle_Stage__c = 'Onboarding',
             Schedule_Frequency__c = 'Daily',
             Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true,
-            Description__c = 'Test automation description'
+            Is_Active__c = true
         );
         insert testAutomation;
 

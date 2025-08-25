@@ -3,6 +3,7 @@
  * @author Assistant
  * @date 2024
  */
+@SuppressWarnings('PMD.CyclomaticComplexity')
 @IsTest
 private class RI_OnboardingSequenceControllerTest {
     @TestSetup
@@ -67,9 +68,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            List<RI_OnboardingSequenceController.AutomationData> result = RI_OnboardingSequenceController.getRecordAutomations(
-                'invalid-id'
-            );
+            RI_OnboardingSequenceController.getRecordAutomations('invalid-id');
             System.assert(false, 'Should throw exception for invalid record ID');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -83,9 +82,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            List<RI_OnboardingSequenceController.AutomationData> result = RI_OnboardingSequenceController.getRecordAutomations(
-                null
-            );
+            RI_OnboardingSequenceController.getRecordAutomations(null);
             System.assert(false, 'Should throw exception for null record ID');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -129,7 +126,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            Boolean result = RI_OnboardingSequenceController.toggleAutomationForRecord('', policy.Id, true);
+            RI_OnboardingSequenceController.toggleAutomationForRecord('', policy.Id, true);
             System.assert(false, 'Should throw exception for blank automation ID');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -145,7 +142,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            Boolean result = RI_OnboardingSequenceController.toggleAutomationForRecord(automation.Id, '', true);
+            RI_OnboardingSequenceController.toggleAutomationForRecord(automation.Id, '', true);
             System.assert(false, 'Should throw exception for blank record ID');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -159,7 +156,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            Boolean result = RI_OnboardingSequenceController.toggleAutomationForRecord(null, null, null);
+            RI_OnboardingSequenceController.toggleAutomationForRecord(null, null, null);
             System.assert(false, 'Should throw exception for null parameters');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -173,7 +170,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            Boolean result = RI_OnboardingSequenceController.toggleAutomationForRecord(
+            RI_OnboardingSequenceController.toggleAutomationForRecord(
                 'invalid-automation-id',
                 'invalid-record-id',
                 true
@@ -193,7 +190,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            RI_OnboardingSequenceController.EmailPreviewData result = RI_OnboardingSequenceController.getEmailTemplatePreview(
+            RI_OnboardingSequenceController.getEmailTemplatePreview(
                 'invalid-template-id',
                 testPolicy.Id,
                 'Primary Contact'
@@ -213,11 +210,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            RI_OnboardingSequenceController.EmailPreviewData result = RI_OnboardingSequenceController.getEmailTemplatePreview(
-                '',
-                testPolicy.Id,
-                'Primary Contact'
-            );
+            RI_OnboardingSequenceController.getEmailTemplatePreview('', testPolicy.Id, 'Primary Contact');
             System.assert(false, 'Should throw exception for blank template ID');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -231,11 +224,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            RI_OnboardingSequenceController.EmailPreviewData result = RI_OnboardingSequenceController.getEmailTemplatePreview(
-                'template-id',
-                '',
-                'Primary Contact'
-            );
+            RI_OnboardingSequenceController.getEmailTemplatePreview('template-id', '', 'Primary Contact');
             System.assert(false, 'Should throw exception for blank record ID');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -249,11 +238,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            RI_OnboardingSequenceController.EmailPreviewData result = RI_OnboardingSequenceController.getEmailTemplatePreview(
-                null,
-                null,
-                null
-            );
+            RI_OnboardingSequenceController.getEmailTemplatePreview(null, null, null);
             System.assert(false, 'Should throw exception for null parameters');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -329,7 +314,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            String result = RI_OnboardingSequenceController.rescheduleAutomation(
+            RI_OnboardingSequenceController.rescheduleAutomation(
                 'invalid-automation-id',
                 'invalid-record-id',
                 '2024-12-25T14:30',
@@ -348,7 +333,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            String result = RI_OnboardingSequenceController.rescheduleAutomation(null, null, null, null);
+            RI_OnboardingSequenceController.rescheduleAutomation(null, null, null, null);
             // The method might not throw an exception with null parameters
             System.assert(true, 'Should handle null parameters gracefully');
         } catch (AuraHandledException e) {
@@ -408,7 +393,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            String result = RI_OnboardingSequenceController.createRecordSpecificAutomation(
+            RI_OnboardingSequenceController.createRecordSpecificAutomation(
                 'invalid-automation-id',
                 'invalid-record-id',
                 '2024-12-25T14:30',
@@ -491,7 +476,7 @@ private class RI_OnboardingSequenceControllerTest {
         Test.startTest();
 
         try {
-            Boolean result = RI_OnboardingSequenceController.triggerAutomationImmediately(
+            RI_OnboardingSequenceController.triggerAutomationImmediately(
                 'invalid-automation-id',
                 'invalid-record-id',
                 'Test trigger reason'

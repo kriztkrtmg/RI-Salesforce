@@ -107,7 +107,8 @@ private class RI_CommAutomationEmailTemplateHelperTest {
         Test.startTest();
 
         try {
-            RI_CommAutomationEmailTemplateHelper.getEmailTemplatePreview('001000000000000');
+            String fakeTemplateId = RI_TestUtility.getFakeId(EmailTemplate.SObjectType);
+            RI_CommAutomationEmailTemplateHelper.getEmailTemplatePreview(fakeTemplateId);
             System.assert(false, 'Should throw exception for invalid template ID');
         } catch (AuraHandledException e) {
             // The error message can vary, so we just check that an exception is thrown

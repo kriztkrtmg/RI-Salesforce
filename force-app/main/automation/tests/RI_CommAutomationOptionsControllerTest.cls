@@ -1,7 +1,9 @@
 /**
  * @description Test class for RI_CommAutomationOptionsController
  * @author Assistant
+ * @date 2024
  */
+@SuppressWarnings('PMD.AvoidDebugStatements, PMD.DebugsShouldUseLoggingLevel')
 @IsTest
 private class RI_CommAutomationOptionsControllerTest {
     @TestSetup

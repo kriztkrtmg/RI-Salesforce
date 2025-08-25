@@ -11,9 +11,6 @@ private class RI_CommAutomationValidationCtrlTest {
         Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
-
         // Create test automation
         Communication_Automation__c testAutomation = new Communication_Automation__c(
             Name = 'Test Automation',

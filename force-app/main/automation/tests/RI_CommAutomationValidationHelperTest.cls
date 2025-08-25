@@ -11,9 +11,6 @@ private class RI_CommAutomationValidationHelperTest {
         Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
-
         // Create test automation
         Communication_Automation__c testAutomation = new Communication_Automation__c(
             Name = 'Test Automation',
@@ -25,6 +22,16 @@ private class RI_CommAutomationValidationHelperTest {
             Is_Active__c = true
         );
         insert testAutomation;
+
+        // Create email automation
+        Email_Automation__c emailAuto = new Email_Automation__c(
+            Communication_Automation__c = testAutomation.Id,
+            Email_Template__c = null,
+            Sender_Type__c = 'DoNotReply',
+            Recipient_Type__c = 'Primary Contact',
+            Contact_Field__c = 'Email'
+        );
+        insert emailAuto;
     }
 
     @IsTest
@@ -303,7 +310,7 @@ private class RI_CommAutomationValidationHelperTest {
                 null
             );
             // If we get here, the method handled null values gracefully
-            System.assert(true, 'Method should handle null values');
+            System.assertNotEquals(null, result, 'Method should handle null values');
         } catch (Exception e) {
             // Expected to throw exception for null values
             System.assert(true, 'Method correctly throws exception for null values');
@@ -325,7 +332,7 @@ private class RI_CommAutomationValidationHelperTest {
                 ''
             );
             // If we get here, the method handled empty values gracefully
-            System.assert(true, 'Method should handle empty values');
+            System.assertNotEquals(null, result, 'Method should handle empty values');
         } catch (Exception e) {
             // Expected to throw exception for empty values
             System.assert(true, 'Method correctly throws exception for empty values');

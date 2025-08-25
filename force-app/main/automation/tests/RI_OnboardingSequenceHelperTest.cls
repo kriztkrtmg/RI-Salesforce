@@ -52,9 +52,10 @@ private class RI_OnboardingSequenceHelperTest {
     static void testValidateRecordId() {
         Test.startTest();
 
-        // Test valid record ID
+        // Test valid record ID - use a real ID from test data
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         try {
-            RI_OnboardingSequenceHelper.validateRecordId('001000000000001');
+            RI_OnboardingSequenceHelper.validateRecordId(testPolicy.Id);
             System.assert(true, 'Should not throw exception for valid record ID');
         } catch (Exception e) {
             System.assert(false, 'Should not throw exception for valid record ID');
@@ -159,7 +160,7 @@ private class RI_OnboardingSequenceHelperTest {
         Test.startTest();
 
         try {
-            String result = RI_OnboardingSequenceHelper.getObjectTypeFromId('invalid-id');
+            RI_OnboardingSequenceHelper.getObjectTypeFromId('invalid-id');
             System.assert(false, 'Should throw exception for invalid ID');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -185,7 +186,8 @@ private class RI_OnboardingSequenceHelperTest {
     static void testGetRecordByIdWithInvalidId() {
         Test.startTest();
 
-        SObject record = RI_OnboardingSequenceHelper.getRecordById('001000000000001', 'VRNA__Policy__c');
+        String fakeId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
+        SObject record = RI_OnboardingSequenceHelper.getRecordById(fakeId, 'VRNA__Policy__c');
 
         Test.stopTest();
 
@@ -427,8 +429,6 @@ private class RI_OnboardingSequenceHelperTest {
 
     @IsTest
     static void testFormatExecutionDate() {
-        DateTime executionTime = DateTime.now().addDays(1);
-
         Test.startTest();
 
         // This tests the private method indirectly through buildAutomationData
