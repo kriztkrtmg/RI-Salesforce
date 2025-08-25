@@ -11,49 +11,49 @@ public with sharing class RI_EnigmaCredentialPayload {
      */
     @AuraEnabled
     public String username { get; set; }
-
+    
     /**
      * @description Password for the credential
      */
     @AuraEnabled
     public String password { get; set; }
-
+    
     /**
      * @description List of states
      */
     @AuraEnabled
     public List<String> states { get; set; }
-
+    
     /**
      * @description List of policy types
      */
     @AuraEnabled
     public List<String> policyTypes { get; set; }
-
+    
     /**
      * @description Subcode for the credential
      */
     @AuraEnabled
     public String subcode { get; set; }
-
+    
     /**
      * @description List of Agent_Carrier_Credential__c record IDs
      */
     @AuraEnabled
     public List<String> recordIds { get; set; }
-
+    
     /**
      * @description Agent ID
      */
     @AuraEnabled
     public String agentId { get; set; }
-
+    
     /**
      * @description Carrier code
      */
     @AuraEnabled
     public String carrierCode { get; set; }
-
+    
     /**
      * @description Carrier name
      */
@@ -65,7 +65,7 @@ public with sharing class RI_EnigmaCredentialPayload {
      */
     @AuraEnabled
     public Boolean isDefault { get; set; }
-
+    
     /**
      * @description Default constructor
      */
@@ -82,22 +82,18 @@ public with sharing class RI_EnigmaCredentialPayload {
      * @param policyType The policy type for this credential
      * @return Agent_Carrier_Credential__c The converted credential record
      */
-    public static Agent_Carrier_Credential__c toAgentCarrierCredential(
-        RI_EnigmaCredentialPayload payload,
-        String state,
-        String policyType
-    ) {
+    public static Agent_Carrier_Credential__c toAgentCarrierCredential(RI_EnigmaCredentialPayload payload, String state, String policyType) {
         Agent_Carrier_Credential__c newCred = new Agent_Carrier_Credential__c();
-        newCred.Agent__c = payload.agentId;
-        newCred.Carrier_Code__c = payload.carrierCode;
-        newCred.Name_Of_Carrier__c = payload.carrierName;
-        newCred.Username__c = payload.username;
-        newCred.Password__c = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
-        newCred.Sub_Code__c = payload.subcode;
-        newCred.State__c = state;
-        newCred.Policy_Type__c = policyType;
-        newCred.Is_Deleted__c = false;
-        newCred.Is_Default__c = payload.isDefault;
+                newCred.Agent__c = payload.agentId;
+                newCred.Carrier_Code__c = payload.carrierCode;
+                newCred.Name_Of_Carrier__c = payload.carrierName;
+                newCred.Username__c = payload.username;
+                newCred.Password__c = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
+                newCred.Sub_Code__c = payload.subcode;
+                newCred.State__c = state;
+                newCred.Policy_Type__c = policyType;
+                newCred.Is_Deleted__c = false;
+                newCred.Is_Default__c = payload.isDefault;
         return newCred;
     }
 
@@ -107,10 +103,10 @@ public with sharing class RI_EnigmaCredentialPayload {
      * @return Agent_Carrier_Credential__c The converted credential record
      */
     public static Agent_Carrier_Credential__c toAgentCarrierCredential(RI_EnigmaCredentialPayload payload) {
-        if (payload.isDefault) {
+        if(payload.isDefault){
             return toAgentCarrierCredential(payload, null, null);
-        } else {
+        }else{
             return toAgentCarrierCredential(payload, payload.states[0], payload.policyTypes[0]);
         }
     }
-}
+} 

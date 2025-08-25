@@ -20,9 +20,9 @@ private class RI_EnigmaOutBoundApi_TEST {
             // Prepare request payload
             RI_EnigmaRequestPayload reqPayload = new RI_EnigmaRequestPayload();
             reqPayload.agentId = adminUser.Id;
-            reqPayload.policyTypes = new List<String>{ 'HOME', 'AUTO' }; // Use LOB codes
-            reqPayload.states = new List<String>{ 'NY', 'CA' };
-            reqPayload.carrierCodes = new List<String>{ 'CARRIER1' };
+            reqPayload.policyTypes = new List<String>{'HOME','AUTO'}; // Use LOB codes
+            reqPayload.states = new List<String>{'NY','CA'};
+            reqPayload.carrierCodes = new List<String>{'CARRIER1'};
             String jsonPayload = JSON.serialize(reqPayload);
 
             // Set up RestContext
@@ -38,18 +38,10 @@ private class RI_EnigmaOutBoundApi_TEST {
             Test.stopTest();
 
             System.assertEquals(200, RestContext.response.statusCode, 'Should return 200 for valid request');
-            String responseBody = RestContext.response.responseBody != null
-                ? RestContext.response.responseBody.toString()
-                : null;
+            String responseBody = RestContext.response.responseBody != null ? RestContext.response.responseBody.toString() : null;
             System.assertNotEquals(null, responseBody, 'Response body should not be null');
-            RI_EnigmaResponsePayload resp = (RI_EnigmaResponsePayload) JSON.deserialize(
-                responseBody,
-                RI_EnigmaResponsePayload.class
-            );
-            System.assert(
-                resp.credentials != null && resp.credentials.size() > 0,
-                'Should return at least one credential'
-            );
+            RI_EnigmaResponsePayload resp = (RI_EnigmaResponsePayload) JSON.deserialize(responseBody, RI_EnigmaResponsePayload.class);
+            System.assert(resp.credentials != null && resp.credentials.size() > 0, 'Should return at least one credential');
             System.assertEquals('testuser', resp.credentials[0].username, 'Username should match');
             System.assert(resp.credentials[0].password != null, 'Password should be available for outbound request');
         }
@@ -72,11 +64,7 @@ private class RI_EnigmaOutBoundApi_TEST {
             Test.stopTest();
 
             System.assertEquals(400, RestContext.response.statusCode, 'Should return 400 for bad JSON');
-            System.assert(
-                RestContext.response.responseBody != null &&
-                RestContext.response.responseBody.toString().contains('Unexpected'),
-                'Should contain error message'
-            );
+            System.assert(RestContext.response.responseBody != null && RestContext.response.responseBody.toString().contains('Unexpected'), 'Should contain error message');
         }
     }
 
@@ -88,9 +76,9 @@ private class RI_EnigmaOutBoundApi_TEST {
             // Prepare request payload with valid JSON but no matching credentials
             RI_EnigmaRequestPayload reqPayload = new RI_EnigmaRequestPayload();
             reqPayload.agentId = adminUser.Id;
-            reqPayload.policyTypes = new List<String>{ 'AUTO' }; // Use LOB code
-            reqPayload.states = new List<String>{ 'NY' };
-            reqPayload.carrierCodes = new List<String>{ 'NONEXISTENT' };
+            reqPayload.policyTypes = new List<String>{'AUTO'}; // Use LOB code
+            reqPayload.states = new List<String>{'NY'};
+            reqPayload.carrierCodes = new List<String>{'NONEXISTENT'};
             String jsonPayload = JSON.serialize(reqPayload);
 
             // Set up RestContext
@@ -106,15 +94,10 @@ private class RI_EnigmaOutBoundApi_TEST {
             Test.stopTest();
 
             System.assertEquals(200, RestContext.response.statusCode, 'Should return 200 even if no credentials found');
-            String responseBody = RestContext.response.responseBody != null
-                ? RestContext.response.responseBody.toString()
-                : null;
+            String responseBody = RestContext.response.responseBody != null ? RestContext.response.responseBody.toString() : null;
             System.assertNotEquals(null, responseBody, 'Response body should not be null');
-            RI_EnigmaResponsePayload resp = (RI_EnigmaResponsePayload) JSON.deserialize(
-                responseBody,
-                RI_EnigmaResponsePayload.class
-            );
+            RI_EnigmaResponsePayload resp = (RI_EnigmaResponsePayload) JSON.deserialize(responseBody, RI_EnigmaResponsePayload.class);
             System.assertEquals(0, resp.credentials.size(), 'Should return zero credentials for no match');
         }
     }
-}
+} 

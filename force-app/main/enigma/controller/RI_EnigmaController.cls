@@ -6,8 +6,9 @@
  * @last modified on  : 07-07-2025
  **/
 public with sharing class RI_EnigmaController {
+    
     private static final RI_EnigmaService ENIGMA_SERVICE = new RI_EnigmaServiceImpl();
-
+    
     /**
      * @description Gets credentials for an agent and carrier code.
      * @param agentId The agent ID.
@@ -40,6 +41,7 @@ public with sharing class RI_EnigmaController {
         }
     }
 
+
     /**
      * @description Edits a credential payload.
      * @param payload The credential payload to edit.
@@ -54,7 +56,7 @@ public with sharing class RI_EnigmaController {
             throw new AuraHandledException('Error editing credential: ' + e.getMessage());
         }
     }
-
+    
     /**
      * @description Deletes a credential by record ID.
      * @param recordId The record ID to delete.

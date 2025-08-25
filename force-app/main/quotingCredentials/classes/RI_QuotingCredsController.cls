@@ -247,7 +247,7 @@ public with sharing class RI_QuotingCredsController {
             List<RI_LOBCarrier> availableCarriers = getAvailableCarriers(lobCode, stateCode);
             Set<String> carrierCodes = extractCarrierCodes(availableCarriers);
             Set<String> carrierCodesWithCredentials = getCarrierCodesWithCredentials(lobType, stateCode, carrierCodes);
-
+            
             return RI_QuotingCredsHelper.createCarrierWrappers(availableCarriers, carrierCodesWithCredentials);
         } catch (Exception ex) {
             handleError('Error getting carriers for quoting', ex);
@@ -256,7 +256,7 @@ public with sharing class RI_QuotingCredsController {
             Logger.saveLog();
         }
     }
-
+    
     /**
      * @description Gets the LOB code for the given policy type.
      * @param lobType The line of business type.
@@ -269,7 +269,7 @@ public with sharing class RI_QuotingCredsController {
         }
         return lobCode;
     }
-
+    
     /**
      * @description Gets available carriers for quoting for the given LOB and state.
      * @param lobCode The LOB code.
@@ -281,7 +281,7 @@ public with sharing class RI_QuotingCredsController {
         availableCarriers.sort();
         return availableCarriers;
     }
-
+    
     /**
      * @description Extracts carrier codes from the list of LOB carriers.
      * @param availableCarriers List of available carriers.
@@ -294,7 +294,7 @@ public with sharing class RI_QuotingCredsController {
         }
         return carrierCodes;
     }
-
+    
     /**
      * @description Gets carrier codes that have credentials for the given LOB and state.
      * @param lobType The line of business type.
@@ -302,15 +302,11 @@ public with sharing class RI_QuotingCredsController {
      * @param carrierCodes Set of carrier codes to check.
      * @return Set<String> Set of carrier codes that have credentials.
      */
-    private static Set<String> getCarrierCodesWithCredentials(
-        String lobType,
-        String stateCode,
-        Set<String> carrierCodes
-    ) {
+    private static Set<String> getCarrierCodesWithCredentials(String lobType, String stateCode, Set<String> carrierCodes) {
         RI_EnigmaRequestPayload requestPayload = createEnigmaRequestPayload(lobType, stateCode, carrierCodes);
         return enigmaService.getCarrierCodesThatHaveCredentials(requestPayload);
     }
-
+    
     /**
      * @description Handles error logging for the method.
      * @param errorMessage The base error message.
@@ -325,7 +321,7 @@ public with sharing class RI_QuotingCredsController {
      * @description Returns a list of carrier credentials wrappers for all available carriers (optionally filtered by carrier name).
      * @param carrierName (Optional) The carrier name to filter by (currently not used).
      * @return List of CarrierCredentialsWrapper objects for all available carriers.
-     */
+     */ 
     //@Deprecated
     @AuraEnabled
     public static List<CarrierCredentialsWrapper> getCarriersListForCredentialsByCarrierName(String carrierName) {
@@ -384,11 +380,7 @@ public with sharing class RI_QuotingCredsController {
      * @param carrierCodes Set of carrier codes to include in the request.
      * @return RI_EnigmaRequestPayload The configured request payload.
      */
-    private static RI_EnigmaRequestPayload createEnigmaRequestPayload(
-        String lobCode,
-        String stateCode,
-        Set<String> carrierCodes
-    ) {
+    private static RI_EnigmaRequestPayload createEnigmaRequestPayload(String lobCode, String stateCode, Set<String> carrierCodes) {
         RI_EnigmaRequestPayload requestPayload = new RI_EnigmaRequestPayload();
         requestPayload.agentId = UserInfo.getUserId();
         requestPayload.policyTypes = new List<String>{ lobCode };

@@ -5,25 +5,26 @@
  * @group             : Rating and Quoting
  * @last modified on  : 20-08-2025
  * @version           : 1.0
- *
+ * 
  * This class provides centralized configuration for:
  * - Phoenix API endpoints and parameters
  * - Integration type definitions
  * - Policy type to Line of Business (LOB) mappings
  * - LOB to Policy type reverse mappings
  * - Appointment status mappings for carrier appointment workflows
- *
+ * 
  * @example
  * // Get the LOB code for a policy type
  * String lobCode = RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get('Homeowners'); // Returns 'HOME'
- *
+ * 
  * // Get the policy type for an LOB code
  * String policyType = RI_RNQ_Config.LOB_POLICY_TYPE_MAPPING.get('HOME'); // Returns 'Homeowners'
- *
+ * 
  * // Check if an integration type is supported
  * Boolean isSupported = RI_RNQ_Config.INTEGRATION_TYPES.contains('EZLYNX'); // Returns true
  */
 public class RI_RNQ_Config {
+
     /**
      * @description Phoenix API endpoint template for line of business carriers.
      *              Uses {0} placeholder for line of business parameter.
@@ -54,7 +55,7 @@ public class RI_RNQ_Config {
      * 'Homeowners' => 'HOME'
      * 'Personal Auto' => 'AUTO'
      * 'Flood' => 'FLOOD'
-     *
+     * 
      * @see LOB_POLICY_TYPE_MAPPING for reverse mapping
      */
     public static final Map<String, String> POLICY_TYPE_LOB_MAPPING = new Map<String, String>{
@@ -70,7 +71,7 @@ public class RI_RNQ_Config {
      * 'HOME' => 'Homeowners'
      * 'AUTO' => 'Personal Auto'
      * 'FLOOD' => 'Flood'
-     *
+     * 
      * @see POLICY_TYPE_LOB_MAPPING for forward mapping
      */
     public static final Map<String, String> LOB_POLICY_TYPE_MAPPING = new Map<String, String>{
@@ -82,27 +83,30 @@ public class RI_RNQ_Config {
     /**
      * @description Mapping from detailed appointment statuses to simplified workflow categories.
      *              Groups complex status values into actionable workflow states for business processes.
-     *
+     * 
      * @categories
      * - 'Appointed': Successfully completed appointments
      * - 'In Progress': Active or pending appointment processes
      * - 'Request Now': Requires immediate attention or action
-     *
+     * 
      * @example
      * 'Completed; Appointed' => 'Appointed'
      * 'Applied' => 'In Progress'
      * 'Rejected' => 'Request Now'
      */
     public static final Map<String, String> APPOINTMENT_STATUS_MAPPING = new Map<String, String>{
+        
         // Appointed - Successfully completed appointments
         'Completed; Appointed' => 'Appointed',
         'Completed; Just in Time Appointment' => 'Appointed',
         'Completed; Login Only Sent' => 'Appointed',
+
         // In Progress - Active or pending appointment processes
         'Applied' => 'In Progress',
         'Followed Up' => 'In Progress',
         'Initiated' => 'In Progress',
         'Not Started' => 'In Progress',
+        
         // Request Now - Requires immediate attention or action
         'Applied for Termination' => 'Request Now',
         'Completed; Terminated' => 'Request Now',

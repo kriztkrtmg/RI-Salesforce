@@ -6,7 +6,7 @@
  * @last modified on  : 07-09-2025
  **/
 @SuppressWarnings('PMD.AvoidGlobalModifier')
-global with sharing class RI_EnigmaResponsePayload {
+global with sharing class RI_EnigmaResponsePayload{
     /**
      * @description List of encrypted credential payloads.
      */

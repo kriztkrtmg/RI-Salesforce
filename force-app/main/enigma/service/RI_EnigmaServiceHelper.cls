@@ -90,13 +90,7 @@ public with sharing class RI_EnigmaServiceHelper {
 
         // Check if it's not a default credential - handle null as false
         Boolean isDefault = payload.isDefault != null && payload.isDefault;
-        if (
-            !isDefault &&
-            (payload.states == null ||
-            payload.states.isEmpty() ||
-            payload.policyTypes == null ||
-            payload.policyTypes.isEmpty())
-        ) {
+        if (!isDefault && (payload.states == null || payload.states.isEmpty() || payload.policyTypes == null || payload.policyTypes.isEmpty())) {
             return false;
         }
 

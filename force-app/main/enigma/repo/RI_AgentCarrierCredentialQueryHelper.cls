@@ -76,14 +76,8 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      */
     public static String buildBaseQuery(String agentId) {
         validateAgentId(agentId);
-
-        return 'SELECT ' +
-            BASE_FIELDS +
-            ' FROM Agent_Carrier_Credential__c WHERE ' +
-            BASE_WHERE +
-            ' AND Agent__c = \'' +
-            String.escapeSingleQuotes(agentId) +
-            '\'';
+        
+        return 'SELECT ' + BASE_FIELDS + ' FROM Agent_Carrier_Credential__c WHERE ' + BASE_WHERE + ' AND Agent__c = \'' + String.escapeSingleQuotes(agentId) + '\'';
     }
 
     /**
@@ -156,7 +150,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         if (!hasValidValues(values)) {
             return;
         }
-
+        
         String escapedValues = buildEscapedList(values);
         if (escapedValues != null) {
             conditions.add(fieldName + ' IN (' + escapedValues + ')');
@@ -182,7 +176,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         if (hasStateAndPolicyTypeValues(states, policyTypes)) {
             return buildCombinedStatePolicyCondition(states, policyTypes);
         }
-
+        
         return 'Is_Default__c = true';
     }
 
@@ -193,7 +187,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      */
     public static String buildDefaultCredentialsQuery(RI_EnigmaRequestPayload requestPayload) {
         String query = buildBaseQuery(requestPayload.agentId);
-
+        
         if (hasValidValues(requestPayload.carrierCodes)) {
             String escapedCarrierList = buildEscapedList(requestPayload.carrierCodes);
             query += ' AND Carrier_Code__c IN (' + escapedCarrierList + ')';
@@ -222,11 +216,11 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     private static String buildCombinedStatePolicyCondition(List<String> states, List<String> policyTypes) {
         String stateCondition = buildEscapedList(states);
         String policyTypeCondition = buildEscapedList(policyTypes);
-
+        
         if (stateCondition == null || policyTypeCondition == null) {
             return null;
         }
-
+        
         return '(State__c IN (' + stateCondition + ') AND Policy_Type__c IN (' + policyTypeCondition + '))';
     }
 
@@ -251,7 +245,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      */
     private static List<String> buildEscapedValuesList(List<String> values) {
         List<String> escapedValues = new List<String>();
-
+        
         for (String value : values) {
             if (String.isNotBlank(value)) {
                 validateInputSecurity(value, 'filter values');
@@ -259,7 +253,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
                 escapedValues.add('\'' + escapedValue + '\'');
             }
         }
-
+        
         return escapedValues;
     }
 
@@ -271,11 +265,11 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      */
     public static String buildFinalQuery(String baseQuery, List<String> conditions) {
         String query = baseQuery;
-
+        
         if (!conditions.isEmpty()) {
             query += ' AND ' + String.join(conditions, ' AND ');
         }
-
+        
         query += ' LIMIT ' + MAX_QUERY_LIMIT;
         return query;
     }

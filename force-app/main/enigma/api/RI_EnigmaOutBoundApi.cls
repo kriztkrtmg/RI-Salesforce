@@ -6,6 +6,7 @@
  **/
 @RestResource(urlMapping='/api/v1/enigma/credentials/*')
 global with sharing class RI_EnigmaOutBoundApi {
+
     global static final RI_EnigmaService ENIGMA_SERVICE = new RI_EnigmaServiceImpl();
 
     /**
@@ -14,6 +15,7 @@ global with sharing class RI_EnigmaOutBoundApi {
      */
     @HttpPost
     global static void getAgentCredentials() {
+
         RestRequest request = RestContext.request;
         RestResponse response = RestContext.response;
 

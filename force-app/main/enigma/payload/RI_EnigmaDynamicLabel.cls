@@ -17,7 +17,7 @@ public with sharing class RI_EnigmaDynamicLabel {
      */
     @AuraEnabled
     public String usernameTooltip { get; set; }
-
+    
     /**
      * @description Password label
      */
@@ -29,7 +29,7 @@ public with sharing class RI_EnigmaDynamicLabel {
      */
     @AuraEnabled
     public String passwordTooltip { get; set; }
-
+    
     /**
      * @description Subcode label
      */
@@ -41,13 +41,13 @@ public with sharing class RI_EnigmaDynamicLabel {
      */
     @AuraEnabled
     public String subcodeTooltip { get; set; }
-
+    
     /**
      * @description List of states
      */
     @AuraEnabled
     public List<String> states { get; set; }
-
+    
     /**
      * @description List of policy types
      */
@@ -59,7 +59,7 @@ public with sharing class RI_EnigmaDynamicLabel {
      */
     @AuraEnabled
     public Boolean isDefault { get; set; }
-
+    
     /**
      * @description Default constructor
      */
@@ -67,4 +67,4 @@ public with sharing class RI_EnigmaDynamicLabel {
         this.states = new List<String>();
         this.policyTypes = new List<String>();
     }
-}
+} 

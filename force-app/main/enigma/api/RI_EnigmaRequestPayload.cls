@@ -6,7 +6,7 @@
  * @last modified on  : 07-09-2025
  **/
 @SuppressWarnings('PMD.AvoidGlobalModifier')
-global class RI_EnigmaRequestPayload {
+global class RI_EnigmaRequestPayload{
     /** @description The agent ID for which to retrieve credentials. */
     global String agentId { get; set; }
     /** @description List of policy types to filter credentials by. */

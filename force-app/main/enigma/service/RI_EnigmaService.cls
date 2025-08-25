@@ -12,6 +12,7 @@ public interface RI_EnigmaService {
      */
     List<RI_EnigmaRaterEnabledCarrier> getRaterEnabledCarriers(Id agentId);
 
+
     /**
      * @description Gets all carriers for an agent.
      * @param agentId The agent ID.
@@ -62,12 +63,14 @@ public interface RI_EnigmaService {
      */
     RI_EnigmaResponsePayload getThirdPartyCredentials(RI_EnigmaRequestPayload requestPayload);
 
+
     /**
      * @description Gets carrier codes that already have credentials based on the request payload filters.
      * @param requestQuery The request query containing filter criteria.
      * @return Set<String> Set of carrier codes that have existing credentials.
      */
     Set<String> getCarrierCodesThatHaveCredentials(RI_EnigmaRequestPayload requestQuery);
+
 
     /**
      * @description Checks if a credential exists for a state and LOB.
@@ -83,4 +86,5 @@ public interface RI_EnigmaService {
      * @return Boolean True if a default credential exists for the carrier, false otherwise.
      */
     Boolean hasDefaultCredential(String agentId, String carrierCode);
-}
+
+} 

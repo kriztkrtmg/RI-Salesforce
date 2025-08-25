@@ -6,16 +6,17 @@
  **/
 @isTest
 private class RI_EnigmaUtilityController_TEST {
-    // Create User Profile
-    private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
 
+    // Create User Profile
+	private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
+    
     @TestSetup
     static void setupTestData() {
         // Create test user
         User testUser = RI_TestUtility.createUser('Test', 'User', profileId);
-        testUser.Username = 'test.user003@yopmail.com';
-        testUser.Email = 'test.user003@yopmail.com';
-        testUser.Id = null;
+		testUser.Username = 'test.user003@yopmail.com';
+		testUser.Email = 'test.user003@yopmail.com';
+		testUser.Id = null;
         insert testUser;
 
         User adminUser = RI_TestUtility.createAdminUser();
@@ -25,7 +26,7 @@ private class RI_EnigmaUtilityController_TEST {
             testCarrier.VRNA__Company_Logo_URL__c = 'https://example.com/logo.png';
             testCarrier.Carrier_Portal_URL__c = 'https://example.com/portal';
             insert testCarrier;
-
+            
             // Create carrier attribute using utility method
             Carrier_Attribute__c carrierAttr = RI_TestUtility.createCarrierAttribute(
                 testCarrier.Id,
@@ -35,7 +36,7 @@ private class RI_EnigmaUtilityController_TEST {
             );
             carrierAttr.Rater_Available__c = true;
             insert carrierAttr;
-
+            
             // Create a second carrier attribute for the same carrier to test aggregation
             Carrier_Attribute__c carrierAttr2 = RI_TestUtility.createCarrierAttribute(
                 testCarrier.Id,
@@ -45,10 +46,10 @@ private class RI_EnigmaUtilityController_TEST {
             );
             carrierAttr2.Rater_Available__c = true;
             insert carrierAttr2;
-
+            
             // Create agent carrier credential
             List<Agent_Carrier_Credential__c> credentials = new List<Agent_Carrier_Credential__c>();
-
+            
             Agent_Carrier_Credential__c credential1 = RI_TestUtility.createAgentCarrierCredential(
                 testUser.Id,
                 'STILLWATER',
@@ -59,21 +60,21 @@ private class RI_EnigmaUtilityController_TEST {
             );
             credential1.Id = null;
             credentials.add(credential1);
-
+            
             insert credentials;
         }
     }
-
+    
     @isTest
     static void testGetRaterEnabledCarriers() {
         insertEnigmaSetting();
 
-        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user003@yopmail.com' LIMIT 1].Id;
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user003@yopmail.com' LIMIT 1].Id; 
         // Test
         Test.startTest();
         List<RI_EnigmaRaterEnabledCarrier> result = RI_EnigmaUtilityController.getRaterEnabledCarriers(agentId);
         Test.stopTest();
-
+        
         // Assert
         System.assertNotEquals(null, result, 'Result should not be null');
         System.assertEquals(1, result.size(), 'Should return one carrier');
@@ -91,21 +92,21 @@ private class RI_EnigmaUtilityController_TEST {
         System.assert(result[0].stateToPolicyTypes.containsKey('GA'), 'Should contain GA state');
         System.assert(result[0].stateToPolicyTypes.containsKey('FL'), 'Should contain FL state');
     }
-
+    
     @isTest
     static void testGetLabels() {
         // Test
         Test.startTest();
         List<RI_EnigmaDynamicLabel> result = RI_EnigmaUtilityController.getLabels('NONEXISTENT_CARRIER');
         Test.stopTest();
-
+        
         // Assert
         System.assertNotEquals(null, result, 'Result should not be null');
         // Since there's no metadata for 'NONEXISTENT_CARRIER' carrier, the list should be empty
         System.assertEquals(0, result.size(), 'Should return empty list for non-existent carrier');
         // If you want to test for a real carrier, add assertions for label/tooltip fields here
     }
-
+    
     @isTest
     static void testGetLabelsWithEmptyCarrierCode() {
         // Test
@@ -117,9 +118,10 @@ private class RI_EnigmaUtilityController_TEST {
         }
         Test.stopTest();
     }
-
+    
     @isTest
     static void testGetRaterEnabledCarriersWithNoCredentials() {
+
         insertEnigmaSetting();
 
         // Create a new user without credentials
@@ -128,64 +130,64 @@ private class RI_EnigmaUtilityController_TEST {
         newTestUser.Email = 'test.userTest_No_Credentials009@yopmail.com';
         newTestUser.Id = null;
         insert newTestUser;
-
+        
         // Test
         Test.startTest();
         List<RI_EnigmaRaterEnabledCarrier> result = RI_EnigmaUtilityController.getRaterEnabledCarriers(newTestUser.Id);
         Test.stopTest();
-
+        
         // Assert
         System.assertNotEquals(null, result, 'Result should not be null');
-        System.assertEquals(true, result.size() > 0, 'Should have at least one carrier');
+        System.assertEquals(true, result.size()>0, 'Should have at least one carrier');
         System.assertEquals(false, result[0].atLeastOneCredentialRecordSaved, 'Should not have credentials saved');
         System.assertEquals('Test Carrier', result[0].carrierName, 'Carrier name should match');
     }
-
+    
     @isTest
     static void testCredentialExistsForStateAndLob() {
         insertEnigmaSetting();
-
-        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user003@yopmail.com' LIMIT 1].Id;
-
+        
+        Id agentId = [SELECT Id FROM User WHERE Email = 'test.user003@yopmail.com' LIMIT 1].Id; 
+        
         // Create test payload
         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
         payload.agentId = agentId;
         payload.carrierCode = 'STILLWATER';
-        payload.states = new List<String>{ 'GA' };
-        payload.policyTypes = new List<String>{ 'Homeowners' };
-
+        payload.states = new List<String>{'GA'};
+        payload.policyTypes = new List<String>{'Homeowners'};
+        
         // Test
         Test.startTest();
         Boolean result = RI_EnigmaUtilityController.credentialExistsForStateAndLob(payload);
         Test.stopTest();
-
+        
         // Assert
         System.assertEquals(true, result, 'Should return true for existing credential');
     }
-
+    
     @isTest
     static void testCredentialExistsForStateAndLobWithNonExistent() {
         insertEnigmaSetting();
-
+        
         Id agentId = [SELECT Id FROM User WHERE Email = 'test.user003@yopmail.com' LIMIT 1].Id;
-
+        
         // Create test payload for non-existent combination
         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
         payload.agentId = agentId;
         payload.carrierCode = 'STILLWATER';
-        payload.states = new List<String>{ 'TX' };
-        payload.policyTypes = new List<String>{ 'Auto' };
-
+        payload.states = new List<String>{'TX'};
+        payload.policyTypes = new List<String>{'Auto'};
+        
         // Test
         Test.startTest();
         Boolean result = RI_EnigmaUtilityController.credentialExistsForStateAndLob(payload);
         Test.stopTest();
-
+        
         // Assert
         System.assertEquals(false, result, 'Should return false for non-existent credential');
     }
 
-    static void insertEnigmaSetting() {
+    static void insertEnigmaSetting(){
         User adminUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
         System.runAs(adminUser) {
             // Setup test data
