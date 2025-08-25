@@ -113,7 +113,7 @@ public with sharing class RI_AgentCarrierCredentialRepo {
 
         if (credentials.isEmpty() || needDefault) {
             String defaultQuery = RI_AgentCarrierCredentialQueryHelper.buildDefaultCredentialsQuery(requestPayload);
-            credentials = Database.query(defaultQuery);
+            credentials.addAll((List<Agent_Carrier_Credential__c>)Database.query(defaultQuery));
         }
         return credentials;
     }
