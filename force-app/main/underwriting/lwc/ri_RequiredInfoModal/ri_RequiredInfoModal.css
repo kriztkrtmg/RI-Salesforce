@@ -1,0 +1,46 @@
+/**
+ * @description       : CSS styles for requiredInfoModal LWC component
+ * @author            : Navdisha Batra
+ * @group             : Default
+ * @last modified on  : 08-08-2025
+ * @last modified by  : Navdisha Batra
+ */
+
+/* SLDS handles all modal styling automatically */
+
+/* Required info content styling */
+.required-info-content {
+    min-height: 100px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.required-info-content .slds-rich-text-editor__output {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Rich text editor styling */
+lightning-input-rich-text {
+    min-height: 150px;
+}
+
+/* Form element spacing */
+.slds-form-element {
+    margin-bottom: 1rem;
+}
+
+/* Button spacing in footer */
+.slds-modal__footer .slds-button {
+    min-width: 80px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .slds-modal__container {
+        margin: 0 1rem;
+        max-width: calc(100% - 2rem);
+    }
+} 

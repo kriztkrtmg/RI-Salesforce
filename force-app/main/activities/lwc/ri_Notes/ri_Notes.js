@@ -24,6 +24,7 @@ export default class RI_Notes extends LightningElement {
     @track noteId = '';
     @track showUploadButton = false;
     @track showDocumentType = true;
+
     @track isMultiple = true;
     @track titleError = '';
     @track contentError = '';

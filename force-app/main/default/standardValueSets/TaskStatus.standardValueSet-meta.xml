@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>Not Started</fullName>
+        <default>true</default>
+        <label>Not Started</label>
+        <closed>false</closed>
+    </standardValue>
+    <standardValue>
+        <fullName>In Progress</fullName>
+        <default>false</default>
+        <label>In Progress</label>
+        <closed>false</closed>
+    </standardValue>
+    <standardValue>
+        <fullName>Completed</fullName>
+        <default>false</default>
+        <label>Completed</label>
+        <closed>true</closed>
+    </standardValue>
+    <standardValue>
+        <fullName>Waiting on someone else</fullName>
+        <default>false</default>
+        <label>Waiting on someone else</label>
+        <closed>false</closed>
+    </standardValue>
+    <standardValue>
+        <fullName>Deferred</fullName>
+        <default>false</default>
+        <label>Deferred</label>
+        <closed>false</closed>
+    </standardValue>
+    <standardValue>
+        <fullName>Quoted</fullName>
+        <default>false</default>
+        <label>Quoted</label>
+        <closed>false</closed>
+    </standardValue>
+    <standardValue>
+        <fullName>Proposed</fullName>
+        <default>false</default>
+        <label>Proposed</label>
+        <closed>false</closed>
+    </standardValue>
+    <standardValue>
+        <fullName>Pending</fullName>
+        <default>false</default>
+        <label>Pending</label>
+        <closed>false</closed>
+    </standardValue>
+    <standardValue>
+        <fullName>Completed - Back to Agent</fullName>
+        <default>false</default>
+        <label>Completed - Back to Agent</label>
+        <closed>true</closed>
+    </standardValue>
+    <standardValue>
+        <fullName>Completed - Won</fullName>
+        <default>false</default>
+        <label>Completed - Won</label>
+        <closed>true</closed>
+    </standardValue>
+    <standardValue>
+        <fullName>Completed - Lost</fullName>
+        <default>false</default>
+        <label>Completed - Lost</label>
+        <closed>true</closed>
+    </standardValue>
+</StandardValueSet>

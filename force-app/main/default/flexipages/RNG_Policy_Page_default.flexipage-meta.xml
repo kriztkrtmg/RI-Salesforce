@@ -141,7 +141,7 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>VRNA__Policy__c.Remarket</value>
+                            <value>VRNA__Policy__c.Quote_Assist</value>
                             <visibilityRule>
                                 <booleanFilter>1 AND (NOT 2) AND (3 OR 4 OR 5 OR 6)</booleanFilter>
                                 <criteria>
@@ -3342,6 +3342,12 @@
                         <rightValue>Remarket</rightValue>
                     </criteria>
                 </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_serviceCopilot</componentName>
+                <identifier>c_ri_serviceCopilot</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
