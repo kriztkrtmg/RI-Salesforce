@@ -5,7 +5,7 @@
  */
 @SuppressWarnings('PMD.AvoidDebugStatements, PMD.DebugsShouldUseLoggingLevel')
 @IsTest
-private class RI_CommAutomationLifecycleControllerTest {
+private class RI_CommAutomationLifecycle_TEST {
     @TestSetup
     static void setupTestData() {
         // Create test user

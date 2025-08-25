@@ -5,7 +5,7 @@
  */
 @SuppressWarnings('PMD.CyclomaticComplexity')
 @IsTest
-private class RI_OnboardingSequenceControllerTest {
+private class RI_OnboardingSequenceController_TEST {
     @TestSetup
     static void setupTestData() {
         // Create test account

@@ -4,7 +4,7 @@
  * @date 2024
  */
 @IsTest
-private class RI_CommAutomationDashboardControllerTest {
+private class RI_CommAutomationDashboard_TEST {
     @TestSetup
     static void setupTestData() {
         // Create test account

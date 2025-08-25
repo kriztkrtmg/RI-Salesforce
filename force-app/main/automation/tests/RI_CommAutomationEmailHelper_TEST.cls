@@ -4,7 +4,7 @@
  * @date 2024
  */
 @IsTest
-private class RI_CommAutomationEmailHelperTest {
+private class RI_CommAutomationEmailHelper_TEST {
     @IsTest
     static void testProcessEmailAutomationWithValidData() {
         // Create test data

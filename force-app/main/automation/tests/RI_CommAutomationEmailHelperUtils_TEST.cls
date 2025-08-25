@@ -4,7 +4,7 @@
  * @date 2024
  */
 @IsTest
-private class RI_CommAutomationEmailHelperUtilsTest {
+private class RI_CommAutomationEmailHelperUtils_TEST {
     @IsTest
     static void testGetEmailRecipientWithPrimaryContact() {
         // Create test data

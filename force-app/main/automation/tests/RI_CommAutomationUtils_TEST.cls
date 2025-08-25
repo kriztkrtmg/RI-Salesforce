@@ -4,7 +4,7 @@
  * @date 2024
  */
 @IsTest
-private class RI_CommAutomationUtilsTest {
+private class RI_CommAutomationUtils_TEST {
     @IsTest
     static void testParseDateTimeValid() {
         Test.startTest();

@@ -1,10 +1,10 @@
 /**
- * @description Comprehensive test class for RI_CommAutomationEmailTemplateHelper
+ * @description Test class for RI_CommAutomationEmailTemplateHelper
  * @author Assistant
  * @date 2024
  */
 @IsTest
-private class RI_CommAutomationEmailTemplateHelperTest {
+private class RI_CommAutomationEmailTemplate_TEST {
     @IsTest
     static void testGetEmailTemplates() {
         Test.startTest();

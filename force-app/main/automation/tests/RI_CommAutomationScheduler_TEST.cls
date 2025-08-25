@@ -4,7 +4,7 @@
  * @date 2024
  */
 @IsTest
-private class RI_CommAutomationSchedulerTest {
+private class RI_CommAutomationScheduler_TEST {
     @IsTest
     static void testSchedulerConstructor() {
         // Create test data
