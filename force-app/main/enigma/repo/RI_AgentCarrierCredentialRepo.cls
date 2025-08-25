@@ -91,7 +91,27 @@ public with sharing class RI_AgentCarrierCredentialRepo {
         List<Agent_Carrier_Credential__c> credentials = new List<Agent_Carrier_Credential__c>();
 
         credentials = Database.query(query);
-        if (credentials.isEmpty()) {
+        
+        Boolean needDefault = false;
+        
+        if(!credentials.isEmpty()) {
+            List<String> totalCarrierCodes = new List<String>(requestPayload.carrierCodes);
+            
+            for (Agent_Carrier_Credential__c credential : credentials) {
+                Integer index = totalCarrierCodes.indexOf(credential.Carrier_Code__c);
+                if (index != -1) {
+                    totalCarrierCodes.remove(index);
+                }
+            }
+
+            if (!totalCarrierCodes.isEmpty()) {
+                // if there are carrier codes that are not in the credentials, we need to get the default credentials for them
+                requestPayload.carrierCodes = totalCarrierCodes;
+                needDefault = true;
+            }
+        }
+
+        if (credentials.isEmpty() || needDefault) {
             String defaultQuery = RI_AgentCarrierCredentialQueryHelper.buildDefaultCredentialsQuery(requestPayload);
             credentials = Database.query(defaultQuery);
         }
