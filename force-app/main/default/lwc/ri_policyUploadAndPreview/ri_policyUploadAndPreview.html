@@ -1,0 +1,94 @@
+<template>
+    <div class="upload-container">
+        <!-- Upload Section (hidden when processed) -->
+        <template if:false={isProcessed}>
+            <!-- Upload Dropzone -->
+            <div class="dropzone" 
+                 data-lwc-droppable="true"
+                 ondrop={handleDrop}
+                 ondragover={handleDragOver}
+                 ondragleave={handleDragLeave}
+                 onclick={handleDropzoneClick}>
+                
+                <div class="dropzone-content">
+                    <lightning-icon 
+                        icon-name="utility:upload" 
+                        size="large" 
+                        variant="inverse"
+                        class="upload-icon">
+                    </lightning-icon>
+                    
+                    <h2 class="dropzone-title">Upload Your Quote/Policy Document</h2>
+                    <p class="dropzone-subtitle">Drag and drop your file (.pdf, .docx) here or</p>
+                    
+                    <lightning-button 
+                        variant="brand" 
+                        label="Upload Document" 
+                        onclick={handleUploadClick}
+                        class="upload-button">
+                    </lightning-button>
+                </div>
+                
+                <!-- Hidden file input -->
+                <input 
+                    type="file" 
+                    accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    onchange={handleFileSelect}
+                    class="hidden-file-input"
+                    data-lwc-file-input="true">
+            </div>
+            
+            <!-- File Pill -->
+            <div class="file-pill-section" if:true={hasFile}>
+                <div class="file-pill">
+                    <lightning-icon 
+                        icon-name={fileIcon} 
+                        size="x-small" 
+                        variant="inverse"
+                        class="file-icon">
+                    </lightning-icon>
+                    <span class="file-name">{selectedFile.name}</span>
+                    <lightning-button-icon 
+                        icon-name="utility:close" 
+                        variant="bare" 
+                        size="small"
+                        onclick={handleRemoveFile}
+                        class="remove-button"
+                        alternative-text="Remove file">
+                    </lightning-button-icon>
+                </div>
+                
+                <div class="submit-section">
+                    <lightning-button 
+                        variant="brand" 
+                        label="Submit" 
+                        onclick={handleSubmit}
+                        disabled={isProcessing}
+                        class="submit-button">
+                    </lightning-button>
+                </div>
+            </div>
+            
+            <!-- Processing Overlay -->
+            <div class="processing-overlay" if:true={isProcessing}>
+                <div class="overlay-content">
+                    <lightning-spinner alternative-text="Processing" size="medium"></lightning-spinner>
+                    <p class="processing-message">Processing your documents!</p>
+                </div>
+            </div>
+        </template>
+        
+        <!-- Document Preview (shown when processed) -->
+        <template if:true={isProcessed}>
+            <c-ri_document-preview
+                file-src={fileBlobUrl}
+                file-meta={fileMeta}
+                json-payload={jsonPayload}
+                account-matches={accountMatches}
+                onprefill={handlePrefill}
+                onaccountselect={handleAccountSelect}
+                onbacktoupload={handleBackToUpload}>
+            </c-ri_document-preview>
+        </template>
+    </div>
+</template> 
