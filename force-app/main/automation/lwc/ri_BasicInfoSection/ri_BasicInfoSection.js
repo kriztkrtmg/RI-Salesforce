@@ -20,7 +20,7 @@ export default class RI_BasicInfoSection extends LightningElement {
     @api scheduleFrequencyOptions = [];
     
     get accordionIcon() {
-        return this.isExpanded ? 'utility:chevrondown' : 'utility:chevronright';
+        return this.isExpanded ? 'utility:down' : 'utility:right';
     }
     
     get contentClass() {

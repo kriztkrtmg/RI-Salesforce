@@ -27,6 +27,7 @@ public with sharing class RI_CommunicationAutomationUtils {
             if (dateComponents.size() != 3) {
                 return null;
             }
+
             // Parse time (HH:mm:ss.SSSZ or HH:mm)
             // Handle both formats: "05:32:00.000Z" and "05:32"
             String timeOnly = parts[1];
@@ -42,19 +43,41 @@ public with sharing class RI_CommunicationAutomationUtils {
             if (timeComponents.size() < 2) {
                 return null;
             }
-            // Create DateTime object in user's timezone
-            // Note: DateTime.newInstance creates the datetime in the user's timezone
-            return DateTime.newInstance(
-                Integer.valueOf(dateComponents[0]),
-                Integer.valueOf(dateComponents[1]),
-                Integer.valueOf(dateComponents[2]),
-                Integer.valueOf(timeComponents[0]),
-                Integer.valueOf(timeComponents[1]),
-                0
-            );
+
+            return convertToUtc(dateTimeString);
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /**
+     * @description Converts a datetime string to UTC
+     * @param dateTimeString The datetime string in format "yyyy-MM-ddTHH:mm"
+     * @return DateTime The converted DateTime object
+     */
+    private static DateTime convertToUtc(String dateTimeString) {
+        TimeZone userTz = UserInfo.getTimeZone();
+
+        // Parse the datetime string to extract date and time components
+        String[] dateTimeParts = dateTimeString.split('T');
+        String[] dateComponents = dateTimeParts[0].split('-');
+        String[] timeComponents = dateTimeParts[1].split(':');
+
+        Integer year = Integer.valueOf(dateComponents[0]);
+        Integer month = Integer.valueOf(dateComponents[1]);
+        Integer day = Integer.valueOf(dateComponents[2]);
+        Integer hour = Integer.valueOf(timeComponents[0]);
+        Integer minute = Integer.valueOf(timeComponents[1]);
+
+        // Create DateTime in user's timezone using newInstance
+        DateTime localDateTime = DateTime.newInstance(year, month, day, hour, minute, 0);
+
+        // Get the offset in milliseconds and convert to seconds
+        Integer offsetInSeconds = userTz.getOffset(localDateTime) / 1000;
+
+        // Convert local time to UTC by adding the offset
+        // When we have local time and want UTC, we add the offset
+        return localDateTime.addSeconds(offsetInSeconds);
     }
 
     /**

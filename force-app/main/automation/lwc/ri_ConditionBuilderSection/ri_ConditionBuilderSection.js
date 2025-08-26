@@ -23,7 +23,7 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     @track isExpanded = false;
     
     get accordionIcon() {
-        return this.isExpanded ? 'utility:chevrondown' : 'utility:chevronright';
+        return this.isExpanded ? 'utility:down' : 'utility:right';
     }
     
     get contentClass() {
