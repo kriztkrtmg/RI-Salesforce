@@ -79,7 +79,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@track selectedAccountId = "";
 	selectedPolicyName = "";
 	@track selectedCarrierAccountId = "";
-	@track selectedBillingCarrierAccountId = "";
+	@track selectedBillingCompanyAccountId = "";
 	selectedAccountManagerId = "";
 	carrierName = "";
 	@track premiumAmount = "";
@@ -185,7 +185,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				target: "_self"
 			}
 		},
-		{ label: "Billing Carrier", fieldName: "BillingCarrierName" },
+		{ label: "Billing Company", fieldName: "BillingCompanyName" },
 		{ label: "Premium", fieldName: "Premium__c" },
 		{ label: "Term (in months)", fieldName: "Policy_Term__c" },
 		{ label: "Status", fieldName: "Status__c" },
@@ -255,7 +255,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		filterLogic: "1 AND 2"
 	};
 
-	billingCarrierAccountFilterCriteria = {
+	billingCompanyAccountFilterCriteria = {
 		criteria: [
 			{
 				fieldPath: "RecordType.DeveloperName",
@@ -529,8 +529,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						Name: record.Name,
 						IssuingCarrierUrl: `/lightning/r/${record.Carrier_Name__c}/view`,
 						CarrierName: record.Carrier_Name__r ? record.Carrier_Name__r.Name : "N/A",
-						BillingCarrierUrl: `/lightning/r/${record.Billing_Carrier__c}/view`,
-						BillingCarrierName: record.Billing_Carrier__r ? record.Billing_Carrier__r.Name : "N/A",
+						BillingCompanyUrl: `/lightning/r/${record.Billing_Company__c}/view`,
+						BillingCompanyName: record.Billing_Company__r ? record.Billing_Company__r.Name : "N/A",
 						Premium__c: "$" + record.Premium__c,
 						Status__c: record.Status__c,
 						Comments__c: record.Comments__c,
@@ -937,8 +937,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.isQuoteAdded = true;
 		}
 	}
-	handleBillingCarrierSelectChange(event) {
-		this.selectedBillingCarrierAccountId = event.detail.recordId;
+	handleBillingCompanySelectChange(event) {
+		this.selectedBillingCompanyAccountId = event.detail.recordId;
 	}
 	handleAddQuotes() {
 		this.resetAll();

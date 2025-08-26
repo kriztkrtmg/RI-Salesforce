@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 08-19-2025
+ * @last modified on  : 08-26-2025
  * @last modified by  : Sankalpa KC
  **/
 public with sharing class RI_ProposedCarrier {
@@ -73,7 +73,7 @@ public with sharing class RI_ProposedCarrier {
             WHERE Id IN :policiesWithWonPC.keySet() AND RecordType.DeveloperName IN :policyRecordTypes
         ]) {
             Proposed_Carrier__c wonPC = policiesWithWonPC.get(policy.Id);
-            policy.VRNA__Billing_Company__c = wonPC.Billing_Carrier__c;
+            policy.VRNA__Billing_Company__c = wonPC.Billing_Company__c;
             policy.VRNA__Issuing_Carrier__c = wonPC.Carrier_Name__c;
             policy.VRNA__Initial_Premium_Amount__c = wonPC.Premium__c;
             policiesToUpdate.add(policy);
@@ -174,7 +174,7 @@ public with sharing class RI_ProposedCarrier {
 
         /**
          * @description Checks if the proposed carrier has changes.
-         * It checks if the proposed carrier has changes in the carrier name, premium, or billing carrier.
+         * It checks if the proposed carrier has changes in the carrier name, premium, or billing company.
          * @param pc Proposed carrier
          * @return Boolean
          */
@@ -188,7 +188,7 @@ public with sharing class RI_ProposedCarrier {
             }
             return pc.Carrier_Name__c != oldPC.Carrier_Name__c ||
                 pc.Premium__c != oldPC.Premium__c ||
-                pc.Billing_Carrier__c != oldPC.Billing_Carrier__c;
+                pc.Billing_Company__c != oldPC.Billing_Company__c;
         }
 
         private void addToWonRecords(Proposed_Carrier__c pc) {

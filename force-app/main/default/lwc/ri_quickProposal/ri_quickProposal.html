@@ -1,7 +1,7 @@
 <!--
   @description       : HTML for the quick proposal component
   @author            : Binod
-  @last modified on  : 08-19-2025
+  @last modified on  : 08-26-2025
 -->
 <template>
 	<div>
@@ -192,10 +192,10 @@
 												disabled="true"
 											></lightning-input>
 											<lightning-input
-												data-id="proposalEditBillingCarrier"
-												name="proposalEditBillingCarrier"
-												label="Billing Carrier"
-												value={currentProposal.BillingCarrierName}
+												data-id="proposalEditBillingCompany"
+												name="proposalEditBillingCompany"
+												label="Billing Company"
+												value={currentProposal.BillingCompanyName}
 												disabled="true"
 											></lightning-input>
 											<lightning-input
@@ -638,14 +638,14 @@
 							data-id="carrierPicker"
 						></lightning-record-picker>
 						<lightning-record-picker
-							key={selectedBillingCarrierAccountId}
-							label="Billing Carrier:"
-							placeholder="Search Billing Carrier Account..."
+							key={selectedBillingCompanyAccountId}
+							label="Billing Company:"
+							placeholder="Search Billing Company Account..."
 							object-api-name="Account"
-							value={selectedBillingCarrierAccountId}
-							onchange={handleBillingCarrierSelectChange}
-							filter={billingCarrierAccountFilterCriteria}
-							data-id="billingCarrierPicker"
+							value={selectedBillingCompanyAccountId}
+							onchange={handleBillingCompanySelectChange}
+							filter={billingCompanyAccountFilterCriteria}
+							data-id="billingCompanyPicker"
 						></lightning-record-picker>
 						<lightning-input
 							data-id="quotePremiumAmount"
