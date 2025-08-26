@@ -10,8 +10,7 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         effectiveDate: '',
         expirationDate: '',
         policyBoundDate: '',
-        premium: '',
-        wonQuoteOtherDetails: ''
+        premium: ''
     };
 
     @track isLoading = false;

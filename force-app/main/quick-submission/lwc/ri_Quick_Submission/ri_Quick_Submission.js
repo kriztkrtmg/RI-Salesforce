@@ -9,28 +9,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     
     @track account = null;
     @track policy = null;
-    @track billingData = null;
     @track documents = null;
-
-    get currentStep() {
-        return this.allSteps[this.currentStepIndex];
-    }
-    
-    get currentStepName() {
-        return this.currentStep?.name || '';
-    }
-    
-    get currentStepDescription() {
-        return this.currentStep?.description || '';
-    }
-    
-    get showBackButton() {
-        return this.currentStepIndex > 0;
-    }
-    
-    get showNextButton() {
-        return this.currentStepIndex < this.allSteps.length - 1;
-    }
     
     get isStepCAO() {
         return this.currentStepIndex === 0;
@@ -53,21 +32,37 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
 
     handleBillingComplete(event) {
         const billingData = event.detail;
-
-        this.billingData = billingData;
+        this.policy = {
+            ...this.policy,
+            ...billingData
+        };
+        
         this.currentStepIndex = 2; // Move to Documents step
         this.showToast("Success", "Billing information saved successfully", "success");
     }
     
+    handleBackClick() {
+        if (this.currentStepIndex > 0) {
+            this.currentStepIndex--;
+        }
+    }
+    
     handleDocumentsComplete(event) {
-        const { policy, documents } = event.detail;
+        const { success, message, error, policy, account } = event.detail;
 
-        this.policy = policy;
-        this.documents = documents;
-
-        this.showToast("Success", "Policy submitted successfully.", "success");
-
-        this.navigateToPolicyPage();
+        if (success) {
+            if (policy) {
+                this.policy = policy;
+            }
+            if (account) {
+                this.account = account;
+            }
+            
+            this.showToast("Success", message, "success");
+            this.navigateToPolicyPage();
+        } else {
+            this.showToast("Error", "Failed to finalize policy: " + error, "error");
+        }
     }
 
     navigateToPolicyPage() {
@@ -88,20 +83,5 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             variant: variant
         });
         this.dispatchEvent(event);
-    }
-    
-    getStepClass(stepIndex) {
-        let baseClass = 'step-item';
-        if (stepIndex < this.currentStepIndex) {
-            return `${baseClass} completed`;
-        } else if (stepIndex === this.currentStepIndex) {
-            return `${baseClass} active`;
-        } else {
-            return `${baseClass} pending`;
-        }
-    }
-    
-    getStepById(stepId) {
-        return this.allSteps.find(step => step.id === stepId);
     }
 }

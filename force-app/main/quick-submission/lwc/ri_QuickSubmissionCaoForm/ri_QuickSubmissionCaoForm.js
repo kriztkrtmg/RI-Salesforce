@@ -54,6 +54,7 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
 
                 const payload = {
                     accountDetails: {
+                        accountId: formData.accountDetails.accountId || null,
                         ...formData.accountDetails,
                         companyName: formData.accountDetails.companyName || null,
                         dateBusinessStarted: formData.accountDetails.dateBusinessStarted || null,
@@ -61,12 +62,12 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                         naics: formData.accountDetails.naics || null
                     },
                     policyDetails: {
+                        policyId: formData.policyDetails.policyId || null,
                         policyCoverageType: formData.policyDetails.policyCoverageType,
                         carrier: formData.policyDetails.carrier,
                         effectiveDate: formData.policyDetails.effectiveDate,
                         expirationDate: formData.policyDetails.expirationDate,
                         premium: formData.policyDetails.premium,
-                        wonQuoteOtherDetails: formData.policyDetails.wonQuoteOtherDetails,
                         policyTerm: formData.policyDetails.policyTerm
                     },
                     lob: this.selectedLOB,

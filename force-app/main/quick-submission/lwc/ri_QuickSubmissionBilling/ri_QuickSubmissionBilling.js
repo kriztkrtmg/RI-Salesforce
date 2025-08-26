@@ -19,7 +19,6 @@ import INITIAL_AMOUNT_COLLECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.I
 import VRNA__CUSTOM_FEE_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Custom_Fee_2__c';
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
 import DETAILED_OPERATION_DESCRIPTIONS_FIELD from '@salesforce/schema/VRNA__Policy__c.Detailed_Operation_Descriptions__c';
-import PLEASE_PROVIDE_MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c.Please_provide_more_detail__c';
 
 export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
@@ -46,7 +45,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         initialAmountCollected: '',
         offered300KPersonalLiabilityLimit: '',
         insuredPrefer100KOrCarrierLimit: '',
-        moreDetail: '',
         detailedOperationsDescription: '',
         offeredAutoPayDeclinedByInsured: ''
     };
@@ -176,7 +174,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 detailedOperationsDescription: this.policy.Detailed_Operation_Descriptions__c || '',
                 offered300KPersonalLiabilityLimit: this.policy.Offered_300K_Personal_Liability_Limit__c || '',
                 insuredPrefer100KOrCarrierLimit: this.policy.Insured_Prefer_100K_or_Carrier_Limit__c || '',
-                moreDetail: this.policy.Please_provide_more_detail__c || '',
                 offeredAutoPayDeclinedByInsured: this.policy.Offered_Auto_Pay_Declined_by_Insured__c || '',
                 issuingCarrierId: this.policy.VRNA__Issuing_Carrier__c || '',
             };
@@ -203,16 +200,8 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         }
         if (name === 'offered300KPersonalLiabilityLimit') {
             this.clearFieldError('insuredPrefer100KOrCarrierLimit');
-            this.clearFieldError('moreDetail');
             if (value !== 'No') {
                 this.localFormData.insuredPrefer100KOrCarrierLimit = '';
-                this.localFormData.moreDetail = '';
-            }
-        }
-        if (name === 'insuredPrefer100KOrCarrierLimit') {
-            this.clearFieldError('moreDetail');
-            if (value !== 'Insured Request') {
-                this.localFormData.moreDetail = '';
             }
         }
     }
@@ -275,69 +264,58 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         return true;
     }
 
-    async handleSaveAndContinue(event) {
+    handleSaveAndContinue(event) {
         event.preventDefault();
-
-        if (this.isLoading) {
-            return;
-        }
-
+        
         const isFieldsValid = this.validateFields();
-        const isPremiumAmountsValid = this.validatePremiumAmounts();
-        const isDetailedOpsValid = this.validateDetailedOperationsDescription();
+        if (isFieldsValid) {
+            this.isLoading = true;
+            
+            const fields = {
+                Id: this.policy.Id,
+                [BILLING_TYPE_FIELD.fieldApiName]: this.localFormData.billingType,
+                [VRNA__INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: this.localFormData.initialPremiumAmount,
+                [BILLING_FREQUENCY_FIELD.fieldApiName]: this.localFormData.billingFrequency,
+                [BILLED_VIA_BROKER_FIELD.fieldApiName]: this.localFormData.billedViaBroker,
+                [VRNA__BILLING_COMPANY_FIELD.fieldApiName]: this.localFormData.billingCompanyId,
+                [VRNA__CUSTOM_FEE_2_FIELD.fieldApiName]: this.localFormData.agentFee,
+                [VRNA__ISSUING_CARRIER_FIELD.fieldApiName]: this.localFormData.issuingCarrierId,
+                [VRNA__AGENCY_CODE_FIELD.fieldApiName]: this.localFormData.agencyCode,
+                [INITIAL_AMOUNT_COLLECTED_FIELD.fieldApiName]: this.localFormData.initialAmountCollected,
+                [PAYMENT_METHOD_FIELD.fieldApiName]: this.localFormData.paymentMethod,
+                [PAY_MODE_FIELD.fieldApiName]: this.localFormData.payMode,
+                [DETAILED_OPERATION_DESCRIPTIONS_FIELD.fieldApiName]: this.localFormData.detailedOperationsDescription,
+            };
 
-        if (isFieldsValid && isPremiumAmountsValid && isDetailedOpsValid) {
-            try {
-                this.isLoading = true;
-
-                const fields = {
-                    Id: this.recordId,
-                    [BILLING_TYPE_FIELD.fieldApiName]: this.localFormData.billingType,
-                    [VRNA__INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: this.localFormData.initialPremiumAmount,
-                    [BILLING_FREQUENCY_FIELD.fieldApiName]: this.localFormData.billingFrequency,
-                    [BILLED_VIA_BROKER_FIELD.fieldApiName]: this.localFormData.billedViaBroker,
-                    [VRNA__BILLING_COMPANY_FIELD.fieldApiName]: this.localFormData.billingCompanyId,
-                    [VRNA__CUSTOM_FEE_2_FIELD.fieldApiName]: this.localFormData.agentFee,
-                    [VRNA__ISSUING_CARRIER_FIELD.fieldApiName]: this.localFormData.issuingCarrierId,
-                    [VRNA__AGENCY_CODE_FIELD.fieldApiName]: this.localFormData.agencyCode,
-                    [INITIAL_AMOUNT_COLLECTED_FIELD.fieldApiName]: this.localFormData.initialAmountCollected,
-                    [PAYMENT_METHOD_FIELD.fieldApiName]: this.localFormData.paymentMethod,
-                    [PAY_MODE_FIELD.fieldApiName]: this.localFormData.payMode,
-                    [DETAILED_OPERATION_DESCRIPTIONS_FIELD.fieldApiName]: this.localFormData.detailedOperationsDescription,
-                    [PLEASE_PROVIDE_MORE_DETAIL_FIELD.fieldApiName]: this.localFormData.moreDetail
-                };
-
-                if (this.showPostBindInspectionRequired) {
-                    fields[POST_BIND_INSPECTION_REQUIRED_FIELD.fieldApiName] = this.localFormData.postBindInspectionRequired;
-                }
-                if (this.show300KPersonalLiability) {
-                    fields[OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD.fieldApiName] = this.localFormData.offered300KPersonalLiabilityLimit;
-                }
-                if (this.showInsuredPrefer100K) {
-                    fields[INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD.fieldApiName] = this.localFormData.insuredPrefer100KOrCarrierLimit;
-                }
-                if (this.showOfferedAutoPay) {
-                    fields[OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD.fieldApiName] = this.localFormData.offeredAutoPayDeclinedByInsured;
-                }
-
-                await updateRecord({ fields });
-
-                this.showToast('Success', 'Billing information saved successfully', 'success');
-
-                this.dispatchEvent(new CustomEvent('billingcomplete', {
-                    detail: {
-                        formData: this.localFormData,
-                    }
-                }));
-
-            } catch (error) {
-                console.error('Error updating billing information:', error);
-                this.showToast('Error', 'Failed to update billing information: ' + (error.body?.message || error.message), 'error');
-            } finally {
-                this.isLoading = false;
+            if (this.showPostBindInspectionRequired) {
+                fields[POST_BIND_INSPECTION_REQUIRED_FIELD.fieldApiName] = this.localFormData.postBindInspectionRequired;
             }
-        } else {
-            this.showToast('Validation Error', 'Please fix the errors shown on the form before continuing.', 'error');
+            if (this.show300KPersonalLiability) {
+                fields[OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD.fieldApiName] = this.localFormData.offered300KPersonalLiabilityLimit;
+            }
+            if (this.showInsuredPrefer100K) {
+                fields[INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD.fieldApiName] = this.localFormData.insuredPrefer100KOrCarrierLimit;
+            }
+            if (this.showOfferedAutoPay) {
+                fields[OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD.fieldApiName] = this.localFormData.offeredAutoPayDeclinedByInsured;
+            }
+            
+            updateRecord({ fields: fields })
+                .then((updated) => {
+                    this.showToast('Success', 'Billing information saved successfully', 'success');
+
+                    // Dispatch the billing complete event with policy object
+                    this.dispatchEvent(new CustomEvent('billingcomplete', {
+                        detail: fields
+                    }));
+                })
+                .catch((error) => {
+                    console.error('Error updating billing information:', error);
+                    this.showToast('Error', 'Failed to update billing information: ' + (error.body?.message || error.message), 'error');
+                })
+                .finally(() => {
+                    this.isLoading = false;
+                });
         }
     }
 
@@ -416,12 +394,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             isValid = false;
             missingFields.push('Insured Prefer 100K or Carrier Limit');
             this.showErrorMessage('insuredPrefer100KOrCarrierLimit', 'Insured Prefer 100K or Carrier Limit is required');
-        }
-
-        if (this.showMoreDetail && this.localFormData.moreDetail === '') {
-            isValid = false;
-            missingFields.push('Please provide more detail');
-            this.showErrorMessage('moreDetail', 'Please provide more detail is required');
         }
 
         if (this.showOfferedAutoPay && this.localFormData.offeredAutoPayDeclinedByInsured === '') {
