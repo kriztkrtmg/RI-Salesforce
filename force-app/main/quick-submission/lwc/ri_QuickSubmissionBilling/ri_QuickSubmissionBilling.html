@@ -1,5 +1,11 @@
 <template>
     <form onsubmit={handleSaveAndContinue}>
+        <!-- Summary Card -->
+        <c-ri-_-quick-submission-summary-card 
+            account={account} 
+            policy={policy}>
+        </c-ri-_-quick-submission-summary-card>
+        
         <div class="form-container">
             <h3 class="form-title">Provide The Billing Information</h3>
             <div class="form-section" style="margin-bottom: 0.5rem">
@@ -187,24 +193,6 @@
                                     onchange={handleFieldChange}
                                     data-id="insuredPrefer100KOrCarrierLimit"
                                 ></lightning-combobox>
-                            </div>
-                            <div class="form-col">
-                                <!-- Empty column for layout -->
-                            </div>
-                        </div>
-                    </template>
-
-                    <template if:true={showMoreDetail}>
-                        <div class="form-row">
-                            <div class="form-col">
-                                <lightning-textarea
-                                    label="Please provide more detail"
-                                    name="moreDetail"
-                                    value={localFormData.moreDetail}
-                                    onchange={handleFieldChange}
-                                    required
-                                    data-id="moreDetail"
-                                ></lightning-textarea>
                             </div>
                             <div class="form-col">
                                 <!-- Empty column for layout -->

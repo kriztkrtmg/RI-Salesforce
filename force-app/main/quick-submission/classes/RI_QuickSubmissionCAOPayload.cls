@@ -32,6 +32,12 @@ public class RI_QuickSubmissionCAOPayload {
      */
     public class AccountDetails {
         /**
+         * @description Account ID (for updates)
+         */
+        @AuraEnabled
+        public String accountId { get; set; }
+
+        /**
          * @description First name
          */
         @AuraEnabled
@@ -185,6 +191,12 @@ public class RI_QuickSubmissionCAOPayload {
      */
     public class PolicyDetails {
         /**
+         * @description Policy ID (for updates)
+         */
+        @AuraEnabled
+        public String policyId { get; set; }
+
+        /**
          * @description Policy coverage type
          */
         @AuraEnabled
@@ -225,11 +237,5 @@ public class RI_QuickSubmissionCAOPayload {
          */
         @AuraEnabled
         public String premium { get; set; }
-
-        /**
-         * @description Won quote other details
-         */
-        @AuraEnabled
-        public String wonQuoteOtherDetails { get; set; }
     }
 }
