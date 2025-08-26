@@ -1,0 +1,301 @@
+/* Document Preview Container */
+.document-preview-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* PDF Preview Container */
+.pdf-preview-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    border: 1px solid #e1e5e9;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* PDF Iframe */
+.pdf-iframe {
+    display: block;
+    border: none;
+    background: white;
+    min-height: 600px;
+    max-height: 600px;
+    overflow: hidden;
+}
+
+/* PDF Loading State */
+.pdf-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    background: #f8f9fa;
+    min-height: 400px;
+    gap: 1rem;
+}
+
+.pdf-loading p {
+    color: #6c757d;
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* PDF Error State */
+.pdf-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    background: #f8f9fa;
+    min-height: 400px;
+    gap: 1rem;
+    text-align: center;
+}
+
+.pdf-error p {
+    color: #dc3545;
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* PDF Card (for blob URLs that can't be shown in iframe) */
+.pdf-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem;
+    background: #f8f9fa;
+    border: 1px solid #e1e5e9;
+    border-radius: 8px;
+    gap: 1rem;
+}
+
+.pdf-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+}
+
+.pdf-icon {
+    flex-shrink: 0;
+}
+
+.pdf-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.pdf-name {
+    font-weight: 600;
+    color: #1c2731;
+    font-size: 1.125rem;
+    margin: 0;
+}
+
+.pdf-size {
+    color: #64748b;
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.pdf-message {
+    color: #64748b;
+    font-size: 0.875rem;
+    margin: 0;
+    font-style: italic;
+}
+
+.pdf-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+/* PDF Controls */
+.pdf-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-top: 1px solid #e1e5e9;
+}
+
+.pdf-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.pdf-name {
+    font-weight: 600;
+    color: #1c2731;
+    font-size: 1rem;
+}
+
+.pdf-size {
+    color: #64748b;
+    font-size: 0.875rem;
+}
+
+.pdf-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* DOCX File Card */
+.docx-file-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border: 1px solid #e1e5e9;
+    border-radius: 8px;
+    gap: 1rem;
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+}
+
+.file-icon {
+    flex-shrink: 0;
+}
+
+.file-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.file-name {
+    font-weight: 600;
+    color: #1c2731;
+    font-size: 1.125rem;
+    margin: 0;
+}
+
+.file-size {
+    color: #64748b;
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.file-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Action Bar */
+.action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border: 1px solid #e1e5e9;
+    border-radius: 8px;
+    gap: 1rem;
+}
+
+.action-left {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.action-right {
+    display: flex;
+    align-items: center;
+}
+
+/* Account Pills */
+.account-pills {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* Selected Pill Styling */
+.selected-pill {
+    background-color: #0070d2 !important;
+    color: white !important;
+}
+
+/* Button Styling */
+.back-button {
+    --slds-c-button-neutral-color-background: #f8f9fa;
+    --slds-c-button-neutral-color-border: #e1e5e9;
+    --slds-c-button-neutral-color-text: #64748b;
+}
+
+.prefill-button {
+    --slds-c-button-brand-color-background: #0070d2;
+    --slds-c-button-brand-color-border: #0070d2;
+    --slds-c-button-brand-color-text: white;
+}
+
+.download-button {
+    --slds-c-button-neutral-color-background: #f8f9fa;
+    --slds-c-button-neutral-color-border: #e1e5e9;
+    --slds-c-button-neutral-color-text: #64748b;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .document-preview-container {
+        padding: 0.75rem;
+    }
+    
+    .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+    
+    .action-left {
+        justify-content: center;
+    }
+    
+    .action-right {
+        justify-content: center;
+    }
+    
+    .account-pills {
+        justify-content: center;
+    }
+    
+    .docx-file-card {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+    
+    .file-info {
+        justify-content: center;
+    }
+    
+    .file-actions {
+        justify-content: center;
+    }
+    
+    .pdf-iframe {
+        min-height: 400px;
+        max-height: 400px;
+    }
+} 
