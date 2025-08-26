@@ -253,7 +253,6 @@ private class RI_QuickSubmissionService_TEST {
         policyDetails.expirationDate = '2027-01-01';
         policyDetails.policyBoundDate = '2025-07-15';
         policyDetails.premium = '1200';
-        policyDetails.wonQuoteOtherDetails = 'Test details';
 
         RI_QuickSubmissionCAOPayload payload = new RI_QuickSubmissionCAOPayload();
         payload.accountDetails = accountDetails;
@@ -295,7 +294,6 @@ private class RI_QuickSubmissionService_TEST {
         policyDetails.expirationDate = '2025-02-01';
         policyDetails.policyBoundDate = '2024-01-15';
         policyDetails.premium = '5000';
-        policyDetails.wonQuoteOtherDetails = 'Commercial policy details';
         policyDetails.carrier = carrierAcc.Id;
 
         RI_QuickSubmissionCAOPayload payload = new RI_QuickSubmissionCAOPayload();
@@ -320,7 +318,6 @@ private class RI_QuickSubmissionService_TEST {
         policyDetails.expirationDate = '2027-01-01';
         policyDetails.policyBoundDate = '2025-07-15';
         policyDetails.premium = '2000';
-        policyDetails.wonQuoteOtherDetails = 'Existing Account Policy Details';
 
         return policyDetails;
     }
