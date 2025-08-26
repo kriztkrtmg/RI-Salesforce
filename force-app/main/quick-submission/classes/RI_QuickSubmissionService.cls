@@ -101,9 +101,6 @@ public with sharing class RI_QuickSubmissionService {
         if (String.isNotBlank(policyData.premium)) {
             policy.VRNA__Initial_Premium_Amount__c = Decimal.valueOf(policyData.premium);
         }
-        if (String.isNotBlank(policyData.wonQuoteOtherDetails)) {
-            policy.Please_provide_more_detail__c = policyData.wonQuoteOtherDetails;
-        }
 
         policy.Policy_Term__c = calculatePolicyTerm(policy.VRNA__Effective_Date__c, policy.VRNA__Expiration_Date__c);
 
@@ -159,9 +156,6 @@ public with sharing class RI_QuickSubmissionService {
         proposedCarrier.Status__c = 'Won';
         proposedCarrier.Premium__c = Decimal.valueOf(policyData.premium);
         proposedCarrier.Policy_Term__c = policy.Policy_Term__c;
-        if (String.isNotBlank(policyData.wonQuoteOtherDetails)) {
-            proposedCarrier.Comments__c = policyData.wonQuoteOtherDetails;
-        }
         if (Schema.sObjectType.Proposed_Carrier__c.isCreateable()) {
             insert proposedCarrier;
         }
