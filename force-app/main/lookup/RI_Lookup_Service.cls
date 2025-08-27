@@ -174,7 +174,7 @@ public with sharing class RI_Lookup_Service {
      * @param accountId
      * @return boolean
      */
-    private static boolean persistPropertyDetails(RI_Lookup_Property_Response_DTO response, String accountId) {
+    public static boolean persistPropertyDetails(RI_Lookup_Property_Response_DTO response, String accountId) {
         Logger.debug('persistPropertyDetails: ' + response);
 
         // check for non null

@@ -669,6 +669,18 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_Account_Lookup_Service</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Account_Lookup_Service_TEST</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Lookup_Service_Helper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_Lookup_APICallService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1762,6 +1774,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Lead_Subsource__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Lookup_Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
