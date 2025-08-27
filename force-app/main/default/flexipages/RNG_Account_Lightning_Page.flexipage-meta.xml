@@ -4362,13 +4362,13 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_serviceCopilot</componentName>
-                <identifier>c_ri_serviceCopilot</identifier>
+                <componentName>ri_CrossSellOpportunities</componentName>
+                <identifier>c_ri_CrossSellOpportunities</identifier>
                 <visibilityRule>
                     <criteria>
-                        <leftValue>{!$Permission.CustomPermission.RNG_Beta_User_Visibility}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
+                        <leftValue>{!Record.VRNA__Record_Type_Name__c}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Individual Account</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

@@ -105,12 +105,8 @@ public with sharing class RI_Account_Lookup_Service {
      */
     @AuraEnabled(cacheable=false)
     public static boolean checkIfAccountLookedUp(String accountId) {
-        if (String.isBlank(accountId)) {
-            return false;
-        }
-
-        if (!Schema.sObjectType.Account.isAccessible()) {
-            return false;
+        if (String.isBlank(accountId) || !Schema.sObjectType.Account.isAccessible()) {
+            return true;
         }
 
         Account account = [
