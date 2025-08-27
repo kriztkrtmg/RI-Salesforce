@@ -29,11 +29,25 @@ public with sharing class RI_SmartProposalTokenService {
             throw new AuraHandledException('Missing Kaleidoscope API URL in settings.');
         }
 
-        // Ensure base URL ends with slash
-        String baseUrl = settings.url__c.endsWith('/') ? settings.url__c : settings.url__c + '/';
-
         // Step 2: Retrieve Bearer Token
         String token = RI_KaleidoscopeHTTPService.getToken(settings);
         return token;
+    }
+
+    /**
+     * @description
+     * Retrieves the base URL from the Kaleidoscope credentials custom metadata.
+     * This method is used by LWC components to get the base URL for API calls.
+     *
+     * @return The base URL string from the custom metadata settings.
+     * @throws AuraHandledException If the URL is not configured in the settings.
+     */
+    @AuraEnabled(cacheable=true)
+    public static String getBaseUrl() {
+        RI_Kaleidoscope_Creds__c settings = RI_Kaleidoscope_Creds__c.getOrgDefaults();
+        if (settings == null || String.isBlank(settings.url__c)) {
+            throw new AuraHandledException('Missing Kaleidoscope API URL in settings.');
+        }
+        return settings.url__c;
     }
 }
