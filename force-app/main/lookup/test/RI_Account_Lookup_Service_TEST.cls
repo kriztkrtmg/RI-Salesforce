@@ -41,6 +41,11 @@ private class RI_Account_Lookup_Service_TEST {
     }
 
     private class Mock implements HttpCalloutMock {
+        /**
+         * @description respond
+         * @param req
+         * @return HttpResponse
+         */
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
             res.setStatusCode(200);
