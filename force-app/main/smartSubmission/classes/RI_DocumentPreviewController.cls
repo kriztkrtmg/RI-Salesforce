@@ -10,7 +10,7 @@ public with sharing class RI_DocumentPreviewController {
     public static String uploadFileToContentVersion(String fileName, String base64Data, String contentType) {
         try {
             // Validate inputs
-            if (String.isBlank(fileName)) {
+            if (String.isBlank(fileName) || Schema.sObjectType.ContentVersion.isCreateable()) {
                 throw new AuraHandledException('File name is required');
             }
             if (String.isBlank(base64Data)) {
@@ -38,7 +38,7 @@ public with sharing class RI_DocumentPreviewController {
                     cv.NetworkId = networkId;
                 }
             } catch (Exception networkEx) {
-                // Ignore network context errors - this is optional
+                return null;
             }
 
             // Insert the ContentVersion

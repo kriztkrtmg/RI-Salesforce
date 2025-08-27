@@ -194,7 +194,7 @@ private class RI_DocumentPreviewController_TEST {
     @IsTest
     static void testGetPreviewUrlWithInvalidContentVersionId() {
         // Arrange
-        String invalidContentVersionId = '068000000000000'; // Invalid ID format
+        String invalidContentVersionId = RI_TestUtility.getFakeId(ContentVersion.SObjectType);
 
         // Act & Assert
         Test.startTest();
