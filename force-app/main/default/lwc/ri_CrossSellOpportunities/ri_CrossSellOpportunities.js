@@ -219,6 +219,7 @@ export default class Ri_CrossSellOpportunities extends LightningElement {
             })
             .catch(error => {
                 this.accountLookedUp = false;
+                console.error('Error checking account lookup status:', error);
             });
     }
 
