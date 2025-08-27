@@ -5,9 +5,6 @@
  * @author Sumee
  * @date 2025-08-25
  */
-@SuppressWarnings(
-    'PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts, PMD.ExcessiveParameterList'
-)
 public with sharing class RI_Document_Request {
     private List<Document_Request__c> newList;
     private Map<Id, Document_Request__c> oldMap;
