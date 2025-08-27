@@ -279,10 +279,8 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             this.jsonPayload = gptResponse;
             this.accountMatches = this.extractAccountMatches(mappedData);
             
-            // Set processed state
+            // Set processed state - preview will show loading until ContentVersion is ready
             this.isProcessed = true;
-            
-            this.showToast('Success', 'Document processed successfully!', 'success');
             
         } catch (error) {
             console.error('Document processing error:', error);
@@ -334,6 +332,14 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
      */
     handleAccountSelect(event) {
         this.selectedAccountId = event.detail.accountId;
+    }
+    
+    /**
+     * Handle preview ready event from child component
+     */
+    handlePreviewReady(event) {
+        // Show success toast only when preview is actually ready
+        this.showToast('Success', 'Document processed and preview ready!', 'success');
     }
     
     /**

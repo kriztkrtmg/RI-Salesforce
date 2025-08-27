@@ -2,7 +2,6 @@ import { LightningElement, api, track } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import uploadFileToContentVersion from '@salesforce/apex/RI_DocumentPreviewController.uploadFileToContentVersion';
 import getPreviewUrl from '@salesforce/apex/RI_DocumentPreviewController.getPreviewUrl';
-import getBearerToken from '@salesforce/apex/RI_SmartProposalTokenService.getBearerToken';
 
 export default class Ri_DocumentPreview extends NavigationMixin(LightningElement) {
     // Private backing fields for @api properties
@@ -289,8 +288,10 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             // Set the preview URL immediately to show the document
             this.contentVersionUrl = previewUrl;
             
-            // Start the parsing process in the background immediately
-            this.startDocumentParsing();
+            // Notify parent that preview is ready
+            this.dispatchEvent(new CustomEvent('previewready'));
+            
+            // Parsing is handled by the parent component, no need to duplicate here
             
         } catch (error) {
             
@@ -484,120 +485,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
 
     }
     
-    /**
-     * Start document parsing in the background
-     */
-    async startDocumentParsing() {
-        if (!this.fileSrc || !this.fileMeta) {
-            return;
-        }
-        
 
-        
-        // Set analyzing state to show "Parsing..." on button
-        this.isAnalyzing = true;
-        
-        try {
-            // Fetch the file data
-            const response = await fetch(this.fileSrc);
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            
-            const blob = await response.blob();
-
-            
-            // Convert blob to base64
-            const base64Data = await this.blobToBase64(blob);
-
-            
-            // Call the parsing API
-            await this.callParsingAPI(base64Data);
-            
-        } catch (error) {
-            // Don't show error to user since preview is already working
-        } finally {
-            // Reset analyzing state
-            this.isAnalyzing = false;
-        }
-    }
-    
-    /**
-     * Call the parsing API
-     */
-    async callParsingAPI(base64Data) {
-        try {
-            const token = await getBearerToken();
-
-            const formData = new FormData();
-            const byteCharacters = atob(base64Data);
-            const byteArrays = [];
-            for (let i = 0; i < byteCharacters.length; i++) {
-                byteArrays.push(byteCharacters.charCodeAt(i));
-            }
-
-            const blob = new Blob([new Uint8Array(byteArrays)], { type: 'application/pdf' });
-            const nativeFile = new File([blob], this.fileMeta.name, { type: 'application/pdf' });
-
-            formData.append('files', nativeFile);
-            formData.append('doc_type', 'POLICY_DOC');
-            formData.append('user', token);
-
-
-
-            // Call analyze endpoint
-            const response = await fetch('https://api.renegadeinsurance.com/kaleidoscope/api/v1/docuparser/analyze', {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                },
-                body: formData
-            });
-
-            if (!response.ok) {
-                const errorText = await response.text();
-                throw new Error(`Upload failed: ${response.statusText} - ${errorText}`);
-            }
-
-            const result = await response.json();
-            const resultPayload = result.data[0].result_id;
-
-
-
-            // Call result endpoint
-            const response2 = await fetch('https://api.renegadeinsurance.com/kaleidoscope/api/v1/docuparser/result', {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ result_ids: [resultPayload] })
-            });
-
-            if (!response2.ok) {
-                const errorText2 = await response2.text();
-                throw new Error(`Result fetch failed: ${response2.status} - ${errorText2}`);
-            }
-
-            const resultResponse = await response2.json();
-
-            
-            // Map the JSON response to form fields using selected LOB
-            let gptResponse = resultResponse?.data?.results?.[0]?.gpt_response;
-            let mappedData = {};
-            if (gptResponse) {
-                mappedData = this.mapJsonToData(gptResponse, this.selectedLob || 'Personal');
-            }
-            
-            // Store the parsed data
-            this.jsonPayload = gptResponse;
-            
-
-            
-        } catch (error) {
-            // Don't throw error to user since preview is already working
-        }
-    }
     
     /**
      * Map JSON response to form data (simplified version)
