@@ -2,8 +2,8 @@
   @description       : Document Uploader Component
   @author            : Binod Mishra
   @group             : Document Management
-  @last modified on  : 08-20-2025
-  @last modified by  : Ranjan Koirala
+  @last modified on  : 08-27-2025
+  @last modified by  : Sumee
 -->
 <template>
         <!-- Document Type Combobox -->
@@ -110,16 +110,14 @@
                 </template>
             </ul>
             <template if:true={showUploadButton}>
-                <template if:false={hideUploadButtonForUnderwriting}>
-                    <div class="slds-grid slds-grid_align-end slds-m-top_small">
-                        <lightning-button
-                            label="Upload"
-                            variant="brand"
-                            onclick={handleUploadAll}
-                            disabled={isUploading}
-                        ></lightning-button>
-                    </div>
-                </template>
+                <div class="slds-grid slds-grid_align-end slds-m-top_small">
+                    <lightning-button
+                        label="Upload"
+                        variant="brand"
+                        onclick={handleUploadAll}
+                        disabled={isUploading}
+                    ></lightning-button>
+                </div>
             </template>
     </template>
     <!-- Document List Section -->

@@ -367,9 +367,6 @@ public class RI_DocumentRequestHandler_TEST {
         // Ensure submission is claimed and has proper status
         submission.Claimed__c = true;
         submission.Status__c = 'Reviewing';
-        update submission;
-
-        // Update submission with email
         submission.Email__c = 'test@example.com';
         update submission;
 

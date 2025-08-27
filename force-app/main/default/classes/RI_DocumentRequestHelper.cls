@@ -62,7 +62,8 @@ public without sharing class RI_DocumentRequestHelper {
             return submissions[0].Policy__c;
         }
 
-        throw new AuraHandledException('No policy found for this underwriting submission');
+        RI_ExceptionUtils.throwAuraHandledException('No policy found for this underwriting submission');
+        return null;
     }
 
     /**

@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-25-2025
+ * @last modified on  : 08-27-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -85,6 +85,13 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     { label: '9', value: '9' },
     { label: '10+', value: '10+'}
   ];
+
+  // Document uploader configuration
+  showUploadButton = false;
+  showDocumentType = true;
+  isMultiple = true;
+  isUploadRequired = false;
+  showErrorAndOmissionToggle = false;
 
 
   connectedCallback() {

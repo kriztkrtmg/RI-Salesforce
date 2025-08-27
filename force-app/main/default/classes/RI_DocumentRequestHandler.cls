@@ -16,7 +16,7 @@ public with sharing class RI_DocumentRequestHandler {
     public static Document_Request__c saveDocumentRequest(String documentTypes, String otherDocuments, Id recordId) {
         // Validate CRUD permissions
         if (!RI_DocumentRequestHelper.validatePermissions()) {
-            throw new AuraHandledException('Insufficient permissions to perform this operation');
+            RI_ExceptionUtils.throwAuraHandledException('Insufficient permissions to perform this operation');
         }
 
         // Validate inputs
@@ -30,7 +30,7 @@ public with sharing class RI_DocumentRequestHandler {
         // Get policy data
         VRNA__Policy__c policy = RI_DocumentRequestHelper.getPolicyData(actualRecordId);
         if (policy == null) {
-            throw new AuraHandledException('No policy found with the provided ID');
+            RI_ExceptionUtils.throwAuraHandledException('No policy found with the provided ID');
         }
 
         // Create and insert document request
@@ -43,7 +43,7 @@ public with sharing class RI_DocumentRequestHandler {
 
         // Validate insert permission before DML operation
         if (!Schema.sObjectType.Document_Request__c.isCreateable()) {
-            throw new AuraHandledException('Insufficient permissions to create Document Request records');
+            RI_ExceptionUtils.throwAuraHandledException('Insufficient permissions to create Document Request records');
         }
         insert docRequest;
 

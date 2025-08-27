@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 08-27-2025
+ * @last modified by  : Sumee
+**/
 import { LightningElement, api, track, wire } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import getDocumentTypesByDepartmentByPolicyType from "@salesforce/apex/RI_DocumentMapperController.getDocumentTypesByDepartmentByPolicyType";
@@ -32,18 +39,16 @@ export default class DocumentRequestForm extends LightningElement {
 			if (error.body && error.body.message && 
 				error.body.message.includes('VRNA__Policy__c')) {
 				// Try to get policy data from underwriting submission
-				this.getPolicyDataForUnderwritingSubmission(null);
+				this.getPolicyDataForUnderwritingSubmission();
 			} else {
 				this.showToast("Error", error.body.message, "error");
 			}
 		}
 	}
 
-	getPolicyDataForUnderwritingSubmission(policyId) {
-		if (!policyId) {
-			// If no policy ID, try to get it from the record ID
-			getPolicyIdFromUnderwritingSubmission({ recordId: this.recordId })
-				.then(result => {
+	getPolicyDataForUnderwritingSubmission() {
+		getPolicyIdFromUnderwritingSubmission({ recordId: this.recordId })
+			.then(result => {
 					if (result) {
 						this.getPolicyData(result);
 					} else {
@@ -53,9 +58,6 @@ export default class DocumentRequestForm extends LightningElement {
 				.catch(error => {
 					this.showToast("Error", error.body.message, "error");
 				});
-		} else {
-			this.getPolicyData(policyId);
-		}
 	}
 
 	getPolicyData(policyId) {

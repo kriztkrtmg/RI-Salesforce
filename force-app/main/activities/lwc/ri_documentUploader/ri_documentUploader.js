@@ -2,8 +2,8 @@
  * @description       : 
  * @author            : Binod Mishra
  * @group             : 
- * @last modified on  : 08-20-2025
- * @last modified by  : Ranjan Koirala
+ * @last modified on  : 08-27-2025
+ * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -25,7 +25,6 @@ export default class RiDocumentUploader extends LightningElement {
     @api fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg';
     @api showUploadButton = false;
     @api showDocumentType = false;
-    @api hideUploadButtonForUnderwriting = false;
 
     @api showUploadedDocuments = false;
     @api showErrorAndOmmissionToggle = false;

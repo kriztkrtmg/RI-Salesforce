@@ -10,17 +10,17 @@ public with sharing class RI_DocumentRequestEmailService {
      * @description Email template configuration for document requests
      */
     public class EmailTemplateConfig {
-        public EmailTemplate regularTemplate;
-        public EmailTemplate uwTemplate;
+        public Id regularTemplateId;
+        public Id uwTemplateId;
 
         /**
          * @description Constructor for EmailTemplateConfig
-         * @param regular Regular document request email template
-         * @param uw Underwriting submission email template
+         * @param regularTemplateId Regular document request email template ID
+         * @param uwTemplateId Underwriting submission email template ID
          */
-        public EmailTemplateConfig(EmailTemplate regular, EmailTemplate uw) {
-            this.regularTemplate = regular;
-            this.uwTemplate = uw;
+        public EmailTemplateConfig(Id regularTemplateId, Id uwTemplateId) {
+            this.regularTemplateId = regularTemplateId;
+            this.uwTemplateId = uwTemplateId;
         }
     }
 
@@ -174,11 +174,11 @@ public with sharing class RI_DocumentRequestEmailService {
             return createUnderwritingSubmissionEmail(
                 docRequest,
                 recipient,
-                templateConfig.uwTemplate,
+                templateConfig.uwTemplateId,
                 tempContactsToDelete
             );
         } else {
-            return createRegularDocumentEmail(docRequest, recipient, templateConfig.regularTemplate);
+            return createRegularDocumentEmail(docRequest, recipient, templateConfig.regularTemplateId);
         }
     }
 
@@ -186,17 +186,17 @@ public with sharing class RI_DocumentRequestEmailService {
      * @description Create email for underwriting submission document request
      * @param docRequest The document request record
      * @param recipient Email recipient configuration
-     * @param uwTemplate The UW email template
+     * @param uwTemplateId The UW email template ID
      * @param tempContactsToDelete List to track temporary contacts for cleanup (not used for UW emails)
      * @return Messaging.SingleEmailMessage The configured email message, or null if not configured
      */
     private static Messaging.SingleEmailMessage createUnderwritingSubmissionEmail(
         Document_Request__c docRequest,
         EmailRecipient recipient,
-        EmailTemplate uwTemplate,
+        Id uwTemplateId,
         List<Contact> tempContactsToDelete
     ) {
-        if (uwTemplate == null) {
+        if (uwTemplateId == null) {
             Logger.error('UW email template not found for document request: ' + docRequest.Id);
             return null;
         }
@@ -204,7 +204,7 @@ public with sharing class RI_DocumentRequestEmailService {
         Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
         email.setToAddresses(new List<String>{ recipient.email });
         email.setTreatTargetObjectAsRecipient(false);
-        email.setTemplateId(uwTemplate.id);
+        email.setTemplateId(uwTemplateId);
         email.setwhatId(docRequest.id);
 
         // Always create a contact for UW emails to ensure proper activity tracking
@@ -237,15 +237,15 @@ public with sharing class RI_DocumentRequestEmailService {
      * @description Create email for regular document request
      * @param docRequest The document request record
      * @param recipient Email recipient configuration
-     * @param regularTemplate The regular email template
+     * @param regularTemplateId The regular email template ID
      * @return Messaging.SingleEmailMessage The configured email message, or null if not configured
      */
     private static Messaging.SingleEmailMessage createRegularDocumentEmail(
         Document_Request__c docRequest,
         EmailRecipient recipient,
-        EmailTemplate regularTemplate
+        Id regularTemplateId
     ) {
-        if (regularTemplate == null) {
+        if (regularTemplateId == null) {
             Logger.error('Regular email template not found for document request: ' + docRequest.Id);
             return null;
         }
@@ -254,7 +254,7 @@ public with sharing class RI_DocumentRequestEmailService {
         email.setToAddresses(new List<String>{ recipient.email });
         email.setTreatTargetObjectAsRecipient(false);
         email.setTargetObjectId(recipient.contactId);
-        email.setTemplateId(regularTemplate.id);
+        email.setTemplateId(regularTemplateId);
         email.setwhatId(docRequest.id);
         email.setSaveAsActivity(true);
 
@@ -283,8 +283,8 @@ public with sharing class RI_DocumentRequestEmailService {
     }
 
     /**
-     * @description Get email templates for document requests
-     * @return EmailTemplateConfig Configuration containing both email templates
+     * @description Get email template IDs for document requests
+     * @return EmailTemplateConfig Configuration containing both email template IDs
      */
     public static EmailTemplateConfig getEmailTemplates() {
         // Validate CRUD permissions
@@ -294,22 +294,22 @@ public with sharing class RI_DocumentRequestEmailService {
         }
 
         List<EmailTemplate> templateList = [
-            SELECT Id, Subject, Description, HtmlValue, DeveloperName, Body
+            SELECT Id, DeveloperName
             FROM EmailTemplate
             WHERE DeveloperName IN ('Document_Outreach_Request', 'Document_Outreach_Request_UW')
         ];
 
-        EmailTemplate regularTemplate = null;
-        EmailTemplate uwTemplate = null;
+        Id regularTemplateId = null;
+        Id uwTemplateId = null;
 
         for (EmailTemplate template : templateList) {
             if (template.DeveloperName == 'Document_Outreach_Request') {
-                regularTemplate = template;
+                regularTemplateId = template.Id;
             } else if (template.DeveloperName == 'Document_Outreach_Request_UW') {
-                uwTemplate = template;
+                uwTemplateId = template.Id;
             }
         }
 
-        return new EmailTemplateConfig(regularTemplate, uwTemplate);
+        return new EmailTemplateConfig(regularTemplateId, uwTemplateId);
     }
 }
