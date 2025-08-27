@@ -1,13 +1,27 @@
+/**
+ * @description
+ * Controller for the PDF preview page.
+ *
+ * @author
+ * @version
+ * @since
+ */
 public with sharing class RI_PDFPreviewPageController {
     public String contentDocumentId { get; set; }
     public Boolean isImage { get; set; }
 
+    /**
+     * @description
+     * Constructor for the RI_PDFPreviewPageController.
+     *
+     * @return void
+     */
     public RI_PDFPreviewPageController() {
         // Get the contentDocumentId from URL parameter
         this.contentDocumentId = ApexPages.currentPage().getParameters().get('contentDocumentId');
 
         // Check if it's an image by querying the ContentVersion
-        if (String.isNotBlank(this.contentDocumentId)) {
+        if (String.isNotBlank(this.contentDocumentId) && Schema.sObjectType.ContentVersion.isAccessible()) {
             try {
                 ContentVersion cv = [
                     SELECT Id, FileType
