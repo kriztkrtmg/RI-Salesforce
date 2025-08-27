@@ -9,15 +9,6 @@ public with sharing class RI_DocumentPreviewController {
     @AuraEnabled
     public static String uploadFileToContentVersion(String fileName, String base64Data, String contentType) {
         try {
-            System.debug(
-                'Starting file upload - fileName: ' +
-                    fileName +
-                    ', contentType: ' +
-                    contentType +
-                    ', base64Data length: ' +
-                    (base64Data != null ? base64Data.length() : 0)
-            );
-
             // Validate inputs
             if (String.isBlank(fileName)) {
                 throw new AuraHandledException('File name is required');
@@ -32,8 +23,6 @@ public with sharing class RI_DocumentPreviewController {
                 // 2GB limit
                 throw new AuraHandledException('File size exceeds the 2GB limit');
             }
-
-            System.debug('File size: ' + fileSizeBytes + ' bytes');
 
             // Create ContentVersion record
             ContentVersion cv = new ContentVersion();
@@ -50,7 +39,6 @@ public with sharing class RI_DocumentPreviewController {
                 }
             } catch (Exception networkEx) {
                 // Ignore network context errors - this is optional
-                System.debug('Network context not available: ' + networkEx.getMessage());
             }
 
             // Insert the ContentVersion
@@ -59,7 +47,6 @@ public with sharing class RI_DocumentPreviewController {
             // Return the ContentVersion ID
             return cv.Id;
         } catch (Exception e) {
-            System.debug('Error uploading file to ContentVersion: ' + e.getMessage());
             throw new AuraHandledException('Failed to upload file: ' + e.getMessage());
         }
     }
@@ -81,7 +68,6 @@ public with sharing class RI_DocumentPreviewController {
 
             return previewUrl;
         } catch (Exception e) {
-            System.debug('Error getting preview URL: ' + e.getMessage());
             throw new AuraHandledException('Failed to get preview URL: ' + e.getMessage());
         }
     }

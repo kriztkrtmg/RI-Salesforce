@@ -16,7 +16,6 @@ export const COMMERCIAL_KEYS = [
 
 function get(obj, path, fallback = '') {
   if (!obj || !path) {
-    console.log(`[get] Path '${path}' not found, returning fallback:`, fallback);
     return fallback;
   }
   const parts = path.replace(/\[(\w+)\]/g, '.$1').split('.');
@@ -25,17 +24,14 @@ function get(obj, path, fallback = '') {
     if (result && typeof result === 'object' && part in result) {
       result = result[part];
     } else {
-      console.log(`[get] Path '${path}' not found at part '${part}', returning fallback:`, fallback);
       return fallback;
     }
   }
-  console.log(`[get] Path '${path}' resolved to:`, result);
   return result ?? fallback;
 }
 
 function parseName(nameStr) {
   if (!nameStr) {
-    console.log('[parseName] No name string provided.');
     return { firstName: '', lastName: '' };
   }
   const parts = nameStr.trim().split(/\s+/);
@@ -45,13 +41,11 @@ function parseName(nameStr) {
   } else {
     result = { firstName: parts[0], lastName: parts.slice(1).join(' ') };
   }
-  console.log(`[parseName] Parsed '${nameStr}' to:`, result);
   return result;
 }
 
 function parseAddress(addrStr) {
   if (!addrStr) {
-    console.log('[parseAddress] No address string provided.');
     return { street: '', city: '', state: '', zip: '' };
   }
   const match = addrStr.match(/^(.+?)\s+([A-Za-z\s]+),\s*([A-Z]{2})\s*(\d{5})$/);
@@ -62,7 +56,6 @@ function parseAddress(addrStr) {
       state: match[3],
       zip: match[4]
     };
-    console.log(`[parseAddress] Regex match for '${addrStr}':`, result);
     return result;
   }
   const parts = addrStr.split(',');
@@ -73,48 +66,39 @@ function parseAddress(addrStr) {
       state: parts[2].slice(0, 2).trim(),
       zip: parts[2].slice(2).trim()
     };
-    console.log(`[parseAddress] Fallback split for '${addrStr}':`, result);
     return result;
   }
-  console.log(`[parseAddress] Could not parse '${addrStr}', returning empty fields.`);
   return { street: '', city: '', state: '', zip: '' };
 }
 
 function cleanDate(dateStr) {
   if (!dateStr) {
-    console.log('[cleanDate] No date string provided.');
     return '';
   }
   const match = dateStr.match(/^(\d{2}\/\d{2}\/\d{4})/);
   const result = match ? match[1] : dateStr;
-  console.log(`[cleanDate] Cleaned '${dateStr}' to:`, result);
   return result;
 }
 
 function joinArray(arr) {
   if (Array.isArray(arr)) {
     const result = arr.join('; ');
-    console.log('[joinArray] Joined array to:', result);
     return result;
   }
-  console.log('[joinArray] Not an array, returning empty string.');
   return '';
 }
 
 function extractPhone(str) {
   if (!str) {
-    console.log('[extractPhone] No string provided.');
     return '';
   }
   const match = str.match(/(\d{3}[-.\s]?\d{3}[-.\s]?\d{4})/);
   const result = match ? match[1].replace(/[^\d]/g, '') : '';
-  console.log(`[extractPhone] Extracted phone from '${str}':`, result);
   return result;
 }
 
 function parseCompanyInfo(str) {
   if (!str) {
-    console.log('[parseCompanyInfo] No string provided.');
     return { companyName: '', businessStartDate: '' };
   }
   const dateMatch = str.match(/(\d{2}\/\d{2}\/\d{4})/);
@@ -124,24 +108,20 @@ function parseCompanyInfo(str) {
     companyName = str.split(businessStartDate)[0].trim();
   }
   const result = { companyName, businessStartDate };
-  console.log(`[parseCompanyInfo] Parsed '${str}' to:`, result);
   return result;
 }
 
 function extractNaics(str) {
   if (!str) {
-    console.log('[extractNaics] No string provided.');
     return '';
   }
   const match = str.match(/\b(\d{5,6})\b/);
   const result = match ? match[1] : '';
-  console.log(`[extractNaics] Extracted NAICS from '${str}':`, result);
   return result;
 }
 
 export function mapJsonToData(data, lob) {
   if (!data || (lob !== 'Personal' && lob !== 'Commercial')) {
-    console.log(`[mapJsonToData] Invalid data or LOB:`, { data, lob });
     return {};
   }
 
@@ -250,6 +230,5 @@ export function mapJsonToData(data, lob) {
     };
   }
 
-  console.log('[mapJsonToData] No matching LOB, returning empty object.');
   return {};
 } 

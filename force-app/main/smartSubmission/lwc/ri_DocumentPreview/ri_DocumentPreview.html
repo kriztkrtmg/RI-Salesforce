@@ -71,12 +71,6 @@
                         <div class="pdf-actions">
                             <lightning-button
                                 variant="neutral"
-                                label="Download"
-                                onclick={handleDownload}
-                                class="download-button"
-                            ></lightning-button>
-                            <lightning-button
-                                variant="neutral"
                                 label="Reupload"
                                 onclick={handleBackToUpload}
                                 class="back-button"
@@ -155,14 +149,7 @@
                                 <p class="pdf-message">Upload failed: {uploadError}</p>
                             </div>
                         </div>
-                        <div class="pdf-actions">
-                            <lightning-button
-                                variant="neutral"
-                                label="Download"
-                                onclick={handleDownload}
-                                class="download-button"
-                            ></lightning-button>
-                        </div>
+
                     </div>
                 </template>
 
@@ -188,14 +175,7 @@
                                             </p>
                                         </div>
                                     </div>
-                                    <div class="pdf-actions">
-                                        <lightning-button
-                                            variant="neutral"
-                                            label="Download"
-                                            onclick={handleDownload}
-                                            class="download-button"
-                                        ></lightning-button>
-                                    </div>
+
                                 </div>
                             </template>
                         </template>
@@ -219,14 +199,7 @@
                         <p class="file-size">{formattedFileSize}</p>
                     </div>
                 </div>
-                <div class="file-actions">
-                    <lightning-button
-                        variant="brand"
-                        label="Download"
-                        onclick={handleDownload}
-                        class="download-button"
-                    ></lightning-button>
-                </div>
+
             </div>
         </template>
 

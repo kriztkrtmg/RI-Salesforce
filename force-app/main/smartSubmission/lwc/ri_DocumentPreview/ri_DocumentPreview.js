@@ -15,7 +15,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         return this._fileSrc;
     }
     set fileSrc(value) {
-        console.log('🔍 [fileSrc setter] Setting fileSrc:', value);
         this._fileSrc = value;
     }
     
@@ -24,7 +23,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         return this._fileMeta;
     }
     set fileMeta(value) {
-        console.log('🔍 [fileMeta setter] Setting fileMeta:', value);
         this._fileMeta = value;
     }
     
@@ -213,27 +211,20 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Check if we should show upload state
      */
     get isUploadingState() {
-        return this.isPdf && this.isUploading;
+        return false; // Skip the upload screen, go directly to preview with loading
     }
     
     /**
      * Lifecycle hook to process account matches and upload file
      */
     renderedCallback() {
-        console.log('🔄 [renderedCallback] Component rendered');
-        console.log('🔍 [renderedCallback] isPdf:', this.isPdf);
-        console.log('🔍 [renderedCallback] fileSrc:', this.fileSrc);
-        console.log('🔍 [renderedCallback] fileMeta:', this.fileMeta);
-        
         // Update pill styling when account matches change
         if (this.hasAccountMatches) {
-            console.log('🔄 [renderedCallback] Updating pill styling...');
             this.updatePillStyling();
         }
         
         // Upload file if it's supported and we haven't uploaded yet
         if (this.fileSrc && this.isSupported && !this.contentVersionUrl && !this.isUploading && !this.uploadError) {
-            console.log('🔄 [renderedCallback] Starting file upload...');
             this.uploadFileToContentVersion();
         }
     }
@@ -249,7 +240,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         this.isUploading = true;
         this.uploadError = null;
         
-        console.log('🔄 [uploadFileToContentVersion] Starting file upload...');
+
         
         try {
             // Check file size before uploading (2GB limit)
@@ -264,7 +255,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             }
             
             const blob = await response.blob();
-            console.log('✅ [uploadFileToContentVersion] File data fetched, size:', blob.size);
+
             
             // Double-check blob size
             if (blob.size > 2000000000) {
@@ -273,7 +264,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             
             // Convert blob to base64
             const base64Data = await this.blobToBase64(blob);
-            console.log('✅ [uploadFileToContentVersion] File converted to base64');
+
             
             // Upload to ContentVersion
             const contentVersionId = await uploadFileToContentVersion({
@@ -282,11 +273,11 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
                 contentType: this.fileMeta.type
             });
             
-            console.log('✅ [uploadFileToContentVersion] File uploaded successfully, ID:', contentVersionId);
+
             
             // Get the preview URL
             const previewUrl = await getPreviewUrl({ contentVersionId: contentVersionId });
-            console.log('✅ [uploadFileToContentVersion] Preview URL obtained:', previewUrl);
+
             
             // Set the preview URL immediately to show the document
             this.contentVersionUrl = previewUrl;
@@ -295,7 +286,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             this.startDocumentParsing();
             
         } catch (error) {
-            console.error('❌ [uploadFileToContentVersion] Error uploading file:', error);
             
             // Extract more detailed error information
             let errorMessage = 'Failed to upload file';
@@ -346,7 +336,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Handle back to upload button click
      */
     handleBackToUpload() {
-        console.log('🔄 [handleBackToUpload] Dispatching back to upload event');
         this.dispatchEvent(new CustomEvent('backtoupload'));
     }
     
@@ -354,7 +343,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Handle prefill button click
      */
     handlePrefill() {
-        console.log('🔄 [handlePrefill] Dispatching prefill event');
         this.dispatchEvent(new CustomEvent('prefill', {
             detail: {
                 payload: this.jsonPayload,
@@ -368,7 +356,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      */
     handleAccountSelect(event) {
         const accountId = event.currentTarget.dataset.accountId;
-        console.log('🔄 [handleAccountSelect] Account selected:', accountId);
         
         this.selectedAccountId = accountId;
         
@@ -394,29 +381,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         }
     }
     
-    /**
-     * Handle file download
-     */
-    handleDownload() {
-        if (this.contentVersionUrl) {
-            window.open(this.contentVersionUrl, '_blank');
-        } else if (this.fileSrc) {
-            try {
-                // Create a temporary link element to trigger download
-                const link = document.createElement('a');
-                link.href = this.fileSrc;
-                link.download = this.fileMeta.name || 'document';
-                link.style.display = 'none';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            } catch (error) {
-                console.error('Error downloading file:', error);
-                // Fallback: open in new tab
-                window.open(this.fileSrc, '_blank');
-            }
-        }
-    }
+
     
     /**
      * Update pill styling based on selection
@@ -499,8 +464,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Process the selected file
      */
     processFile(file) {
-        console.log('🔄 [processFile] Processing file:', file.name, file.type, file.size);
-        
         // Create file metadata
         this.fileMeta = {
             name: file.name,
@@ -511,7 +474,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         // Create blob URL for the file
         this.fileSrc = URL.createObjectURL(file);
         
-        console.log('✅ [processFile] File processed successfully');
+
     }
     
     /**
@@ -522,7 +485,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             return;
         }
         
-        console.log('🔄 [startDocumentParsing] Starting document parsing...');
+
         
         // Set analyzing state to show "Parsing..." on button
         this.isAnalyzing = true;
@@ -535,17 +498,16 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             }
             
             const blob = await response.blob();
-            console.log('✅ [startDocumentParsing] File data fetched, size:', blob.size);
+
             
             // Convert blob to base64
             const base64Data = await this.blobToBase64(blob);
-            console.log('✅ [startDocumentParsing] File converted to base64');
+
             
             // Call the parsing API
             await this.callParsingAPI(base64Data);
             
         } catch (error) {
-            console.error('❌ [startDocumentParsing] Error parsing document:', error);
             // Don't show error to user since preview is already working
         } finally {
             // Reset analyzing state
@@ -558,10 +520,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      */
     async callParsingAPI(base64Data) {
         try {
-            console.log('🔄 [callParsingAPI] Calling parsing API...');
-            
             const token = await getBearerToken();
-            console.log('Bearer Token received:', token);
 
             const formData = new FormData();
             const byteCharacters = atob(base64Data);
@@ -577,7 +536,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             formData.append('doc_type', 'POLICY_DOC');
             formData.append('user', token);
 
-            console.log(`📤 Sending file "${this.fileMeta.name}" to analyze endpoint...`);
+
 
             // Call analyze endpoint
             const response = await fetch('https://api.renegadeinsurance.com/kaleidoscope/api/v1/docuparser/analyze', {
@@ -596,7 +555,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             const result = await response.json();
             const resultPayload = result.data[0].result_id;
 
-            console.log(`📤 Fetching result for file "${this.fileMeta.name}" with result_id: ${resultPayload}`);
+
 
             // Call result endpoint
             const response2 = await fetch('https://api.renegadeinsurance.com/kaleidoscope/api/v1/docuparser/result', {
@@ -614,7 +573,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             }
 
             const resultResponse = await response2.json();
-            console.log(`Raw API response for file "${this.fileMeta.name}":`, resultResponse);
+
             
             // Map the JSON response to form fields using selected LOB
             let gptResponse = resultResponse?.data?.results?.[0]?.gpt_response;
@@ -626,10 +585,9 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             // Store the parsed data
             this.jsonPayload = gptResponse;
             
-            console.log('✅ [callParsingAPI] Document parsing completed successfully');
+
             
         } catch (error) {
-            console.error('❌ [callParsingAPI] Error calling parsing API:', error);
             // Don't throw error to user since preview is already working
         }
     }
@@ -645,7 +603,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             // Return the parsed data or empty object if parsing fails
             return parsedData || {};
         } catch (error) {
-            console.error('Error parsing JSON response:', error);
             return {};
         }
     }
@@ -662,7 +619,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Reset component state (called when component is reused)
      */
     resetState() {
-        console.log('🔄 [resetState] Resetting component state...');
         this.selectedAccountId = null;
         this.contentVersionUrl = null;
         this.isUploading = false;
