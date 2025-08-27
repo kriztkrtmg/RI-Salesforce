@@ -1,7 +1,7 @@
 /**
  * @description       : Helper class for QuickProposal
  * @author            : Binod
- * @last modified on  : 04-09-2025
+ * @last modified on  : 08-26-2025
  **/
 @SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_QuickProposal {
@@ -245,6 +245,12 @@ public with sharing class RI_QuickProposal {
             } else {
                 return null;
             }
+            if (
+                quoteData.containsKey('Billing_Company__c') &&
+                isNotNullOrEmpty((String) quoteData.get('Billing_Company__c'))
+            ) {
+                proposedCarrier.Billing_Company__c = (Id) quoteData.get('Billing_Company__c').trim();
+            }
             if (quoteData.containsKey('Policy__c') && isNotNullOrEmpty((String) quoteData.get('Policy__c'))) {
                 proposedCarrier.Policy__c = (Id) quoteData.get('Policy__c').trim();
             } else {
@@ -382,6 +388,7 @@ public with sharing class RI_QuickProposal {
                 Name,
                 Carrier_Name__r.Name,
                 Carrier_Name__r.Carrier_Short_Name__c,
+                Billing_Company__r.Name,
                 Premium__c,
                 Status__c,
                 Comments__c,
