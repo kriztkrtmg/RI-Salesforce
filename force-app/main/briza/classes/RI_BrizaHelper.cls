@@ -65,11 +65,11 @@ public with sharing class RI_BrizaHelper {
 
         List<String> accountFields = new List<String>{
             'Name',
-            'ShippingStreet',
-            'ShippingCity',
-            'ShippingStateCode',
-            'ShippingPostalCode',
-            'ShippingCountry',
+            'BillingStreet',
+            'BillingCity',
+            'BillingStateCode',
+            'BillingPostalCode',
+            'BillingCountry',
             'VRNA__Number_of_Employees__c',
             'VRNA__Date_Business_Started__c'
         };
@@ -98,11 +98,11 @@ public with sharing class RI_BrizaHelper {
                 VRNA__Account__r.Name,
                 VRNA__Account__r.VRNA__Number_of_Employees__c,
                 VRNA__Account__r.VRNA__Date_Business_Started__c,
-                VRNA__Account__r.ShippingStreet,
-                VRNA__Account__r.ShippingCity,
-                VRNA__Account__r.ShippingStateCode,
-                VRNA__Account__r.ShippingPostalCode,
-                VRNA__Account__r.ShippingCountry
+                VRNA__Account__r.BillingStreet,
+                VRNA__Account__r.BillingCity,
+                VRNA__Account__r.BillingStateCode,
+                VRNA__Account__r.BillingPostalCode,
+                VRNA__Account__r.BillingCountry
             FROM VRNA__Policy__c
             WHERE Id = :policyId
             LIMIT 1
@@ -154,12 +154,12 @@ public with sharing class RI_BrizaHelper {
         answerSet.put(
             'Location1Address',
             new Map<String, String>{
-                'street' => policy.VRNA__Account__r.ShippingStreet,
+                'street' => policy.Risk_Address__Street__s,
                 'secondary' => '',
-                'city' => policy.VRNA__Account__r.ShippingCity,
-                'region' => policy.VRNA__Account__r.ShippingStateCode,
-                'postalCode' => policy.VRNA__Account__r.ShippingPostalCode,
-                'country' => policy.VRNA__Account__r.ShippingCountry,
+                'city' => policy.Risk_Address__City__s,
+                'region' => policy.Risk_Address__StateCode__s,
+                'postalCode' => policy.Risk_Address__PostalCode__s,
+                'country' => policy.Risk_Address__CountryCode__s,
                 'county' => ''
             }
         );
