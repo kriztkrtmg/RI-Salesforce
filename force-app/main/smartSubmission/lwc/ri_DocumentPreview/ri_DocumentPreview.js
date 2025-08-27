@@ -2,7 +2,7 @@ import { LightningElement, api, track } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import getPDFPreviewUrl from '@salesforce/apex/RI_PDFPreviewController.getPDFPreviewUrl';
 
-export default class RiDocumentPreview extends NavigationMixin(LightningElement) {
+export default class Ri_DocumentPreview extends NavigationMixin(LightningElement) {
     // Private backing fields for @api properties
     _fileSrc;
     _fileMeta;

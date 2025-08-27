@@ -3,7 +3,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getBearerToken from '@salesforce/apex/RI_SmartProposalTokenService.getBearerToken';
 import { mapJsonToData } from './policyDataMapper';
 
-export default class RiPolicyUploadAndPreview extends LightningElement {
+export default class Ri_PolicyUploadAndPreview extends LightningElement {
     @api maxFileSize = 15 * 1024 * 1024; // 15MB default
     @api selectedLob = 'Personal'; // Default to Personal, can be 'Personal' or 'Commercial'
     
