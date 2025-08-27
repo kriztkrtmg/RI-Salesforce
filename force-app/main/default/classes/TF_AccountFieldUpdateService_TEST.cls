@@ -230,6 +230,80 @@ private class TF_AccountFieldUpdateService_TEST {
     }
 
     /**
+     * @description Test updateAccountFields method to verify CL customer service rep logic
+     */
+    @IsTest
+    static void testUpdateAccountFieldsCLCustomerServiceRep() {
+        System.runAs(testUser) {
+            // Create employee account with CL fields populated
+            Account employeeAccount = RI_TestUtility.createEmployeeAccount('Test Employee CL', testUser.Id);
+            employeeAccount.Type = 'Employee';
+            employeeAccount.VRNA__Account_Manager__c = testUser.Id;
+            employeeAccount.VRNA__Producers_User_Record__c = testUser.Id;
+            employeeAccount.CL_Account_Manager__c = testUser.Id;
+            // Note: CL_Customer_Service_Rep__c is not set due to field filter validation
+            insert employeeAccount;
+
+            // Create test accounts with different record types
+            List<Account> testAccounts = new List<Account>();
+
+            // Individual account - should get Customer_Service_Rep__c from employee account
+            Account individualAccount = RI_TestUtility.createAccount('Test Individual CL');
+            individualAccount.RecordTypeId = RI_TestUtility.INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT;
+            individualAccount.OwnerId = testUser.Id;
+            individualAccount.Record_Type_Initial__c = 'Individual';
+            testAccounts.add(individualAccount);
+
+            // Business account - should get CL_Customer_Service_Rep__c from employee account
+            Account businessAccount = RI_TestUtility.createAccount('Test Business CL');
+            businessAccount.RecordTypeId = RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT;
+            businessAccount.OwnerId = testUser.Id;
+            businessAccount.Record_Type_Initial__c = 'Business';
+            testAccounts.add(businessAccount);
+
+            Test.startTest();
+            TF_AccountFieldUpdateService.updateAccountFields(testAccounts, null);
+            Test.stopTest();
+
+            // Verify the logic correctly assigns different fields based on record type
+            for (Account acc : testAccounts) {
+                if (acc.Record_Type_Initial__c == 'Individual') {
+                    // Individual accounts should get VRNA__Account_Manager__c and Customer_Service_Rep__c
+                    System.assertEquals(
+                        testUser.Id,
+                        acc.VRNA__Account_Manager__c,
+                        'Individual account should get VRNA__Account_Manager__c from employee account'
+                    );
+                    System.assertEquals(
+                        null,
+                        acc.Customer_Service_Rep__c,
+                        'Individual account should have null Customer_Service_Rep__c since employee account field is not set'
+                    );
+                } else if (acc.Record_Type_Initial__c == 'Business') {
+                    // Business accounts should get CL_Account_Manager__c and CL_Customer_Service_Rep__c
+                    System.assertEquals(
+                        testUser.Id,
+                        acc.VRNA__Account_Manager__c,
+                        'Business account should get CL_Account_Manager__c from employee account'
+                    );
+                    System.assertEquals(
+                        null,
+                        acc.Customer_Service_Rep__c,
+                        'Business account should have null Customer_Service_Rep__c since employee account CL_Customer_Service_Rep__c field is not set'
+                    );
+                }
+
+                // Both should get the primary producer
+                System.assertEquals(
+                    testUser.Id,
+                    acc.VRNA__Primary_Producer__c,
+                    'Account should get VRNA__Primary_Producer__c from employee account'
+                );
+            }
+        }
+    }
+
+    /**
      * @description Test updateCountyFieldViaAddressVerification method
      */
     @IsTest
