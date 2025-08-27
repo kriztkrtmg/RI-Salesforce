@@ -17,6 +17,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
     @track jsonPayload = null;
     @track accountMatches = [];
     @track selectedAccountId = null;
+    @track base64Data = null;
     @track baseUrl = null;
     
     /**
@@ -212,6 +213,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
 
             // Convert file to base64
             const base64 = await this.fileToBase64(this.selectedFile);
+            this.base64Data = base64; // Store base64 data for preview component
             
             const formData = new FormData();
 
@@ -248,13 +250,14 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             const resultPayload = result.data[0].result_id;
 
             // Call result endpoint
+            const resultRequestBody = { result_ids: [resultPayload] };           
             const response2 = await fetch(this.constructApiUrl('api/v1/docuparser/result'), {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ result_ids: [resultPayload] })
+                body: JSON.stringify(resultRequestBody)
             });
 
             if (!response2.ok) {

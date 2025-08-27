@@ -110,29 +110,6 @@
                     </div>
                 </template>
 
-                <!-- Loading state -->
-                <template if:true={isLoading}>
-                    <div class="pdf-card">
-                        <div class="pdf-info">
-                            <lightning-icon
-                                icon-name={fileIconName}
-                                size="large"
-                                variant="inverse"
-                                class="pdf-icon"
-                            ></lightning-icon>
-                            <div class="pdf-details">
-                                <h3 class="pdf-name">{fileMeta.name}</h3>
-                                <p class="pdf-size">{formattedFileSize}</p>
-                                <p class="pdf-message">Preparing file preview...</p>
-                                <lightning-spinner
-                                    alternative-text="Preparing preview"
-                                    size="small"
-                                ></lightning-spinner>
-                            </div>
-                        </div>
-                    </div>
-                </template>
-
                 <!-- Error state -->
                 <template if:true={uploadError}>
                     <div class="pdf-card">
@@ -204,7 +181,7 @@
         </template>
 
         <!-- Account Pills (if needed) -->
-        <template if:true={hasAccountMatches}>
+        <!-- <template if:true={hasAccountMatches}>
             <div class="account-pills-container">
                 <div class="account-pills">
                     <template for:each={processedAccountMatches} for:item="account">
@@ -218,6 +195,6 @@
                     </template>
                 </div>
             </div>
-        </template>
+        </template> -->
     </template>
 </template>
