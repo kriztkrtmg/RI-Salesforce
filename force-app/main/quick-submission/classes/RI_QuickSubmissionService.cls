@@ -74,8 +74,6 @@ public with sharing class RI_QuickSubmissionService {
             insert policy;
         }
 
-        createProposedCarrier(policy, policyData);
-
         return policy;
     }
 
@@ -143,21 +141,6 @@ public with sharing class RI_QuickSubmissionService {
             return '12';
         } else {
             return 'Other';
-        }
-    }
-
-    private static void createProposedCarrier(
-        VRNA__Policy__c policy,
-        RI_QuickSubmissionCAOPayload.PolicyDetails policyData
-    ) {
-        Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
-        proposedCarrier.Policy__c = policy.Id;
-        proposedCarrier.Carrier_Name__c = policyData.carrier;
-        proposedCarrier.Status__c = 'Won';
-        proposedCarrier.Premium__c = Decimal.valueOf(policyData.premium);
-        proposedCarrier.Policy_Term__c = policy.Policy_Term__c;
-        if (Schema.sObjectType.Proposed_Carrier__c.isCreateable()) {
-            insert proposedCarrier;
         }
     }
 

@@ -1,79 +1,89 @@
 <template>
-    <div class="summary-card">
-        <div class="summary-header">
-            <lightning-icon icon-name="standard:account" size="small" class="header-icon"></lightning-icon>
-            <h2 class="summary-title">{summaryTitle}</h2>
-        </div>
-        
-        <div class="summary-content" if:true={hasData}>
-            <!-- Account Information Section -->
-            <template if:true={hasAccountData}>
-                <div class="info-section">
-                    <h3 class="section-title">Account Information</h3>
-                    <div class="info-grid">
-                        <div class="info-item">
-                            <span class="info-label">Name:</span>
-                            <span class="info-value">{accountName}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Type:</span>
-                            <span class="info-value">{accountType}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Phone:</span>
-                            <span class="info-value">{accountPhone}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Email:</span>
-                            <span class="info-value">{accountEmail}</span>
-                        </div>
-                    </div>
-                </div>
-            </template>
-            
-            <!-- Policy Information Section -->
-            <div class="info-section">
-                <h3 class="section-title">Policy Information</h3>
+    <div class="card-content">
+        <div class="summary-grid">
+            <!-- Account Information -->
+            <div class="info-section" if:true={hasAccountData}>
+                <h4 class="section-title">Account Details</h4>
                 <div class="info-grid">
                     <div class="info-item">
-                        <span class="info-label">Policy Number:</span>
-                        <span class="info-value">{policyNumber}</span>
+                        <span class="info-label">NAME</span>
+                        <span class="info-value">{accountName}</span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">Status:</span>
-                        <span class="info-value">{policyStatus}</span>
+                        <span class="info-label">EMAIL</span>
+                        <span class="info-value">{account.VRNA__Email__c}</span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">Type:</span>
-                        <span class="info-value">{policyType}</span>
+                        <span class="info-label">ADDRESS</span>
+                        <span class="info-value">{accountAddress}</span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">Department:</span>
-                        <span class="info-value">{department}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Effective Date:</span>
-                        <span class="info-value">{effectiveDate}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Expiration Date:</span>
-                        <span class="info-value">{expirationDate}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Premium Amount:</span>
-                        <span class="info-value premium-amount">{premiumAmount}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">Issuing Carrier:</span>
-                        <span class="info-value">{issuingCarrier}</span>
+                        <span class="info-label">PHONE</span>
+                        <span class="info-value">{accountPhone}</span>
                     </div>
                 </div>
             </div>
-        </div>
-        
-        <div class="no-data" if:false={hasData}>
-            <lightning-icon icon-name="utility:info" size="small" class="info-icon"></lightning-icon>
-            <span>No policy data available</span>
+            
+            <!-- Policy Information -->
+            <div class="info-section">
+                <h4 class="section-title">Policy Details</h4>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">POLICY NUMBER</span>
+                        <span class="info-value">{policyNumber}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">TYPE</span>
+                        <span class="info-value">{policy.VRNA__Policy_Type__c}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">STATUS</span>
+                        <span class="info-value">{policyStatus}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">DEPARTMENT</span>
+                        <span class="info-value">{department}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">PREMIUM</span>
+                        <span class="info-value">
+                            <lightning-formatted-number 
+                                value={policy.VRNA__Initial_Premium_Amount__c}
+                                format-style="currency"
+                                currency-code="USD"
+                                minimum-fraction-digits="2"
+                                maximum-fraction-digits="2">
+                            </lightning-formatted-number>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">CARRIER</span>
+                        <span class="info-value">
+                            <c-ri_object-field
+                                record-id={policy.VRNA__Issuing_Carrier__c}
+                                object-type="Account"
+                                field-api-name="Name">
+                            </c-ri_object-field>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">EFFECTIVE DATE</span>
+                        <span class="info-value">{effectiveDate}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">EXPIRATION DATE</span>
+                        <span class="info-value">{expirationDate}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">POLICY TERM</span>
+                        <span class="info-value">{policyTerm}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">APPROVAL STATUS</span>
+                        <span class="info-value">{approvalStatus}</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>

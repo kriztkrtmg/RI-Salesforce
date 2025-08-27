@@ -631,10 +631,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         // Handle compliance questions first
         await this.handlePendingComplianceQuestions();
         
-        // Update policy status to 'Written (Sold)'
-        await this.updatePolicyStatusToWrittenSold();
-        
-        this.dispatchEvent(new CustomEvent('documentscomplete', {
+        this.dispatchEvent(new CustomEvent('completed', {
           detail: {
             policy: this.policy,
             documents: this.allDocumentTypes.filter(doc => doc.uploadedFile).map(doc => ({
@@ -740,7 +737,6 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       }
   }
 
-  // Update document status to "E-Sign Requested"
   updateDocumentStatusToESignRequested(documentType) {
       const signedAppDoc = this.documentRequirements.find(doc => 
           doc.name === 'Signed Application' || doc.name === documentType
@@ -765,9 +761,9 @@ export default class Ri_ComplianceDocuments extends LightningElement {
 
   // Handle upload success from ri-document-uploader
   handleUploadSuccess(event) {
-    const { documentId, documentName, documentType, fileName } = event.detail;
+    const { documentId, documentType, fileName } = event.detail;
 
-    if(!documentName || !documentType) {
+    if(!documentType) {
       return;
     }
     
@@ -780,7 +776,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     const manualDoc = {
       docId: documentId,
       genCode: documentType,
-      documentName: documentName,
+      documentName: fileName,
       fileName: fileName,
       uploadDate: new Date().toISOString(),
       _tempId: crypto.randomUUID() // Generate unique ID for tracking
@@ -791,24 +787,5 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   
     // Close the modal after successful upload
     this.handleCloseUploadModal();
-  }
-
-  /**
-   * Updates the policy status to 'Written (Sold)' after compliance documents are provided
-   */
-  async updatePolicyStatusToWrittenSold() {
-    try {
-      const fields = { 
-        Id: this.policy.Id,
-        VRNA__Status__c: 'Written (Sold)'
-      };
-      
-      await updateRecord({ fields });
-      
-      // Update the local policy object to reflect the status change
-      this.policy = { ...this.policy, VRNA__Status__c: 'Written (Sold)' };   
-    } catch (error) {
-      throw error; // Re-throw to be handled by the calling method
-    }
   }
 }

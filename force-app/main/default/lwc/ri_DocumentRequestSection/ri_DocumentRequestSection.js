@@ -11,25 +11,6 @@ export default class Ri_DocumentRequestSection extends LightningElement {
   @track selectedDocuments = []; // Array of _tempIds for selected documents
   @track isLoading = false;
 
-  connectedCallback() {
-    this.resetComponentState();
-    this.initializeSelectedDocuments();
-  }
-
-  resetComponentState() {
-    this.documentRequestSearchText = '';
-    this.additionalRequestedDocuments = [];
-    this.selectedDocuments = [];
-  }
-
-  initializeSelectedDocuments() {
-    if (this.documents && this.documents.length > 0) {
-      this.selectedDocuments = this.documents
-        .filter(doc => doc.isRequired)
-        .map(doc => doc._tempId);
-    }
-  }
-
   get isRequestButtonDisabled() {
     return this.isLoading || (this.selectedDocuments.length === 0 && this.additionalRequestedDocuments.length === 0);
   }
@@ -60,10 +41,6 @@ export default class Ri_DocumentRequestSection extends LightningElement {
       ...doc,
       isChecked: this.selectedDocuments.includes(doc._tempId)
     }));
-  }
-
-  handleClose() {
-    this.dispatchEvent(new CustomEvent('close'));
   }
 
   handleDocumentCheckboxChange(event) {
@@ -147,8 +124,9 @@ export default class Ri_DocumentRequestSection extends LightningElement {
         }
       }));
       
-      this.handleClose();
-      
+      this.selectedDocuments = [];
+      this.additionalRequestedDocuments = [];
+      this.documentRequestSearchText = '';
     } catch (error) {
       console.error('Error creating document request:', error);
       this.showToast('Error', `Failed to create document request: ${error.body?.message || error.message}`, 'error');

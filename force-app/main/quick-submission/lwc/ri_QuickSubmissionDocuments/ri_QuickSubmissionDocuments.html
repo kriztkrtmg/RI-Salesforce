@@ -1,3 +1,16 @@
 <template>
-    <c-ri-_-compliance-documents account={account} policy={policy} ondocumentscomplete={handleDocumentsComplete}></c-ri-_-compliance-documents>
+    <div class="documents-container">
+        <!-- Summary Card -->
+        <c-ri-_-quick-submission-summary-card
+            account={account}
+            policy={policy}>
+        </c-ri-_-quick-submission-summary-card>
+        
+        <!-- Compliance Documents -->
+        <c-ri-_-compliance-documents 
+            account={account} 
+            policy={policy} 
+            oncompleted={handleDocumentsComplete}>
+        </c-ri-_-compliance-documents>
+    </div>
 </template>
