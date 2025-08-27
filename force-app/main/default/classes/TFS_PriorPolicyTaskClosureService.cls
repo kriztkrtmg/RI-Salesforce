@@ -49,14 +49,15 @@ public without sharing class TFS_PriorPolicyTaskClosureService {
      * @return Boolean True if it's a Quote Assist Task or Remarket Request Task
      */
     private static Boolean isTriggerTask(Task task) {
-        return (task.RecordTypeId == QUOTE_ASSIST_TASK_RECORD_TYPE_ID || 
-                task.RecordTypeId == REMARKET_REQUEST_TASK_RECORD_TYPE_ID) && 
+        String recordTypeId = task.RecordTypeId;
+        return (recordTypeId == QUOTE_ASSIST_TASK_RECORD_TYPE_ID || 
+                recordTypeId == REMARKET_REQUEST_TASK_RECORD_TYPE_ID) && 
                task.WhatId != null && 
                String.valueOf(task.WhatId).startsWith(POLICY_PREFIX);
     }
 
     /**
-     * @description Close Non-Renewal Followup Tasks and Remarket Request Tasks for given policy IDs
+     * @description Close Non-Renewal Followup Tasks  for given policy IDs
      * @param policyIds Set of policy IDs
      */
     private static void closeTasksForPolicies(Set<Id> policyIds) {
@@ -87,7 +88,7 @@ public without sharing class TFS_PriorPolicyTaskClosureService {
     }
 
     /**
-     * @description Get prior policy IDs from Quote Assist Task policies
+     * @description Get prior policy IDs
      * @param policyIds Set of policy IDs
      * @return Set<Id> Set of prior policy IDs
      */
@@ -96,23 +97,15 @@ public without sharing class TFS_PriorPolicyTaskClosureService {
             return new Set<Id>();
         }
         
-        Set<Id> policyIdsToQuery = new Set<Id>();
-        for (Id policyId : policyIds) {
-            policyIdsToQuery.add(policyId);
-        }
-        
-        List<VRNA__Policy__c> policies = [
-            SELECT Id, VRNA__Prior_Expired_Policy__c 
+        Map<Id, VRNA__Policy__c> policies = new Map<Id, VRNA__Policy__c>([
+            SELECT Id
             FROM VRNA__Policy__c 
-            WHERE Id IN :policyIdsToQuery 
-            AND VRNA__Prior_Expired_Policy__c != null
-        ];
+            WHERE VRNA__Superseded_By__c IN :policyIds 
+            AND VRNA__Superseded_By__c != null
+        ]);
         
-        Set<Id> priorPolicyIds = new Set<Id>();
-        for (VRNA__Policy__c policy : policies) {
-            priorPolicyIds.add(policy.VRNA__Prior_Expired_Policy__c);
-        }
-        
+        Set<Id> priorPolicyIds = new Set<Id>(policies.keySet());
+
         return priorPolicyIds;
     }
 
@@ -126,10 +119,10 @@ public without sharing class TFS_PriorPolicyTaskClosureService {
         }
         
         List<Task> tasksToClose = [
-            SELECT Id, Status
+            SELECT Id, Status, RecordTypeId
             FROM Task 
             WHERE WhatId IN :priorPolicyIds 
-            AND RecordTypeId IN (:NON_RENEWAL_FOLLOWUP_TASK_RECORD_TYPE_ID, :REMARKET_REQUEST_TASK_RECORD_TYPE_ID)
+            AND RecordTypeId = :NON_RENEWAL_FOLLOWUP_TASK_RECORD_TYPE_ID
             AND Status != 'Completed'
         ];
         
@@ -139,9 +132,10 @@ public without sharing class TFS_PriorPolicyTaskClosureService {
             }
             
             for (Task task : tasksToClose) {
+
                 task.Status = 'Completed';
             }
             update tasksToClose;
         }
     }
-} 
+}
