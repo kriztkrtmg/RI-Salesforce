@@ -63,6 +63,8 @@ public with sharing class RI_Account_Lookup_Service {
         boolean hasPropertyData = persistPropertyData(propertyResponse, accountId);
         boolean hasAutoData = persistAutoData(autoResponse, accountId);
 
+        updateAccountLookupSource(accountId);
+
         return hasPropertyData || hasAutoData;
     }
 
@@ -105,6 +107,21 @@ public with sharing class RI_Account_Lookup_Service {
     public static boolean checkIfAccountLookedUp(String accountId) {
         if (String.isBlank(accountId)) {
             return false;
+        }
+
+        if (!Schema.sObjectType.Account.isAccessible()) {
+            return false;
+        }
+
+        Account account = [
+            SELECT Id, Lookup_Source__c
+            FROM Account
+            WHERE Id = :accountId
+            LIMIT 1
+        ];
+
+        if (String.isNotBlank(account.Lookup_Source__c)) {
+            return true;
         }
 
         return RI_Lookup_Service_Helper.checkIfPropertyLookedUp(accountId) &&
@@ -210,5 +227,29 @@ public with sharing class RI_Account_Lookup_Service {
      */
     private static String safeGet(String value) {
         return String.isNotBlank(value) ? value : '';
+    }
+
+    /**
+     * @description update account lookup source
+     * @param accountId
+     */
+    private static void updateAccountLookupSource(String accountId) {
+        if (
+            String.isBlank(accountId) ||
+            !Schema.sObjectType.Account.isAccessible() ||
+            !Schema.sObjectType.Account.isUpdateable()
+        ) {
+            return;
+        }
+
+        Account account = [
+            SELECT Id, Lookup_Source__c
+            FROM Account
+            WHERE Id = :accountId
+            LIMIT 1
+        ];
+
+        account.Lookup_Source__c = 'FENRIS';
+        update account;
     }
 }
