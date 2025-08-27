@@ -14,7 +14,6 @@
                     <lightning-icon 
                         icon-name="utility:upload" 
                         size="large" 
-                        variant="inverse"
                         class="upload-icon">
                     </lightning-icon>
                     
@@ -48,6 +47,7 @@
             file-meta={fileMeta}
             json-payload={jsonPayload}
             account-matches={accountMatches}
+            base64-data={base64Data}
             onprefill={handlePrefill}
             onaccountselect={handleAccountSelect}
             onbacktoupload={handleBackToUpload}>

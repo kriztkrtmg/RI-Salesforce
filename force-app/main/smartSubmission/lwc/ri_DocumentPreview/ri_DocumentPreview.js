@@ -28,6 +28,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
     
     @api jsonPayload;
     @api accountMatches = [];
+    @api base64Data; // Add base64 data property
     
     // Tracked properties for component state
     @track selectedAccountId = null;
@@ -248,22 +249,28 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
                 throw new Error('File size exceeds the 2GB limit');
             }
             
-            // Fetch the file data
-            const response = await fetch(this.fileSrc);
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
+            let base64Data;
+            
+            // Use base64 data if provided, otherwise fetch from blob URL
+            if (this.base64Data) {
+                base64Data = this.base64Data;
+            } else {
+                // Fetch the file data
+                const response = await fetch(this.fileSrc);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const blob = await response.blob();
+                
+                // Double-check blob size
+                if (blob.size > 2000000000) {
+                    throw new Error('File size exceeds the 2GB limit');
+                }
+                
+                // Convert blob to base64
+                base64Data = await this.blobToBase64(blob);
             }
-            
-            const blob = await response.blob();
-
-            
-            // Double-check blob size
-            if (blob.size > 2000000000) {
-                throw new Error('File size exceeds the 2GB limit');
-            }
-            
-            // Convert blob to base64
-            const base64Data = await this.blobToBase64(blob);
 
             
             // Upload to ContentVersion

@@ -27,7 +27,7 @@
 
 /* Upload Area */
 .upload-area {
-    border: 2px dashed #e1e5e9;
+    border: 4px dashed #e1e5e9;
     border-radius: 8px;
     background: white;
     padding: 3rem 2rem;
@@ -60,12 +60,6 @@
     max-width: 400px;
 }
 
-/* Upload Icon */
-.upload-icon {
-    color: #64748b;
-    --slds-c-icon-color-foreground-default: #64748b;
-}
-
 /* Upload Title */
 .upload-title {
     color: #1c2731;
@@ -87,7 +81,6 @@
 .upload-button {
     --slds-c-button-brand-color-background: #0070d2;
     --slds-c-button-brand-color-border: #0070d2;
-    --slds-c-button-brand-color-text: white;
     --slds-c-button-brand-color-background-hover: #005fb2;
     --slds-c-button-brand-color-border-hover: #005fb2;
     font-weight: 500;

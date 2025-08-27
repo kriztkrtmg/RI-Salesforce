@@ -10,8 +10,11 @@ public with sharing class RI_DocumentPreviewController {
     public static String uploadFileToContentVersion(String fileName, String base64Data, String contentType) {
         try {
             // Validate inputs
-            if (String.isBlank(fileName) || Schema.sObjectType.ContentVersion.isCreateable()) {
+            if (String.isBlank(fileName)) {
                 throw new AuraHandledException('File name is required');
+            }
+            if (!Schema.sObjectType.ContentVersion.isCreateable()) {
+                throw new AuraHandledException('Insufficient permissions to create ContentVersion records');
             }
             if (String.isBlank(base64Data)) {
                 throw new AuraHandledException('File data is required');
