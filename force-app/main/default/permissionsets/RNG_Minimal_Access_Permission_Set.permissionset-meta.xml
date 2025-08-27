@@ -4957,6 +4957,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Document_Request__c.Created_From_Underwriting_Submission__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Document_Request__c.Contact_Full_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5013,6 +5018,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Document_Request__c.Uploaded_Documents__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Document_Request__c.Underwriting_Submission__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

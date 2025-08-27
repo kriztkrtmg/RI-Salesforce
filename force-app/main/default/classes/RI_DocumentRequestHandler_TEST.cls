@@ -2,15 +2,18 @@
  * @description       :
  * @author            : Sumee
  * @group             :
- * @last modified on  : 08-22-2025
+ * @last modified on  : 08-27-2025
  * @last modified by  : Sumee
  **/
 @IsTest
 public class RI_DocumentRequestHandler_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test account
+        // Create test account with required fields
         Account account = RI_TestUtility.createAccount('Personal Account');
+        account.VRNA__First_Name__c = 'Test';
+        account.VRNA__Last_Name__c = 'Account';
+        account.VRNA__Email__c = 'test@example.com';
         insert account;
 
         // Create test policy
@@ -24,7 +27,50 @@ public class RI_DocumentRequestHandler_TEST {
         submission.Policy__c = policy.Id;
         submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
         submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
+        submission.Email__c = 'test@example.com';
+        submission.Claimed__c = true; // Set claimed to true to avoid validation rule
+        submission.Status__c = 'Reviewing'; // Set status to avoid validation issues
         insert submission;
+
+        // Create email templates for document requests
+        try {
+            Id folderId = [SELECT Id FROM Folder WHERE DeveloperName = 'Renegade_Automation_Templates' LIMIT 1].Id;
+
+            // Create regular document request template
+            EmailTemplate docRequestTemplate = new EmailTemplate(
+                Name = 'Document Outreach Request',
+                DeveloperName = 'Document_Outreach_Request',
+                TemplateType = 'custom',
+                HtmlValue = '<messaging:emailTemplate subject="Document Request" recipientType="Contact" relatedToType="Document_Request__c">' +
+                    '<messaging:htmlEmailBody>' +
+                    '<div>Dear {!recipient.LastName}, please provide the requested documents.</div>' +
+                    '</messaging:htmlEmailBody>' +
+                    '</messaging:emailTemplate>',
+                Subject = 'Document Request',
+                FolderId = folderId,
+                IsActive = true
+            );
+            insert docRequestTemplate;
+
+            // Create UW document request template
+            EmailTemplate uwDocRequestTemplate = new EmailTemplate(
+                Name = 'Document Outreach Request UW',
+                DeveloperName = 'Document_Outreach_Request_UW',
+                TemplateType = 'custom',
+                HtmlValue = '<messaging:emailTemplate subject="UW Document Request" recipientType="Contact" relatedToType="Document_Request__c">' +
+                    '<messaging:htmlEmailBody>' +
+                    '<div>Dear {!recipient.FirstName}, please provide the requested documents for UW submission.</div>' +
+                    '</messaging:htmlEmailBody>' +
+                    '</messaging:emailTemplate>',
+                Subject = 'UW Document Request',
+                FolderId = folderId,
+                IsActive = true
+            );
+            insert uwDocRequestTemplate;
+        } catch (Exception e) {
+            // Template might already exist, continue with test
+            System.debug('Email template creation skipped: ' + e.getMessage());
+        }
     }
 
     @IsTest
@@ -47,6 +93,16 @@ public class RI_DocumentRequestHandler_TEST {
         System.assertEquals(policy.Id, docRequestRecord.Policy__c, 'Policy should match.');
         System.assertEquals('New', docRequestRecord.Status__c, 'Status should be New.');
         System.assertEquals('ANY', docRequestRecord.Product_Type__c, 'Product type should be ANY.');
+        System.assertEquals(
+            false,
+            docRequestRecord.Created_From_Underwriting_Submission__c,
+            'Should not be created from underwriting submission.'
+        );
+        System.assertEquals(
+            null,
+            docRequestRecord.Underwriting_Submission__c,
+            'Underwriting submission should be null.'
+        );
     }
 
     @IsTest
@@ -67,6 +123,16 @@ public class RI_DocumentRequestHandler_TEST {
             null,
             docRequestRecord,
             'Document request should be created from underwriting submission.'
+        );
+        System.assertEquals(
+            true,
+            docRequestRecord.Created_From_Underwriting_Submission__c,
+            'Should be created from underwriting submission.'
+        );
+        System.assertEquals(
+            submission.Id,
+            docRequestRecord.Underwriting_Submission__c,
+            'Underwriting submission should be set.'
         );
     }
 
@@ -290,5 +356,95 @@ public class RI_DocumentRequestHandler_TEST {
         // Assertions
         System.assertNotEquals(null, docRequestRecord, 'Document request should be created with only other documents.');
         System.assertEquals('otherDocuments', docRequestRecord.Other_Documents__c, 'Other documents should match.');
+    }
+
+    @IsTest
+    static void testDocumentRequestEmailToClientRepresentative() {
+        // Get test data
+        Underwriting_Submission__c submission = [SELECT Id FROM Underwriting_Submission__c LIMIT 1];
+
+        // Ensure submission is claimed and has proper status
+        submission.Claimed__c = true;
+        submission.Status__c = 'Reviewing';
+        update submission;
+
+        // Update submission with email
+        submission.Email__c = 'test@example.com';
+        update submission;
+
+        Test.startTest();
+        Document_Request__c docRequestRecord = RI_DocumentRequestHandler.saveDocumentRequest(
+            'OTH',
+            'otherDocuments',
+            submission.Id
+        );
+
+        // Update status to trigger email
+        docRequestRecord.Status__c = 'Sent';
+        docRequestRecord.Document_Request_Link__c = 'https://test.com';
+        update docRequestRecord;
+        Test.stopTest();
+
+        // Assertions
+        System.assertEquals(
+            true,
+            docRequestRecord.Created_From_Underwriting_Submission__c,
+            'Should be created from underwriting submission.'
+        );
+        System.assertEquals(
+            submission.Id,
+            docRequestRecord.Underwriting_Submission__c,
+            'Underwriting submission should be set.'
+        );
+
+        // Verify that email activities were created (as Task records)
+        List<Task> emailTasks = [
+            SELECT Id, Subject, Description, WhatId, WhoId, ActivityDate, Status, Type
+            FROM Task
+            WHERE WhatId = :docRequestRecord.Id
+        ];
+
+        // Check if any tasks were created (don't restrict by Type)
+        System.assertNotEquals(0, emailTasks.size(), 'Activity should be created for document request');
+        System.assertNotEquals(null, emailTasks[0].WhatId, 'Activity should be linked to document request');
+    }
+
+    @IsTest
+    static void testDocumentRequestEmailToAccountContact() {
+        // Get test data
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        Test.startTest();
+        Document_Request__c docRequestRecord = RI_DocumentRequestHandler.saveDocumentRequest(
+            'OTH',
+            'otherDocuments',
+            policy.Id
+        );
+
+        // Update status to trigger email
+        docRequestRecord.Status__c = 'Sent';
+        docRequestRecord.Document_Request_Link__c = 'https://test.com';
+        update docRequestRecord;
+        Test.stopTest();
+
+        // Assertions
+        System.assertEquals(
+            false,
+            docRequestRecord.Created_From_Underwriting_Submission__c,
+            'Should not be created from underwriting submission.'
+        );
+        System.assertEquals(
+            null,
+            docRequestRecord.Underwriting_Submission__c,
+            'Underwriting submission should be null.'
+        );
+
+        // Verify that email activities were created
+        List<EmailMessage> emailMessages = [
+            SELECT Id, Subject, ToAddress, Status, RelatedToId
+            FROM EmailMessage
+            WHERE RelatedToId = :docRequestRecord.Id
+        ];
+        System.assertNotEquals(0, emailMessages.size(), 'Email activity should be created for account contact');
     }
 }

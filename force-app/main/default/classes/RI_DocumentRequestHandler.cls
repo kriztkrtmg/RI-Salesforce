@@ -37,7 +37,8 @@ public with sharing class RI_DocumentRequestHandler {
         Document_Request__c docRequest = RI_DocumentRequestHelper.createDocumentRequest(
             documentTypes,
             otherDocuments,
-            policy
+            policy,
+            recordId
         );
 
         // Validate insert permission before DML operation

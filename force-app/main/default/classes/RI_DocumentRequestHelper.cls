@@ -3,6 +3,7 @@
  * @author Sumee
  * @date 2025-08-21
  */
+@SuppressWarnings('PMD.ExcessiveParameterList')
 public without sharing class RI_DocumentRequestHelper {
     /**
      * @description Validates CRUD permissions for required objects
@@ -65,6 +66,27 @@ public without sharing class RI_DocumentRequestHelper {
     }
 
     /**
+     * @description Gets the underwriting submission ID from policy ID
+     * @param policyId The ID of the policy record
+     * @return Id The underwriting submission ID associated with the policy, or null if not found
+     */
+    public static Id getUnderwritingSubmissionIdFromPolicy(Id policyId) {
+        if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
+            return null;
+        }
+
+        List<Underwriting_Submission__c> submissions = [
+            SELECT Id
+            FROM Underwriting_Submission__c
+            WHERE Policy__c = :policyId
+            ORDER BY CreatedDate DESC
+            LIMIT 1
+        ];
+
+        return !submissions.isEmpty() ? submissions[0].Id : null;
+    }
+
+    /**
      * @description Gets policy data with CRUD checks
      * @param policyId The ID of the policy record
      * @return VRNA__Policy__c The policy record, or null if not found
@@ -108,12 +130,14 @@ public without sharing class RI_DocumentRequestHelper {
      * @param documentTypes The types of documents being requested
      * @param otherDocuments Additional documents description
      * @param policy The policy record
+     * @param originalRecordId The original record ID (could be policy or underwriting submission)
      * @return Document_Request__c The created document request record
      */
     public static Document_Request__c createDocumentRequest(
         String documentTypes,
         String otherDocuments,
-        VRNA__Policy__c policy
+        VRNA__Policy__c policy,
+        Id originalRecordId
     ) {
         Document_Request__c docRequest = new Document_Request__c();
         docRequest.Document_Types__c = documentTypes;
@@ -123,7 +147,26 @@ public without sharing class RI_DocumentRequestHelper {
         docRequest.Product_Type__c = 'ANY';
         docRequest.Status__c = 'New';
         docRequest.Policy_Type__c = policy.VRNA__Policy_Type__c;
+        if (originalRecordId != null && Underwriting_Submission__c.SObjectType == originalRecordId.getSobjectType()) {
+            docRequest.Underwriting_Submission__c = originalRecordId;
+            docRequest.Created_From_Underwriting_Submission__c = true;
+        }
 
         return docRequest;
+    }
+
+    /**
+     * @description Creates a document request record (backward compatibility)
+     * @param documentTypes The types of documents being requested
+     * @param otherDocuments Additional documents description
+     * @param policy The policy record
+     * @return Document_Request__c The created document request record
+     */
+    public static Document_Request__c createDocumentRequest(
+        String documentTypes,
+        String otherDocuments,
+        VRNA__Policy__c policy
+    ) {
+        return createDocumentRequest(documentTypes, otherDocuments, policy, null);
     }
 }

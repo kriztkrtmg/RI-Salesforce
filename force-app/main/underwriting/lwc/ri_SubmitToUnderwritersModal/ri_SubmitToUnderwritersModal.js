@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-22-2025
+ * @last modified on  : 08-25-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -218,7 +218,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
         } catch (uploadError) {
           console.error('Document upload error:', uploadError);
           // Success message for submission but document upload failed
-          this.showToast('Success', 'Underwriting submission created successfully (document upload failed)', 'success');
+          this.showToast('Success', 'Underwriting submission created successfully', 'success');
         }
       } else {
          // Success message for submission with no documents to upload
