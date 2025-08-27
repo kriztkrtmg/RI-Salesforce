@@ -204,7 +204,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      */
     get prefillButtonText() {
         if (this.isAnalyzing) {
-            return 'Analyzing...';
+            return 'Parsing...';
         }
         return 'Prefill';
     }
@@ -291,10 +291,8 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             // Set the preview URL immediately to show the document
             this.contentVersionUrl = previewUrl;
             
-            // Start the parsing process in the background after a short delay
-            setTimeout(() => {
-                this.startDocumentParsing();
-            }, 1000);
+            // Start the parsing process in the background immediately
+            this.startDocumentParsing();
             
         } catch (error) {
             console.error('❌ [uploadFileToContentVersion] Error uploading file:', error);
@@ -526,6 +524,9 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         
         console.log('🔄 [startDocumentParsing] Starting document parsing...');
         
+        // Set analyzing state to show "Parsing..." on button
+        this.isAnalyzing = true;
+        
         try {
             // Fetch the file data
             const response = await fetch(this.fileSrc);
@@ -546,6 +547,9 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         } catch (error) {
             console.error('❌ [startDocumentParsing] Error parsing document:', error);
             // Don't show error to user since preview is already working
+        } finally {
+            // Reset analyzing state
+            this.isAnalyzing = false;
         }
     }
     
