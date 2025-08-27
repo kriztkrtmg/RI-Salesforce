@@ -1,6 +1,7 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getBearerToken from '@salesforce/apex/RI_SmartProposalTokenService.getBearerToken';
+import getBaseUrl from '@salesforce/apex/RI_SmartProposalTokenService.getBaseUrl';
 import { mapJsonToData } from './policyDataMapper';
 
 export default class RiPolicyUploadAndPreview extends LightningElement {
@@ -16,6 +17,37 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
     @track jsonPayload = null;
     @track accountMatches = [];
     @track selectedAccountId = null;
+    @track baseUrl = null;
+    
+    /**
+     * Initialize component when connected to DOM
+     */
+    async connectedCallback() {
+        try {
+            this.baseUrl = await getBaseUrl();
+        } catch (error) {
+            console.error('Failed to get base URL:', error);
+            this.showToast('Error', 'Failed to initialize API configuration.', 'error');
+        }
+    }
+    
+    /**
+     * Helper method to construct API URLs properly
+     * Ensures no double slashes in the URL
+     */
+    constructApiUrl(endpoint) {
+        if (!this.baseUrl) {
+            throw new Error('Base URL not available');
+        }
+        
+        // Remove trailing slash from base URL if it exists
+        const cleanBaseUrl = this.baseUrl.endsWith('/') ? this.baseUrl.slice(0, -1) : this.baseUrl;
+        
+        // Remove leading slash from endpoint if it exists
+        const cleanEndpoint = endpoint.startsWith('/') ? endpoint.slice(1) : endpoint;
+        
+        return `${cleanBaseUrl}/${cleanEndpoint}`;
+    }
     
     // Accepted file types
     get acceptedTypes() {
@@ -168,6 +200,11 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             return;
         }
         
+        if (!this.baseUrl) {
+            this.showToast('Error', 'API configuration not available. Please refresh the page.', 'error');
+            return;
+        }
+        
         this.isProcessing = true;
         
         try {
@@ -194,7 +231,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
 
 
             // Call analyze endpoint
-            const response = await fetch('https://api.renegadeinsurance.com/kaleidoscope/api/v1/docuparser/analyze', {
+            const response = await fetch(this.constructApiUrl('api/v1/docuparser/analyze'), {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`
@@ -210,10 +247,8 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             const result = await response.json();
             const resultPayload = result.data[0].result_id;
 
-
-
             // Call result endpoint
-            const response2 = await fetch('https://api.renegadeinsurance.com/kaleidoscope/api/v1/docuparser/result', {
+            const response2 = await fetch(this.constructApiUrl('api/v1/docuparser/result'), {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -247,6 +282,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             this.showToast('Success', 'Document processed successfully!', 'success');
             
         } catch (error) {
+            console.error('Document processing error:', error);
             this.showToast('Error', 'An error occurred while processing the document. Please try again.', 'error');
         } finally {
             this.isProcessing = false;
