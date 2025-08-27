@@ -2,7 +2,7 @@
     @description       : Briza Questionnaire 
     @author            : Sankalpa KC
     @group             : 
-    @last modified on  : 08-13-2025
+    @last modified on  : 08-27-2025
     @last modified by  : Sankalpa KC
 -->
 <apex:page showHeader="false" standardStylesheets="false" sidebar="false">
@@ -222,6 +222,9 @@
                 // Parent window message listener
                 window.addEventListener('message', (event) => {
                     if (this.isReady && BrizaUtils.isValidParentMessage(event, this.questionnaire)) {
+                        if(!event.origin.startsWith('https://renegadeinsurancellc')) {
+                            return;
+                        }
                         this.handleParentMessage(event.data);
                     }
                 });

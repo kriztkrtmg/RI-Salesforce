@@ -385,6 +385,9 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
 
   // Handle messages received from iframe
   iframeMessageHandler(event) {
+    if (!event.origin.startsWith('https://renegadeinsurancellc')) {
+      return;
+    }
     if (event.data && event.data.type) {
         switch (event.data.type) {
             case EVENT_TYPES.BRIZA_IFRAME_READY:
