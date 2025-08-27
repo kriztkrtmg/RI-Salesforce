@@ -13,6 +13,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>TFS_PriorPolicyTaskClosureService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_LinkedContactsController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
