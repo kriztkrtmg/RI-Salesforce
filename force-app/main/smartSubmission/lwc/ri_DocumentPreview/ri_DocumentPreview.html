@@ -1,71 +1,103 @@
 <template>
     <div class="document-preview-container">
-        <!-- PDF Preview -->
-        <template if:true={isPdf}>
-            <div class="pdf-preview-container">
-                <!-- Iframe for static resources (https/http only) -->
-                <template if:true={canShowPdfInIframe}>
-                    <iframe 
-                        src={pdfIframeSrc}
-                        width="100%" 
-                        height="600px" 
-                        frameborder="0"
-                        title="PDF Preview"
-                        class="pdf-iframe">
-                    </iframe>
-                    
-                    <!-- PDF Controls for iframe -->
-                    <div class="pdf-controls">
-                        <div class="pdf-info">
-                            <span class="pdf-name">{fileMeta.name}</span>
-                            <span class="pdf-size">{formattedFileSize}</span>
-                        </div>
-                        <div class="pdf-actions">
-                            <lightning-button 
-                                variant="neutral" 
-                                label="Download" 
-                                onclick={handleDownload}
-                                class="download-button">
-                            </lightning-button>
-                        </div>
-                    </div>
-                </template>
+        <!-- Upload Area -->
+        <template if:false={fileSrc}>
+            <div class="upload-container">
+                <div class="upload-header">
+                    <h2>Upload your policy document to parse the information.</h2>
+                </div>
                 
-                <!-- Visualforce iframe for blob URLs -->
-                <template if:true={hasVisualforcePreview}>
-                    <iframe 
-                        src={pdfPreviewUrl}
-                        width="100%" 
-                        height="600px" 
-                        frameborder="0"
-                        title="PDF Preview"
-                        class="pdf-iframe">
-                    </iframe>
+                <div class="upload-area" 
+                     ondrop={handleDrop}
+                     ondragover={handleDragOver}
+                     ondragleave={handleDragLeave}
+                     data-upload-area="true">
                     
-                    <!-- PDF Controls for Visualforce iframe -->
-                    <div class="pdf-controls">
-                        <div class="pdf-info">
-                            <span class="pdf-name">{fileMeta.name}</span>
-                            <span class="pdf-size">{formattedFileSize}</span>
-                        </div>
-                        <div class="pdf-actions">
-                            <lightning-button 
-                                variant="neutral" 
-                                label="Download" 
-                                onclick={handleDownload}
-                                class="download-button">
-                            </lightning-button>
-                        </div>
+                    <div class="upload-content">
+                        <lightning-icon 
+                            icon-name="utility:upload" 
+                            size="large" 
+                            variant="inverse"
+                            class="upload-icon">
+                        </lightning-icon>
+                        
+                        <h3 class="upload-title">Upload Your Quote/Policy Document</h3>
+                        
+                        <p class="upload-instructions">
+                            Drag and drop your files (.pdf, .docx, .xlsx, .pptx, .txt, .png, .jpg) here or
+                        </p>
+                        
+                        <lightning-button 
+                            variant="brand" 
+                            label="Upload Document" 
+                            onclick={handleFileSelect}
+                            class="upload-button">
+                        </lightning-button>
+                        
+                        <input 
+                            type="file" 
+                            accept=".pdf,.docx,.doc,.xlsx,.xls,.pptx,.ppt,.txt,.png,.jpg,.jpeg,.gif,.bmp,.tiff,.webp"
+                            onchange={handleFileChange}
+                            class="file-input"
+                            data-file-input="true">
                     </div>
-                </template>
-                
-                <!-- PDF Card for blob URLs (fallback when Visualforce preview not ready) -->
-                <template if:false={canShowPdfInIframe}>
-                    <template if:false={hasVisualforcePreview}>
+                </div>
+            </div>
+        </template>
+        
+        <!-- File Preview -->
+        <template if:true={fileSrc}>
+            <template if:true={isSupported}>
+                <div class="pdf-preview-container">
+                    <!-- File Preview with iframe -->
+                    <template if:true={canShowFilePreview}>
+                        <div class="pdf-iframe-container">
+                            <iframe 
+                                src={contentVersionUrl}
+                                width="100%" 
+                                height="600px" 
+                                frameborder="0"
+                                title="PDF Preview"
+                                class="pdf-iframe">
+                            </iframe>
+                        </div>
+                        
+                        <!-- PDF Controls -->
+                        <div class="pdf-controls">
+                            <div class="pdf-info">
+                                <span class="pdf-name">{fileMeta.name}</span>
+                                <span class="pdf-size">{formattedFileSize}</span>
+                            </div>
+                            <div class="pdf-actions">
+                                <lightning-button 
+                                    variant="neutral" 
+                                    label="Download" 
+                                    onclick={handleDownload}
+                                    class="download-button">
+                                </lightning-button>
+                                <lightning-button 
+                                    variant="neutral" 
+                                    label="Reupload" 
+                                    onclick={handleBackToUpload}
+                                    class="back-button">
+                                </lightning-button>
+                                                            <lightning-button 
+                                variant="brand" 
+                                label={prefillButtonText}
+                                onclick={handlePrefill}
+                                disabled={isPrefillDisabled}
+                                class="prefill-button">
+                            </lightning-button>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <!-- Uploading state -->
+                    <template if:true={isUploadingState}>
                         <div class="pdf-card">
                             <div class="pdf-info">
                                 <lightning-icon 
-                                    icon-name="doctype:pdf" 
+                                    icon-name={fileIconName}
                                     size="large" 
                                     variant="inverse"
                                     class="pdf-icon">
@@ -73,22 +105,50 @@
                                 <div class="pdf-details">
                                     <h3 class="pdf-name">{fileMeta.name}</h3>
                                     <p class="pdf-size">{formattedFileSize}</p>
-                                    <template if:true={isCreatingPreview}>
-                                        <p class="pdf-message">Creating PDF preview...</p>
-                                        <lightning-spinner alternative-text="Creating preview" size="small"></lightning-spinner>
-                                    </template>
-                                    <template if:false={isCreatingPreview}>
-                                        <p class="pdf-message">PDF preview not available due to security restrictions. Use the buttons below to view or download the file.</p>
-                                    </template>
+                                    <p class="pdf-message">Uploading file to Salesforce...</p>
+                                    <lightning-spinner alternative-text="Uploading file" size="small"></lightning-spinner>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <!-- Loading state -->
+                    <template if:true={isLoading}>
+                        <div class="pdf-card">
+                            <div class="pdf-info">
+                                <lightning-icon 
+                                    icon-name={fileIconName}
+                                    size="large" 
+                                    variant="inverse"
+                                    class="pdf-icon">
+                                </lightning-icon>
+                                <div class="pdf-details">
+                                    <h3 class="pdf-name">{fileMeta.name}</h3>
+                                    <p class="pdf-size">{formattedFileSize}</p>
+                                    <p class="pdf-message">Preparing file preview...</p>
+                                    <lightning-spinner alternative-text="Preparing preview" size="small"></lightning-spinner>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <!-- Error state -->
+                    <template if:true={uploadError}>
+                        <div class="pdf-card">
+                            <div class="pdf-info">
+                                <lightning-icon 
+                                    icon-name={fileIconName}
+                                    size="large" 
+                                    variant="inverse"
+                                    class="pdf-icon">
+                                </lightning-icon>
+                                <div class="pdf-details">
+                                    <h3 class="pdf-name">{fileMeta.name}</h3>
+                                    <p class="pdf-size">{formattedFileSize}</p>
+                                    <p class="pdf-message">Upload failed: {uploadError}</p>
                                 </div>
                             </div>
                             <div class="pdf-actions">
-                                <lightning-button 
-                                    variant="brand" 
-                                    label="Preview in New Tab" 
-                                    onclick={handlePreviewInNewTab}
-                                    class="preview-button">
-                                </lightning-button>
                                 <lightning-button 
                                     variant="neutral" 
                                     label="Download" 
@@ -98,55 +158,71 @@
                             </div>
                         </div>
                     </template>
-                </template>
-            </div>
-        </template>
-        
-        <!-- DOCX File Card -->
-        <template if:false={isPdf}>
-            <div class="docx-file-card">
-                <div class="file-info">
-                    <lightning-icon 
-                        icon-name="doctype:word" 
-                        size="large" 
-                        variant="inverse"
-                        class="file-icon">
-                    </lightning-icon>
-                    <div class="file-details">
-                        <h3 class="file-name">{fileMeta.name}</h3>
-                        <p class="file-size">{formattedFileSize}</p>
+                    
+                    <!-- Fallback state -->
+                    <template if:false={canShowFilePreview}>
+                        <template if:false={isLoading}>
+                            <template if:false={isUploadingState}>
+                                <template if:false={uploadError}>
+                                    <div class="pdf-card">
+                                        <div class="pdf-info">
+                                            <lightning-icon 
+                                                icon-name={fileIconName}
+                                                size="large" 
+                                                variant="inverse"
+                                                class="pdf-icon">
+                                            </lightning-icon>
+                                            <div class="pdf-details">
+                                                <h3 class="pdf-name">{fileMeta.name}</h3>
+                                                <p class="pdf-size">{formattedFileSize}</p>
+                                                <p class="pdf-message">File preview not available. Use the buttons below to view or download the file.</p>
+                                            </div>
+                                        </div>
+                                        <div class="pdf-actions">
+                                            <lightning-button 
+                                                variant="neutral" 
+                                                label="Download" 
+                                                onclick={handleDownload}
+                                                class="download-button">
+                                            </lightning-button>
+                                        </div>
+                                    </div>
+                                </template>
+                            </template>
+                        </template>
+                    </template>
+                </div>
+            </template>
+            
+            <!-- Non-supported File Card -->
+            <template if:false={isSupported}>
+                <div class="docx-file-card">
+                    <div class="file-info">
+                        <lightning-icon 
+                            icon-name={fileIconName}
+                            size="large" 
+                            variant="inverse"
+                            class="file-icon">
+                        </lightning-icon>
+                        <div class="file-details">
+                            <h3 class="file-name">{fileMeta.name}</h3>
+                            <p class="file-size">{formattedFileSize}</p>
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        <lightning-button 
+                            variant="brand" 
+                            label="Download" 
+                            onclick={handleDownload}
+                            class="download-button">
+                        </lightning-button>
                     </div>
                 </div>
-                <div class="file-actions">
-                    <lightning-button 
-                        variant="brand" 
-                        label="Download" 
-                        onclick={handleDownload}
-                        class="download-button">
-                    </lightning-button>
-                </div>
-            </div>
-        </template>
-        
-        <!-- Action Bar -->
-        <div class="action-bar">
-            <div class="action-left">
-                <lightning-button 
-                    variant="neutral" 
-                    label="Back to Upload" 
-                    onclick={handleBackToUpload}
-                    class="back-button">
-                </lightning-button>
-                <lightning-button 
-                    variant="brand" 
-                    label="Prefill" 
-                    onclick={handlePrefill}
-                    disabled={isPrefillDisabled}
-                    class="prefill-button">
-                </lightning-button>
-            </div>
-            <div class="action-right">
-                <template if:true={hasAccountMatches}>
+            </template>
+            
+            <!-- Account Pills (if needed) -->
+            <template if:true={hasAccountMatches}>
+                <div class="account-pills-container">
                     <div class="account-pills">
                         <template for:each={processedAccountMatches} for:item="account">
                             <lightning-pill 
@@ -158,8 +234,8 @@
                             </lightning-pill>
                         </template>
                     </div>
-                </template>
-            </div>
-        </div>
+                </div>
+            </template>
+        </template>
     </div>
 </template> 

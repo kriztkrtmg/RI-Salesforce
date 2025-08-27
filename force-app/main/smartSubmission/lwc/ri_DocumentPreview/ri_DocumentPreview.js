@@ -1,6 +1,8 @@
 import { LightningElement, api, track } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
-import getPDFPreviewUrl from '@salesforce/apex/RI_PDFPreviewController.getPDFPreviewUrl';
+import uploadFileToContentVersion from '@salesforce/apex/RI_DocumentPreviewController.uploadFileToContentVersion';
+import getPreviewUrl from '@salesforce/apex/RI_DocumentPreviewController.getPreviewUrl';
+import getBearerToken from '@salesforce/apex/RI_SmartProposalTokenService.getBearerToken';
 
 export default class Ri_DocumentPreview extends NavigationMixin(LightningElement) {
     // Private backing fields for @api properties
@@ -31,15 +33,106 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
     
     // Tracked properties for component state
     @track selectedAccountId = null;
-    @track pdfPreviewUrl = null;
-    @track isCreatingPreview = false;
-    @track _hasAttemptedPreview = false; // Prevent multiple preview attempts
+    @track contentVersionUrl = null;
+    @track isUploading = false;
+    @track uploadError = null;
     
     /**
      * Check if the document is a PDF
      */
     get isPdf() {
         return this.fileMeta && this.fileMeta.type === 'application/pdf';
+    }
+    
+    /**
+     * Check if the document is an image
+     */
+    get isImage() {
+        return this.fileMeta && this.fileMeta.type.startsWith('image/');
+    }
+    
+    /**
+     * Check if the document is a Word document
+     */
+    get isWord() {
+        return this.fileMeta && (
+            this.fileMeta.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+            this.fileMeta.type === 'application/msword'
+        );
+    }
+    
+    /**
+     * Check if the document is an Excel file
+     */
+    get isExcel() {
+        return this.fileMeta && (
+            this.fileMeta.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
+            this.fileMeta.type === 'application/vnd.ms-excel'
+        );
+    }
+    
+    /**
+     * Check if the document is a PowerPoint file
+     */
+    get isPowerPoint() {
+        return this.fileMeta && (
+            this.fileMeta.type === 'application/vnd.openxmlformats-officedocument.presentationml.presentation' ||
+            this.fileMeta.type === 'application/vnd.ms-powerpoint'
+        );
+    }
+    
+    /**
+     * Check if the document is a text file
+     */
+    get isText() {
+        return this.fileMeta && (
+            this.fileMeta.type === 'text/plain' ||
+            this.fileMeta.name.toLowerCase().endsWith('.txt')
+        );
+    }
+    
+    /**
+     * Check if the document can be previewed
+     */
+    get canPreview() {
+        return this.isPdf || this.isImage;
+    }
+    
+    /**
+     * Check if the document is supported
+     */
+    get isSupported() {
+        return this.isPdf || this.isImage || this.isWord || this.isExcel || this.isPowerPoint || this.isText;
+    }
+    
+    /**
+     * Get the appropriate icon name based on file type
+     */
+    get fileIconName() {
+        if (!this.fileMeta) return 'doctype:unknown';
+        
+        if (this.isPdf) return 'doctype:pdf';
+        if (this.isImage) return 'doctype:image';
+        if (this.isWord) return 'doctype:word';
+        if (this.isExcel) return 'doctype:excel';
+        if (this.isPowerPoint) return 'doctype:ppt';
+        if (this.isText) return 'doctype:txt';
+        
+        // Check file extension for other types
+        const fileName = this.fileMeta.name || '';
+        const extension = fileName.split('.').pop()?.toLowerCase();
+        
+        switch (extension) {
+            case 'csv': return 'doctype:csv';
+            case 'zip':
+            case 'rar': return 'doctype:zip';
+            case 'mp4':
+            case 'avi':
+            case 'mov': return 'doctype:video';
+            case 'mp3':
+            case 'wav': return 'doctype:audio';
+            default: return 'doctype:unknown';
+        }
     }
     
     /**
@@ -53,7 +146,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Check if prefill button should be disabled
      */
     get isPrefillDisabled() {
-        return !this.jsonPayload;
+        return !this.jsonPayload || this.isAnalyzing;
     }
     
     /**
@@ -86,39 +179,47 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
     }
     
     /**
-     * Check if we can show PDF in iframe (only for static resources with https/http)
+     * Check if we can show file preview (success state)
      */
-    get canShowPdfInIframe() {
-        if (!this.isPdf || !this.fileSrc) {
-            return false;
+    get canShowFilePreview() {
+        return this.canPreview && this.contentVersionUrl && !this.uploadError;
+    }
+    
+    /**
+     * Check if we should show loading state
+     */
+    get isLoading() {
+        return this.isPdf && this.fileSrc && !this.contentVersionUrl && !this.uploadError;
+    }
+    
+    /**
+     * Check if document is being analyzed
+     */
+    get isAnalyzing() {
+        return this.contentVersionUrl && !this.jsonPayload;
+    }
+    
+    /**
+     * Get prefill button text
+     */
+    get prefillButtonText() {
+        if (this.isAnalyzing) {
+            return 'Analyzing...';
         }
-        
-        // Only allow https/http URLs for iframe (LWS requirement)
-        return this.fileSrc.startsWith('https://') || this.fileSrc.startsWith('http://');
+        return 'Prefill';
     }
     
     /**
-     * Get the PDF source URL for iframe (only for LWS-compatible URLs)
+     * Check if we should show upload state
      */
-    get pdfIframeSrc() {
-        if (!this.canShowPdfInIframe) {
-            return null;
-        }
-        
-        return this.fileSrc;
+    get isUploadingState() {
+        return this.isPdf && this.isUploading;
     }
     
     /**
-     * Check if we have a Visualforce preview URL for blob URLs
+     * Lifecycle hook to process account matches and upload file
      */
-    get hasVisualforcePreview() {
-        return this.isPdf && this.fileSrc && this.fileSrc.startsWith('blob:') && this.pdfPreviewUrl;
-    }
-    
-    /**
-     * Lifecycle hook to process account matches and convert blob URLs to data URIs
-     */
-    async renderedCallback() {
+    renderedCallback() {
         console.log('🔄 [renderedCallback] Component rendered');
         console.log('🔍 [renderedCallback] isPdf:', this.isPdf);
         console.log('🔍 [renderedCallback] fileSrc:', this.fileSrc);
@@ -130,15 +231,118 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             this.updatePillStyling();
         }
         
-        // Create Visualforce preview URL for blob URLs (only once)
-        if (this.isPdf && this.fileSrc && this.fileSrc.startsWith('blob:') && !this.pdfPreviewUrl && !this.isCreatingPreview && !this._hasAttemptedPreview) {
-            console.log('🔄 [renderedCallback] Creating Visualforce preview URL for blob...');
-            this._hasAttemptedPreview = true; // Mark as attempted
-            this.createVisualforcePreview();
+        // Upload file if it's supported and we haven't uploaded yet
+        if (this.fileSrc && this.isSupported && !this.contentVersionUrl && !this.isUploading && !this.uploadError) {
+            console.log('🔄 [renderedCallback] Starting file upload...');
+            this.uploadFileToContentVersion();
         }
     }
     
-
+    /**
+     * Upload file to ContentVersion and get preview URL
+     */
+    async uploadFileToContentVersion() {
+        if (!this.fileSrc || !this.isSupported || this.isUploading) {
+            return;
+        }
+        
+        this.isUploading = true;
+        this.uploadError = null;
+        
+        console.log('🔄 [uploadFileToContentVersion] Starting file upload...');
+        
+        try {
+            // Check file size before uploading (2GB limit)
+            if (this.fileMeta && this.fileMeta.size > 2000000000) {
+                throw new Error('File size exceeds the 2GB limit');
+            }
+            
+            // Fetch the file data
+            const response = await fetch(this.fileSrc);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const blob = await response.blob();
+            console.log('✅ [uploadFileToContentVersion] File data fetched, size:', blob.size);
+            
+            // Double-check blob size
+            if (blob.size > 2000000000) {
+                throw new Error('File size exceeds the 2GB limit');
+            }
+            
+            // Convert blob to base64
+            const base64Data = await this.blobToBase64(blob);
+            console.log('✅ [uploadFileToContentVersion] File converted to base64');
+            
+            // Upload to ContentVersion
+            const contentVersionId = await uploadFileToContentVersion({
+                fileName: this.fileMeta.name,
+                base64Data: base64Data,
+                contentType: this.fileMeta.type
+            });
+            
+            console.log('✅ [uploadFileToContentVersion] File uploaded successfully, ID:', contentVersionId);
+            
+            // Get the preview URL
+            const previewUrl = await getPreviewUrl({ contentVersionId: contentVersionId });
+            console.log('✅ [uploadFileToContentVersion] Preview URL obtained:', previewUrl);
+            
+            // Set the preview URL immediately to show the document
+            this.contentVersionUrl = previewUrl;
+            
+            // Start the parsing process in the background after a short delay
+            setTimeout(() => {
+                this.startDocumentParsing();
+            }, 1000);
+            
+        } catch (error) {
+            console.error('❌ [uploadFileToContentVersion] Error uploading file:', error);
+            
+            // Extract more detailed error information
+            let errorMessage = 'Failed to upload file';
+            if (error.body && error.body.message) {
+                errorMessage = error.body.message;
+            } else if (error.message) {
+                errorMessage = error.message;
+            } else if (error.detail && error.detail.body && error.detail.body.message) {
+                errorMessage = error.detail.body.message;
+            }
+            
+            this.uploadError = errorMessage;
+        } finally {
+            this.isUploading = false;
+        }
+    }
+    
+    /**
+     * Convert blob to base64
+     */
+    blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const base64 = reader.result.split(',')[1];
+                resolve(base64);
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+        });
+    }
+    
+    /**
+     * Convert blob to data URL for iframe
+     */
+    blobToDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                resolve(reader.result);
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+        });
+    }
     
     /**
      * Handle back to upload button click
@@ -180,141 +384,14 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
     }
     
     /**
-     * Create Visualforce preview URL for blob URLs
-     */
-    async createVisualforcePreview() {
-        console.log('🔄 [createVisualforcePreview] Method started');
-        console.log('🔄 [createVisualforcePreview] getPDFPreviewUrl function:', typeof getPDFPreviewUrl);
-        
-        if (!this.fileSrc || !this.fileSrc.startsWith('blob:')) {
-            console.log('❌ [createVisualforcePreview] Invalid fileSrc:', this.fileSrc);
-            return;
-        }
-        
-        // Check file size before processing (3.4MB limit for Salesforce)
-        if (this.fileMeta && this.fileMeta.size > 3400000) {
-            console.error('❌ [createVisualforcePreview] File too large:', this.fileMeta.size, 'bytes');
-            throw new Error('File size too large. Maximum size is approximately 3.4MB.');
-        }
-        
-        this.isCreatingPreview = true;
-        
-        try {
-            console.log('🔄 [createVisualforcePreview] Fetching blob data...');
-            const response = await fetch(this.fileSrc);
-            
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            
-            const blob = await response.blob();
-            console.log('✅ [createVisualforcePreview] Blob size:', blob.size, 'bytes');
-            
-            // Convert blob to base64 using chunks to avoid stack overflow
-            const arrayBuffer = await blob.arrayBuffer();
-            const uint8Array = new Uint8Array(arrayBuffer);
-            console.log('✅ [createVisualforcePreview] ArrayBuffer size:', arrayBuffer.byteLength, 'bytes');
-            
-            // Process in chunks to avoid stack overflow
-            const chunkSize = 8192; // 8KB chunks
-            let base64 = '';
-            
-            for (let i = 0; i < uint8Array.length; i += chunkSize) {
-                const chunk = uint8Array.slice(i, i + chunkSize);
-                const charString = String.fromCharCode.apply(null, chunk);
-                base64 += btoa(charString);
-            }
-            
-            console.log('✅ [createVisualforcePreview] Base64 length:', base64.length);
-            console.log('✅ [createVisualforcePreview] Base64 string (first 100 chars):', base64.substring(0, 100));
-            console.log('✅ [createVisualforcePreview] Base64 string (last 100 chars):', base64.substring(base64.length - 100));
-            console.log('✅ [createVisualforcePreview] Full base64 string:', base64);
-            
-            // Call Apex to create ContentVersion and get preview URL
-            console.log('🔄 [createVisualforcePreview] Calling Apex to create preview URL...');
-            console.log('🔄 [createVisualforcePreview] File name:', this.fileMeta.name);
-            console.log('🔄 [createVisualforcePreview] Base64 data length:', base64.length);
-            console.log('🔄 [createVisualforcePreview] Parameters for getPDFPreviewUrl:', {
-                base64DataLength: base64.length,
-                fileName: this.fileMeta.name,
-                base64Data: base64 // This will show the actual base64 string in the console
-            });
-            
-            try {
-                console.log('🔄 [createVisualforcePreview] About to call getPDFPreviewUrl...');
-                console.log('🔄 [createVisualforcePreview] base64 type:', typeof base64);
-                console.log('🔄 [createVisualforcePreview] fileName type:', typeof this.fileMeta.name);
-                console.log('🔄 [createVisualforcePreview] base64 is string:', typeof base64 === 'string');
-                console.log('🔄 [createVisualforcePreview] fileName is string:', typeof this.fileMeta.name === 'string');
-                
-                const previewUrl = await getPDFPreviewUrl({ 
-                    base64Data: base64, 
-                    fileName: this.fileMeta.name 
-                });
-                
-                console.log('✅ [createVisualforcePreview] Apex call completed successfully');
-                this.pdfPreviewUrl = previewUrl;
-                console.log('✅ [createVisualforcePreview] Preview URL created:', previewUrl);
-                
-            } catch (apexError) {
-                console.error('❌ [createVisualforcePreview] Apex error:', apexError);
-                console.error('❌ [createVisualforcePreview] Apex error body:', apexError.body);
-                console.error('❌ [createVisualforcePreview] Apex error message:', apexError.message);
-                console.error('❌ [createVisualforcePreview] Apex error stack:', apexError.stack);
-                console.error('❌ [createVisualforcePreview] Apex error status:', apexError.status);
-                console.error('❌ [createVisualforcePreview] Apex error statusText:', apexError.statusText);
-                console.error('❌ [createVisualforcePreview] Apex error headers:', apexError.headers);
-                
-                // Try to extract more detailed error information
-                let errorMessage = 'Unknown error occurred';
-                let errorDetails = '';
-                
-                if (apexError.body) {
-                    console.error('❌ [createVisualforcePreview] Full error body:', JSON.stringify(apexError.body, null, 2));
-                    if (apexError.body.message) {
-                        errorMessage = apexError.body.message;
-                    }
-                    if (apexError.body.stackTrace) {
-                        errorDetails = apexError.body.stackTrace;
-                    }
-                } else if (apexError.message) {
-                    errorMessage = apexError.message;
-                }
-                
-                console.error('❌ [createVisualforcePreview] Final error message:', errorMessage);
-                if (errorDetails) {
-                    console.error('❌ [createVisualforcePreview] Error details:', errorDetails);
-                }
-                throw new Error(`PDF Preview creation failed: ${errorMessage}`);
-            }
-            
-        } catch (error) {
-            console.error('❌ [createVisualforcePreview] Error creating preview:', error);
-            console.error('❌ [createVisualforcePreview] Error details:', {
-                message: error.message,
-                stack: error.stack,
-                name: error.name
-            });
-            
-            // Show user-friendly error message
-            const errorMessage = error.message || 'Failed to create PDF preview';
-            console.error('❌ [createVisualforcePreview] User error message:', errorMessage);
-            
-            // Fallback to card view - could also dispatch an error event here
-        } finally {
-            this.isCreatingPreview = false;
-        }
-    }
-    
-    /**
      * Handle preview in new tab
      */
     handlePreviewInNewTab() {
-        if (this.pdfPreviewUrl) {
-            // Open Visualforce preview in new tab
-            window.open(this.pdfPreviewUrl, '_blank');
+        if (this.contentVersionUrl) {
+            // Open the ContentVersion URL in a new tab
+            window.open(this.contentVersionUrl, '_blank');
         } else if (this.fileSrc) {
-            // Fallback to blob URL
+            // Fallback to original file source
             window.open(this.fileSrc, '_blank');
         }
     }
@@ -323,23 +400,23 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Handle file download
      */
     handleDownload() {
-        if (!this.fileSrc) {
-            return;
-        }
-        
-        try {
-            // Create a temporary link element to trigger download
-            const link = document.createElement('a');
-            link.href = this.fileSrc;
-            link.download = this.fileMeta.name || 'document';
-            link.style.display = 'none';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        } catch (error) {
-            console.error('Error downloading file:', error);
-            // Fallback: open in new tab
-            window.open(this.fileSrc, '_blank');
+        if (this.contentVersionUrl) {
+            window.open(this.contentVersionUrl, '_blank');
+        } else if (this.fileSrc) {
+            try {
+                // Create a temporary link element to trigger download
+                const link = document.createElement('a');
+                link.href = this.fileSrc;
+                link.download = this.fileMeta.name || 'document';
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (error) {
+                console.error('Error downloading file:', error);
+                // Fallback: open in new tab
+                window.open(this.fileSrc, '_blank');
+            }
         }
     }
     
@@ -359,13 +436,236 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
     }
     
     /**
+     * Handle file selection via button click
+     */
+    handleFileSelect() {
+        const fileInput = this.template.querySelector('[data-file-input="true"]');
+        if (fileInput) {
+            fileInput.click();
+        }
+    }
+    
+    /**
+     * Handle file change event
+     */
+    handleFileChange(event) {
+        const file = event.target.files[0];
+        if (file) {
+            this.processFile(file);
+        }
+    }
+    
+    /**
+     * Handle drag over event
+     */
+    handleDragOver(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        const uploadArea = this.template.querySelector('[data-upload-area="true"]');
+        if (uploadArea) {
+            uploadArea.classList.add('drag-over');
+        }
+    }
+    
+    /**
+     * Handle drag leave event
+     */
+    handleDragLeave(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        const uploadArea = this.template.querySelector('[data-upload-area="true"]');
+        if (uploadArea) {
+            uploadArea.classList.remove('drag-over');
+        }
+    }
+    
+    /**
+     * Handle drop event
+     */
+    handleDrop(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        const uploadArea = this.template.querySelector('[data-upload-area="true"]');
+        if (uploadArea) {
+            uploadArea.classList.remove('drag-over');
+        }
+        
+        const files = event.dataTransfer.files;
+        if (files && files.length > 0) {
+            this.processFile(files[0]);
+        }
+    }
+    
+    /**
+     * Process the selected file
+     */
+    processFile(file) {
+        console.log('🔄 [processFile] Processing file:', file.name, file.type, file.size);
+        
+        // Create file metadata
+        this.fileMeta = {
+            name: file.name,
+            type: file.type,
+            size: file.size
+        };
+        
+        // Create blob URL for the file
+        this.fileSrc = URL.createObjectURL(file);
+        
+        console.log('✅ [processFile] File processed successfully');
+    }
+    
+    /**
+     * Start document parsing in the background
+     */
+    async startDocumentParsing() {
+        if (!this.fileSrc || !this.fileMeta) {
+            return;
+        }
+        
+        console.log('🔄 [startDocumentParsing] Starting document parsing...');
+        
+        try {
+            // Fetch the file data
+            const response = await fetch(this.fileSrc);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const blob = await response.blob();
+            console.log('✅ [startDocumentParsing] File data fetched, size:', blob.size);
+            
+            // Convert blob to base64
+            const base64Data = await this.blobToBase64(blob);
+            console.log('✅ [startDocumentParsing] File converted to base64');
+            
+            // Call the parsing API
+            await this.callParsingAPI(base64Data);
+            
+        } catch (error) {
+            console.error('❌ [startDocumentParsing] Error parsing document:', error);
+            // Don't show error to user since preview is already working
+        }
+    }
+    
+    /**
+     * Call the parsing API
+     */
+    async callParsingAPI(base64Data) {
+        try {
+            console.log('🔄 [callParsingAPI] Calling parsing API...');
+            
+            const token = await getBearerToken();
+            console.log('Bearer Token received:', token);
+
+            const formData = new FormData();
+            const byteCharacters = atob(base64Data);
+            const byteArrays = [];
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteArrays.push(byteCharacters.charCodeAt(i));
+            }
+
+            const blob = new Blob([new Uint8Array(byteArrays)], { type: 'application/pdf' });
+            const nativeFile = new File([blob], this.fileMeta.name, { type: 'application/pdf' });
+
+            formData.append('files', nativeFile);
+            formData.append('doc_type', 'POLICY_DOC');
+            formData.append('user', token);
+
+            console.log(`📤 Sending file "${this.fileMeta.name}" to analyze endpoint...`);
+
+            // Call analyze endpoint
+            const response = await fetch('https://api.renegadeinsurance.com/kaleidoscope/api/v1/docuparser/analyze', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`Upload failed: ${response.statusText} - ${errorText}`);
+            }
+
+            const result = await response.json();
+            const resultPayload = result.data[0].result_id;
+
+            console.log(`📤 Fetching result for file "${this.fileMeta.name}" with result_id: ${resultPayload}`);
+
+            // Call result endpoint
+            const response2 = await fetch('https://api.renegadeinsurance.com/kaleidoscope/api/v1/docuparser/result', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ result_ids: [resultPayload] })
+            });
+
+            if (!response2.ok) {
+                const errorText2 = await response2.text();
+                throw new Error(`Result fetch failed: ${response2.status} - ${errorText2}`);
+            }
+
+            const resultResponse = await response2.json();
+            console.log(`Raw API response for file "${this.fileMeta.name}":`, resultResponse);
+            
+            // Map the JSON response to form fields using selected LOB
+            let gptResponse = resultResponse?.data?.results?.[0]?.gpt_response;
+            let mappedData = {};
+            if (gptResponse) {
+                mappedData = this.mapJsonToData(gptResponse, this.selectedLob || 'Personal');
+            }
+            
+            // Store the parsed data
+            this.jsonPayload = gptResponse;
+            
+            console.log('✅ [callParsingAPI] Document parsing completed successfully');
+            
+        } catch (error) {
+            console.error('❌ [callParsingAPI] Error calling parsing API:', error);
+            // Don't throw error to user since preview is already working
+        }
+    }
+    
+    /**
+     * Map JSON response to form data (simplified version)
+     */
+    mapJsonToData(gptResponse, selectedLob) {
+        try {
+            // Parse the GPT response if it's a string
+            const parsedData = typeof gptResponse === 'string' ? JSON.parse(gptResponse) : gptResponse;
+            
+            // Return the parsed data or empty object if parsing fails
+            return parsedData || {};
+        } catch (error) {
+            console.error('Error parsing JSON response:', error);
+            return {};
+        }
+    }
+    
+    /**
+     * Extract account matches from mapped data
+     */
+    extractAccountMatches(mappedData) {
+        // This is a placeholder - you can implement your account matching logic here
+        return [];
+    }
+    
+    /**
      * Reset component state (called when component is reused)
      */
     resetState() {
         console.log('🔄 [resetState] Resetting component state...');
         this.selectedAccountId = null;
-        this.pdfPreviewUrl = null;
-        this.isCreatingPreview = false;
-        this._hasAttemptedPreview = false;
+        this.contentVersionUrl = null;
+        this.isUploading = false;
+        this.uploadError = null;
+        this.fileSrc = null;
+        this.fileMeta = null;
+        this.jsonPayload = null;
     }
 } 
+
