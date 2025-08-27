@@ -93,10 +93,10 @@ public class RI_PartnerScheduler_TEST {
         List<Partner__c> partners = [
             SELECT Id, Total_Accounts_Referred__c, Total_Activities_Done__c, Total_Referred_Policies_Bound__c
             FROM Partner__c
-            WHERE Stage__c IN ('Nurturing', 'Active')
+            WHERE Stage__c != 'Dropped'
         ];
 
-        System.assertEquals(2, partners.size(), 'There should be 2 partners');
+        System.assertEquals(3, partners.size(), 'There should be 3 partners');
         for (Partner__c partner : partners) {
             System.assertEquals(1, partner.Total_Accounts_Referred__c, 'Total Accounts Referred should be 1');
             System.assertEquals(2, partner.Total_Activities_Done__c, 'Total Activities Done should be 2');
