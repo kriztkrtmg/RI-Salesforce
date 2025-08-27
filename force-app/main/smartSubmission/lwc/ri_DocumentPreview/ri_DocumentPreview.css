@@ -9,6 +9,96 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+/* Upload Container */
+.upload-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Upload Header */
+.upload-header h2 {
+    color: #1c2731;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Upload Area */
+.upload-area {
+    border: 2px dashed #e1e5e9;
+    border-radius: 8px;
+    background: white;
+    padding: 3rem 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.upload-area:hover {
+    border-color: #0070d2;
+    background: #f8f9fa;
+}
+
+.upload-area.drag-over {
+    border-color: #0070d2;
+    background: #f0f8ff;
+    transform: scale(1.02);
+}
+
+/* Upload Content */
+.upload-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 400px;
+}
+
+/* Upload Icon */
+.upload-icon {
+    color: #64748b;
+    --slds-c-icon-color-foreground-default: #64748b;
+}
+
+/* Upload Title */
+.upload-title {
+    color: #1c2731;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.3;
+}
+
+/* Upload Instructions */
+.upload-instructions {
+    color: #64748b;
+    font-size: 1rem;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Upload Button */
+.upload-button {
+    --slds-c-button-brand-color-background: #0070d2;
+    --slds-c-button-brand-color-border: #0070d2;
+    --slds-c-button-brand-color-text: white;
+    --slds-c-button-brand-color-background-hover: #005fb2;
+    --slds-c-button-brand-color-border-hover: #005fb2;
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+}
+
+/* File Input */
+.file-input {
+    display: none;
+}
+
 /* PDF Preview Container */
 .pdf-preview-container {
     display: flex;
@@ -19,14 +109,134 @@
     overflow: hidden;
 }
 
-/* PDF Iframe */
-.pdf-iframe {
+/* PDF Canvas Container */
+.pdf-canvas-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: white;
+    padding: 1rem;
+    min-height: 600px;
+    max-height: 600px;
+    overflow: auto;
+}
+
+/* PDF Canvas */
+.pdf-canvas {
+    display: block;
+    border: 1px solid #e1e5e9;
+    border-radius: 4px;
+    background: white;
+    max-width: 100%;
+    height: auto;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* PDF Navigation */
+.pdf-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 0.5rem;
+    background: #f8f9fa;
+    border-radius: 4px;
+}
+
+.page-info {
+    font-size: 0.875rem;
+    color: #64748b;
+    font-weight: 500;
+    min-width: 100px;
+    text-align: center;
+}
+
+.nav-button {
+    --slds-c-button-neutral-color-background: #ffffff;
+    --slds-c-button-neutral-color-border: #e1e5e9;
+    --slds-c-button-neutral-color-text: #64748b;
+}
+
+/* PDF Embed Container */
+.pdf-embed-container {
+    display: block;
+    background: white;
+    min-height: 600px;
+    max-height: 600px;
+    overflow: hidden;
+}
+
+/* PDF Embed */
+.pdf-embed {
     display: block;
     border: none;
     background: white;
     min-height: 600px;
     max-height: 600px;
+    width: 100%;
     overflow: hidden;
+}
+
+/* PDF Object Container */
+.pdf-object-container {
+    display: block;
+    background: white;
+    min-height: 600px;
+    max-height: 600px;
+    overflow: hidden;
+}
+
+/* PDF Object */
+.pdf-object {
+    display: block;
+    border: none;
+    background: white;
+    min-height: 600px;
+    max-height: 600px;
+    width: 100%;
+    overflow: hidden;
+}
+
+/* PDF Iframe Container */
+.pdf-iframe-container {
+    display: block;
+    background: transparent;
+    height: auto;
+    overflow: hidden;
+    margin: 0;
+    padding: 20px;
+    border: 2px dashed #e1e5e9;
+    border-radius: 8px;
+}
+
+/* PDF Iframe */
+.pdf-iframe {
+    display: block;
+    border: 0 !important;
+    outline: 0 !important;
+    background: white !important;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-color: white !important;
+}
+
+/* Override any default iframe styling */
+.pdf-iframe-container iframe {
+    border: 0 !important;
+    outline: 0 !important;
+    background: white !important;
+    background-color: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
 }
 
 /* PDF Loading State */
@@ -127,8 +337,8 @@
     justify-content: space-between;
     align-items: center;
     padding: 1rem;
-    background: #f8f9fa;
-    border-top: 1px solid #e1e5e9;
+    background: white;
+    margin-top: 1rem;
 }
 
 .pdf-info {
@@ -141,16 +351,19 @@
     font-weight: 600;
     color: #1c2731;
     font-size: 1rem;
+    margin: 0;
 }
 
 .pdf-size {
     color: #64748b;
     font-size: 0.875rem;
+    margin: 0;
 }
 
 .pdf-actions {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.75rem;
+    align-items: center;
 }
 
 /* DOCX File Card */
@@ -221,6 +434,17 @@
 .action-right {
     display: flex;
     align-items: center;
+}
+
+/* Account Pills Container */
+.account-pills-container {
+    display: flex;
+    justify-content: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border: 1px solid #e1e5e9;
+    border-radius: 8px;
+    margin-top: 1rem;
 }
 
 /* Account Pills */

@@ -19,14 +19,7 @@
                     </lightning-icon>
                     
                     <h2 class="dropzone-title">Upload Your Quote/Policy Document</h2>
-                    <p class="dropzone-subtitle">Drag and drop your file (.pdf, .docx) here or</p>
-                    
-                    <lightning-button 
-                        variant="brand" 
-                        label="Upload Document" 
-                        onclick={handleUploadClick}
-                        class="upload-button">
-                    </lightning-button>
+                    <p class="dropzone-subtitle">Drag and drop your file (.pdf, .docx) here or click anywhere in this area</p>
                 </div>
                 
                 <!-- Hidden file input -->
@@ -38,36 +31,6 @@
                     data-lwc-file-input="true">
             </div>
             
-            <!-- File Pill -->
-            <div class="file-pill-section" if:true={hasFile}>
-                <div class="file-pill">
-                    <lightning-icon 
-                        icon-name={fileIcon} 
-                        size="x-small" 
-                        variant="inverse"
-                        class="file-icon">
-                    </lightning-icon>
-                    <span class="file-name">{selectedFile.name}</span>
-                    <lightning-button-icon 
-                        icon-name="utility:close" 
-                        variant="bare" 
-                        size="small"
-                        onclick={handleRemoveFile}
-                        class="remove-button"
-                        alternative-text="Remove file">
-                    </lightning-button-icon>
-                </div>
-                
-                <div class="submit-section">
-                    <lightning-button 
-                        variant="brand" 
-                        label="Submit" 
-                        onclick={handleSubmit}
-                        disabled={isProcessing}
-                        class="submit-button">
-                    </lightning-button>
-                </div>
-            </div>
             
             <!-- Processing Overlay -->
             <div class="processing-overlay" if:true={isProcessing}>

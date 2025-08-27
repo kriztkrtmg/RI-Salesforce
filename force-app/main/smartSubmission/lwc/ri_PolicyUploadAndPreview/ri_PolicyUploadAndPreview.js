@@ -3,7 +3,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getBearerToken from '@salesforce/apex/RI_SmartProposalTokenService.getBearerToken';
 import { mapJsonToData } from './policyDataMapper';
 
-export default class Ri_PolicyUploadAndPreview extends LightningElement {
+export default class RiPolicyUploadAndPreview extends LightningElement {
     @api maxFileSize = 15 * 1024 * 1024; // 15MB default
     @api selectedLob = 'Personal'; // Default to Personal, can be 'Personal' or 'Commercial'
     
@@ -138,6 +138,9 @@ export default class Ri_PolicyUploadAndPreview extends LightningElement {
         this.jsonPayload = null;
         this.accountMatches = [];
         this.selectedAccountId = null;
+        
+        // Automatically start processing the file
+        await this.processFile();
     }
     
     /**
@@ -157,9 +160,9 @@ export default class Ri_PolicyUploadAndPreview extends LightningElement {
     }
     
     /**
-     * Handle submit button click
+     * Process the file (extracted from handleSubmit)
      */
-    async handleSubmit() {
+    async processFile() {
         if (!this.selectedFile) {
             this.showToast('Error', 'Please select a file first.', 'error');
             return;
@@ -252,6 +255,13 @@ export default class Ri_PolicyUploadAndPreview extends LightningElement {
         } finally {
             this.isProcessing = false;
         }
+    }
+    
+    /**
+     * Handle submit button click (kept for backward compatibility)
+     */
+    async handleSubmit() {
+        await this.processFile();
     }
     
     /**
