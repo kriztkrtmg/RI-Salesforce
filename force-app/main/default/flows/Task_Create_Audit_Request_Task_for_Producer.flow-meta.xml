@@ -273,12 +273,21 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     <formulas>
         <name>Task_Due_Date</name>
         <dataType>Date</dataType>
-        <expression>CASE(
-    WEEKDAY(TODAY()), 
-    1, TODAY() + 9,
-    6, TODAY() + 10,
-    7, TODAY() + 10,
-    TODAY() + 8
+        <expression>IF(
+    TEXT({!$Record.Send_To__c}) = &quot;Internal Audit Queue&quot;,
+    CASE(
+        WEEKDAY(TODAY()),
+        6, TODAY() + 3,
+        7, TODAY() + 2,
+        TODAY() + 1
+    ),
+    CASE(
+        WEEKDAY(TODAY()), 
+        1, TODAY() + 9,
+        6, TODAY() + 10,
+        7, TODAY() + 10,
+        TODAY() + 8
+    )
 )</expression>
     </formulas>
     <formulas>
