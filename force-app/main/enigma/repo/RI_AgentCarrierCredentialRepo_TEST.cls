@@ -296,20 +296,26 @@ private class RI_AgentCarrierCredentialRepo_TEST {
             'SpecificSubcode'
         );
         insert specificCredential;
-
+        
         // Test with specific state/product criteria (should return only matching credentials, not defaults)
         RI_EnigmaRequestPayload requestPayload = new RI_EnigmaRequestPayload();
         requestPayload.agentId = testUser.Id;
-        requestPayload.carrierCodes = new List<String>{ 'SPECIFICCARRIER', 'DEFAULTCARRIER2' };
-        requestPayload.states = new List<String>{ 'GA' };
-        requestPayload.policyTypes = new List<String>{ 'Homeowners' };
-
+        requestPayload.carrierCodes = new List<String>{'SPECIFICCARRIER', 'DEFAULTCARRIER2'};
+        requestPayload.states = new List<String>{'GA'};
+        requestPayload.policyTypes = new List<String>{'Homeowners'};
+        
         Test.startTest();
-        List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getThirdPartyCredentials(
-            requestPayload
-        );
+        List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getThirdPartyCredentials(requestPayload);
         Test.stopTest();
-
+        
         System.assertNotEquals(null, credentials, 'Should return credentials list');
+        System.assertEquals(2, credentials.size(), 'Should return both credentials matching specific state/product criteria and default credential');
+        
+        // Should return only the specific match (GA Homeowners), not the default credential
+        Agent_Carrier_Credential__c returnedCred = credentials[0];
+        System.assertEquals('GA', returnedCred.State__c, 'Should return credential with GA state');
+        System.assertEquals('Homeowners', returnedCred.Policy_Type__c, 'Should return credential with Homeowners policy type');
+        System.assertEquals('SPECIFICCARRIER', returnedCred.Carrier_Code__c, 'Should return credential with SPECIFICCARRIER carrier code');
+        System.assertEquals(false, returnedCred.Is_Default__c, 'Should not return default credential when specific criteria provided');
     }
 }
