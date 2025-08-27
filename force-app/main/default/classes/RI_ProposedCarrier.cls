@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 08-26-2025
+ * @last modified on  : 08-27-2025
  * @last modified by  : Sankalpa KC
  **/
 public with sharing class RI_ProposedCarrier {
@@ -306,10 +306,7 @@ public with sharing class RI_ProposedCarrier {
          * @return Set<Id>
          */
         private Set<Id> getValidProposalPolicies() {
-            if (
-                !Schema.sObjectType.Proposed_Carrier__c.isAccessible() ||
-                !Schema.sObjectType.Proposed_Carrier__c.isAccessible()
-            ) {
+            if (!Schema.sObjectType.Proposed_Carrier__c.isAccessible()) {
                 return new Set<Id>();
             }
             List<AggregateResult> results = [
