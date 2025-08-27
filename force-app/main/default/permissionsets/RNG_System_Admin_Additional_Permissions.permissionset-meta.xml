@@ -2177,6 +2177,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Lookup_Source__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Misdemeanor_conviction_or_charge_status__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5797,6 +5802,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>User.Briza_BrokerageId__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>User.CSR__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5893,6 +5903,26 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Bookroll_Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Briza_ApplicationId__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Briza_IsApplicationPatched__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Briza_IsQuoteCreated__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Briza_PreApplicationId__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -6272,6 +6302,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Number_of_Requote__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Offered_300K_Personal_Liability_limit__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6398,6 +6433,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Quote_Proposal_submitted__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Quote_Requestor__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Quote_Start_Time__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

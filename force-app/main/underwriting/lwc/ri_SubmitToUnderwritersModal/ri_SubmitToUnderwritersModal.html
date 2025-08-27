@@ -2,8 +2,8 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 08-21-2025
-  @last modified by  : Ranjan Koirala
+  @last modified on  : 08-27-2025
+  @last modified by  : Sumee
 -->
 <template>
     <!-- HEADER -->
@@ -360,12 +360,11 @@
                         <c-ri_document-uploader
                             record-id={documentUploaderRecordId}
                             comments="Supporting documents for underwriting submission"
-                            show-upload-button="false"
-                            show-document-type="true"
-
-                            is-multiple="true"
-                            is-upload-required="false"
-                            show-error-and-omission-toggle="false"
+                            show-upload-button={showUploadButton}
+                            show-document-type={showDocumentType}
+                            is-multiple={isMultiple}
+                            is-upload-required={isUploadRequired}
+                            show-error-and-omission-toggle={showErrorAndOmissionToggle}
                             ref="documentUploader"
                         ></c-ri_document-uploader>
                     </div>

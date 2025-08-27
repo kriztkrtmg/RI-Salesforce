@@ -38,6 +38,7 @@ public class TF_TaskTriggerHandler extends TF_TriggerHandlerBase {
     public override void afterInsert(List<SObject> newTasks) {
         TFS_TaskPartnerService.updatePartnerOnTaskInsert(newTasks);
         TFS_TaskPolicyService.updateFollowUpTaskDueDate(newTasks, null);
+        TFS_PriorPolicyTaskClosureService.closePriorPolicyTasks(newTasks);
     }
 
     /**
