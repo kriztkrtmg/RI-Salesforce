@@ -113,6 +113,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Trucking_Account_Manager__c</fieldItem>
+                <identifier>RecordTrucking_Account_Manager_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Agent_Potential__c</fieldItem>
                 <identifier>RecordAgent_Potential_cField</identifier>
             </fieldInstance>
@@ -297,6 +307,26 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
                 <identifier>RecordCustomer_Service_Rep_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.CL_Customer_Service_Rep__c</fieldItem>
+                <identifier>RecordCL_Customer_Service_Rep_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Trucking_Customer_Service_Rep__c</fieldItem>
+                <identifier>RecordTrucking_Customer_Service_Rep_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

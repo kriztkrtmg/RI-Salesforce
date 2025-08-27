@@ -1,0 +1,37 @@
+/* Remove table borders */
+.slds-table {
+    border: none;
+}
+
+.slds-table th,
+.slds-table td {
+    border: none;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.slds-table thead th {
+    border-bottom: 2px solid #e5e5e5;
+}
+
+/* Style the action buttons */
+.edit-button {
+    --lwc-buttonColorBorderNeutral: #e5e5e5;
+    --lwc-buttonColorBackgroundNeutral: #ffffff;
+    --lwc-buttonColorTextNeutral: #333333;
+    margin-right: 8px;
+}
+
+.delete-button {
+    --lwc-buttonColorBorderBare: transparent;
+    --lwc-buttonColorBackgroundBare: transparent;
+    --lwc-buttonColorTextBare: #d4504c;
+}
+
+.delete-button:hover {
+    --lwc-buttonColorBackgroundBare: #fef7f7;
+}
+
+/* Button group styling */
+.slds-grid {
+    gap: 4px;
+} 

@@ -78,6 +78,7 @@ export default class Ri_ComplainceInformation extends LightningElement {
     // @track showComplianceQuestions = false;
     @track showUploadButton = true;
     @track showDocumentType = false;
+
     @track isMultiple = false;
     @track comments = '';
     @track documentType = '';

@@ -1,0 +1,22 @@
+<template>
+    <lightning-card>
+        <div class="slds-p-around_medium">
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                <thead>
+                    <tr>
+                        <th scope="col">State</th>
+                        <th scope="col">LOBs</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={carrierDetails} for:item="detail">
+                        <tr key={detail.id}>
+                            <td>{detail.state}</td>
+                            <td>{detail.lobs}</td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </lightning-card>
+</template>
