@@ -1,0 +1,173 @@
+<template>
+    <div class="summary-container">
+        <div class="summary-header">
+            <h1 class="page-title">Quick Submission Complete</h1>
+            <p class="page-subtitle">Your submission has been successfully processed</p>
+        </div>
+
+        <div class="summary-content" if:true={hasData}>
+            <div class="summary-grid">
+                <!-- Account Information Section -->
+                <div class="info-section">
+                    <h2 class="section-title">Account Details</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">NAME</span>
+                            <span class="info-value">{accountName}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">TYPE</span>
+                            <span class="info-value">{accountType}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">EMAIL</span>
+                            <span class="info-value">{accountEmail}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">PHONE</span>
+                            <span class="info-value">{accountPhone}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">ADDRESS</span>
+                            <span class="info-value">{accountAddress}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Policy Information Section -->
+                <div class="info-section">
+                    <h2 class="section-title">Policy Details</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">POLICY NUMBER</span>
+                            <span class="info-value">{policyNumber}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">STATUS</span>
+                            <span class="info-value">{policyStatus}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">TYPE</span>
+                            <span class="info-value">{policyType}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">DEPARTMENT</span>
+                            <span class="info-value">{department}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">EFFECTIVE DATE</span>
+                            <span class="info-value">{effectiveDate}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">EXPIRATION DATE</span>
+                            <span class="info-value">{expirationDate}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">PREMIUM</span>
+                            <span class="info-value">{premiumAmount}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">ISSUING CARRIER</span>
+                            <span class="info-value">{issuingCarrier}</span>
+                        </div>
+                    </div>
+                </div>
+                <template if:true={isCommercialAccount}>
+                    <div class="info-section">
+                        <h2 class="section-title">Business Details</h2>
+                        <div class="info-grid">
+                            <template if:true={companyName}>
+                                <div class="info-item">
+                                    <span class="info-label">COMPANY NAME</span>
+                                    <span class="info-value">{companyName}</span>
+                                </div>
+                            </template>
+                            <template if:true={dbaName}>
+                                <div class="info-item">
+                                    <span class="info-label">DBA NAME</span>
+                                    <span class="info-value">{dbaName}</span>
+                                </div>
+                            </template>
+                            <template if:true={businessStartDate}>
+                                <div class="info-item">
+                                    <span class="info-label">BUSINESS START DATE</span>
+                                    <span class="info-value">{businessStartDate}</span>
+                                </div>
+                            </template>
+                            <template if:true={businessPhone}>
+                                <div class="info-item">
+                                    <span class="info-label">BUSINESS PHONE</span>
+                                    <span class="info-value">{businessPhone}</span>
+                                </div>
+                            </template>
+                            <template if:true={naicsCode}>
+                                <div class="info-item">
+                                    <span class="info-label">NAICS CODE</span>
+                                    <span class="info-value">{naicsCode}</span>
+                                </div>
+                            </template>
+                            <template if:true={federalTaxId}>
+                                <div class="info-item">
+                                    <span class="info-label">FEDERAL TAX ID</span>
+                                    <span class="info-value">{federalTaxId}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Billing Information Section -->
+            <div class="billing-section">
+                <h2 class="section-title">Billing Details</h2>
+                <div class="billing-grid">
+                    <div class="info-item">
+                        <span class="info-label">BILLING FREQUENCY</span>
+                        <span class="info-value">{billingFrequency}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">BILLING METHOD</span>
+                        <span class="info-value">{billingMethod}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">BILLING ACCOUNT</span>
+                        <span class="info-value">{billingAccount}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">BILLING CONTACT</span>
+                        <span class="info-value">{billingContact}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">BILLING ADDRESS</span>
+                        <span class="info-value">{billingAddress}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">BILLING COUNTRY</span>
+                        <span class="info-value">{billingCountry}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">PAYMENT TERMS</span>
+                        <span class="info-value">{paymentTerms}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">PAYMENT METHOD</span>
+                        <span class="info-value">{paymentMethod}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="action-button tertiary" onclick={handleAddNew}>
+                    Add New
+                </button>
+                <button class="action-button secondary" onclick={handleGoToAccount}>
+                    Go to Account Page
+                </button>
+                <button class="action-button primary" onclick={handleGoToPolicy}>
+                    Go to Policy Page
+                </button>
+            </div>
+        </div>
+    </div>
+</template>

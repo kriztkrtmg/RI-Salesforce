@@ -1,25 +1,39 @@
 import { LightningElement, track } from 'lwc';
-export default class RiQuickSubmissionCAOController extends LightningElement {
-    accountRecord;
-    policyRecord;
-    @track entryMode = 'manual';
 
-    get entryModeOptions() {
-        return [
-            { label: 'Create a new account', value: 'manual' },
-            { label: 'Start with an existing account', value: 'existing' }
-        ];
-    }
+export default class RiQuickSubmissionCAOController extends LightningElement {
+    @track accountRecord;
+    @track policyRecord;
+    @track entryMode = 'manual';
 
     get isAccountSelectionMode() {
         return this.entryMode === 'existing';
     }
+    
     get isManualEntryMode() {
         return this.entryMode === 'manual';
     }
 
-    handleEntryModeChange(event) {
-        this.entryMode = event.detail.value;
+    get manualTabClass() {
+        return `tab-button ${this.isManualEntryMode ? 'active' : ''}`;
+    }
+
+    get existingTabClass() {
+        return `tab-button ${this.isAccountSelectionMode ? 'active' : ''}`;
+    }
+
+    handleManualTabClick() {
+        this.entryMode = 'manual';
+        this.focusActiveTab();
+    }
+
+    handleExistingTabClick() {
+        this.entryMode = 'existing';
+        this.focusActiveTab();
+    }
+
+    focusActiveTab() {
+        // Focus the active tab for better accessibility
+        this.template.querySelector('.tab-button.active')?.focus();
     }
 
     handleAccountSelectionComplete(event) {
@@ -42,6 +56,4 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
             }
         }));
     }
-
-
 } 

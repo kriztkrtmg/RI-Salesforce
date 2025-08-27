@@ -23,6 +23,10 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         return this.currentStepIndex === 2;
     }
 
+    get isStepSummary() {
+        return this.currentStepIndex === 3;
+    }
+
     handleCAOComplete(event) {
         this.account = event.detail.account;
         this.policy = event.detail.policy;
@@ -59,21 +63,10 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             }
             
             this.showToast("Success", message, "success");
-            this.navigateToPolicyPage();
+            this.currentStepIndex = 3; // Move to Summary step instead of navigating away
         } else {
             this.showToast("Error", "Failed to finalize policy: " + error, "error");
         }
-    }
-
-    navigateToPolicyPage() {
-        this[NavigationMixin.Navigate]({
-            type: 'standard__recordPage',
-            attributes: {
-                recordId: this.policy.Id,
-                objectApiName: 'VRNA__Policy__c',
-                actionName: 'view'
-            }
-        });
     }
 
     showToast(title, message, variant) {

@@ -30,8 +30,10 @@
                         value={localFormData.initialPremiumAmount}
                         onchange={handleFieldChange}
                         required
-                        min="0.1"
                         type="currency"
+                        formatter="currency"
+                        step="0.01"
+                        min="0.1"
                         placeholder="Enter Initial Premium Amount"
                         message-when-value-missing="Initial Premium Amount is required"
                         data-id="initialPremiumAmount"
@@ -55,8 +57,10 @@
                         value={localFormData.initialAmountCollected}
                         onchange={handleFieldChange}
                         required
-                        min="0.1"
                         type="currency"
+                        formatter="currency"
+                        step="0.01"
+                        min="0.1"
                         placeholder="Enter Initial Amount Collected"
                         message-when-value-missing="Initial Amount Collected is required"
                         data-id="initialAmountCollected"

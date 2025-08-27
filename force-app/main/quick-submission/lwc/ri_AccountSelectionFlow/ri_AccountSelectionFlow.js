@@ -3,7 +3,7 @@ import { getRecord } from "lightning/uiRecordApi";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import submitPolicyDetails from '@salesforce/apex/RI_QuickSubmissionService.submitPolicyDetails';
 
-// Import Account field references
+// Account field references
 import ACCOUNT_NAME from '@salesforce/schema/Account.Name';
 import ACCOUNT_EMAIL from '@salesforce/schema/Account.VRNA__Email__c';
 import ACCOUNT_PHONE from '@salesforce/schema/Account.Phone';

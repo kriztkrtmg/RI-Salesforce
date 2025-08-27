@@ -1,0 +1,108 @@
+.cao-controller-container {
+    overflow: hidden;
+}
+
+.tab-navigation {
+    background: #f8f9fa;
+}
+
+.tab-container {
+    display: flex;
+}
+
+.tab-button {
+    background: transparent;
+    border: none;
+    padding: 16px 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #6c757d;
+    position: relative;
+    min-height: 56px;
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+}
+
+.tab-button:hover {
+    background: #e9ecef;
+    color: #495057;
+}
+
+.tab-button.active {
+    background: transparent;
+    color: #2c3e50;
+    border-bottom: 3px solid #2c3e50;
+    font-weight: 600;
+}
+
+.tab-button.active::before {
+    display: none;
+}
+
+.tab-icon {
+    --sds-c-icon-color-foreground-default: currentColor;
+}
+
+.tab-label {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.tab-content {
+    padding: 1.5rem 0;
+}
+
+.content-section {
+    max-width: 100%;
+}
+
+.section-heading {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #333;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .tab-button {
+        min-height: 48px;
+        padding: 12px 20px;
+    }
+    
+    .tab-navigation {
+        padding: 0 16px;
+    }
+}
+
+/* Focus states for accessibility */
+.tab-button:focus {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+.tab-button:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .tab-button.active {
+        border-bottom-color: #000000;
+        color: #000000;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .tab-button {
+        transition: none;
+    }
+}
