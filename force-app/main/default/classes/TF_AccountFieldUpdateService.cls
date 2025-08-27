@@ -2,7 +2,7 @@
  * @description       : Service class for Account field updates.
  * @author            : Ranjan Koirala
  * @group             : Account Trigger Services
- * @last modified on  : 07-16-2025
+ * @last modified on  : 08-27-2025
  * @last modified by  : Ranjan Koirala
  **/
 public without sharing class TF_AccountFieldUpdateService {
@@ -79,7 +79,9 @@ public without sharing class TF_AccountFieldUpdateService {
                     ? ownerEmployeeAccount.VRNA__Account_Manager__c
                     : ownerEmployeeAccount.CL_Account_Manager__c;
                 account.VRNA__Primary_Producer__c = ownerEmployeeAccount.VRNA__Producers_User_Record__c;
-                account.Customer_Service_Rep__c = ownerEmployeeAccount.Customer_Service_Rep__c;
+                account.Customer_Service_Rep__c = account.Record_Type_Initial__c == 'Individual'
+                    ? ownerEmployeeAccount.Customer_Service_Rep__c
+                    : ownerEmployeeAccount.CL_Customer_Service_Rep__c;
             }
         }
     }
@@ -105,14 +107,16 @@ public without sharing class TF_AccountFieldUpdateService {
                 VRNA__Account_Manager__c,
                 CL_Account_Manager__c,
                 VRNA__Producers_User_Record__c,
-                Customer_Service_Rep__c
+                Customer_Service_Rep__c,
+                CL_Customer_Service_Rep__c
             FROM Account
             WHERE
                 Type = 'Employee'
                 AND VRNA__Producers_User_Record__c IN :ownerIds
                 AND (VRNA__Account_Manager__c != NULL
                 OR CL_Account_Manager__c != NULL
-                OR Customer_Service_Rep__c != NULL)
+                OR Customer_Service_Rep__c != NULL
+                OR CL_Customer_Service_Rep__c != NULL)
             ORDER BY CreatedDate DESC
         ];
         Map<Id, Account> employeeAccountsMap = new Map<Id, Account>();
