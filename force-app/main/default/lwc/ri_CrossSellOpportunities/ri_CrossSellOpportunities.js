@@ -108,7 +108,6 @@ export default class Ri_CrossSellOpportunities extends LightningElement {
         if (objectInfo) {
             let recordTypeInfo = objectInfo?.data?.recordTypeInfos;
             if (recordTypeInfo) {
-                this.clPolicyRecord = Object.keys(recordTypeInfo).find(rtype => (recordTypeInfo[rtype].name === 'Prospective CL'));
                 this.plPolicyRecord = Object.keys(recordTypeInfo).find(rtype => (recordTypeInfo[rtype].name === 'Prospective PL'));
             }
         } else if (error) {
@@ -121,18 +120,6 @@ export default class Ri_CrossSellOpportunities extends LightningElement {
     wiredPLPicklistValues({ error, data }) {
         if (data) {
             this.policyTypeOptions = data.values;
-            this.error = undefined;
-        } else if (error) {
-            this.error = error;
-            this.policyTypeOptions = '';
-        }
-    };
-
-    // Getting CL Policy Types
-    @wire(getPicklistValues, { recordTypeId: '$clPolicyRecord', fieldApiName: POLICY_TYPE_C })
-    wiredCLPicklistValues({ error, data }) {
-        if (data) {
-            this.policyTypeOptions = this.policyTypeOptions.concat(data.values);
             this.error = undefined;
         } else if (error) {
             this.error = error;
