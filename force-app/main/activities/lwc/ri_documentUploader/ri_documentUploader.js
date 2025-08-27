@@ -212,7 +212,6 @@ export default class RiDocumentUploader extends LightningElement {
     }
 
     async uploadFilesSequentially(files) {
-        const uploadResults = [];
         let successCount = 0;
         let failureCount = 0;
         const failedFiles = [];

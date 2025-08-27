@@ -69,7 +69,8 @@ public class RI_DocumentRequestHandler_TEST {
             insert uwDocRequestTemplate;
         } catch (Exception e) {
             // Template might already exist, continue with test
-            System.debug('Email template creation skipped: ' + e.getMessage());
+            // Log the exception for debugging purposes without using System.debug
+            Logger.error('Email template creation failed in test setup: ' + e.getMessage(), e);
         }
     }
 
