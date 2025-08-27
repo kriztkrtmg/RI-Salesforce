@@ -44,6 +44,25 @@ public class RI_SFObjectDtoFieldMapper {
             salesforceRecords.put('Proposed_Carrier__c', proposedCarrierRecords);
         }
 
+        if (data.quoteResponses != null) {
+            List<Quote_Response__c> quoteResponseRecords = populateQuoteResponse(data.quoteResponses);
+            salesforceRecords.put('Quote_Response__c', quoteResponseRecords);
+        }
+
         return salesforceRecords;
+    }
+
+    /**
+     * @description Populates Quote_Response__c records from a list of QuoteResponseDTO objects.
+     * @param quoteResponses The list of QuoteResponseDTO objects to populate from
+     * @return List<Quote_Response__c> A list of Quote_Response__c records
+     */
+    private static List<Quote_Response__c> populateQuoteResponse(List<RI_SFObjectDTO.QuoteResponseDTO> quoteResponses) {
+        List<Quote_Response__c> quoteResponseRecords = new List<Quote_Response__c>();
+        for (RI_SFObjectDTO.QuoteResponseDTO quoteResponse : quoteResponses) {
+            Quote_Response__c quoteResponseRecord = RI_SFObjectDtoQuoteResponseMapper.doMap(quoteResponse);
+            quoteResponseRecords.add(quoteResponseRecord);
+        }
+        return quoteResponseRecords;
     }
 }
