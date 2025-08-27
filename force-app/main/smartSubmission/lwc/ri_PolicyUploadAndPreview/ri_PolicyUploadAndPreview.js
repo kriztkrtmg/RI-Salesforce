@@ -172,9 +172,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         
         try {
             const token = await getBearerToken();
-            console.log('Bearer Token received:', token);
-
-            console.log(`📤 Processing file "${this.selectedFile.name}"...`);
 
             // Convert file to base64
             const base64 = await this.fileToBase64(this.selectedFile);
@@ -194,7 +191,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             formData.append('doc_type', 'POLICY_DOC');
             formData.append('user', token);
 
-            console.log(`📤 Sending file "${this.selectedFile.name}" to analyze endpoint...`);
+
 
             // Call analyze endpoint
             const response = await fetch('https://api.renegadeinsurance.com/kaleidoscope/api/v1/docuparser/analyze', {
@@ -213,7 +210,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             const result = await response.json();
             const resultPayload = result.data[0].result_id;
 
-            console.log(`📤 Fetching result for file "${this.selectedFile.name}" with result_id: ${resultPayload}`);
+
 
             // Call result endpoint
             const response2 = await fetch('https://api.renegadeinsurance.com/kaleidoscope/api/v1/docuparser/result', {
@@ -231,7 +228,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             }
 
             const resultResponse = await response2.json();
-            console.log(`Raw API response for file "${this.selectedFile.name}":`, resultResponse);
+
             
             // Map the JSON response to form fields using selected LOB
             let gptResponse = resultResponse?.data?.results?.[0]?.gpt_response;
@@ -250,7 +247,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             this.showToast('Success', 'Document processed successfully!', 'success');
             
         } catch (error) {
-            console.error('Error processing document:', error);
             this.showToast('Error', 'An error occurred while processing the document. Please try again.', 'error');
         } finally {
             this.isProcessing = false;
