@@ -28,7 +28,7 @@ export default class RiActivities extends LightningElement {
         return this.isAccount || this.isTask ? ['uploadDocuments'] : [];
     }
     get hideDocumentSections() {
-        return !this.isPolicy ;
+        return !this.isPolicy && !this.isUnderwritingSubmission;
     }
 
     get showSMSTab() {
@@ -36,7 +36,7 @@ export default class RiActivities extends LightningElement {
     }
 
     get showDocumentTab() {
-        return this.isPolicy || this.isAccount;
+        return this.isPolicy || this.isAccount || this.isUnderwritingSubmission;
     }
 
     get showCallTab() {
@@ -53,5 +53,17 @@ export default class RiActivities extends LightningElement {
 
     get showNotesTab() {
         return true;
+    }
+
+    get showESignRequest() {
+        return !this.isUnderwritingSubmission;
+    }
+
+    get showWaiverRequests() {
+        return !this.isUnderwritingSubmission;
+    }
+
+    get showDocumentRequest() {
+        return !this.isUnderwritingSubmission;
     }
 }

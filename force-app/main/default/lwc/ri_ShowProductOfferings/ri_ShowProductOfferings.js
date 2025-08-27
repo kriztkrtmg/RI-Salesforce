@@ -306,10 +306,20 @@ export default class Ri_ShowProductOfferings extends LightningElement {
 
     checkIfDateInThePast(date) {
         const currentDate = new Date();
-        currentDate.setHours(0, 0, 0, 0); 
-        const inputDate = new Date(date);
+    // Reset current date to midnight (local timezone)
+        currentDate.setHours(0, 0, 0, 0);
+    // Parse the date string properly to avoid timezone issues
+        let inputDate;
+        if (typeof date === 'string') {
+            // Split the date string and create date in local timezone
+            const [year, month, day] = date.split('-').map(Number);
+            inputDate = new Date(year, month - 1, day); // month is 0-indexed
+        } else {
+            inputDate = new Date(date);
+        }
+
         return inputDate < currentDate;
-    }
+}
 
     handleSave() {
         // Clear any previous messages

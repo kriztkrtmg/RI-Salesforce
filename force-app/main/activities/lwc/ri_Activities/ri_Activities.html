@@ -49,13 +49,14 @@
                                         comments="Add new Comments"
                                         show-upload-button="true"
                                         show-document-type="true"
+                
                                         is-multiple="false"
                                         is-upload-required="false"
                                         show-error-and-omission-toggle="true"
                                         ref="documentUploader"
                                     ></c-ri_document-uploader>
                                 </lightning-accordion-section>
-                                <template if:false={hideDocumentSections}>
+                                <template if:true={showDocumentRequest}>
                                     <lightning-accordion-section
                                         name="sendDocumentRequest"
                                         label="Send Document Request"
@@ -64,6 +65,8 @@
                                             record-id={recordId}
                                         ></c-ri-_document-request-page>
                                     </lightning-accordion-section>
+                                </template>
+                                <template if:true={showESignRequest}>
                                     <lightning-accordion-section
                                         name="sendESignRequest"
                                         label="Send eSign Request"
@@ -73,6 +76,8 @@
                                             folder-name="OneTime"
                                         ></c-ri-_-docu-seal-template-builder>
                                     </lightning-accordion-section>
+                                </template>
+                                <template if:true={showWaiverRequests}>
                                     <lightning-accordion-section
                                         name="waiver"
                                         label="Waiver Requests"

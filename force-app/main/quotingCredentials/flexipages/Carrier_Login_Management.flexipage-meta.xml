@@ -3,8 +3,8 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>quotingCredentialWizard</componentName>
-                <identifier>c_quotingCredentialWizard</identifier>
+                <componentName>appPage</componentName>
+                <identifier>c_appPage</identifier>
             </componentInstance>
         </itemInstances>
         <name>main</name>

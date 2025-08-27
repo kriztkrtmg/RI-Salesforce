@@ -2,6 +2,7 @@ import { LightningElement, track, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getCarrierAppointmentRequests from '@salesforce/apex/RI_RNQ_Controller.getCarrierAppointmentRequests';
 import getCarriersForQuoting from '@salesforce/apex/RI_QuotingCredsController.getCarriersForQuoting';
+import USER_ID from '@salesforce/user/Id';
 
 const COLUMNS = [
     {
@@ -139,6 +140,9 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         );
     }
 
+    @track selectedCarrier;
+    @api agentId = USER_ID;
+
     loadCarrierAppointmentRequests() {
         this.isLoading = true;
         getCarrierAppointmentRequests({
@@ -214,6 +218,8 @@ export default class QuotingCarrierSelectionController extends LightningElement 
                         }
                     });
 
+
+
                     // Now we have credential information for providerData records.
                     this.loginDataSet = true;
                     this.dispatchEvent(new CustomEvent('carrierlistavailable', { detail: true }));
@@ -241,11 +247,23 @@ export default class QuotingCarrierSelectionController extends LightningElement 
      * This function dispatched quotingCarrierSelectionTable when we clicked Set Login button for carrier
      */
     handleSetLoginControl(event) {
-        this.openSetLogin = true; // Controller to open quotingCredential lwc
+        this.openSetLogin = true; // Controller to open loginEntry lwc
         // Determines for which carrier we need to open quotingCredential lwc to Set the login credential
         this.selectedProviderId = event.detail.recordid;
         this.selectedProviderName = event.detail.recordname;
         this.subCodeLabel = this.getSubCodeLabel(event.detail.recordid);
+        
+        // Set the selectedCarrier object for the c-login-entry component
+        const carrierIndex = this.providerData.findIndex(provider => provider.id === event.detail.recordid);
+        if (carrierIndex !== -1) {
+            const carrier = this.providerData[carrierIndex];
+            this.selectedCarrier = {
+                carrierCode: carrier.carrierCode,
+                carrierName: carrier.carrierName,
+                policyTypes: [this.policyType],
+                states: [this.quotingState]
+            };
+        }
     }
 
     handleSetRequestControl(event) {
@@ -272,6 +290,22 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     handleCloseModal() {
         this.openSetLogin = false;
         this.openSetRequest = false;
+    }
+
+    // Dispatched from c-login-entry when login is successfully saved
+    handleLoginSaved() {
+        this.showToast('Success', 'Login credentials saved successfully', 'success');
+        this.openSetLogin = false;
+        // Reload carrier data to refresh the credential status
+        this.loadCarrierData();
+    }
+
+    // Handle clicking outside modal to close
+    handleModalBackdropClick(event) {
+        // Only close if clicking on the backdrop, not the modal content
+        if (event.target.classList.contains('slds-backdrop')) {
+            this.handleCloseModal();
+        }
     }
 
     // Provides sub code label info. this.subCodeLabel will be filled or null

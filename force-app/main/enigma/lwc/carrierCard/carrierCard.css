@@ -1,0 +1,72 @@
+.card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px #0001;
+    padding: 24px;
+    min-width: 280px;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.carrier-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+.logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+}
+.name {
+    font-weight: bold;
+    font-size: 1.1em;
+}
+.external-link {
+    margin-left: auto;
+}
+.login-set {
+    color: #2e7d32;
+    background: #e6f4ea;
+    border-radius: 12px;
+    padding: 4px 16px;
+    display: inline-block;
+    white-space: nowrap;
+}
+.login-required {
+    color: #b26a00;
+    background: #ffe6db;
+    border-radius: 12px;
+    padding: 4px 16px;
+    display: inline-block;
+    white-space: nowrap;
+}
+.details {
+    font-size: 0.95em;
+    color: #222;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.manage-btn, .set-btn {
+    border-radius: 6px;
+    padding: 8px 0;
+    font-weight: 600;
+    font-size: 1em;
+    border: 2px solid #222;
+    background: #fff;
+    cursor: pointer;
+}
+.set-btn {
+    background: #232b3b;
+    color: #fff;
+    border: none;
+} 

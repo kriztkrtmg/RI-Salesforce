@@ -1,0 +1,155 @@
+<template>
+    <div class="slds-card" if:true={shouldRenderTable}>
+        <div class="slds-card__header">
+            <h2 class="slds-card__header-title">
+                <span class="slds-text-heading_medium">Quotes</span>
+            </h2>
+        </div>
+        
+        <div class="slds-card__body">
+            <!-- Loading State -->
+            <template if:true={isLoading}>
+                <div class="slds-is-relative slds-p-around_medium">
+                    <lightning-spinner alternative-text="Loading proposals..." size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Empty State - No Policy Selected -->
+            <template if:true={showEmptyState}>
+                <div class="slds-illustration slds-illustration_small">
+                    <div class="slds-text-longform">
+                        <h3 class="slds-text-heading_medium">Select a policy to view proposals</h3>
+                        <p class="slds-text-body_regular">Choose a policy from the dropdown to see its associated proposals.</p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Error State -->
+            <template if:true={errorMessage}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                    <span class="slds-assistive-text">error</span>
+                    <lightning-icon icon-name="utility:error" alternative-text="Error" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                    <h2>{errorMessage}</h2>
+                </div>
+            </template>
+
+            <!-- No Data State -->
+            <template if:true={showNoDataState}>
+                <div class="slds-illustration slds-illustration_small">
+                    <div class="slds-text-longform">
+                        <h3 class="slds-text-heading_medium">No proposals found</h3>
+                        <p class="slds-text-body_regular">This policy doesn't have any proposals yet.</p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Data Table -->
+            <template if:true={hasProposals}>
+                <lightning-datatable
+                    key-field="Id"
+                    data={proposals}
+                    columns={proposalColumns}
+                    onrowaction={handleRowAction}
+                    hide-checkbox-column>
+                </lightning-datatable>
+            </template>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <template if:true={showEditModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={closeEditModal}>
+                        <lightning-icon icon-name="utility:close" alternative-text="Close" variant="inverse" size="small"></lightning-icon>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 class="slds-text-heading_medium slds-hyphenate">Edit Proposal</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div class="slds-form slds-form_stacked">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="premium">Premium</label>
+                            <div class="slds-form-element__control">
+                                <lightning-input 
+                                    type="number" 
+                                    name="Premium__c" 
+                                    value={editFormData.Premium__c}
+                                    onchange={handleEditFormChange}
+                                    step="0.01">
+                                </lightning-input>
+                            </div>
+                        </div>
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="term">Term (in months)</label>
+                            <div class="slds-form-element__control">
+                                <lightning-input 
+                                    type="number" 
+                                    name="Policy_Term__c" 
+                                    value={editFormData.Policy_Term__c}
+                                    onchange={handleEditFormChange}>
+                                </lightning-input>
+                            </div>
+                        </div>
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="status">Status</label>
+                            <div class="slds-form-element__control">
+                                <lightning-combobox 
+                                    name="Status__c" 
+                                    value={editFormData.Status__c}
+                                    options={statusOptions}
+                                    onchange={handleEditFormChange}
+                                    placeholder="Select Status">
+                                </lightning-combobox>
+                            </div>
+                        </div>
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="comments">Comments</label>
+                            <div class="slds-form-element__control">
+                                <lightning-textarea 
+                                    name="Comments__c" 
+                                    value={editFormData.Comments__c}
+                                    onchange={handleEditFormChange}
+                                    rows="3">
+                                </lightning-textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" onclick={closeEditModal}>Cancel</button>
+                    <button class="slds-button slds-button_brand" onclick={saveProposal} disabled={isLoading}>
+                        <lightning-spinner if:true={isLoading} size="x-small" alternative-text="Saving..."></lightning-spinner>
+                        Save
+                    </button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <!-- Delete Confirmation Modal -->
+    <template if:true={showDeleteModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium slds-hyphenate">Delete Proposal</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <p>Are you sure you want to delete this proposal? This action cannot be undone.</p>
+                    <p><strong>Carrier:</strong> {selectedProposal.CarrierName}</p>
+                    <p><strong>Premium:</strong> ${selectedProposal.Premium__c}</p>
+                </div>
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" onclick={closeDeleteModal}>Cancel</button>
+                    <button class="slds-button slds-button_destructive" onclick={confirmDelete} disabled={isLoading}>
+                        <lightning-spinner if:true={isLoading} size="x-small" alternative-text="Deleting..."></lightning-spinner>
+                        Delete
+                    </button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template> 
