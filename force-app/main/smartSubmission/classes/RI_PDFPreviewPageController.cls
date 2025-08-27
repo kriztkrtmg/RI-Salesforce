@@ -1,65 +1,26 @@
 public with sharing class RI_PDFPreviewPageController {
-    private final String versionData;
+    public String contentDocumentId { get; set; }
+    public Boolean isImage { get; set; }
 
     public RI_PDFPreviewPageController() {
-        System.debug('=== RI_PDFPreviewPageController Constructor START ===');
+        // Get the contentDocumentId from URL parameter
+        this.contentDocumentId = ApexPages.currentPage().getParameters().get('contentDocumentId');
 
-        String contentDocumentId = ApexPages.currentPage().getParameters().get('id');
-        System.debug('contentDocumentId from URL: ' + contentDocumentId);
-
-        if (String.isNotBlank(contentDocumentId)) {
+        // Check if it's an image by querying the ContentVersion
+        if (String.isNotBlank(this.contentDocumentId)) {
             try {
-                // Query the ContentVersion to get the PDF data
                 ContentVersion cv = [
-                    SELECT Id, VersionData, Title
+                    SELECT Id, FileType
                     FROM ContentVersion
-                    WHERE ContentDocumentId = :contentDocumentId AND IsLatest = TRUE
+                    WHERE ContentDocumentId = :this.contentDocumentId AND IsLatest = TRUE
                     LIMIT 1
                 ];
-
-                System.debug('ContentVersion found: ' + cv.Id + ', Title: ' + cv.Title);
-
-                // Convert the blob data to base64
-                versionData = EncodingUtil.base64Encode(cv.VersionData);
-                System.debug('Base64 data length: ' + versionData.length());
-                System.debug('=== RI_PDFPreviewPageController Constructor END ===');
+                this.isImage = cv.FileType != null && cv.FileType.toLowerCase().startsWith('image/');
             } catch (Exception e) {
-                System.debug('First query failed: ' + e.getMessage());
-                // If no ContentVersion found, try to get it directly by ID
-                try {
-                    ContentVersion cv = [
-                        SELECT Id, VersionData, Title
-                        FROM ContentVersion
-                        WHERE Id = :contentDocumentId
-                        LIMIT 1
-                    ];
-
-                    System.debug('Second query succeeded: ' + cv.Id + ', Title: ' + cv.Title);
-                    versionData = EncodingUtil.base64Encode(cv.VersionData);
-                    System.debug('Base64 data length: ' + versionData.length());
-                    System.debug('=== RI_PDFPreviewPageController Constructor END ===');
-                } catch (Exception e2) {
-                    System.debug('Second query also failed: ' + e2.getMessage());
-                    versionData = '';
-                    ApexPages.addMessage(
-                        new ApexPages.Message(ApexPages.Severity.ERROR, 'Error loading PDF: ' + e2.getMessage())
-                    );
-                }
+                this.isImage = false;
             }
         } else {
-            System.debug('No ContentDocument ID provided in URL');
-            versionData = '';
-            ApexPages.addMessage(new ApexPages.Message(ApexPages.Severity.ERROR, 'No ContentDocument ID provided'));
+            this.isImage = false;
         }
-        System.debug('=== RI_PDFPreviewPageController Constructor END ===');
-    }
-
-    public String getVersionData() {
-        return versionData;
-    }
-
-    // Test method to verify the controller is working
-    public String getTestMessage() {
-        return 'RI_PDFPreviewPageController is working!';
     }
 }

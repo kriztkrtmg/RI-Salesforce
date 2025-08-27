@@ -40,18 +40,17 @@
                 </div>
             </div>
         </template>
-        
-        <!-- Document Preview (shown when processed) -->
-        <template if:true={isProcessed}>
-            <c-ri-_-document-preview
-                file-src={fileBlobUrl}
-                file-meta={fileMeta}
-                json-payload={jsonPayload}
-                account-matches={accountMatches}
-                onprefill={handlePrefill}
-                onaccountselect={handleAccountSelect}
-                onbacktoupload={handleBackToUpload}>
-            </c-ri-_-document-preview>
-        </template>
     </div>
+    <!-- Document Preview (shown when processed) -->
+    <template if:true={isProcessed}>
+        <c-ri-_-document-preview
+            file-src={fileBlobUrl}
+            file-meta={fileMeta}
+            json-payload={jsonPayload}
+            account-matches={accountMatches}
+            onprefill={handlePrefill}
+            onaccountselect={handleAccountSelect}
+            onbacktoupload={handleBackToUpload}>
+        </c-ri-_-document-preview>
+    </template>
 </template> 
