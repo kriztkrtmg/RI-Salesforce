@@ -1,7 +1,10 @@
 import { LightningElement, track, wire } from 'lwc';
 import { getRecord } from "lightning/uiRecordApi";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { NavigationMixin } from 'lightning/navigation';
 import submitPolicyDetails from '@salesforce/apex/RI_QuickSubmissionService.submitPolicyDetails';
+import getPoliciesByAccountId from '@salesforce/apex/RI_PolicySelector.getPoliciesByAccountId';
+
 
 // Account field references
 import ACCOUNT_NAME from '@salesforce/schema/Account.Name';
@@ -32,12 +35,15 @@ const COMMON_ACCOUNT_FIELDS = [
     ACCOUNT_BILLING_POSTAL_CODE
 ];
 
-export default class RiAccountSelectionFlow extends LightningElement {
+export default class RiAccountSelectionFlow extends NavigationMixin(LightningElement) {
     @track selectedAccountId = '';
     @track selectedPolicyId = '';
 
     @track accountDetails = null;
+    @track account = null;
     @track department = null;
+    @track policies = [];
+    @track isLoadingPolicies = false;
 
     @track isLoading = false;
 
@@ -61,9 +67,28 @@ export default class RiAccountSelectionFlow extends LightningElement {
     wiredAccount({ data, error }) {
         if (data) {
             this.accountDetails = this.processAccountData(data);
+            this.account = this.transformAccountData(data);
         } else if (error) {
             console.error('Error fetching account:', error);
             this.accountDetails = null;
+        }
+    }
+
+    @wire(getPoliciesByAccountId, { accountId: "$selectedAccountId" })
+    wiredPolicies({ data, error }) {
+        this.isLoadingPolicies = false;
+        if (data) {
+            // Filter policies to only show Prospective and Remarket record types
+            this.policies = data
+                .filter(policy => {
+                    const recordTypeName = policy.RecordType?.Name || '';
+                    return recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket');
+                });
+        } else if (error) {
+            console.error('Error fetching policies:', error);
+            this.policies = [];
+        } else {
+            this.policies = [];
         }
     }
 
@@ -113,6 +138,36 @@ export default class RiAccountSelectionFlow extends LightningElement {
         }
     }
 
+    transformAccountData(accountRecord) {
+        try {
+            const fields = accountRecord.fields || {};
+            const transformedAccount = {
+                Id: accountRecord.id,
+                Name: this.getFieldValue(fields, 'Name'),
+                VRNA__Email__c: this.getFieldValue(fields, 'VRNA__Email__c'),
+                Phone: this.getFieldValue(fields, 'Phone'),
+                BillingStreet: this.getFieldValue(fields, 'BillingStreet'),
+                BillingCity: this.getFieldValue(fields, 'BillingCity'),
+                BillingState: this.getFieldValue(fields, 'BillingState'),
+                BillingPostalCode: this.getFieldValue(fields, 'BillingPostalCode'),
+                ShippingStreet: this.getFieldValue(fields, 'ShippingStreet'),
+                ShippingCity: this.getFieldValue(fields, 'ShippingCity'),
+                ShippingState: this.getFieldValue(fields, 'ShippingState'),
+                ShippingPostalCode: this.getFieldValue(fields, 'ShippingPostalCode'),
+                ShippingCountry: this.getFieldValue(fields, 'ShippingCountry'),
+                RecordTypeId: accountRecord.recordTypeId,
+                RecordType: {
+                    Name: accountRecord.recordTypeInfo?.name || '',
+                    DeveloperName: accountRecord.recordTypeInfo?.recordTypeId || ''
+                }
+            };
+            return transformedAccount;
+        } catch (error) {
+            console.error('Error transforming account data:', error);
+            return null;
+        }
+    }
+
     formatUSAddress(street, city, state, postalCode) {
         try {
             const addressParts = [
@@ -131,6 +186,52 @@ export default class RiAccountSelectionFlow extends LightningElement {
 
     handleAccountSelectionChange(event) {
         this.selectedAccountId = event.detail.recordId;
+        this.isLoadingPolicies = true;
+    }
+
+    handlePolicyPillClick(event) {
+        const policyId = event.currentTarget.dataset.policyId;
+        if (policyId) {
+            this.selectedPolicyId = policyId;
+            this.handleSubmitFromPolicySelection();
+        }
+    }
+
+    async handleSubmitFromPolicySelection() {
+        try {
+            this.isLoading = true;
+            
+            // Find the selected policy from the policies array
+            const selectedPolicy = this.policies.find(policy => policy.Id === this.selectedPolicyId);
+            
+            if (!selectedPolicy) {
+                this.showToast('Error', 'Selected policy not found.', 'error');
+                return;
+            }
+
+            // Get the account details from the account selector
+            const accountDetails = this.account;
+
+            console.log('accountDetails', accountDetails);
+            
+            if (!accountDetails) {
+                this.showToast('Error', 'Account details not found.', 'error');
+                return;
+            }
+
+            // Dispatch the event with the selected policy details and account details
+            this.dispatchEvent(new CustomEvent('accountselectioncomplete', {
+                detail: {
+                    account: accountDetails,
+                    policy: selectedPolicy
+                }
+            }));
+        } catch (error) {
+            console.error('Error processing policy selection:', error);
+            this.showToast('Error', 'Failed to process policy selection: ' + (error.body?.message || error.message), 'error');
+        } finally {
+            this.isLoading = false;
+        }
     }
 
     handlePolicySelected(event) {

@@ -78,6 +78,73 @@
                         </div>
                     </div>
                 </template>
+
+                <!-- Policy Pills Section -->
+                <template if:true={accountDetails}>
+                    <div class="slds-card slds-m-bottom_medium">
+                        <div class="slds-card__header">
+                            <h2 class="slds-card__header-title slds-text-heading_small">
+                                <lightning-icon
+                                    icon-name="standard:policy"
+                                    size="small"
+                                    class="slds-m-right_x-small"
+                                ></lightning-icon>
+                                Continue with Existing Policies
+                            </h2>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <template if:true={isLoadingPolicies}>
+                                <div class="slds-spinner_container">
+                                    <div role="status" class="slds-spinner slds-spinner_small slds-spinner_brand">
+                                        <span class="slds-assistive-text">Loading</span>
+                                        <div class="slds-spinner__dot-a"></div>
+                                        <div class="slds-spinner__dot-b"></div>
+                                    </div>
+                                </div>
+                            </template>
+                            <template if:false={isLoadingPolicies}>
+                                <template if:true={policies.length}>
+                                    <div class="policy-pills-container">
+                                        <template for:each={policies} for:item="policy">
+                                            <div key={policy.Id} class="policy-pill" data-policy-id={policy.Id} onclick={handlePolicyPillClick}>
+                                                <template if:false={isLoading}>
+                                                    <div class="policy-pill-content">
+                                                        <div class="policy-name">{policy.Name}</div>
+                                                        <div class="policy-details">
+                                                            <span class="policy-type">{policy.VRNA__Policy_Type__c}</span>
+                                                            <span class="policy-record-type">{policy.RecordType.Name}</span>
+                                                            <span class="policy-status">{policy.VRNA__Status__c}</span>
+                                                        </div>
+                                                    </div>
+                                                    <lightning-icon
+                                                        icon-name="utility:chevronright"
+                                                        size="small"
+                                                        class="policy-pill-arrow"
+                                                    ></lightning-icon>
+                                                </template>
+                                                <template if:true={isLoading}>
+                                                    <div class="policy-pill-content">
+                                                        <div class="policy-name">Processing...</div>
+                                                        <div class="policy-details">
+                                                            <span class="policy-type">Please wait</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="slds-spinner_container">
+                                                        <div role="status" class="slds-spinner slds-spinner_small slds-spinner_brand">
+                                                            <span class="slds-assistive-text">Loading</span>
+                                                            <div class="slds-spinner__dot-a"></div>
+                                                            <div class="slds-spinner__dot-b"></div>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                            </template>
+                        </div>
+                    </div>
+                </template>
             </div>
             <div if:true={accountDetails}>
                 <c-ri-_-quick-submission-policy-form
