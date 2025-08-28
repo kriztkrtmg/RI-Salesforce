@@ -400,7 +400,8 @@ export default class Ri_CrossSellOpportunities extends NavigationMixin(Lightning
         this.assetLookupResult = null;
         this.assetsFound = false;
         this.isModalOpen = false;
-        
+        window.location.reload();
+
         // Refresh the page
         this.refreshPage();
     }
