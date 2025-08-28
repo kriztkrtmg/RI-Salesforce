@@ -11,6 +11,16 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
     policyFormElement;
 
     @api defaultValue;
+    
+    /**
+     * Receive jsonPayload from parent component
+     */
+    @api
+    receiveJsonPayload(payload) {
+        console.log('Commercial Form - Received jsonPayload:', JSON.stringify(payload, null, 2));
+        console.log('Commercial Form - Payload type:', typeof payload);
+        console.log('Commercial Form - Payload keys:', Object.keys(payload || {}));
+    }
     @track recordTypeId;
     @track accountData = {
         companyName: '',

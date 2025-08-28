@@ -1,3 +1,47 @@
+/* Main container for two-column layout */
+.main-container {
+    display: flex;
+    gap: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: calc(100vh - 200px);
+}
+
+/* Left section - Document upload */
+.left-section {
+    flex: 1;
+    min-width: 400px;
+    max-width: 500px;
+}
+
+.upload-section {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    height: fit-content;
+}
+
+.upload-section h3 {
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: #333;
+}
+
+.upload-section p {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+/* Right section - Form */
+.right-section {
+    flex: 2;
+    min-width: 600px;
+}
+
 .form-container {
     max-width: 800px;
     margin-bottom: 80px;
@@ -77,4 +121,37 @@
 .next-button:disabled {
     background-color: #6c757d;
     cursor: not-allowed;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 1200px) {
+    .main-container {
+        flex-direction: column;
+        gap: 20px;
+        padding: 10px;
+    }
+    
+    .left-section,
+    .right-section {
+        min-width: auto;
+        max-width: none;
+    }
+    
+    .upload-section {
+        margin-bottom: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-container {
+        padding: 10px;
+    }
+    
+    .upload-section {
+        padding: 16px;
+    }
+    
+    .form-container {
+        margin-bottom: 60px;
+    }
 }

@@ -1,42 +1,60 @@
 <template>
-    <form id="cao-form" onsubmit={handleSubmit}>
-        <div class="form-container">
-            <div class="form-section">
-                <h2>Please fill in the submission details!</h2>
-                <p>Once you create an account, you cannot change the insurance type.</p>
+    <div class="main-container">
+        <!-- Left Section - Document Upload -->
+        <div class="left-section">
+            <div class="upload-section">
+                <c-ri-_-policy-upload-and-preview
+                    onprefill={handlePrefill}
+                    onaccountselect={handleAccountSelect}
+                    onpreviewready={handlePreviewReady}
+                    onbacktoupload={handleBackToUpload}
+                ></c-ri-_-policy-upload-and-preview>
+            </div>
+        </div>
 
-                <div>
-                    <c-ri-_-tab-selector
-                        tabs={lobOptions}
-                        selected-tab={selectedLOB}
-                        ontabselected={handleLOBSelected}
-                    ></c-ri-_-tab-selector>
+        <!-- Right Section - Form -->
+        <div class="right-section">
+            <form id="cao-form" onsubmit={handleSubmit}>
+                <div class="form-container">
+                    <div class="form-section">
+                        <h2>Please fill in the submission details!</h2>
+                        <p>Once you create an account, you cannot change the insurance type.</p>
+
+                        <div>
+                            <c-ri-_-tab-selector
+                                tabs={lobOptions}
+                                selected-tab={selectedLOB}
+                                ontabselected={handleLOBSelected}
+                            ></c-ri-_-tab-selector>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <template if:true={isPersonal}>
+                            <c-ri-_-quick-submission-personal-form
+                                default-value={personalFormData}
+                            ></c-ri-_-quick-submission-personal-form>
+                        </template>
+
+                        <template if:true={isCommercial}>
+                            <c-ri-_-quick-submission-commercial-form
+                                default-value={commercialFormData}
+                            ></c-ri-_-quick-submission-commercial-form>
+                        </template>
+                    </div>
                 </div>
-            </div>
-
-            <div class="form-section">
-                <template if:true={isPersonal}>
-                    <c-ri-_-quick-submission-personal-form
-                        default-value={personalFormData}
-                    ></c-ri-_-quick-submission-personal-form>
-                </template>
-
-                <template if:true={isCommercial}>
-                    <c-ri-_-quick-submission-commercial-form
-                        default-value={commercialFormData}
-                    ></c-ri-_-quick-submission-commercial-form>
-                </template>
-            </div>
+            </form>
         </div>
-        <div class="bottom-navigation">
-            <template if:false={isLoading}>
-                <button class="next-button" type="submit">Save and Continue</button>
-            </template>
-            <template if:true={isLoading}>
-                <button class="next-button" disabled>
-                    Saving...
-                </button>
-            </template>
-        </div>
-    </form>
+    </div>
+    
+    <div class="bottom-navigation">
+        <template if:false={isLoading}>
+            <button class="next-button" type="submit">Save and Continue</button>
+        </template>
+        <template if:true={isLoading}>
+            <button class="next-button" disabled>
+                Saving...
+            </button>
+        </template>
+    </div>
 </template>

@@ -9,6 +9,16 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     policyFormElement;
 
     @api defaultValue;
+    
+    /**
+     * Receive jsonPayload from parent component
+     */
+    @api
+    receiveJsonPayload(payload) {
+        console.log('Personal Form - Received jsonPayload:', JSON.stringify(payload, null, 2));
+        console.log('Personal Form - Payload type:', typeof payload);
+        console.log('Personal Form - Payload keys:', Object.keys(payload || {}));
+    }
     @track recordTypeId;
     @track accountData = {
         firstName: '',

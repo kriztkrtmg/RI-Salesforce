@@ -270,6 +270,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             
             // Map the JSON response to form fields using selected LOB
             let gptResponse = resultResponse?.data?.results?.[0]?.gpt_response;
+            console.log('GPT Response:', gptResponse);
             let mappedData = {};
             if (gptResponse) {
                 mappedData = mapJsonToData(gptResponse, this.selectedLob);
@@ -277,7 +278,15 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             
             // Store the mapped data
             this.jsonPayload = gptResponse;
+            console.log('JSON Payload:', this.jsonPayload);
             this.accountMatches = this.extractAccountMatches(mappedData);
+            
+            // Dispatch prefill event with the jsonPayload
+            this.dispatchEvent(new CustomEvent('prefill', {
+                detail: {
+                    payload: this.jsonPayload
+                }
+            }));
             
             // Set processed state - preview will show loading until ContentVersion is ready
             this.isProcessed = true;
