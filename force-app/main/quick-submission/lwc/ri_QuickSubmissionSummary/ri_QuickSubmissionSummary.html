@@ -1,23 +1,17 @@
 <template>
     <div class="summary-container">
         <div class="summary-header">
-            <h1 class="page-title">Quick Submission Complete</h1>
-            <p class="page-subtitle">Your submission has been successfully processed</p>
+            <h1 class="page-title">Your submission has been successfully completed</h1>
         </div>
 
         <div class="summary-content" if:true={hasData}>
             <div class="summary-grid">
-                <!-- Account Information Section -->
                 <div class="info-section">
                     <h2 class="section-title">Account Details</h2>
                     <div class="info-grid">
                         <div class="info-item">
                             <span class="info-label">NAME</span>
                             <span class="info-value">{accountName}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">TYPE</span>
-                            <span class="info-value">{accountType}</span>
                         </div>
                         <div class="info-item">
                             <span class="info-label">EMAIL</span>
@@ -33,8 +27,7 @@
                         </div>
                     </div>
                 </div>
-                
-                <!-- Policy Information Section -->
+
                 <div class="info-section">
                     <h2 class="section-title">Policy Details</h2>
                     <div class="info-grid">
@@ -43,16 +36,12 @@
                             <span class="info-value">{policyNumber}</span>
                         </div>
                         <div class="info-item">
-                            <span class="info-label">STATUS</span>
-                            <span class="info-value">{policyStatus}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">TYPE</span>
-                            <span class="info-value">{policyType}</span>
-                        </div>
-                        <div class="info-item">
                             <span class="info-label">DEPARTMENT</span>
                             <span class="info-value">{department}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">POLICY TYPE</span>
+                            <span class="info-value">{policyType}</span>
                         </div>
                         <div class="info-item">
                             <span class="info-label">EFFECTIVE DATE</span>
@@ -63,15 +52,38 @@
                             <span class="info-value">{expirationDate}</span>
                         </div>
                         <div class="info-item">
+                            <span class="info-label">POLICY BOUND DATE</span>
+                            <span class="info-value">{policyBoundDate}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">POLICY TERM</span>
+                            <span class="info-value">{policyTerm}</span>
+                        </div>
+                        <div class="info-item">
                             <span class="info-label">PREMIUM</span>
-                            <span class="info-value">{premiumAmount}</span>
+                            <span class="info-value">
+                                <lightning-formatted-number 
+                                    value={policyInitialPremium}
+                                    format-style="currency"
+                                    currency-code="USD"
+                                    minimum-fraction-digits="2"
+                                    maximum-fraction-digits="2">
+                                </lightning-formatted-number>
+                            </span>
                         </div>
                         <div class="info-item">
                             <span class="info-label">ISSUING CARRIER</span>
-                            <span class="info-value">{issuingCarrier}</span>
+                            <span class="info-value">
+                                <c-ri_object-field
+                                    record-id={issuingCarrierId}
+                                    object-type="Account"
+                                    field-api-name="Name">
+                                </c-ri_object-field>
+                            </span>
                         </div>
                     </div>
                 </div>
+
                 <template if:true={isCommercialAccount}>
                     <div class="info-section">
                         <h2 class="section-title">Business Details</h2>
@@ -102,14 +114,8 @@
                             </template>
                             <template if:true={naicsCode}>
                                 <div class="info-item">
-                                    <span class="info-label">NAICS CODE</span>
+                                    <span class="info-label">NAICS</span>
                                     <span class="info-value">{naicsCode}</span>
-                                </div>
-                            </template>
-                            <template if:true={federalTaxId}>
-                                <div class="info-item">
-                                    <span class="info-label">FEDERAL TAX ID</span>
-                                    <span class="info-value">{federalTaxId}</span>
                                 </div>
                             </template>
                         </div>
@@ -122,51 +128,89 @@
                 <h2 class="section-title">Billing Details</h2>
                 <div class="billing-grid">
                     <div class="info-item">
+                        <span class="info-label">BILLING TYPE</span>
+                        <span class="info-value">{billingType}</span>
+                    </div>
+                    <div class="info-item">
                         <span class="info-label">BILLING FREQUENCY</span>
                         <span class="info-value">{billingFrequency}</span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">BILLING METHOD</span>
-                        <span class="info-value">{billingMethod}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">BILLING ACCOUNT</span>
-                        <span class="info-value">{billingAccount}</span>
+                        <span class="info-label">BILLING COMPANY</span>
+                        <span class="info-value">
+                            <c-ri_object-field
+                                record-id={policy.VRNA__Billing_Company__c}
+                                object-type="Account"
+                                field-api-name="Name">
+                            </c-ri_object-field>
+                        </span>
                     </div>
                     <div class="info-item">
                         <span class="info-label">BILLING CONTACT</span>
-                        <span class="info-value">{billingContact}</span>
+                        <span class="info-value">
+                            <c-ri_object-field
+                                record-id={policy.VRNA__Billing_Contact__c}
+                                object-type="Contact"
+                                field-api-name="Name">
+                            </c-ri_object-field>
+                        </span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">BILLING ADDRESS</span>
-                        <span class="info-value">{billingAddress}</span>
+                        <span class="info-label">BILLING ACCOUNT</span>
+                        <span class="info-value">
+                            <c-ri_object-field
+                                record-id={policy.VRNA__Billing_Account__c}
+                                object-type="Account"
+                                field-api-name="Name">
+                            </c-ri_object-field>
+                        </span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">BILLING COUNTRY</span>
-                        <span class="info-value">{billingCountry}</span>
+                        <span class="info-label">INITIAL PREMIUM AMOUNT</span>
+                        <span class="info-value">
+                            <lightning-formatted-number 
+                                value={policyInitialPremium}
+                                format-style="currency"
+                                currency-code="USD"
+                                minimum-fraction-digits="2"
+                                maximum-fraction-digits="2">
+                            </lightning-formatted-number>
+                        </span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">PAYMENT TERMS</span>
-                        <span class="info-value">{paymentTerms}</span>
+                        <span class="info-label">INITIAL AMOUNT COLLECTED</span>
+                        <span class="info-value">{initialAmountCollected}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">BILLED VIA BROKER</span>
+                        <span class="info-value">{billedViaBroker}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">AGENCY CODE</span>
+                        <span class="info-value">{agencyCode}</span>
                     </div>
                     <div class="info-item">
                         <span class="info-label">PAYMENT METHOD</span>
                         <span class="info-value">{paymentMethod}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">PAY MODE</span>
+                        <span class="info-value">{payMode}</span>
                     </div>
                 </div>
             </div>
 
             <!-- Action Buttons -->
             <div class="action-buttons">
-                <button class="action-button tertiary" onclick={handleAddNew}>
+                <button class="action-button secondary" onclick={handleAddNew}>
                     Add New
                 </button>
-                <button class="action-button secondary" onclick={handleGoToAccount}>
+                <a class="action-button secondary" href={accountUrl}>
                     Go to Account Page
-                </button>
-                <button class="action-button primary" onclick={handleGoToPolicy}>
+                </a>
+                <a class="action-button primary" href={policyUrl}>
                     Go to Policy Page
-                </button>
+                </a>
             </div>
         </div>
     </div>

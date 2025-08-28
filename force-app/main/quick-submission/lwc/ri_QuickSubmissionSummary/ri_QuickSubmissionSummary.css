@@ -30,8 +30,8 @@
 }
 
 .summary-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 2rem;
     margin-bottom: 2rem;
 }
@@ -109,33 +109,26 @@
     cursor: pointer;
     transition: background-color 0.2s ease;
     min-width: 160px;
+    text-align: center;
 }
 
 .action-button.primary {
-    background: #0070d2;
+    background: #232a40;
     color: white;
 }
 
 .action-button.primary:hover {
-    background: #005fb2;
+    background: #333f66;
 }
 
 .action-button.secondary {
-    background: #6c757d;
-    color: white;
+    border: 2px solid #6c757d;
+    color: #6c757d;
+    background: transparent;
 }
 
 .action-button.secondary:hover {
-    background: #5a6268;
-}
-
-.action-button.tertiary {
-    background: #28a745;
-    color: white;
-}
-
-.action-button.tertiary:hover {
-    background: #218838;
+    background: #F1F1F1;
 }
 
 .no-data {
@@ -145,34 +138,4 @@
     background: white;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .summary-container {
-        padding: 1rem;
-    }
-    
-    .summary-grid {
-        grid-template-columns: 1fr;
-        gap: 1.5rem;
-    }
-    
-    .info-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .billing-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .action-buttons {
-        flex-direction: column;
-        align-items: center;
-    }
-    
-    .action-button {
-        width: 100%;
-        max-width: 300px;
-    }
 }
