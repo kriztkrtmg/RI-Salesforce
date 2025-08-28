@@ -38,6 +38,8 @@ const COMMON_ACCOUNT_FIELDS = [
 export default class RiAccountSelectionFlow extends NavigationMixin(LightningElement) {
     @track selectedAccountId = '';
     @track selectedPolicyId = '';
+    @track selectedPolicy = null;
+    @track policyFormKey = 0;
 
     @track accountDetails = null;
     @track account = null;
@@ -67,7 +69,6 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     wiredAccount({ data, error }) {
         if (data) {
             this.accountDetails = this.processAccountData(data);
-            this.account = this.transformAccountData(data);
         } else if (error) {
             console.error('Error fetching account:', error);
             this.accountDetails = null;
@@ -83,7 +84,12 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                 .filter(policy => {
                     const recordTypeName = policy.RecordType?.Name || '';
                     return recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket');
-                });
+                })
+                .map(policy => ({
+                    ...policy,
+                    policyListItemClass: policy.Id === this.selectedPolicyId ? 'policy-list-item selected' : 'policy-list-item',
+                    selectedIcon: policy.Id === this.selectedPolicyId ? 'utility:check' : 'utility:chevronright'
+                }));
         } else if (error) {
             console.error('Error fetching policies:', error);
             this.policies = [];
@@ -138,35 +144,6 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         }
     }
 
-    transformAccountData(accountRecord) {
-        try {
-            const fields = accountRecord.fields || {};
-            const transformedAccount = {
-                Id: accountRecord.id,
-                Name: this.getFieldValue(fields, 'Name'),
-                VRNA__Email__c: this.getFieldValue(fields, 'VRNA__Email__c'),
-                Phone: this.getFieldValue(fields, 'Phone'),
-                BillingStreet: this.getFieldValue(fields, 'BillingStreet'),
-                BillingCity: this.getFieldValue(fields, 'BillingCity'),
-                BillingState: this.getFieldValue(fields, 'BillingState'),
-                BillingPostalCode: this.getFieldValue(fields, 'BillingPostalCode'),
-                ShippingStreet: this.getFieldValue(fields, 'ShippingStreet'),
-                ShippingCity: this.getFieldValue(fields, 'ShippingCity'),
-                ShippingState: this.getFieldValue(fields, 'ShippingState'),
-                ShippingPostalCode: this.getFieldValue(fields, 'ShippingPostalCode'),
-                ShippingCountry: this.getFieldValue(fields, 'ShippingCountry'),
-                RecordTypeId: accountRecord.recordTypeId,
-                RecordType: {
-                    Name: accountRecord.recordTypeInfo?.name || '',
-                    DeveloperName: accountRecord.recordTypeInfo?.recordTypeId || ''
-                }
-            };
-            return transformedAccount;
-        } catch (error) {
-            console.error('Error transforming account data:', error);
-            return null;
-        }
-    }
 
     formatUSAddress(street, city, state, postalCode) {
         try {
@@ -192,15 +169,18 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     handlePolicyPillClick(event) {
         const policyId = event.currentTarget.dataset.policyId;
         if (policyId) {
-            this.selectedPolicyId = policyId;
-            this.handleSubmitFromPolicySelection();
+            // If clicking the same policy, deselect it
+            if (this.selectedPolicyId === policyId) {
+                this.deselectPolicy();
+            } else {
+                this.selectedPolicyId = policyId;
+                this.prefillPolicyForm();
+            }
         }
     }
 
-    async handleSubmitFromPolicySelection() {
+    prefillPolicyForm() {
         try {
-            this.isLoading = true;
-            
             // Find the selected policy from the policies array
             const selectedPolicy = this.policies.find(policy => policy.Id === this.selectedPolicyId);
             
@@ -209,28 +189,45 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                 return;
             }
 
-            // Get the account details from the account selector
-            const accountDetails = this.account;
+            this.selectedPolicy = selectedPolicy;
 
-            console.log('accountDetails', accountDetails);
-            
-            if (!accountDetails) {
-                this.showToast('Error', 'Account details not found.', 'error');
-                return;
-            }
-
-            // Dispatch the event with the selected policy details and account details
-            this.dispatchEvent(new CustomEvent('accountselectioncomplete', {
-                detail: {
-                    account: accountDetails,
-                    policy: selectedPolicy
-                }
+            // Update the policies array to reflect the selection
+            this.policies = this.policies.map(policy => ({
+                ...policy,
+                policyListItemClass: policy.Id === this.selectedPolicyId ? 'policy-list-item selected' : 'policy-list-item',
+                selectedIcon: policy.Id === this.selectedPolicyId ? 'utility:check' : 'utility:chevronright'
             }));
+
+            // Force re-render of policy form
+            this.policyFormKey++;
+
         } catch (error) {
-            console.error('Error processing policy selection:', error);
-            this.showToast('Error', 'Failed to process policy selection: ' + (error.body?.message || error.message), 'error');
-        } finally {
-            this.isLoading = false;
+            console.error('Error pre-filling policy form:', error);
+            this.showToast('Error', 'Failed to pre-fill policy form: ' + (error.body?.message || error.message), 'error');
+        }
+    }
+
+
+
+    deselectPolicy() {
+        try {
+            // Clear the selected policy
+            this.selectedPolicyId = '';
+            this.selectedPolicy = null;
+
+            // Update the policies array to remove selection
+            this.policies = this.policies.map(policy => ({
+                ...policy,
+                policyListItemClass: 'policy-list-item',
+                selectedIcon: 'utility:chevronright'
+            }));
+
+            // Force re-render of policy form
+            this.policyFormKey++;
+
+        } catch (error) {
+            console.error('Error deselecting policy:', error);
+            this.showToast('Error', 'Failed to deselect policy: ' + (error.body?.message || error.message), 'error');
         }
     }
 
@@ -241,26 +238,29 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     async handleSubmit(event) {
         event.preventDefault();
 
-        this.dispatchEvent(new CustomEvent('accountselected', {
-            detail: {
-                account: this.selectedAccountId,
-            }
-        }));
-
         try {
+            // Get the policy form data
             const policyData = this.getPolicyData();
-
             if (!policyData) {
                 this.showToast('Error', 'Please fill out all required policy fields before submitting.', 'error');
                 return;
             }
 
             this.isLoading = true;
+
+            // Add policyId to policyData if there's a selected policy
+            if (this.selectedPolicy) {
+                policyData.policyId = this.selectedPolicy.Id;
+            }
+
+            // Call submitPolicyDetails (creates new policy or updates existing one)
             const result = await submitPolicyDetails({
                 policyDetails: policyData,
                 accountId: this.selectedAccountId,
                 department: this.department
             });
+
+            // Dispatch the event with the result
             this.dispatchEvent(new CustomEvent('accountselectioncomplete', {
                 detail: {
                     account: result.account,
@@ -268,8 +268,8 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                 }
             }));
         } catch (error) {
-            console.error('Error submitting CAO details:', error);
-            this.showToast('Error', 'Failed to submit CAO details: ' + (error.body?.message || error.message), 'error');
+            console.error('Error submitting policy details:', error);
+            this.showToast('Error', 'Failed to submit policy details: ' + (error.body?.message || error.message), 'error');
         } finally {
             this.isLoading = false;
         }
@@ -282,6 +282,12 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     get phoneLink() {
         return this.accountDetails?.phone ? `tel:${this.accountDetails.phone}` : '';
     }
+
+    get submitButtonText() {
+        return this.selectedPolicy ? 'Continue' : 'Create Policy';
+    }
+
+
 
     getPolicyData() {
         const policyFormElement = this.getPolicyFormElement();

@@ -59,19 +59,20 @@ public with sharing class RI_QuickSubmissionService {
         VRNA__Policy__c policy = new VRNA__Policy__c();
         populatePolicyData(policy, policyData, account);
 
-        policy.VRNA__Department__c = department;
-        policy.VRNA__Status__c = 'Proposal';
-        policy.Approval_Status__c = 'Approved';
+        if (Schema.sObjectType.VRNA__Policy__c.isCreateable() && policy.Id == null) {
+            policy.VRNA__Status__c = 'Proposal';
+            policy.Approval_Status__c = 'Approved';
+            policy.VRNA__Department__c = department;
+            if (department == 'Commercial') {
+                policy.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('VRNA__Policy__c', 'Prospective_P_C');
+            } else {
+                policy.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('VRNA__Policy__c', 'Prospective_PL');
+            }
+            policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
 
-        if (department == 'Commercial') {
-            policy.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('VRNA__Policy__c', 'Prospective_P_C');
-        } else {
-            policy.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('VRNA__Policy__c', 'Prospective_PL');
-        }
-        policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
-
-        if (Schema.sObjectType.VRNA__Policy__c.isCreateable()) {
             insert policy;
+        } else if (Schema.sObjectType.VRNA__Policy__c.isUpdateable() && policy.Id != null) {
+            update policy;
         }
 
         return policy;
@@ -86,7 +87,9 @@ public with sharing class RI_QuickSubmissionService {
         policy.VRNA__Policy_Type__c = policyData.policyCoverageType;
         policy.VRNA__Policy_Number__c = policyData.policyNumber;
         policy.VRNA__Issuing_Carrier__c = policyData.carrier;
-
+        if (String.isNotBlank(policyData.policyId)) {
+            policy.Id = policyData.policyId;
+        }
         if (String.isNotBlank(policyData.effectiveDate)) {
             policy.VRNA__Effective_Date__c = Date.valueOf(policyData.effectiveDate);
         }

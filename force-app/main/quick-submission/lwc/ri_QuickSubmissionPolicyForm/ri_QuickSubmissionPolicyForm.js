@@ -2,7 +2,8 @@ import { LightningElement, api, track } from 'lwc';
 
 export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     @api department;
-
+    
+    _selectedPolicyData;
     @track policyData = {
         policyCoverageType: '',
         policyNumber: '',
@@ -12,6 +13,16 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         policyBoundDate: '',
         premium: ''
     };
+
+    @api
+    get selectedPolicyData() {
+        return this._selectedPolicyData;
+    }
+
+    set selectedPolicyData(value) {
+        this._selectedPolicyData = value;
+        this.updateFormFromSelectedPolicy();
+    }
 
     @track isLoading = false;
 
@@ -47,6 +58,50 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
 
     setFormData(data) {
         this.policyData = { ...data };
+    }
+
+
+
+    updateFormFromSelectedPolicy() {
+        if (this.selectedPolicyData) {
+            // Format dates for input fields
+            const formatDate = (dateString) => {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                return date.toISOString().split('T')[0];
+            };
+
+            this.policyData = {
+                policyCoverageType: this.selectedPolicyData.VRNA__Policy_Type__c || '',
+                carrier: this.selectedPolicyData.VRNA__Issuing_Carrier__c || '',
+                effectiveDate: formatDate(this.selectedPolicyData.VRNA__Effective_Date__c),
+                expirationDate: formatDate(this.selectedPolicyData.VRNA__Expiration_Date__c),
+                policyBoundDate: formatDate(this.selectedPolicyData.Date_Bound__c),
+                policyNumber: this.selectedPolicyData.VRNA__Policy_Number__c || '',
+                premium: this.selectedPolicyData.VRNA__Initial_Premium_Amount__c || ''
+            };
+        } else {
+            // Clear all fields when no policy is selected
+            this.policyData = {
+                policyCoverageType: '',
+                carrier: '',
+                effectiveDate: '',
+                expirationDate: '',
+                policyBoundDate: '',
+                policyNumber: '',
+                premium: ''
+            };
+            
+            this.clearCarrierField();
+
+        }
+    }
+
+    clearCarrierField() {
+        const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrier']");
+		if (recordPicker) {
+			recordPicker.clearSelection();
+		}
     }
 
     // todo : use the api instead of hardcoding the values

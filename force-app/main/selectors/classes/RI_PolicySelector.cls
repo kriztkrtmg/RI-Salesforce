@@ -9,6 +9,8 @@ public with sharing class RI_PolicySelector {
         'VRNA__Account__c',
         'VRNA__Status__c',
         'VRNA__Policy_Number__c',
+        'Date_Bound__c',
+        'VRNA__Initial_Premium_Amount__c',
         'VRNA__Account__r.VRNA__First_Name__c',
         'VRNA__Account__r.VRNA__Last_Name__c',
         'VRNA__Account__r.BillingStreet',
