@@ -11,8 +11,9 @@ import POLICY_TYPE_C from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type_
 import POLICY_OBJECT from "@salesforce/schema/VRNA__Policy__c";
 import LightningConfirm from 'lightning/confirm';
 import { getRecord } from "lightning/uiRecordApi";
+import { NavigationMixin } from 'lightning/navigation';
 
-export default class Ri_CrossSellOpportunities extends LightningElement {
+export default class Ri_CrossSellOpportunities extends NavigationMixin(LightningElement) {
     _recordId;
     @track opportunities = [];
     @track error;
@@ -399,6 +400,22 @@ export default class Ri_CrossSellOpportunities extends LightningElement {
         this.assetLookupResult = null;
         this.assetsFound = false;
         this.isModalOpen = false;
+        
+        // Refresh the page
+        this.refreshPage();
+    }
+
+    /**
+     * @description Refresh the current page
+     */
+    refreshPage() {
+        this[NavigationMixin.Navigate]({
+            type: 'standard__recordPage',
+            attributes: {
+                recordId: this.recordId,
+                actionName: 'view'
+            }
+        });
     }
 
     handleAssetFoundYes() {
