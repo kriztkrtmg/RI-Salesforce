@@ -2,8 +2,8 @@
  * @description       : 
  * @author            : Binod Mishra
  * @group             : 
- * @last modified on  : 08-20-2025
- * @last modified by  : Ranjan Koirala
+ * @last modified on  : 08-27-2025
+ * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -211,7 +211,6 @@ export default class RiDocumentUploader extends LightningElement {
     }
 
     async uploadFilesSequentially(files) {
-        const uploadResults = [];
         let successCount = 0;
         let failureCount = 0;
         const failedFiles = [];

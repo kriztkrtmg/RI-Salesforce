@@ -1,0 +1,147 @@
+.app-container {
+    position: relative;
+    width: 100%;
+    height: 95%;
+    margin: 1rem;
+    overflow: clip;
+}
+
+.loader-overlay {
+    width: 98vw;
+    height: 100vh;
+    background: #fff;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.loader-overlay-text {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -5%);
+    font-size: 1.25rem;
+    color: black;
+    text-align: center;
+}
+
+.iframe-loading {
+    display: none;
+}
+
+.main-section {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+}
+
+.error-overlay {
+    width: 100%;
+    height: 100vh;
+    background: #fff;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 50rem;
+    gap: 1rem;
+}
+.error-overlay p {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #bf3333;
+    text-align: center;
+    text-wrap: balance;
+    max-width: 80%;
+}
+
+.error-overlay-button {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #fff;
+    background-color: #605151;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+}
+
+.error-container {
+    position: absolute;
+    left: 50%;
+    top: 1rem;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0.75rem;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 0.25rem;
+    color: #721c24;
+    z-index: 1000;
+}
+
+.error-content {
+    display: flex;
+    align-items: center;
+    text-wrap: balance;
+}
+
+.error-icon {
+    --sds-c-icon-color-foreground-default: #dc3545;
+}
+
+.error-message {
+    font-weight: 500;
+}
+
+.whole-page-error {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    font-size: 1.2rem;
+    color: #bf3333;
+    z-index: 20;
+    text-align: center;
+    padding: 2rem;
+}
+
+.whole-page-error p {
+    max-width: 80%;
+    text-wrap: balance;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: #bf3333;
+    text-align: center;
+}
+
+.whole-page-error-button {
+    padding: 0.85rem 1.5rem;
+    width: 10rem;
+    border-radius: 999px; /* pill shape */
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.2s,
+        color 0.2s,
+        border 0.2s;
+    outline: none;
+    box-shadow: none;
+    background: #fff;
+    color: #23293b;
+    border: 2px solid #23293b;
+}
+
+.whole-page-error-button:hover {
+    background: #838181;
+}

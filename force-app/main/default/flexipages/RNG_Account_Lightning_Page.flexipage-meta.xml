@@ -1530,6 +1530,19 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_CrossSellOpportunities</componentName>
+                <identifier>c_ri_CrossSellOpportunities2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Record_Type_Name__c}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Individual Account</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>actionNames</name>
                     <valueList>
@@ -4364,6 +4377,13 @@
             <componentInstance>
                 <componentName>ri_serviceCopilot</componentName>
                 <identifier>c_ri_serviceCopilot</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Beta_User_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>

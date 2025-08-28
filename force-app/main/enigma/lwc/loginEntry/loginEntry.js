@@ -509,6 +509,7 @@ export default class LoginEntry extends LightningElement {
 
         // Check if we are in default mode
         const isDefault = !this.isLoginSet || this.isDefaultCredentialEditMode || (!this.hasDefaultCredentialResult && this.parent != 'quotingTool');
+        const shouldShowSubcode = this.subcodeLabel && this.subcodeLabel.trim() !== '';
 
         // Validate basic fields
         if (!this.username || this.username.trim() === '') {
@@ -530,6 +531,12 @@ export default class LoginEntry extends LightningElement {
         // Validate state
         if ((!this.selectedState || this.selectedState === '') && !isDefault) {
             this.showValidationError('state', 'Please select a state');
+            hasErrors = true;
+        }
+
+        // Validate subcode
+        if (shouldShowSubcode && (!this.subcode || this.subcode.trim() === '')) {
+            this.showValidationError('subcode', 'Subcode is required');
             hasErrors = true;
         }
 

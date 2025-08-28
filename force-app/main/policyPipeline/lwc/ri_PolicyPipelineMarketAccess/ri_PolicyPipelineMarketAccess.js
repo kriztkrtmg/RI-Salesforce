@@ -1,13 +1,32 @@
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
 import quoteRushVisibility from "@salesforce/customPermission/RNG_Quoterush_Visibility";
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
+import getSlugToPolicyTypeMap from '@salesforce/apex/Ri_BrizaController.getSlugToPolicyTypeMap';
 
 export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     @api recordId;
     @api actionRow;
-    _yesCount = 0;
-    _totalCount = 0;
-    isLoading = true;
+    @track _yesCount = 0;
+    @track _totalCount = 0;
+    @track isLoading = true;
+    
+
+    connectedCallback() {
+        this.getPolicyMap();
+    }
+
+    async getPolicyMap() {
+        try {
+            this._POLICY_TYPE = await getSlugToPolicyTypeMap();
+        } catch (error) {
+            console.error('Error fetching slug to policy type map:', error);
+            this._POLICY_TYPE = {};
+        }
+    }
+
+    get isBrizaAvailable() {
+        return this.actionRow.VRNA__Department__c === 'Commercial' && this._POLICY_TYPE && Object.values(this._POLICY_TYPE).includes(this.actionRow.VRNA__Policy_Type__c);
+    }
 
     get isRaterAvailable() {
         return true;

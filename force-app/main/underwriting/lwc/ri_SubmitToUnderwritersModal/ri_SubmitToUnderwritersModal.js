@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-20-2025
+ * @last modified on  : 08-27-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -85,6 +85,13 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     { label: '9', value: '9' },
     { label: '10+', value: '10+'}
   ];
+
+  // Document uploader configuration
+  showUploadButton = false;
+  showDocumentType = true;
+  isMultiple = true;
+  isUploadRequired = false;
+  showErrorAndOmissionToggle = false;
 
 
   connectedCallback() {
@@ -203,12 +210,12 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       // Upload documents if any are selected
       const documentUploader = this.template.querySelector('c-ri_document-uploader');
       
-      // Check if there are files to upload
-      const hasFiles = documentUploader && 
-                      documentUploader.selectedFiles && 
-                      documentUploader.selectedFiles.length > 0;
+      // Update the document uploader's recordId to use the submission ID
+      if (documentUploader) {
+        documentUploader.recordId = this.submissionId;
+      }
       
-      if (hasFiles) {
+      if (documentUploader) {
         try {
           // Upload the documents (recordId will be automatically updated via the getter)
           await documentUploader.uploadAllFiles();
@@ -218,7 +225,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
         } catch (uploadError) {
           console.error('Document upload error:', uploadError);
           // Success message for submission but document upload failed
-          this.showToast('Success', 'Underwriting submission created successfully (document upload failed)', 'success');
+          this.showToast('Success', 'Underwriting submission created successfully', 'success');
         }
       } else {
          // Success message for submission with no documents to upload
