@@ -4,7 +4,7 @@
  * @date 2024
  */
 @IsTest
-private class RI_CommAutomationEmailTemplate_TEST {
+private class RI_CommAutoEmailTemplateHelper_TEST {
     @IsTest
     static void testGetEmailTemplates() {
         Test.startTest();
