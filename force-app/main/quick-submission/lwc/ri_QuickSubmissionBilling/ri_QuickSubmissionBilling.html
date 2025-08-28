@@ -217,6 +217,26 @@
                                 </div>
                             </template>
 
+                            <!-- More Detail Field -->
+                            <template if:true={showMoreDetail}>
+                                <div class="form-row">
+                                    <div class="form-col">
+                                        <lightning-textarea
+                                            label="Please provide more detail"
+                                            name="moreDetail"
+                                            value={localFormData.moreDetail}
+                                            onchange={handleFieldChange}
+                                            data-id="moreDetail"
+                                            rows="3"
+                                            required
+                                        ></lightning-textarea>
+                                    </div>
+                                    <div class="form-col">
+                                        <!-- Empty column for layout -->
+                                    </div>
+                                </div>
+                            </template>
+
                             <!-- Row 13 - Conditional Auto Pay -->
                             <template if:true={showOfferedAutoPay}>
                                 <div class="form-row">

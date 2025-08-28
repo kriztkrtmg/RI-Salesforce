@@ -19,6 +19,7 @@ import INITIAL_AMOUNT_COLLECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.I
 import VRNA__CUSTOM_FEE_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Custom_Fee_2__c';
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
 import DETAILED_OPERATION_DESCRIPTIONS_FIELD from '@salesforce/schema/VRNA__Policy__c.Detailed_Operation_Descriptions__c';
+import PLEASE_PROVIDE_MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c.Please_provide_more_detail__c';
 
 export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
@@ -46,7 +47,8 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         offered300KPersonalLiabilityLimit: '',
         insuredPrefer100KOrCarrierLimit: '',
         detailedOperationsDescription: '',
-        offeredAutoPayDeclinedByInsured: ''
+        offeredAutoPayDeclinedByInsured: '',
+        moreDetail: ''
     };
 
     @track isLoading = false;
@@ -176,6 +178,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 insuredPrefer100KOrCarrierLimit: this.policy.Insured_Prefer_100K_or_Carrier_Limit__c || '',
                 offeredAutoPayDeclinedByInsured: this.policy.Offered_Auto_Pay_Declined_by_Insured__c || '',
                 issuingCarrierId: this.policy.VRNA__Issuing_Carrier__c || '',
+                moreDetail: this.policy.Please_provide_more_detail__c || ''
             };
         }
     }
@@ -285,6 +288,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 [PAYMENT_METHOD_FIELD.fieldApiName]: this.localFormData.paymentMethod,
                 [PAY_MODE_FIELD.fieldApiName]: this.localFormData.payMode,
                 [DETAILED_OPERATION_DESCRIPTIONS_FIELD.fieldApiName]: this.localFormData.detailedOperationsDescription,
+                [PLEASE_PROVIDE_MORE_DETAIL_FIELD.fieldApiName]: this.localFormData.moreDetail
             };
 
             if (this.showPostBindInspectionRequired) {
