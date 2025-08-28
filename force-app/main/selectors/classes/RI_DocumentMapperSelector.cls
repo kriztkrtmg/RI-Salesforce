@@ -22,6 +22,7 @@ public with sharing class RI_DocumentMapperSelector {
         'Document_Label__c',
         'VDocs_GenCode__c',
         'Description__c',
+        'Is_Applicable_For_All_Types__c',
         'Corresponding_Field_API_Name__c',
         'Esign_Requested__c',
         'Customer_Facing__c'

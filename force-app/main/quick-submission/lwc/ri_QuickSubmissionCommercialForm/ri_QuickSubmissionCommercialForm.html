@@ -83,16 +83,8 @@
                     value={accountData.businessPhone}
                     onchange={handleAccountFieldChange}
                     type="tel"
-                ></lightning-input>
-
-                <lightning-input
-                    data-id="mobilePhone"
-                    label="Mobile Phone"
-                    name="mobilePhone"
-                    value={accountData.mobilePhone}
-                    onchange={handleAccountFieldChange}
-                    type="tel"
-                    message-when-value-missing="Mobile Phone Number is required"
+                    required
+                    message-when-value-missing="Business Phone is required"
                 ></lightning-input>
 
                 <div class="field-full-width">
@@ -131,6 +123,15 @@
                     onchange={handleAccountFieldChange}
                     required
                     message-when-value-missing="Last Name is required"
+                ></lightning-input>
+
+                <lightning-input
+                    data-id="mobilePhone"
+                    label="Mobile Phone"
+                    name="mobilePhone"
+                    value={accountData.mobilePhone}
+                    onchange={handleAccountFieldChange}
+                    type="tel"
                 ></lightning-input>
 
                 <lightning-input

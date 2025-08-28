@@ -301,10 +301,8 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             }
             
             updateRecord({ fields: fields })
-                .then((updated) => {
+                .then(() => {
                     this.showToast('Success', 'Billing information saved successfully', 'success');
-
-                    // Dispatch the billing complete event with policy object
                     this.dispatchEvent(new CustomEvent('billingcomplete', {
                         detail: fields
                     }));

@@ -63,9 +63,9 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             }
             
             this.showToast("Success", message, "success");
-            this.currentStepIndex = 3; // Move to Summary step instead of navigating away
+            this.currentStepIndex = 3;
         } else {
-            this.showToast("Error", "Failed to finalize policy: " + error, "error");
+            this.showToast("Error", "Failed to submit policy: " + error, "error");
         }
     }
 

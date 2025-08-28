@@ -1,10 +1,28 @@
 .form-container {
     display: flex;
-    row-gap: 12px;
     flex-direction: column;
-    max-width: 800px;
+    gap: 12px;
     margin-bottom: 80px;
-    margin-top: 1.5rem;
+}
+
+.form-content {
+    display: flex;
+    flex-direction: row;
+    gap: 1.6rem;
+}
+
+.left-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    flex: 2;
+}
+
+.right-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    flex: 1;
 }
 
 .form-title {
@@ -137,4 +155,15 @@ lightning-helptext {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px 24px;
+}
+
+.note-container {
+    background: #f5f7fa;
+    border: 1px solid #d1d6e5;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.note {
+    font-size: 14px;
 }

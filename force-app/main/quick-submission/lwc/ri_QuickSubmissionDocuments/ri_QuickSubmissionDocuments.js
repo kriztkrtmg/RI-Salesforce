@@ -1,4 +1,4 @@
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
 import { createRecord, updateRecord } from 'lightning/uiRecordApi';
 
 export default class RiQuickSubmissionDocuments extends LightningElement {
@@ -6,9 +6,12 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
     @api policy;
 
     isProposalCreated = false;
+    @track isSubmitting = false;
 
-    async handleDocumentsComplete(event) {
+    async handleDocumentsComplete() {
         try {
+            this.isSubmitting = true;
+            
             if(!this.isProposalCreated) {
                 await this.createProposedCarrier();
                 this.isProposalCreated = true;
@@ -35,6 +38,8 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
                     },
                 })
             );
+        } finally {
+            this.isSubmitting = false;
         }
     }
 
