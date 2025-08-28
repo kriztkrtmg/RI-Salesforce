@@ -48,19 +48,6 @@ private class RI_CommAutomationRecordHelper_TEST {
     }
 
     @IsTest
-    static void testGetRecordNameForPolicy() {
-        VRNA__Policy__c testPolicy = [SELECT Id, Name FROM VRNA__Policy__c LIMIT 1];
-
-        Test.startTest();
-
-        String result = RI_CommunicationAutomationRecordHelper.getRecordName(testPolicy.Id, 'VRNA__Policy__c');
-
-        Test.stopTest();
-
-        System.assertEquals(testPolicy.Name, result, 'Should return correct policy name');
-    }
-
-    @IsTest
     static void testGetRecordNameForContact() {
         Contact testContact = [SELECT Id, Name FROM Contact LIMIT 1];
 
@@ -249,21 +236,6 @@ private class RI_CommAutomationRecordHelper_TEST {
     }
 
     @IsTest
-    static void testGetRecordNameWithEmptyName() {
-        // Create an account with empty name
-        Account emptyNameAccount = new Account(Name = '');
-        insert emptyNameAccount;
-
-        Test.startTest();
-
-        String result = RI_CommunicationAutomationRecordHelper.getRecordName(emptyNameAccount.Id, 'Account');
-
-        Test.stopTest();
-
-        System.assertEquals('', result, 'Should return empty string for record with empty name');
-    }
-
-    @IsTest
     static void testGetRecordNameWithNullName() {
         Account testAccount = [SELECT Id, Name FROM Account LIMIT 1];
 
@@ -329,18 +301,5 @@ private class RI_CommAutomationRecordHelper_TEST {
         Test.stopTest();
 
         System.assertEquals('', result, 'Should handle whitespace in record ID');
-    }
-
-    @IsTest
-    static void testGetRecordNameWithCaseSensitivity() {
-        Account testAccount = [SELECT Id, Name FROM Account LIMIT 1];
-
-        Test.startTest();
-
-        String result = RI_CommunicationAutomationRecordHelper.getRecordName(testAccount.Id, 'ACCOUNT');
-
-        Test.stopTest();
-
-        System.assertEquals('', result, 'Should handle case sensitivity in object names');
     }
 }

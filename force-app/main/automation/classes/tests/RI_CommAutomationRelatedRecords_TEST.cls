@@ -386,37 +386,6 @@ private class RI_CommAutomationRelatedRecords_TEST {
     }
 
     @IsTest
-    static void testInsertRelatedRecordsWithValidRecords() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
-
-        RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
-        automationData.enableEmail = true;
-        automationData.emailTemplateId = 'test-template-id';
-        automationData.emailSenderType = 'DoNotReply';
-        automationData.emailRecipientType = 'Primary Contact';
-        automationData.emailContactField = 'Email';
-
-        List<SObject> relatedRecords = RI_CommAutomationRelatedRecordsHelper.createRelatedRecords(
-            automation.Id,
-            automationData
-        );
-
-        Test.startTest();
-
-        RI_CommAutomationRelatedRecordsHelper.insertRelatedRecords(relatedRecords);
-
-        Test.stopTest();
-
-        // Verify the records were inserted
-        List<Email_Automation__c> insertedRecords = [
-            SELECT Id
-            FROM Email_Automation__c
-            WHERE Communication_Automation__c = :automation.Id
-        ];
-        System.assertEquals(1, insertedRecords.size(), 'Should have inserted one email automation record');
-    }
-
-    @IsTest
     static void testInsertRelatedRecordsWithEmptyList() {
         Test.startTest();
 

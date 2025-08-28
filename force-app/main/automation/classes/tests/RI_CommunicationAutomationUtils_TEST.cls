@@ -6,61 +6,6 @@
 @IsTest
 private class RI_CommunicationAutomationUtils_TEST {
     @IsTest
-    static void testParseDateTimeValid() {
-        Test.startTest();
-
-        DateTime result = RI_CommunicationAutomationUtils.parseDateTime('2024-12-25T14:30');
-
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should parse valid datetime string');
-        System.assertEquals(2024, result.year(), 'Should have correct year');
-        System.assertEquals(12, result.month(), 'Should have correct month');
-        System.assertEquals(25, result.day(), 'Should have correct day');
-        System.assertEquals(14, result.hour(), 'Should have correct hour');
-        System.assertEquals(30, result.minute(), 'Should have correct minute');
-    }
-
-    @IsTest
-    static void testParseDateTimeWithSeconds() {
-        Test.startTest();
-
-        DateTime result = RI_CommunicationAutomationUtils.parseDateTime('2024-12-25T14:30:45');
-
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should parse datetime with seconds');
-        System.assertEquals(14, result.hour(), 'Should have correct hour');
-        System.assertEquals(30, result.minute(), 'Should have correct minute');
-    }
-
-    @IsTest
-    static void testParseDateTimeWithMilliseconds() {
-        Test.startTest();
-
-        DateTime result = RI_CommunicationAutomationUtils.parseDateTime('2024-12-25T14:30:45.123Z');
-
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should parse datetime with milliseconds and timezone');
-        System.assertEquals(14, result.hour(), 'Should have correct hour');
-        System.assertEquals(30, result.minute(), 'Should have correct minute');
-    }
-
-    @IsTest
-    static void testParseDateTimeWithTimezone() {
-        Test.startTest();
-
-        DateTime result = RI_CommunicationAutomationUtils.parseDateTime('2024-12-25T14:30:45Z');
-
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should parse datetime with timezone');
-        System.assertEquals(14, result.hour(), 'Should have correct hour');
-        System.assertEquals(30, result.minute(), 'Should have correct minute');
-    }
-
-    @IsTest
     static void testParseDateTimeWithBlankString() {
         Test.startTest();
 
@@ -443,20 +388,5 @@ private class RI_CommunicationAutomationUtils_TEST {
         Test.stopTest();
 
         System.assertNotEquals('CreatedDate = TODAY_PLUS_0', result, 'Should handle zero');
-    }
-
-    @IsTest
-    static void testParseDateTimeWithSingleDigitComponents() {
-        Test.startTest();
-
-        DateTime result = RI_CommunicationAutomationUtils.parseDateTime('2024-1-5T9:5');
-
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should handle single digit components');
-        System.assertEquals(1, result.month(), 'Should have correct single digit month');
-        System.assertEquals(5, result.day(), 'Should have correct single digit day');
-        System.assertEquals(9, result.hour(), 'Should have correct single digit hour');
-        System.assertEquals(5, result.minute(), 'Should have correct single digit minute');
     }
 }

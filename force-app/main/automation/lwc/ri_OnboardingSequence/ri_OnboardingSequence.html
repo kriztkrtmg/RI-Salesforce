@@ -98,7 +98,7 @@
                                                 </div>
                                                 <div class="dropdown-item" onclick={handleTriggerNow} data-id={automation.id}>
                                                     <lightning-icon icon-name="utility:play" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                                    Trigger Right Now
+                                                    Run Automation
                                                 </div>
                                             </div>
                                         </template>
@@ -364,7 +364,7 @@
                             <div class="slds-form-element slds-m-bottom_medium">
                                 <label class="slds-form-element__label" for="triggerReason">
                                     <abbr class="slds-required" title="required">*</abbr>
-                                    Trigger Reason
+                                    Reason
                                 </label>
                                 <div class="slds-form-element__control">
                                     <lightning-textarea
@@ -390,10 +390,9 @@
                             </div>
                             <div class="slds-box slds-box_xx-small slds-theme_success">
                                 <ul class="slds-list_dotted slds-m-left_medium">
-                                    <li>A temporary automation will be created for this record only</li>
+                                    <li>The original automation will be skipped for this record</li>
                                     <li>The automation will execute immediately</li>
-                                    <li>All email, SMS, and task actions will be triggered</li>
-                                    <li>The temporary automation will be deactivated after execution</li>
+                                    <li>Any email, SMS, or task actions will be triggered for this record</li>
                                 </ul>
                             </div>
                         </div>

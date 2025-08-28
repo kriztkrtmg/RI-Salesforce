@@ -31,22 +31,4 @@ public with sharing class RI_CommAutomationOptionsController {
     public static List<Map<String, Object>> getPolicyFieldOptions() {
         return RI_CommunicationAutomationFieldHelper.getPolicyFieldOptions();
     }
-
-    /**
-     * @description Returns a list of agents for selection
-     * @return List<Map<String, String>> List of agent options
-     */
-    @AuraEnabled(cacheable=true)
-    public static List<Map<String, String>> getAgentOptions() {
-        return RI_CommAutomationOptionsHelper.getAgentOptions();
-    }
-
-    /**
-     * @description Returns a list of agencies for selection
-     * @return List<Map<String, String>> List of agency options
-     */
-    @AuraEnabled(cacheable=true)
-    public static List<Map<String, String>> getAgencyOptions() {
-        return RI_CommAutomationOptionsHelper.getAgencyOptions();
-    }
 }

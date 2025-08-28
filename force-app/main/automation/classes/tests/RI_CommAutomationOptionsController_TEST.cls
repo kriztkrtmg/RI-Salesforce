@@ -78,36 +78,6 @@ private class RI_CommAutomationOptionsController_TEST {
     }
 
     @IsTest
-    static void testGetAgentOptions() {
-        User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
-
-        System.runAs(testUser) {
-            Test.startTest();
-            List<Map<String, String>> agentOptions = RI_CommAutomationOptionsController.getAgentOptions();
-            Test.stopTest();
-
-            // Verify agent options were retrieved
-            System.assertNotEquals(null, agentOptions, 'Agent options should not be null');
-            // Note: In test context, there might not be any agents, so we just verify the method doesn't throw an exception
-        }
-    }
-
-    @IsTest
-    static void testGetAgencyOptions() {
-        User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
-
-        System.runAs(testUser) {
-            Test.startTest();
-            List<Map<String, String>> agencyOptions = RI_CommAutomationOptionsController.getAgencyOptions();
-            Test.stopTest();
-
-            // Verify agency options were retrieved
-            System.assertNotEquals(null, agencyOptions, 'Agency options should not be null');
-            // Note: In test context, there might not be any agencies, so we just verify the method doesn't throw an exception
-        }
-    }
-
-    @IsTest
     static void testGetEmailTemplatesWithCacheable() {
         User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
 
@@ -136,38 +106,6 @@ private class RI_CommAutomationOptionsController_TEST {
 
             // Verify both calls return the same result (cached)
             System.assertEquals(fieldOptions1.size(), fieldOptions2.size(), 'Cached results should be the same');
-        }
-    }
-
-    @IsTest
-    static void testGetAgentOptionsWithCacheable() {
-        User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
-
-        System.runAs(testUser) {
-            Test.startTest();
-            // Test that the cacheable method works
-            List<Map<String, String>> agentOptions1 = RI_CommAutomationOptionsController.getAgentOptions();
-            List<Map<String, String>> agentOptions2 = RI_CommAutomationOptionsController.getAgentOptions();
-            Test.stopTest();
-
-            // Verify both calls return the same result (cached)
-            System.assertEquals(agentOptions1.size(), agentOptions2.size(), 'Cached results should be the same');
-        }
-    }
-
-    @IsTest
-    static void testGetAgencyOptionsWithCacheable() {
-        User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
-
-        System.runAs(testUser) {
-            Test.startTest();
-            // Test that the cacheable method works
-            List<Map<String, String>> agencyOptions1 = RI_CommAutomationOptionsController.getAgencyOptions();
-            List<Map<String, String>> agencyOptions2 = RI_CommAutomationOptionsController.getAgencyOptions();
-            Test.stopTest();
-
-            // Verify both calls return the same result (cached)
-            System.assertEquals(agencyOptions1.size(), agencyOptions2.size(), 'Cached results should be the same');
         }
     }
 }

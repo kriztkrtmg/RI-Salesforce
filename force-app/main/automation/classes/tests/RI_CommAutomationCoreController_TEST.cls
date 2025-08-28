@@ -104,7 +104,7 @@ private class RI_CommAutomationCoreController_TEST {
                     automationData.automationName = 'Updated Test Automation';
                     automationData.description = 'Updated description';
                     automationData.enableSMS = true;
-                    automationData.smsTemplate = 'test-sms-template';
+                    automationData.smsTemplate = '00X000000000001';
 
                     String updatedAutomationId = RI_CommAutomationCoreController.updateAutomation(
                         automationId,
