@@ -27,6 +27,11 @@ public with sharing class RI_DocumentMapperController {
         public String description { get; set; }
 
         /**
+         * @description Whether the document should be requested via esign
+         */
+        public Boolean esignRequested { get; set; }
+
+        /**
          * @description Constructor to initialize the DTO with a `Document_Mapper__c` record.
          *
          * @param record Document_Mapper__c record to map data from.
@@ -35,6 +40,7 @@ public with sharing class RI_DocumentMapperController {
             this.label = record.Document_Label__c;
             this.gencode = record.VDocs_GenCode__c;
             this.description = record.Description__c;
+            this.esignRequested = record.Esign_Requested__c;
         }
     }
 
@@ -88,7 +94,7 @@ public with sharing class RI_DocumentMapperController {
      * @return A list of Document_Mapper__c records matching the criteria.
      */
     @AuraEnabled(cacheable=true)
-    public static List<Document_Mapper__c> getDocumentMapperByDepartmentByPolicyType(
+    public static List<Document_Mapper__c> getDocumentMapperForCustomer(
         String sObjectType,
         String departmentType,
         String policyType
@@ -102,7 +108,8 @@ public with sharing class RI_DocumentMapperController {
                     departmentType,
                     policyType
                 );
-                return records;
+
+                return filterCustomerFacingRecords(records);
             } else {
                 // Return an empty list if any parameter is null
                 return new List<Document_Mapper__c>();
@@ -114,7 +121,7 @@ public with sharing class RI_DocumentMapperController {
     }
 
     /**
-     * Fetches document mappings based on a list of document labels.
+     * @description Fetches document mappings based on a list of document labels.
      *
      * @param docTypes A list of document labels to fetch mappings for.
      * @return A map of document label and its corresponding DocumentMapperDTO objects containing document details.
@@ -135,5 +142,24 @@ public with sharing class RI_DocumentMapperController {
             // Return an empty map if input is null or empty
             return new Map<String, DocumentMapperDTO>();
         }
+    }
+
+    /**
+     * @description Filters customer facing records from a list of Document_Mapper__c records.
+     *
+     * @param records List of Document_Mapper__c records to filter.
+     * @return A list of Document_Mapper__c records that are customer facing.
+     */
+    private static List<Document_Mapper__c> filterCustomerFacingRecords(List<Document_Mapper__c> records) {
+        List<Document_Mapper__c> customerFacingRecords = new List<Document_Mapper__c>();
+        for (Document_Mapper__c record : records) {
+            if (
+                record.Is_Applicable_For_All_Types__c ||
+                (record.Customer_Facing__c == true && String.isNotBlank(record.Description__c))
+            ) {
+                customerFacingRecords.add(record);
+            }
+        }
+        return customerFacingRecords;
     }
 }

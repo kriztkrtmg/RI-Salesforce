@@ -1,7 +1,7 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { updateRecord } from 'lightning/uiRecordApi';
-import getDocumentMapperByDepartmentByPolicyType from '@salesforce/apex/RI_DocumentMapperController.getDocumentMapperByDepartmentByPolicyType';
+import getDocumentMapperForCustomer from '@salesforce/apex/RI_DocumentMapperController.getDocumentMapperForCustomer';
 import getUploadedDocuments from '@salesforce/apex/RI_DocumentUploadController.searchDocuments';
 import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
 import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
@@ -118,7 +118,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   }
 
   // Get document requirements based on department and policy type
-  @wire(getDocumentMapperByDepartmentByPolicyType, {
+  @wire(getDocumentMapperForCustomer, {
     sObjectType: "VRNA__Policy__c",
     departmentType: "$policy.VRNA__Department__c",
     policyType: "$policy.VRNA__Policy_Type__c"
