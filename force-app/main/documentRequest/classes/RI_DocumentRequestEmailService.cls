@@ -80,6 +80,7 @@ public with sharing class RI_DocumentRequestEmailService {
             Logger.saveLog();
         } catch (Exception ex) {
             Logger.error('Error in sendDocumentRequestEmails: ' + ex.getMessage(), ex);
+        } finally {
             Logger.saveLog();
         }
     }
@@ -153,6 +154,8 @@ public with sharing class RI_DocumentRequestEmailService {
                     tempContactsToDelete.size() +
                     ' temporary contacts to preserve activity tracking'
             );
+        } else {
+            Logger.info('No temporary contacts to clean up');
         }
     }
 
@@ -206,23 +209,8 @@ public with sharing class RI_DocumentRequestEmailService {
         email.setTreatTargetObjectAsRecipient(false);
         email.setTemplateId(uwTemplateId);
         email.setwhatId(docRequest.id);
-
-        // Always create a contact for UW emails to ensure proper activity tracking
-        Contact emailContact;
-        if (String.isNotBlank(recipient.contactId)) {
-            // Use existing contact
-            emailContact = [SELECT Id, FirstName, LastName, Email FROM Contact WHERE Id = :recipient.contactId LIMIT 1];
-            Logger.info('Using existing user contact for UW email: ' + recipient.contactId);
-        } else {
-            // Create temporary contact for proper activity tracking
-            emailContact = createTemporaryContact(recipient.name, recipient.email);
-            insert emailContact;
-            tempContactsToDelete.add(emailContact);
-            Logger.info('Created temporary contact for UW email: ' + emailContact.Id);
-        }
-
-        email.setTargetObjectId(emailContact.Id);
         email.setSaveAsActivity(true);
+        email.setTargetObjectId(recipient.contactId);
 
         Logger.info(
             'Sending UW document request email to submitted user: ' +
