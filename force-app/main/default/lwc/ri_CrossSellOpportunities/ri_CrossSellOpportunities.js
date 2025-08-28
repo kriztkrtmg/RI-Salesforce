@@ -36,6 +36,9 @@ export default class Ri_CrossSellOpportunities extends LightningElement {
     @track modalSuccess = ''; // For showing modal success messages
     @track accountLookedUp = false; // Track if account has been looked up
     @track isFindAssetsLoading = false; // Track loading state for Find Assets button
+    @track isAssetLookupMode = false; // Track if modal is in asset lookup mode
+    @track assetLookupResult = null; // Store asset lookup result
+    @track assetsFound = false; // Track if assets were found
     housePolicy = false;
     activeAMPolicy = false;
     activeProducerAccount = false;
@@ -154,7 +157,9 @@ export default class Ri_CrossSellOpportunities extends LightningElement {
     }
 
     get modalTitle() {
-        if (this.modalSuccess && this.modalSuccess.includes('deleted')) {
+        if (this.isAssetLookupMode) {
+            return 'Asset Lookup';
+        } else if (this.modalSuccess && this.modalSuccess.includes('deleted')) {
             return 'Delete Confirmation';
         } else if (this.modalError && this.modalError.includes('deleting')) {
             return 'Delete Error';
@@ -269,6 +274,7 @@ export default class Ri_CrossSellOpportunities extends LightningElement {
     handleNew() {
         this.modalError = '';
         this.modalSuccess = '';
+        this.isAssetLookupMode = false;
         this.sourceType = this.recordId.startsWith('001') ? 'Account' : 'Policy';
         this.currentOpportunity = {
             Master_Account__c: this.recordId.startsWith('001') ? this.recordId : this.masterAccount,
@@ -287,20 +293,41 @@ export default class Ri_CrossSellOpportunities extends LightningElement {
             return;
         }
 
+        // Open modal immediately with loading state
+        this.isAssetLookupMode = true;
+        this.modalError = '';
+        this.modalSuccess = '';
+        this.assetLookupResult = null;
+        this.assetsFound = false;
+        this.isModalOpen = true;
         this.isFindAssetsLoading = true;
+
         try {
             const lookupResult = await lookupDetailsForAccount({ accountId: this.accountId });
 
-            if (lookupResult) {
+            this.assetLookupResult = lookupResult;
+            
+            if (lookupResult === true) {
+                this.assetsFound = true;
                 this.accountLookedUp = true;
-
-                this.modalSuccess = 'Account lookup completed successfully. You can now create cross-sell opportunities.';
-                this.handleNew();
+            } else if (lookupResult === false) {
+                this.assetsFound = false;
+                this.accountLookedUp = true;
             } else {
-                console.error('Lookup failed for account:', this.accountId);
+                // Handle unexpected result
+                this.modalError = 'Unexpected response from asset lookup service.';
             }
         } catch (error) {
             console.error('Error during account lookup:', error);
+            let errorMessage = 'Error during asset lookup: ';
+            if (error.body && error.body.message) {
+                errorMessage += error.body.message;
+            } else if (error.message) {
+                errorMessage += error.message;
+            } else {
+                errorMessage += 'Unknown error occurred.';
+            }
+            this.modalError = errorMessage;
         } finally {
             this.isFindAssetsLoading = false;
         }
@@ -368,7 +395,20 @@ export default class Ri_CrossSellOpportunities extends LightningElement {
         this.infoValue = false;
         this.modalError = ''; // Clear any error messages
         this.modalSuccess = ''; // Clear any success messages
+        this.isAssetLookupMode = false; // Reset asset lookup mode
+        this.assetLookupResult = null;
+        this.assetsFound = false;
         this.isModalOpen = false;
+    }
+
+    handleAssetFoundYes() {
+        // User wants to create cross-sell opportunity
+        this.handleNew();
+    }
+
+    handleAssetFoundNo() {
+        // User doesn't want to create cross-sell opportunity, close modal
+        this.handleModalClose();
     }
 
     checkIfDateInThePast(date) {

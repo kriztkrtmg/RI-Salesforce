@@ -28,29 +28,79 @@
                     <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">{modalTitle}</h2>
                 </header>
                 <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
-                    <!-- Success Message Display -->
-                    <template if:true={modalSuccess}>
-                        <div class="success-message">
-                            <div class="success-container">
-                                <lightning-icon icon-name="utility:success" size="x-small"
-                                    class="slds-m-right_x-small success-icon"></lightning-icon>
-                                <span class="success-text">{modalSuccess}</span>
+                    <!-- Asset Lookup Mode Content -->
+                    <template if:true={isAssetLookupMode}>
+                        <!-- Loading State -->
+                        <template if:true={isFindAssetsLoading}>
+                            <div class="slds-align_absolute-center slds-p-around_large">
+                                <lightning-spinner alternative-text="Looking up assets..." size="medium"></lightning-spinner>
+                                <p class="slds-text-align_center slds-m-top_medium">Looking up assets for this account...</p>
                             </div>
-                        </div>
+                        </template>
+
+                        <!-- Assets Found - Success with true -->
+                        <template if:true={assetsFound}>
+                            <template if:false={isFindAssetsLoading}>
+                                <div class="slds-text-align_center slds-p-around_medium">
+                                    <lightning-icon icon-name="utility:success" size="large" class="slds-m-bottom_medium" variant="success"></lightning-icon>
+                                    <h3 class="slds-text-heading_medium slds-m-bottom_medium">Opportunity Alert!</h3>
+                                    <p class="slds-text-body_regular slds-m-bottom_large">
+                                        Vehicles or a house matched to this account — let's turn them into more sales and boost your commission. Log a cross-sell now?
+                                    </p>
+                                </div>
+                            </template>
+                        </template>
+
+                        <!-- No Assets Found - Success with false -->
+                        <template if:true={accountLookedUp}>
+                            <template if:false={assetsFound}>
+                                <template if:false={isFindAssetsLoading}>
+                                    <div class="slds-text-align_center slds-p-around_medium">
+                                        <lightning-icon icon-name="utility:info" size="large" class="slds-m-bottom_medium" variant="warning"></lightning-icon>
+                                        <h3 class="slds-text-heading_medium slds-m-bottom_medium">No Assets Found</h3>
+                                        <p class="slds-text-body_regular">
+                                            Oops! Could not find any Assets while looking up. You can add assets manually if we missed any.
+                                        </p>
+                                    </div>
+                                </template>
+                            </template>
+                        </template>
+
+                        <!-- Error State -->
+                        <template if:true={modalError}>
+                            <div class="slds-text-align_center slds-p-around_medium">
+                                <lightning-icon icon-name="utility:error" size="large" class="slds-m-bottom_medium" variant="error"></lightning-icon>
+                                <h3 class="slds-text-heading_medium slds-m-bottom_medium">Error</h3>
+                                <p class="slds-text-body_regular">{modalError}</p>
+                            </div>
+                        </template>
                     </template>
 
-                    <!-- Error Message Display -->
-                    <template if:true={modalError}>
-                        <div class="submission-error">
-                            <div class="error-container">
-                                <lightning-icon icon-name="utility:error" size="x-small"
-                                    class="slds-m-right_x-small error-icon"></lightning-icon>
-                                <span class="error-message">{modalError}</span>
+                    <!-- Regular Modal Content (Cross-sell form) -->
+                    <template if:false={isAssetLookupMode}>
+                        <!-- Success Message Display -->
+                        <template if:true={modalSuccess}>
+                            <div class="success-message">
+                                <div class="success-container">
+                                    <lightning-icon icon-name="utility:success" size="x-small"
+                                        class="slds-m-right_x-small success-icon"></lightning-icon>
+                                    <span class="success-text">{modalSuccess}</span>
+                                </div>
                             </div>
-                        </div>
-                    </template>
+                        </template>
 
-                    <template if:false={isDeleteMessage}>
+                        <!-- Error Message Display -->
+                        <template if:true={modalError}>
+                            <div class="submission-error">
+                                <div class="error-container">
+                                    <lightning-icon icon-name="utility:error" size="x-small"
+                                        class="slds-m-right_x-small error-icon"></lightning-icon>
+                                    <span class="error-message">{modalError}</span>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template if:false={isDeleteMessage}>
                         <lightning-combobox label="Policy Type" value={currentOpportunity.Policy_Type__c}
                             options={policyTypeOptions} onchange={handleInputChange} data-field="Policy_Type__c"
                             required class="slds-m-bottom_small"></lightning-combobox>
@@ -116,14 +166,48 @@
                                 class="slds-m-bottom_small"></lightning-combobox>
                         </template>
                     </template>
+                    </template>
                 </div>
                 <footer class="slds-modal__footer">
-                    <template if:true={isDeleteMessage}>
-                        <button class="slds-button slds-button_neutral" onclick={handleModalClose}>Close</button>
+                    <!-- Asset Lookup Mode Buttons -->
+                    <template if:true={isAssetLookupMode}>
+                        <!-- Loading state - no buttons -->
+                        <template if:true={isFindAssetsLoading}>
+                            <!-- No buttons during loading -->
+                        </template>
+                        
+                        <!-- Assets Found - Show Yes/No buttons -->
+                        <template if:true={assetsFound}>
+                            <template if:false={isFindAssetsLoading}>
+                                <button class="slds-button slds-button_neutral" onclick={handleAssetFoundNo}>No</button>
+                                <button class="slds-button slds-button_brand" onclick={handleAssetFoundYes}>Yes</button>
+                            </template>
+                        </template>
+
+                        <!-- No Assets Found or Error - Show Close button -->
+                        <template if:false={assetsFound}>
+                            <template if:false={isFindAssetsLoading}>
+                                <button class="slds-button slds-button_neutral" onclick={handleModalClose}>Close</button>
+                            </template>
+                        </template>
+
+                        <!-- Error State - Show Close button -->
+                        <template if:true={modalError}>
+                            <template if:false={isFindAssetsLoading}>
+                                <button class="slds-button slds-button_neutral" onclick={handleModalClose}>Close</button>
+                            </template>
+                        </template>
                     </template>
-                    <template if:false={isDeleteMessage}>
-                        <button class="slds-button slds-button_neutral" onclick={handleModalClose}>Cancel</button>
-                        <button class="slds-button slds-button_brand" onclick={handleSave}>Save</button>
+
+                    <!-- Regular Modal Buttons -->
+                    <template if:false={isAssetLookupMode}>
+                        <template if:true={isDeleteMessage}>
+                            <button class="slds-button slds-button_neutral" onclick={handleModalClose}>Close</button>
+                        </template>
+                        <template if:false={isDeleteMessage}>
+                            <button class="slds-button slds-button_neutral" onclick={handleModalClose}>Cancel</button>
+                            <button class="slds-button slds-button_brand" onclick={handleSave}>Save</button>
+                        </template>
                     </template>
                 </footer>
             </div>

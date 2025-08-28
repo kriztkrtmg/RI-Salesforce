@@ -75,7 +75,7 @@ public with sharing class RI_Account_Lookup_Service {
      * @return boolean
      */
     private static boolean persistPropertyData(RI_Lookup_Property_Response_DTO propertyResponse, String accountId) {
-        if (propertyResponse == null) {
+        if (propertyResponse == null || !checkIfPropertyDataValidToPersist(propertyResponse)) {
             return false;
         }
 
@@ -90,12 +90,64 @@ public with sharing class RI_Account_Lookup_Service {
      * @return boolean
      */
     private static boolean persistAutoData(RI_Lookup_Auto_Prefill_Response_DTO autoResponse, String accountId) {
-        if (autoResponse == null) {
+        if (autoResponse == null || !checkIfAutoDataValidToPersist(autoResponse)) {
             return false;
         }
 
         RI_LookupPersistAutoData.persistAutoPrefillDetails(autoResponse, accountId);
         return true;
+    }
+
+    /**
+     * @description check if auto data is valid to persist
+     * @param autoResponse
+     * @return boolean
+     */
+    private static boolean checkIfAutoDataValidToPersist(RI_Lookup_Auto_Prefill_Response_DTO autoResponse) {
+        if (autoResponse == null) {
+            return false;
+        }
+
+        if (autoResponse.vehicles == null || autoResponse.vehicles.size() == 0) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * @description check if property data is valid to persist
+     * @param propertyResponse
+     * @return boolean
+     */
+    private static boolean checkIfPropertyDataValidToPersist(RI_Lookup_Property_Response_DTO propertyResponse) {
+        if (propertyResponse == null) {
+            return false;
+        }
+
+        return hasValidPropertyFields(propertyResponse);
+    }
+
+    /**
+     * @description check if property response has at least one valid field
+     * @param propertyResponse
+     * @return boolean
+     */
+    private static boolean hasValidPropertyFields(RI_Lookup_Property_Response_DTO propertyResponse) {
+        List<Object> fieldsToCheck = new List<Object>{
+            propertyResponse.totalArea,
+            propertyResponse.lotSize,
+            propertyResponse.yearBuilt,
+            propertyResponse.ownerName,
+            propertyResponse.dwellUse,
+            propertyResponse.garageType
+        };
+
+        for (Object field : fieldsToCheck) {
+            if (field != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
