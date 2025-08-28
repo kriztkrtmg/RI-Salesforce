@@ -22,7 +22,9 @@ public with sharing class RI_DocumentMapperSelector {
         'Document_Label__c',
         'VDocs_GenCode__c',
         'Description__c',
-        'Corresponding_Field_API_Name__c'
+        'Corresponding_Field_API_Name__c',
+        'Esign_Requested__c',
+        'Customer_Facing__c'
     };
 
     /**

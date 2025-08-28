@@ -1,12 +1,5 @@
 <template>
     <div class="document-management-container">
-        <div class="header">
-            <h1 class="page-title">Request / Upload Documents</h1>
-            <p class="page-description">
-                Select all the documents applicable for the policy. All required fields are marked
-                as (*)
-            </p>
-        </div>
         <div class="main-content">
             <div class="left-content">
                 <div>
@@ -17,6 +10,14 @@
                         onclose={handleCloseDocumentRequestModal}
                     ></c-ri-_-document-request-section>
                 </div>
+
+                <div class="header">
+                    <p class="page-description">
+                        Select all the documents applicable for the policy. All required fields are marked
+                        as (*)
+                    </p>
+                </div>        
+
                 <div class="document-table-container">
                     <table class="document-table">
                         <thead>
@@ -85,10 +86,6 @@
             </div>
             <div class="sidebar">
                 <div class="action-buttons">
-                    <!-- <button class="primary-button" onclick={handleRequestDocumentsFromInsured}>
-                        Request Documents From Insured
-                    </button>
-                     -->
                     <c-ri-_-compliance-documents-e-sign 
                         record-id={policy.Id} 
                         object-api-name="VRNA__Policy__c"
@@ -107,10 +104,10 @@
         </div>
 
         <div class="bottom-navigation">
-            <template if:false={isLoading}>
+            <template if:false={isSubmitDisabled}>
                 <button class="next-button" onclick={handleNext}>Save and Continue</button>
             </template>
-            <template if:true={isLoading}>
+            <template if:true={isSubmitDisabled}>
                 <button class="next-button" disabled>
                     Saving...
                 </button>

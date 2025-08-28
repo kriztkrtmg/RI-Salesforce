@@ -300,9 +300,6 @@ export default class RiComplianceDocumentsESign extends LightningElement {
     // Handle signer close event
     async handleSignerClose(details, success = false, error = null) {
         if (success) {
-            this.showToast('Success', 
-                `E-sign request for ${details.template.name} sent successfully to ${details.submitters[0].email}`, 'success');
-            
             // Log submission
             await this.logSubmission(details);
             

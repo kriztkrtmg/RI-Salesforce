@@ -64,12 +64,12 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                     policyDetails: {
                         policyId: formData.policyDetails.policyId || null,
                         policyCoverageType: formData.policyDetails.policyCoverageType,
+                        policyNumber: formData.policyDetails.policyNumber,
                         carrier: formData.policyDetails.carrier,
                         effectiveDate: formData.policyDetails.effectiveDate,
                         expirationDate: formData.policyDetails.expirationDate,
+                        policyBoundDate: formData.policyDetails.policyBoundDate,
                         premium: formData.policyDetails.premium,
-                        policyTerm: formData.policyDetails.policyTerm,
-                        policyNumber: formData.policyDetails.policyNumber
                     },
                     lob: this.selectedLOB,
                     department: this.selectedLOB

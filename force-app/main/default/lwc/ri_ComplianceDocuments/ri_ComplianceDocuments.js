@@ -11,6 +11,7 @@ import deleteDocument from '@salesforce/apex/RI_VDocAPIService.deleteDocument';
 export default class Ri_ComplianceDocuments extends LightningElement {
   @api account;
   @api policy;
+  @api isSubmitting;
 
   // Base document requirements from Apex
   // Type: Array<{
@@ -265,6 +266,10 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       const status = this.determineDocumentStatus(doc);
       return status === this.STATUS.PENDING && doc.genCode !== 'SIGNAPP';
     });
+  }
+
+  get isSubmitDisabled() {
+    return this.isSubmitting || this.isLoading;
   }
 
   @api
@@ -633,13 +638,11 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         
         this.dispatchEvent(new CustomEvent('completed', {
           detail: {
-            policy: this.policy,
             documents: this.allDocumentTypes.filter(doc => doc.uploadedFile).map(doc => ({
               docId: doc.uploadedFile.docId,
               genCode: doc.genCode,
               documentName: doc.name
-            })),
-
+            }))
           }
         }));
       } catch (error) {
@@ -731,7 +734,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
           this.updateDocumentStatusToESignRequested(documentType);
           
           this.showToast('Success', 
-              `E-sign request sent successfully`, 'success');
+              `E-Sign request sent successfully`, 'success');
       } else {
           this.showToast('Error', `E-sign request failed: ${error}`, 'error');
       }
