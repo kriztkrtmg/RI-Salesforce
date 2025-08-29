@@ -76,8 +76,6 @@ public with sharing class RI_DocumentRequestEmailService {
                 Messaging.sendEmail(emailList);
                 Logger.info('Sent ' + emailList.size() + ' document request emails');
             }
-
-            Logger.saveLog();
         } catch (Exception ex) {
             Logger.error('Error in sendDocumentRequestEmails: ' + ex.getMessage(), ex);
         } finally {
@@ -154,8 +152,6 @@ public with sharing class RI_DocumentRequestEmailService {
                     tempContactsToDelete.size() +
                     ' temporary contacts to preserve activity tracking'
             );
-        } else {
-            Logger.info('No temporary contacts to clean up');
         }
     }
 
