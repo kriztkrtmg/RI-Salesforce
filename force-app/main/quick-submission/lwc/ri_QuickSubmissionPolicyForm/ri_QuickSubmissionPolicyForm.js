@@ -273,6 +273,10 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
             isValid = false;
             missingFields.push("Premium");
             this.showErrorMessage("premium", "Premium is required");
+        } else if (parseFloat(this.policyData.premium) === 0) {
+            isValid = false;
+            missingFields.push("Premium");
+            this.showErrorMessage("premium", "Premium cannot be 0. Please enter a value greater than 0.");
         }
         if (!this.policyData.carrier) {
             isValid = false;

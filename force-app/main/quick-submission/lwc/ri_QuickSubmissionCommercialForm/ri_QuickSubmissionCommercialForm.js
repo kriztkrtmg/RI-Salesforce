@@ -155,12 +155,19 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             if (value === "Referral Partner") {
                 this.isSelectedPartner = true;
                 this.isSelectedCustomer = false;
+                // Clear customer data when switching to referral partner
+                this.accountData.selectedCustomerId = '';
             } else if (value === "Customer Referral") {
                 this.isSelectedCustomer = true;
                 this.isSelectedPartner = false;
+                // Clear partner data when switching to customer referral
+                this.accountData.selectedPartnerId = '';
             } else {    
                 this.isSelectedCustomer = false;
                 this.isSelectedPartner = false;
+                // Clear both partner and customer data when selecting other sources
+                this.accountData.selectedPartnerId = '';
+                this.accountData.selectedCustomerId = '';
             }
         }
     }

@@ -235,6 +235,17 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         this.clearFieldError('initialPremiumAmount');
         this.clearFieldError('initialAmountCollected');
 
+        // Check for 0 values
+        if (initialPremium === 0) {
+            this.showErrorMessage('initialPremiumAmount', 'Initial Premium Amount cannot be 0. Please enter a value greater than 0.');
+            return false;
+        }
+
+        if (initialCollected === 0) {
+            this.showErrorMessage('initialAmountCollected', 'Initial Amount Collected cannot be 0. Please enter a value greater than 0.');
+            return false;
+        }
+
         if (billingFreq && billingFreq !== 'Full Payment') {
             if (initialPremium === initialCollected && initialPremium !== 0) {
                 const errorMessage = 'When the Initial Amount Collected equals the Initial Premium Amount, the Billing Frequency should be set to Full Payment.';

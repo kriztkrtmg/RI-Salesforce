@@ -114,7 +114,13 @@ public with sharing class RI_SubmissionFieldMapper {
         account.Name = String.isNotBlank(accountData.firstName) && String.isNotBlank(accountData.lastName)
             ? accountData.firstName + ' ' + accountData.lastName
             : accountData.firstName;
-        account.Phone = accountData.mobilePhone;
+
+        // Map phone number to the main Phone field - prioritize mobile phone, fallback to home phone
+        if (String.isNotBlank(accountData.mobilePhone)) {
+            account.Phone = accountData.mobilePhone;
+        } else if (String.isNotBlank(accountData.homePhone)) {
+            account.Phone = accountData.homePhone;
+        }
     }
 
     private static Boolean isNotNullOrEmpty(String value) {
