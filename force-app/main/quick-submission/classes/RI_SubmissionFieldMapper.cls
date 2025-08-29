@@ -36,7 +36,7 @@ public with sharing class RI_SubmissionFieldMapper {
             account.VRNA__Cell_Phone__c = accountData.mobilePhone;
         }
         if (String.isNotBlank(accountData.homePhone)) {
-            account.Home_Phone_Number__c = accountData.homePhone;
+            account.Phone = accountData.homePhone;
         }
 
         RI_QuickSubmissionCAOPayload.AddressDetails address = accountData.address;
@@ -115,11 +115,12 @@ public with sharing class RI_SubmissionFieldMapper {
             ? accountData.firstName + ' ' + accountData.lastName
             : accountData.firstName;
 
-        // Map phone number to the main Phone field - prioritize mobile phone, fallback to home phone
-        if (String.isNotBlank(accountData.mobilePhone)) {
-            account.Phone = accountData.mobilePhone;
-        } else if (String.isNotBlank(accountData.homePhone)) {
+        // Map phone numbers to appropriate fields
+        if (String.isNotBlank(accountData.homePhone)) {
             account.Phone = accountData.homePhone;
+        }
+        if (String.isNotBlank(accountData.mobilePhone)) {
+            account.VRNA__Cell_Phone__c = accountData.mobilePhone;
         }
     }
 

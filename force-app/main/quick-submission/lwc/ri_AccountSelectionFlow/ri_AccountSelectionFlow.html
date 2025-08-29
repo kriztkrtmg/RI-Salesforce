@@ -146,6 +146,12 @@
                                         </template>
                                     </div>
                                 </template>
+                                <template if:false={policies.length}>
+                                    <div class="no-policies-message">
+                                        <lightning-icon icon-name="utility:info" size="small" class="slds-m-right_x-small"></lightning-icon>
+                                        <span>No existing policies found for this account. You can add new.</span>
+                                    </div>
+                                </template>
                             </template>
                         </div>
                     </div>
