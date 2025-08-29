@@ -110,6 +110,29 @@
     flex-direction: column;
     gap: 0.5rem;
     max-width: 100%;
+    max-height: 240px; /* Height for approximately 3 items (3 * 60px + 2 * 0.5rem gap) */
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 8px; /* Space for scrollbar */
+}
+
+/* Custom scrollbar styling for policy list */
+.policy-list-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.policy-list-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.policy-list-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.policy-list-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
 }
 
 .policy-list-item {
@@ -242,4 +265,117 @@
 .policy-list-item:has(.slds-spinner_container) {
     cursor: not-allowed;
     opacity: 0.7;
+}
+
+/* Fix for lightning-record-picker dropdown height */
+:host {
+    --lwc-spacingMedium: 0.75rem;
+}
+
+/* Override lightning-record-picker dropdown height constraints */
+lightning-record-picker {
+    --slds-c-input-spacing-horizontal-start: 0.75rem;
+    --slds-c-input-spacing-horizontal-end: 0.75rem;
+}
+
+/* Ensure the dropdown list can expand properly */
+lightning-record-picker ::part(dropdown) {
+    max-height: none !important;
+    height: auto !important;
+}
+
+/* Alternative approach for dropdown height */
+.slds-dropdown {
+    max-height: none !important;
+    height: auto !important;
+}
+
+/* Force the dropdown to show more items */
+.slds-dropdown__list {
+    max-height: none !important;
+    height: auto !important;
+}
+
+/* Ensure the form container doesn't constrain the dropdown */
+.form-container {
+    overflow: visible !important;
+}
+
+.form-section {
+    overflow: visible !important;
+}
+
+/* Additional fixes for dropdown height */
+.slds-form-element {
+    overflow: visible !important;
+}
+
+.slds-form-element__control {
+    overflow: visible !important;
+}
+
+/* Target the specific dropdown container */
+.slds-dropdown-trigger {
+    overflow: visible !important;
+}
+
+/* Force dropdown to expand beyond container bounds */
+.slds-dropdown {
+    position: absolute !important;
+    z-index: 7000 !important;
+    max-height: 300px !important;
+    overflow-y: auto !important;
+}
+
+/* Ensure dropdown items are visible */
+.slds-dropdown__item {
+    display: block !important;
+}
+
+/* Remove any height constraints from parent containers */
+.form-row {
+    overflow: visible !important;
+}
+
+.slds-m-bottom_medium {
+    overflow: visible !important;
+}
+
+/* Additional specific fixes for lightning-record-picker */
+lightning-record-picker .slds-dropdown {
+    max-height: 400px !important;
+    min-height: auto !important;
+    height: auto !important;
+    overflow-y: auto !important;
+}
+
+/* Target the dropdown list specifically */
+lightning-record-picker .slds-dropdown__list {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+/* Ensure dropdown items are fully visible */
+lightning-record-picker .slds-dropdown__item {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Force the dropdown to expand */
+lightning-record-picker .slds-dropdown-trigger {
+    overflow: visible !important;
+    position: relative !important;
+}
+
+/* Override any Salesforce default constraints */
+.slds-dropdown {
+    max-height: 400px !important;
+    overflow-y: auto !important;
+}
+
+/* Ensure the component itself doesn't constrain */
+:host {
+    overflow: visible !important;
 } 

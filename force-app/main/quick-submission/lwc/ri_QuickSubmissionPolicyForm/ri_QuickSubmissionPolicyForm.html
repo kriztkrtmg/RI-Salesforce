@@ -23,6 +23,7 @@
                 filter={carrierFilter}
                 value={policyData.carrier}
                 onchange={handleCarrierSelectChange}
+                onblur={handleCarrierBlur}
                 required
                 message-when-value-missing="Carrier is required"
             ></lightning-record-picker>

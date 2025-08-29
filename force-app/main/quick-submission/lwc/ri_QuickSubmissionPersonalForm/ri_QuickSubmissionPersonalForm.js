@@ -151,13 +151,51 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     }
 
     handlePartnerSelectChange(event) {
-        const partnerId = event.detail.recordId || event.detail.value || event.detail;
-        this.accountData.selectedPartnerId = partnerId;
+        const partnerId = event.detail.recordId;
+        
+        if (partnerId && partnerId !== null && partnerId !== '') {
+            this.accountData.selectedPartnerId = partnerId;
+            this.clearFieldError('selectedPartnerId');
+        } else {
+            // If partner is cleared (recordId is null), ensure the field is properly reset
+            this.accountData.selectedPartnerId = '';
+            this.clearFieldError('selectedPartnerId');
+            
+            // Force the record picker to reset its internal state
+            setTimeout(() => {
+                const recordPicker = this.template.querySelector("lightning-record-picker[data-id='selectedPartnerId']");
+                if (recordPicker) {
+                    recordPicker.clearSelection();
+                }
+            }, 0);
+        }
+        
+        // Force a re-render
+        this.accountData = { ...this.accountData };
     }
 
     handleCustomerSelectChange(event) {
-        const customerId = event.detail.recordId || event.detail.value || event.detail;
-        this.accountData.selectedCustomerId = customerId;
+        const customerId = event.detail.recordId;
+        
+        if (customerId && customerId !== null && customerId !== '') {
+            this.accountData.selectedCustomerId = customerId;
+            this.clearFieldError('selectedCustomerId');
+        } else {
+            // If customer is cleared (recordId is null), ensure the field is properly reset
+            this.accountData.selectedCustomerId = '';
+            this.clearFieldError('selectedCustomerId');
+            
+            // Force the record picker to reset its internal state
+            setTimeout(() => {
+                const recordPicker = this.template.querySelector("lightning-record-picker[data-id='selectedCustomerId']");
+                if (recordPicker) {
+                    recordPicker.clearSelection();
+                }
+            }, 0);
+        }
+        
+        // Force a re-render
+        this.accountData = { ...this.accountData };
     }
 
     handleAddressChange(event) {
@@ -298,6 +336,14 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         const inputField = this.template.querySelector(`[data-id="${fieldName}"]`);
         if (inputField) {
             inputField.setCustomValidity(message);
+            inputField.reportValidity();
+        }
+    }
+
+    clearFieldError(fieldName) {
+        const inputField = this.template.querySelector(`[data-id="${fieldName}"]`);
+        if (inputField) {
+            inputField.setCustomValidity('');
             inputField.reportValidity();
         }
     }

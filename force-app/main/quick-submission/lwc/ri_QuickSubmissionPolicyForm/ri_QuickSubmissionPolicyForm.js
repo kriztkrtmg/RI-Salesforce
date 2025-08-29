@@ -92,7 +92,7 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
                 premium: ''
             };
             
-            this.clearCarrierField();
+            this.forceResetCarrierField();
 
         }
     }
@@ -102,6 +102,12 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
 		if (recordPicker) {
 			recordPicker.clearSelection();
 		}
+        // Also clear the data value
+        this.policyData.carrier = '';
+        this.clearFieldError('carrier');
+        
+        // Force a re-render by updating the value
+        this.policyData = { ...this.policyData };
     }
 
     // todo : use the api instead of hardcoding the values
@@ -235,8 +241,48 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
 
     handleCarrierSelectChange(event) {
         // lightning-record-picker returns recordId in event.detail.recordId
-        const carrierId = event.detail.recordId || event.detail.value || event.detail;
-        this.policyData.carrier = carrierId;
+        const carrierId = event.detail.recordId;
+        
+        if (carrierId && carrierId !== null && carrierId !== '') {
+            this.policyData.carrier = carrierId;
+            this.clearFieldError('carrier');
+        } else {
+            // If carrier is cleared (recordId is null), ensure the field is properly reset
+            this.policyData.carrier = '';
+            this.clearFieldError('carrier');
+            
+            // Force the record picker to reset its internal state
+            setTimeout(() => {
+                const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrier']");
+                if (recordPicker) {
+                    recordPicker.clearSelection();
+                }
+            }, 0);
+        }
+        
+        // Force a re-render
+        this.policyData = { ...this.policyData };
+    }
+
+    handleCarrierBlur(event) {
+        // Additional handling when the carrier field loses focus
+        if (!this.policyData.carrier) {
+            this.clearFieldError('carrier');
+        }
+    }
+
+    forceResetCarrierField() {
+        // Force reset the carrier field completely
+        this.policyData.carrier = '';
+        this.clearFieldError('carrier');
+        
+        const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrier']");
+        if (recordPicker) {
+            recordPicker.clearSelection();
+        }
+        
+        // Force a re-render
+        this.policyData = { ...this.policyData };
     }
 
     handleFieldChange(event) {
@@ -300,6 +346,14 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         const inputField = this.template.querySelector(`[data-id="${field}"]`);
         if (inputField) {
             inputField.setCustomValidity(message);
+            inputField.reportValidity();
+        }
+    }
+
+    clearFieldError(field) {
+        const inputField = this.template.querySelector(`[data-id="${field}"]`);
+        if (inputField) {
+            inputField.setCustomValidity('');
             inputField.reportValidity();
         }
     }
