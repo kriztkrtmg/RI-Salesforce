@@ -266,9 +266,95 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             }
 
             const resultResponse = await response2.json();
+            console.log('Full resultResponse:', JSON.stringify(resultResponse, null, 2));
 
+            // TODO: REMOVE THIS DUMMY PAYLOAD AFTER TESTING - START
+            // Dummy payload for testing prefill functionality
+            const dummyPayload = {
+                "carrierName": "AssuranceAmerica Insurance Company",
+                "policyNumber": "PGA1803437-7",
+                "policyType": "Personal Auto",
+                "namedInsured": "Jonathan Fitzgerald Hardy",
+                "policyStartDate": "08/29/2024 09:41 PM",
+                "policyExpirationDate": "02/28/2025 12:01 AM",
+                "mailingAddress": "790 WINDY HILL RD SE APT 2, SMYRNA, GA 30080-1868",
+                "propertyLocation": "N/A",
+                "propertyDetails": {},
+                "coverages": {
+                    "Bodily Injury Liability": {
+                        "Limits and/or Deductibles": "$25,000 per person/$50,000 per accident",
+                        "VEH 1": "$399"
+                    },
+                    "Property Damage Liability": {
+                        "Limits and/or Deductibles": "$25,000 per accident",
+                        "VEH 1": "$313"
+                    },
+                    "Medical Payments (Full)": {
+                        "Limits and/or Deductibles": "$1,000 per person",
+                        "VEH 1": "$62"
+                    },
+                    "Uninsured Motorists - Reduced BI": {
+                        "Limits and/or Deductibles": "$25,000 per person/$50,000 per acc $500 Ded",
+                        "VEH 1": "$110"
+                    },
+                    "Uninsured Motorists - Reduced PD": {
+                        "Limits and/or Deductibles": "$25,000 per accident $500 Ded",
+                        "VEH 1": "$58"
+                    },
+                    "Comprehensive": {
+                        "Limits and/or Deductibles": "$500",
+                        "VEH 1": "$91"
+                    },
+                    "Collision": {
+                        "Limits and/or Deductibles": "$500",
+                        "VEH 1": "$530"
+                    }
+                },
+                "premiums": {
+                    "Total Premium per Vehicle": "$1,563.00",
+                    "Policy Fee": "$25.00",
+                    "Policy Total": "$1,603.00"
+                },
+                "discountsAndSurcharges": {
+                    "Valued Customer Renewal": "Applied",
+                    "Full Coverage": "Applied",
+                    "e-Sign at Bind": "Applied",
+                    "Electronically Verified Proof of Prior": "Applied"
+                },
+                "deductibles": {
+                    "Comprehensive": "$500",
+                    "Collision": "$500",
+                    "Uninsured Motorist PD": "$500"
+                },
+                "endorsements": [
+                    "05-GA (01/2021)",
+                    "GA-2 (11/17)",
+                    "Discounts/Surcharges Applied: Valued Customer Renewal, Full Coverage, e-Sign at Bind, Electronically Verified Proof of Prior",
+                    "Notice: The laws of the State of Georgia prohibit insurers from unfairly discriminating against any person based upon his or her status as a victim of family violence."
+                ],
+                "vehicles": [
+                    {
+                        "Year Make Model": "2020 Chevrolet Equinox",
+                        "VIN": "2GNAXKEV7L6218813",
+                        "Zip": "30080",
+                        "Driver": "48SM",
+                        "Usage": "P",
+                        "Lienholder": "BRIDGECREST ACCEPTANCE"
+                    }
+                ],
+                "drivers": [
+                    {
+                        "Name": "Jonathan F Hardy",
+                        "Date of Birth": "01/29/1976",
+                        "Points": "0"
+                    }
+                ]
+            };
+            // TODO: REMOVE THIS DUMMY PAYLOAD AFTER TESTING - END
             
             // Map the JSON response to form fields using selected LOB
+            let normalizedJson = dummyPayload; // TODO: CHANGE BACK TO resultResponse?.data?.results?.[0]?.normalized_json; AFTER TESTING
+            console.log('Normalized JSON:', normalizedJson);
             let gptResponse = resultResponse?.data?.results?.[0]?.gpt_response;
             console.log('GPT Response:', gptResponse);
             let mappedData = {};
@@ -277,7 +363,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             }
             
             // Store the mapped data
-            this.jsonPayload = gptResponse;
+            this.jsonPayload = normalizedJson;
             console.log('JSON Payload:', this.jsonPayload);
             this.accountMatches = this.extractAccountMatches(mappedData);
             

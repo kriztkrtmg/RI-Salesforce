@@ -2,6 +2,107 @@ import { LightningElement, api, track } from 'lwc';
 
 export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     @api department;
+    
+    /**
+     * Receive jsonPayload from parent component
+     */
+    @api
+    receiveJsonPayload(payload) {
+        console.log('Policy Form - Received jsonPayload:', JSON.stringify(payload, null, 2));
+        console.log('Policy Form - Payload type:', typeof payload);
+        console.log('Policy Form - Payload keys:', Object.keys(payload || {}));
+        
+        // Prefill policy form fields with the payload data
+        this.prefillPolicyFields(payload);
+    }
+
+    /**
+     * Prefill policy form fields with data from jsonPayload
+     */
+    prefillPolicyFields(payload) {
+        if (!payload) {
+            console.log('No payload to prefill policy fields');
+            return;
+        }
+
+        console.log('Prefilling Policy Form fields...');
+
+        // Map policyCoverageType from policyType
+        if (payload.policyType) {
+            this.policyData.policyCoverageType = payload.policyType;
+            console.log('Mapped policyType:', payload.policyType, 'to policyCoverageType:', this.policyData.policyCoverageType);
+        }
+
+        // Map carrier from carrierName
+        if (payload.carrierName) {
+            this.policyData.carrier = payload.carrierName;
+            console.log('Mapped carrierName:', payload.carrierName, 'to carrier:', this.policyData.carrier);
+        }
+
+        // Map effectiveDate from policyStartDate (convert to date format)
+        if (payload.policyStartDate) {
+            const effectiveDate = this.convertToDate(payload.policyStartDate);
+            if (effectiveDate) {
+                this.policyData.effectiveDate = effectiveDate;
+                console.log('Mapped policyStartDate:', payload.policyStartDate, 'to effectiveDate:', this.policyData.effectiveDate);
+            }
+        }
+
+        // Map expirationDate from policyExpirationDate (convert to date format)
+        if (payload.policyExpirationDate) {
+            const expirationDate = this.convertToDate(payload.policyExpirationDate);
+            if (expirationDate) {
+                this.policyData.expirationDate = expirationDate;
+                console.log('Mapped policyExpirationDate:', payload.policyExpirationDate, 'to expirationDate:', this.policyData.expirationDate);
+            }
+        }
+
+        // Map policyNumber
+        if (payload.policyNumber) {
+            this.policyData.policyNumber = payload.policyNumber;
+            console.log('Mapped policyNumber:', payload.policyNumber);
+        }
+
+        // Map premium from premiums.Total Premium
+        if (payload.premiums && payload.premiums["Total Premium"]) {
+            this.policyData.premium = payload.premiums["Total Premium"];
+            console.log('Mapped premium from premiums.Total Premium:', payload.premiums["Total Premium"]);
+        } else if (payload.premiums && payload.premiums["Policy Total"]) {
+            // Fallback to Policy Total if Total Premium is not available
+            this.policyData.premium = payload.premiums["Policy Total"];
+            console.log('Mapped premium from premiums.Policy Total:', payload.premiums["Policy Total"]);
+        }
+
+        console.log('Final policyData after prefill:', this.policyData);
+    }
+
+    /**
+     * Convert date string to YYYY-MM-DD format for lightning-input type="date"
+     */
+    convertToDate(dateString) {
+        if (!dateString || dateString === 'None' || dateString === 'N/A') {
+            return null;
+        }
+
+        try {
+            // Handle format like "08/29/2024 09:41 PM"
+            const date = new Date(dateString);
+            if (isNaN(date.getTime())) {
+                console.log('Invalid date string:', dateString);
+                return null;
+            }
+            
+            // Convert to YYYY-MM-DD format
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            
+            return `${year}-${month}-${day}`;
+        } catch (error) {
+            console.error('Error converting date:', dateString, error);
+            return null;
+        }
+    }
 
     @track policyData = {
         policyCoverageType: '',

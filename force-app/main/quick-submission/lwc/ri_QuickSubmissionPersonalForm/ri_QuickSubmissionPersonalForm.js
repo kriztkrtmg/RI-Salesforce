@@ -18,6 +18,93 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         console.log('Personal Form - Received jsonPayload:', JSON.stringify(payload, null, 2));
         console.log('Personal Form - Payload type:', typeof payload);
         console.log('Personal Form - Payload keys:', Object.keys(payload || {}));
+        
+        // Prefill form fields with the payload data
+        this.prefillFormFields(payload);
+        
+        // Pass jsonPayload to Policy Form component
+        this.passPayloadToPolicyForm(payload);
+    }
+
+    /**
+     * Prefill form fields with data from jsonPayload
+     */
+    prefillFormFields(payload) {
+        if (!payload) {
+            console.log('No payload to prefill');
+            return;
+        }
+
+        console.log('Prefilling Personal Form fields...');
+
+        // Map namedInsured to firstName and lastName
+        if (payload.namedInsured && payload.namedInsured !== 'None') {
+            const nameParts = payload.namedInsured.trim().split(' ');
+            if (nameParts.length >= 2) {
+                this.accountData.firstName = nameParts[0];
+                this.accountData.lastName = nameParts.slice(1).join(' '); // Handle multiple last names
+                console.log('Mapped namedInsured:', payload.namedInsured, 'to firstName:', this.accountData.firstName, 'lastName:', this.accountData.lastName);
+            } else if (nameParts.length === 1) {
+                this.accountData.firstName = nameParts[0];
+                console.log('Mapped namedInsured:', payload.namedInsured, 'to firstName:', this.accountData.firstName);
+            }
+        }
+
+        // Map mailingAddress to address fields
+        if (payload.mailingAddress && payload.mailingAddress !== 'None') {
+            this.parseAddress(payload.mailingAddress);
+        }
+    }
+
+    /**
+     * Parse mailing address and populate address fields
+     */
+    parseAddress(mailingAddress) {
+        console.log('Parsing mailing address:', mailingAddress);
+        
+        // Simple address parsing - you might want to enhance this based on your address format
+        const addressParts = mailingAddress.split(',').map(part => part.trim());
+        
+        if (addressParts.length >= 3) {
+            // Assume format: Street, City, State Zip
+            this.accountData.address.street = addressParts[0];
+            this.accountData.address.city = addressParts[1];
+            
+            // Parse state and zip from the last part
+            const stateZipPart = addressParts[2];
+            const stateZipMatch = stateZipPart.match(/^([A-Z]{2})\s+(\d{5}(-\d{4})?)$/);
+            
+            if (stateZipMatch) {
+                this.accountData.address.state = stateZipMatch[1];
+                this.accountData.address.postalCode = stateZipMatch[2];
+            } else {
+                // If regex doesn't match, just use the whole part as state
+                this.accountData.address.state = stateZipPart;
+            }
+            
+            console.log('Mapped address fields:', {
+                street: this.accountData.address.street,
+                city: this.accountData.address.city,
+                state: this.accountData.address.state,
+                postalCode: this.accountData.address.postalCode
+            });
+        }
+    }
+
+    /**
+     * Pass jsonPayload to Policy Form component
+     */
+    passPayloadToPolicyForm(payload) {
+        // Wait for the next tick to ensure the policy form component is rendered
+        setTimeout(() => {
+            const policyForm = this.template.querySelector('c-ri-_-quick-submission-policy-form');
+            if (policyForm) {
+                console.log('Passing jsonPayload to Policy Form from Personal Form');
+                policyForm.receiveJsonPayload(payload);
+            } else {
+                console.log('Policy form component not found in Personal Form');
+            }
+        }, 100);
     }
     @track recordTypeId;
     @track accountData = {

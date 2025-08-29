@@ -152,12 +152,12 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
      * Auto-select LOB tab based on policy_type in the payload
      */
     autoSelectLOB(payload) {
-        if (!payload || !payload.policy_type) {
-            console.log('No policy_type found in payload');
+        if (!payload || !payload.policyType) {
+            console.log('No policyType found in payload');
             return;
         }
 
-        const policyType = payload.policy_type.toLowerCase();
+        const policyType = payload.policyType.toLowerCase();
         console.log('Policy type found:', policyType);
 
         if (policyType.includes('personal')) {
