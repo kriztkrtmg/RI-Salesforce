@@ -77,4 +77,9 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         });
         this.dispatchEvent(event);
     }
+
+    handleShowToast(event) {
+        const { title, message, variant } = event.detail;
+        this.showToast(title, message, variant);
+    }
 }

@@ -84,6 +84,9 @@
                     onchange={handleAccountFieldChange}
                     type="tel"
                     required
+                    pattern="[0-9]{10}"
+                    maxlength="10"
+                    placeholder="Enter 10-digit phone number"
                     message-when-value-missing="Business Phone is required"
                 ></lightning-input>
 
@@ -132,6 +135,9 @@
                     value={accountData.mobilePhone}
                     onchange={handleAccountFieldChange}
                     type="tel"
+                    pattern="[0-9]{10}"
+                    maxlength="10"
+                    placeholder="Enter 10-digit phone number"
                 ></lightning-input>
 
                 <lightning-input

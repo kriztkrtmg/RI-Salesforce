@@ -1,4 +1,5 @@
 import { LightningElement, track } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RiQuickSubmissionCAOController extends LightningElement {
     @track accountRecord;
@@ -54,6 +55,15 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
                 account: this.accountRecord,
                 policy: this.policyRecord
             }
+        }));
+    }
+
+    handleShowToast(event) {
+        const { title, message, variant } = event.detail;
+        this.dispatchEvent(new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
         }));
     }
 } 

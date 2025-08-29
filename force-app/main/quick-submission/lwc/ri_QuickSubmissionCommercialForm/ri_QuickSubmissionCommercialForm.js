@@ -234,11 +234,11 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         }
         if (this.accountData.businessPhone && !this.isValidPhone(this.accountData.businessPhone)) {
             invalidFormElementName = 'businessPhone';
-            this.showErrorMessage("businessPhone", "Please enter a valid business phone number");
+            this.showErrorMessage("businessPhone", "Please enter a valid 10-digit phone number");
         }
         if (this.accountData.mobilePhone && !this.isValidPhone(this.accountData.mobilePhone)) {
             invalidFormElementName = 'mobilePhone';
-            this.showErrorMessage("mobilePhone", "Please enter a valid mobile phone number");
+            this.showErrorMessage("mobilePhone", "Please enter a valid 10-digit phone number");
         }
         if (!this.accountData.email) {
             invalidFormElementName = 'email';
@@ -300,7 +300,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
 
     isValidPhone(phone) {
         const digitsOnly = phone.replace(/\D/g, '');
-        return digitsOnly.length >= 10;
+        return digitsOnly.length === 10;
     }
 
     @api

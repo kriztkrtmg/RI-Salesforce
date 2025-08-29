@@ -85,7 +85,15 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
 
             } catch (error) {
                 console.error('Error submitting CAO details:', error);
-                this.showToast('Error', 'Failed to submit CAO details: ' + error.body?.message || error.message, 'error');
+                let errorMessage = 'Failed to submit CAO details';
+                
+                if (error.body && error.body.message) {
+                    errorMessage += ': ' + error.body.message;
+                } else if (error.message) {
+                    errorMessage += ': ' + error.message;
+                }
+                
+                this.showToast('Error', errorMessage, 'error');
             } finally {
                 this.isLoading = false;
             }
