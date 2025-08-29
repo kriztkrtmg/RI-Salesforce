@@ -39,12 +39,18 @@ public with sharing class RI_CommAutomationValidationHelper {
                 whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
             }
 
+            // Append communication flags for relevant objects
+            String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
+                whereClause,
+                targetObject
+            );
+
             String countQuery = 'SELECT COUNT() FROM ' + targetObject;
             List<String> whereConditions = new List<String>();
 
-            // Add the original where clause if provided
-            if (String.isNotBlank(whereClause)) {
-                whereConditions.add('(' + whereClause + ')');
+            // Add the final where clause if provided
+            if (String.isNotBlank(finalWhereClause)) {
+                whereConditions.add('(' + finalWhereClause + ')');
             }
 
             // Combine all conditions

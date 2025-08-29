@@ -216,9 +216,16 @@ public with sharing class RI_OnboardingSequenceHelper {
             String processedWhereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
             Logger.info('Processed where clause: ' + processedWhereClause);
 
+            // Append communication flags for relevant objects
+            String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
+                processedWhereClause,
+                objectType
+            );
+            Logger.info('Final where clause: ' + finalWhereClause);
+
             // Build and execute the query to check if the record matches
             String query = buildRecordQuery(objectType);
-            query += ' WHERE Id = \'' + record.Id + '\' AND (' + processedWhereClause + ') LIMIT 1';
+            query += ' WHERE Id = \'' + record.Id + '\' AND (' + finalWhereClause + ') LIMIT 1';
 
             Logger.info('Executing criteria query: ' + query);
 

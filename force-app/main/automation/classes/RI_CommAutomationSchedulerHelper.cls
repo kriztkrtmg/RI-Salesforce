@@ -136,7 +136,10 @@ public with sharing class RI_CommAutomationSchedulerHelper {
             }
         }
 
-        baseQuery += ' FROM ' + targetObject + ' WHERE ' + whereClause;
+        // Append communication flags to WHERE clause for relevant objects
+        String finalWhereClause = appendCommunicationFlags(whereClause, targetObject);
+
+        baseQuery += ' FROM ' + targetObject + ' WHERE ' + finalWhereClause;
 
         return baseQuery;
     }
@@ -230,5 +233,34 @@ public with sharing class RI_CommAutomationSchedulerHelper {
         }
 
         return null;
+    }
+
+    /**
+     * @description Appends communication flags to WHERE clause for relevant objects
+     * @param whereClause The original where clause
+     * @param targetObject The target object
+     * @return String The WHERE clause with communication flags appended
+     */
+    public static String appendCommunicationFlags(String whereClause, String targetObject) {
+        List<String> conditions = new List<String>();
+
+        // Add the original where clause if it exists
+        if (String.isNotBlank(whereClause)) {
+            conditions.add('(' + whereClause + ')');
+        }
+
+        // Add communication flags based on target object
+        switch on targetObject {
+            when 'Account' {
+                conditions.add('Automated_Insured_Communication__c = TRUE');
+                conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
+            }
+            when 'VRNA__Policy__c' {
+                conditions.add('VRNA__Account__r.Automated_Insured_Communication__c = TRUE');
+                conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
+            }
+        }
+
+        return String.join(conditions, ' AND ');
     }
 }

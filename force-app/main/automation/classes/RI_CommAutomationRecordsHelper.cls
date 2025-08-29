@@ -203,6 +203,17 @@ public with sharing class RI_CommAutomationRecordsHelper {
             conditions.add('(' + whereClause + ')');
         }
 
+        // Append communication flags for relevant objects
+        String communicationFlags = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
+            whereClause,
+            targetObject
+        );
+        if (String.isNotBlank(communicationFlags) && communicationFlags != whereClause) {
+            // If communication flags were added, replace the original where clause
+            conditions.clear();
+            conditions.add('(' + communicationFlags + ')');
+        }
+
         if (!conditions.isEmpty()) {
             soql += ' WHERE ' + String.join(conditions, ' AND ');
         }
