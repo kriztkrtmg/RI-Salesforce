@@ -72,6 +72,9 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         } else if (error) {
             console.error('Error fetching account:', error);
             this.accountDetails = null;
+        } else if (!this.selectedAccountId) {
+            // Clear account details when no account is selected
+            this.accountDetails = null;
         }
     }
 
@@ -91,7 +94,9 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                     selectedIcon: policy.Id === this.selectedPolicyId ? 'utility:check' : 'utility:chevronright'
                 }));
         } else if (error) {
-            console.error('Error fetching policies:', error);
+            this.policies = [];
+        } else if (!this.selectedAccountId) {
+            // Clear policies when no account is selected
             this.policies = [];
         } else {
             this.policies = [];
@@ -163,7 +168,18 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
     handleAccountSelectionChange(event) {
         this.selectedAccountId = event.detail.recordId;
-        this.isLoadingPolicies = true;
+        
+        // Clear account details and policy selection when account is removed
+        if (!this.selectedAccountId) {
+            this.accountDetails = null;
+            this.selectedPolicyId = '';
+            this.selectedPolicy = null;
+            this.policies = [];
+            this.department = null;
+            this.policyFormKey++;
+        } else {
+            this.isLoadingPolicies = true;
+        }
     }
 
     handlePolicyPillClick(event) {
