@@ -37,7 +37,6 @@ import POLICY_CARRIER from '@salesforce/schema/VRNA__Policy__c.VRNA__Issuing_Car
 
 // Billing fields - using fields that actually exist
 import BILLING_FREQUENCY from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Frequency__c';
-import BILLING_COMPANY from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__c';
 import PAYMENT_TYPE from '@salesforce/schema/VRNA__Policy__c.Payment_Type__c';
 
 // Additional Billing fields from forms
@@ -80,7 +79,6 @@ export default class RiQuickSubmissionSummary extends NavigationMixin(LightningE
         POLICY_TERM,
         POLICY_CARRIER,
         BILLING_FREQUENCY,
-        BILLING_COMPANY,
         PAYMENT_TYPE,
         BILLING_TYPE,
         INITIAL_AMOUNT_COLLECTED,
@@ -207,41 +205,8 @@ export default class RiQuickSubmissionSummary extends NavigationMixin(LightningE
         return getFieldValue(this.policyRecord.data, BILLING_FREQUENCY) || '-';
     }
 
-    get billingMethod() {
-        return getFieldValue(this.policyRecord.data, BILLING_COMPANY) || '-';
-    }
-
-    get billingAccount() {
-        // Billing Account field doesn't exist in the org
-        return '-';
-    }
-
-    get billingContact() {
-        // Billing Contact field doesn't exist in the org
-        return '-';
-    }
-
-    get billingAddress() {
-        // Since billing address fields don't exist on Policy, return default
-        return '-';
-    }
-
-    get billingCountry() {
-        // Since billing country field doesn't exist on Policy, return default
-        return '-';
-    }
-
     get paymentMethod() {
         return getFieldValue(this.policyRecord.data, PAYMENT_TYPE) || '-';
-    }
-
-    get billingCompanyName() {
-        return getFieldValue(this.policyRecord.data, BILLING_COMPANY) || '-';
-    }
-
-    get billingAccountName() {
-        // Billing Account field doesn't exist in the org
-        return '-';
     }
 
     // Additional Billing fields
