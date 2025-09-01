@@ -59,8 +59,9 @@ public with sharing class RI_BrizaCredentialController {
      */
     private static List<RI_BrizaDTO.UnderwriterDTO> filterCarriers(List<RI_BrizaDTO.UnderwriterDTO> brizaCarriers) {
         List<RI_BrizaDTO.UnderwriterDTO> filteredCarriers = new List<RI_BrizaDTO.UnderwriterDTO>();
+        Map<String, List<Map<String, String>>> credentialKeys = getCredentialKeys();
         for (RI_BrizaDTO.UnderwriterDTO carrier : brizaCarriers) {
-            if (RI_BrizaConfig.CREDENTIAL_KEYS.containsKey(carrier.slug)) {
+            if (credentialKeys.containsKey(carrier.slug)) {
                 filteredCarriers.add(carrier);
             }
         }
