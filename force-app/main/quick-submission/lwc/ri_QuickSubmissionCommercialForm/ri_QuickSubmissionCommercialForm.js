@@ -37,10 +37,10 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
     @track isSelectedPartner = false;
     @track isSelectedCustomer = false;
     @track isLoading = false;
-    
+
     @track leadSourceOptions = [];
     @track policyTermOptions = [];
-    
+
     @track carrierFilter = {
         criteria: [
             {
@@ -124,7 +124,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
                 label: item.label,
                 value: item.value
             }));
-        } if (error) {
+        } else if (error) {
             console.error('Error getting lead source options:', error);
         }
     }
@@ -138,12 +138,12 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
 
     getPolicyFormElement() {
         let policyFormElement = this.template.querySelector('c-ri-_-quick-submission-policy-form');
-        
+
         if (!policyFormElement) {
             policyFormElement = this.template.querySelector('[data-id="policyForm"]');
 
         }
-        
+
         return policyFormElement;
     }
 
@@ -162,7 +162,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
                 this.isSelectedPartner = false;
                 // Clear partner data when switching to customer referral
                 this.accountData.selectedPartnerId = '';
-            } else {    
+            } else {
                 this.isSelectedCustomer = false;
                 this.isSelectedPartner = false;
                 // Clear both partner and customer data when selecting other sources
@@ -174,7 +174,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
 
     handlePartnerSelectChange(event) {
         const partnerId = event.detail.recordId;
-        
+
         if (partnerId && partnerId !== null && partnerId !== '') {
             this.accountData.selectedPartnerId = partnerId;
             this.clearFieldError('selectedPartnerId');
@@ -182,7 +182,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             // If partner is cleared (recordId is null), ensure the field is properly reset
             this.accountData.selectedPartnerId = '';
             this.clearFieldError('selectedPartnerId');
-            
+
             // Force the record picker to reset its internal state
             setTimeout(() => {
                 const recordPicker = this.template.querySelector("lightning-record-picker[data-id='selectedPartnerId']");
@@ -191,14 +191,14 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
                 }
             }, 0);
         }
-        
+
         // Force a re-render
         this.accountData = { ...this.accountData };
     }
 
     handleCustomerSelectChange(event) {
         const customerId = event.detail.recordId;
-        
+
         if (customerId && customerId !== null && customerId !== '') {
             this.accountData.selectedCustomerId = customerId;
             this.clearFieldError('selectedCustomerId');
@@ -206,7 +206,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             // If customer is cleared (recordId is null), ensure the field is properly reset
             this.accountData.selectedCustomerId = '';
             this.clearFieldError('selectedCustomerId');
-            
+
             // Force the record picker to reset its internal state
             setTimeout(() => {
                 const recordPicker = this.template.querySelector("lightning-record-picker[data-id='selectedCustomerId']");
@@ -215,20 +215,22 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
                 }
             }, 0);
         }
-        
+
         // Force a re-render
         this.accountData = { ...this.accountData };
     }
 
     handleNaicsSelected(event) {
-        const {  detail } = event;
+        const { detail } = event;
         this.accountData.naics = detail;
+        this.accountData.naicsCode = detail?.code || '';
+        this.accountData.naicsDescription = detail?.description || '';
     }
 
     handleClearNaics() {
         this.accountData.naics = null;
     }
-    
+
     handleAddressChange(event) {
         const { street, city, province, country, postalCode } = event.detail;
         this.accountData.address = {
@@ -346,14 +348,14 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         if (!this.validateFields()) {
             return null;
         }
-        
+
         const policyFormElement = this.getPolicyFormElement();
         if (!policyFormElement || !policyFormElement.validate()) {
             return null;
         }
-        
+
         const policyData = policyFormElement.getFormData();
-        return { 
+        return {
             accountDetails: { ...this.accountData },
             policyDetails: { ...policyData },
             department: this.department
@@ -365,7 +367,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         const isAccountValid = this.validateFields();
         const policyFormElement = this.getPolicyFormElement();
         const isPolicyValid = policyFormElement ? policyFormElement.validate() : true;
-        
+
         return isAccountValid && isPolicyValid;
     }
 
@@ -401,4 +403,4 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         });
         this.dispatchEvent(event);
     }
-} 
+}

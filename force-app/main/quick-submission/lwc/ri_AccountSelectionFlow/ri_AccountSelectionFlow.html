@@ -1,9 +1,9 @@
 <!--
-  @description       : 
+  @description       : LWC for Account Selection Flow
   @author            : Sankalpa KC
-  @group             : 
+  @group             : Quick Submission
   @last modified on  : 09-02-2025
-  @last modified by  : Sankalpa KC
+  @last modified by  : Arijeet
 -->
 <template>
     <form id="account-selection-form" onsubmit={handleSubmit}>
@@ -151,7 +151,7 @@
                     </div>
                 </template>
             </div>
-            <div if:true={accountDetails}>
+            <div>
                 <c-ri-_-quick-submission-policy-form data-id="policyForm" department={department}
                     selected-policy-data={selectedPolicy} key={policyFormKey}></c-ri-_-quick-submission-policy-form>
                     <div class="slds-m-top_medium">
@@ -177,7 +177,7 @@
                             <template if:false={existingNaicsData}>
                                 Please add NAICS Code in account details
                             </template>
-                           
+
 <span class="required-indicator">*</span> -->
             <!-- </h2> -->
             <!-- </div> -->

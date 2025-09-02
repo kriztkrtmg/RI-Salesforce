@@ -15,7 +15,7 @@ import userNameField from '@salesforce/schema/User.Name';
 export default class RiComplianceDocumentsESign extends LightningElement {
     @api recordId; // Policy record ID
     @api objectApiName; // Object API name (should be VRNA__Policy__c)
-    
+
     @track isModalOpen = false;
     @track isLoading = false;
     @track error = null;
@@ -23,19 +23,19 @@ export default class RiComplianceDocumentsESign extends LightningElement {
     @track hasScriptLoaded = false;
     @track templateId;
     @track documentUrl;
-    
+
     // Account details
     @track signerName = '';
     @track signerEmail = '';
     @track signerPhone = '';
-    
+
     // Current user details
     @track currentUserEmail = '';
     @track currentUserName = '';
-    
+
     // Document type is always "Signed Application"
     documentType = 'Signed Application';
-    
+
     // Handle button click to trigger file input
     handleButtonClick() {
         // Trigger the hidden file input
@@ -44,45 +44,45 @@ export default class RiComplianceDocumentsESign extends LightningElement {
             fileInput.click();
         }
     }
-    
+
     // Handle file selection
     handleFileChange(event) {
         const file = event.target.files[0];
         if (file) {
             const maxSize = 50 * 1024 * 1024; // 50 MB limit
-            
+
             if (file.size > maxSize) {
                 this.showToast('Error', 'Selected file exceeds the allowed limit (50MB)', 'error');
                 return;
             }
-            
+
             // Start processing immediately
             this.handleSendESignRequest(file);
         }
-        
+
         // Reset the input so the same file can be selected again
         event.target.value = '';
     }
-    
+
     // Handle e-sign request (called automatically when file is selected)
     handleSendESignRequest(file) {
         if (!file) {
             this.showToast('Error', 'No file selected', 'error');
             return;
         }
-        
+
         if (!this.signerEmail) {
             this.showToast('Error', 'Client email address is required', 'error');
             return;
         }
-        
+
         this.isModalOpen = true;
         this.uploadFileToAPI(file);
     }
-    
+
     // Wire service to get account details from policy
-    @wire(getRecord, { 
-        recordId: '$recordId', 
+    @wire(getRecord, {
+        recordId: '$recordId',
         fields: [
             'VRNA__Policy__c.VRNA__Account__r.VRNA__Email__c',
             'VRNA__Policy__c.VRNA__Account__r.Phone',
@@ -91,7 +91,7 @@ export default class RiComplianceDocumentsESign extends LightningElement {
     })
     wiredPolicyRecord({ error, data }) {
         if (data) {
-            const accountFields = data.fields.VRNA__Account__r.value.fields;
+            const accountFields = data?.fields?.VRNA__Account__r?.value?.fields || {};
             this.signerName = accountFields?.Name?.value || '';
             this.signerEmail = accountFields?.VRNA__Email__c?.value || '';
             this.signerPhone = this.getFormattedPhoneNumber(accountFields?.Phone?.value);
@@ -100,9 +100,9 @@ export default class RiComplianceDocumentsESign extends LightningElement {
             console.error('Error fetching policy record:', error);
         }
     }
-    
+
     // Wire service to get current user info
-    @wire(getRecord, { recordId: Id, fields: [userEmailField, userNameField]}) 
+    @wire(getRecord, { recordId: Id, fields: [userEmailField, userNameField]})
     currentUserInfo({error, data}) {
         if (data) {
             this.currentUserEmail = data.fields.Email.value;
@@ -111,44 +111,44 @@ export default class RiComplianceDocumentsESign extends LightningElement {
             this.error = error;
         }
     }
-    
+
     // Format phone number for DocuSeal
     getFormattedPhoneNumber(phoneNumber) {
         if (!phoneNumber) return '';
         const cleanNumber = phoneNumber.replace(/\D/g, '');
         return cleanNumber.startsWith('+1') ? cleanNumber : '+1' + cleanNumber;
     }
-    
+
     // Upload file to Synergy API
     async uploadFileToAPI(file) {
         try {
             this.isLoading = true;
             this.error = null;
-            
+
             // Get Synergy token
             const token = await getSynergyToken();
             if (!token) {
                 throw new Error('Failed to get Synergy token');
             }
-            
+
             // Get upload URL
             const url = await getSynergyUrlforUpload();
             if (!url) {
                 throw new Error('Failed to get upload URL');
             }
-            
+
             // Prepare request body
             const requestBody = JSON.stringify({
                 parentId: this.recordId,
                 templateName: this.documentType,
                 fileName: file.name
             });
-            
+
             // Create form data
             const formData = new FormData();
             formData.append('file', file);
             formData.append('uploadRequest', requestBody);
-            
+
             // Configure request options
             const requestOptions = {
                 method: 'POST',
@@ -158,23 +158,23 @@ export default class RiComplianceDocumentsESign extends LightningElement {
                 body: formData,
                 redirect: 'follow'
             };
-            
+
             // Upload file
             const response = await fetch(url, requestOptions);
             if (!response.ok) {
                 throw new Error(`Upload failed with status: ${response.status}`);
             }
-            
+
             const responseData = await response.json();
             this.documentUrl = responseData?.documents?.[0]?.url;
             this.templateId = responseData?.id;
-            
+
             if (this.templateId) {
                 await this.loadDocusealBuilder();
             } else {
                 throw new Error('No template ID received from upload');
             }
-            
+
         } catch (error) {
             console.error('Error uploading file:', error);
             this.error = error.message;
@@ -184,7 +184,7 @@ export default class RiComplianceDocumentsESign extends LightningElement {
             this.isLoading = false;
         }
     }
-    
+
     // Load DocuSeal builder
     async loadDocusealBuilder() {
         try {
@@ -196,11 +196,11 @@ export default class RiComplianceDocumentsESign extends LightningElement {
                     'template_id': this.templateId
                 }
             });
-            
+
             if (!this.jwtToken) {
                 throw new Error('Failed to generate JWT token');
             }
-            
+
             // Load DocuSeal script
             const script = document.createElement('script');
             script.src = docusealScript;
@@ -211,9 +211,9 @@ export default class RiComplianceDocumentsESign extends LightningElement {
             script.onerror = () => {
                 throw new Error('Failed to load DocuSeal builder script');
             };
-            
+
             document.head.appendChild(script);
-            
+
         } catch (error) {
             console.error('Error loading DocuSeal builder:', error);
             this.error = error.message;
@@ -221,7 +221,7 @@ export default class RiComplianceDocumentsESign extends LightningElement {
             this.closeModal();
         }
     }
-    
+
     // Create DocuSeal builder element
     createBuilderElement() {
         try {
@@ -233,11 +233,11 @@ export default class RiComplianceDocumentsESign extends LightningElement {
                 phone: this.signerPhone,
                 external_id: this.recordId
             }]);
-            
+
             // Get email subject and body
             const subject = this.getEmailSubject();
             const body = this.getEmailBody();
-            
+
             // Create builder element
             const builder = document.createElement('docuseal-builder');
             builder.setAttribute('data-token', this.jwtToken);
@@ -245,33 +245,33 @@ export default class RiComplianceDocumentsESign extends LightningElement {
             builder.setAttribute('data-submitters', recipients);
             builder.setAttribute('data-email', this.signerEmail);
             builder.setAttribute('data-with-upload-button', false);
-            
+
             if (subject) {
                 builder.setAttribute('data-email-subject', subject);
             }
             if (body) {
                 builder.setAttribute('data-email-body', body);
             }
-            
+
             // Add event listeners
             builder.addEventListener('send', (e) => {
                 this.handleSignerClose(e.detail, e.detail.submitters[0].status === 'sent', e.detail.error);
             });
-            
+
             // Append to container
             const container = this.template.querySelector('.builder-container');
             if (container) {
                 container.innerHTML = '';
                 container.appendChild(builder);
             }
-            
+
         } catch (error) {
             console.error('Error creating builder element:', error);
             this.showToast('Error', 'Failed to create e-sign builder', 'error');
             this.closeModal();
         }
     }
-    
+
     // Generate email subject
     getEmailSubject() {
         try {
@@ -281,7 +281,7 @@ export default class RiComplianceDocumentsESign extends LightningElement {
             return '';
         }
     }
-    
+
     // Generate email body
     getEmailBody() {
         try {
@@ -296,13 +296,13 @@ export default class RiComplianceDocumentsESign extends LightningElement {
             return '';
         }
     }
-    
+
     // Handle signer close event
     async handleSignerClose(details, success = false, error = null) {
         if (success) {
             // Log submission
             await this.logSubmission(details);
-            
+
             // Dispatch event to parent to update document status
             this.dispatchEvent(new CustomEvent('esignrequested', {
                 detail: {
@@ -312,7 +312,7 @@ export default class RiComplianceDocumentsESign extends LightningElement {
                     recipientEmail: details.submitters[0].email
                 }
             }));
-            
+
             this.closeModal();
         } else {
             this.showToast('Error', 'E-sign request failed', 'error');
@@ -322,18 +322,22 @@ export default class RiComplianceDocumentsESign extends LightningElement {
                     error: error || 'E-sign request failed'
                 }
             }));
-            
+
             this.closeModal();
         }
     }
-    
+
     // Log submission to Salesforce
     async logSubmission(submissionDetails) {
         try {
             // Update submitter details
-            submissionDetails.submitters[0].phone = this.signerPhone;
-            submissionDetails.submitters[0].name = this.signerName;
-            
+            if (submissionDetails?.submitters?.length > 0) {
+                submissionDetails.submitters[0].phone = this.signerPhone;
+                submissionDetails.submitters[0].name  = this.signerName;
+            } else {
+                console.error('No submitters found in submission details');
+            }
+
             // Create submission record
             await createSubmission({
                 submissionId: submissionDetails.id,
@@ -342,15 +346,12 @@ export default class RiComplianceDocumentsESign extends LightningElement {
                 documentType: this.documentType,
                 submitters: JSON.stringify(submissionDetails.submitters)
             });
-            
-            console.log('Submission logged successfully');
-            
         } catch (error) {
             console.error('Error logging submission:', error);
             this.showToast('Error', 'Error logging e-sign request', 'error');
         }
     }
-    
+
     // Close modal
     closeModal() {
         this.isModalOpen = false;
@@ -360,20 +361,20 @@ export default class RiComplianceDocumentsESign extends LightningElement {
         this.documentUrl = null;
         this.error = null;
         this.isLoading = false;
-        
+
         // Clear file input
         const fileInput = this.template.querySelector('input[type="file"]');
         if (fileInput) {
             fileInput.value = '';
         }
-        
+
         // Clear builder container
         const container = this.template.querySelector('.builder-container');
         if (container) {
             container.innerHTML = '';
         }
     }
-    
+
     // Show toast notification
     showToast(title, message, variant) {
         this.dispatchEvent(

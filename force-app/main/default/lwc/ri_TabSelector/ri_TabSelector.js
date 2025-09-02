@@ -1,16 +1,18 @@
 import { LightningElement, api, track } from 'lwc';
 
 export default class RI_TabSelector extends LightningElement {
-  @api selectedTab;
+
   @api classname;
   @api tabs = [];
 
-  @track _selectedTab;
-
-  connectedCallback() {
-    this._selectedTab = this.selectedTab;
+  _selectedTab;
+  @api
+  get selectedTab() {
+    return this._selectedTab;
   }
-
+  set selectedTab(value) {
+    this._selectedTab = value;
+  }
 
   get containerClass() {
     return this.classname ? `tab-container ${this.classname}` : 'tab-container';

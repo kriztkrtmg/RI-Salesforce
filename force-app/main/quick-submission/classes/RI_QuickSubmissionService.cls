@@ -266,14 +266,21 @@ public with sharing class RI_QuickSubmissionService {
         }
 
         private void setPolicyDates(VRNA__Policy__c policy, RI_QuickSubmissionCAOPayload.PolicyDetails policyData) {
-            if (String.isNotBlank(policyData.effectiveDate)) {
-                policy.VRNA__Effective_Date__c = Date.valueOf(policyData.effectiveDate);
+            try{
+                if (String.isNotBlank(policyData.effectiveDate)) {
+                    policy.VRNA__Effective_Date__c = Date.valueOf(policyData.effectiveDate);
+                }
+                if (String.isNotBlank(policyData.expirationDate)) {
+                    policy.VRNA__Expiration_Date__c = Date.valueOf(policyData.expirationDate);
+                }
+                if (String.isNotBlank(policyData.policyBoundDate)) {
+                    policy.Date_Bound__c = Date.valueOf(policyData.policyBoundDate);
+                }
             }
-            if (String.isNotBlank(policyData.expirationDate)) {
-                policy.VRNA__Expiration_Date__c = Date.valueOf(policyData.expirationDate);
-            }
-            if (String.isNotBlank(policyData.policyBoundDate)) {
-                policy.Date_Bound__c = Date.valueOf(policyData.policyBoundDate);
+            catch (Exception e) {
+                throw new AuraHandledException(
+                    'Invalid date format. Expected a valid date. Error: ' + e.getMessage()
+                );
             }
         }
 
@@ -287,6 +294,16 @@ public with sharing class RI_QuickSubmissionService {
         }
 
         private void setPolicyRelationships(VRNA__Policy__c policy, Account account) {
+            if (String.isNotBlank(policyData.premium)) {
+                try {
+                    policy.VRNA__Initial_Premium_Amount__c = Decimal.valueOf(policyData.premium);
+                } catch (Exception e) {
+                    throw new AuraHandledException(
+                        'Invalid premium format. Expected a valid decimal number. Error: '
+                         + e.getMessage()
+                    );
+                }
+            }
             if (String.isNotBlank(account.VRNA__Account_Manager__c)) {
                 policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
             }

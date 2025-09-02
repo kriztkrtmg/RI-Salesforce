@@ -1,3 +1,10 @@
+<!--
+  @description       : LWC for Compliance Documents in Submission Flow
+  @author            : Nabin Shrestha
+  @group             : Quick Submission
+  @last modified on  : 09-02-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <div class="document-management-container">
         <div class="main-content">
@@ -16,7 +23,7 @@
                         Select all the documents applicable for the policy. All required fields are marked
                         as (*)
                     </p>
-                </div>        
+                </div>
 
                 <div class="document-table-container">
                     <table class="document-table">
@@ -71,7 +78,7 @@
                                                         multiple={isMultiple}
                                                         required={document.isRequired}
                                                         data-id={document._tempId}
-                                                    ></input>
+                                                    />
                                                     <div class="action-button">Upload</div>
                                                 </label>
                                             </template>
@@ -81,13 +88,13 @@
                             </template>
                         </tbody>
                     </table>
-                    
+
                 </div>
             </div>
             <div class="sidebar">
                 <div class="action-buttons">
-                    <c-ri-_-compliance-documents-e-sign 
-                        record-id={policy.Id} 
+                    <c-ri-_-compliance-documents-e-sign
+                        record-id={policy.Id}
                         object-api-name="VRNA__Policy__c"
                         onesignrequested={handleESignRequested}
                     >

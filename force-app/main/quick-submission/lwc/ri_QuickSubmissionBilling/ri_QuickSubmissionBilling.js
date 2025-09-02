@@ -83,25 +83,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         return this.policy?.VRNA__Status__c || '';
     }
 
-    @track localFormData = {
-        billingType: '',
-        initialPremiumAmount: '',
-        billingFrequency: '',
-        billedViaBroker: false,
-        billingCompanyId: '',
-        agentFee: '',
-        issuingCarrierId: '',
-        agencyCode: '',
-        postBindInspectionRequired: '',
-        paymentMethod: '',
-        payMode: '',
-        initialAmountCollected: '',
-        offered300KPersonalLiabilityLimit: '',
-        insuredPrefer100KOrCarrierLimit: '',
-        detailedOperationsDescription: '',
-        offeredAutoPayDeclinedByInsured: '',
-        moreDetail: ''
-    };
+    @track localFormData = {};
 
     @track isLoading = false;
 
@@ -292,7 +274,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         const detailedOpsField = this.template.querySelector('[data-id="detailedOperationsDescription"]');
         if (detailedOpsField) {
             const value = this.localFormData.detailedOperationsDescription || '';
-            if (value.length > 0 && value.length < 30) {
+            if (value.length > 0 && value.length <= 30) {
                 detailedOpsField.setCustomValidity('Description of Operations is required and must be more than 30 characters for Commercial or Trucking Written policies.');
                 detailedOpsField.reportValidity();
                 return false;
@@ -307,11 +289,15 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
 
     handleSaveAndContinue(event) {
         event.preventDefault();
-        
+        if (!this.policy || !this.policy.Id) {
+           this.showToast('Error', 'Policy information is not available', 'error');
+           return;
+        }
+
         const isFieldsValid = this.validateFields();
         if (isFieldsValid) {
             this.isLoading = true;
-            
+
             const fields = {
                 Id: this.policy.Id,
                 [BILLING_TYPE_FIELD.fieldApiName]: this.localFormData.billingType,
@@ -341,7 +327,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             if (this.showOfferedAutoPay) {
                 fields[OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD.fieldApiName] = this.localFormData.offeredAutoPayDeclinedByInsured;
             }
-            
+
             updateRecord({ fields: fields })
                 .then(() => {
                     this.showToast('Success', 'Billing information saved successfully', 'success');
@@ -591,4 +577,4 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             );
         }
     }
-} 
+}

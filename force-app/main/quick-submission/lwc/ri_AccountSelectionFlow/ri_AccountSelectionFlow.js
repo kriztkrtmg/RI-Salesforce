@@ -45,8 +45,8 @@ const COMMON_ACCOUNT_FIELDS = [
 ];
 
 export default class RiAccountSelectionFlow extends NavigationMixin(LightningElement) {
-    @track selectedAccountId = '';
-    @track selectedPolicyId = '';
+    @track selectedAccountId;
+    @track selectedPolicyId;
     @track selectedPolicy = null;
     @track policyFormKey = 0;
     @track selectedNaicsData = null;
@@ -104,7 +104,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                 .filter(policy => {
                     const recordTypeName = policy.RecordType?.Name || '';
                     const ccvPolicy = policy.CCV_Policy__c || false;
-                    return (recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket')) 
+                    return (recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket'))
                            && ccvPolicy !== true;
                 })
                 .map(policy => ({
@@ -187,7 +187,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
     handleAccountSelectionChange(event) {
         this.selectedAccountId = event.detail.recordId;
-        
+
         // Clear account details and policy selection when account is removed
         if (!this.selectedAccountId) {
             this.account = null;
@@ -220,7 +220,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         try {
             // Find the selected policy from the policies array
             const selectedPolicy = this.policies.find(policy => policy.Id === this.selectedPolicyId);
-            
+
             if (!selectedPolicy) {
                 this.showToast('Error', 'Selected policy not found.', 'error');
                 return;
@@ -282,10 +282,6 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         }
     }
 
-    handlePolicySelected(event) {
-        this.selectedPolicyId = event.detail.value;
-    }
-
     async handleSubmit(event) {
         event.preventDefault();
 
@@ -320,19 +316,19 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                 try {
                     // Check if NAICS lookup has changed from existing data
                     const existingNaics = this.existingNaicsData;
-                    const hasNaicsChanged = !existingNaics || 
+                    const hasNaicsChanged = !existingNaics ||
                         existingNaics.naicsCode !== this.selectedNaicsData.naicsCode;
-                    
+
                     if (hasNaicsChanged) {
                         // Search for NAICS record by code to get the record ID
                         const naicsRecordId = await this.getNaicsRecordIdByCode(this.selectedNaicsData.naicsCode);
-                        
+
                         if (naicsRecordId) {
                             const fields = {
                                 Id: this.selectedAccountId,
                                 Business_NAICS_Code__c: naicsRecordId
                             };
-                            
+
                             await updateRecord({ fields });
                             console.log('Account updated with NAICS lookup successfully');
                         } else {
@@ -383,23 +379,23 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             if (this.department === 'Commercial' && accountRecord) {
                 const account = accountRecord;
                 console.log('Setting existing NAICS data from account:', JSON.stringify(account.fields));
-                
+
                 // Access NAICS data from the correct nested path
                 const naicsCodeId = account.fields?.Business_NAICS_Code__c?.value;
                 const naicsFields = account.fields?.Business_NAICS_Code__r?.value?.fields;
-                
+
                 console.log('NAICS Code ID:', naicsCodeId);
                 console.log('NAICS Fields:', naicsFields);
-                
+
                 if (naicsFields) {
                     const naicsCode = naicsFields.NAICS_Code__c?.value;
                     const naicsDescription = naicsFields.NAICS_Description__c?.value;
                     const naicsSic = naicsFields.NAICS_SIC__c?.value;
                     const naicsIndustryTitle = naicsFields.Industry_Title__c?.value;
-                    
+
                     console.log('NAICS Code:', naicsCode);
                     console.log('NAICS Description:', naicsDescription);
-                    
+
                     if (naicsCode || naicsDescription) {
                         this.existingNaicsData = {
                             naicsCode: naicsCode || '',
@@ -412,7 +408,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                     }
                 }
             }
-            
+
             this.existingNaicsData = null;
             console.log('No existing NAICS data found, set to null');
         } catch (error) {
@@ -527,20 +523,20 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         try {
             // Search for NAICS record by code
             const result = await this.template.querySelector('lightning-record-picker').search(naicsCode);
-            
+
             if (result && result.length > 0) {
                 // Find the record with matching code
-                const matchingRecord = result.find(record => 
-                    record.value === naicsCode || 
+                const matchingRecord = result.find(record =>
+                    record.value === naicsCode ||
                     record.label.includes(naicsCode)
                 );
-                
+
                 if (matchingRecord) {
                     console.log('Found NAICS record:', matchingRecord);
                     return matchingRecord.value;
                 }
             }
-            
+
             console.warn('No NAICS record found for code:', naicsCode);
             return null;
         } catch (error) {

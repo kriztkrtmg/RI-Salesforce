@@ -13,6 +13,7 @@ export default class RI_QuickSubmissionSummaryCard extends LightningElement {
     }
 
     get accountName() {
+        if (!this.account) { return '-'; }
         if (this.account.Name) { return this.account.Name; }
         if (this.account.firstName && this.account.lastName) {
             return `${this.account.firstName} ${this.account.lastName}`;
@@ -25,6 +26,7 @@ export default class RI_QuickSubmissionSummaryCard extends LightningElement {
     }
 
     get accountAddress() {
+        if (!this.account) { return '-'; }
         if (this.account.ShippingStreet && this.account.ShippingCity) {
             return `${this.account.ShippingStreet}, ${this.account.ShippingCity}, ${this.account.ShippingStateCode} ${this.account.ShippingPostalCode}`;
         }
@@ -32,6 +34,6 @@ export default class RI_QuickSubmissionSummaryCard extends LightningElement {
     }
 
     get policyNumber() {
-        return this.policy.VRNA__Policy_Number__c || '-';
+        return this.policy?.VRNA__Policy_Number__c || '-';
     }
 }

@@ -97,10 +97,11 @@ export default class RiQuickSubmissionSummary extends NavigationMixin(LightningE
     }
 
     get isCommercialAccount() {
-      return getFieldValue(this.policyRecord.data, POLICY_DEPARTMENT) === 'Commercial';
+      return this.policyRecord?.data && getFieldValue(this.policyRecord.data, POLICY_DEPARTMENT) === 'Commercial';
     }
 
     get accountName() {
+        if (!this.accountRecord?.data) return '-';
         const first = getFieldValue(this.accountRecord.data, ACCOUNT_FIRSTNAME);
         const last = getFieldValue(this.accountRecord.data, ACCOUNT_LASTNAME);
         const name = getFieldValue(this.accountRecord.data, ACCOUNT_NAME);
@@ -113,12 +114,14 @@ export default class RiQuickSubmissionSummary extends NavigationMixin(LightningE
     }
 
     get accountPhone() {
+      if (!this.accountRecord?.data) {return '-';}
       return getFieldValue(this.accountRecord.data, ACCOUNT_PHONE)
         || getFieldValue(this.accountRecord.data, ACCOUNT_HOME_PHONE)
         || '-';
     }
 
     get accountAddress() {
+      if (!this.accountRecord?.data) {return '-';}
       const street = getFieldValue(this.accountRecord.data, ACCOUNT_SHIP_STREET);
       const city = getFieldValue(this.accountRecord.data, ACCOUNT_SHIP_CITY);
       const state = getFieldValue(this.accountRecord.data, ACCOUNT_SHIP_STATE);

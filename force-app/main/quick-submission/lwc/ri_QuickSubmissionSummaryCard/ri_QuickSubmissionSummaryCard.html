@@ -1,8 +1,15 @@
+<!--
+  @description       : LWC for Summary Card in Quick Submission Flow
+  @author            : Arijeet
+  @group             : Quick Submission
+  @last modified on  : 09-02-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <div class="card-content">
         <div class="summary-grid">
             <!-- Account Information -->
-            <div class="info-section" if:true={hasAccountData}>
+            <div class="info-section">
                 <h4 class="section-title">Account Details</h4>
                 <div class="info-grid">
                     <div class="info-item">
@@ -23,7 +30,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Policy Information -->
             <div class="info-section">
                 <h4 class="section-title">Policy Details</h4>
@@ -39,7 +46,7 @@
                     <div class="info-item">
                         <span class="info-label">PREMIUM</span>
                         <span class="info-value">
-                            <lightning-formatted-number 
+                            <lightning-formatted-number
                                 value={policy.VRNA__Initial_Premium_Amount__c}
                                 format-style="currency"
                                 currency-code="USD"

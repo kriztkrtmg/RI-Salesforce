@@ -65,16 +65,16 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
     }
 
     async updatePolicyStatusToWritten() {
-        
+
         try {
             // Try to update to "Written (Sold)" first
             const fields = {
                 Id: this.policy.Id,
                 [STATUS_FIELD.fieldApiName]: 'Written (Sold)'
             };
-            
+
             const result = await updateRecord({ fields });
-            
+
             const updatedPolicy = { ...this.policy, VRNA__Status__c: 'Written (Sold)', Id: result.id };
             return updatedPolicy;
         } catch (error) {
@@ -83,10 +83,10 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
                 Id: this.policy.Id,
                 [STATUS_FIELD.fieldApiName]: 'Pending'
             };
-            
+
             const fallbackResult = await updateRecord({ fields: fallbackFields });
             const fallbackPolicy = { ...this.policy, VRNA__Status__c: 'Pending', Id: fallbackResult.id };
             return fallbackPolicy;
         }
     }
-} 
+}

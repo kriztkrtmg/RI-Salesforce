@@ -1,3 +1,10 @@
+<!--
+  @description       : LWC for Policy Form in Quick Submission Flow
+  @author            : Arijeet
+  @group             : Quick Submission
+  @last modified on  : 09-02-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <div class="form-section">
         <h3 class="form-header">Won Policy Details</h3>
@@ -13,7 +20,7 @@
                 required
                 message-when-value-missing="Policy / Coverage Type is required"
             ></lightning-combobox>
-       
+
             <lightning-record-picker
                 name="carrier"
                 data-id="carrier"
@@ -25,7 +32,6 @@
                 onchange={handleCarrierSelectChange}
                 onblur={handleCarrierBlur}
                 required
-                message-when-value-missing="Carrier is required"
             ></lightning-record-picker>
 
             <lightning-input

@@ -8,6 +8,9 @@ public with sharing class RI_SubmissionFieldMapper {
      * @return Account
      */
     public static Account mapAccountFields(RI_QuickSubmissionCAOPayload caoPayload) {
+        if (caoPayload == null) {
+            throw new IllegalArgumentException('caoPayload cannot be null');
+        }
         Account acc = new Account();
 
         mapCommonAccountFields(acc, caoPayload);
@@ -21,6 +24,9 @@ public with sharing class RI_SubmissionFieldMapper {
 
     private static void mapCommonAccountFields(Account account, RI_QuickSubmissionCAOPayload caoPayload) {
         RI_QuickSubmissionCAOPayload.AccountDetails accountData = caoPayload.accountDetails;
+        if (accountData == null) {
+            return;
+        }
         account.VRNA__First_Name__c = accountData.firstName;
         account.VRNA__Last_Name__c = accountData.lastName;
         account.VRNA__Email__c = accountData.email;
@@ -72,6 +78,9 @@ public with sharing class RI_SubmissionFieldMapper {
 
     private static void mapCommercialAccountFields(Account account, RI_QuickSubmissionCAOPayload caoPayload) {
         RI_QuickSubmissionCAOPayload.AccountDetails accountData = caoPayload.accountDetails;
+        if (accountData == null) {
+            return;
+        }
 
         account.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('Account', 'Business_Account_Suspect_Prospect');
         account.Name = accountData.companyName;
@@ -109,6 +118,9 @@ public with sharing class RI_SubmissionFieldMapper {
 
     private static void mapPersonalAccountFields(Account account, RI_QuickSubmissionCAOPayload caoPayload) {
         RI_QuickSubmissionCAOPayload.AccountDetails accountData = caoPayload.accountDetails;
+        if (accountData == null) {
+            return;
+        }
 
         account.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('Account', 'Individual_Account_Suspect_Prospect');
         account.Name = String.isNotBlank(accountData.firstName) && String.isNotBlank(accountData.lastName)
