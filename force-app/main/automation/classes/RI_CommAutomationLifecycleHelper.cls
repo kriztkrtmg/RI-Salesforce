@@ -43,8 +43,6 @@ public with sharing class RI_CommAutomationLifecycleHelper {
                 Logger.error('Error scheduling automation: ' + e.getMessage(), e);
                 return 'Automation started but scheduling failed: ' + e.getMessage();
             }
-
-            return 'Automation started successfully';
         } catch (Exception e) {
             Logger.error('Error starting automation: ' + e.getMessage(), e);
             Logger.saveLog();
