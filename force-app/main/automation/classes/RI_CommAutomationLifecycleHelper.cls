@@ -2,7 +2,6 @@
  * @description Helper class for Communication Automation lifecycle operations
  * @author Binod Mishra
  */
-@SuppressWarnings('PMD.ApexDoc')
 public with sharing class RI_CommAutomationLifecycleHelper {
     /**
      * @description Starts an automation by setting it to active and scheduling it
@@ -31,21 +30,18 @@ public with sharing class RI_CommAutomationLifecycleHelper {
             automation.Is_Active__c = true;
             update automation;
 
-            // Schedule the automation if it's not on-demand
-            if (automation.Schedule_Frequency__c != 'On Demand') {
-                try {
-                    String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
-                    if (String.isNotBlank(jobId)) {
-                        Logger.info('Successfully scheduled automation: ' + automation.Name + ' with job ID: ' + jobId);
-                        return 'Automation started and scheduled successfully';
-                    } else {
-                        Logger.info('Failed to get job ID for automation: ' + automation.Name);
-                        return 'Automation started but scheduling failed';
-                    }
-                } catch (Exception e) {
-                    Logger.error('Error scheduling automation: ' + e.getMessage(), e);
-                    return 'Automation started but scheduling failed: ' + e.getMessage();
+            try {
+                String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+                if (String.isNotBlank(jobId)) {
+                    Logger.info('Successfully scheduled automation: ' + automation.Name + ' with job ID: ' + jobId);
+                    return 'Automation started and scheduled successfully';
+                } else {
+                    Logger.info('Failed to get job ID for automation: ' + automation.Name);
+                    return 'Automation started but scheduling failed';
                 }
+            } catch (Exception e) {
+                Logger.error('Error scheduling automation: ' + e.getMessage(), e);
+                return 'Automation started but scheduling failed: ' + e.getMessage();
             }
 
             return 'Automation started successfully';
@@ -142,12 +138,6 @@ public with sharing class RI_CommAutomationLifecycleHelper {
                 ];
 
                 if (!skippedRecords.isEmpty()) {
-                    Logger.info(
-                        'Deleting ' +
-                            skippedRecords.size() +
-                            ' skipped automation records for automation: ' +
-                            automationId
-                    );
                     delete skippedRecords;
                     Logger.info('Successfully deleted ' + skippedRecords.size() + ' skipped automation records');
                 }
