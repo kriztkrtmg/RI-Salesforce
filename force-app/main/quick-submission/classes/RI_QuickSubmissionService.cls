@@ -14,8 +14,9 @@ public with sharing class RI_QuickSubmissionService {
                 throw new AuraHandledException('Payload cannot be null');
             }
 
-            Account newAccount = createAccount(payload);
-            VRNA__Policy__c newPolicy = createPolicy(payload.policyDetails, newAccount, payload.department);
+            Account newAccount = new AccountCreator().createAccount(payload);
+            VRNA__Policy__c newPolicy = new PolicyCreator()
+                .createPolicy(payload.policyDetails, newAccount, payload.department);
             CAOSubmissionResult result = new CAOSubmissionResult(newAccount, newPolicy);
             return result;
         } catch (Exception e) {
@@ -25,91 +26,275 @@ public with sharing class RI_QuickSubmissionService {
     }
 
     /**
-     * @description Creates Account record based on payload data
-     * @param payload - CAOSubmissionPayload containing all form data
-     * @return Account record with mapped fields
-     */
-    private static Account createAccount(RI_QuickSubmissionCAOPayload payload) {
-        User user = RI_UserSelector.getUserById(UserInfo.getUserId()).get(0);
-        Account acc = RI_SubmissionFieldMapper.mapAccountFields(payload);
-        acc.Agency__c = user.VRNA__Agency__c;
-        acc.Branch__c = user.VRNA__Branch__c;
-        if (Schema.sObjectType.Account.isCreateable()) {
-            insert acc;
-        }
-        return acc;
-    }
-
-    /**
      * @description Creates Policy record based on payload data
-     * @param policyData - PolicyDetails containing all form data
-     * @param account - Account record to create the policy for
+     * @param policyDetails - PolicyDetails containing all form data
+     * @param accountId - Id of the account to create the policy for
      * @param department - Department of the policy
      * @return Policy record with mapped fields
      */
-    private static VRNA__Policy__c createPolicy(
-        RI_QuickSubmissionCAOPayload.PolicyDetails policyData,
-        Account account,
+    @AuraEnabled
+    public static CAOSubmissionResult submitPolicyDetails(
+        RI_QuickSubmissionCAOPayload.PolicyDetails policyDetails,
+        String accountId,
         String department
     ) {
-        if (account == null || String.isBlank(account.Id)) {
-            return null;
+        if (policyDetails == null) {
+            throw new AuraHandledException('policyDetails is null');
         }
 
-        VRNA__Policy__c policy = new VRNA__Policy__c();
-        populatePolicyData(policy, policyData, account);
+        try {
+            Account account = RI_AccountSelector.getAccountsByAccountIds(new List<Id>{ accountId }).get(0);
 
-        if (Schema.sObjectType.VRNA__Policy__c.isCreateable() && policy.Id == null) {
+            // Ensure account has AM and CSR assigned if not already present
+            if (String.isBlank(account.VRNA__Account_Manager__c) || String.isBlank(account.Customer_Service_Rep__c)) {
+                new AccountManagerAssigner().assignAccountManagerAndCSR(account);
+                // Re-query the account to get updated AM and CSR fields
+                account = RI_AccountSelector.getAccountsByAccountIds(new List<Id>{ accountId }).get(0);
+            }
+
+            VRNA__Policy__c newPolicy = new PolicyCreator().createPolicy(policyDetails, account, department);
+            CAOSubmissionResult result = new CAOSubmissionResult(account, newPolicy);
+            return result;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error creating Quick Submission: ' + e.getMessage());
+        }
+    }
+
+    /**
+     *
+     * @description Private inner class to handle account creation logic
+     *
+     */
+    private with sharing class AccountCreator {
+        /**
+         * @description Creates Account record based on payload data
+         * @param payload - CAOSubmissionPayload containing all form data
+         * @return Account record with mapped fields
+         */
+        public Account createAccount(RI_QuickSubmissionCAOPayload payload) {
+            Account acc = setupAccountFromPayload(payload);
+            insertAccountIfAllowed(acc);
+            new AccountManagerAssigner().assignAccountManagerAndCSR(acc);
+            return acc;
+        }
+
+        private Account setupAccountFromPayload(RI_QuickSubmissionCAOPayload payload) {
+            User user = RI_UserSelector.getUserById(UserInfo.getUserId()).get(0);
+            Account acc = RI_SubmissionFieldMapper.mapAccountFields(payload);
+            acc.Agency__c = user.VRNA__Agency__c;
+            acc.Branch__c = user.VRNA__Branch__c;
+            acc.OwnerId = UserInfo.getUserId();
+            return acc;
+        }
+
+        private void insertAccountIfAllowed(Account account) {
+            if (Schema.sObjectType.Account.isCreateable()) {
+                insert account;
+            }
+        }
+    }
+
+    /**
+     * @description Private inner class to handle account manager and CSR assignment
+     */
+    private with sharing class AccountManagerAssigner {
+        /**
+         * @description Assigns Account Manager and CSR to the account
+         * @param account - Account record to assign AM and CSR to
+         */
+        public void assignAccountManagerAndCSR(Account account) {
+            try {
+                Account employeeAccount = getEmployeeAccountForOwner(account.OwnerId);
+                if (employeeAccount != null) {
+                    assignAMAndCSRBasedOnRecordType(account, employeeAccount);
+                    updateAccountWithAssignments(account);
+                }
+            } catch (Exception e) {
+                Logger.debug('Error assigning Account Manager and CSR: ' + e.getMessage());
+            }
+        }
+
+        private Account getEmployeeAccountForOwner(Id ownerId) {
+            if (!Schema.sObjectType.Account.isAccessible()) {
+                return null;
+            }
+
+            List<Account> employeeAccounts = [
+                SELECT
+                    Id,
+                    VRNA__Account_Manager__c,
+                    CL_Account_Manager__c,
+                    VRNA__Producers_User_Record__c,
+                    Customer_Service_Rep__c,
+                    CL_Customer_Service_Rep__c
+                FROM Account
+                WHERE
+                    Type = 'Employee'
+                    AND VRNA__Producers_User_Record__c = :ownerId
+                    AND (VRNA__Account_Manager__c != NULL
+                    OR CL_Account_Manager__c != NULL
+                    OR Customer_Service_Rep__c != NULL
+                    OR CL_Customer_Service_Rep__c != NULL)
+                ORDER BY CreatedDate DESC
+                LIMIT 1
+            ];
+            return employeeAccounts.isEmpty() ? null : employeeAccounts[0];
+        }
+
+        private void assignAMAndCSRBasedOnRecordType(Account account, Account employeeAccount) {
+            String recordTypeInitial = getRecordTypeInitial(account.RecordTypeId);
+
+            if (recordTypeInitial == 'Individual') {
+                assignPersonalLinesAMAndCSR(account, employeeAccount);
+            } else if (recordTypeInitial == 'Business') {
+                assignCommercialLinesAMAndCSR(account, employeeAccount);
+            }
+
+            account.VRNA__Primary_Producer__c = account.OwnerId;
+        }
+
+        private void assignPersonalLinesAMAndCSR(Account account, Account employeeAccount) {
+            account.VRNA__Account_Manager__c = employeeAccount.VRNA__Account_Manager__c;
+            account.Customer_Service_Rep__c = employeeAccount.Customer_Service_Rep__c;
+        }
+
+        private void assignCommercialLinesAMAndCSR(Account account, Account employeeAccount) {
+            account.VRNA__Account_Manager__c = employeeAccount.CL_Account_Manager__c;
+            account.Customer_Service_Rep__c = employeeAccount.CL_Customer_Service_Rep__c;
+        }
+
+        private void updateAccountWithAssignments(Account account) {
+            if (Schema.sObjectType.Account.isUpdateable()) {
+                update account;
+            }
+        }
+
+        private String getRecordTypeInitial(Id recordTypeId) {
+            try {
+                if (!Schema.sObjectType.RecordType.isAccessible()) {
+                    return null;
+                }
+                RecordType rt = [SELECT Name FROM RecordType WHERE Id = :recordTypeId LIMIT 1];
+                return String.isNotBlank(rt.Name) ? rt.Name.split(' ')[0] : null;
+            } catch (Exception e) {
+                Logger.debug('Error getting record type initial: ' + e.getMessage());
+                return null;
+            }
+        }
+    }
+
+    /**
+     * @description Private inner class to handle policy creation logic
+     */
+    private with sharing class PolicyCreator {
+        /**
+         * @description Creates Policy record based on payload data
+         * @param policyData - PolicyDetails containing all form data
+         * @param account - Account record to create the policy for
+         * @param department - Department of the policy
+         * @return Policy record with mapped fields
+         */
+        public VRNA__Policy__c createPolicy(
+            RI_QuickSubmissionCAOPayload.PolicyDetails policyData,
+            Account account,
+            String department
+        ) {
+            if (account == null || String.isBlank(account.Id)) {
+                return null;
+            }
+
+            VRNA__Policy__c policy = new VRNA__Policy__c();
+            populatePolicyData(policy, policyData, account);
+            handlePolicyInsertOrUpdate(policy, department);
+            return policy;
+        }
+
+        private void handlePolicyInsertOrUpdate(VRNA__Policy__c policy, String department) {
+            if (Schema.sObjectType.VRNA__Policy__c.isCreateable() && policy.Id == null) {
+                setPolicyDefaults(policy, department);
+                insert policy;
+            } else if (Schema.sObjectType.VRNA__Policy__c.isUpdateable() && policy.Id != null) {
+                update policy;
+            }
+        }
+
+        private void setPolicyDefaults(VRNA__Policy__c policy, String department) {
             policy.VRNA__Status__c = 'Proposal';
             policy.Approval_Status__c = 'Approved';
             policy.VRNA__Department__c = department;
-            if (department == 'Commercial') {
-                policy.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('VRNA__Policy__c', 'Prospective_P_C');
-            } else {
-                policy.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('VRNA__Policy__c', 'Prospective_PL');
-            }
+            policy.RecordTypeId = getRecordTypeId(department);
             policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
-
-            insert policy;
-        } else if (Schema.sObjectType.VRNA__Policy__c.isUpdateable() && policy.Id != null) {
-            update policy;
         }
 
-        return policy;
-    }
-
-    private static void populatePolicyData(
-        VRNA__Policy__c policy,
-        RI_QuickSubmissionCAOPayload.PolicyDetails policyData,
-        Account account
-    ) {
-        policy.VRNA__Account__c = account.Id;
-        policy.VRNA__Policy_Type__c = policyData.policyCoverageType;
-        policy.VRNA__Policy_Number__c = policyData.policyNumber;
-        policy.VRNA__Issuing_Carrier__c = policyData.carrier;
-        if (String.isNotBlank(policyData.policyId)) {
-            policy.Id = policyData.policyId;
-        }
-        if (String.isNotBlank(policyData.effectiveDate)) {
-            policy.VRNA__Effective_Date__c = Date.valueOf(policyData.effectiveDate);
-        }
-        if (String.isNotBlank(policyData.expirationDate)) {
-            policy.VRNA__Expiration_Date__c = Date.valueOf(policyData.expirationDate);
-        }
-        if (String.isNotBlank(policyData.policyBoundDate)) {
-            policy.Date_Bound__c = Date.valueOf(policyData.policyBoundDate);
-        }
-        if (String.isNotBlank(policyData.premium)) {
-            policy.VRNA__Initial_Premium_Amount__c = Decimal.valueOf(policyData.premium);
+        private Id getRecordTypeId(String department) {
+            return department == 'Commercial'
+                ? RI_Utils.getRecordTypeIdByDevName('VRNA__Policy__c', 'Prospective_P_C')
+                : RI_Utils.getRecordTypeIdByDevName('VRNA__Policy__c', 'Prospective_PL');
         }
 
-        policy.Policy_Term__c = calculatePolicyTerm(policy.VRNA__Effective_Date__c, policy.VRNA__Expiration_Date__c);
-
-        if (String.isNotBlank(account.VRNA__Account_Manager__c)) {
-            policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
+        private void populatePolicyData(
+            VRNA__Policy__c policy,
+            RI_QuickSubmissionCAOPayload.PolicyDetails policyData,
+            Account account
+        ) {
+            setBasicPolicyFields(policy, policyData, account);
+            setPolicyDates(policy, policyData);
+            setPolicyFinancials(policy, policyData);
+            setPolicyRelationships(policy, account);
         }
-        if (String.isNotBlank(account.ShippingStateCode)) {
-            policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
+
+        private void setBasicPolicyFields(
+            VRNA__Policy__c policy,
+            RI_QuickSubmissionCAOPayload.PolicyDetails policyData,
+            Account account
+        ) {
+            policy.VRNA__Account__c = account.Id;
+            policy.VRNA__Policy_Type__c = policyData.policyCoverageType;
+            policy.VRNA__Policy_Number__c = policyData.policyNumber;
+            policy.VRNA__Issuing_Carrier__c = policyData.carrier;
+            if (String.isNotBlank(policyData.policyId)) {
+                policy.Id = policyData.policyId;
+            }
+            policy.Policy_Term__c = calculatePolicyTerm(
+                policy.VRNA__Effective_Date__c,
+                policy.VRNA__Expiration_Date__c
+            );
+        }
+
+        private void setPolicyDates(VRNA__Policy__c policy, RI_QuickSubmissionCAOPayload.PolicyDetails policyData) {
+            if (String.isNotBlank(policyData.effectiveDate)) {
+                policy.VRNA__Effective_Date__c = Date.valueOf(policyData.effectiveDate);
+            }
+            if (String.isNotBlank(policyData.expirationDate)) {
+                policy.VRNA__Expiration_Date__c = Date.valueOf(policyData.expirationDate);
+            }
+            if (String.isNotBlank(policyData.policyBoundDate)) {
+                policy.Date_Bound__c = Date.valueOf(policyData.policyBoundDate);
+            }
+        }
+
+        private void setPolicyFinancials(
+            VRNA__Policy__c policy,
+            RI_QuickSubmissionCAOPayload.PolicyDetails policyData
+        ) {
+            if (String.isNotBlank(policyData.premium)) {
+                policy.VRNA__Initial_Premium_Amount__c = Decimal.valueOf(policyData.premium);
+            }
+        }
+
+        private void setPolicyRelationships(VRNA__Policy__c policy, Account account) {
+            if (String.isNotBlank(account.VRNA__Account_Manager__c)) {
+                policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
+            }
+            if (String.isNotBlank(account.Customer_Service_Rep__c)) {
+                policy.Customer_Service_Representative__c = account.Customer_Service_Rep__c;
+            }
+            if (String.isNotBlank(account.VRNA__Primary_Producer__c)) {
+                policy.VRNA__Primary_Producer__c = account.VRNA__Primary_Producer__c;
+            }
+            if (String.isNotBlank(account.ShippingStateCode)) {
+                policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
+            }
         }
     }
 
@@ -164,34 +349,6 @@ public with sharing class RI_QuickSubmissionService {
         public CAOSubmissionResult(Account account, VRNA__Policy__c policy) {
             this.account = account;
             this.policy = policy;
-        }
-    }
-
-    /**
-     * @description Creates Policy record based on payload data
-     * @param policyDetails - PolicyDetails containing all form data
-     * @param accountId - Id of the account to create the policy for
-     * @param department - Department of the policy
-     * @return Policy record with mapped fields
-     */
-    @AuraEnabled
-    public static CAOSubmissionResult submitPolicyDetails(
-        RI_QuickSubmissionCAOPayload.PolicyDetails policyDetails,
-        String accountId,
-        String department
-    ) {
-        if (policyDetails == null) {
-            throw new AuraHandledException('policyDetails is null');
-        }
-
-        try {
-            Account account = RI_AccountSelector.getAccountsByAccountIds(new List<Id>{ accountId }).get(0);
-
-            VRNA__Policy__c newPolicy = createPolicy(policyDetails, account, department);
-            CAOSubmissionResult result = new CAOSubmissionResult(account, newPolicy);
-            return result;
-        } catch (Exception e) {
-            throw new AuraHandledException('Error creating Quick Submission: ' + e.getMessage());
         }
     }
 }
