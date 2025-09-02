@@ -80,15 +80,13 @@ public with sharing class RI_NotesController {
             SELECT Id, Name, CreatedDate, CreatedBy.Name, Content__c, Priority__c
             FROM RI_Notes__c
             WHERE
-                Show_In_Highlight__c = true
-                AND (
-                    Account__c = :recordId
-                    OR Policy__c = :recordId
-                    OR Contact__c = :recordId
-                    OR Product_Offering__c = :recordId
-                    OR Proposed_Carrier__c = :recordId
-                    OR Task__c = :recordId
-                )
+                Show_In_Highlight__c = TRUE
+                AND (Account__c = :recordId
+                OR Policy__c = :recordId
+                OR Contact__c = :recordId
+                OR Product_Offering__c = :recordId
+                OR Proposed_Carrier__c = :recordId
+                OR Task__c = :recordId)
             ORDER BY CreatedDate DESC
         ];
     }
@@ -109,13 +107,24 @@ public with sharing class RI_NotesController {
         String content = (String) params.get('content');
         String priority = params.containsKey('priority') ? (String) params.get('priority') : null;
         Boolean isHighlight = params.containsKey('isHighlight') ? (Boolean) params.get('isHighlight') : false;
+        Boolean shareWithAgent = params.containsKey('shareWithAgent') ? (Boolean) params.get('shareWithAgent') : false;
 
         RI_Notes__c note = new RI_Notes__c();
         note.Name = title;
         note.Content__c = content;
         note.Priority__c = priority;
         note.Show_In_Highlight__c = isHighlight;
+        note.Share_with_Agent__c = shareWithAgent;
+
+        // Validate and populate the note, then restore the sharing setting
         validateNoteData(note, parentId);
+
+        // The validateNoteData method overwrites the note object, so we need to restore our values
+        note.Name = title;
+        note.Content__c = content;
+        note.Priority__c = priority;
+        note.Show_In_Highlight__c = isHighlight;
+        note.Share_with_Agent__c = shareWithAgent;
 
         return note;
     }
@@ -378,7 +387,25 @@ public with sharing class RI_NotesController {
          * @return Map of field names and values to populate the note record
          */
         public Map<String, Object> getNoteData(Id parentId) {
-            return new Map<String, Object>{ 'Underwriting_Submission__c' => parentId };
+            if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
+                return null;
+            }
+
+            Underwriting_Submission__c submission = [
+                SELECT Id, Policy__c
+                FROM Underwriting_Submission__c
+                WHERE Id = :parentId
+                LIMIT 1
+            ];
+
+            if (submission == null || submission.Policy__c == null) {
+                return new Map<String, Object>{ 'Underwriting_Submission__c' => parentId };
+            }
+
+            return new Map<String, Object>{
+                'Underwriting_Submission__c' => parentId,
+                'Policy__c' => submission.Policy__c
+            };
         }
     }
 
@@ -389,7 +416,110 @@ public with sharing class RI_NotesController {
      */
     private static void populateNoteFields(RI_Notes__c note, Map<String, Object> noteData) {
         for (String field : noteData.keySet()) {
-            note.put(field, noteData.get(field));
+            // Don't overwrite fields that are already set (like Share_with_Agent__c)
+            if (note.get(field) == null || field == 'Share_with_Agent__c') {
+                note.put(field, noteData.get(field));
+            }
+        }
+    }
+
+    /**
+     * @description Get notes for a policy with sharing control
+     * @param policyId The ID of the policy
+     * @param isAgentView Whether this is an agent view (true) or UW view (false)
+     * @return List of RI_Notes__c records filtered by sharing settings
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<RI_Notes__c> getNotesForPolicy(Id policyId, Boolean isAgentView) {
+        if (!Schema.sObjectType.RI_Notes__c.isAccessible()) {
+            return new List<RI_Notes__c>();
+        }
+
+        if (isAgentView) {
+            // Agents see notes that are explicitly shared OR created directly on policy
+            return [
+                SELECT
+                    Id,
+                    Name,
+                    Content__c,
+                    CreatedDate,
+                    CreatedBy.Name,
+                    Priority__c,
+                    Share_with_Agent__c,
+                    Underwriting_Submission__c,
+                    Policy__c
+                FROM RI_Notes__c
+                WHERE Policy__c = :policyId AND (Share_with_Agent__c = TRUE OR Underwriting_Submission__c = NULL)
+                ORDER BY CreatedDate DESC
+            ];
+        } else {
+            // UW team sees all notes related to the policy
+            return [
+                SELECT
+                    Id,
+                    Name,
+                    Content__c,
+                    CreatedDate,
+                    CreatedBy.Name,
+                    Priority__c,
+                    Share_with_Agent__c,
+                    Underwriting_Submission__c,
+                    Policy__c
+                FROM RI_Notes__c
+                WHERE Policy__c = :policyId
+                ORDER BY CreatedDate DESC
+            ];
+        }
+    }
+
+    /**
+     * @description Get recent notes for a policy with sharing control
+     * @param policyId The ID of the policy
+     * @param isAgentView Whether this is an agent view (true) or UW view (false)
+     * @param limitCount Maximum number of notes to return
+     * @return List of recent RI_Notes__c records filtered by sharing settings
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<RI_Notes__c> getRecentNotesForPolicy(Id policyId, Boolean isAgentView, Integer limitCount) {
+        if (!Schema.sObjectType.RI_Notes__c.isAccessible()) {
+            return new List<RI_Notes__c>();
+        }
+
+        if (isAgentView) {
+            // Agents see notes that are explicitly shared OR created directly on policy
+            return [
+                SELECT
+                    Id,
+                    Name,
+                    Content__c,
+                    CreatedDate,
+                    CreatedBy.Name,
+                    Priority__c,
+                    Share_with_Agent__c,
+                    Underwriting_Submission__c,
+                    Policy__c
+                FROM RI_Notes__c
+                WHERE Policy__c = :policyId AND (Share_with_Agent__c = TRUE OR Underwriting_Submission__c = NULL)
+                ORDER BY CreatedDate DESC
+                LIMIT :limitCount
+            ];
+        } else {
+            // UW team sees all notes related to the policy
+            return [
+                SELECT
+                    Id,
+                    Name,
+                    Content__c,
+                    CreatedDate,
+                    CreatedBy.Name,
+                    Priority__c,
+                    Share_with_Agent__c,
+                    Underwriting_Submission__c
+                FROM RI_Notes__c
+                WHERE Policy__c = :policyId
+                ORDER BY CreatedDate DESC
+                LIMIT :limitCount
+            ];
         }
     }
 }
