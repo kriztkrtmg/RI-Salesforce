@@ -40,6 +40,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     @track selectedPolicyId = '';
     @track selectedPolicy = null;
     @track policyFormKey = 0;
+    @track selectedNaicsData = null;
 
     @track accountDetails = null;
     @track account = null;
@@ -207,6 +208,19 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
             this.selectedPolicy = selectedPolicy;
 
+            // Set existing NAICS data if available
+            if (this.department === 'Commercial' && selectedPolicy.VRNA__Account__r?.Business_NAICS_Code__r) {
+                const account = selectedPolicy.VRNA__Account__r;
+                this.selectedNaicsData = {
+                    naicsCode: account.Business_NAICS_Code__r.NAICS_Code__c,
+                    description: account.Business_NAICS_Code__r.NAICS_Description__c,
+                    sicCode: account.Business_NAICS_Code__r.NAICS_SIC__c,
+                    nationalIndustryTitle: account.Business_NAICS_Code__r.Industry_Title__c
+                };
+            } else {
+                this.selectedNaicsData = null;
+            }
+
             // Update the policies array to reflect the selection
             this.policies = this.policies.map(policy => ({
                 ...policy,
@@ -230,6 +244,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             // Clear the selected policy
             this.selectedPolicyId = '';
             this.selectedPolicy = null;
+            this.selectedNaicsData = null;
 
             // Update the policies array to remove selection
             this.policies = this.policies.map(policy => ({
@@ -255,11 +270,15 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         event.preventDefault();
 
         try {
-            // Get the policy form data
-            const policyData = this.getPolicyData();
-            if (!policyData) {
-                this.showToast('Error', 'Please fill out all required policy fields before submitting.', 'error');
+            // Validate form before submission
+            if (!this.validateForm()) {
                 return;
+            }
+
+            // Get the policy form data including NAICS updates
+            const policyData = this.getUpdatedPolicyData();
+            if (!policyData) {
+                return; // Error message already shown by validateForm
             }
 
             this.isLoading = true;
@@ -303,6 +322,24 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         return this.selectedPolicy ? 'Continue' : 'Create Policy';
     }
 
+    get isCommercialAccount() {
+        return this.department === 'Commercial';
+    }
+
+    get existingNaicsData() {
+        if (this.selectedPolicy && this.department === 'Commercial') {
+            const account = this.selectedPolicy.VRNA__Account__r;
+            if (account?.Business_NAICS_Code__r) {
+                return {
+                    naicsCode: account.Business_NAICS_Code__r.NAICS_Code__c,
+                    description: account.Business_NAICS_Code__r.NAICS_Description__c,
+                    sicCode: account.Business_NAICS_Code__r.NAICS_SIC__c,
+                    nationalIndustryTitle: account.Business_NAICS_Code__r.Industry_Title__c
+                };
+            }
+        }
+        return null;
+    }
 
 
     getPolicyData() {
@@ -343,5 +380,66 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             variant: variant
         });
         this.dispatchEvent(event);
+    }
+
+    // NAICS Input Event Handlers
+    handleNaicsSelected(event) {
+        const { detail } = event;
+        this.selectedNaicsData = detail;
+    }
+
+    handleNaicsCleared(event) {
+        event.preventDefault();
+        this.selectedNaicsData = null;
+    }
+
+    // Get updated policy data including NAICS changes
+    getUpdatedPolicyData() {
+        const policyData = this.getPolicyData();
+        if (!policyData) {
+            return null;
+        }
+
+        // For commercial accounts, NAICS is mandatory
+        if (this.department === 'Commercial' && !this.selectedNaicsData) {
+            this.showToast('Error', 'NAICS Code is required for Commercial policies', 'error');
+            return null;
+        }
+
+        // Add NAICS information to policy data for submission
+        if (this.selectedNaicsData) {
+            policyData.naicsData = {
+                naicsCode: this.selectedNaicsData.naicsCode,
+                naicsDescription: this.selectedNaicsData.description,
+                sicCode: this.selectedNaicsData.sicCode,
+                industryTitle: this.selectedNaicsData.nationalIndustryTitle
+            };
+        }
+
+        return policyData;
+    }
+
+    // Validate form before submission
+    validateForm() {
+        // Check if account is selected
+        if (!this.selectedAccountId) {
+            this.showToast('Error', 'Please select an account', 'error');
+            return false;
+        }
+
+        // Check if policy form is valid
+        const policyFormElement = this.getPolicyFormElement();
+        if (!policyFormElement || !policyFormElement.validate()) {
+            this.showToast('Error', 'Please fill out all required policy fields', 'error');
+            return false;
+        }
+
+        // For commercial accounts, NAICS is mandatory
+        if (this.department === 'Commercial' && !this.selectedNaicsData) {
+            this.showToast('Error', 'NAICS Code is required for Commercial accounts', 'error');
+            return false;
+        }
+
+        return true;
     }
 }

@@ -21,6 +21,19 @@ export default class Ri_NaicsInput extends LightningElement {
   blurTimeout;
   searchTimeout;
 
+  @api
+  get initialValue() {
+    return this._initialValue;
+  }
+
+  set initialValue(value) {
+    this._initialValue = value;
+    if (value && value.naicsCode) {
+      this.selectedResult = value;
+      this.searchKey = `${value.naicsCode}: ${value.description}`;
+    }
+  }
+
   get resultOnDisplay() {
     return this.showResult && this.selectedResult;
   }

@@ -379,3 +379,27 @@ lightning-record-picker .slds-dropdown-trigger {
 :host {
     overflow: visible !important;
 } 
+
+/* NAICS Input Container Styling */
+.naics-input-container {
+    padding: 1rem;
+    background-color: #ffffff;
+    border-radius: 0.25rem;
+}
+
+.required-indicator {
+    color: #c23934;
+    font-weight: bold;
+    margin-left: 0.25rem;
+}
+
+/* Enhanced info-item styling for NAICS */
+.info-item .info-value strong {
+    color: #0176d3;
+    font-weight: 600;
+}
+
+.info-item .info-value .slds-text-color_weak {
+    color: #706e6b;
+    font-style: italic;
+} 
