@@ -41,7 +41,7 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     }
 
     get isQuoteOnSalesforceAvailable() {
-        return !!this._yesCount;
+        return !this.isBrizaAvailable && !!this._yesCount;
     }
 
     get showNoCarriersMessage() {

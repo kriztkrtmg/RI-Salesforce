@@ -18,6 +18,10 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     @track currentOpportunity = {};
     @track policyOptions = [];
     @track policyTypeOptions = [];
+    @track plPicklistLoaded = false;
+    @track clPicklistLoaded = false;
+    @track plPicklistValues = [];
+    @track clPicklistValues = [];
     @track currentPolicyId;
     @track masterAccount;
     @track masterPolicy;
@@ -60,17 +64,9 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     }
     @wire(getRecord, {
         recordId: '$recordId',
-        fields: [
-            "VRNA__Policy__c.VRNA__Account_Manager__c",  
-            "VRNA__Policy__c.VRNA__Primary_Producer__c",
-            "VRNA__Policy__c.VRNA__House__c",
-        ],
-        optionalFields: [
-            "VRNA__Policy__c.VRNA__Account_Manager__r.IsActive", 
-            "VRNA__Policy__c.VRNA__Primary_Producer__r.IsActive" 
-        ]
+        fields: '$policyFields',
+        optionalFields: '$policyOptionalFields'
     })
-
     wiredPolicy({ error, data }) {
         if (data) {
             this.housePolicy = data.fields.VRNA__House__c?.value;
@@ -99,11 +95,14 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     @wire(getPicklistValues, { recordTypeId: '$plPolicyRecord', fieldApiName: POLICY_TYPE_C })
     wiredPLPicklistValues({ error, data }) {
         if (data) {
-            this.policyTypeOptions = data.values;
+            this.plPicklistValues = data.values;
+            this.plPicklistLoaded = true;
+            this.combinePicklistValues();
             this.error = undefined;
         } else if (error) {
             this.error = error;
-            this.policyTypeOptions = '';
+            this.plPicklistLoaded = true;
+            this.combinePicklistValues();
         }
     };
 
@@ -111,11 +110,14 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     @wire(getPicklistValues, { recordTypeId: '$clPolicyRecord', fieldApiName: POLICY_TYPE_C })
     wiredCLPicklistValues({ error, data }) {
         if (data) {
-            this.policyTypeOptions = this.policyTypeOptions.concat(data.values);
+            this.clPicklistValues = data.values;
+            this.clPicklistLoaded = true;
+            this.combinePicklistValues();
             this.error = undefined;
         } else if (error) {
             this.error = error;
-            this.policyTypeOptions = '';
+            this.clPicklistLoaded = true;
+            this.combinePicklistValues();
         }
     };
 
@@ -170,6 +172,46 @@ export default class Ri_ShowProductOfferings extends LightningElement {
 
     get hasOpportunities() {
         return this.opportunities && (this.opportunities? this.opportunities.length > 0: false);
+    }
+
+    get policyFields() {
+        // Only return Policy fields if recordId is a Policy (not starting with '001')
+        if (this.recordId && !this.recordId.startsWith('001')) {
+            return [
+                "VRNA__Policy__c.VRNA__Account_Manager__c",  
+                "VRNA__Policy__c.VRNA__Primary_Producer__c",
+                "VRNA__Policy__c.VRNA__House__c",
+            ];
+        }
+        return [];
+    }
+
+    get policyOptionalFields() {
+        // Only return Policy optional fields if recordId is a Policy (not starting with '001')
+        if (this.recordId && !this.recordId.startsWith('001')) {
+            return [
+                "VRNA__Policy__c.VRNA__Account_Manager__r.IsActive", 
+                "VRNA__Policy__c.VRNA__Primary_Producer__r.IsActive" 
+            ];
+        }
+        return [];
+    }
+
+    combinePicklistValues() {
+        // Only combine when both picklists have loaded (or attempted to load)
+        if (this.plPicklistLoaded && this.clPicklistLoaded) {
+            this.policyTypeOptions = [];
+            
+            // Add PL values if they exist
+            if (this.plPicklistValues && this.plPicklistValues.length > 0) {
+                this.policyTypeOptions = this.policyTypeOptions.concat(this.plPicklistValues);
+            }
+            
+            // Add CL values if they exist
+            if (this.clPicklistValues && this.clPicklistValues.length > 0) {
+                this.policyTypeOptions = this.policyTypeOptions.concat(this.clPicklistValues);
+            }
+        }
     }
 
 
