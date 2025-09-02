@@ -15,7 +15,6 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
             if(!this.isProposalCreated) {
                 await this.createProposedCarrier();
                 this.isProposalCreated = true;
-            } else {
             }
 
             const updatedPolicy = await this.updatePolicyStatusToWritten();
