@@ -19,6 +19,12 @@ public with sharing class RI_CommunicationAutomationRecordHelper {
 
             Logger.info('getRecordName: Getting name for recordId: ' + recordId + ', targetObject: ' + targetObject);
 
+            // Validate that the target object exists
+            if (!Schema.getGlobalDescribe().containsKey(targetObject)) {
+                Logger.warn('getRecordName: Invalid target object: ' + targetObject);
+                return '';
+            }
+
             // Special handling for User object
             if (targetObject == 'User') {
                 return getUserRecordName(recordId);
@@ -37,34 +43,41 @@ public with sharing class RI_CommunicationAutomationRecordHelper {
      * @return String The user name
      */
     private static String getUserRecordName(String recordId) {
-        String query = 'SELECT Id, Name, FirstName, LastName, Username FROM User WHERE Id = :recordId LIMIT 1';
-        List<User> users = Database.query(query);
+        try {
+            String query = 'SELECT Id, Name, FirstName, LastName, Username FROM User WHERE Id = :recordId LIMIT 1';
+            List<User> users = Database.query(query);
 
-        if (!users.isEmpty()) {
-            User user = users[0];
-            String userName = '';
+            if (!users.isEmpty()) {
+                User user = users[0];
+                String userName = '';
 
-            // Try to get the full name
-            if (String.isNotBlank(user.Name)) {
-                userName = user.Name;
-            } else if (String.isNotBlank(user.FirstName) || String.isNotBlank(user.LastName)) {
-                // Construct name from first and last name
-                userName =
-                    (user.FirstName != null ? user.FirstName : '') +
-                    ' ' +
-                    (user.LastName != null ? user.LastName : '');
-                userName = userName.trim();
-            } else if (String.isNotBlank(user.Username)) {
-                // Fallback to username
-                userName = user.Username;
+                // Try to get the full name
+                if (String.isNotBlank(user.Name)) {
+                    userName = user.Name;
+                } else if (String.isNotBlank(user.FirstName) || String.isNotBlank(user.LastName)) {
+                    // Construct name from first and last name
+                    userName =
+                        (user.FirstName != null ? user.FirstName : '') +
+                        ' ' +
+                        (user.LastName != null ? user.LastName : '');
+                    userName = userName.trim();
+                } else if (String.isNotBlank(user.Username)) {
+                    // Fallback to username
+                    userName = user.Username;
+                }
+
+                Logger.info('getRecordName: User name resolved to: ' + userName);
+                return userName;
             }
 
-            Logger.info('getRecordName: User name resolved to: ' + userName);
-            return userName;
+            Logger.info('getRecordName: No user record found for ID: ' + recordId);
+            return '';
+        } catch (Exception e) {
+            Logger.warn(
+                'getRecordName: Error getting user record name for ID: ' + recordId + ', error: ' + e.getMessage()
+            );
+            return '';
         }
-
-        Logger.info('getRecordName: No user record found for ID: ' + recordId);
-        return '';
     }
 
     /**
@@ -74,17 +87,29 @@ public with sharing class RI_CommunicationAutomationRecordHelper {
      * @return String The record name
      */
     private static String getGenericRecordName(String recordId, String targetObject) {
-        // Generic handling for other objects
-        String query = 'SELECT Name FROM ' + targetObject + ' WHERE Id = :recordId LIMIT 1';
-        List<SObject> records = Database.query(query);
+        try {
+            // Generic handling for other objects
+            String query = 'SELECT Name FROM ' + targetObject + ' WHERE Id = :recordId LIMIT 1';
+            List<SObject> records = Database.query(query);
 
-        if (!records.isEmpty()) {
-            String name = (String) records[0].get('Name');
-            Logger.info('getRecordName: Generic name resolved to: ' + name);
-            return name;
+            if (!records.isEmpty()) {
+                String name = (String) records[0].get('Name');
+                Logger.info('getRecordName: Generic name resolved to: ' + name);
+                return name;
+            }
+
+            Logger.info('getRecordName: No record found for ID: ' + recordId);
+            return '';
+        } catch (Exception e) {
+            Logger.warn(
+                'getRecordName: Error getting generic record name for ID: ' +
+                    recordId +
+                    ', targetObject: ' +
+                    targetObject +
+                    ', error: ' +
+                    e.getMessage()
+            );
+            return '';
         }
-
-        Logger.info('getRecordName: No record found for ID: ' + recordId);
-        return '';
     }
 }

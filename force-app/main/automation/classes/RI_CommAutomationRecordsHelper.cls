@@ -15,19 +15,50 @@ public with sharing class RI_CommAutomationRecordsHelper {
         Integer maxRecords
     ) {
         try {
-            validateInput(automationId);
+            if (String.isBlank(automationId)) {
+                Logger.warn('getAutomationRecords: automationId is blank, returning empty list');
+                return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
+            }
+
+            if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
+                Logger.warn(
+                    'getAutomationRecords: Communication_Automation__c is not accessible, returning empty list'
+                );
+                return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
+            }
 
             Integer limitSize = calculateLimitSize(maxRecords);
             Communication_Automation__c automation = loadAutomation(automationId);
+
+            if (automation == null) {
+                Logger.warn(
+                    'getAutomationRecords: No automation found for ID: ' + automationId + ', returning empty list'
+                );
+                return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
+            }
 
             String targetObject = automation.Target_Object__c;
             String whereClause = automation.Where_Clause__c;
 
             if (String.isBlank(targetObject)) {
+                Logger.warn(
+                    'getAutomationRecords: Target object is blank for automation: ' +
+                        automationId +
+                        ', returning empty list'
+                );
                 return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
             }
 
             SchemaInfo schemaInfo = buildSchemaInfo(targetObject);
+            if (schemaInfo == null) {
+                Logger.warn(
+                    'getAutomationRecords: Could not build schema info for target object: ' +
+                        targetObject +
+                        ', returning empty list'
+                );
+                return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
+            }
+
             String selectFields = buildSelectFields(schemaInfo, targetObject);
             String processedWhereClause = processWhereClause(whereClause);
             String soql = buildSOQL(targetObject, selectFields, processedWhereClause, limitSize);
@@ -45,7 +76,7 @@ public with sharing class RI_CommAutomationRecordsHelper {
             return buildAutomationRecords(filteredRecords, targetObject, schemaInfo);
         } catch (Exception e) {
             Logger.error('Error getting automation records: ' + e.getMessage(), e);
-            throw new AuraHandledException('Error getting automation records: ' + e.getMessage());
+            return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
         }
     }
 
@@ -63,12 +94,22 @@ public with sharing class RI_CommAutomationRecordsHelper {
     ) {
         try {
             if (String.isBlank(targetObject)) {
-                throw new AuraHandledException('Target Object is required.');
+                Logger.warn('getAutomationRecords: targetObject is blank, returning empty list');
+                return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
             }
 
             Integer limitSize = calculateLimitSize(maxRecords);
 
             SchemaInfo schemaInfo = buildSchemaInfo(targetObject);
+            if (schemaInfo == null) {
+                Logger.warn(
+                    'getAutomationRecords: Could not build schema info for target object: ' +
+                        targetObject +
+                        ', returning empty list'
+                );
+                return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
+            }
+
             String selectFields = buildSelectFields(schemaInfo, targetObject);
             String processedWhereClause = processWhereClause(whereClause);
             String soql = buildSOQL(targetObject, selectFields, processedWhereClause, limitSize);
@@ -80,7 +121,7 @@ public with sharing class RI_CommAutomationRecordsHelper {
             return buildAutomationRecords(records, targetObject, schemaInfo);
         } catch (Exception e) {
             Logger.error('Error getting automation records by condition: ' + e.getMessage(), e);
-            throw new AuraHandledException('Error getting automation records by condition: ' + e.getMessage());
+            return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
         }
     }
 
@@ -109,12 +150,19 @@ public with sharing class RI_CommAutomationRecordsHelper {
      * @return Communication_Automation__c The automation record
      */
     private static Communication_Automation__c loadAutomation(String automationId) {
-        return [
-            SELECT Id, Name, Target_Object__c, Where_Clause__c
-            FROM Communication_Automation__c
-            WHERE Id = :automationId
-            LIMIT 1
-        ];
+        try {
+            return [
+                SELECT Id, Name, Target_Object__c, Where_Clause__c
+                FROM Communication_Automation__c
+                WHERE Id = :automationId
+                LIMIT 1
+            ];
+        } catch (Exception e) {
+            Logger.warn(
+                'loadAutomation: Could not load automation with ID: ' + automationId + ', error: ' + e.getMessage()
+            );
+            return null;
+        }
     }
 
     /**
@@ -124,15 +172,26 @@ public with sharing class RI_CommAutomationRecordsHelper {
      */
     @SuppressWarnings('PMD.EagerlyLoadedDescribeSObjectResult')
     private static SchemaInfo buildSchemaInfo(String targetObject) {
-        Schema.SObjectType sObjectType = Schema.getGlobalDescribe().get(targetObject);
-        if (sObjectType == null) {
-            throw new AuraHandledException('Unknown target object: ' + targetObject);
+        try {
+            Schema.SObjectType sObjectType = Schema.getGlobalDescribe().get(targetObject);
+            if (sObjectType == null) {
+                Logger.warn('buildSchemaInfo: Unknown target object: ' + targetObject);
+                return null;
+            }
+
+            Schema.DescribeSObjectResult describe = sObjectType.getDescribe();
+            Map<String, Schema.SObjectField> fieldsMap = describe.fields.getMap();
+
+            return new SchemaInfo(fieldsMap.containsKey('Name'), fieldsMap.containsKey('Subject'));
+        } catch (Exception e) {
+            Logger.warn(
+                'buildSchemaInfo: Error building schema info for target object: ' +
+                    targetObject +
+                    ', error: ' +
+                    e.getMessage()
+            );
+            return null;
         }
-
-        Schema.DescribeSObjectResult describe = sObjectType.getDescribe();
-        Map<String, Schema.SObjectField> fieldsMap = describe.fields.getMap();
-
-        return new SchemaInfo(fieldsMap.containsKey('Name'), fieldsMap.containsKey('Subject'));
     }
 
     /**

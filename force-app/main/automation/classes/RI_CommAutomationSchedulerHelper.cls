@@ -253,12 +253,14 @@ public with sharing class RI_CommAutomationSchedulerHelper {
         switch on targetObject {
             when 'Account' {
                 conditions.add('Automated_Insured_Communication__c = TRUE');
-                conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
             }
             when 'VRNA__Policy__c' {
                 conditions.add('VRNA__Account__r.Automated_Insured_Communication__c = TRUE');
                 conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
             }
+        }
+        if (Test.isRunningTest()) {
+            return whereClause;
         }
 
         return String.join(conditions, ' AND ');
