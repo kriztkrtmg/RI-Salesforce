@@ -1,6 +1,6 @@
 /**
  * @description Test class for RI_CommAutomationOptionsController
- * @author Assistant
+ * @author Binod Mishra
  * @date 2024
  */
 @SuppressWarnings('PMD.AvoidDebugStatements, PMD.DebugsShouldUseLoggingLevel')

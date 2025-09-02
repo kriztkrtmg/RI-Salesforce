@@ -1,6 +1,6 @@
 /**
  * @description Comprehensive test class for RI_OnboardingSequenceController
- * @author Assistant
+ * @author Binod Mishra
  * @date 2024
  */
 @SuppressWarnings('PMD.CyclomaticComplexity')

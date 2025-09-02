@@ -1,6 +1,6 @@
 /**
  * @description Test class for RI_CommAutomationEmailTemplateHelper
- * @author Assistant
+ * @author Binod Mishra
  * @date 2024
  */
 @IsTest

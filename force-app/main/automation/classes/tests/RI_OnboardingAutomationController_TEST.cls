@@ -1,6 +1,6 @@
 /**
  * @description Comprehensive test class for RI_OnboardingAutomationController
- * @author Assistant
+ * @author Binod Mishra
  * @date 2024
  */
 @IsTest

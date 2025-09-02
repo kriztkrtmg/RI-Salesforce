@@ -1,6 +1,6 @@
 /**
  * @description Test class for RI_CommAutomationValidationHelper
- * @author Assistant
+ * @author Binod Mishra
  * @date 2024
  */
 @IsTest

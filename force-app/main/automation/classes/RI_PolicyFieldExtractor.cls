@@ -1,9 +1,9 @@
 /**
  * @description       : Helper class for extracting policy fields for automation purposes
- * @author            : Assistant
- * @group             : Automation
- * @last modified on  : 01-27-2025
- * @last modified by  : Assistant
+ * @author Binod Mishra
+ * @group             : Binod Mishra
+ * @last modified on  : 09-02-2025
+ * @last modified by  : Binod Mishra
  **/
 public with sharing class RI_PolicyFieldExtractor {
     /**
