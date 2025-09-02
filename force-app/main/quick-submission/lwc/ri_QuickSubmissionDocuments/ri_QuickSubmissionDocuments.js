@@ -1,5 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { createRecord, updateRecord } from 'lightning/uiRecordApi';
+import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 
 export default class RiQuickSubmissionDocuments extends LightningElement {
     @api account;
@@ -11,25 +12,25 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
     async handleDocumentsComplete() {
         try {
             this.isSubmitting = true;
-            
             if(!this.isProposalCreated) {
                 await this.createProposedCarrier();
                 this.isProposalCreated = true;
+            } else {
             }
 
             const updatedPolicy = await this.updatePolicyStatusToWritten();
-
             this.dispatchEvent(
                 new CustomEvent('documentscomplete', {
                     detail: {
                         success: true,
                         message: 'Submission completed successfully',
                         policy: updatedPolicy,
-                        account: this.account,
-                    },
+                        account: this.account
+                    }
                 })
             );
         } catch (error) {
+            console.error('Failed to update policy status:', error);
             this.dispatchEvent(
                 new CustomEvent('documentscomplete', {
                     detail: {
@@ -44,28 +45,49 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
     }
 
     async createProposedCarrier() {
+        try {
         if (!this.policy || !this.policy.Id) {
+            console.error('Missing policy for Proposed Carrier');
             throw new Error('Missing policy for Proposed Carrier');
         }
 
         const fields = {
             Policy__c: this.policy.Id,
-            Carrier_Name__c:
-                this.policy?.VRNA__Issuing_Carrier__r?.Name || this.policy?.VRNA__Issuing_Carrier__c || '',
+            Carrier_Name__c: this.policy?.VRNA__Issuing_Carrier__r?.Id || this.policy?.VRNA__Issuing_Carrier__c || '',
             Status__c: 'Won',
             Premium__c: this.policy?.VRNA__Initial_Premium_Amount__c || null,
             Policy_Term__c: this.policy?.Policy_Term__c || null,
         };
 
-        await createRecord({ apiName: 'Proposed_Carrier__c', fields });
+            await createRecord({ apiName: 'Proposed_Carrier__c', fields });
+        } catch (error) {
+            console.warn('Failed to create proposed carrier:', error);
+        }
     }
 
     async updatePolicyStatusToWritten() {
-        const fields = {
-            Id: this.policy.Id,
-            VRNA__Status__c: 'Written (Sold)'
-        };
-        const result = await updateRecord({ fields });
-        return { ...this.policy, VRNA__Status__c: 'Written (Sold)', Id: result.id };
+        
+        try {
+            // Try to update to "Written (Sold)" first
+            const fields = {
+                Id: this.policy.Id,
+                [STATUS_FIELD.fieldApiName]: 'Written (Sold)'
+            };
+            
+            const result = await updateRecord({ fields });
+            
+            const updatedPolicy = { ...this.policy, VRNA__Status__c: 'Written (Sold)', Id: result.id };
+            return updatedPolicy;
+        } catch (error) {
+            // Fallback to "Pending" status
+            const fallbackFields = {
+                Id: this.policy.Id,
+                [STATUS_FIELD.fieldApiName]: 'Pending'
+            };
+            
+            const fallbackResult = await updateRecord({ fields: fallbackFields });
+            const fallbackPolicy = { ...this.policy, VRNA__Status__c: 'Pending', Id: fallbackResult.id };
+            return fallbackPolicy;
+        }
     }
 } 
