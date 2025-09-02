@@ -261,6 +261,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Hello Insurance LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>JTB INSURANCE SERVICES LLC</fullName>
             <default>false</default>
         </values>
@@ -1400,6 +1404,10 @@
         </values>
         <values>
             <fullName>Homeowners</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hurricane</fullName>
             <default>false</default>
         </values>
         <values>

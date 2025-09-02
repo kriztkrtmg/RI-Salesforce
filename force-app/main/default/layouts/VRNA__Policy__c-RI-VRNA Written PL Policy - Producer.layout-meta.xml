@@ -147,6 +147,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>Quote_Specialist__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>Remarketing_Specialist__c</field>
             </layoutItems>
             <layoutItems>
@@ -435,7 +439,7 @@
         <label>Risk Address</label>
         <layoutColumns>
             <layoutItems>
-                <behavior>Readonly</behavior>
+                <behavior>Edit</behavior>
                 <field>Risk_Address__c</field>
             </layoutItems>
         </layoutColumns>

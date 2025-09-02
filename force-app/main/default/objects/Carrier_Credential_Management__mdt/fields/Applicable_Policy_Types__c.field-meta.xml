@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Applicable_Policy_Types__c</fullName>
+    <description>semicolon separated Policy types value which describes all the policy type that this record is applicable.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>enter semicolon separated Policy types value. Eg. policyTypeA;policyTypeB;policyTypeC</inlineHelpText>
+    <label>Applicable Policy Types</label>
+    <length>32768</length>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

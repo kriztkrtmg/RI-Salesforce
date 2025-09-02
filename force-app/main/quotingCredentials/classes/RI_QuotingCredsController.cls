@@ -5,9 +5,10 @@
  * @group             :
  * @last modified on  : 06-03-2025
  **/
-@SuppressWarnings('PMD.ExcessivePublicCount')
+@SuppressWarnings('PMD.ExcessivePublicCount, PMD.CognitiveComplexity, PMD.CyclomaticComplexity')
 public with sharing class RI_QuotingCredsController {
     private static final Set<String> SUPPORTED_PRODUCT_CODES = new Set<String>{ 'HOME', 'AUTO' };
+    private static RI_EnigmaService enigmaService = new RI_EnigmaServiceImpl();
 
     /**
      * @description Creates quoting credentials for the current user for all supported products.
@@ -15,6 +16,8 @@ public with sharing class RI_QuotingCredsController {
      * @return List of RI_QuotingCredsResponse objects representing the result of the creation for each product.
      */
     @AuraEnabled
+    //@Deprecated
+    //@TODO: Remove this method after testing
     public static List<RI_QuotingCredsResponse> createQuotingCredential(String credsRequest) {
         if (String.isBlank(credsRequest)) {
             return null;
@@ -35,6 +38,7 @@ public with sharing class RI_QuotingCredsController {
      * @return Map<String, String> containing the parsed credential values.
      * @throws AuraHandledException if required credentials (username, password, providerId) are missing.
      */
+    //@Deprecated
     private static Map<String, String> validateAndParseCredentials(String credsRequest) {
         Map<String, String> credentialMappings = (Map<String, String>) JSON.deserialize(
             credsRequest,
@@ -57,6 +61,7 @@ public with sharing class RI_QuotingCredsController {
      * And Edit, create, delete, read permission cannot be accessed via Salesforce Platform license which are all of our users
      * @return List<Product2> containing the supported products.
      */
+    //@Deprecated
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static List<Product2> getProducts() {
         return [SELECT ProductCode FROM Product2 WHERE ProductCode IN :SUPPORTED_PRODUCT_CODES];
@@ -70,6 +75,7 @@ public with sharing class RI_QuotingCredsController {
      * @return List<RI_QuotingCredsResponse> containing the responses from credential creation.
      * @throws AuraHandledException if there is an error during credential creation.
      */
+    //@Deprecated
     private static List<RI_QuotingCredsResponse> createCredentialsForProducts(
         List<Product2> productList,
         User agentUser,
@@ -103,6 +109,7 @@ public with sharing class RI_QuotingCredsController {
      * @param credentialMappings Map containing the credential values.
      * @return RI_QuotingCredsRequest object configured with the provided credentials.
      */
+    //@Deprecated
     private static RI_QuotingCredsRequest createQuotingCredsRequest(
         String userId,
         String productCode,
@@ -127,6 +134,7 @@ public with sharing class RI_QuotingCredsController {
      * @param editRequest JSON string containing credential details (providerId, username, password, agentProducerCode).
      * @return List of RI_QuotingCredsResponse objects representing the result of the update for each credential.
      */
+    //@Deprecated
     @AuraEnabled
     public static List<RI_QuotingCredsResponse> editQuotingCredential(String editRequest) {
         List<RI_QuotingCredsResponse> responseList = new List<RI_QuotingCredsResponse>();
@@ -184,6 +192,7 @@ public with sharing class RI_QuotingCredsController {
      * @param providerId The carrier code (providerId) for which credentials should be deleted.
      * @return List of responses from the delete operation for each credential.
      */
+    //@Deprecated
     @AuraEnabled
     public static List<String> deleteQuotingCredential(String providerId) {
         List<String> deleteResponses;
@@ -219,6 +228,7 @@ public with sharing class RI_QuotingCredsController {
      * @description Returns a list of carrier credentials wrappers for all available carriers (no filtering by LOB/state).
      * @return List of CarrierCredentialsWrapper objects for all available carriers.
      */
+    //@Deprecated
     @AuraEnabled
     public static List<CarrierCredentialsWrapper> getCarriersListForCredentials() {
         return getCarriersListForCredentialsByCarrierName(null);
@@ -233,37 +243,86 @@ public with sharing class RI_QuotingCredsController {
     @AuraEnabled
     public static List<CarrierCredentialsWrapper> getCarriersForQuoting(String lobType, String stateCode) {
         try {
-            String lobCode = RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(lobType);
-            if (String.isBlank(lobCode)) {
-                throw new AuraHandledException('Unsupported policy type: ' + lobType);
-            }
-
-            List<RI_LOBCarrier> availableCarriers = RI_ProviderSelector.getEligibleCarriersForQuoting(
-                lobCode,
-                stateCode
-            );
-            availableCarriers.sort();
-
-            Set<String> userCarrierCodes = RI_QuotingCredsHelper.getUserCredentialedCarrierCodesByLob(
-                availableCarriers,
-                lobCode
-            );
-
-            return RI_QuotingCredsHelper.createCarrierWrappers(availableCarriers, userCarrierCodes);
+            String lobCode = getLobCode(lobType);
+            List<RI_LOBCarrier> availableCarriers = getAvailableCarriers(lobCode, stateCode);
+            Set<String> carrierCodes = extractCarrierCodes(availableCarriers);
+            Set<String> carrierCodesWithCredentials = getCarrierCodesWithCredentials(lobType, stateCode, carrierCodes);
+            
+            return RI_QuotingCredsHelper.createCarrierWrappers(availableCarriers, carrierCodesWithCredentials);
         } catch (Exception ex) {
-            Logger.error('Error in getCarriersForQuoting: ' + ex.getMessage(), ex);
-            Logger.error('Stack trace: ' + ex.getStackTraceString());
+            handleError('Error getting carriers for quoting', ex);
             throw new AuraHandledException('Error getting carriers for quoting: ' + ex.getMessage());
         } finally {
             Logger.saveLog();
         }
+    }
+    
+    /**
+     * @description Gets the LOB code for the given policy type.
+     * @param lobType The line of business type.
+     * @return String The LOB code.
+     */
+    private static String getLobCode(String lobType) {
+        String lobCode = RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(lobType);
+        if (String.isBlank(lobCode)) {
+            throw new AuraHandledException('Unsupported policy type: ' + lobType);
+        }
+        return lobCode;
+    }
+    
+    /**
+     * @description Gets available carriers for quoting for the given LOB and state.
+     * @param lobCode The LOB code.
+     * @param stateCode The state code.
+     * @return List<RI_LOBCarrier> List of available carriers.
+     */
+    private static List<RI_LOBCarrier> getAvailableCarriers(String lobCode, String stateCode) {
+        List<RI_LOBCarrier> availableCarriers = RI_ProviderSelector.getEligibleCarriersForQuoting(lobCode, stateCode);
+        availableCarriers.sort();
+        return availableCarriers;
+    }
+    
+    /**
+     * @description Extracts carrier codes from the list of LOB carriers.
+     * @param availableCarriers List of available carriers.
+     * @return Set<String> Set of carrier codes.
+     */
+    private static Set<String> extractCarrierCodes(List<RI_LOBCarrier> availableCarriers) {
+        Set<String> carrierCodes = new Set<String>();
+        for (RI_LOBCarrier carrier : availableCarriers) {
+            carrierCodes.add(carrier.carrierCode);
+        }
+        return carrierCodes;
+    }
+    
+    /**
+     * @description Gets carrier codes that have credentials for the given LOB and state.
+     * @param lobType The line of business type.
+     * @param stateCode The state code.
+     * @param carrierCodes Set of carrier codes to check.
+     * @return Set<String> Set of carrier codes that have credentials.
+     */
+    private static Set<String> getCarrierCodesWithCredentials(String lobType, String stateCode, Set<String> carrierCodes) {
+        RI_EnigmaRequestPayload requestPayload = createEnigmaRequestPayload(lobType, stateCode, carrierCodes);
+        return enigmaService.getCarrierCodesThatHaveCredentials(requestPayload);
+    }
+    
+    /**
+     * @description Handles error logging for the method.
+     * @param errorMessage The base error message.
+     * @param ex The exception that occurred.
+     */
+    private static void handleError(String errorMessage, Exception ex) {
+        Logger.error('Error in getCarriersForQuoting: ' + ex.getMessage(), ex);
+        Logger.error('Stack trace: ' + ex.getStackTraceString());
     }
 
     /**
      * @description Returns a list of carrier credentials wrappers for all available carriers (optionally filtered by carrier name).
      * @param carrierName (Optional) The carrier name to filter by (currently not used).
      * @return List of CarrierCredentialsWrapper objects for all available carriers.
-     */
+     */ 
+    //@Deprecated
     @AuraEnabled
     public static List<CarrierCredentialsWrapper> getCarriersListForCredentialsByCarrierName(String carrierName) {
         try {
@@ -294,6 +353,7 @@ public with sharing class RI_QuotingCredsController {
      * @param providerId The carrier code (providerId) for which credentials should be retrieved.
      * @return Map with keys 'username' and 'agentProducerCode' and their values.
      */
+    //@Deprecated
     @AuraEnabled(cacheable=false)
     public static Map<String, String> getCarriersCredentialByProviderId(String providerId) {
         Map<String, String> resultMap = new Map<String, String>();
@@ -311,6 +371,32 @@ public with sharing class RI_QuotingCredsController {
             throw new AuraHandledException(ex.getMessage());
         }
         return resultMap;
+    }
+
+    /**
+     * @description Creates an RI_EnigmaRequestPayload object with the specified parameters.
+     * @param lobCode The line of business code (e.g., 'HOME', 'AUTO').
+     * @param stateCode The state code (e.g., 'GA', 'FL').
+     * @param carrierCodes Set of carrier codes to include in the request.
+     * @return RI_EnigmaRequestPayload The configured request payload.
+     */
+    private static RI_EnigmaRequestPayload createEnigmaRequestPayload(String lobCode, String stateCode, Set<String> carrierCodes) {
+        RI_EnigmaRequestPayload requestPayload = new RI_EnigmaRequestPayload();
+        requestPayload.agentId = UserInfo.getUserId();
+        requestPayload.policyTypes = new List<String>{ lobCode };
+        requestPayload.states = new List<String>{ stateCode };
+        requestPayload.carrierCodes = new List<String>(carrierCodes);
+        return requestPayload;
+    }
+
+    /**
+     * @description Decodes a password for viewing.
+     * @param password The password to decode.
+     * @return String The decoded password.
+     */
+    @AuraEnabled
+    public static String viewPassword(String password) {
+        return RI_QuotingCredsHelper.decryptAndDecodePassword(password);
     }
 
     /**

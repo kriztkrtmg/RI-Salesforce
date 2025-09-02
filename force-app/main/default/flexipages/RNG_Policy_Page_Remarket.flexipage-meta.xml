@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -115,8 +115,7 @@
                                     <operator>EQUAL</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-                                    >{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -161,8 +160,7 @@
                                     <operator>NE</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-                                    >{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -306,7 +304,7 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>VRNA__Policy__c.Submit_to_UW</value>
+                            <value>VRNA__Policy__c.Submit_to_Underwriters_Smart</value>
                             <visibilityRule>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
@@ -1559,6 +1557,16 @@
                         <rightValue>No</rightValue>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Quote_Specialist__c</fieldItem>
+                <identifier>RecordQuote_Specialist_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -4490,6 +4498,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Quote_Specialist__c</fieldItem>
+                <identifier>RecordQuote_Specialist_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Remarketing_Specialist__c</fieldItem>
                 <identifier>RecordRemarketing_Specialist_cField2</identifier>
             </fieldInstance>
@@ -7219,6 +7237,19 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_serviceCopilot</componentName>
+                <identifier>c_ri_serviceCopilot</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Beta_User_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_Activities</componentName>
                 <identifier>c_ri_Activities</identifier>
             </componentInstance>
@@ -7227,6 +7258,45 @@
             <componentInstance>
                 <componentName>ri_quotingToolSidePane</componentName>
                 <identifier>ri_quotingToolSidePane</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_BrizaActionButton</componentName>
+                <identifier>c_ri_BrizaActionButton</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND (2 OR 3 OR 4 OR 5 OR 6)</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Commercial</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>General Liability</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Business Owners</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Miscellaneous Professional Liability</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Worker&apos;s Compensation</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Commercial Cyber And Privacy Liability</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>

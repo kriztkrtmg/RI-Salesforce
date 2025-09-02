@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <label>Department</label>
     <required>false</required>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
@@ -47,6 +47,7 @@
             <controllingFieldValue>Golf Cart</controllingFieldValue>
             <controllingFieldValue>Homeowners</controllingFieldValue>
             <controllingFieldValue>Home Protection</controllingFieldValue>
+            <controllingFieldValue>Hurricane</controllingFieldValue>
             <controllingFieldValue>Identity Theft</controllingFieldValue>
             <controllingFieldValue>Installation / Builders Risk</controllingFieldValue>
             <controllingFieldValue>Life</controllingFieldValue>

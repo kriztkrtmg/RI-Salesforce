@@ -26,6 +26,20 @@ public with sharing class RI_QuotingCredsHelper {
     }
 
     /**
+     * @description Decrypts and decodes a password using the organization's settings.
+     * @param password The password to decrypt and decode.
+     * @return The decrypted and decoded password.
+     */
+    public static String decryptAndDecodePassword(String password) {
+        Renegade_Org_Settings__c orgSettings = Renegade_Org_Settings__c.getOrgDefaults();
+        Blob targetBlob = EncodingUtil.base64Decode(password);
+        Blob ivBlob = EncodingUtil.base64Decode(orgSettings.Enigma_IV__c);
+        Blob aesKeyBlob = EncodingUtil.base64Decode(orgSettings.Enigma_Key__c);
+        Blob decryptedData = Crypto.decrypt('AES256', aesKeyBlob, ivBlob, targetBlob);
+        return decryptedData.toString();
+    }
+
+    /**
      * @description Helper method to create carrier credential wrappers from a list of carriers and existing credentials.
      * @param availableCarriers List of available carriers to create wrappers for
      * @param existingCarrierCodes Set of carrier codes that already have credentials

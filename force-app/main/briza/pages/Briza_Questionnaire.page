@@ -1,0 +1,530 @@
+<!--
+    @description       : Briza Questionnaire 
+    @author            : Sankalpa KC
+    @group             : 
+    @last modified on  : 08-27-2025
+    @last modified by  : Sankalpa KC
+-->
+<apex:page showHeader="false" standardStylesheets="false" sidebar="false">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+        }
+        :root{
+            --air-color-eclipse: #232A40;
+        }
+        #briza-button {
+            display: inline-block;
+            min-width: 580px;
+        }
+         
+        
+    </style>
+    
+    <div id="briza-container">
+        <air-questionnaire id="briza-questionnaire"></air-questionnaire>
+    </div>
+
+    <script>
+
+        /**
+         * Utility Functions
+         */
+        class BrizaUtils {
+            /**
+             * Load external JavaScript library dynamically
+             */
+            static loadScript(url) {
+                return new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = url;
+                    script.onload = resolve;
+                    script.onerror = () => reject(new Error(`Failed to load script: ${url}`));
+                    document.head.appendChild(script);
+                });
+            }
+
+            /**
+             * Safe dynamic import with error handling
+             */
+            static async safeImport(url) {
+                try {
+                    return await import(url);
+                } catch (error) {
+                    console.error(`Failed to import module from ${url}:`, error);
+                    throw new Error(`Failed to load module: ${url}`);
+                }
+            }
+
+            /**
+             * Validate message structure from parent window
+             */
+            static isValidParentMessage(event, questionnaire) {
+                return event.data && 
+                       typeof event.data === 'object' && 
+                       'type' in event.data && 
+                       'payload' in event.data && 
+                       questionnaire;
+            }
+
+            /**
+             * Safe message sending to parent window
+             */
+            static sendMessageToParent(message) {
+                try {
+                    window.parent.postMessage(message, '*');
+                } catch (error) {
+                    console.error('Failed to send message to parent:', error);
+                }
+            }
+
+            /**
+             * Check if timestamp indicates stale data
+             */
+            static isDataStale(lastUpdated, thresholdMs = 2 * 60 * 60 * 1000) {
+                if (!lastUpdated) return true;
+                return Date.now() - lastUpdated > thresholdMs;
+            }
+
+            /**
+             * Create DOM element with attributes
+             */
+            static createElement(tagName, attributes = {}) {
+                const element = document.createElement(tagName);
+                Object.entries(attributes).forEach(([key, value]) => {
+                    element.setAttribute(key, value);
+                });
+                return element;
+            }
+
+            /**
+             * Safe JSON parsing with error handling
+             */
+            static safeJSONParse(jsonString, defaultValue = null) {
+                try {
+                    return JSON.parse(jsonString);
+                } catch (error) {
+                    console.error('JSON parse error:', error);
+                    return defaultValue;
+                }
+            }
+
+            /**
+             * Safe fetch with error handling
+             */
+            static async safeFetch(url) {
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response;
+                } catch (error) {
+                    console.error(`Failed to fetch from ${url}:`, error);
+                    throw error;
+                }
+            }
+
+            /**
+             * Handle IndexedDB operations with error handling
+             */
+            static handleIndexedDBRequest(request, errorMessage = 'IndexedDB operation failed') {
+                return new Promise((resolve, reject) => {
+                    request.onerror = () => {
+                        console.error(errorMessage);
+                        reject(new Error(errorMessage));
+                    };
+                    request.onsuccess = (event) => resolve(event.target.result);
+                });
+            }
+
+            /**
+             * Create IndexedDB transaction safely
+             */
+            static createTransaction(db, storeName, mode = 'readonly') {
+                try {
+                    if (!db.objectStoreNames.contains(storeName)) {
+                        throw new Error(`Object store ${storeName} does not exist`);
+                    }
+                    return db.transaction([storeName], mode);
+                } catch (error) {
+                    console.error('Error creating transaction:', error);
+                    throw error;
+                }
+            }
+        }
+
+        /**
+         * Briza Questionnaire Manager
+         * Handles questionnaire initialization, data management, and parent communication
+         */
+        class BrizaQuestionnaireManager {
+            constructor() {
+                this.currentType = null;
+                this.isReady = false;
+                this.questionnaire = null;
+                this.submitButton = null;
+                this.debounceTimeout = null;
+                //submit button debounce time
+                this.debounceDelay = 3000;
+                
+                // Configuration constants
+                this.JSZIP_CDN_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+                this.BRIZA_CDN_URL = 'https://cdn.jsdelivr.net/npm/@briza/air@0.1.21/dist/esm/loader.js';
+                this.WORKERS_COMP_DATA_STALENESS_THRESHOLD = 2 * 60 * 60 * 1000; // 2 hours
+                
+                this.init();
+            }
+
+            /**
+             * Initialize the manager
+             */
+            async init() {
+                await this.loadBrizaComponents();
+                this.setupEventListeners();
+            }
+
+            /**
+             * Load Briza custom elements
+             */
+            async loadBrizaComponents() {
+                try {
+                    const module = await BrizaUtils.safeImport(this.BRIZA_CDN_URL);
+                    const { defineCustomElements } = module;
+                    
+                    if (typeof defineCustomElements !== 'function') {
+                        throw new Error('defineCustomElements is not a function in the imported module');
+                    }
+                    
+                    await defineCustomElements();
+                    
+                    this.questionnaire = document.getElementById('briza-questionnaire');
+                    this.isReady = true;
+
+                    // Create and attach the Submit button only after successful init
+                    this.addSubmitButton();
+                    
+                    BrizaUtils.sendMessageToParent({ type: 'briza-iframe-ready' });
+                } catch (error) {
+                    console.error('Failed to load Briza components:', error);
+                    BrizaUtils.sendMessageToParent({ 
+                        type: 'error', 
+                        message: error.message || error.body.message || error.stackTrace
+                    });
+                }
+            }
+
+            /**
+             * Set up all event listeners
+             */
+            setupEventListeners() {
+                // Parent window message listener
+                window.addEventListener('message', (event) => {
+                    if (this.isReady && BrizaUtils.isValidParentMessage(event, this.questionnaire)) {
+                        if(!event.origin.startsWith('https://renegadeinsurancellc')) {
+                            return;
+                        }
+                        this.handleParentMessage(event.data);
+                    }
+                });
+            }
+
+            /**
+             * Handle messages from parent window
+             */
+            async handleParentMessage(data) {
+                try {
+                    await this.initializeQuestionnaire(data);
+                } catch (error) {
+                    console.error('Error handling parent message:', error);
+                    BrizaUtils.sendMessageToParent({
+                        type: 'error',
+                        message: 'Failed to initialize questionnaire'
+                    });
+                }
+            }
+
+            /**
+             * Initialize questionnaire with data from parent
+             */
+            async initializeQuestionnaire(data) {
+                this.currentType = data.type;
+                
+                // Set basic questionnaire data
+                this.questionnaire.questions = data.payload.questions;
+                this.questionnaire.sections = data.payload.layout;
+
+                // Set answers for non-coverage types
+                if (this.currentType !== 'coverage') {
+                    this.questionnaire.answers = data.payload.answers;
+                }
+
+                // Handle pre-application specific setup
+                if (this.currentType === 'pre-application') {
+                    await this.setupPreApplication(data.payload);
+                }
+            }
+
+            /**
+             * Set up pre-application specific configuration
+             */
+            async setupPreApplication(payload) {
+                this.questionnaire.skipPrefilledQuestions = true;
+                this.questionnaire.businessClasses = payload.businessClasses;
+
+                if (payload.workersCompConfig) {
+                    try {
+                        const workersCompData = await this.workersCompManager.loadData(payload.workersCompConfig);
+                        if (workersCompData && Object.keys(workersCompData).length > 0) {
+                            this.questionnaire.workersCompensationClassesByState = workersCompData;
+                            BrizaUtils.sendMessageToParent({ type: 'workers-comp-ready' });
+                        }
+                    } catch (error) {
+                        console.error('Failed to load workers compensation data:', error);
+                    }
+                }
+            }
+
+            /**
+             * Handle form submission
+             */
+            handleSubmit() {
+                if (!this.questionnaire) {
+                    console.error('Questionnaire not initialized');
+                    return;
+                }
+
+                this.questionnaire.validate();
+                BrizaUtils.sendMessageToParent({
+                    type: this.currentType,
+                    answers: this.questionnaire.answers
+                });
+            }
+
+            /**
+             * Create and attach the Submit button after components are initialized
+             */
+            addSubmitButton() {
+                if (this.submitButton) return;
+                const container = document.getElementById('briza-container');
+                if (!container) return;
+
+                const button = document.createElement('air-button');
+                button.id = 'briza-button';
+                button.textContent = 'Submit';
+                button.addEventListener('click', () => {
+                    if (this.debounceTimeout) return;
+                    this.handleSubmit();
+                    this.debounceTimeout = setTimeout(() => {
+                        this.debounceTimeout = null;
+                    }, this.debounceDelay);
+                });
+
+                container.appendChild(button);
+                this.submitButton = button;
+            }
+
+            /**
+             * Get workers compensation manager instance
+             */
+            get workersCompManager() {
+                if (!this._workersCompManager) {
+                    this._workersCompManager = new WorkersCompensationManager(this.JSZIP_CDN_URL, this.WORKERS_COMP_DATA_STALENESS_THRESHOLD);
+                }
+                return this._workersCompManager;
+            }
+        }
+
+        /**
+         * Workers Compensation Data Manager
+         * Handles loading, caching, and retrieval of workers compensation data
+         */
+        class WorkersCompensationManager {
+            constructor(jszipCdnUrl, dataStalenessThreshold) {
+                this.jszipCdnUrl = jszipCdnUrl;
+                this.DATA_STALENESS_THRESHOLD = dataStalenessThreshold;
+            }
+
+            /**
+             * Load workers compensation data
+             */
+            async loadData(config) {
+                try {
+                    // Try to get existing data from IndexedDB
+                    const existingData = await this.getFromIndexedDB(config);
+                    if (existingData && Object.keys(existingData).length > 0) {
+                        return existingData;
+                    }
+
+                    // Fetch fresh data from S3 and cache it in background
+                    const freshData = await this.fetchFromS3(config.s3Url);
+                    // Store in background without waiting
+                    this.storeInIndexedDB(config, freshData).catch(error => {
+                        throw new Error('IndexedDB storage failed:', error);
+                    });
+                    return freshData;
+                } catch (error) {
+                    console.error('Error loading workers compensation data:', error);
+                    return {};
+                }
+            }
+
+            /**
+             * Get data from IndexedDB
+             */
+            async getFromIndexedDB(config) {
+                return new Promise((resolve) => {
+                    const request = indexedDB.open(config.dbName, config.dbVersion + 1);
+                    
+                    request.onerror = () => {
+                        console.error('Error opening IndexedDB');
+                        resolve({});
+                    };
+
+                    request.onupgradeneeded = (event) => {
+                        const db = event.target.result;
+                        if (!db.objectStoreNames.contains(config.dbStoreName)) {
+                            db.createObjectStore(config.dbStoreName, { keyPath: config.dbKey });
+                        }
+                    };
+
+                    request.onsuccess = (event) => {
+                        const db = event.target.result;
+                        
+                        try {
+                            if (!db.objectStoreNames.contains(config.dbStoreName)) {
+                                resolve({});
+                                return;
+                            }
+
+                            const transaction = BrizaUtils.createTransaction(db, config.dbStoreName, 'readonly');
+                            const store = transaction.objectStore(config.dbStoreName);
+                            const getAllRequest = store.getAll();
+
+                            getAllRequest.onsuccess = () => {
+                                const records = getAllRequest.result;
+                                
+                                if (records.length === 0) {
+                                    resolve({});
+                                    return;
+                                }
+
+                                // Check if data is stale using utils
+                                const lastUpdated = records[0]?.lastUpdated;
+                                if (BrizaUtils.isDataStale(lastUpdated, this.DATA_STALENESS_THRESHOLD)) {
+                                    this.clearStaleData(config, db);
+                                    resolve({});
+                                    return;
+                                }
+
+                                // Convert records to object format
+                                const result = {};
+                                records.forEach(record => {
+                                    result[record.stateCode] = record.data;
+                                });
+                                resolve(result);
+                            };
+
+                            getAllRequest.onerror = (error) => {
+                                console.error('Error reading records:', error);
+                                resolve({});
+                            };
+                        } catch (error) {
+                            console.error('Error accessing object store:', error);
+                            resolve({});
+                        }
+                    };
+                });
+            }
+
+            /**
+             * Fetch data from S3
+             */
+            async fetchFromS3(s3Url) {
+                await this.ensureJSZipLoaded();
+                
+                const response = await BrizaUtils.safeFetch(s3Url);
+                const arrayBuffer = await response.arrayBuffer();
+                const zip = await JSZip.loadAsync(arrayBuffer);
+                const jsonData = await zip.file('wcClassCodes.json').async('text');
+                return BrizaUtils.safeJSONParse(jsonData, {});
+            }
+
+            /**
+             * Store data in IndexedDB
+             */
+            async storeInIndexedDB(config, data) {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(config.dbName, config.dbVersion + 1);
+                    
+                    request.onerror = () => {
+                        console.error('Error opening IndexedDB for storage');
+                        reject(new Error('Failed to open IndexedDB'));
+                    };
+
+                    request.onupgradeneeded = (event) => {
+                        const db = event.target.result;
+                        if (!db.objectStoreNames.contains(config.dbStoreName)) {
+                            db.createObjectStore(config.dbStoreName, { keyPath: config.dbKey });
+                        }
+                    };
+
+                    request.onsuccess = (event) => {
+                        const db = event.target.result;
+                        const currentDate = Date.now();
+                        
+                        try {
+                            const transaction = BrizaUtils.createTransaction(db, config.dbStoreName, 'readwrite');
+                            const store = transaction.objectStore(config.dbStoreName);
+
+                            // Clear and insert new data
+                            const clearRequest = store.clear();
+                            clearRequest.onsuccess = () => {
+                                Object.entries(data).forEach(([stateCode, stateData]) => {
+                                    store.put({
+                                        stateCode,
+                                        data: stateData,
+                                        lastUpdated: currentDate
+                                    });
+                                });
+                            };
+
+                            transaction.oncomplete = () => resolve();
+                            transaction.onerror = (error) => {
+                                console.error('Storage transaction error:', error);
+                                reject(error);
+                            };
+                        } catch (error) {
+                            console.error('Error during storage:', error);
+                            reject(error);
+                        }
+                    };
+                });
+            }
+
+            /**
+             * Clear stale data from IndexedDB
+             */
+            clearStaleData(config, db) {
+                try {
+                    const transaction = BrizaUtils.createTransaction(db, config.dbStoreName, 'readwrite');
+                    const store = transaction.objectStore(config.dbStoreName);
+                    store.clear();
+                } catch (error) {
+                    console.error('Error clearing stale data:', error);
+                }
+            }
+
+            /**
+             * Ensure JSZip library is loaded
+             */
+            async ensureJSZipLoaded() {
+                if (typeof JSZip !== 'undefined') return;
+                await BrizaUtils.loadScript(this.jszipCdnUrl);
+            }
+        }
+
+        new BrizaQuestionnaireManager();
+    </script>
+</apex:page>

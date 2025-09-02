@@ -482,6 +482,32 @@ public class RI_TestUtility {
     }
 
     /**
+     * @description Creates a policy record for testing
+     * @param accountId The ID of the account
+     * @param status The status of the policy
+     * @param setMockId Whether to set a mock ID
+     * @return VRNA__Policy__c The created policy record
+     */
+    @TestVisible
+    static VRNA__Policy__c createPolicyCL(Id accountId, String status, Boolean setMockId) {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        if (setMockId) {
+            policy.Id = getFakeId(VRNA__Policy__c.SObjectType);
+        } else {
+            policy.VRNA__Account__c = accountId;
+        }
+        policy.RecordTypeId = POLICY_COMMERCIAL_RT_ID;
+        policy.VRNA__Status__c = status;
+        policy.VRNA__Effective_Date__c = System.today();
+        policy.VRNA__Expiration_Date__c = System.today().addDays(10);
+        policy.VRNA__Target_Premium__c = 1200;
+        policy.VRNA__Annualized_Premium__c = 1200;
+        policy.VRNA__Initial_Premium_Amount__c = 1200;
+        policy.VRNA__Policy_Type__c = 'General Liability';
+        return policy;
+    }
+
+    /**
      * @description Creates a policy market share record for testing
      * @param carrierAccountId The ID of the carrier account
      * @return Policy_Market_Share__c The created policy market share record
@@ -1829,6 +1855,38 @@ public class RI_TestUtility {
             VRNA__Status__c = status
         );
         return downloadDetail;
+    }
+
+    /**
+     * @description Creates an agent carrier credential record for testing
+     * @param agentId The agent ID
+     * @param carrierCode The carrier code
+     * @param carrierName The carrier name
+     * @param state The state
+     * @param policyType The policy type
+     * @param subCode The sub code
+     * @return Agent_Carrier_Credential__c The created agent carrier credential record
+     */
+    @TestVisible
+    static Agent_Carrier_Credential__c createAgentCarrierCredential(
+        Id agentId,
+        String carrierCode,
+        String carrierName,
+        String state,
+        String policyType,
+        String subCode
+    ) {
+        return new Agent_Carrier_Credential__c(
+            Agent__c = agentId,
+            Carrier_Code__c = carrierCode,
+            Name_Of_Carrier__c = carrierName,
+            Username__c = 'testuser',
+            Password__c = 'testpass',
+            State__c = state,
+            Policy_Type__c = policyType,
+            Sub_Code__c = subCode,
+            Is_Default__c = false
+        );
     }
 
     /**

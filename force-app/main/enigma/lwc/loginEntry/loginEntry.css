@@ -1,0 +1,51 @@
+.custom-border-card {
+    border: 2px solid #dddbda;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.custom-border-card .slds-card__header {
+    background-color: var(--lwc-colorBackgroundRowSelected, #f3f2f2);
+    border-bottom: 1px solid #dddbda;
+}
+
+/* Error styling for form elements */
+.slds-has-error .slds-form-element__control {
+    border-color: #c23934;
+}
+
+.slds-has-error lightning-input {
+    --slds-c-input-color-border: #c23934;
+    --slds-c-input-color-border-focus: #c23934;
+}
+
+.slds-has-error lightning-combobox {
+    --slds-c-input-color-border: #c23934;
+    --slds-c-input-color-border-focus: #c23934;
+}
+
+/* Error message styling */
+[data-error] {
+    color: #c23934;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+/* Show error messages */
+[data-error]:not(.slds-hide) {
+    display: block;
+}
+
+/* Edit mode highlighting */
+.edit-mode-highlight {
+    background-color: #f8f9fa;
+    border: 2px solid #232a40 ;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 8px rgba(0, 112, 210, 0.2);
+    transition: all 0.3s ease;
+}
+
+.edit-mode-highlight:hover {
+    box-shadow: 0 6px 12px rgba(0, 112, 210, 0.3);
+    border-color: #232a40 ;
+}

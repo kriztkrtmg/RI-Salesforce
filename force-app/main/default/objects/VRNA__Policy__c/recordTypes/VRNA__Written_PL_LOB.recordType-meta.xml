@@ -1651,6 +1651,10 @@
             <fullName>Windi Attales</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Hello Insurance LLC</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Broker_Commission_Basis__c</picklist>
@@ -2464,6 +2468,10 @@
         </values>
         <values>
             <fullName>Home Protection</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hurricane</fullName>
             <default>false</default>
         </values>
         <values>

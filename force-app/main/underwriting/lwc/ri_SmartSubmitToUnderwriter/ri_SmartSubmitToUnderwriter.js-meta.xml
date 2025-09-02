@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <description>Smart component that determines which modal to open based on policy submission status. Opens requiredInfoModal if submission exists and policy status ≠ "Completed", otherwise opens riSubmitToUnderwriterModal.</description>
+    <isExposed>true</isExposed>
+    <masterLabel>Smart Submit to Underwriter</masterLabel>
+    <targets>
+        <target>lightning__RecordAction</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordAction">
+            <actionType>ScreenAction</actionType>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle> 
