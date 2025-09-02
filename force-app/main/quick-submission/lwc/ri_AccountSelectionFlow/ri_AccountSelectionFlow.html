@@ -1,18 +1,19 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 09-02-2025
+  @last modified by  : Sankalpa KC
+-->
 <template>
     <form id="account-selection-form" onsubmit={handleSubmit}>
         <div class="form-container">
             <div class="form-section">
                 <div class="form-row">
                     <div class="slds-m-bottom_medium">
-                        <lightning-record-picker
-                            label="Select Account"
-                            placeholder="Search for an account..."
-                            object-api-name="Account"
-                            value={selectedAccountId}
-                            onchange={handleAccountSelectionChange}
-                            name="selectedAccountId"
-                            filter={accountFilter}
-                        ></lightning-record-picker>
+                        <lightning-record-picker label="Select Account" placeholder="Search for an account..."
+                            object-api-name="Account" value={selectedAccountId} onchange={handleAccountSelectionChange}
+                            name="selectedAccountId" filter={accountFilter}></lightning-record-picker>
                     </div>
                 </div>
 
@@ -20,11 +21,8 @@
                     <div class="slds-card slds-m-bottom_medium">
                         <div class="slds-card__header">
                             <h2 class="slds-card__header-title slds-text-heading_small">
-                                <lightning-icon
-                                    icon-name="standard:account"
-                                    size="small"
-                                    class="slds-m-right_x-small"
-                                ></lightning-icon>
+                                <lightning-icon icon-name="standard:account" size="small"
+                                    class="slds-m-right_x-small"></lightning-icon>
                                 Account Details
                             </h2>
                         </div>
@@ -84,11 +82,8 @@
                     <div class="slds-card slds-m-bottom_medium">
                         <div class="slds-card__header">
                             <h2 class="slds-card__header-title slds-text-heading_small">
-                                <lightning-icon
-                                    icon-name="standard:policy"
-                                    size="small"
-                                    class="slds-m-right_x-small"
-                                ></lightning-icon>
+                                <lightning-icon icon-name="standard:policy" size="small"
+                                    class="slds-m-right_x-small"></lightning-icon>
                                 Existing Policies
                             </h2>
                         </div>
@@ -106,23 +101,23 @@
                                 <template if:true={policies.length}>
                                     <div class="policy-list-container">
                                         <template for:each={policies} for:item="policy">
-                                            <div key={policy.Id} class={policy.policyListItemClass} data-policy-id={policy.Id} onclick={handlePolicyPillClick}>
+                                            <div key={policy.Id} class={policy.policyListItemClass}
+                                                data-policy-id={policy.Id} onclick={handlePolicyPillClick}>
                                                 <template if:false={isLoading}>
                                                     <div class="policy-list-content">
                                                         <div class="policy-main-info">
                                                             <div class="policy-name">{policy.Name}</div>
                                                             <div class="policy-meta">
-                                                                <span class="policy-record-type">{policy.RecordType.Name}</span>
-                                                                <span class="policy-status">{policy.VRNA__Status__c}</span>
+                                                                <span
+                                                                    class="policy-record-type">{policy.RecordType.Name}</span>
+                                                                <span
+                                                                    class="policy-status">{policy.VRNA__Status__c}</span>
                                                             </div>
                                                         </div>
                                                     </div>
                                                     <div class="policy-list-actions">
-                                                        <lightning-icon
-                                                            icon-name={policy.selectedIcon}
-                                                            size="small"
-                                                            class="policy-list-icon"
-                                                        ></lightning-icon>
+                                                        <lightning-icon icon-name={policy.selectedIcon} size="small"
+                                                            class="policy-list-icon"></lightning-icon>
                                                     </div>
                                                 </template>
                                                 <template if:true={isLoading}>
@@ -135,7 +130,8 @@
                                                         </div>
                                                     </div>
                                                     <div class="slds-spinner_container">
-                                                        <div role="status" class="slds-spinner slds-spinner_small slds-spinner_brand">
+                                                        <div role="status"
+                                                            class="slds-spinner slds-spinner_small slds-spinner_brand">
                                                             <span class="slds-assistive-text">Loading</span>
                                                             <div class="slds-spinner__dot-a"></div>
                                                             <div class="slds-spinner__dot-b"></div>
@@ -148,7 +144,8 @@
                                 </template>
                                 <template if:false={policies.length}>
                                     <div class="no-policies-message">
-                                        <lightning-icon icon-name="utility:info" size="small" class="slds-m-right_x-small"></lightning-icon>
+                                        <lightning-icon icon-name="utility:info" size="small"
+                                            class="slds-m-right_x-small"></lightning-icon>
                                         <span>No existing policies found for this account. You can add new.</span>
                                     </div>
                                 </template>
@@ -158,12 +155,8 @@
                 </template>
             </div>
             <div if:true={accountDetails}>
-                <c-ri-_-quick-submission-policy-form
-                    data-id="policyForm"
-                    department={department}
-                    selected-policy-data={selectedPolicy}
-                    key={policyFormKey}
-                ></c-ri-_-quick-submission-policy-form>
+                <c-ri-_-quick-submission-policy-form data-id="policyForm" department={department}
+                    selected-policy-data={selectedPolicy} key={policyFormKey}></c-ri-_-quick-submission-policy-form>
             </div>
 
             <!-- NAICS Input for Commercial Accounts -->
@@ -171,24 +164,17 @@
                 <div class="slds-card slds-m-top_medium">
                     <div class="slds-card__header">
                         <h2 class="slds-card__header-title slds-text-heading_small">
-                            <lightning-icon
-                                icon-name="standard:process"
-                                size="small"
-                                class="slds-m-right_x-small"
-                            ></lightning-icon>
+                            <lightning-icon icon-name="standard:process" size="small"
+                                class="slds-m-right_x-small"></lightning-icon>
                             NAICS Information
                             <span class="required-indicator">*</span>
                         </h2>
                     </div>
                     <div class="naics-input-container">
-                        <c-ri-_-naics-input
-                            name="accountNaics"
-                            label="NAICS Code"
-                            placeholder="Search for NAICS code..."
-                            initial-value={existingNaicsData}
+                        <c-ri-_-naics-input name="accountNaics" label="NAICS Code"
+                            placeholder="Search for NAICS code..." initial-value={existingNaicsData}
                             onnaicsselected={handleNaicsSelected}
-                            onclearsearch={handleNaicsCleared}
-                        ></c-ri-_-naics-input>
+                            onclearsearch={handleNaicsCleared}></c-ri-_-naics-input>
                     </div>
                 </div>
             </template>
