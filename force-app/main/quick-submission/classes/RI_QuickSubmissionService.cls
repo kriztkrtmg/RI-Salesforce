@@ -244,7 +244,7 @@ public with sharing class RI_QuickSubmissionService {
             setBasicPolicyFields(policy, policyData, account);
             setPolicyDates(policy, policyData);
             setPolicyFinancials(policy, policyData);
-            setPolicyRelationships(policy, account);
+            setPolicyRelationships(policy, account, policyData);
         }
 
         private void setBasicPolicyFields(
@@ -266,7 +266,7 @@ public with sharing class RI_QuickSubmissionService {
         }
 
         private void setPolicyDates(VRNA__Policy__c policy, RI_QuickSubmissionCAOPayload.PolicyDetails policyData) {
-            try{
+            try {
                 if (String.isNotBlank(policyData.effectiveDate)) {
                     policy.VRNA__Effective_Date__c = Date.valueOf(policyData.effectiveDate);
                 }
@@ -276,11 +276,8 @@ public with sharing class RI_QuickSubmissionService {
                 if (String.isNotBlank(policyData.policyBoundDate)) {
                     policy.Date_Bound__c = Date.valueOf(policyData.policyBoundDate);
                 }
-            }
-            catch (Exception e) {
-                throw new AuraHandledException(
-                    'Invalid date format. Expected a valid date. Error: ' + e.getMessage()
-                );
+            } catch (Exception e) {
+                throw new AuraHandledException('Invalid date format. Expected a valid date. Error: ' + e.getMessage());
             }
         }
 
@@ -293,14 +290,17 @@ public with sharing class RI_QuickSubmissionService {
             }
         }
 
-        private void setPolicyRelationships(VRNA__Policy__c policy, Account account) {
+        private void setPolicyRelationships(
+            VRNA__Policy__c policy,
+            Account account,
+            RI_QuickSubmissionCAOPayload.PolicyDetails policyData
+        ) {
             if (String.isNotBlank(policyData.premium)) {
                 try {
                     policy.VRNA__Initial_Premium_Amount__c = Decimal.valueOf(policyData.premium);
                 } catch (Exception e) {
                     throw new AuraHandledException(
-                        'Invalid premium format. Expected a valid decimal number. Error: '
-                         + e.getMessage()
+                        'Invalid premium format. Expected a valid decimal number. Error: ' + e.getMessage()
                     );
                 }
             }
