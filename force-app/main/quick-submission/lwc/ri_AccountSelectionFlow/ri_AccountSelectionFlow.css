@@ -297,9 +297,9 @@ lightning-record-picker ::part(dropdown) {
 }
 
 /* Ensure the form container doesn't constrain the dropdown */
-.form-container {
+/* .form-container {
     overflow: visible !important;
-}
+} */
 
 .form-section {
     overflow: visible !important;
