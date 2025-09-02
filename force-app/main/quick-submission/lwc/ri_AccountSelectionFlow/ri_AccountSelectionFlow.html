@@ -154,27 +154,41 @@
             <div if:true={accountDetails}>
                 <c-ri-_-quick-submission-policy-form data-id="policyForm" department={department}
                     selected-policy-data={selectedPolicy} key={policyFormKey}></c-ri-_-quick-submission-policy-form>
+                    <div class="slds-m-top_medium">
+                    <template if:true={isCommercialAccount}>
+                        <template if:true={existingNaicsData}>
+                            NAICS Code : {existingNaicsData.naicsCode}
+                        </template>
+                        <template if:false={existingNaicsData}>
+                            Please add NAICS Code in account details
+                        </template>
+                    </template>
+                </div>
             </div>
 
             <!-- NAICS Input for Commercial Accounts -->
-            <template if:true={isCommercialAccount}>
+            <!-- <template if:true={isCommercialAccount}>
                 <div class="slds-card slds-m-top_medium">
                     <div class="slds-card__header">
                         <h2 class="slds-card__header-title slds-text-heading_small">
-                            <lightning-icon icon-name="standard:process" size="small"
-                                class="slds-m-right_x-small"></lightning-icon>
-                            NAICS Information
-                            <span class="required-indicator">*</span>
-                        </h2>
-                    </div>
-                    <div class="naics-input-container">
+                            <template if:true={existingNaicsData}>
+                                NAICS Code : {existingNaicsData.naicsCode}
+                            </template>
+                            <template if:false={existingNaicsData}>
+                                Please add NAICS Code in account details
+                            </template>
+                           
+<span class="required-indicator">*</span> -->
+            <!-- </h2> -->
+            <!-- </div> -->
+            <!-- <div class="naics-input-container">
                         <c-ri-_-naics-input name="accountNaics" label="NAICS Code"
                             placeholder="Search for NAICS code..." initial-value={existingNaicsData}
                             onnaicsselected={handleNaicsSelected}
                             onclearsearch={handleNaicsCleared}></c-ri-_-naics-input>
-                    </div>
-                </div>
-            </template>
+                    </div> -->
+            <!-- </div>
+            </template> -->
         </div>
         <div class="bottom-navigation">
             <template if:false={isLoading}>
