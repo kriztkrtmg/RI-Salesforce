@@ -1,7 +1,7 @@
 /**
  * @description       : Helper class for QuickProposal
  * @author            : Binod
- * @last modified on  : 08-26-2025
+ * @last modified on  : 04-09-2025
  **/
 @SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_QuickProposal {
