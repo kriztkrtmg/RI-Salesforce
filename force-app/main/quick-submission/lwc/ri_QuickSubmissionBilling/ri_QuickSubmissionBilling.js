@@ -25,11 +25,63 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
     @api policy;
 
-    recordId;
-    policyType;
-    department;
-    riskState;
-    issuingCarrierId;
+    connectedCallback() {
+        if (this.policy) {
+            // Initialize properties from policy data
+            this.recordId = this.policy.Id;
+            this.policyType = this.policy.VRNA__Policy_Type__c;
+            this.department = this.policy.VRNA__Department__c;
+            this.riskState = this.policy.VRNA__Policy_Issuing_State_picklist__c;
+            this.issuingCarrierId = this.policy.VRNA__Issuing_Carrier__c;
+            this.recordTypeId = this.policy.RecordTypeId;
+
+            // Initialize form data with existing policy values
+            this.localFormData = {
+                billingType: this.policy.VRNA__Billing_Type__c || '',
+                initialPremiumAmount: this.policy.VRNA__Initial_Premium_Amount__c || '',
+                billingFrequency: this.policy.VRNA__Billing_Frequency__c || '',
+                billedViaBroker: this.policy.Billed_Via_Broker__c || false,
+                billingCompanyId: this.policy.VRNA__Billing_Company__c || '',
+                agentFee: this.policy.VRNA__Custom_Fee_2__c || '',
+                agencyCode: this.policy.VRNA__Agency_Code__c || '',
+                postBindInspectionRequired: this.policy.Post_Bind_Inspection_Required__c || '',
+                paymentMethod: this.policy.Payment_Type__c || '',
+                payMode: this.policy.Pay_Mode__c || '',
+                initialAmountCollected: this.policy.Initial_Amount_Collected__c || '',
+                detailedOperationsDescription: this.policy.Detailed_Operation_Descriptions__c || '',
+                offered300KPersonalLiabilityLimit: this.policy.Offered_300K_Personal_Liability_Limit__c || '',
+                insuredPrefer100KOrCarrierLimit: this.policy.Insured_Prefer_100K_or_Carrier_Limit__c || '',
+                offeredAutoPayDeclinedByInsured: this.policy.Offered_Auto_Pay_Declined_by_Insured__c || '',
+                issuingCarrierId: this.policy.VRNA__Issuing_Carrier__c || '',
+                moreDetail: this.policy.Please_provide_more_detail__c || ''
+            };
+        }
+    }
+
+    // Getter methods for computed properties
+    get issuingCarrierName() {
+        return this.policy?.VRNA__Issuing_Carrier__r?.Name || '';
+    }
+
+    get accountName() {
+        return this.policy?.VRNA__Account__r?.Name || '';
+    }
+
+    get policyNumber() {
+        return this.policy?.VRNA__Policy_Number__c || '';
+    }
+
+    get effectiveDate() {
+        return this.policy?.VRNA__Effective_Date__c || '';
+    }
+
+    get expirationDate() {
+        return this.policy?.VRNA__Expiration_Date__c || '';
+    }
+
+    get policyStatus() {
+        return this.policy?.VRNA__Status__c || '';
+    }
 
     @track localFormData = {
         billingType: '',
@@ -62,6 +114,13 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     @track insuredPrefer100KOrCarrierLimitOptions = [];
     @track offeredAutoPayDeclinedByInsuredOptions = [];
     @track recordTypeId;
+
+    // Policy properties
+    recordId;
+    policyType;
+    department;
+    riskState;
+    issuingCarrierId;
 
     get carrierAccountFilterCriteria() {
         return {
@@ -115,7 +174,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             'Homeowners',
             'Mobile Homeowners',
             'Personal Liability',
-            'Renters',
+            'Renters'
         ];
         return eligiblePolicyTypes.includes(this.policyType);
     }
@@ -149,38 +208,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
 
     get isTexasRiskState() {
         return this.riskState === 'TX';
-    }
-
-    connectedCallback() {
-        if (this.policy) {
-            // Initialize properties from policy data
-            this.recordId = this.policy.Id;
-            this.policyType = this.policy.VRNA__Policy_Type__c;
-            this.department = this.policy.VRNA__Department__c;
-            this.riskState = this.policy.VRNA__Risk_State__c;
-            this.issuingCarrierId = this.policy.VRNA__Issuing_Carrier__c;
-
-            // Initialize form data with existing policy values
-            this.localFormData = {
-                billingType: this.policy.VRNA__Billing_Type__c || '',
-                initialPremiumAmount: this.policy.VRNA__Initial_Premium_Amount__c || '',
-                billingFrequency: this.policy.VRNA__Billing_Frequency__c || '',
-                billedViaBroker: this.policy.Billed_Via_Broker__c || false,
-                billingCompanyId: this.policy.VRNA__Billing_Company__c || '',
-                agentFee: this.policy.VRNA__Custom_Fee_2__c || '',
-                agencyCode: this.policy.VRNA__Agency_Code__c || '',
-                postBindInspectionRequired: this.policy.Post_Bind_Inspection_Required__c || '',
-                paymentMethod: this.policy.Payment_Type__c || '',
-                payMode: this.policy.Pay_Mode__c || '',
-                initialAmountCollected: this.policy.Initial_Amount_Collected__c || '',
-                detailedOperationsDescription: this.policy.Detailed_Operation_Descriptions__c || '',
-                offered300KPersonalLiabilityLimit: this.policy.Offered_300K_Personal_Liability_Limit__c || '',
-                insuredPrefer100KOrCarrierLimit: this.policy.Insured_Prefer_100K_or_Carrier_Limit__c || '',
-                offeredAutoPayDeclinedByInsured: this.policy.Offered_Auto_Pay_Declined_by_Insured__c || '',
-                issuingCarrierId: this.policy.VRNA__Issuing_Carrier__c || '',
-                moreDetail: this.policy.Please_provide_more_detail__c || ''
-            };
-        }
     }
 
     handleFieldChange(event) {

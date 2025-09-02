@@ -53,7 +53,11 @@ public with sharing class RI_QuickSubmissionService {
             }
 
             VRNA__Policy__c newPolicy = new PolicyCreator().createPolicy(policyDetails, account, department);
-            CAOSubmissionResult result = new CAOSubmissionResult(account, newPolicy);
+
+            // Query the policy back with all the fields that the billing step expects
+            VRNA__Policy__c completePolicy = getCompletePolicy(newPolicy.Id);
+
+            CAOSubmissionResult result = new CAOSubmissionResult(account, completePolicy);
             return result;
         } catch (Exception e) {
             throw new AuraHandledException('Error creating Quick Submission: ' + e.getMessage());
@@ -296,6 +300,21 @@ public with sharing class RI_QuickSubmissionService {
                 policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
             }
         }
+    }
+
+    /**
+     * @description Queries the policy with all the fields that the billing step expects
+     * @param policyId - Policy ID to query
+     * @return VRNA__Policy__c - Complete policy record with all required fields
+     */
+    private static VRNA__Policy__c getCompletePolicy(Id policyId) {
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            return null;
+        }
+
+        // Use RI_PolicySelector to get the policy by ID with all required fields
+        List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(policyId);
+        return policies.isEmpty() ? null : policies[0];
     }
 
     /**
