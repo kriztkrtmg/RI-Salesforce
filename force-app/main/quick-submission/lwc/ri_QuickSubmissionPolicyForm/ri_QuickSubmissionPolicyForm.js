@@ -264,7 +264,7 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         this.policyData = { ...this.policyData };
     }
 
-    handleCarrierBlur(event) {
+    handleCarrierBlur() {
         // Additional handling when the carrier field loses focus
         if (!this.policyData.carrier) {
             this.clearFieldError('carrier');
