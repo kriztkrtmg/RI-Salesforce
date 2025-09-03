@@ -4641,6 +4641,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Call_Log__c.SIP_Call_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Call_Log__c.Source__c</field>
         <readable>true</readable>
     </fieldPermissions>

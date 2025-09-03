@@ -170,6 +170,7 @@
         <searchResultsAdditionalFields>CSAT_Score__c</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>Duration__c</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>Interaction_Id__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>SIP_Call_Id__c</searchResultsAdditionalFields>
     </searchLayouts>
     <sharingModel>ReadWrite</sharingModel>
     <visibility>Public</visibility>
