@@ -5,9 +5,10 @@
  * @last modified on  : 08-27-2025
  * @last modified by  : Sankalpa KC
  **/
-public with sharing class RI_ProposedCarrier {
+ public with sharing class RI_ProposedCarrier {
     public static String wonErrorMessage = 'This policy already has a Proposed Carrier with a Won status.';
     public static String proposalPolicyErrorMessage = 'At least one proposed carrier should be "Proposed to Insured" or "Won" or "Rejected by insured".';
+    public static String blankIssuingCarrierErrorMessage = 'Issuing Carrier is required when status is set to "Won".';
 
     /**
      * @description Entrypoint method to route execution to the correct trigger handler based on Trigger context.
@@ -53,7 +54,7 @@ public with sharing class RI_ProposedCarrier {
             if (wonPolicyIds.contains(wpc.Policy__c)) {
                 wpc.addError(wonErrorMessage);
             } else {
-                mapValuesToPolicy.put(wpc.Policy__c, wpc);
+                                mapValuesToPolicy.put(wpc.Policy__c, wpc);
             }
         }
         if (!mapValuesToPolicy.isEmpty()) {
@@ -161,6 +162,12 @@ public with sharing class RI_ProposedCarrier {
         }
 
         private void processWonProposedCarrier(Proposed_Carrier__c pc) {
+            // Validate that Issuing Carrier is not blank when status is Won
+            if (String.isBlank(pc.Carrier_Name__c)) {
+                pc.addError(blankIssuingCarrierErrorMessage);
+                return;
+            }
+           
             if (isNewWonStatus(pc)) {
                 addToWonRecords(pc);
             } else if (hasCarrierChanges(pc)) {
