@@ -7,9 +7,22 @@ import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFo
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import saveDocumentRequest from '@salesforce/apex/RI_DocumentRequestHandler.saveDocumentRequest';
+import { createCacheUtils, getCurrentUserId } from 'c/genericCacheUtils';
+import saveUserFilters from '@salesforce/apex/RI_PipelineCacheController.saveUserFilters';
+import loadUserFilters from '@salesforce/apex/RI_PipelineCacheController.loadUserFilters';
+import clearUserFilters from '@salesforce/apex/RI_PipelineCacheController.clearUserFilters';
+import getCacheStats from '@salesforce/apex/RI_PipelineCacheController.getCacheStats';
 // import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 
 export default class Ri_PolicyPipelineLandingPage extends LightningElement {
+    // Create cache utilities for this pipeline
+    cacheUtils = createCacheUtils({
+        saveUserFilters,
+        loadUserFilters,
+        clearUserFilters,
+        getCacheStats
+    }, 'PolicyPipeline');
+
     policies = [];
     error;
     loading = true;
@@ -47,11 +60,14 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         initialPremiumMaximumFilter: '',
     };
     @track isQuickFiltersCollapsed = false;
+    timeoutId;
     
       
     @track totalOpportunities = {};
     connectedCallback() {
-        this.init();
+        this.loadPersistedFilters().then(() => {
+            this.init();
+        });
         this.addScrollListener();
     }
 
@@ -123,6 +139,105 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
 
     handleToggleQuickFilters() {
         this.isQuickFiltersCollapsed = !this.isQuickFiltersCollapsed;
+    }
+
+    /**
+     * @description Loads and merges filters from multiple sources (URL, Platform Cache, localStorage, defaults)
+     * Priority: URL > Platform Cache > localStorage > defaults
+     */
+    async loadPersistedFilters() {
+        try {
+            const userId = getCurrentUserId();
+            
+            // Load filters from different sources using cross-browser loading
+            const crossBrowserFilters = await this.cacheUtils.loadFiltersCrossBrowser(userId);
+            
+            // Merge filters with priority
+            this.filters = this.cacheUtils.mergeFilters(this.filters, crossBrowserFilters);
+            
+            // Update active filter sections if we have filters
+            if (this.hasActiveFilters()) {
+                this.activeFilterSections = this.getActiveFilterSections();
+            }
+            
+        } catch (error) {
+            console.error('Error loading persisted filters:', error);
+            // Fallback to default filters
+            this.filters = {
+                limitSize: null,
+                offsetSize: null,
+                searchTerm: '',
+                tagFilter: [],
+                lobFilter: [],
+                statusFilter: [],
+                addedDateFromFilter: '',
+                addedDateToFilter: '',
+                expirationDateFromFilter: '',
+                expirationDateToFilter: '',
+                effectiveDateFromFilter: '',
+                effectiveDateToFilter: '',
+                initialPremiumMinimumFilter: '',
+                initialPremiumMaximumFilter: '',
+            };
+        }
+    }
+
+    /**
+     * @description Checks if there are any active filters
+     * @returns {boolean} True if any filters are active
+     */
+    hasActiveFilters() {
+        const { tagFilter, statusFilter, ...otherFilters } = this.filters;
+        
+        // Check tag and status filters
+        if ((tagFilter && tagFilter.length > 0) || (statusFilter && statusFilter.length > 0)) {
+            return true;
+        }
+        
+        // Check other filters
+        for (const [, value] of Object.entries(otherFilters)) {
+            if (value !== null && value !== undefined && value !== '' && value !== false) {
+                if (Array.isArray(value) && value.length > 0) {
+                    return true;
+                } else if (!Array.isArray(value)) {
+                    return true;
+                }
+            }
+        }
+        
+        return false;
+    }
+
+    /**
+     * @description Determines which filter sections should be open based on active filters
+     * @returns {Array} Array of active section names
+     */
+    getActiveFilterSections() {
+        const activeSections = [];
+        
+        if (this.filters.tagFilter?.length > 0) {
+            activeSections.push('tag');
+        }
+        if (this.filters.statusFilter?.length > 0) {
+            activeSections.push('status');
+        }
+        if (this.filters.lobFilter?.length > 0) {
+            activeSections.push('lob');
+        }
+        if (this.filters.addedDateFromFilter || this.filters.addedDateToFilter) {
+            activeSections.push('addedDate');
+        }
+        if (this.filters.expirationDateFromFilter || this.filters.expirationDateToFilter) {
+            activeSections.push('expirationDate');
+        }
+        if (this.filters.effectiveDateFromFilter || this.filters.effectiveDateToFilter) {
+            activeSections.push('effectiveDate');
+        }
+        if (this.filters.initialPremiumMinimumFilter || this.filters.initialPremiumMaximumFilter) {
+            activeSections.push('premium');
+        }
+        
+        return activeSections;
     }
     /**
      * @description Handles active sections change event from filter component
@@ -272,6 +387,12 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         this.filters.statusFilter = event.detail.statusFilter || [];
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
+
+        // Debounce persistFilters()
+        clearTimeout(this.timeoutId);
+        this.timeoutId = setTimeout(() => {
+            this.persistFilters();
+        }, 5000); // debounce delay (ms)
     }
 
     async handleFilterChange(event) {
@@ -280,6 +401,10 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         Object.keys(filterChanges).forEach((key) => {
             this.filters[key] = filterChanges[key];
         });
+        
+        // Persist filters
+        this.persistFilters();
+        
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
@@ -301,6 +426,10 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             initialPremiumMinimumFilter: '',
             initialPremiumMaximumFilter: '',
         };
+        
+        // Clear persisted filters
+        this.clearPersistedFilters();
+        
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
@@ -311,6 +440,10 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
      */
     async handleSearch(event) {
         this.filters.searchTerm = event.detail.searchTerm;
+        
+        // Persist filters
+        this.persistFilters();
+        
         this.pageNumber = 1; // Reset to first page when search changes
         await this.init(); // Reload data with new filter
     }
@@ -495,6 +628,34 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             } finally {
                 this.isAppending = false;
             }
+        }
+    }
+
+    /**
+     * @description Persists current filters to Platform Cache, localStorage
+     */
+    async persistFilters() {
+        try {
+            const userId = getCurrentUserId();
+            
+            // Use cross-browser persistence (Platform Cache + localStorage)
+            await this.cacheUtils.persistFiltersCrossBrowser(this.filters, userId);
+        } catch (error) {
+            console.error('Error persisting filters:', error);
+        }
+    }
+
+    /**
+     * @description Clears all persisted filters from Platform Cache, localStorage
+     */
+    async clearPersistedFilters() {
+        try {
+            const userId = getCurrentUserId();
+            
+            // Use cross-browser clearing (Platform Cache + localStorage)
+            await this.cacheUtils.clearFiltersCrossBrowser(userId);
+        } catch (error) {
+            console.error('Error clearing persisted filters:', error);
         }
     }
 }

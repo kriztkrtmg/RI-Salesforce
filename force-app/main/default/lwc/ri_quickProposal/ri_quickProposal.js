@@ -79,6 +79,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@track selectedAccountId = "";
 	selectedPolicyName = "";
 	@track selectedCarrierAccountId = "";
+	@track selectedBillingCompanyAccountId = "";
 	selectedAccountManagerId = "";
 	carrierName = "";
 	@track premiumAmount = "";
@@ -184,6 +185,15 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				target: "_self"
 			}
 		},
+		{
+			label: "Billing Company",
+			fieldName: "BillingCompanyUrl",
+			type: "url",
+			typeAttributes: {
+				label: { fieldName: "BillingCompanyName" },
+				target: "_self"
+			}
+		},
 		{ label: "Premium", fieldName: "Premium__c" },
 		{ label: "Term (in months)", fieldName: "Policy_Term__c" },
 		{ label: "Status", fieldName: "Status__c" },
@@ -251,6 +261,27 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			}
 		],
 		filterLogic: "1 AND 2"
+	};
+
+	billingCompanyAccountFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Carrier_Broker_Billing_Company"
+			},
+			{
+				fieldPath: "VRNA__Billing_Company__c",
+				operator: "eq",
+				value: true
+			},
+			{
+				fieldPath: "VRNA__MGA_Broker_Checkbox__c",
+				operator: "eq",
+				value: true
+			}
+		],
+		filterLogic: "1 AND (2 OR 3)"
 	};
 
 	policyFilterCriteria = {
@@ -504,8 +535,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					}
 					return {
 						Name: record.Name,
-						IssuingCarrierUrl: `/lightning/r/${record.Carrier_Name__c}/view`,
+						IssuingCarrierUrl: record.Carrier_Name__c ? `/lightning/r/${record.Carrier_Name__c}/view` : null,
 						CarrierName: record.Carrier_Name__r ? record.Carrier_Name__r.Name : "N/A",
+						BillingCompanyUrl: record.Billing_Company__c ? `/lightning/r/${record.Billing_Company__c}/view` : null,
+						BillingCompanyName: record.Billing_Company__r ? record.Billing_Company__r.Name : "N/A",
 						Premium__c: "$" + record.Premium__c,
 						Status__c: record.Status__c,
 						Comments__c: record.Comments__c,
@@ -514,7 +547,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						CarrierShortName:
 							record.Carrier_Name__r && record.Carrier_Name__r.Carrier_Short_Name__c
 								? record.Carrier_Name__r.Carrier_Short_Name__c
-								: record.Carrier_Name__r.Name,
+								: (record.Carrier_Name__r && record.Carrier_Name__r.Name ? record.Carrier_Name__r.Name : "N/A"),
 						Carrier_Name__c: record.Carrier_Name__c,
 						selected: false
 					};
@@ -695,6 +728,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.proposalEditPolicyTerm = this.currentProposal.Policy_Term__c;
 		this.proposalEditStatus = this.currentProposal.Status__c;
 		this.proposalEditCarrier = this.currentProposal.CarrierName;
+		this.proposalEditBillingCompany = this.currentProposal.BillingCompanyName;
 	}
 	// Close edit modal
 	closeEditModal() {
@@ -911,6 +945,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		} else {
 			this.isQuoteAdded = true;
 		}
+	}
+	handleBillingCompanySelectChange(event) {
+		this.selectedBillingCompanyAccountId = event.detail.recordId;
 	}
 	handleAddQuotes() {
 		this.resetAll();
@@ -1469,6 +1506,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				// };
 				const createQuoteData = {
 					Carrier_Name__c: this.selectedCarrierAccountId,
+					Billing_Company__c: this.selectedBillingCompanyAccountId,
 					Premium__c: this.quotePremiumAmount,
 					Policy_Term__c: this.policyTerm,
 					Comments__c: this.comments,
@@ -1653,6 +1691,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		if (recordPicker) {
 			recordPicker.clearSelection();
 		}
+		const billingCompanyPicker = this.template.querySelector("lightning-record-picker[data-id='billingCompanyPicker']");
+		if (billingCompanyPicker) {
+			billingCompanyPicker.clearSelection();
+		}
 	}
 	resetAll() {
 		this.quoteDetails = [];
@@ -1686,6 +1728,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		if (recordPicker) {
 			recordPicker.clearSelection();
 		}
+		const billingCompanyPicker = this.template.querySelector("lightning-record-picker[data-id='billingCompanyPicker']");
+		if (billingCompanyPicker) {
+			billingCompanyPicker.clearSelection();
+		}
 		this.coverageDetail = [];
 		this.resetCoverageDetail();
 	}
@@ -1718,6 +1764,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		const recordPicker = this.template.querySelector("lightning-record-picker[data-id='accountManagerPicker']");
 		if (recordPicker) {
 			recordPicker.clearSelection();
+		}
+		const billingCompanyPicker = this.template.querySelector("lightning-record-picker[data-id='billingCompanyPicker']");
+		if (billingCompanyPicker) {
+			billingCompanyPicker.clearSelection();
 		}
 	}
 

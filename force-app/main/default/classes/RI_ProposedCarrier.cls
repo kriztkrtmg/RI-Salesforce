@@ -1,8 +1,20 @@
-@SuppressWarnings('PMD.CognitiveComplexity')
+/**
+ * @description       :
+ * @author            : Sankalpa KC
+ * @group             :
+ * @last modified on  : 08-27-2025
+ * @last modified by  : Sankalpa KC
+ **/
 public with sharing class RI_ProposedCarrier {
     public static String wonErrorMessage = 'This policy already has a Proposed Carrier with a Won status.';
     public static String proposalPolicyErrorMessage = 'At least one proposed carrier should be "Proposed to Insured" or "Won" or "Rejected by insured".';
+    public static String blankIssuingCarrierErrorMessage = 'Issuing Carrier is required when status is set to "Won".';
 
+    /**
+     * @description Entrypoint method to route execution to the correct trigger handler based on Trigger context.
+     * @param previous List of old records (only applicable in update triggers)
+     * @param current List of new/current records
+     */
     public static void execute(List<Proposed_Carrier__c> previous, List<Proposed_Carrier__c> current) {
         if (Trigger.isBefore) {
             if (Trigger.isInsert) {
@@ -13,40 +25,15 @@ public with sharing class RI_ProposedCarrier {
         }
     }
 
+    /**
+     * @description Handles the before insert or update of proposed carriers.
+     *
+     * @param history List of old records (only applicable in update triggers)
+     * @param newPC List of new/current records
+     */
     private static void handleBeforeInsertOrUpdate(List<Proposed_Carrier__c> history, List<Proposed_Carrier__c> newPC) {
-        Set<Id> policyIdsToCheck = new Set<Id>();
-        List<Proposed_Carrier__c> wonPC = new List<Proposed_Carrier__c>();
-        Map<Id, Proposed_Carrier__c> oldPCMap = history != null ? new Map<Id, Proposed_Carrier__c>(history) : null;
-        Map<Id, Proposed_Carrier__c> mapValuesToUpdatePolicy = new Map<Id, Proposed_Carrier__c>();
-
-        for (Proposed_Carrier__c pc : newPC) {
-            if (
-                pc.Policy__c != null &&
-                pc.Status__c == 'Won' &&
-                (oldPCMap == null ||
-                pc.Status__c != oldPCMap.get(pc.Id)?.Status__c)
-            ) {
-                policyIdsToCheck.add(pc.Policy__c);
-                wonPC.add(pc);
-            } else if (
-                pc.Policy__c != null &&
-                pc.Status__c == 'Won' &&
-                (oldPCMap != null &&
-                pc.Status__c == oldPCMap.get(pc.Id)?.Status__c &&
-                (pc.Carrier_Name__c != oldPCMap.get(pc.Id)?.Carrier_Name__c ||
-                pc.Premium__c != oldPCMap.get(pc.Id)?.Premium__c))
-            ) {
-                mapValuesToUpdatePolicy.put(pc.Policy__c, pc);
-            }
-        }
-
-        if (!policyIdsToCheck.isEmpty()) {
-            validateOneWonRecordPerPolicy(policyIdsToCheck, wonPC);
-        }
-
-        if (!mapValuesToUpdatePolicy.isEmpty()) {
-            mapWonPCToPolicy(mapValuesToUpdatePolicy);
-        }
+        ProposedCarrierProcessor processor = new ProposedCarrierProcessor(history, newPC);
+        processor.process();
     }
 
     private static void validateOneWonRecordPerPolicy(Set<Id> policyIdsToCheck, List<Proposed_Carrier__c> wonPC) {
@@ -80,13 +67,19 @@ public with sharing class RI_ProposedCarrier {
             return;
         }
         List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
-        Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C' };
+        Set<String> policyRecordTypes = new Set<String>{
+            'Prospective_PL',
+            'Prospective_P_C',
+            'Remarket_P_C',
+            'Remarket_PL'
+        };
         for (VRNA__Policy__c policy : [
             SELECT Id
             FROM VRNA__Policy__c
             WHERE Id IN :policiesWithWonPC.keySet() AND RecordType.DeveloperName IN :policyRecordTypes
         ]) {
             Proposed_Carrier__c wonPC = policiesWithWonPC.get(policy.Id);
+            policy.VRNA__Billing_Company__c = wonPC.Billing_Company__c;
             policy.VRNA__Issuing_Carrier__c = wonPC.Carrier_Name__c;
             policy.VRNA__Initial_Premium_Amount__c = wonPC.Premium__c;
             policiesToUpdate.add(policy);
@@ -96,6 +89,12 @@ public with sharing class RI_ProposedCarrier {
         }
     }
 
+    /**
+     * @description Handles the proposal policy validation.
+     *
+     * @param newPolicies List of new policies
+     * @param oldPolicyMap Map of old policies
+     */
     public static void handleProposalPolicy(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
         /*
          	To update the policy into proposal stage,
@@ -106,31 +105,227 @@ public with sharing class RI_ProposedCarrier {
         if (!Schema.sObjectType.RecordType.isAccessible()) {
             return;
         }
-        Set<Id> policyIdsToCheck = new Set<Id>();
-        List<VRNA__Policy__c> proposalPolicies = new List<VRNA__Policy__c>();
-        Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C' };
-        Map<Id, String> recordTypeIdMap = new Map<Id, String>();
-        for (RecordType rt : [
-            SELECT Id, DeveloperName
-            FROM RecordType
-            WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName IN :policyRecordTypes
-        ]) {
-            recordTypeIdMap.put(rt.Id, rt.DeveloperName);
+
+        ProposalPolicyProcessor processor = new ProposalPolicyProcessor(newPolicies, oldPolicyMap);
+        processor.process();
+    }
+
+    /**
+     * @description Helper class that processes proposed carriers and manages their state transitions.
+     * This class encapsulates the logic for handling proposed carriers to reduce the overall
+     * cognitive complexity of the main class. It manages:
+     * - Tracking policy IDs that need validation
+     * - Processing carriers with "Won" status
+     * - Validating carrier records
+     * - Updating associated policies
+     */
+    private class ProposedCarrierProcessor {
+        private List<Proposed_Carrier__c> newPC;
+        private Map<Id, Proposed_Carrier__c> oldPCMap;
+        private Set<Id> policyIdsToCheck;
+        private List<Proposed_Carrier__c> wonPC;
+        private Map<Id, Proposed_Carrier__c> mapValuesToUpdatePolicy;
+
+        /**
+         * @description Constructor for ProposedCarrierProcessor.
+         *
+         * @param history List of old records (only applicable in update triggers)
+         * @param newPC List of new/current records
+         */
+        public ProposedCarrierProcessor(List<Proposed_Carrier__c> history, List<Proposed_Carrier__c> newPC) {
+            this.newPC = newPC;
+            this.oldPCMap = history != null ? new Map<Id, Proposed_Carrier__c>(history) : null;
+            this.policyIdsToCheck = new Set<Id>();
+            this.wonPC = new List<Proposed_Carrier__c>();
+            this.mapValuesToUpdatePolicy = new Map<Id, Proposed_Carrier__c>();
         }
 
-        for (VRNA__Policy__c policy : newPolicies) {
-            VRNA__Policy__c oldPolicy = oldPolicyMap.get(policy.Id);
-            if (
-                policy.VRNA__Status__c != oldPolicy.VRNA__Status__c &&
-                policy.VRNA__Status__c == 'Proposal' &&
-                recordTypeIdMap.containsKey(policy.RecordTypeId)
-            ) {
-                policyIdsToCheck.add(policy.Id);
-                proposalPolicies.add(policy);
+        /**
+         * @description Processes the proposed carriers.
+         */
+        public void process() {
+            processProposedCarriers();
+            validateWonRecords();
+            updatePolicies();
+        }
+
+        /**
+         * @description Processes the proposed carriers.
+         * It checks if the proposed carrier is a "Won" status and if so, it adds it to the wonPC list.
+         * If the proposed carrier is a "Won" status with changes, it adds it to the mapValuesToUpdatePolicy map.
+         */
+        private void processProposedCarriers() {
+            for (Proposed_Carrier__c pc : newPC) {
+                if (isWonProposedCarrier(pc)) {
+                    processWonProposedCarrier(pc);
+                }
             }
         }
 
-        if (!policyIdsToCheck.isEmpty()) {
+        private Boolean isWonProposedCarrier(Proposed_Carrier__c pc) {
+            return pc.Policy__c != null && pc.Status__c == 'Won';
+        }
+
+        private void processWonProposedCarrier(Proposed_Carrier__c pc) {
+            // Validate that Issuing Carrier is not blank when status is Won
+            if (String.isBlank(pc.Carrier_Name__c)) {
+                pc.addError(blankIssuingCarrierErrorMessage);
+                return;
+            }
+
+            if (isNewWonStatus(pc)) {
+                addToWonRecords(pc);
+            } else if (hasCarrierChanges(pc)) {
+                addToUpdatePolicy(pc);
+            }
+        }
+
+        private Boolean isNewWonStatus(Proposed_Carrier__c pc) {
+            return oldPCMap == null || pc.Status__c != oldPCMap.get(pc.Id)?.Status__c;
+        }
+
+        /**
+         * @description Checks if the proposed carrier has changes.
+         * It checks if the proposed carrier has changes in the carrier name, premium, or billing company.
+         * @param pc Proposed carrier
+         * @return Boolean
+         */
+        private Boolean hasCarrierChanges(Proposed_Carrier__c pc) {
+            if (oldPCMap == null) {
+                return false;
+            }
+            Proposed_Carrier__c oldPC = oldPCMap.get(pc.Id);
+            if (oldPC == null || pc.Status__c != oldPC.Status__c) {
+                return false;
+            }
+            return pc.Carrier_Name__c != oldPC.Carrier_Name__c ||
+                pc.Premium__c != oldPC.Premium__c ||
+                pc.Billing_Company__c != oldPC.Billing_Company__c;
+        }
+
+        private void addToWonRecords(Proposed_Carrier__c pc) {
+            policyIdsToCheck.add(pc.Policy__c);
+            wonPC.add(pc);
+        }
+
+        private void addToUpdatePolicy(Proposed_Carrier__c pc) {
+            mapValuesToUpdatePolicy.put(pc.Policy__c, pc);
+        }
+
+        private void validateWonRecords() {
+            if (!policyIdsToCheck.isEmpty()) {
+                validateOneWonRecordPerPolicy(policyIdsToCheck, wonPC);
+            }
+        }
+
+        private void updatePolicies() {
+            if (!mapValuesToUpdatePolicy.isEmpty()) {
+                mapWonPCToPolicy(mapValuesToUpdatePolicy);
+            }
+        }
+    }
+
+    /**
+     * @description Helper class that processes proposal policies and manages their state transitions.
+     * This class encapsulates the logic for handling proposal policies to reduce the overall
+     * cognitive complexity of the main class. It manages:
+     * - Tracking policy IDs that need validation
+     * - Processing proposal policies
+     * - Validating proposal policies
+     */
+    private with sharing class ProposalPolicyProcessor {
+        private List<VRNA__Policy__c> newPolicies;
+        private Map<Id, VRNA__Policy__c> oldPolicyMap;
+        private Map<Id, String> recordTypeIdMap;
+        private Set<Id> policyIdsToCheck;
+        private List<VRNA__Policy__c> proposalPolicies;
+
+        /**
+         * @description Constructor for ProposalPolicyProcessor.
+         *
+         * @param newPolicies List of new policies
+         * @param oldPolicyMap Map of old policies
+         */
+        public ProposalPolicyProcessor(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
+            this.newPolicies = newPolicies;
+            this.oldPolicyMap = oldPolicyMap;
+            this.policyIdsToCheck = new Set<Id>();
+            this.proposalPolicies = new List<VRNA__Policy__c>();
+        }
+
+        /**
+         * @description Processes the proposal policies.
+         */
+        public void process() {
+            buildRecordTypeMap();
+            processProposalPolicies();
+            validateProposalPolicies();
+        }
+
+        /**
+         * @description Builds the record type map.
+         * It builds the record type map for the policy record types "Prospective_PL" and "Prospective_P_C".
+         */
+        private void buildRecordTypeMap() {
+            Set<String> policyRecordTypes = new Set<String>{
+                'Prospective_PL',
+                'Prospective_P_C',
+                'Remarket_P_C',
+                'Remarket_PL'
+            };
+            recordTypeIdMap = new Map<Id, String>();
+            if (!Schema.sObjectType.VRNA__Policy__c.isAccessible() || !Schema.sObjectType.RecordType.isAccessible()) {
+                return;
+            }
+            for (RecordType rt : [
+                SELECT Id, DeveloperName
+                FROM RecordType
+                WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName IN :policyRecordTypes
+            ]) {
+                recordTypeIdMap.put(rt.Id, rt.DeveloperName);
+            }
+        }
+
+        /**
+         * @description Processes the proposal policies.
+         * It processes the proposal policies and adds the policy to the proposalPolicies list if the status is changed to "Proposal".
+         * It also adds the policy ID to the policyIdsToCheck set.
+         */
+        private void processProposalPolicies() {
+            for (VRNA__Policy__c policy : newPolicies) {
+                VRNA__Policy__c oldPolicy = oldPolicyMap.get(policy.Id);
+                if (isProposalStatusChange(policy, oldPolicy)) {
+                    policyIdsToCheck.add(policy.Id);
+                    proposalPolicies.add(policy);
+                }
+            }
+        }
+
+        private Boolean isProposalStatusChange(VRNA__Policy__c policy, VRNA__Policy__c oldPolicy) {
+            return policy.VRNA__Status__c != oldPolicy.VRNA__Status__c &&
+                policy.VRNA__Status__c == 'Proposal' &&
+                recordTypeIdMap.containsKey(policy.RecordTypeId);
+        }
+
+        private void validateProposalPolicies() {
+            if (policyIdsToCheck.isEmpty()) {
+                return;
+            }
+
+            Set<Id> policiesValidForProposalStage = getValidProposalPolicies();
+            addErrorsToInvalidPolicies(policiesValidForProposalStage);
+        }
+
+        /**
+         * @description Gets the valid proposal policies.
+         * It gets the valid proposal policies from the proposed carriers.
+         * It returns the policy IDs that have at least one proposed carrier with a "Won", "Proposed to Insured", or "Rejected by Insured" status.
+         * @return Set<Id>
+         */
+        private Set<Id> getValidProposalPolicies() {
+            if (!Schema.sObjectType.Proposed_Carrier__c.isAccessible()) {
+                return new Set<Id>();
+            }
             List<AggregateResult> results = [
                 SELECT Policy__c
                 FROM Proposed_Carrier__c
@@ -144,7 +339,10 @@ public with sharing class RI_ProposedCarrier {
             for (AggregateResult result : results) {
                 policiesValidForProposalStage.add((Id) result.get('Policy__c'));
             }
+            return policiesValidForProposalStage;
+        }
 
+        private void addErrorsToInvalidPolicies(Set<Id> policiesValidForProposalStage) {
             for (VRNA__Policy__c policy : proposalPolicies) {
                 if (!policiesValidForProposalStage.contains(policy.Id)) {
                     policy.addError(proposalPolicyErrorMessage);
