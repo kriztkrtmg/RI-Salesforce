@@ -99,7 +99,7 @@ private class RI_CommAutomationSaveHelper_TEST {
     static void testSaveAutomationWithInvalidInput() {
         Test.startTest();
         try {
-            String automationId = RI_CommAutomationSaveHelper.saveAutomation(null);
+            RI_CommAutomationSaveHelper.saveAutomation(null);
             System.assert(false, 'Should have thrown an exception for null input');
         } catch (AuraHandledException e) {
             System.assert(true, 'Expected exception was thrown: ' + e.getMessage());
@@ -124,7 +124,7 @@ private class RI_CommAutomationSaveHelper_TEST {
 
         Test.startTest();
         try {
-            String automationId = RI_CommAutomationSaveHelper.saveAutomation(automationData);
+            RI_CommAutomationSaveHelper.saveAutomation(automationData);
             System.assert(false, 'Should have thrown an exception for blank name');
         } catch (AuraHandledException e) {
             System.assert(true, 'Expected exception was thrown: ' + e.getMessage());

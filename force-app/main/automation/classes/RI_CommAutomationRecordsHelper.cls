@@ -126,16 +126,6 @@ public with sharing class RI_CommAutomationRecordsHelper {
     }
 
     /**
-     * @description Validates input parameters
-     * @param automationId The automation ID to validate
-     */
-    private static void validateInput(String automationId) {
-        if (String.isBlank(automationId) || !Schema.sObjectType.Communication_Automation__c.isAccessible()) {
-            throw new AuraHandledException('Automation ID is required.');
-        }
-    }
-
-    /**
      * @description Calculates the limit size for the query
      * @param maxRecords The requested max records
      * @return Integer The calculated limit size
@@ -298,7 +288,7 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
         for (sObject record : records) {
             String recordId = (String) record.get('Id');
-            String recordName = extractRecordName(record, schemaInfo, recordId);
+            String recordName = (String) record.get('Name');
             String recordUrl = '/lightning/r/' + targetObject + '/' + recordId + '/view';
 
             Map<String, Object> additionalFields = new Map<String, Object>();
@@ -320,23 +310,6 @@ public with sharing class RI_CommAutomationRecordsHelper {
         }
 
         return automationRecords;
-    }
-
-    /**
-     * @description Extracts the record name from the sObject
-     * @param record The sObject record
-     * @param schemaInfo The schema information
-     * @param recordId The record ID as fallback
-     * @return String The record name
-     */
-    private static String extractRecordName(sObject record, SchemaInfo schemaInfo, String recordId) {
-        if (schemaInfo.hasName && record.get('Name') != null) {
-            return (String) record.get('Name');
-        } else if (schemaInfo.hasSubject && record.get('Subject') != null) {
-            return (String) record.get('Subject');
-        } else {
-            return recordId;
-        }
     }
 
     /**
