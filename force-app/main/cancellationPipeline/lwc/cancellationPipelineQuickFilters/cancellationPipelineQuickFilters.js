@@ -98,18 +98,18 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
         },
         // Client Tier Filters
         {
-            label: 'Platinum',
-            value: 'Platinum',
-            category: 'Client Tier',
-            color: filterColors.clientTier['Platinum'].bg,
-            textColor: filterColors.clientTier['Platinum'].text
-        },
-        {
             label: 'Diamond',
             value: 'Diamond',
             category: 'Client Tier',
             color: filterColors.clientTier['Diamond'].bg,
             textColor: filterColors.clientTier['Diamond'].text
+        },
+        {
+            label: 'Platinum',
+            value: 'Platinum',
+            category: 'Client Tier',
+            color: filterColors.clientTier['Platinum'].bg,
+            textColor: filterColors.clientTier['Platinum'].text
         },
         {
             label: 'Gold',
