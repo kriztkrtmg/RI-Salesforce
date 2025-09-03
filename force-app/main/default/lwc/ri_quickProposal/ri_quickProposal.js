@@ -535,9 +535,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					}
 					return {
 						Name: record.Name,
-						IssuingCarrierUrl: `/lightning/r/${record.Carrier_Name__c}/view`,
+						IssuingCarrierUrl: record.Carrier_Name__c ? `/lightning/r/${record.Carrier_Name__c}/view` : "#",
 						CarrierName: record.Carrier_Name__r ? record.Carrier_Name__r.Name : "N/A",
-						BillingCompanyUrl: `/lightning/r/${record.Billing_Company__c}/view`,
+						BillingCompanyUrl: record.Billing_Company__c ? `/lightning/r/${record.Billing_Company__c}/view` : "#",
 						BillingCompanyName: record.Billing_Company__r ? record.Billing_Company__r.Name : "N/A",
 						Premium__c: "$" + record.Premium__c,
 						Status__c: record.Status__c,
@@ -547,7 +547,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						CarrierShortName:
 							record.Carrier_Name__r && record.Carrier_Name__r.Carrier_Short_Name__c
 								? record.Carrier_Name__r.Carrier_Short_Name__c
-								: record.Carrier_Name__r.Name,
+								: (record.Carrier_Name__r && record.Carrier_Name__r.Name ? record.Carrier_Name__r.Name : "N/A"),
 						Carrier_Name__c: record.Carrier_Name__c,
 						selected: false
 					};
