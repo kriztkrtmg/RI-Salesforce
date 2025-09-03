@@ -106,6 +106,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                     const recordTypeName = policy.RecordType?.Name || '';
                     const ccvPolicy = policy.CCV_Policy__c || false;
                     return (recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket'))
+                           && !recordTypeName.includes('LOB')
                            && ccvPolicy !== true;
                 })
                 .map(policy => ({
