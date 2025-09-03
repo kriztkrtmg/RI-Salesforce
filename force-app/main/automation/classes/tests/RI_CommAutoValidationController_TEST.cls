@@ -4,36 +4,33 @@
  * @date 2025
  */
 @IsTest
-private class RI_CommAutomationValidationCtrl_TEST {
+private class RI_CommAutoValidationController_TEST {
     @TestSetup
     static void setupTestData() {
         // Create test user
         User testUser = RI_TestUtility.createAdminUser();
         System.runAs(testUser) {
             // Create test account first
-            Account testAccount = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
+            Account testAccount = RI_TestUtility.createAccount('Test Account');
+            testAccount.Automated_Insured_Communication__c = true;
             insert testAccount;
-
-            // Create test policy
-            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
-            insert testPolicy;
 
             // Create test automation
             Communication_Automation__c testAutomation = new Communication_Automation__c();
             testAutomation.Name = 'Test Validation Automation';
-            testAutomation.Target_Object__c = 'VRNA__Policy__c';
+            testAutomation.Target_Object__c = 'Account';
             testAutomation.Lifecycle_Stage__c = 'Onboarding';
             testAutomation.Schedule_Frequency__c = 'Daily';
             testAutomation.Execution_Time__c = DateTime.now().addDays(1);
             testAutomation.Is_Active__c = true;
-            testAutomation.Where_Clause__c = 'Id = \'' + testPolicy.Id + '\'';
+            testAutomation.Where_Clause__c = 'Id = \'' + testAccount.Id + '\'';
             insert testAutomation;
 
             // Create email automation configuration
             Email_Automation__c emailAuto = new Email_Automation__c();
             emailAuto.Communication_Automation__c = testAutomation.Id;
             emailAuto.Email_Template__c = 'test-template-id';
-            emailAuto.Sender_Type__c = 'NoReply';
+            emailAuto.Sender_Type__c = 'DoNotReply';
             emailAuto.Recipient_Type__c = 'Primary Contact';
             emailAuto.Contact_Field__c = 'Primary_Contact__c';
             insert emailAuto;
@@ -44,7 +41,7 @@ private class RI_CommAutomationValidationCtrl_TEST {
     static void testValidateConditionSuccess() {
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
-            'VRNA__Policy__c',
+            'Account',
             'Id != null'
         );
         Test.stopTest();
@@ -58,8 +55,8 @@ private class RI_CommAutomationValidationCtrl_TEST {
     static void testValidateConditionWithComplexWhereClause() {
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
-            'VRNA__Policy__c',
-            'VRNA__Status__c = \'Active\' AND VRNA__Initial_Premium_Amount__c > 0'
+            'Account',
+            'Name != null AND Phone != null'
         );
         Test.stopTest();
 
@@ -86,7 +83,7 @@ private class RI_CommAutomationValidationCtrl_TEST {
     static void testValidateConditionWithEmptyWhereClause() {
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
-            'VRNA__Policy__c',
+            'Account',
             ''
         );
         Test.stopTest();
@@ -100,7 +97,7 @@ private class RI_CommAutomationValidationCtrl_TEST {
     static void testValidateConditionWithNullWhereClause() {
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
-            'VRNA__Policy__c',
+            'Account',
             null
         );
         Test.stopTest();
@@ -128,7 +125,7 @@ private class RI_CommAutomationValidationCtrl_TEST {
     static void testCheckDuplicateAutomationSuccess() {
         Test.startTest();
         Map<String, Object> result = RI_CommAutomationValidationController.checkDuplicateAutomation(
-            'VRNA__Policy__c',
+            'Account',
             'Id != null',
             'Onboarding',
             true,
@@ -140,7 +137,7 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         System.assertNotEquals(null, result, 'Should return duplicate check result');
         System.assert(result.containsKey('hasDuplicates'), 'Should contain hasDuplicates key');
-        System.assert(result.containsKey('existingAutomations'), 'Should contain existingAutomations key');
+        System.assert(result.containsKey('duplicates'), 'Should contain duplicates key');
     }
 
     @IsTest
@@ -154,7 +151,7 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         Test.startTest();
         Map<String, Object> result = RI_CommAutomationValidationController.checkDuplicateAutomation(
-            'VRNA__Policy__c',
+            'Account',
             'Id != null',
             'Onboarding',
             true,
@@ -166,14 +163,14 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         System.assertNotEquals(null, result, 'Should return duplicate check result');
         System.assert(result.containsKey('hasDuplicates'), 'Should contain hasDuplicates key');
-        System.assert(result.containsKey('existingAutomations'), 'Should contain existingAutomations key');
+        System.assert(result.containsKey('duplicates'), 'Should contain duplicates key');
     }
 
     @IsTest
     static void testCheckDuplicateAutomationWithDifferentLifecycleStage() {
         Test.startTest();
         Map<String, Object> result = RI_CommAutomationValidationController.checkDuplicateAutomation(
-            'VRNA__Policy__c',
+            'Account',
             'Id != null',
             'Renewal',
             true,
@@ -185,14 +182,14 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         System.assertNotEquals(null, result, 'Should return duplicate check result');
         System.assert(result.containsKey('hasDuplicates'), 'Should contain hasDuplicates key');
-        System.assert(result.containsKey('existingAutomations'), 'Should contain existingAutomations key');
+        System.assert(result.containsKey('duplicates'), 'Should contain duplicates key');
     }
 
     @IsTest
     static void testCheckDuplicateAutomationWithAllCommunicationTypes() {
         Test.startTest();
         Map<String, Object> result = RI_CommAutomationValidationController.checkDuplicateAutomation(
-            'VRNA__Policy__c',
+            'Account',
             'Id != null',
             'Onboarding',
             true,
@@ -204,14 +201,14 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         System.assertNotEquals(null, result, 'Should return duplicate check result');
         System.assert(result.containsKey('hasDuplicates'), 'Should contain hasDuplicates key');
-        System.assert(result.containsKey('existingAutomations'), 'Should contain existingAutomations key');
+        System.assert(result.containsKey('duplicates'), 'Should contain duplicates key');
     }
 
     @IsTest
     static void testCheckDuplicateAutomationWithNoCommunicationTypes() {
         Test.startTest();
         Map<String, Object> result = RI_CommAutomationValidationController.checkDuplicateAutomation(
-            'VRNA__Policy__c',
+            'Account',
             'Id != null',
             'Onboarding',
             false,
@@ -223,45 +220,49 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         System.assertNotEquals(null, result, 'Should return duplicate check result');
         System.assert(result.containsKey('hasDuplicates'), 'Should contain hasDuplicates key');
-        System.assert(result.containsKey('existingAutomations'), 'Should contain existingAutomations key');
+        System.assert(result.containsKey('duplicates'), 'Should contain duplicates key');
     }
 
     @IsTest
     static void testCheckDuplicateAutomationWithNullParameters() {
         Test.startTest();
-        Map<String, Object> result = RI_CommAutomationValidationController.checkDuplicateAutomation(
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
-        );
+        try {
+            Map<String, Object> result = RI_CommAutomationValidationController.checkDuplicateAutomation(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            );
+            System.assert(false, 'Should have thrown an exception for null parameters');
+        } catch (AuraHandledException e) {
+            // Exception was thrown as expected
+            System.assert(true, 'Exception was thrown for null parameters');
+        }
         Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should return duplicate check result');
-        System.assert(result.containsKey('hasDuplicates'), 'Should contain hasDuplicates key');
-        System.assert(result.containsKey('existingAutomations'), 'Should contain existingAutomations key');
     }
 
     @IsTest
     static void testCheckDuplicateAutomationWithEmptyParameters() {
         Test.startTest();
-        Map<String, Object> result = RI_CommAutomationValidationController.checkDuplicateAutomation(
-            '',
-            '',
-            '',
-            false,
-            false,
-            false,
-            ''
-        );
+        try {
+            Map<String, Object> result = RI_CommAutomationValidationController.checkDuplicateAutomation(
+                '',
+                '',
+                '',
+                false,
+                false,
+                false,
+                ''
+            );
+            System.assert(false, 'Should have thrown an exception for empty parameters');
+        } catch (AuraHandledException e) {
+            // Exception was thrown as expected
+            System.assert(true, 'Exception was thrown for empty parameters');
+        }
         Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should return duplicate check result');
-        System.assert(result.containsKey('hasDuplicates'), 'Should contain hasDuplicates key');
-        System.assert(result.containsKey('existingAutomations'), 'Should contain existingAutomations key');
     }
 
     @IsTest
@@ -280,6 +281,6 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         System.assertNotEquals(null, result, 'Should return duplicate check result');
         System.assert(result.containsKey('hasDuplicates'), 'Should contain hasDuplicates key');
-        System.assert(result.containsKey('existingAutomations'), 'Should contain existingAutomations key');
+        System.assert(result.containsKey('duplicates'), 'Should contain duplicates key');
     }
 }

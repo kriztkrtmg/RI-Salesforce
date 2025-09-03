@@ -20,7 +20,7 @@ public with sharing class RI_CommAutomationValidationHelper {
                 return new RI_CommAutomationWrapperHelper.ConditionValidationResult(
                     false,
                     'Please select a Target Object first.',
-                    null
+                    0
                 );
             }
 
@@ -30,7 +30,7 @@ public with sharing class RI_CommAutomationValidationHelper {
                 return new RI_CommAutomationWrapperHelper.ConditionValidationResult(
                     false,
                     'Unknown target object: ' + targetObject,
-                    null
+                    0
                 );
             }
 
@@ -68,7 +68,7 @@ public with sharing class RI_CommAutomationValidationHelper {
             return new RI_CommAutomationWrapperHelper.ConditionValidationResult(
                 false,
                 'Invalid condition: ' + e.getMessage(),
-                null
+                0
             );
         }
     }
