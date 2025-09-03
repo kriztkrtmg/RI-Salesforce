@@ -216,7 +216,7 @@ export default class QuoteQuestionForm extends LightningElement {
         this.isEditing = false;
         this.selectedDisplayName = '';
         this.selectedFormQuestions = [];
-        this._assetSelected = undefined;
+        // Don't clear _assetSelected here as it's needed for proper toggle functionality
         clearActiveAsset({ quoteRequestId: this.quoteRequestId })
             .then(() => {
                 this._modal.hide();
@@ -845,37 +845,68 @@ export default class QuoteQuestionForm extends LightningElement {
         this.cardItems[index] = card;
 
         if (!isChecked) {
-            this._formEntries.delete(assetId);
+            // Don't delete from _formEntries when toggling off - just hide the form
+            // The entry should remain so it can be restored when toggled back on
             return;
         }
 
-        // assetId in card is nickname, however the populateQuestionsWithAsset expects the actual assetId.
         this._assetSelected = assetId;
-        const id = this.fetchedAssets.find(a => a.Unique_Key__c === assetId)?.Id;
-        if(id !== null && id !== undefined){
 
-        populateQuestionsWithAsset({
-            quoteRequestId: this.quoteRequestId,
-            assetId: id,
-            questions: [...this._initialQuestionList],
-        })
-            .then((data) => {
-                if (data) {
-                    this.selectedNickname = data.nickname;
-                    this.selectedDisplayName = data.displayName;
-                    for (let populatedQuestion of data.questions) {
-                        configureQuestion(populatedQuestion); //Always configure questions before displaying them
-                    }
-                    this.modalQuestionList = data.questions;
-                    this.prefillFollowUps = true;
+        // Check if this is a manually added asset (has existing form entries)
+        if (this._formEntries.has(assetId)) {
+            // Handle manually added asset - use existing form data like handleEditEntry
+            this.selectedNickname = assetId;
+            let configuredList = [];
+            this.selectedFormQuestions = this._formEntries.get(assetId);
+            this._resetHasErrorToFalseForCardItem(assetId);
+
+            for (let q of [...this.selectedFormQuestions]) {
+                if (
+                    this._initialQuestionList.some(
+                        (obj) => obj.questionId === q.questionId
+                    )
+                ) {
+                    configureQuestion(q);
+                    configuredList.push(q);
                 }
-            })
-            .catch((error) => {
-                this._showError(error);
-            })
-            .finally(() => {
-                this._modal.show();
-            });
+            }
+
+            this.modalQuestionList = configuredList.sort(
+                (a, b) => a.questionDisplayOrder - b.questionDisplayOrder
+            );
+            this.prefillFollowUps = true;
+            this.formButtonLabel = 'Edit Entry';
+            this.isEditing = true;
+            this._modal.show();
+        } else {
+            // Handle fetched asset - use populateQuestionsWithAsset
+            const id = this.fetchedAssets.find(a => a.Unique_Key__c === assetId)?.Id;
+            if(id !== null && id !== undefined){
+                populateQuestionsWithAsset({
+                    quoteRequestId: this.quoteRequestId,
+                    assetId: id,
+                    questions: [...this._initialQuestionList],
+                })
+                    .then((data) => {
+                        if (data) {
+                            this.selectedNickname = data.nickname;
+                            this.selectedDisplayName = data.displayName;
+                            for (let populatedQuestion of data.questions) {
+                                configureQuestion(populatedQuestion); //Always configure questions before displaying them
+                            }
+                            this.modalQuestionList = data.questions;
+                            this.prefillFollowUps = true;
+                            this.formButtonLabel = 'Create Entry';
+                            this.isEditing = false;
+                        }
+                    })
+                    .catch((error) => {
+                        this._showError(error);
+                    })
+                    .finally(() => {
+                        this._modal.show();
+                    });
+            }
         }
     }
 
