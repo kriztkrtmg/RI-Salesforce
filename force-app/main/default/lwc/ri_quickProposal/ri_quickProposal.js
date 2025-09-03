@@ -185,15 +185,15 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				target: "_self"
 			}
 		},
-			{
-				label: "Billing Company",
-				fieldName: "BillingCompanyUrl",
-				type: "url",
-				typeAttributes: {
-					label: { fieldName: "BillingCompanyName" },
-					target: "_self"
-				}
-			},
+		{
+			label: "Billing Company",
+			fieldName: "BillingCompanyUrl",
+			type: "url",
+			typeAttributes: {
+				label: { fieldName: "BillingCompanyName" },
+				target: "_self"
+			}
+		},
 		{ label: "Premium", fieldName: "Premium__c" },
 		{ label: "Term (in months)", fieldName: "Policy_Term__c" },
 		{ label: "Status", fieldName: "Status__c" },
@@ -535,9 +535,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					}
 					return {
 						Name: record.Name,
-						IssuingCarrierUrl: record.Carrier_Name__c ? `/lightning/r/${record.Carrier_Name__c}/view` : "#",
+						IssuingCarrierUrl: record.Carrier_Name__c ? `/lightning/r/${record.Carrier_Name__c}/view` : null,
 						CarrierName: record.Carrier_Name__r ? record.Carrier_Name__r.Name : "N/A",
-						BillingCompanyUrl: record.Billing_Company__c ? `/lightning/r/${record.Billing_Company__c}/view` : "#",
+						BillingCompanyUrl: record.Billing_Company__c ? `/lightning/r/${record.Billing_Company__c}/view` : null,
 						BillingCompanyName: record.Billing_Company__r ? record.Billing_Company__r.Name : "N/A",
 						Premium__c: "$" + record.Premium__c,
 						Status__c: record.Status__c,
