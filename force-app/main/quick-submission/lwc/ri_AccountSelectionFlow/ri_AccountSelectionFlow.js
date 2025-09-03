@@ -477,7 +477,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         }
 
         // For commercial accounts, NAICS is mandatory
-        if (this.department === 'Commercial' && !this.selectedNaicsData) {
+        if (this.department === 'Commercial' && !this.selectedNaicsData && !this.existingNaicsData) {
             this.showToast('Error', 'NAICS Code is required for Commercial policies', 'error');
             return null;
         }
@@ -511,7 +511,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         }
 
         // For commercial accounts, NAICS is mandatory
-        if (this.department === 'Commercial' && !this.selectedNaicsData) {
+        if (this.department === 'Commercial' && !this.selectedNaicsData && !this.existingNaicsData) {
             this.showToast('Error', 'NAICS Code is required for Commercial accounts', 'error');
             return false;
         }
