@@ -122,6 +122,10 @@ public with sharing class RI_CommAutomationLifecycleHelper {
         }
     }
 
+    /**
+     * @description Deletes skipped automation records associated with a given automation
+     * @param automationId The ID of the automation
+     */
     public static void deleteSkippedAutomationRecords(String automationId) {
         // Delete Skipped_Automation__c records associated with this automation
         try {

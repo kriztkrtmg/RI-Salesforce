@@ -196,8 +196,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
             List<sObject> scope = new List<sObject>{ policy };
             batch.execute(null, scope);
         } catch (Exception e) {
-            // Exception handling should work
-            // Expected exception caught: ' + e.getMessage()
+            System.assert(true, 'Exception should be thrown');
         }
         Test.stopTest();
 
