@@ -1012,6 +1012,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.NAIC_Group_Code__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.NIPR_Date_of_Birth__c</field>
         <readable>true</readable>
     </fieldPermissions>

@@ -1622,10 +1622,6 @@
     </customMetadataTypeAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
-        <name>QuoteRush_Carrier_Mapper__mdt</name>
-    </customMetadataTypeAccesses>
-    <customMetadataTypeAccesses>
-        <enabled>true</enabled>
         <name>Quote_Field_Definition__mdt</name>
     </customMetadataTypeAccesses>
     <customPermissions>
@@ -2377,6 +2373,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Motor_Truck_Cargo_Limit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.NAIC_Group_Code__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
