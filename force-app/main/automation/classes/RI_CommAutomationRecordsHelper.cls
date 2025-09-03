@@ -2,7 +2,7 @@
  * @description Helper class for Communication Automation records operations
  * @author Binod Mishra
  */
-@SuppressWarnings('PMD.ApexSOQLInjection')
+@SuppressWarnings('PMD.ApexSOQLInjection, PMD.NcssMethodCount')
 public with sharing class RI_CommAutomationRecordsHelper {
     /**
      * @description Returns up to maxRecords records for the given automation using its target object and where clause

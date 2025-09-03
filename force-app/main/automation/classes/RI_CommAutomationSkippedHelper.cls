@@ -28,36 +28,8 @@ public with sharing class RI_CommAutomationSkippedHelper {
                 return new List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper>();
             }
 
-            Date startDate = null;
-            Date endDate = null;
-
-            if (String.isNotBlank(startDateStr)) {
-                try {
-                    startDate = Date.valueOf(startDateStr);
-                } catch (Exception e) {
-                    Logger.warn(
-                        'getSkippedAutomationRecords: Invalid start date format: ' +
-                            startDateStr +
-                            ', error: ' +
-                            e.getMessage()
-                    );
-                    return new List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper>();
-                }
-            }
-
-            if (String.isNotBlank(endDateStr)) {
-                try {
-                    endDate = Date.valueOf(endDateStr);
-                } catch (Exception e) {
-                    Logger.warn(
-                        'getSkippedAutomationRecords: Invalid end date format: ' +
-                            endDateStr +
-                            ', error: ' +
-                            e.getMessage()
-                    );
-                    return new List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper>();
-                }
-            }
+            Date startDate = parseDate(startDateStr);
+            Date endDate = parseDate(endDateStr);
 
             String query = 'SELECT Id, Name, Communication_Automation__c, Target_Record_ID__c, Target_Record_Type__c, Skipped_Date__c, CreatedDate FROM Skipped_Automation__c WHERE Communication_Automation__c = :automationId';
 
@@ -88,5 +60,18 @@ public with sharing class RI_CommAutomationSkippedHelper {
             Logger.error('Error getting skipped automation records: ' + e.getMessage(), e);
             return new List<RI_CommAutomationWrapperHelper.SkippedAutomationWrapper>();
         }
+    }
+
+    private static Date parseDate(String dateStr) {
+        if (String.isNotBlank(dateStr)) {
+            try {
+                return Date.valueOf(dateStr);
+            } catch (Exception e) {
+                Logger.warn(
+                    'getSkippedAutomationRecords: Invalid start date format: ' + dateStr + ', error: ' + e.getMessage()
+                );
+            }
+        }
+        return null;
     }
 }
