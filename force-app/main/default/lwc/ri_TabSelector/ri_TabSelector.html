@@ -1,0 +1,22 @@
+<!--
+  @description       : Tab Selector for Custom Tabs
+  @author            : Nabin Shrestha
+  @group             :
+  @last modified on  : 09-02-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <div class="tab-container {classname}" role="tablist">
+        <template for:each={customTabs} for:item="tab">
+            <button
+                key={tab.value}
+                class={tab.customClass}
+                type="button"
+                onclick={onTabSelected}
+                data-id={tab.value}
+            >
+                {tab.label}
+            </button>
+        </template>
+    </div>
+</template>

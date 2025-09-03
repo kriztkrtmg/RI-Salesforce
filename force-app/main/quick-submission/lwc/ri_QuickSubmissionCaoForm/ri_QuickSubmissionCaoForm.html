@@ -1,0 +1,41 @@
+<template>
+    <form id="cao-form" onsubmit={handleSubmit}>
+        <div class="form-container">
+            <div class="form-section">
+                <h2>Please fill in the submission details!</h2>
+
+                <div>
+                    <c-ri-_-tab-selector
+                        tabs={lobOptions}
+                        selected-tab={selectedLOB}
+                        ontabselected={handleLOBSelected}
+                    ></c-ri-_-tab-selector>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <template if:true={isPersonal}>
+                    <c-ri-_-quick-submission-personal-form
+                        default-value={personalFormData}
+                    ></c-ri-_-quick-submission-personal-form>
+                </template>
+
+                <template if:true={isCommercial}>
+                    <c-ri-_-quick-submission-commercial-form
+                        default-value={commercialFormData}
+                    ></c-ri-_-quick-submission-commercial-form>
+                </template>
+            </div>
+        </div>
+        <div class="bottom-navigation">
+            <template if:false={isLoading}>
+                <button class="next-button" type="submit">Save and Continue</button>
+            </template>
+            <template if:true={isLoading}>
+                <button class="next-button" disabled>
+                    Saving...
+                </button>
+            </template>
+        </div>
+    </form>
+</template>

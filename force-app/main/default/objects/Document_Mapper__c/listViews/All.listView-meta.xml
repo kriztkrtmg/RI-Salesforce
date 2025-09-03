@@ -4,10 +4,13 @@
     <columns>NAME</columns>
     <columns>Document_Label__c</columns>
     <columns>VDocs_GenCode__c</columns>
+    <columns>Description__c</columns>
     <columns>Applicable_sObject_Type__c</columns>
     <columns>Applicable_Department_Type__c</columns>
     <columns>Applicable_Policy_Type__c</columns>
     <columns>Is_Applicable_For_All_Types__c</columns>
+    <columns>Esign_Requested__c</columns>
+    <columns>Customer_Facing__c</columns>
     <filterScope>Everything</filterScope>
     <label>All</label>
 </ListView>

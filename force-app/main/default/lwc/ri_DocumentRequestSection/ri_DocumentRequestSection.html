@@ -1,0 +1,81 @@
+<template>
+    <div class="document-request-content">
+        <div class="content-header">
+            <h4 class="header-text">Request documents from Insured</h4>
+            <p class="instruction">Please select the documents you would like to request from the insured.</p>
+        </div>
+
+        <div class="content-body">
+            <div class="available-documents-section">
+                <template for:each={documentsWithCheckboxStates} for:item="doc">
+                    <div class="checkbox-item" key={doc._tempId}>
+                        <label class="checkbox-label">
+                            <input
+                                type="checkbox"
+                                class="checkbox-input"
+                                data-id={doc._tempId}
+                                onchange={handleDocumentCheckboxChange}
+                                checked={doc.isChecked}
+                            />
+                            <span class="checkbox-text">
+                                {doc.name}
+                                <template if:true={doc.isRequired}>
+                                    <span class="required-indicator">*</span>
+                                </template>
+                            </span>
+                        </label>
+                    </div>
+                </template>
+            </div>
+
+            <div class="additional-documents-section">
+                <h3>Documents to Request</h3>
+                <form class="search-input-container" onsubmit={handleAdditionalDocumentSubmit}>
+                    <input
+                        type="text"
+                        placeholder="Other documents to request..."
+                        value={documentRequestSearchText}
+                        onchange={handleDocumentRequestSearchChange}
+                        class="search-input"
+                        disabled={isLoading}
+                    />
+                    <button type="submit" class="add-button" disabled={isAddButtonDisabled}>
+                        Add
+                    </button>
+                </form>
+
+                <!-- Additional Documents Chips -->
+                <div class="additional-documents-chips">
+                    <template for:each={additionalRequestedDocuments} for:item="doc">
+                        <div class="document-chip" key={doc}>
+                            <span class="chip-text">{doc}</span>
+                            <div
+                                class="chip-remove"
+                                data-name={doc}
+                                onclick={handleRemoveAdditionalDocument}
+                            >
+                                <lightning-icon
+                                    icon-name="utility:close"
+                                    size="x-small"
+                                    alternative-text="Remove"
+                                    style="background-color: transparent; padding: 2px"
+                                ></lightning-icon>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-footer">
+            <button
+                class="request-button"
+                type="button"
+                onclick={handleSaveDocumentRequest}
+                disabled={isRequestButtonDisabled}
+            >
+                Request Documents via Email
+            </button>
+        </div>
+    </div>
+</template>

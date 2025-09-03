@@ -961,6 +961,14 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_QuickSubmissionCAOPayload</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuickSubmissionService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_QuoteAddress</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -2029,6 +2037,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Carrier_Updates__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Certificial_ID__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Certificial_Link__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5114,6 +5132,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Document_Request__c.All_Requested_Documents__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Mapper__c.Customer_Facing__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Mapper__c.Esign_Requested__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -13353,6 +13381,10 @@
     </tabSettings>
     <tabSettings>
         <tab>Consolidated_Policy_Pipeline</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>Quick_Submission</tab>
         <visibility>Visible</visibility>
     </tabSettings>
 </PermissionSet>

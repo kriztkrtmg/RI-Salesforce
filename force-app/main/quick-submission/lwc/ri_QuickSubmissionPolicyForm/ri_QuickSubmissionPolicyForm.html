@@ -1,0 +1,99 @@
+<!--
+  @description       : LWC for Policy Form in Quick Submission Flow
+  @author            : Arijeet
+  @group             : Quick Submission
+  @last modified on  : 09-02-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <div class="form-section">
+        <h3 class="form-header">Won Policy Details</h3>
+
+        <div class="form-fields">
+            <lightning-combobox
+                data-id="policyCoverageType"
+                label="Policy / Coverage Type"
+                name="policyCoverageType"
+                value={policyData.policyCoverageType}
+                options={policyCoverageTypeOptions}
+                onchange={handleFieldChange}
+                required
+                message-when-value-missing="Policy / Coverage Type is required"
+            ></lightning-combobox>
+
+            <lightning-record-picker
+                name="carrier"
+                data-id="carrier"
+                label="Carrier"
+                placeholder="Search Carrier..."
+                object-api-name="Account"
+                filter={carrierFilter}
+                value={policyData.carrier}
+                onchange={handleCarrierSelectChange}
+                onblur={handleCarrierBlur}
+                required
+            ></lightning-record-picker>
+
+            <lightning-input
+                data-id="effectiveDate"
+                label="Effective Date"
+                name="effectiveDate"
+                value={policyData.effectiveDate}
+                onchange={handleFieldChange}
+                type="date"
+                required
+                min={policyData.policyBoundDate}
+                message-when-value-missing="Effective Date is required"
+            ></lightning-input>
+
+            <lightning-input
+                data-id="expirationDate"
+                label="Expiration Date"
+                name="expirationDate"
+                value={policyData.expirationDate}
+                onchange={handleFieldChange}
+                type="date"
+                required
+                min={policyData.effectiveDate}
+                message-when-value-missing="Expiration Date is required"
+            ></lightning-input>
+
+            <lightning-input
+                data-id="policyBoundDate"
+                label="Policy Bound Date"
+                name="policyBoundDate"
+                value={policyData.policyBoundDate}
+                onchange={handleFieldChange}
+                type="date"
+                required
+                max={now}
+                message-when-value-missing="Policy Bound Date is required"
+            ></lightning-input>
+
+            <lightning-input
+                data-id="policyNumber"
+                label="Policy Number"
+                name="policyNumber"
+                value={policyData.policyNumber}
+                onchange={handleFieldChange}
+                required
+                message-when-value-missing="Policy Number is required"
+                placeholder="Enter policy number..."
+            ></lightning-input>
+
+            <lightning-input
+                data-id="premium"
+                label="Premium"
+                name="premium"
+                value={policyData.premium}
+                onchange={handleFieldChange}
+                type="number"
+                formatter="currency"
+                required
+                step="0.01"
+                min="0.1"
+                message-when-value-missing="Premium is required"
+            ></lightning-input>
+        </div>
+    </div>
+</template>
