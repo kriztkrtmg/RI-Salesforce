@@ -118,7 +118,7 @@ private class RI_CommAutomationLifecycleHelper_TEST {
     static void testStartAutomationWithInvalidId() {
         Test.startTest();
         try {
-            String result = RI_CommAutomationLifecycleHelper.startAutomation('invalid-id');
+            RI_CommAutomationLifecycleHelper.startAutomation('invalid-id');
             System.assert(false, 'Should have thrown an exception');
         } catch (Exception e) {
             // The method should throw an exception for invalid IDs
@@ -183,7 +183,7 @@ private class RI_CommAutomationLifecycleHelper_TEST {
     static void testStopAutomationWithInvalidId() {
         Test.startTest();
         try {
-            String result = RI_CommAutomationLifecycleHelper.stopAutomation('invalid-id');
+            RI_CommAutomationLifecycleHelper.stopAutomation('invalid-id');
             System.assert(false, 'Should have thrown an exception');
         } catch (Exception e) {
             // The method should throw an exception for invalid IDs
@@ -222,7 +222,7 @@ private class RI_CommAutomationLifecycleHelper_TEST {
     static void testDeleteAutomationWithInvalidId() {
         Test.startTest();
         try {
-            String result = RI_CommAutomationLifecycleHelper.deleteAutomation('invalid-id');
+            RI_CommAutomationLifecycleHelper.deleteAutomation('invalid-id');
             System.assert(false, 'Should have thrown an exception');
         } catch (Exception e) {
             // The method should throw an exception for invalid IDs

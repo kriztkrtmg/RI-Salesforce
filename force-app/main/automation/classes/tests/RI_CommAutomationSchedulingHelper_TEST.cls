@@ -352,7 +352,7 @@ private class RI_CommAutomationSchedulingHelper_TEST {
             RI_CommAutomationSchedulingHelper.handleSchedulingUpdate(automation, automationData);
         } catch (Exception e) {
             // Exception handling should work
-            System.debug('Expected exception caught: ' + e.getMessage());
+            // Expected exception caught: ' + e.getMessage()
         }
         Test.stopTest();
 

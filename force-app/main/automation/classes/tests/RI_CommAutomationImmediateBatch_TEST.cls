@@ -173,7 +173,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
         RI_CommAutomationImmediateBatch batch = new RI_CommAutomationImmediateBatch(automation.Id, policy.Id);
 
         // Execute the full batch process
-        Database.QueryLocator queryLocator = batch.start(null);
+        batch.start(null);
         List<sObject> scope = new List<sObject>{ policy };
         batch.execute(null, scope);
         batch.finish(null);
@@ -197,7 +197,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
             batch.execute(null, scope);
         } catch (Exception e) {
             // Exception handling should work
-            System.debug('Expected exception caught: ' + e.getMessage());
+            // Expected exception caught: ' + e.getMessage()
         }
         Test.stopTest();
 

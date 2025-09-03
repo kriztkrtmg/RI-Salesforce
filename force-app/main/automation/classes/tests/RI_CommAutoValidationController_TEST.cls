@@ -227,15 +227,7 @@ private class RI_CommAutoValidationController_TEST {
     static void testCheckDuplicateAutomationWithNullParameters() {
         Test.startTest();
         try {
-            Map<String, Object> result = RI_CommAutomationValidationController.checkDuplicateAutomation(
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null
-            );
+            RI_CommAutomationValidationController.checkDuplicateAutomation(null, null, null, null, null, null, null);
             System.assert(false, 'Should have thrown an exception for null parameters');
         } catch (AuraHandledException e) {
             // Exception was thrown as expected
@@ -248,15 +240,7 @@ private class RI_CommAutoValidationController_TEST {
     static void testCheckDuplicateAutomationWithEmptyParameters() {
         Test.startTest();
         try {
-            Map<String, Object> result = RI_CommAutomationValidationController.checkDuplicateAutomation(
-                '',
-                '',
-                '',
-                false,
-                false,
-                false,
-                ''
-            );
+            RI_CommAutomationValidationController.checkDuplicateAutomation('', '', '', false, false, false, '');
             System.assert(false, 'Should have thrown an exception for empty parameters');
         } catch (AuraHandledException e) {
             // Exception was thrown as expected

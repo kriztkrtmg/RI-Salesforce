@@ -187,7 +187,7 @@ private class RI_CommAutomationSaveHelper_TEST {
 
         Test.startTest();
         try {
-            String updatedAutomationId = RI_CommAutomationSaveHelper.updateAutomation('invalid-id', automationData);
+            RI_CommAutomationSaveHelper.updateAutomation('invalid-id', automationData);
             System.assert(false, 'Should have thrown an exception for invalid ID');
         } catch (AuraHandledException e) {
             System.assert(true, 'Expected exception was thrown: ' + e.getMessage());
@@ -199,7 +199,7 @@ private class RI_CommAutomationSaveHelper_TEST {
     static void testUpdateAutomationWithNullData() {
         Test.startTest();
         try {
-            String updatedAutomationId = RI_CommAutomationSaveHelper.updateAutomation('test-id', null);
+            RI_CommAutomationSaveHelper.updateAutomation('test-id', null);
             System.assert(false, 'Should have thrown an exception for null data');
         } catch (AuraHandledException e) {
             System.assert(true, 'Expected exception was thrown: ' + e.getMessage());
@@ -229,7 +229,7 @@ private class RI_CommAutomationSaveHelper_TEST {
 
         Test.startTest();
         try {
-            String updatedAutomationId = RI_CommAutomationSaveHelper.updateAutomation(automationId, automationData);
+            RI_CommAutomationSaveHelper.updateAutomation(automationId, automationData);
             System.assert(false, 'Should have thrown an exception for daily frequency without execution time');
         } catch (AuraHandledException e) {
             System.assert(true, 'Expected exception was thrown: ' + e.getMessage());

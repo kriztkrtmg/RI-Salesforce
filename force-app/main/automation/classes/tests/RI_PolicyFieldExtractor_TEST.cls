@@ -84,7 +84,7 @@ private class RI_PolicyFieldExtractor_TEST {
         System.assertNotEquals(0, extractedFields.size(), 'Extracted fields should not be empty');
 
         // Debug: Print what fields are actually returned
-        System.debug('Extracted fields: ' + extractedFields);
+        // Extracted fields: ' + extractedFields
 
         // Verify the method returns some data
         System.assert(
@@ -121,7 +121,7 @@ private class RI_PolicyFieldExtractor_TEST {
         System.assertNotEquals(0, extractedFields.size(), 'Should extract at least basic policy fields');
 
         // Debug: Print what fields are actually returned
-        System.debug('Extracted fields for minimal policy: ' + extractedFields);
+        // Extracted fields for minimal policy: ' + extractedFields
 
         // Verify that some basic fields are extracted (be flexible about the exact values)
         System.assert(
