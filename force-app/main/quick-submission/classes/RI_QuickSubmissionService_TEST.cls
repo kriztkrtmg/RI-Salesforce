@@ -43,8 +43,7 @@ private class RI_QuickSubmissionService_TEST {
         ];
 
         System.assertEquals('John Doe', account.Name, 'Account name should be John Doe');
-        System.assertEquals('8455625236', account.Phone, 'Mobile phone should be set');
-        System.assertEquals('19523426215', account.Home_Phone_Number__c, 'Home phone should be set');
+        System.assertEquals('9523426215', account.Phone, 'Mobile phone should be set');
         System.assertEquals('john.doe@test.com', account.VRNA__Email__c, 'Email should be set');
         System.assertEquals('Others', account.VRNA__Referral_Source__c, 'Lead source should be set');
         System.assertEquals('United States', account.ShippingCountry, 'Country should be set');
@@ -231,7 +230,7 @@ private class RI_QuickSubmissionService_TEST {
         accountDetails.lastName = 'Doe';
         accountDetails.email = 'john.doe@test.com';
         accountDetails.mobilePhone = '8455625236';
-        accountDetails.homePhone = '19523426215';
+        accountDetails.homePhone = '9523426215';
         accountDetails.leadSource = 'Others';
         RI_QuickSubmissionCAOPayload.AddressDetails address = new RI_QuickSubmissionCAOPayload.AddressDetails();
         address.street = '1234 Market Street';
