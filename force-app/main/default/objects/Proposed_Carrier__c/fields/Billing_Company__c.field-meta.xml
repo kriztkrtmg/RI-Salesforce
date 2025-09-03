@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Billing_Company__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Billing Company Field with lookup to Account, filtered by Account Record Type and Billing Company Checkbox or MGA Broker Checkbox as True.</description>
+    <externalId>false</externalId>
+    <label>Billing Company</label>
+    <lookupFilter>
+        <active>true</active>
+        <booleanFilter>1 AND (2 OR 3)</booleanFilter>
+        <filterItems>
+            <field>Account.VRNA__Record_Type_Name__c</field>
+            <operation>equals</operation>
+            <value>Carrier/Broker/Billing Company</value>
+        </filterItems>
+        <filterItems>
+            <field>Account.VRNA__Billing_Company__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <filterItems>
+            <field>Account.VRNA__MGA_Broker_Checkbox__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <isOptional>true</isOptional>
+    </lookupFilter>
+    <referenceTo>Account</referenceTo>
+    <relationshipLabel>Proposed Carriers</relationshipLabel>
+    <relationshipName>Proposed_Carriers1</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
