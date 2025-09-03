@@ -4,6 +4,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import submitPolicyDetails from '@salesforce/apex/RI_QuickSubmissionService.submitPolicyDetails';
 import getPoliciesByAccountId from '@salesforce/apex/RI_PolicySelector.getPoliciesByAccountId';
+import updateAccountNaics from '@salesforce/apex/RI_NaicsLookupController.updateAccountNaics';
 
 // Account field references
 import ACCOUNT_NAME from '@salesforce/schema/Account.Name';
@@ -320,25 +321,31 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                         existingNaics.naicsCode !== this.selectedNaicsData.naicsCode;
 
                     if (hasNaicsChanged) {
-                        // Search for NAICS record by code to get the record ID
-                        const naicsRecordId = await this.getNaicsRecordIdByCode(this.selectedNaicsData.naicsCode);
+                        // Use the proper NAICS update method
+                        const naicsRequest = {
+                            recordId: this.selectedAccountId,
+                            naicsCode: this.selectedNaicsData.naicsCode,
+                            naicsDescription: this.selectedNaicsData.description,
+                            sicCode: this.selectedNaicsData.sicCode || null,
+                            nationalIndustryTitle: this.selectedNaicsData.nationalIndustryTitle || null
+                        };
 
-                        if (naicsRecordId) {
-                            const fields = {
-                                Id: this.selectedAccountId,
-                                Business_NAICS_Code__c: naicsRecordId
-                            };
-
-                            await updateRecord({ fields });
-                            console.log('Account updated with NAICS lookup successfully');
-                        } else {
-                            console.warn('Could not find NAICS record for code:', this.selectedNaicsData.naicsCode);
-                        }
+                        await updateAccountNaics({ request: naicsRequest });
+                        console.log('Account updated with NAICS lookup successfully');
+                        
+                        // Update the existing NAICS data to reflect the change
+                        this.existingNaicsData = {
+                            naicsCode: this.selectedNaicsData.naicsCode,
+                            description: this.selectedNaicsData.description,
+                            sicCode: this.selectedNaicsData.sicCode || '',
+                            nationalIndustryTitle: this.selectedNaicsData.nationalIndustryTitle || ''
+                        };
                     } else {
                         console.log('NAICS lookup unchanged, skipping update');
                     }
                 } catch (naicsError) {
                     console.warn('Failed to update account with NAICS lookup:', naicsError);
+                    this.showToast('Warning', 'Policy created but NAICS update failed: ' + (naicsError.body?.message || naicsError.message), 'warning');
                     // Continue with the flow even if NAICS update fails
                 }
             }
@@ -461,7 +468,14 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     // NAICS Input Event Handlers
     handleNaicsSelected(event) {
         const { detail } = event;
-        this.selectedNaicsData = detail;
+        // Map the data structure from ri_NAICSInput component
+        this.selectedNaicsData = {
+            naicsCode: detail.naicsCode,
+            description: detail.description,
+            sicCode: detail.sicCode || null,
+            nationalIndustryTitle: detail.nationalIndustryTitle || null
+        };
+        console.log('NAICS selected:', this.selectedNaicsData);
     }
 
     handleNaicsCleared(event) {
@@ -469,7 +483,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         this.selectedNaicsData = null;
     }
 
-    // Get updated policy data including NAICS changes
+    // Get updated policy data
     getUpdatedPolicyData() {
         const policyData = this.getPolicyData();
         if (!policyData) {
@@ -482,16 +496,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             return null;
         }
 
-        // Add NAICS information to policy data for submission
-        if (this.selectedNaicsData) {
-            policyData.naicsData = {
-                naicsCode: this.selectedNaicsData.naicsCode,
-                naicsDescription: this.selectedNaicsData.description,
-                sicCode: this.selectedNaicsData.sicCode,
-                industryTitle: this.selectedNaicsData.nationalIndustryTitle
-            };
-        }
-
+        // Note: NAICS data is updated to the account separately, not included in policy data
         return policyData;
     }
 
@@ -519,29 +524,5 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         return true;
     }
 
-    async getNaicsRecordIdByCode(naicsCode) {
-        try {
-            // Search for NAICS record by code
-            const result = await this.template.querySelector('lightning-record-picker').search(naicsCode);
 
-            if (result && result.length > 0) {
-                // Find the record with matching code
-                const matchingRecord = result.find(record =>
-                    record.value === naicsCode ||
-                    record.label.includes(naicsCode)
-                );
-
-                if (matchingRecord) {
-                    console.log('Found NAICS record:', matchingRecord);
-                    return matchingRecord.value;
-                }
-            }
-
-            console.warn('No NAICS record found for code:', naicsCode);
-            return null;
-        } catch (error) {
-            console.error('Error searching for NAICS record:', error);
-            return null;
-        }
-    }
 }
