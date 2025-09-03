@@ -2982,6 +2982,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Call_Log__c.SIP_Call_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Call_Log__c.SMS_Body__c</field>
         <readable>true</readable>
     </fieldPermissions>
