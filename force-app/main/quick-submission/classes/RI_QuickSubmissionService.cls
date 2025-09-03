@@ -88,6 +88,7 @@ public with sharing class RI_QuickSubmissionService {
             acc.Agency__c = user.VRNA__Agency__c;
             acc.Branch__c = user.VRNA__Branch__c;
             acc.OwnerId = UserInfo.getUserId();
+            acc.Creation_Source__c = 'Quick_Submission';
             return acc;
         }
 
@@ -228,6 +229,7 @@ public with sharing class RI_QuickSubmissionService {
             policy.VRNA__Department__c = department;
             policy.RecordTypeId = getRecordTypeId(department);
             policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
+            policy.Creation_Source__c = 'Quick_Submission';
         }
 
         private Id getRecordTypeId(String department) {

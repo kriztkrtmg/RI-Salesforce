@@ -85,6 +85,10 @@
             <fullName>PolicyQuickAdd</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Quick_Submission</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Any_excluded_drivers__c</picklist>
