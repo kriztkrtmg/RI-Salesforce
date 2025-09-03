@@ -50,6 +50,11 @@
         <default>false</default>
         <label>PolicyQuickAdd</label>
     </customValue>
+    <customValue>
+        <fullName>Quick_Submission</fullName>
+        <default>false</default>
+        <label>Quick_Submission</label>
+    </customValue>
     <description>How the record was created.</description>
     <masterLabel>Creation Source</masterLabel>
     <sorted>false</sorted>
