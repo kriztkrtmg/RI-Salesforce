@@ -54,7 +54,7 @@ public with sharing class RI_ProposedCarrier {
             if (wonPolicyIds.contains(wpc.Policy__c)) {
                 wpc.addError(wonErrorMessage);
             } else {
-                                mapValuesToPolicy.put(wpc.Policy__c, wpc);
+                mapValuesToPolicy.put(wpc.Policy__c, wpc);
             }
         }
         if (!mapValuesToPolicy.isEmpty()) {
@@ -67,7 +67,12 @@ public with sharing class RI_ProposedCarrier {
             return;
         }
         List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
-        Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C', 'Remarket_P_C', 'Remarket_PL' };
+        Set<String> policyRecordTypes = new Set<String>{
+            'Prospective_PL',
+            'Prospective_P_C',
+            'Remarket_P_C',
+            'Remarket_PL'
+        };
         for (VRNA__Policy__c policy : [
             SELECT Id
             FROM VRNA__Policy__c
@@ -167,7 +172,7 @@ public with sharing class RI_ProposedCarrier {
                 pc.addError(blankIssuingCarrierErrorMessage);
                 return;
             }
-           
+
             if (isNewWonStatus(pc)) {
                 addToWonRecords(pc);
             } else if (hasCarrierChanges(pc)) {
@@ -262,7 +267,12 @@ public with sharing class RI_ProposedCarrier {
          * It builds the record type map for the policy record types "Prospective_PL" and "Prospective_P_C".
          */
         private void buildRecordTypeMap() {
-            Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C', 'Remarket_P_C', 'Remarket_PL' };
+            Set<String> policyRecordTypes = new Set<String>{
+                'Prospective_PL',
+                'Prospective_P_C',
+                'Remarket_P_C',
+                'Remarket_PL'
+            };
             recordTypeIdMap = new Map<Id, String>();
             if (!Schema.sObjectType.VRNA__Policy__c.isAccessible() || !Schema.sObjectType.RecordType.isAccessible()) {
                 return;
