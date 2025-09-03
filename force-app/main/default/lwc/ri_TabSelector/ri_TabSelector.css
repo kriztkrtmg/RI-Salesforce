@@ -1,0 +1,38 @@
+.tab-container {
+    display: flex;
+    align-items: center;
+    background: #f7f9fc;
+    border: 1px solid #d1d6e5;
+    border-radius: 12px;
+    padding: 8px;
+    width: max-content;
+    box-shadow: 0 2px 8px 0 rgb a(0, 0, 0, 0.02);
+    gap: 10px;
+}
+
+.tab-button {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    color: #6b7280;
+    padding: 8px 36px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.2s,
+        color 0.2s;
+}
+
+.tab-button.active {
+    background: #fff;
+    color: #111;
+    box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.06);
+    font-weight: 600;
+}
+
+.tab-button:not(.active):hover {
+    background: #f1f5fa;
+    color: #222;
+}

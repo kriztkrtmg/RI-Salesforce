@@ -1,0 +1,405 @@
+.form-container {
+    max-width: 800px;
+    margin-bottom: 80px;
+}
+
+/* Side-by-side layout for account and policy sections */
+.account-policy-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.account-section {
+    min-width: 0;
+}
+
+.policy-section {
+    min-width: 0;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+    .account-policy-layout {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+}
+
+.form-actions{
+    margin-top: 10px;
+}
+
+.bottom-navigation {
+    position: fixed;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding-right: 40px;
+    align-items: center;
+    background-color: white;
+    bottom: 2.4rem;
+    right: 0;
+    left: 0;
+    height: 4rem;
+    z-index: 1000;
+    border-top: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.next-button {
+    background-color: #232A40;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 4px;
+    border: none;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.next-button:hover {
+    background-color: #1a1f2e;
+}
+
+.next-button:disabled {
+    background-color: #6c757d;
+    cursor: not-allowed;
+}
+
+.slds-card {
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+}
+
+.info-item {
+    margin-bottom: 0.75rem;
+}
+
+.info-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #706e6b;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    margin-bottom: 0.25rem;
+}
+
+.info-value {
+    font-size: 0.875rem;
+    color: #080707;
+    font-weight: 400;
+}
+
+.info-value a {
+    color: #0176d3;
+    text-decoration: none;
+}
+
+.info-value a:hover {
+    text-decoration: underline;
+}
+
+/* Policy List Styling */
+.policy-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 100%;
+    max-height: 240px; /* Height for approximately 3 items (3 * 60px + 2 * 0.5rem gap) */
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 8px; /* Space for scrollbar */
+}
+
+/* Custom scrollbar styling for policy list */
+.policy-list-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.policy-list-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.policy-list-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.policy-list-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+.policy-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem;
+    background-color: white;
+    border: 1px solid #d8dde6;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    position: relative;
+    overflow: hidden;
+    min-height: 60px;
+}
+
+.policy-list-item:hover {
+    background-color: #f8f9fa;
+    border-color: #0176d3;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-1px);
+}
+
+.policy-list-item.selected {
+    background-color: #f0f9f0;
+    border-color: #4caf50;
+    box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
+}
+
+.policy-list-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    min-width: 0;
+    gap: 1rem;
+}
+
+.policy-main-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.policy-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #080707;
+    margin-bottom: 0.25rem;
+    line-height: 1.2;
+    word-wrap: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.policy-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    color: #706e6b;
+}
+
+.policy-record-type {
+    font-weight: 500;
+    color: #706e6b;
+    font-style: italic;
+    font-size: 0.75rem;
+}
+
+.policy-status {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.4rem;
+    background-color: #f8f9fa;
+    border-radius: 0.25rem;
+    display: inline-block;
+    width: fit-content;
+    border: 1px solid #e5e7eb;
+}
+
+
+
+.policy-list-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.policy-list-icon {
+    color: #706e6b;
+    transition: all 0.3s ease;
+}
+
+.policy-list-item:hover .policy-list-icon {
+    color: #0176d3;
+    transform: scale(1.1);
+}
+
+.policy-list-item.selected .policy-list-icon {
+    color: #4caf50;
+}
+
+.no-policies-message {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    color: #706e6b;
+    font-size: 0.875rem;
+    background-color: #f8f9fa;
+    border-radius: 0.25rem;
+    border: 1px dashed #d8dde6;
+}
+
+/* Loading state for policy list items */
+.policy-list-item .slds-spinner_container {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+}
+
+.policy-list-item:has(.slds-spinner_container) {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Fix for lightning-record-picker dropdown height */
+:host {
+    --lwc-spacingMedium: 0.75rem;
+}
+
+/* Override lightning-record-picker dropdown height constraints */
+lightning-record-picker {
+    --slds-c-input-spacing-horizontal-start: 0.75rem;
+    --slds-c-input-spacing-horizontal-end: 0.75rem;
+}
+
+/* Ensure the dropdown list can expand properly */
+lightning-record-picker ::part(dropdown) {
+    max-height: none !important;
+    height: auto !important;
+}
+
+/* Alternative approach for dropdown height */
+.slds-dropdown {
+    max-height: none !important;
+    height: auto !important;
+}
+
+/* Force the dropdown to show more items */
+.slds-dropdown__list {
+    max-height: none !important;
+    height: auto !important;
+}
+
+/* Ensure the form container doesn't constrain the dropdown */
+/* .form-container {
+    overflow: visible !important;
+} */
+
+.form-section {
+    overflow: visible !important;
+}
+
+/* Additional fixes for dropdown height */
+.slds-form-element {
+    overflow: visible !important;
+}
+
+.slds-form-element__control {
+    overflow: visible !important;
+}
+
+/* Target the specific dropdown container */
+.slds-dropdown-trigger {
+    overflow: visible !important;
+}
+
+/* Force dropdown to expand beyond container bounds */
+.slds-dropdown {
+    position: absolute !important;
+    z-index: 7000 !important;
+    max-height: 300px !important;
+    overflow-y: auto !important;
+}
+
+/* Ensure dropdown items are visible */
+.slds-dropdown__item {
+    display: block !important;
+}
+
+/* Remove any height constraints from parent containers */
+.form-row {
+    overflow: visible !important;
+}
+
+.slds-m-bottom_medium {
+    overflow: visible !important;
+}
+
+/* Additional specific fixes for lightning-record-picker */
+lightning-record-picker .slds-dropdown {
+    max-height: 400px !important;
+    min-height: auto !important;
+    height: auto !important;
+    overflow-y: auto !important;
+}
+
+/* Target the dropdown list specifically */
+lightning-record-picker .slds-dropdown__list {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+/* Ensure dropdown items are fully visible */
+lightning-record-picker .slds-dropdown__item {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Force the dropdown to expand */
+lightning-record-picker .slds-dropdown-trigger {
+    overflow: visible !important;
+    position: relative !important;
+}
+
+/* Override any Salesforce default constraints */
+.slds-dropdown {
+    max-height: 400px !important;
+    overflow-y: auto !important;
+}
+
+/* Ensure the component itself doesn't constrain */
+:host {
+    overflow: visible !important;
+} 
+
+/* NAICS Input Container Styling */
+.naics-input-container {
+    padding: 1rem;
+    background-color: #ffffff;
+    border-radius: 0.25rem;
+}
+
+.required-indicator {
+    color: #c23934;
+    font-weight: bold;
+    margin-left: 0.25rem;
+}
+
+/* Enhanced info-item styling for NAICS */
+.info-item .info-value strong {
+    color: #0176d3;
+    font-weight: 600;
+}
+
+.info-item .info-value .slds-text-color_weak {
+    color: #706e6b;
+    font-style: italic;
+} 

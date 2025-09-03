@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Corresponding_Field_API_Name__c</fullName>
+    <description>Field API Name in corresponding sObject. This is to provide a field reference when a document is uploaded.
+For example: Signed Application document corresponds to Signed_Application_provided__c of Policy object.</description>
+    <externalId>false</externalId>
+    <label>Corresponding Field API Name</label>
+    <length>200</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

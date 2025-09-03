@@ -9,6 +9,8 @@ public with sharing class RI_PolicySelector {
         'VRNA__Account__c',
         'VRNA__Status__c',
         'VRNA__Policy_Number__c',
+        'Date_Bound__c',
+        'VRNA__Initial_Premium_Amount__c',
         'VRNA__Account__r.VRNA__First_Name__c',
         'VRNA__Account__r.VRNA__Last_Name__c',
         'VRNA__Account__r.BillingStreet',
@@ -79,7 +81,12 @@ public with sharing class RI_PolicySelector {
         'VRNA__Prior_Expired_Policy__c',
         'VRNA__Prior_Expired_Policy__r.VRNA__Status__c',
         'VRNA__Prior_Expired_Policy__r.RecordType.Name',
-        'VRNA__Prior_Expired_Policy__r.Pay_Mode__c'
+        'VRNA__Prior_Expired_Policy__r.Pay_Mode__c',
+        'VRNA__Account__r.Business_NAICS_Code__c',
+        'VRNA__Account__r.Business_NAICS_Code__r.NAICS_Code__c',
+        'VRNA__Account__r.Business_NAICS_Code__r.NAICS_Description__c',
+        'VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c',
+        'VRNA__Account__r.Business_NAICS_Text__c'
     };
 
     static Set<String> fieldListToGetPolicyDetails = new Set<String>{

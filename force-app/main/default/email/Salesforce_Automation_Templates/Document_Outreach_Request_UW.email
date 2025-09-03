@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Action Required: Documents needed for your policy" recipientType="Contact" relatedToType="Document_Request__c">
+<messaging:emailTemplate subject="Action Required: Documents needed for your policy" recipientType="User" relatedToType="Document_Request__c">
     <messaging:htmlEmailBody >
         <html>
 

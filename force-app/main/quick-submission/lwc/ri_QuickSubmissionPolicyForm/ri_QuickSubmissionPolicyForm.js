@@ -1,0 +1,279 @@
+import { LightningElement, api, track, wire } from 'lwc';
+import { getPicklistValues } from 'lightning/uiObjectInfoApi';
+import getPolicyRecordTypeId from '@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId';
+import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
+
+export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
+    @api department;
+    
+    _selectedPolicyData;
+    @track policyData = {
+        policyCoverageType: '',
+        policyNumber: '',
+        carrier: '',
+        effectiveDate: '',
+        expirationDate: '',
+        policyBoundDate: '',
+        premium: ''
+    };
+
+    @api
+    get selectedPolicyData() {
+        return this._selectedPolicyData;
+    }
+
+    set selectedPolicyData(value) {
+        this._selectedPolicyData = value;
+        this.updateFormFromSelectedPolicy();
+    }
+
+    @track isLoading = false;
+    @track policyRecordTypeId;
+    @track policyCoverageTypeOptions = [];
+    @track error;
+
+    @track carrierFilter = {
+        criteria: [
+            {
+                fieldPath: 'RecordType.DeveloperName',
+                operator: 'eq',
+                value: 'Carrier_Broker_Billing_Company'
+            },
+            {
+                fieldPath: 'VRNA__Issuing_Carrier__c',
+                operator: 'eq',
+                value: true
+            }
+        ]
+    };
+
+    // Wire service to get policy record type ID based on department
+    @wire(getPolicyRecordTypeId, { lob: '$department', selectedAccountId: null })
+    wiredPolicyRecordTypeId({ data, error }) {
+        if (data) {
+            this.policyRecordTypeId = data;
+            this.error = undefined;
+        } else if (error) {
+            console.error('Error fetching policy record type ID:', error);
+            this.error = error;
+            this.policyRecordTypeId = null;
+        }
+    }
+
+    // Wire service to get policy coverage type picklist values
+    @wire(getPicklistValues, {
+        recordTypeId: '$policyRecordTypeId',
+        fieldApiName: POLICY_TYPE_FIELD
+    })
+    wiredPolicyCoverageTypeOptions({ data, error }) {
+        if (data) {
+            this.policyCoverageTypeOptions = data.values.map((item) => ({
+                label: item.label,
+                value: item.value
+            }));
+            console.log('Policy Coverage Type Options:', this.policyCoverageTypeOptions);
+        } else if (error) {
+            console.error('Error fetching policy coverage type options:', error);
+            this.policyCoverageTypeOptions = [];
+        }
+    }
+
+    @api getFormData() {
+        if (!this.validateFields()) {
+            console.error('Policy form validation failed, returning null');
+            return null;
+        }
+
+        const formData = { ...this.policyData };
+              
+        return formData;
+    }
+
+    get now() {
+        return new Date().toISOString().split('T')[0];
+    }
+
+    setFormData(data) {
+        this.policyData = { ...data };
+    }
+
+
+
+    updateFormFromSelectedPolicy() {
+        if (this.selectedPolicyData) {
+            // Format dates for input fields
+            const formatDate = (dateString) => {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                return date.toISOString().split('T')[0];
+            };
+
+            this.policyData = {
+                policyCoverageType: this.selectedPolicyData.VRNA__Policy_Type__c || '',
+                carrier: this.selectedPolicyData.VRNA__Issuing_Carrier__c || '',
+                effectiveDate: formatDate(this.selectedPolicyData.VRNA__Effective_Date__c),
+                expirationDate: formatDate(this.selectedPolicyData.VRNA__Expiration_Date__c),
+                policyBoundDate: formatDate(this.selectedPolicyData.Date_Bound__c),
+                policyNumber: this.selectedPolicyData.VRNA__Policy_Number__c || '',
+                premium: this.selectedPolicyData.VRNA__Initial_Premium_Amount__c || ''
+            };
+        } else {
+            // Clear all fields when no policy is selected
+            this.policyData = {
+                policyCoverageType: '',
+                carrier: '',
+                effectiveDate: '',
+                expirationDate: '',
+                policyBoundDate: '',
+                policyNumber: '',
+                premium: ''
+            };
+            
+            this.forceResetCarrierField();
+
+        }
+    }
+
+    clearCarrierField() {
+        const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrier']");
+		if (recordPicker) {
+			recordPicker.clearSelection();
+		}
+        // Also clear the data value
+        this.policyData.carrier = '';
+        this.clearFieldError('carrier');
+        
+        // Force a re-render by updating the value
+        this.policyData = { ...this.policyData };
+    }
+
+    handleCarrierSelectChange(event) {
+        // lightning-record-picker returns recordId in event.detail.recordId
+        const carrierId = event.detail.recordId;
+        
+        if (carrierId && carrierId !== null && carrierId !== '') {
+            this.policyData.carrier = carrierId;
+            this.clearFieldError('carrier');
+        } else {
+            // If carrier is cleared (recordId is null), ensure the field is properly reset
+            this.policyData.carrier = '';
+            this.clearFieldError('carrier');
+            
+            // Force the record picker to reset its internal state
+            setTimeout(() => {
+                const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrier']");
+                if (recordPicker) {
+                    recordPicker.clearSelection();
+                }
+            }, 0);
+        }
+        
+        // Force a re-render
+        this.policyData = { ...this.policyData };
+    }
+
+    handleCarrierBlur() {
+        // Additional handling when the carrier field loses focus
+        if (!this.policyData.carrier) {
+            this.clearFieldError('carrier');
+        }
+    }
+
+    forceResetCarrierField() {
+        // Force reset the carrier field completely
+        this.policyData.carrier = '';
+        this.clearFieldError('carrier');
+        
+        const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrier']");
+        if (recordPicker) {
+            recordPicker.clearSelection();
+        }
+        
+        // Force a re-render
+        this.policyData = { ...this.policyData };
+    }
+
+    handleFieldChange(event) {
+        const { name, value } = event.target;
+        this.policyData[name] = value;
+    }
+
+    validateFields() {
+        let isValid = true;
+        let missingFields = [];
+
+        // Policy Details validation
+        if (!this.policyData.policyCoverageType) {
+            isValid = false;
+            missingFields.push("Policy/Coverage Type");
+            this.showErrorMessage("policyCoverageType", "Policy/Coverage Type is required");
+        }
+        if (!this.policyData.effectiveDate) {
+            isValid = false;
+            missingFields.push("Effective Date");
+            this.showErrorMessage("effectiveDate", "Effective Date is required");
+        }
+        if (!this.policyData.expirationDate) {
+            isValid = false;
+            missingFields.push("Expiration Date");
+            this.showErrorMessage("expirationDate", "Expiration Date is required");
+        }
+        if (!this.policyData.policyBoundDate) {
+            isValid = false;
+            missingFields.push("Policy Bound Date");
+            this.showErrorMessage("policyBoundDate", "Policy Bound Date is required");
+        }
+        if (!this.policyData.premium) {
+            isValid = false;
+            missingFields.push("Premium");
+            this.showErrorMessage("premium", "Premium is required");
+        } else if (parseFloat(this.policyData.premium) === 0) {
+            isValid = false;
+            missingFields.push("Premium");
+            this.showErrorMessage("premium", "Premium cannot be 0. Please enter a value greater than 0.");
+        }
+        if (!this.policyData.carrier) {
+            isValid = false;
+            missingFields.push("Carrier");
+            this.showErrorMessage("carrier", "Carrier is required");
+        }
+        if (!isValid) {
+            console.error('Policy form validation failed. Missing fields:', missingFields);
+        }
+
+        return isValid;
+    }
+
+    @api
+    validate() {
+        const result = this.validateFields();
+        return result;
+    }
+
+    showErrorMessage(field, message) {
+        const inputField = this.template.querySelector(`[data-id="${field}"]`);
+        if (inputField) {
+            inputField.setCustomValidity(message);
+            inputField.reportValidity();
+        }
+    }
+
+    clearFieldError(field) {
+        const inputField = this.template.querySelector(`[data-id="${field}"]`);
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
+    }
+
+    scrollToError(elementName) {
+        const inputField = this.template.querySelector(`[data-id="${elementName}"]`);
+        if (inputField) {
+            inputField.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+                inline: 'nearest'
+            });
+        }
+    }
+}
