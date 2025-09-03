@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 09-03-2025
+  @last modified by  : Sankalpa KC
+-->
 <template>
     <div class="document-request-content">
         <div class="content-header">
@@ -35,7 +42,7 @@
                         type="text"
                         placeholder="Other documents to request..."
                         value={documentRequestSearchText}
-                        onchange={handleDocumentRequestSearchChange}
+                        oninput={handleDocumentRequestSearchChange}
                         class="search-input"
                         disabled={isLoading}
                     />
