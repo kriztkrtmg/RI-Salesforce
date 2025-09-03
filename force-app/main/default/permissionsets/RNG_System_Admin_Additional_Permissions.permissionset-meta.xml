@@ -5112,6 +5112,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Proposed_Carrier__c.Billing_Company__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Proposed_Carrier__c.Policy_Term__c</field>
         <readable>true</readable>
     </fieldPermissions>

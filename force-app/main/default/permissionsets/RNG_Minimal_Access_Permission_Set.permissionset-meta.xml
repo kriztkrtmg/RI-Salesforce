@@ -769,6 +769,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_PipelineCacheController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_PLDriverSelector</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -6783,6 +6787,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Proposed_Carrier__c.Comments__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Proposed_Carrier__c.Billing_Company__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
