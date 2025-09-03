@@ -42,18 +42,6 @@ public with sharing class RI_OnboardingAutomationController {
     }
 
     /**
-     * @description Convenience method for policy onboarding toggle
-     * @param automationId The ID of the communication automation
-     * @param policyId The ID of the policy
-     * @param isEnabled Whether the toggle is being turned on (true) or off (false)
-     * @return Boolean Success status
-     */
-    @AuraEnabled
-    public static Boolean handlePolicyOnboardingToggle(String automationId, String policyId, Boolean isEnabled) {
-        return handleOnboardingToggle(automationId, policyId, 'VRNA__Policy__c', isEnabled);
-    }
-
-    /**
      * @description Gets the current onboarding automation status for a record based on Skipped_Automation__c records
      * @param automationId The ID of the communication automation
      * @param recordId The ID of the record

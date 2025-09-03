@@ -125,53 +125,6 @@ private class RI_OnboardingAutomationController_TEST {
     }
 
     @IsTest
-    static void testHandlePolicyOnboardingToggleEnable() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-
-        Test.startTest();
-
-        Boolean result = RI_OnboardingAutomationController.handlePolicyOnboardingToggle(automation.Id, policy.Id, true);
-
-        Test.stopTest();
-
-        System.assertEquals(true, result, 'Should return true for successful policy toggle enable');
-    }
-
-    @IsTest
-    static void testHandlePolicyOnboardingToggleDisable() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-
-        Test.startTest();
-
-        Boolean result = RI_OnboardingAutomationController.handlePolicyOnboardingToggle(
-            automation.Id,
-            policy.Id,
-            false
-        );
-
-        Test.stopTest();
-
-        System.assertEquals(true, result, 'Should return true for successful policy toggle disable');
-    }
-
-    @IsTest
-    static void testHandlePolicyOnboardingToggleWithInvalidIds() {
-        Test.startTest();
-
-        Boolean result = RI_OnboardingAutomationController.handlePolicyOnboardingToggle(
-            'invalid-automation-id',
-            'invalid-policy-id',
-            true
-        );
-
-        Test.stopTest();
-
-        System.assertEquals(false, result, 'Should return false for invalid IDs');
-    }
-
-    @IsTest
     static void testGetOnboardingStatusEnabled() {
         Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];

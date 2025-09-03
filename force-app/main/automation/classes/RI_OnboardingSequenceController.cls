@@ -202,7 +202,7 @@ public with sharing class RI_OnboardingSequenceController {
             }
 
             // Otherwise, create a record-specific automation for future execution
-            return createRecordSpecificAutomation(
+            return RI_CommAutomationRecordSpecificHelper.createRecordSpecificAutomation(
                 automationId,
                 recordId,
                 newExecutionDateTime,
@@ -213,33 +213,6 @@ public with sharing class RI_OnboardingSequenceController {
             Logger.error('Error rescheduling automation: ' + e.getMessage(), e);
             throw new AuraHandledException('Error rescheduling automation: ' + e.getMessage());
         }
-    }
-
-    /**
-     * @description Creates a record-specific automation and skips the original for that record
-     * @param automationId The ID of the automation to clone
-     * @param recordId The ID of the record
-     * @param executionDateTime The execution date and time (null for immediate execution)
-     * @param isImmediate Whether this is for immediate execution
-     * @param rescheduleReason The reason for rescheduling (optional)
-     * @return String The ID of the new automation
-     */
-    @AuraEnabled
-    @SuppressWarnings('PMD.ExcessiveParameterList')
-    public static String createRecordSpecificAutomation(
-        String automationId,
-        String recordId,
-        String executionDateTime,
-        Boolean isImmediate,
-        String rescheduleReason
-    ) {
-        return RI_CommAutomationRecordSpecificHelper.createRecordSpecificAutomation(
-            automationId,
-            recordId,
-            executionDateTime,
-            isImmediate,
-            rescheduleReason
-        );
     }
 
     /**
@@ -267,7 +240,13 @@ public with sharing class RI_OnboardingSequenceController {
             }
 
             // Create a temporary automation for immediate execution with the trigger reason
-            String tempAutomationId = createRecordSpecificAutomation(automationId, recordId, null, true, triggerReason);
+            String tempAutomationId = RI_CommAutomationRecordSpecificHelper.createRecordSpecificAutomation(
+                automationId,
+                recordId,
+                null,
+                true,
+                triggerReason
+            );
 
             Logger.info(
                 'Immediate automation created successfully: ' +

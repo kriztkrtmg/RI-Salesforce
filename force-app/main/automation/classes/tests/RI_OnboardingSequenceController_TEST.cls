@@ -351,7 +351,7 @@ private class RI_OnboardingSequenceController_TEST {
         Test.startTest();
 
         try {
-            String result = RI_OnboardingSequenceController.createRecordSpecificAutomation(
+            String result = RI_CommAutomationRecordSpecificHelper.createRecordSpecificAutomation(
                 automation.Id,
                 policy.Id,
                 '2024-12-25T14:30',
@@ -375,7 +375,7 @@ private class RI_OnboardingSequenceController_TEST {
 
         Test.startTest();
 
-        String result = RI_OnboardingSequenceController.createRecordSpecificAutomation(
+        String result = RI_CommAutomationRecordSpecificHelper.createRecordSpecificAutomation(
             automation.Id,
             policy.Id,
             null,
@@ -393,7 +393,7 @@ private class RI_OnboardingSequenceController_TEST {
         Test.startTest();
 
         try {
-            RI_OnboardingSequenceController.createRecordSpecificAutomation(
+            RI_CommAutomationRecordSpecificHelper.createRecordSpecificAutomation(
                 'invalid-automation-id',
                 'invalid-record-id',
                 '2024-12-25T14:30',
