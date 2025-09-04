@@ -68,6 +68,21 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         });
     }
 
+    handleAccountSelected(event) {
+        const selectedAccount = event.detail.selectedAccount;
+        console.log('Account selected in CAO form:', selectedAccount);
+        
+        // Prefill contact information fields
+        this.prefillContactFields(selectedAccount);
+    }
+
+    handleAccountDeselected() {
+        console.log('Account deselected in CAO form');
+        
+        // Clear all contact and policy fields
+        this.clearAllFields();
+    }
+
     handlePolicySelected(event) {
         this.selectedPolicy = event.detail.selectedPolicy;
         const associatedAccount = event.detail.associatedAccount;
@@ -133,6 +148,23 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         if (currentForm && typeof currentForm.clearPolicyFields === 'function') {
             currentForm.clearPolicyFields();
         }
+    }
+
+    clearAllFields() {
+        // Clear contact fields
+        let currentForm = null;
+        if (this.isPersonal) {
+            currentForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
+        } else if (this.isCommercial) {
+            currentForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
+        }
+        
+        if (currentForm && typeof currentForm.clearContactFields === 'function') {
+            currentForm.clearContactFields();
+        }
+        
+        // Clear policy fields
+        this.clearPolicyFieldsOnly();
     }
 
     async handleSubmit(event) {

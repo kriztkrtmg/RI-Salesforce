@@ -641,4 +641,32 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             policyForm.prefillPolicyFields(policy);
         }
     }
+
+    // Method to clear contact fields
+    @api
+    clearContactFields() {
+        console.log('Clearing contact fields in Commercial form');
+        
+        // Reset account data to empty values
+        this.accountData = {
+            firstName: '',
+            lastName: '',
+            email: '',
+            businessPhone: '',
+            mobilePhone: '',
+            address: {
+                street: '',
+                city: '',
+                state: '',
+                postalCode: '',
+                country: ''
+            }
+        };
+        
+        // Force re-render
+        this.accountData = { ...this.accountData };
+        this.accountData.address = { ...this.accountData.address };
+        
+        console.log('Contact fields cleared in Commercial form');
+    }
 }

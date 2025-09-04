@@ -5,11 +5,52 @@ export default class RiDuplicateAccountCheck extends LightningElement {
     @api duplicateAccount = null;
     @api duplicatePolicies = [];
     
+    // Account selection tracking
+    @track isAccountSelected = false;
+    
     // Policy selection tracking
     @track selectedPolicyId = null;
     @track selectedPolicy = null;
 
+    handleAccountPillClick() {
+        if (this.isAccountSelected) {
+            this.deselectAccount();
+        } else {
+            this.selectAccount();
+        }
+    }
+
+    selectAccount() {
+        this.isAccountSelected = true;
+        console.log('Account selected:', this.duplicateAccount);
+        
+        // Dispatch event to parent component to prefill account fields
+        this.dispatchEvent(new CustomEvent('accountselected', {
+            detail: { 
+                selectedAccount: this.duplicateAccount
+            }
+        }));
+    }
+
+    deselectAccount() {
+        this.isAccountSelected = false;
+        console.log('Account deselected');
+        
+        // Clear policy selection when account is deselected
+        this.selectedPolicyId = null;
+        this.selectedPolicy = null;
+        
+        // Dispatch event to parent component to clear all fields
+        this.dispatchEvent(new CustomEvent('accountdeselected'));
+    }
+
     handlePolicyPillClick(event) {
+        // Only allow policy selection if account is selected
+        if (!this.isAccountSelected) {
+            console.log('Cannot select policy: account not selected');
+            return;
+        }
+        
         const policyId = event.currentTarget.dataset.policyId;
         if (policyId) {
             // If clicking the same policy, deselect it
@@ -35,14 +76,10 @@ export default class RiDuplicateAccountCheck extends LightningElement {
             this.selectedPolicy = selectedPolicy;
             console.log('Selected policy:', this.selectedPolicy);
             
-            // Get the account associated with this policy for contact information
-            const associatedAccount = this.duplicateAccount;
-            
-            // Dispatch event to parent component with both policy and account data
+            // Dispatch event to parent component with policy data only
             this.dispatchEvent(new CustomEvent('policyselected', {
                 detail: { 
-                    selectedPolicy: this.selectedPolicy,
-                    associatedAccount: associatedAccount
+                    selectedPolicy: this.selectedPolicy
                 }
             }));
         } catch (error) {
@@ -88,31 +125,46 @@ export default class RiDuplicateAccountCheck extends LightningElement {
         return parts.length > 0 ? parts.join(', ') : 'N/A';
     }
 
-    get policyTypePills() {
+    get accountPillClass() {
+        return this.isAccountSelected ? 'account-pill selected' : 'account-pill';
+    }
+
+    get policyList() {
         if (!this.duplicatePolicies || this.duplicatePolicies.length === 0) return [];
         
-        // Group policies by type and include policy ID for selection
-        const policyTypeMap = new Map();
-        this.duplicatePolicies.forEach(policy => {
-            if (policy && policy.VRNA__Policy_Type__c) {
-                if (!policyTypeMap.has(policy.VRNA__Policy_Type__c)) {
-                    policyTypeMap.set(policy.VRNA__Policy_Type__c, []);
-                }
-                policyTypeMap.get(policy.VRNA__Policy_Type__c).push(policy);
-            }
-        });
-        
-        return Array.from(policyTypeMap.entries()).map(([type, policies]) => ({
-            label: type,
-            value: type,
-            policies: policies,
-            // Check if any policy of this type is selected
-            isSelected: policies.some(policy => policy && policy.Id === this.selectedPolicyId),
-            // Pre-computed CSS class to avoid complex HTML expressions
-            cssClass: policies.some(policy => policy && policy.Id === this.selectedPolicyId) ? 'policy-pill selected' : 'policy-pill',
-            // Pre-computed policy ID to avoid computed property access in template
-            policyId: policies[0]?.Id || ''
+        return this.duplicatePolicies.map(policy => ({
+            id: policy.Id,
+            name: policy.Name,
+            expirationDate: policy.VRNA__Expiration_Date__c || 'N/A',
+            displayText: this.formatPolicyDisplay(policy),
+            isSelected: this.selectedPolicyId === policy.Id,
+            useButtonClass: this.isAccountSelected 
+                ? (this.selectedPolicyId === policy.Id ? 'policy-use-button selected' : 'policy-use-button')
+                : 'policy-use-button disabled'
         }));
+    }
+
+    formatPolicyDisplay(policy) {
+        const policyType = policy.VRNA__Policy_Type__c;
+        const expirationDate = policy.VRNA__Expiration_Date__c;
+        
+        if (expirationDate) {
+            // Format the date to be more readable
+            const date = new Date(expirationDate);
+            const formattedDate = date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+            return `${policyType}: ${formattedDate}`;
+        } else {
+            return `Exp: N/A`;
+        }
+    }
+
+    // Method to check if a specific policy is selected
+    isPolicySelected(policyId) {
+        return this.selectedPolicyId === policyId;
     }
 
     // Method to get selected policy data (for parent component)
@@ -124,10 +176,11 @@ export default class RiDuplicateAccountCheck extends LightningElement {
     // Method to clear selection (for parent component)
     @api
     clearSelection() {
+        this.isAccountSelected = false;
         this.selectedPolicyId = null;
         this.selectedPolicy = null;
         
-        // Dispatch event to parent component to clear policy fields
-        this.dispatchEvent(new CustomEvent('policydeselected'));
+        // Dispatch event to parent component to clear all fields
+        this.dispatchEvent(new CustomEvent('accountdeselected'));
     }
 }

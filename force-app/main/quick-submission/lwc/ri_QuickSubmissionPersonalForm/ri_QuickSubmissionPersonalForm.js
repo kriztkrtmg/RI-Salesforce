@@ -597,4 +597,32 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             policyForm.prefillPolicyFields(policy);
         }
     }
+
+    // Method to clear contact fields
+    @api
+    clearContactFields() {
+        console.log('Clearing contact fields in Personal form');
+        
+        // Reset account data to empty values
+        this.accountData = {
+            firstName: '',
+            lastName: '',
+            email: '',
+            homePhone: '',
+            mobilePhone: '',
+            address: {
+                street: '',
+                city: '',
+                state: '',
+                postalCode: '',
+                country: ''
+            }
+        };
+        
+        // Force re-render
+        this.accountData = { ...this.accountData };
+        this.accountData.address = { ...this.accountData.address };
+        
+        console.log('Contact fields cleared in Personal form');
+    }
 }

@@ -120,3 +120,139 @@
     margin-left: 0.5rem;
     vertical-align: middle;
 }
+
+/* Account Selection Styles */
+.account-selection-section {
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.account-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background-color: #f3f2f2;
+    color: #514f4d;
+    border: 2px solid #dddbda;
+    border-radius: 1.5rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.account-pill:hover {
+    background-color: #eef1f6;
+    border-color: #0070d2;
+    color: #0070d2;
+}
+
+.account-pill.selected {
+    background-color: #0070d2;
+    border-color: #0070d2;
+    color: white;
+}
+
+.account-check-icon {
+    margin-left: 0.25rem;
+    vertical-align: middle;
+}
+
+.policy-note {
+    text-align: center;
+    color: #706e6b;
+    font-style: italic;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* Policy List Layout */
+.policy-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.policy-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.policy-item:hover {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+}
+
+.policy-name {
+    font-weight: 500;
+    color: #495057;
+    flex: 1;
+}
+
+.policy-action {
+    flex-shrink: 0;
+}
+
+.policy-use-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background-color: #f3f2f2;
+    color: #514f4d;
+    border: 2px solid #dddbda;
+    border-radius: 1.5rem;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.policy-use-button:hover {
+    background-color: #eef1f6;
+    border-color: #0070d2;
+    color: #0070d2;
+}
+
+.policy-use-button.selected {
+    background-color: #0070d2;
+    border-color: #0070d2;
+    color: white;
+}
+
+.policy-use-button.disabled {
+    background-color: #f3f2f2;
+    color: #c9c7c5;
+    border-color: #dddbda;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.policy-use-button.disabled:hover {
+    background-color: #f3f2f2;
+    color: #c9c7c5;
+    border-color: #dddbda;
+}
+
+/* Disabled Policy Pills */
+.policy-pill.disabled {
+    background-color: #f3f2f2;
+    color: #c9c7c5;
+    border-color: #dddbda;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.policy-pill.disabled:hover {
+    background-color: #f3f2f2;
+    color: #c9c7c5;
+    border-color: #dddbda;
+}

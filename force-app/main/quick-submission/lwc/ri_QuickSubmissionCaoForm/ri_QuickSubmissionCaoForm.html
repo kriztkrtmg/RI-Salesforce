@@ -40,6 +40,8 @@
                     has-duplicate={hasDuplicate}
                     duplicate-account={duplicateAccount}
                     duplicate-policies={duplicatePolicies}
+                    onaccountselected={handleAccountSelected}
+                    onaccountdeselected={handleAccountDeselected}
                     onpolicyselected={handlePolicySelected}
                     onpolicydeselected={handlePolicyDeselected}
                 ></c-ri-_-duplicate-account-check>
@@ -49,7 +51,7 @@
             <template if:false={isLoading}>
                 <button class="next-button" type="submit" disabled={hasDuplicate}>
                     <template if:false={hasDuplicate}>Save and Continue</template>
-                    <template if:true={hasDuplicate}>Account Already Exists</template>
+                    <template if:true={hasDuplicate}>Save and Continue</template>
                 </button>
             </template>
             <template if:true={isLoading}>
