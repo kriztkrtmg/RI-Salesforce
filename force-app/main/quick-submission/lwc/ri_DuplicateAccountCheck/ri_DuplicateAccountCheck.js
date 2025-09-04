@@ -106,8 +106,8 @@ export default class RiDuplicateAccountCheck extends LightningElement {
             email: account?.VRNA__Email__c || 'N/A',
             phone: account?.Phone || account?.VRNA__Cell_Phone__c || 'N/A',
             address: this.formatAddress(account),
-            accountManager: account?.VRNA__Account_Manager__c || 'N/A',
-            producer: account?.VRNA__Primary_Producer__c || 'N/A'
+            accountManager: account?.VRNA__Account_Manager__r?.Name || account?.VRNA__Account_Manager__c || 'N/A',
+            producer: account?.VRNA__Primary_Producer__r?.Name || account?.VRNA__Primary_Producer__c || 'N/A'
         };
     }
 

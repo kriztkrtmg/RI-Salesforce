@@ -210,8 +210,8 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                         dateBusinessStarted: formData.accountDetails.dateBusinessStarted || null,
                         businessPhone: formData.accountDetails.businessPhone || null,
                         naics: formData.accountDetails.naics || null,
-                        // Add duplicate account ID for updates if selected
-                        duplicateAccountId: this.selectedDuplicateAccountId || null
+                        // Add account ID for updates if duplicate is selected
+                        accountId: this.selectedDuplicateAccountId || null
                     },
                     policyDetails: {
                         policyId: formData.policyDetails.policyId || null,
@@ -222,8 +222,8 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                         expirationDate: formData.policyDetails.expirationDate,
                         policyBoundDate: formData.policyDetails.policyBoundDate,
                         premium: formData.policyDetails.premium,
-                        // Add duplicate policy ID for updates if selected
-                        duplicatePolicyId: this.selectedDuplicatePolicyId || null
+                        // Add policy ID for updates if duplicate is selected
+                        policyId: this.selectedDuplicatePolicyId || null
                     },
                     lob: this.selectedLOB,
                     department: this.selectedLOB

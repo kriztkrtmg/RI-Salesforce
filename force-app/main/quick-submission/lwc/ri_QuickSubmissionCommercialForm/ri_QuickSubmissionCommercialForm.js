@@ -598,7 +598,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         if (account.ShippingCity) {
             this.accountData.address.city = account.ShippingCity;
         }
-        if (account.ShippingState) {
+        if (account.ShippingStateCode) {
             this.accountData.address.state = account.ShippingStateCode;
         }
         if (account.ShippingPostalCode) {
