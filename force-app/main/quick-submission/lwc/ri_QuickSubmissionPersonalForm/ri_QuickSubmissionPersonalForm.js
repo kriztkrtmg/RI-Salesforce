@@ -488,6 +488,7 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             const result = await checkDuplicateAccount({
                 firstName: this.accountData.firstName,
                 lastName: this.accountData.lastName,
+                companyName: '', // Not used for Personal accounts
                 email: this.accountData.email,
                 phone: phone,
                 department: 'Personal'
@@ -648,20 +649,24 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             email: '',
             homePhone: '',
             mobilePhone: '',
+            leadSource: '',
             address: {
                 street: '',
                 city: '',
                 state: '',
                 postalCode: '',
                 country: ''
-            }
+            },
+            selectedPartnerId: '',
+            selectedCustomerId: ''
         };
+        
+        // Reset referral partner and customer selection states
+        this.isSelectedPartner = false;
+        this.isSelectedCustomer = false;
         
         // Force re-render
         this.accountData = { ...this.accountData };
         this.accountData.address = { ...this.accountData.address };
-        
-        console.log('Contact fields cleared in Personal form');
-        console.log('Duplicate account ID cleared');
     }
 }

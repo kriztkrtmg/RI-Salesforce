@@ -373,79 +373,126 @@ public with sharing class RI_QuickSubmissionService {
     }
 
     /**
-     * @description Checks for duplicate accounts based on first name, last name, email, and phone
-     * @param firstName - First name to check
-     * @param lastName - Last name to check
+     * @description Checks for duplicate accounts based on department-specific criteria
+     * @param firstName - First name to check (for Personal accounts)
+     * @param lastName - Last name to check (for Personal accounts)
+     * @param companyName - Company name to check (for Commercial accounts)
      * @param email - Email to check
      * @param phone - Phone to check
      * @param department - Department (Personal/Commercial) to determine record type
      * @return DuplicateAccountResult containing duplicate account details if found
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static DuplicateAccountResult checkDuplicateAccount(
         String firstName,
         String lastName,
+        String companyName,
         String email,
         String phone,
         String department
     ) {
         try {
-            if (
-                String.isBlank(firstName) ||
-                String.isBlank(lastName) ||
-                (String.isBlank(email) && String.isBlank(phone))
-            ) {
+            Logger.debug('Checking duplicate account for department: ' + department);
+            Logger.debug('First name: ' + firstName);
+            Logger.debug('Last name: ' + lastName);
+            Logger.debug('Company name: ' + companyName);
+            Logger.debug('Email: ' + email);
+            Logger.debug('Phone: ' + phone);
+            if (department == 'Personal') {
+                // Personal account validation
+                if (
+                    String.isBlank(firstName) ||
+                    String.isBlank(lastName) ||
+                    (String.isBlank(email) && String.isBlank(phone))
+                ) {
+                    return new DuplicateAccountResult(false, null, null);
+                }
+            } else if (department == 'Commercial') {
+                // Commercial account validation
+                if (String.isBlank(companyName) || (String.isBlank(email) && String.isBlank(phone))) {
+                    return new DuplicateAccountResult(false, null, null);
+                }
+            } else {
                 return new DuplicateAccountResult(false, null, null);
             }
 
-            // Build the query based on the duplicate rule criteria:
-            // (Account: First_NameFuzzy: First NameMatchBlank = FALSE) and
-            // (Account: Last_NameFuzzy: Last NameMatchBlank = FALSE) and
-            // ((Account: EmailExactMatchBlank = FALSE) or (Account: Normalized_PhoneExactMatchBlank = FALSE)) and
-            // (Account: Record_Type_InitialExactMatchBlank = FALSE)
+            // Build the query based on department-specific duplicate rule criteria
+            String query;
 
-            String query =
-                'SELECT Id, Name, VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, Phone, VRNA__Cell_Phone__c, ' +
-                'RecordType.Name, RecordType.DeveloperName, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, ' +
-                'VRNA__Account_Manager__r.Name, VRNA__Primary_Producer__r.Name, ' +
-                'VRNA__Referral_Source__c, Partner__c, Customer_Name__c, ' +
-                'ShippingStreet, ShippingCity, ShippingState, ShippingPostalCode, ShippingCountry, ShippingStateCode ' +
-                'FROM Account ' +
-                'WHERE VRNA__First_Name__c != null ' +
-                'AND VRNA__Last_Name__c != null ' +
-                'AND (VRNA__Email__c != null OR Phone != null OR VRNA__Cell_Phone__c != null) ' +
-                'AND RecordType.DeveloperName != null ' +
-                'AND (';
+            if (department == 'Personal') {
+                query =
+                    'SELECT Id, Name, VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, Phone, VRNA__Cell_Phone__c, ' +
+                    'RecordType.Name, RecordType.DeveloperName, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, ' +
+                    'VRNA__Account_Manager__r.Name, VRNA__Primary_Producer__r.Name, ' +
+                    'VRNA__Referral_Source__c, Partner__c, Customer_Name__c, ' +
+                    'Normalized_Phone__c, ' +
+                    'ShippingStreet, ShippingCity, ShippingState, ShippingPostalCode, ShippingCountry, ShippingStateCode ' +
+                    'FROM Account ' +
+                    'WHERE VRNA__First_Name__c != null ' +
+                    'AND VRNA__Last_Name__c != null ' +
+                    'AND (VRNA__Email__c != null OR Normalized_Phone__c != null) ' +
+                    'AND RecordType.DeveloperName != null ' +
+                    'AND (';
+            } else {
+                query =
+                    'SELECT Id, Name, VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, Phone, VRNA__Cell_Phone__c, ' +
+                    'RecordType.Name, RecordType.DeveloperName, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, ' +
+                    'VRNA__Account_Manager__r.Name, VRNA__Primary_Producer__r.Name, ' +
+                    'VRNA__Referral_Source__c, Partner__c, Customer_Name__c, ' +
+                    'Normalized_Phone__c, ' +
+                    'ShippingStreet, ShippingCity, ShippingState, ShippingPostalCode, ShippingCountry, ShippingStateCode ' +
+                    'FROM Account ' +
+                    'WHERE Name != null ' +
+                    'AND (VRNA__Email__c != null OR Normalized_Phone__c != null) ' +
+                    'AND RecordType.DeveloperName != null ' +
+                    'AND (';
+            }
 
-            // Add fuzzy matching for first name (similar to First_NameFuzzy)
-            query +=
-                'VRNA__First_Name__c LIKE \'%' +
-                String.escapeSingleQuotes(firstName.trim()) +
-                '%\' OR ' +
-                'VRNA__First_Name__c LIKE \'%' +
-                String.escapeSingleQuotes(firstName.trim().toLowerCase()) +
-                '%\' OR ' +
-                'VRNA__First_Name__c LIKE \'%' +
-                String.escapeSingleQuotes(firstName.trim().toUpperCase()) +
-                '%\'';
+            if (department == 'Personal') {
+                // Add fuzzy matching for first name (similar to First_NameFuzzy)
+                query +=
+                    'VRNA__First_Name__c LIKE \'%' +
+                    String.escapeSingleQuotes(firstName.trim()) +
+                    '%\' OR ' +
+                    'VRNA__First_Name__c LIKE \'%' +
+                    String.escapeSingleQuotes(firstName.trim().toLowerCase()) +
+                    '%\' OR ' +
+                    'VRNA__First_Name__c LIKE \'%' +
+                    String.escapeSingleQuotes(firstName.trim().toUpperCase()) +
+                    '%\'';
 
-            query += ') AND (';
+                query += ') AND (';
 
-            // Add fuzzy matching for last name (similar to Last_NameFuzzy)
-            query +=
-                'VRNA__Last_Name__c LIKE \'%' +
-                String.escapeSingleQuotes(lastName.trim()) +
-                '%\' OR ' +
-                'VRNA__Last_Name__c LIKE \'%' +
-                String.escapeSingleQuotes(lastName.trim().toLowerCase()) +
-                '%\' OR ' +
-                'VRNA__Last_Name__c LIKE \'%' +
-                String.escapeSingleQuotes(lastName.trim().toUpperCase()) +
-                '%\'';
+                // Add fuzzy matching for last name (similar to Last_NameFuzzy)
+                query +=
+                    'VRNA__Last_Name__c LIKE \'%' +
+                    String.escapeSingleQuotes(lastName.trim()) +
+                    '%\' OR ' +
+                    'VRNA__Last_Name__c LIKE \'%' +
+                    String.escapeSingleQuotes(lastName.trim().toLowerCase()) +
+                    '%\' OR ' +
+                    'VRNA__Last_Name__c LIKE \'%' +
+                    String.escapeSingleQuotes(lastName.trim().toUpperCase()) +
+                    '%\'';
 
-            query += ') AND (';
+                query += ') AND (';
+            } else {
+                // Add fuzzy matching for company name (similar to CompanyName matching method)
+                query +=
+                    'Name LIKE \'%' +
+                    String.escapeSingleQuotes(companyName.trim()) +
+                    '%\' OR ' +
+                    'Name LIKE \'%' +
+                    String.escapeSingleQuotes(companyName.trim().toLowerCase()) +
+                    '%\' OR ' +
+                    'Name LIKE \'%' +
+                    String.escapeSingleQuotes(companyName.trim().toUpperCase()) +
+                    '%\'';
 
-            // Add exact matching for email or phone (EmailExactMatchBlank = FALSE or Normalized_PhoneExactMatchBlank = FALSE)
+                query += ') AND (';
+            }
+
+            // Add exact matching for email or phone based on department
             if (String.isNotBlank(email)) {
                 query += 'VRNA__Email__c = \'' + String.escapeSingleQuotes(email.trim()) + '\'';
             }
@@ -453,13 +500,13 @@ public with sharing class RI_QuickSubmissionService {
                 if (String.isNotBlank(email)) {
                     query += ' OR ';
                 }
-                query +=
-                    'Phone = \'' +
-                    String.escapeSingleQuotes(phone.trim()) +
-                    '\' OR ' +
-                    'VRNA__Cell_Phone__c = \'' +
-                    String.escapeSingleQuotes(phone.trim()) +
-                    '\'';
+                if (department == 'Personal') {
+                    // Personal accounts: use Normalized_Phone__c (exact match)
+                    query += 'Normalized_Phone__c = \'' + String.escapeSingleQuotes(phone.trim()) + '\'';
+                } else {
+                    // Commercial accounts: use Normalized_Phone__c (exact match)
+                    query += 'Normalized_Phone__c = \'' + String.escapeSingleQuotes(phone.trim()) + '\'';
+                }
             }
 
             query +=

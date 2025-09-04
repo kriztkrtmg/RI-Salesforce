@@ -203,8 +203,9 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         try {
             const phone = this.accountData.businessPhone || this.accountData.mobilePhone;
             const result = await checkDuplicateAccount({
-                firstName: this.accountData.firstName,
-                lastName: this.accountData.lastName,
+                firstName: '', // Not used for Commercial accounts
+                lastName: '', // Not used for Commercial accounts
+                companyName: this.accountData.companyName,
                 email: this.accountData.email,
                 phone: phone,
                 department: 'Commercial'
@@ -692,20 +693,29 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             email: '',
             businessPhone: '',
             mobilePhone: '',
+            companyName: '',
+            dbaName: '',
+            dateBusinessStarted: '',
+            naics: null,
+            leadSource: '',
             address: {
                 street: '',
                 city: '',
                 state: '',
                 postalCode: '',
                 country: ''
-            }
+            },
+            selectedPartnerId: '',
+            selectedCustomerId: ''
         };
+        
+        // Reset referral partner and customer selection states
+        this.isSelectedPartner = false;
+        this.isSelectedCustomer = false;
         
         // Force re-render
         this.accountData = { ...this.accountData };
         this.accountData.address = { ...this.accountData.address };
         
-        console.log('Contact fields cleared in Commercial form');
-        console.log('Duplicate account ID cleared');
     }
 }
