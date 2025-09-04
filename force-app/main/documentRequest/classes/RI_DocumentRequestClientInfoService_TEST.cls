@@ -28,12 +28,12 @@ public with sharing class RI_DocumentRequestClientInfoService_TEST {
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
         insert testPolicy;
 
-        // Create test underwriting submission
-        Underwriting_Submission__c testSubmission = new Underwriting_Submission__c(
-            Policy__c = testPolicy.Id,
-            Email__c = 'clientrep@example.com',
-            Phone__c = '555-1234',
-            Submitted_By__c = testUser.Id
+        // Create test underwriting submission using underwriting test utility
+        Underwriting_Submission__c testSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmission(
+            testPolicy.Id,
+            'clientrep@example.com',
+            '555-1234',
+            testUser.Id
         );
         insert testSubmission;
     }
@@ -44,13 +44,11 @@ public with sharing class RI_DocumentRequestClientInfoService_TEST {
         Underwriting_Submission__c submission = [SELECT Id FROM Underwriting_Submission__c LIMIT 1];
         User testUser = [SELECT Id, Email, Name FROM User WHERE Email LIKE 'testuser%@example.com' LIMIT 1];
 
-        // Create document request
-        Document_Request__c docRequest = new Document_Request__c(
-            Created_From_Underwriting_Submission__c = true,
-            Underwriting_Submission__c = submission.Id,
-            Policy__c = [SELECT Id FROM VRNA__Policy__c LIMIT 1]
-            .Id
-        );
+        // Create document request using utility method
+        Document_Request__c docRequest = RI_TestUtility.createDocumentRequest();
+        docRequest.Created_From_Underwriting_Submission__c = true;
+        docRequest.Underwriting_Submission__c = submission.Id;
+        docRequest.Policy__c = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
 
         Test.startTest();
         Map<String, String> result = RI_DocumentRequestClientInfoService.getClientRepresentativeInfo(docRequest);
@@ -69,20 +67,20 @@ public with sharing class RI_DocumentRequestClientInfoService_TEST {
         // Create a new submission with only direct email (no submitted user)
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
-        Underwriting_Submission__c directEmailSubmission = new Underwriting_Submission__c(
-            Policy__c = testPolicy.Id,
-            Email__c = 'directemail@example.com',
-            Phone__c = '555-5678'
-            // No Submitted_By__c to test direct email scenario
+        // Create underwriting submission with direct email (no submitted user) using underwriting test utility
+        Underwriting_Submission__c directEmailSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmission(
+            testPolicy.Id,
+            'directemail@example.com',
+            '555-5678',
+            null
         );
         insert directEmailSubmission;
 
         // Create document request
-        Document_Request__c docRequest = new Document_Request__c(
-            Created_From_Underwriting_Submission__c = true,
-            Underwriting_Submission__c = directEmailSubmission.Id,
-            Policy__c = testPolicy.Id
-        );
+        Document_Request__c docRequest = RI_TestUtility.createDocumentRequest();
+        docRequest.Created_From_Underwriting_Submission__c = true;
+        docRequest.Underwriting_Submission__c = directEmailSubmission.Id;
+        docRequest.Policy__c = testPolicy.Id;
 
         Test.startTest();
         Map<String, String> result = RI_DocumentRequestClientInfoService.getClientRepresentativeInfo(docRequest);
@@ -137,9 +135,12 @@ public with sharing class RI_DocumentRequestClientInfoService_TEST {
         // Create a real submission first, then delete it to get a valid but non-existent ID
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
-        Underwriting_Submission__c tempSubmission = new Underwriting_Submission__c(
-            Policy__c = testPolicy.Id,
-            Email__c = 'temp@example.com'
+        // Create temporary underwriting submission using underwriting test utility
+        Underwriting_Submission__c tempSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmission(
+            testPolicy.Id,
+            'temp@example.com',
+            null,
+            null
         );
         insert tempSubmission;
         Id tempId = tempSubmission.Id;
@@ -165,19 +166,20 @@ public with sharing class RI_DocumentRequestClientInfoService_TEST {
         // Create a new submission with no email info
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
-        Underwriting_Submission__c noEmailSubmission = new Underwriting_Submission__c(
-            Policy__c = testPolicy.Id,
-            Phone__c = '555-9999'
-            // No Email__c and no Submitted_By__c to test no email scenario
+        // Create underwriting submission with no email using underwriting test utility
+        Underwriting_Submission__c noEmailSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmission(
+            testPolicy.Id,
+            null,
+            '555-9999',
+            null
         );
         insert noEmailSubmission;
 
         // Create document request
-        Document_Request__c docRequest = new Document_Request__c(
-            Created_From_Underwriting_Submission__c = true,
-            Underwriting_Submission__c = noEmailSubmission.Id,
-            Policy__c = testPolicy.Id
-        );
+        Document_Request__c docRequest = RI_TestUtility.createDocumentRequest();
+        docRequest.Created_From_Underwriting_Submission__c = true;
+        docRequest.Underwriting_Submission__c = noEmailSubmission.Id;
+        docRequest.Policy__c = testPolicy.Id;
 
         Test.startTest();
         Map<String, String> result = RI_DocumentRequestClientInfoService.getClientRepresentativeInfo(docRequest);
