@@ -58,7 +58,8 @@ export default class QuoteQuestionForm extends LightningElement {
     isFollowup;
     selectedAssetType = {};
     modalQuestionList = [];
-    _formEntries = new Map();
+    _formEntries = new Map(); // Only contains data for truly selected assets (for quote)
+    _manuallyAddedData = new Map(); // Stores data for manually added assets (for persistence)
     _question; // is the question that has the form questions set as true.
     _initialQuestionList;
     _assetSelected;
@@ -200,23 +201,13 @@ export default class QuoteQuestionForm extends LightningElement {
     }
 
     closeForm() {
-        // reset to initial value
-
-        // makes toggle off if instant closed with out any submission button click
-        if (!this._formEntries.has(this._assetSelected)){
-                this.cardItems = this.cardItems.map((card) => {
-                    if (card.id === this._assetSelected) {
-                        return { ...card, selected: false };
-                    }
-                    return card;
-                });
-        }
-        
+        // Reset form state
         this.formButtonLabel = 'Create Entry';
         this.isEditing = false;
         this.selectedDisplayName = '';
         this.selectedFormQuestions = [];
-        // Don't clear _assetSelected here as it's needed for proper toggle functionality
+        this._assetSelected = undefined;
+        
         clearActiveAsset({ quoteRequestId: this.quoteRequestId })
             .then(() => {
                 this._modal.hide();
@@ -289,10 +280,10 @@ export default class QuoteQuestionForm extends LightningElement {
             this._showInvalidFormError();
             return;
         }
-        this._formEntries.set(
-            nicknameInput.value,
-            JSON.parse(JSON.stringify(answeredFormQuestions))
-        );
+        // Store in both form entries (for quote) and manually added data (for persistence)
+        const formData = JSON.parse(JSON.stringify(answeredFormQuestions));
+        this._formEntries.set(nicknameInput.value, formData);
+        this._manuallyAddedData.set(nicknameInput.value, formData);
         if (!overwritting) {
             let name = this.selectedDisplayName
                 ? this.selectedDisplayName
@@ -371,6 +362,9 @@ export default class QuoteQuestionForm extends LightningElement {
             }
 
             let id = this._assetSelected !== undefined ? this._assetSelected : nicknameInput.value;
+            // Update both data stores for overwriting case
+            this._formEntries.set(id, formData);
+            this._manuallyAddedData.set(id, formData);
             this._updateCard(id, label, vin, true);
         }
         this.closeForm();
@@ -456,31 +450,7 @@ export default class QuoteQuestionForm extends LightningElement {
         try {
             const entryToEdit = event.target.dataset.assetId;
             if (this._formEntries.has(entryToEdit)) {
-                this.selectedNickname = entryToEdit;
-                this._assetSelected = entryToEdit;
-                let configuredList = [];
-                this.selectedFormQuestions = this._formEntries.get(entryToEdit);
-                this._resetHasErrorToFalseForCardItem(entryToEdit);
-
-                for (let q of [...this.selectedFormQuestions]) {
-                    if (
-                        this._initialQuestionList.some(
-                            (obj) => obj.questionId === q.questionId
-                        )
-                    ) {
-                        configureQuestion(q);
-                        configuredList.push(q);
-                    }
-                }
-
-                this.modalQuestionList = configuredList.sort(
-                    (a, b) => a.questionDisplayOrder - b.questionDisplayOrder
-                );
-                this.prefillFollowUps = true;
-                this.formButtonLabel = 'Edit Entry';
-                this.isEditing = true;
-
-                this._modal.show();
+                this._showEditModal(entryToEdit);
             }
         } catch (error) {
             this._showError(error);
@@ -528,22 +498,25 @@ export default class QuoteQuestionForm extends LightningElement {
         }
 
         if (question.formEntryMap != null) {
-            this._formEntries = new Map(
-                Object.entries(question.formEntryMap).map(([key, value]) => {
-                    // Check if any item in the list has a validation error
-                    const hasError = value.some(
-                        (item) =>
-                            item.validationFailedMessage &&
-                            item.validationFailedMessage.trim() !== ''
-                    );
-                    // debug here to check the values and inputs being placed in the cardItems, Also, look if the card items already exists
-                    // Create card with error state based on validation
-                    this._makeCard(key, key, key, '', hasError);
+            this._formEntries = new Map();
+            this._manuallyAddedData = new Map();
+            
+            Object.entries(question.formEntryMap).forEach(([key, value]) => {
+                // Check if any item in the list has a validation error
+                const hasError = value.some(
+                    (item) =>
+                        item.validationFailedMessage &&
+                        item.validationFailedMessage.trim() !== ''
+                );
+                // debug here to check the values and inputs being placed in the cardItems, Also, look if the card items already exists
+                // Create card with error state based on validation
+                this._makeCard(key, key, key, '', hasError);
 
-                    // Deep clone the entire value list
-                    return [key, JSON.parse(JSON.stringify(value))];
-                })
-            );
+                // Deep clone the entire value list and store in both maps
+                const clonedValue = JSON.parse(JSON.stringify(value));
+                this._formEntries.set(key, clonedValue);
+                this._manuallyAddedData.set(key, clonedValue);
+            });
             return;
         }
 
@@ -611,10 +584,15 @@ export default class QuoteQuestionForm extends LightningElement {
                             true
                         );
                         if (!this._formEntries.get(questionWrapper.nickname)) {
+                            // Store in both form entries and manually added data
                             this._formEntries.set(
                                 questionWrapper.nickname,
                                 questionWrapper.questions
-                            ); // here this form entries should also be prefilled.
+                            );
+                            this._manuallyAddedData.set(
+                                questionWrapper.nickname,
+                                questionWrapper.questions
+                            );
                         }
                     }
                 }
@@ -841,73 +819,96 @@ export default class QuoteQuestionForm extends LightningElement {
         if (index === -1) {
             return;
         }
+        
+        // Update UI state
         const card = { ...this.cardItems[index], selected: isChecked };
         this.cardItems[index] = card;
 
-        if (!isChecked) {
-            // Don't delete from _formEntries when toggling off - just hide the form
-            // The entry should remain so it can be restored when toggled back on
+        if (isChecked) {
+            // Asset is being selected - add to form entries if not already there
+            if (!this._formEntries.has(assetId)) {
+                this._loadAssetData(assetId);
+            } else {
+                // Asset already has data - show edit modal
+                this._showEditModal(assetId);
+            }
+        } else {
+            // Asset is being unselected - remove from form entries but keep in manually added data
+            this._formEntries.delete(assetId);
+            this._assetSelected = undefined;
+        }
+    }
+
+    // Load asset data (for fetched assets or restore manually added data)
+    _loadAssetData(assetId) {
+        this._assetSelected = assetId;
+        
+        // First check if we have manually added data for this asset
+        if (this._manuallyAddedData.has(assetId)) {
+            // Restore manually added data
+            this._formEntries.set(assetId, this._manuallyAddedData.get(assetId));
+            this._showEditModal(assetId);
             return;
         }
-
-        this._assetSelected = assetId;
-
-        // Check if this is a manually added asset (has existing form entries)
-        if (this._formEntries.has(assetId)) {
-            // Handle manually added asset - use existing form data like handleEditEntry
-            this.selectedNickname = assetId;
-            let configuredList = [];
-            this.selectedFormQuestions = this._formEntries.get(assetId);
-            this._resetHasErrorToFalseForCardItem(assetId);
-
-            for (let q of [...this.selectedFormQuestions]) {
-                if (
-                    this._initialQuestionList.some(
-                        (obj) => obj.questionId === q.questionId
-                    )
-                ) {
-                    configureQuestion(q);
-                    configuredList.push(q);
-                }
-            }
-
-            this.modalQuestionList = configuredList.sort(
-                (a, b) => a.questionDisplayOrder - b.questionDisplayOrder
-            );
-            this.prefillFollowUps = true;
-            this.formButtonLabel = 'Edit Entry';
-            this.isEditing = true;
-            this._modal.show();
-        } else {
+        
+        // Check if this is a fetched asset
+        const id = this.fetchedAssets.find(a => a.Unique_Key__c === assetId)?.Id;
+        if (id !== null && id !== undefined) {
             // Handle fetched asset - use populateQuestionsWithAsset
-            const id = this.fetchedAssets.find(a => a.Unique_Key__c === assetId)?.Id;
-            if(id !== null && id !== undefined){
-                populateQuestionsWithAsset({
-                    quoteRequestId: this.quoteRequestId,
-                    assetId: id,
-                    questions: [...this._initialQuestionList],
-                })
-                    .then((data) => {
-                        if (data) {
-                            this.selectedNickname = data.nickname;
-                            this.selectedDisplayName = data.displayName;
-                            for (let populatedQuestion of data.questions) {
-                                configureQuestion(populatedQuestion); //Always configure questions before displaying them
-                            }
-                            this.modalQuestionList = data.questions;
-                            this.prefillFollowUps = true;
-                            this.formButtonLabel = 'Create Entry';
-                            this.isEditing = false;
+            populateQuestionsWithAsset({
+                quoteRequestId: this.quoteRequestId,
+                assetId: id,
+                questions: [...this._initialQuestionList],
+            })
+                .then((data) => {
+                    if (data) {
+                        this.selectedNickname = data.nickname;
+                        this.selectedDisplayName = data.displayName;
+                        for (let populatedQuestion of data.questions) {
+                            configureQuestion(populatedQuestion);
                         }
-                    })
-                    .catch((error) => {
-                        this._showError(error);
-                    })
-                    .finally(() => {
+                        this.modalQuestionList = data.questions;
+                        this.prefillFollowUps = true;
+                        this.formButtonLabel = 'Create Entry';
+                        this.isEditing = false;
+                        
+                        // Add to form entries after successful load
+                        this._formEntries.set(assetId, data.questions);
                         this._modal.show();
-                    });
+                    }
+                })
+                .catch((error) => {
+                    this._showError(error);
+                });
+        }
+    }
+
+    // Show edit modal for existing asset data
+    _showEditModal(assetId) {
+        this._assetSelected = assetId;
+        this.selectedNickname = assetId;
+        let configuredList = [];
+        this.selectedFormQuestions = this._formEntries.get(assetId);
+        this._resetHasErrorToFalseForCardItem(assetId);
+
+        for (let q of [...this.selectedFormQuestions]) {
+            if (
+                this._initialQuestionList.some(
+                    (obj) => obj.questionId === q.questionId
+                )
+            ) {
+                configureQuestion(q);
+                configuredList.push(q);
             }
         }
+
+        this.modalQuestionList = configuredList.sort(
+            (a, b) => a.questionDisplayOrder - b.questionDisplayOrder
+        );
+        this.prefillFollowUps = true;
+        this.formButtonLabel = 'Edit Entry';
+        this.isEditing = true;
+        this._modal.show();
     }
 
 
