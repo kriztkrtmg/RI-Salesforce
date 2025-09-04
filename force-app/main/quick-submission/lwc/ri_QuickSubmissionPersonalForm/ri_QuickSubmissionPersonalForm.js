@@ -627,6 +627,8 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         // Get the policy form component and prefill policy fields
         const policyForm = this.template.querySelector('c-ri-_-quick-submission-policy-form');
         if (policyForm && typeof policyForm.prefillPolicyFields === 'function') {
+            // Clear policy fields first, then prefill
+            policyForm.clearPolicyFields();
             policyForm.prefillPolicyFields(policy);
         }
     }
