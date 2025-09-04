@@ -28,7 +28,7 @@ public with sharing class RI_BrizaProposedCarrier {
             return null;
         }
         Set<String> carrierNames = getCarrierNames(filteredQuotes);
-        Map<String, String> carrierAccounts = getCarrierAccounts(carrierNames);
+        Map<String, Map<String, Object>> carrierAccounts = getCarrierAccounts(carrierNames);
         if (carrierAccounts.isEmpty()) {
             return null;
         }
@@ -87,13 +87,13 @@ public with sharing class RI_BrizaProposedCarrier {
      *
      * @throws SecurityException If user lacks permissions to access Account records
      */
-    private static Map<String, String> getCarrierAccounts(Set<String> carrierNames) {
-        Map<String, String> carrierAccounts = new Map<String, String>();
+    private static Map<String, Map<String, Object>> getCarrierAccounts(Set<String> carrierNames) {
+        Map<String, Map<String, Object>> carrierAccounts = new Map<String, Map<String, Object>>();
         Map<String, String> brizaToNaic = RI_BrizaHelper.getBrizaCarrierMappers(carrierNames);
         if (brizaToNaic.isEmpty()) {
             return carrierAccounts;
         }
-        Map<String, Id> naicToAccountMap = getNaicToAccountMap(new Set<String>(brizaToNaic.values()));
+        Map<String, Map<String, Object>> naicToAccountMap = getNaicToAccountMap(new Set<String>(brizaToNaic.values()));
         if (naicToAccountMap.isEmpty()) {
             return carrierAccounts;
         }
@@ -112,20 +112,41 @@ public with sharing class RI_BrizaProposedCarrier {
      *
      * @throws SecurityException If user lacks read access to Account object
      */
-    private static Map<String, Id> getNaicToAccountMap(Set<String> naicSet) {
-        Map<String, Id> naicToAccountMap = new Map<String, Id>();
+    private static Map<String, Map<String, Object>> getNaicToAccountMap(Set<String> naicSet) {
+        Map<String, Map<String, Object>> accountMap = new Map<String, Map<String, Object>>();
         if (!Schema.sObjectType.Account.isAccessible()) {
             throw new SecurityException('Insufficient permissions to access Account records');
         }
         for (Account account : [
-            SELECT Id, Name, VRNA__NAIC__c
+            SELECT
+                Id,
+                Name,
+                VRNA__NAIC__c,
+                NAIC_Group_Code__c,
+                VRNA__Issuing_Carrier__c,
+                VRNA__Billing_Company__c,
+                VRNA__MGA_Broker_Checkbox__c
             FROM Account
-            WHERE VRNA__NAIC__c IN :naicSet AND RecordTypeId = :CARRIER_ACCOUNT_RT_ID
+            WHERE
+                (VRNA__NAIC__c IN :naicSet
+                OR NAIC_Group_Code__c IN :naicSet)
+                AND RecordTypeId = :CARRIER_ACCOUNT_RT_ID
             ORDER BY CreatedDate
         ]) {
-            naicToAccountMap.put(account.VRNA__NAIC__c, account.Id);
+            String naicOrGroupCode = String.isNotBlank(account.VRNA__NAIC__c)
+                ? account.VRNA__NAIC__c
+                : account.NAIC_Group_Code__c;
+            accountMap.put(
+                naicOrGroupCode,
+                new Map<String, Object>{
+                    'accountId' => account.Id,
+                    'issuingCarrier' => account.VRNA__Issuing_Carrier__c,
+                    'billingCompany' => account.VRNA__Billing_Company__c,
+                    'mgaBroker' => account.VRNA__MGA_Broker_Checkbox__c
+                }
+            );
         }
-        return naicToAccountMap;
+        return accountMap;
     }
 
     /**
@@ -140,14 +161,21 @@ public with sharing class RI_BrizaProposedCarrier {
      */
     private static List<RI_SFObjectDTO.ProposedCarrierDTO> buildProposedCarriers(
         List<RI_BrizaDTO.QuoteDTO> quotes,
-        Map<String, String> carrierAccounts,
+        Map<String, Map<String, Object>> carrierAccounts,
         String policyId
     ) {
         List<RI_SFObjectDTO.ProposedCarrierDTO> proposedCarriers = new List<RI_SFObjectDTO.ProposedCarrierDTO>();
         for (RI_BrizaDTO.QuoteDTO quote : quotes) {
             if (carrierAccounts.containsKey(quote.carrierName)) {
                 RI_SFObjectDTO.ProposedCarrierDTO proposedCarrier = new RI_SFObjectDTO.ProposedCarrierDTO();
-                proposedCarrier.carrierAccountId = carrierAccounts.get(quote.carrierName);
+                proposedCarrier.carrierAccountId = populateCarrier(
+                    carrierAccounts.get(quote.carrierName),
+                    'issuingCarrier'
+                );
+                proposedCarrier.billingCompanyId = populateCarrier(
+                    carrierAccounts.get(quote.carrierName),
+                    'billingCompany'
+                );
                 proposedCarrier.policyId = policyId;
 
                 // Convert String policyPremium to Decimal and set scale
@@ -164,6 +192,28 @@ public with sharing class RI_BrizaProposedCarrier {
             }
         }
         return proposedCarriers;
+    }
+
+    /**
+     * @description Populates the carrier for the proposed carrier
+     * @param accountInfo The account information containing the carrier
+     * @param type The type of carrier to populate
+     * @return String The carrier
+     */
+    private static String populateCarrier(Map<String, Object> accountInfo, String carrierType) {
+        Boolean shouldPopulate = false;
+        switch on carrierType {
+            when 'issuingCarrier' {
+                shouldPopulate = (Boolean) accountInfo.get('issuingCarrier');
+            }
+            when 'billingCompany' {
+                shouldPopulate = (Boolean) accountInfo.get('billingCompany') || (Boolean) accountInfo.get('mgaBroker');
+            }
+            when else {
+                shouldPopulate = false;
+            }
+        }
+        return shouldPopulate ? (String) accountInfo.get('accountId') : null;
     }
 
     /**

@@ -108,6 +108,7 @@ public class RI_SFObjectDTO {
     public class ProposedCarrierDTO {
         public Id policyId;
         public Id carrierAccountId;
+        public Id billingCompanyId;
         public String policyTerm;
         public Decimal premium;
         public String source;

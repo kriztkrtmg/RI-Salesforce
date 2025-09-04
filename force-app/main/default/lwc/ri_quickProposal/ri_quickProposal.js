@@ -146,6 +146,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@track currentProposal = "";
 	@track selectedCoverageOption = "Coverage";
 	proposalId = "";
+	@track proposalEditCarrier = "";
+	@track proposalEditBillingCompany = "";
 	templateName;
 	proposalHtmlContent;
 	templateResponse = "";
@@ -549,6 +551,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 								? record.Carrier_Name__r.Carrier_Short_Name__c
 								: (record.Carrier_Name__r && record.Carrier_Name__r.Name ? record.Carrier_Name__r.Name : "N/A"),
 						Carrier_Name__c: record.Carrier_Name__c,
+						Billing_Company__c: record.Billing_Company__c,
 						selected: false
 					};
 				});
@@ -727,8 +730,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.proposalEditComments = this.currentProposal.Comments__c;
 		this.proposalEditPolicyTerm = this.currentProposal.Policy_Term__c;
 		this.proposalEditStatus = this.currentProposal.Status__c;
-		this.proposalEditCarrier = this.currentProposal.CarrierName;
-		this.proposalEditBillingCompany = this.currentProposal.BillingCompanyName;
+		this.proposalEditCarrier = this.currentProposal.Carrier_Name__c;
+		this.proposalEditBillingCompany = this.currentProposal.Billing_Company__c;
 	}
 	// Close edit modal
 	closeEditModal() {
@@ -948,6 +951,16 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	}
 	handleBillingCompanySelectChange(event) {
 		this.selectedBillingCompanyAccountId = event.detail.recordId;
+	}
+
+	// Handle carrier selection in edit modal
+	handleCarrierEditChange(event) {
+		this.proposalEditCarrier = event.detail.recordId;
+	}
+
+	// Handle billing company selection in edit modal
+	handleBillingCompanyEditChange(event) {
+		this.proposalEditBillingCompany = event.detail.recordId;
 	}
 	handleAddQuotes() {
 		this.resetAll();
@@ -2287,7 +2300,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			Premium__c: this.proposalEditPremium.replace("$", ""),
 			Policy_Term__c: this.proposalEditTerm,
 			Comments__c: this.proposalEditComments,
-			Status__c: this.proposalEditStatus
+			Status__c: this.proposalEditStatus,
+			Carrier_Name__c: this.proposalEditCarrier,
+			Billing_Company__c: this.proposalEditBillingCompany
 		};
 
 		updateProposal({ quoteData: editRecord })

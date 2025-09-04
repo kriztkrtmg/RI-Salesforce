@@ -176,7 +176,7 @@ public with sharing class RI_QuoteRushHelper {
 
     /**
      * @description Retrieves a map of Quote Rush carrier names to NAIC codes.
-     * This method queries the QuoteRush_Carrier_Mapper__mdt custom metadata type
+     * This method queries the Carrier_Mapper__mdt custom metadata type
      * to get the NAIC codes for the provided carrier names and state.
      *
      * @param carrierNames Set of carrier names to lookup
@@ -188,15 +188,15 @@ public with sharing class RI_QuoteRushHelper {
             return getMockQuoteRushCarrierMappers(carrierNames);
         }
         Map<String, String> quoteRushToNaic = new Map<String, String>();
-        if (!Schema.sObjectType.QuoteRush_Carrier_Mapper__mdt.isAccessible()) {
-            throw new SecurityException('Insufficient permissions to access QuoteRush Carrier Mapper records');
+        if (!Schema.sObjectType.Carrier_Mapper__mdt.isAccessible()) {
+            throw new SecurityException('Insufficient permissions to access Carrier Mapper records');
         }
-        for (QuoteRush_Carrier_Mapper__mdt quoteRushCarrierMapper : [
-            SELECT QuoteRush_Carrier_Name__c, NAIC__c, StateCode__c
-            FROM QuoteRush_Carrier_Mapper__mdt
-            WHERE QuoteRush_Carrier_Name__c IN :carrierNames AND StateCode__c = :state
+        for (Carrier_Mapper__mdt quoteRushCarrierMapper : [
+            SELECT Carrier_Name__c, NaicOrGroupCode__c, StateCode__c, Rater__c
+            FROM Carrier_Mapper__mdt
+            WHERE Carrier_Name__c IN :carrierNames AND StateCode__c = :state AND Rater__c = 'QuoteRush'
         ]) {
-            quoteRushToNaic.put(quoteRushCarrierMapper.QuoteRush_Carrier_Name__c, quoteRushCarrierMapper.NAIC__c);
+            quoteRushToNaic.put(quoteRushCarrierMapper.Carrier_Name__c, quoteRushCarrierMapper.NaicOrGroupCode__c);
         }
         return quoteRushToNaic;
     }

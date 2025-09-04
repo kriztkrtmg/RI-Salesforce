@@ -1,7 +1,7 @@
 /**
  * @description       : Helper class for QuickProposal
  * @author            : Binod
- * @last modified on  : 08-26-2025
+ * @last modified on  : 09-04-2025
  **/
 @SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_QuickProposal {
@@ -450,6 +450,12 @@ public with sharing class RI_QuickProposal {
                 quoteData.containsKey('Carrier_Name__c') && isNotNullOrEmpty((String) quoteData.get('Carrier_Name__c'))
             ) {
                 proposedCarrier.Carrier_Name__c = (Id) quoteData.get('Carrier_Name__c');
+            }
+            if (
+                quoteData.containsKey('Billing_Company__c') &&
+                isNotNullOrEmpty((String) quoteData.get('Billing_Company__c'))
+            ) {
+                proposedCarrier.Billing_Company__c = (Id) quoteData.get('Billing_Company__c');
             }
 
             if (quoteData.containsKey('Premium__c') && isNotNullOrEmpty((String) quoteData.get('Premium__c'))) {

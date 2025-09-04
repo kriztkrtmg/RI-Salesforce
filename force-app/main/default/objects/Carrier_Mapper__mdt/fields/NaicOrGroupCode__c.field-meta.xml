@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>StateCode__c</fullName>
-    <description>This field holds the two-letter abbreviations for U.S. states.</description>
+    <fullName>NaicOrGroupCode__c</fullName>
+    <description>Holds NAIC or Group Code of carrier.</description>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
-    <label>StateCode</label>
-    <length>2</length>
+    <label>NaicOrGroupCode</label>
+    <length>12</length>
     <required>false</required>
     <type>Text</type>
     <unique>false</unique>

@@ -10,6 +10,7 @@ public class RI_SFObjectDtoProposedCarrierFieldMapper {
      */
     private static final Map<String, String> FIELD_MAP = new Map<String, String>{
         'carrierAccountId' => 'Carrier_Name__c',
+        'billingCompanyId' => 'Billing_Company__c',
         'policyId' => 'Policy__c',
         'policyTerm' => 'Policy_Term__c',
         'premium' => 'Premium__c',
@@ -51,6 +52,9 @@ public class RI_SFObjectDtoProposedCarrierFieldMapper {
         switch on fieldKey {
             when 'carrierAccountId' {
                 return data.carrierAccountId;
+            }
+            when 'billingCompanyId' {
+                return data.billingCompanyId;
             }
             when 'policyId' {
                 return data.policyId;
