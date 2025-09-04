@@ -591,6 +591,28 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             this.accountData.mobilePhone = account.VRNA__Cell_Phone__c;
         }
         
+        // Prefill lead source if available
+        if (account.VRNA__Referral_Source__c) {
+            this.accountData.leadSource = account.VRNA__Referral_Source__c;
+            
+            // Handle referral partner and customer referral logic
+            if (account.VRNA__Referral_Source__c === 'Referral Partner' && account.Partner__c) {
+                this.accountData.selectedPartnerId = account.Partner__c;
+                this.isSelectedPartner = true;
+                this.isSelectedCustomer = false;
+            } else if (account.VRNA__Referral_Source__c === 'Customer Referral' && account.Customer_Name__c) {
+                this.accountData.selectedCustomerId = account.Customer_Name__c;
+                this.isSelectedCustomer = true;
+                this.isSelectedPartner = false;
+            } else {
+                // Reset partner and customer selections for other lead sources
+                this.accountData.selectedPartnerId = '';
+                this.accountData.selectedCustomerId = '';
+                this.isSelectedPartner = false;
+                this.isSelectedCustomer = false;
+            }
+        }
+        
         // Prefill address fields
         if (account.ShippingStreet) {
             this.accountData.address.street = account.ShippingStreet;
