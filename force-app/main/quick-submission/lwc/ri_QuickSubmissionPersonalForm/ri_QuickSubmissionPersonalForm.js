@@ -523,4 +523,78 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             detail: { hasDuplicate: false }
         }));
     }
+
+    // Method to prefill contact fields from selected policy's account
+    @api
+    prefillContactFields(account) {
+        if (!account) return;
+        
+        console.log('Prefilling contact fields with account:', account);
+        
+        // Prefill contact information fields
+        if (account.VRNA__First_Name__c) {
+            this.accountData.firstName = account.VRNA__First_Name__c;
+        }
+        if (account.VRNA__Last_Name__c) {
+            this.accountData.lastName = account.VRNA__Last_Name__c;
+        }
+        if (account.VRNA__Email__c) {
+            this.accountData.email = account.VRNA__Email__c;
+        }
+        if (account.Phone) {
+            this.accountData.homePhone = account.Phone;
+        }
+        if (account.VRNA__Cell_Phone__c) {
+            this.accountData.mobilePhone = account.VRNA__Cell_Phone__c;
+        }
+        
+        // Prefill address fields
+        if (account.ShippingStreet) {
+            this.accountData.address.street = account.ShippingStreet;
+        }
+        if (account.ShippingCity) {
+            this.accountData.address.city = account.ShippingCity;
+        }
+        if (account.ShippingState) {
+            this.accountData.address.state = account.ShippingState;
+        }
+        if (account.ShippingPostalCode) {
+            this.accountData.address.postalCode = account.ShippingPostalCode;
+        }
+        if (account.ShippingCountry) {
+            this.accountData.address.country = account.ShippingCountry;
+        }
+        
+        // Force re-render
+        this.accountData = { ...this.accountData };
+        this.accountData.address = { ...this.accountData.address };
+        
+        console.log('Contact fields prefilled:', this.accountData);
+    }
+
+    // Method to clear policy fields when policy is deselected
+    @api
+    clearPolicyFields() {
+        console.log('Clearing policy fields in Personal form');
+        
+        // Get the policy form component and clear policy fields
+        const policyForm = this.template.querySelector('c-ri-_-quick-submission-policy-form');
+        if (policyForm && typeof policyForm.clearPolicyFields === 'function') {
+            policyForm.clearPolicyFields();
+        }
+    }
+
+    // Method to prefill policy fields from selected policy
+    @api
+    prefillPolicyFields(policy) {
+        if (!policy) return;
+        
+        console.log('Prefilling policy fields in Personal form with policy:', policy);
+        
+        // Get the policy form component and prefill policy fields
+        const policyForm = this.template.querySelector('c-ri-_-quick-submission-policy-form');
+        if (policyForm && typeof policyForm.prefillPolicyFields === 'function') {
+            policyForm.prefillPolicyFields(policy);
+        }
+    }
 }

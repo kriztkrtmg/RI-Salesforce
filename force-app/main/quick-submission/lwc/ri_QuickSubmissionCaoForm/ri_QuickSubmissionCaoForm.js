@@ -42,6 +42,15 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         this.duplicatePolicies = [];
         this.selectedPolicyId = null;
         this.selectedPolicy = null;
+        
+        // Clear policy fields when clearing duplicate info
+        this.clearPolicyFieldsOnly();
+        
+        // Clear selection in duplicate check component
+        const duplicateCheckComponent = this.template.querySelector('c-ri-_-duplicate-account-check');
+        if (duplicateCheckComponent && typeof duplicateCheckComponent.clearSelection === 'function') {
+            duplicateCheckComponent.clearSelection();
+        }
     }
 
     handleFormDuplicateCheck(event) {
@@ -61,12 +70,69 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
 
     handlePolicySelected(event) {
         this.selectedPolicy = event.detail.selectedPolicy;
+        const associatedAccount = event.detail.associatedAccount;
         console.log('Policy selected in CAO form:', this.selectedPolicy);
+        console.log('Associated account:', associatedAccount);
+        
+        // Prefill contact information fields
+        this.prefillContactFields(associatedAccount);
+        
+        // Prefill policy detail fields
+        this.prefillPolicyFields(this.selectedPolicy);
+    }
+
+    prefillContactFields(account) {
+        if (!account) return;
+        
+        // Get the current form component (Personal or Commercial)
+        let currentForm = null;
+        if (this.isPersonal) {
+            currentForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
+        } else if (this.isCommercial) {
+            currentForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
+        }
+        
+        if (currentForm && typeof currentForm.prefillContactFields === 'function') {
+            currentForm.prefillContactFields(account);
+        }
+    }
+
+    prefillPolicyFields(policy) {
+        if (!policy) return;
+        
+        // Get the current form component (Personal or Commercial) and prefill policy fields through it
+        let currentForm = null;
+        if (this.isPersonal) {
+            currentForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
+        } else if (this.isCommercial) {
+            currentForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
+        }
+        
+        if (currentForm && typeof currentForm.prefillPolicyFields === 'function') {
+            currentForm.prefillPolicyFields(policy);
+        }
     }
 
     handlePolicyDeselected() {
         this.selectedPolicy = null;
         console.log('Policy deselected in CAO form');
+        
+        // Clear policy fields but keep account fields
+        this.clearPolicyFieldsOnly();
+    }
+
+    clearPolicyFieldsOnly() {
+        // Get the current form component (Personal or Commercial) and clear policy fields through it
+        let currentForm = null;
+        if (this.isPersonal) {
+            currentForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
+        } else if (this.isCommercial) {
+            currentForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
+        }
+        
+        if (currentForm && typeof currentForm.clearPolicyFields === 'function') {
+            currentForm.clearPolicyFields();
+        }
     }
 
     async handleSubmit(event) {

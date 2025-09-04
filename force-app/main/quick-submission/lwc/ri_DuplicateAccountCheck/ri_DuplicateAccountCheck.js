@@ -35,9 +35,15 @@ export default class RiDuplicateAccountCheck extends LightningElement {
             this.selectedPolicy = selectedPolicy;
             console.log('Selected policy:', this.selectedPolicy);
             
-            // Dispatch event to parent component
+            // Get the account associated with this policy for contact information
+            const associatedAccount = this.duplicateAccount;
+            
+            // Dispatch event to parent component with both policy and account data
             this.dispatchEvent(new CustomEvent('policyselected', {
-                detail: { selectedPolicy: this.selectedPolicy }
+                detail: { 
+                    selectedPolicy: this.selectedPolicy,
+                    associatedAccount: associatedAccount
+                }
             }));
         } catch (error) {
             console.error('Error selecting policy:', error);
@@ -120,5 +126,8 @@ export default class RiDuplicateAccountCheck extends LightningElement {
     clearSelection() {
         this.selectedPolicyId = null;
         this.selectedPolicy = null;
+        
+        // Dispatch event to parent component to clear policy fields
+        this.dispatchEvent(new CustomEvent('policydeselected'));
     }
 }

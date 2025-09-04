@@ -557,39 +557,88 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         this.dispatchEvent(event);
     }
 
-    handlePolicyPillClick(event) {
-        const policyId = event.currentTarget.dataset.policyId;
-        if (policyId) {
-            // If clicking the same policy, deselect it
-            if (this.selectedPolicyId === policyId) {
-                this.deselectPolicy();
-            } else {
-                this.selectedPolicyId = policyId;
-                this.selectPolicy();
-            }
+    // Method to prefill contact fields from selected policy's account
+    @api
+    prefillContactFields(account) {
+        if (!account) return;
+        
+        console.log('Prefilling commercial contact fields with account:', account);
+        
+        // Prefill contact information fields
+        if (account.VRNA__First_Name__c) {
+            this.accountData.firstName = account.VRNA__First_Name__c;
         }
+        if (account.VRNA__Last_Name__c) {
+            this.accountData.lastName = account.VRNA__Last_Name__c;
+        }
+        if (account.VRNA__Email__c) {
+            this.accountData.email = account.VRNA__Email__c;
+        }
+        if (account.Phone) {
+            this.accountData.businessPhone = account.Phone;
+        }
+        if (account.VRNA__Cell_Phone__c) {
+            this.accountData.mobilePhone = account.VRNA__Cell_Phone__c;
+        }
+        
+        // Prefill address fields
+        if (account.ShippingStreet) {
+            this.accountData.address.street = account.ShippingStreet;
+        }
+        if (account.ShippingCity) {
+            this.accountData.address.city = account.ShippingCity;
+        }
+        if (account.ShippingState) {
+            this.accountData.address.state = account.ShippingState;
+        }
+        if (account.ShippingPostalCode) {
+            this.accountData.address.postalCode = account.ShippingPostalCode;
+        }
+        if (account.ShippingCountry) {
+            this.accountData.address.country = account.ShippingCountry;
+        }
+        
+        // Force re-render
+        this.accountData = { ...this.accountData };
+        this.accountData.address = { ...this.accountData.address };
+        
+        console.log('Commercial contact fields prefilled:', this.accountData);
     }
 
-    selectPolicy() {
-        try {
-            // Find the selected policy from the duplicatePolicies array
-            const selectedPolicy = this.duplicatePolicies.find(policy => policy.Id === this.selectedPolicyId);
-
-            if (!selectedPolicy) {
-                console.error('Selected policy not found');
-                return;
-            }
-
-            this.selectedPolicy = selectedPolicy;
-            console.log('Selected policy:', this.selectedPolicy);
-        } catch (error) {
-            console.error('Error selecting policy:', error);
-        }
+    // Method to clear policy fields when policy is deselected
+    @api
+    clearPolicyFields() {
+        console.log('Clearing policy fields in Commercial form');
+        
+        // Get the policy form component and clear policy fields
+        this.policyData = {
+            ...this.policyData, // Keep existing values for fields not being cleared
+            policyCoverageType: '',
+            policyNumber: '',
+            carrier: '',
+            effectiveDate: '',
+            expirationDate: '',
+            policyBoundDate: '',
+            premium: ''
+        };
+        
+        // Force re-render
+        this.policyData = { ...this.policyData };
+        
+        console.log('Policy fields cleared in Commercial form');
     }
 
-    deselectPolicy() {
-        this.selectedPolicyId = null;
-        this.selectedPolicy = null;
-        console.log('Policy deselected');
+    // Method to prefill policy fields from selected policy
+    @api
+    prefillPolicyFields(policy) {
+        if (!policy) return;
+        
+        console.log('Prefilling policy fields in Commercial form with policy:', policy);
+        
+        // Get the policy form component and prefill policy fields
+        const policyForm = this.template.querySelector('c-ri-_-quick-submission-policy-form');
+        if (policyForm && typeof policyForm.prefillPolicyFields === 'function') {
+            policyForm.prefillPolicyFields(policy);
+        }
     }
 }
