@@ -49,9 +49,8 @@
         </div>
         <div class="bottom-navigation">
             <template if:false={isLoading}>
-                <button class="next-button" type="submit" disabled={hasDuplicate}>
-                    <template if:false={hasDuplicate}>Save and Continue</template>
-                    <template if:true={hasDuplicate}>Save and Continue</template>
+                <button class="next-button" type="submit">
+                    Save and Continue
                 </button>
             </template>
             <template if:true={isLoading}>

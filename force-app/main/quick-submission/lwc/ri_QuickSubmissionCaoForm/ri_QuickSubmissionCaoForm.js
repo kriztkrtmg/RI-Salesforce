@@ -11,6 +11,10 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
     @track duplicatePolicies = [];
     @track selectedPolicyId = null;
     @track selectedPolicy = null;
+    
+    // Track selected duplicate account and policy for updates
+    @track selectedDuplicateAccountId = null;
+    @track selectedDuplicatePolicyId = null;
 
     get lobOptions() {
         return [
@@ -42,6 +46,8 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         this.duplicatePolicies = [];
         this.selectedPolicyId = null;
         this.selectedPolicy = null;
+        this.selectedDuplicateAccountId = null;
+        this.selectedDuplicatePolicyId = null;
         
         // Clear policy fields when clearing duplicate info
         this.clearPolicyFieldsOnly();
@@ -72,6 +78,9 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         const selectedAccount = event.detail.selectedAccount;
         console.log('Account selected in CAO form:', selectedAccount);
         
+        // Store the selected duplicate account ID for updates
+        this.selectedDuplicateAccountId = selectedAccount.Id;
+        
         // Prefill contact information fields
         this.prefillContactFields(selectedAccount);
     }
@@ -79,18 +88,20 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
     handleAccountDeselected() {
         console.log('Account deselected in CAO form');
         
+        // Clear duplicate account and policy IDs
+        this.selectedDuplicateAccountId = null;
+        this.selectedDuplicatePolicyId = null;
+        
         // Clear all contact and policy fields
         this.clearAllFields();
     }
 
     handlePolicySelected(event) {
         this.selectedPolicy = event.detail.selectedPolicy;
-        const associatedAccount = event.detail.associatedAccount;
         console.log('Policy selected in CAO form:', this.selectedPolicy);
-        console.log('Associated account:', associatedAccount);
         
-        // Prefill contact information fields
-        this.prefillContactFields(associatedAccount);
+        // Store the selected duplicate policy ID for updates
+        this.selectedDuplicatePolicyId = this.selectedPolicy.Id;
         
         // Prefill policy detail fields
         this.prefillPolicyFields(this.selectedPolicy);
@@ -170,12 +181,6 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
     async handleSubmit(event) {
         event.preventDefault();
 
-        // Prevent submission if duplicate account exists
-        if (this.hasDuplicate) {
-            this.showToast('Warning', 'An account with these details already exists. Please review the duplicate information above.', 'warning');
-            return;
-        }
-
         if (this.validateForm()) {
             this.isLoading = true;
             try {
@@ -204,7 +209,9 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                         companyName: formData.accountDetails.companyName || null,
                         dateBusinessStarted: formData.accountDetails.dateBusinessStarted || null,
                         businessPhone: formData.accountDetails.businessPhone || null,
-                        naics: formData.accountDetails.naics || null
+                        naics: formData.accountDetails.naics || null,
+                        // Add duplicate account ID for updates if selected
+                        duplicateAccountId: this.selectedDuplicateAccountId || null
                     },
                     policyDetails: {
                         policyId: formData.policyDetails.policyId || null,
@@ -215,6 +222,8 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                         expirationDate: formData.policyDetails.expirationDate,
                         policyBoundDate: formData.policyDetails.policyBoundDate,
                         premium: formData.policyDetails.premium,
+                        // Add duplicate policy ID for updates if selected
+                        duplicatePolicyId: this.selectedDuplicatePolicyId || null
                     },
                     lob: this.selectedLOB,
                     department: this.selectedLOB

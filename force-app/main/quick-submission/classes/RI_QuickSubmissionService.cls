@@ -77,7 +77,7 @@ public with sharing class RI_QuickSubmissionService {
          */
         public Account createAccount(RI_QuickSubmissionCAOPayload payload) {
             Account acc = setupAccountFromPayload(payload);
-            insertAccountIfAllowed(acc);
+            handleAccountInsertOrUpdate(acc);
             new AccountManagerAssigner().assignAccountManagerAndCSR(acc);
             return acc;
         }
@@ -92,9 +92,11 @@ public with sharing class RI_QuickSubmissionService {
             return acc;
         }
 
-        private void insertAccountIfAllowed(Account account) {
-            if (Schema.sObjectType.Account.isCreateable()) {
+        private void handleAccountInsertOrUpdate(Account account) {
+            if (Schema.sObjectType.Account.isCreateable() && account.Id == null) {
                 insert account;
+            } else if (Schema.sObjectType.Account.isUpdateable() && account.Id != null) {
+                update account;
             }
         }
     }
@@ -405,7 +407,7 @@ public with sharing class RI_QuickSubmissionService {
             String query =
                 'SELECT Id, Name, VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, Phone, VRNA__Cell_Phone__c, ' +
                 'RecordType.Name, RecordType.DeveloperName, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, ' +
-                'ShippingStreet, ShippingCity, ShippingState, ShippingPostalCode, ShippingCountry ' +
+                'ShippingStreet, ShippingCity, ShippingState, ShippingPostalCode, ShippingCountry, ShippingStateCode ' +
                 'FROM Account ' +
                 'WHERE VRNA__First_Name__c != null ' +
                 'AND VRNA__Last_Name__c != null ' +

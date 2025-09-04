@@ -40,6 +40,7 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     @track duplicatePolicies = [];
     @track hasDuplicate = false;
     @track isCheckingDuplicate = false;
+    duplicateAccountId = null;
 
     @track carrierFilter = {
         criteria: [
@@ -337,19 +338,25 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
                 selectedPolicyType: this.selectedPolicy.VRNA__Policy_Type__c
             };
             
-            return {
-                accountDetails: { ...this.accountData },
-                policyDetails: mergedPolicyData,
-                department: this.department,
-                selectedPolicyId: this.selectedPolicy.Id
-            };
-        }
-        
-        return {
-            accountDetails: { ...this.accountData },
-            policyDetails: { ...policyData },
-            department: this.department
+                    return {
+            accountDetails: { 
+                ...this.accountData,
+                accountId: this.duplicateAccountId || null
+            },
+            policyDetails: mergedPolicyData,
+            department: this.department,
+            selectedPolicyId: this.selectedPolicy.Id
         };
+    }
+    
+    return {
+        accountDetails: { 
+            ...this.accountData,
+            accountId: this.duplicateAccountId || null
+        },
+        policyDetails: { ...policyData },
+        department: this.department
+    };
     }
 
     @api
@@ -441,7 +448,7 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         const parts = [
             account.ShippingStreet,
             account.ShippingCity,
-            account.ShippingState,
+            account.ShippingStateCode,
             account.ShippingPostalCode,
             account.ShippingCountry
         ].filter(part => part);
@@ -531,6 +538,9 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         
         console.log('Prefilling contact fields with account:', account);
         
+        // Store the duplicate account ID for updates
+        this.duplicateAccountId = account.Id;
+        
         // Prefill contact information fields
         if (account.VRNA__First_Name__c) {
             this.accountData.firstName = account.VRNA__First_Name__c;
@@ -556,7 +566,7 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             this.accountData.address.city = account.ShippingCity;
         }
         if (account.ShippingState) {
-            this.accountData.address.state = account.ShippingState;
+            this.accountData.address.state = account.ShippingStateCode;
         }
         if (account.ShippingPostalCode) {
             this.accountData.address.postalCode = account.ShippingPostalCode;
@@ -570,6 +580,7 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         this.accountData.address = { ...this.accountData.address };
         
         console.log('Contact fields prefilled:', this.accountData);
+        console.log('Duplicate account ID set:', this.duplicateAccountId);
     }
 
     // Method to clear policy fields when policy is deselected
@@ -603,6 +614,9 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     clearContactFields() {
         console.log('Clearing contact fields in Personal form');
         
+        // Clear duplicate account ID
+        this.duplicateAccountId = null;
+        
         // Reset account data to empty values
         this.accountData = {
             firstName: '',
@@ -624,5 +638,6 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         this.accountData.address = { ...this.accountData.address };
         
         console.log('Contact fields cleared in Personal form');
+        console.log('Duplicate account ID cleared');
     }
 }
