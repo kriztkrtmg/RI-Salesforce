@@ -371,6 +371,118 @@ public with sharing class RI_QuickSubmissionService {
     }
 
     /**
+     * @description Checks for duplicate accounts based on first name, last name, email, and phone
+     * @param firstName - First name to check
+     * @param lastName - Last name to check
+     * @param email - Email to check
+     * @param phone - Phone to check
+     * @param department - Department (Personal/Commercial) to determine record type
+     * @return DuplicateAccountResult containing duplicate account details if found
+     */
+    @AuraEnabled(cacheable=true)
+    public static DuplicateAccountResult checkDuplicateAccount(
+        String firstName,
+        String lastName,
+        String email,
+        String phone,
+        String department
+    ) {
+        try {
+            if (
+                String.isBlank(firstName) ||
+                String.isBlank(lastName) ||
+                (String.isBlank(email) && String.isBlank(phone))
+            ) {
+                return new DuplicateAccountResult(false, null, null);
+            }
+
+            // Build the query based on the duplicate rule criteria:
+            // (Account: First_NameFuzzy: First NameMatchBlank = FALSE) and
+            // (Account: Last_NameFuzzy: Last NameMatchBlank = FALSE) and
+            // ((Account: EmailExactMatchBlank = FALSE) or (Account: Normalized_PhoneExactMatchBlank = FALSE)) and
+            // (Account: Record_Type_InitialExactMatchBlank = FALSE)
+
+            String query =
+                'SELECT Id, Name, VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, Phone, VRNA__Cell_Phone__c, ' +
+                'RecordType.Name, RecordType.DeveloperName, VRNA__Account_Manager__c, Customer_Service_Rep__c, ' +
+                'ShippingStreet, ShippingCity, ShippingState, ShippingPostalCode, ShippingCountry ' +
+                'FROM Account ' +
+                'WHERE VRNA__First_Name__c != null ' +
+                'AND VRNA__Last_Name__c != null ' +
+                'AND (VRNA__Email__c != null OR Phone != null OR VRNA__Cell_Phone__c != null) ' +
+                'AND RecordType.DeveloperName != null ' +
+                'AND (';
+
+            // Add fuzzy matching for first name (similar to First_NameFuzzy)
+            query +=
+                'VRNA__First_Name__c LIKE \'%' +
+                String.escapeSingleQuotes(firstName.trim()) +
+                '%\' OR ' +
+                'VRNA__First_Name__c LIKE \'%' +
+                String.escapeSingleQuotes(firstName.trim().toLowerCase()) +
+                '%\' OR ' +
+                'VRNA__First_Name__c LIKE \'%' +
+                String.escapeSingleQuotes(firstName.trim().toUpperCase()) +
+                '%\'';
+
+            query += ') AND (';
+
+            // Add fuzzy matching for last name (similar to Last_NameFuzzy)
+            query +=
+                'VRNA__Last_Name__c LIKE \'%' +
+                String.escapeSingleQuotes(lastName.trim()) +
+                '%\' OR ' +
+                'VRNA__Last_Name__c LIKE \'%' +
+                String.escapeSingleQuotes(lastName.trim().toLowerCase()) +
+                '%\' OR ' +
+                'VRNA__Last_Name__c LIKE \'%' +
+                String.escapeSingleQuotes(lastName.trim().toUpperCase()) +
+                '%\'';
+
+            query += ') AND (';
+
+            // Add exact matching for email or phone (EmailExactMatchBlank = FALSE or Normalized_PhoneExactMatchBlank = FALSE)
+            if (String.isNotBlank(email)) {
+                query += 'VRNA__Email__c = \'' + String.escapeSingleQuotes(email.trim()) + '\'';
+            }
+            if (String.isNotBlank(phone)) {
+                if (String.isNotBlank(email)) {
+                    query += ' OR ';
+                }
+                query +=
+                    'Phone = \'' +
+                    String.escapeSingleQuotes(phone.trim()) +
+                    '\' OR ' +
+                    'VRNA__Cell_Phone__c = \'' +
+                    String.escapeSingleQuotes(phone.trim()) +
+                    '\'';
+            }
+
+            query +=
+                ') AND RecordType.DeveloperName LIKE \'%' +
+                (department == 'Personal' ? 'Individual' : 'Business') +
+                '%\' ' +
+                'ORDER BY CreatedDate DESC LIMIT 1';
+
+            List<Account> duplicateAccounts = Database.query(query);
+
+            if (!duplicateAccounts.isEmpty()) {
+                Account duplicateAccount = duplicateAccounts[0];
+
+                // Get policies for the duplicate account
+                List<VRNA__Policy__c> policies = RI_PolicySelector.getPoliciesByAccountId(duplicateAccount.Id);
+
+                return new DuplicateAccountResult(true, duplicateAccount, policies);
+            }
+
+            return new DuplicateAccountResult(false, null, null);
+        } catch (Exception e) {
+            Logger.debug('Error in checkDuplicateAccount: ' + e.getMessage());
+            throw new AuraHandledException('Error checking for duplicate accounts: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Structure for CAO submission result
      */
     public class CAOSubmissionResult {
@@ -387,6 +499,30 @@ public with sharing class RI_QuickSubmissionService {
         public CAOSubmissionResult(Account account, VRNA__Policy__c policy) {
             this.account = account;
             this.policy = policy;
+        }
+    }
+
+    /**
+     * @description Structure for duplicate account result
+     */
+    public class DuplicateAccountResult {
+        @AuraEnabled
+        public Boolean hasDuplicate;
+        @AuraEnabled
+        public Account duplicateAccount;
+        @AuraEnabled
+        public List<VRNA__Policy__c> policies;
+
+        /**
+         * @description Constructor for DuplicateAccountResult
+         * @param hasDuplicate - True if a duplicate was found, false otherwise
+         * @param duplicateAccount - The duplicate account record
+         * @param policies - List of policies associated with the duplicate account
+         */
+        public DuplicateAccountResult(Boolean hasDuplicate, Account duplicateAccount, List<VRNA__Policy__c> policies) {
+            this.hasDuplicate = hasDuplicate;
+            this.duplicateAccount = duplicateAccount;
+            this.policies = policies;
         }
     }
 }

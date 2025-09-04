@@ -1,6 +1,8 @@
 .form-container {
-    max-width: 800px;
-    margin-bottom: 80px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
 }
 
 .form-section {
@@ -78,3 +80,136 @@
     background-color: #6c757d;
     cursor: not-allowed;
 }
+
+.form-left {
+    flex-basis: 800px;
+}
+
+.form-right {
+    margin-top: 8rem;
+    flex-basis: 400px;
+}
+
+/* Duplicate Account Alert - Right Side */
+.duplicate-account-alert {
+    width: 100%;
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 0;
+}
+
+.alert-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.warning-icon {
+    color: #d68910;
+}
+
+.alert-title {
+    color: #d68910;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.alert-message {
+    color: #856404;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+
+.existing-account-details {
+    background-color: white;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    padding: 1rem;
+}
+
+.details-title {
+    color: #495057;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    margin-top: 0;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    margin-bottom: 0.25rem;
+}
+
+.detail-value {
+    font-size: 0.875rem;
+    color: #495057;
+    font-weight: 500;
+}
+
+.policies-section {
+    border-top: 1px solid #e9ecef;
+    padding-top: 1rem;
+}
+
+.policies-title {
+    color: #495057;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    margin-top: 0;
+}
+
+.policy-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.policy-pill {
+    background-color: #e3f2fd;
+    color: #1976d2;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border: 1px solid #bbdefb;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.policy-pill:hover {
+    background-color: #bbdefb;
+    transform: translateY(-1px);
+}
+
+.policy-pill.selected {
+    background-color: #1976d2;
+    color: white;
+    border-color: #1565c0;
+}
+
+.policy-check-icon {
+    margin-left: 0.5rem;
+    vertical-align: middle;
+}
+
