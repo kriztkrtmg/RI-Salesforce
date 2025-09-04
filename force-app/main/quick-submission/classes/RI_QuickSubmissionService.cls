@@ -404,7 +404,7 @@ public with sharing class RI_QuickSubmissionService {
 
             String query =
                 'SELECT Id, Name, VRNA__First_Name__c, VRNA__Last_Name__c, VRNA__Email__c, Phone, VRNA__Cell_Phone__c, ' +
-                'RecordType.Name, RecordType.DeveloperName, VRNA__Account_Manager__c, Customer_Service_Rep__c, ' +
+                'RecordType.Name, RecordType.DeveloperName, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, ' +
                 'ShippingStreet, ShippingCity, ShippingState, ShippingPostalCode, ShippingCountry ' +
                 'FROM Account ' +
                 'WHERE VRNA__First_Name__c != null ' +
