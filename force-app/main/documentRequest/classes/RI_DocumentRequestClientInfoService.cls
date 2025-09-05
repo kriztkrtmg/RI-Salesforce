@@ -79,8 +79,6 @@ public with sharing class RI_DocumentRequestClientInfoService {
 
         if (hasSubmittedUserInfo(submission)) {
             buildInfoFromSubmittedUser(submission, clientInfo);
-        } else if (hasDirectEmail(submission)) {
-            buildInfoFromDirectEmail(submission, clientInfo);
         }
 
         return clientInfo.isEmpty() ? null : clientInfo;
@@ -96,15 +94,6 @@ public with sharing class RI_DocumentRequestClientInfoService {
     }
 
     /**
-     * @description Check if submission has direct email
-     * @param submission The underwriting submission record
-     * @return Boolean True if has direct email, false otherwise
-     */
-    private static Boolean hasDirectEmail(Underwriting_Submission__c submission) {
-        return String.isNotBlank(submission.Email__c);
-    }
-
-    /**
      * @description Build client info from submitted user
      * @param submission The underwriting submission record
      * @param clientInfo The client info map to populate
@@ -117,21 +106,6 @@ public with sharing class RI_DocumentRequestClientInfoService {
         clientInfo.put('phoneNumber', submission.Phone__c);
 
         parseAndSetName(submission.Submitted_By__r.Name, clientInfo);
-    }
-
-    /**
-     * @description Build client info from direct email
-     * @param submission The underwriting submission record
-     * @param clientInfo The client info map to populate
-     */
-    private static void buildInfoFromDirectEmail(
-        Underwriting_Submission__c submission,
-        Map<String, String> clientInfo
-    ) {
-        clientInfo.put('email', submission.Email__c);
-        clientInfo.put('firstName', 'Client');
-        clientInfo.put('lastName', 'Representative');
-        clientInfo.put('phoneNumber', submission.Phone__c);
     }
 
     /**

@@ -29,7 +29,7 @@ public with sharing class RI_Document_Request {
         if (Trigger.isAfter && Trigger.isUpdate) {
             validateAndSendClientEmail();
         }
-        if (Trigger.isBefore) {
+        if (Trigger.isBefore && (Trigger.isInsert || Trigger.isUpdate)) {
             updateDocumentTypesForEmailTemplate();
         }
     }

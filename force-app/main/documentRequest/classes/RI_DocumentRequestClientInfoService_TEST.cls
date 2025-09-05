@@ -63,38 +63,6 @@ public with sharing class RI_DocumentRequestClientInfoService_TEST {
     }
 
     @IsTest
-    static void testGetClientRepresentativeInfoWithDirectEmail() {
-        // Create a new submission with only direct email (no submitted user)
-        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-
-        // Create underwriting submission with direct email (no submitted user) using underwriting test utility
-        Underwriting_Submission__c directEmailSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmission(
-            testPolicy.Id,
-            'directemail@example.com',
-            '555-5678',
-            null
-        );
-        insert directEmailSubmission;
-
-        // Create document request
-        Document_Request__c docRequest = RI_TestUtility.createDocumentRequest();
-        docRequest.Created_From_Underwriting_Submission__c = true;
-        docRequest.Underwriting_Submission__c = directEmailSubmission.Id;
-        docRequest.Policy__c = testPolicy.Id;
-
-        Test.startTest();
-        Map<String, String> result = RI_DocumentRequestClientInfoService.getClientRepresentativeInfo(docRequest);
-        Test.stopTest();
-
-        // Assertions
-        System.assertNotEquals(null, result, 'Result should not be null');
-        System.assertEquals('directemail@example.com', result.get('email'), 'Email should match direct email');
-        System.assertEquals('Client', result.get('firstName'), 'First name should be default');
-        System.assertEquals('Representative', result.get('lastName'), 'Last name should be default');
-        System.assertEquals('555-5678', result.get('phoneNumber'), 'Phone should match submission phone');
-    }
-
-    @IsTest
     static void testGetClientRepresentativeInfoNotUnderwritingSubmission() {
         // Create document request that is not from underwriting submission
         Document_Request__c docRequest = new Document_Request__c(
@@ -159,33 +127,5 @@ public with sharing class RI_DocumentRequestClientInfoService_TEST {
 
         // Assertions
         System.assertEquals(null, result, 'Result should be null for non-existent submission ID');
-    }
-
-    @IsTest
-    static void testGetClientRepresentativeInfoNoEmailInfo() {
-        // Create a new submission with no email info
-        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-
-        // Create underwriting submission with no email using underwriting test utility
-        Underwriting_Submission__c noEmailSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmission(
-            testPolicy.Id,
-            null,
-            '555-9999',
-            null
-        );
-        insert noEmailSubmission;
-
-        // Create document request
-        Document_Request__c docRequest = RI_TestUtility.createDocumentRequest();
-        docRequest.Created_From_Underwriting_Submission__c = true;
-        docRequest.Underwriting_Submission__c = noEmailSubmission.Id;
-        docRequest.Policy__c = testPolicy.Id;
-
-        Test.startTest();
-        Map<String, String> result = RI_DocumentRequestClientInfoService.getClientRepresentativeInfo(docRequest);
-        Test.stopTest();
-
-        // Assertions
-        System.assertEquals(null, result, 'Result should be null when no email info available');
     }
 }
