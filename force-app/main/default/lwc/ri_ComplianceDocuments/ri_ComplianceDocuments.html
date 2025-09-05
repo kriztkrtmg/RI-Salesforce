@@ -2,44 +2,42 @@
   @description       : LWC for Compliance Documents in Submission Flow
   @author            : Nabin Shrestha
   @group             : Quick Submission
-  @last modified on  : 09-02-2025
+  @last modified on  : 09-05-2025
   @last modified by  : Arijeet
 -->
 <template>
     <div class="document-management-container">
         <div class="main-content">
             <div class="left-content">
+                <!-- Request Documents Section -->
                 <div>
-                    <c-ri-_-document-request-section
-                        documents={availableDocuments}
-                        policy-id={policy.Id}
-                        ondocumentsrequested={handleDocumentsRequested}
-                        onclose={handleCloseDocumentRequestModal}
-                    ></c-ri-_-document-request-section>
-                </div>
-
-                <div class="header">
-                    <p class="page-description">
-                        Select all the documents applicable for the policy. All required fields are marked
-                        as (*)
-                    </p>
+                    <h3 class="slds-text-heading_medium">Request / Upload Documents</h3>
+                    <div class="slds-m-bottom_x-small">
+                        <span class="slds-text-body_regular slds-text-color_weak">{completedDocumentsCount} of {totalDocumentsCount} Documents Completed</span>
+                    </div>
                 </div>
 
                 <div class="document-table-container">
                     <table class="document-table">
                         <thead>
                             <tr>
-                                <th>Document name</th>
+                                <th>Document Type</th>
                                 <th>Status</th>
-                                <th>Uploaded/Requested date</th>
-                                <th>Actions</th>
+                                <th>Last Action</th>
+                                <th class="centered-header">Next Step</th>
                             </tr>
                         </thead>
                         <tbody>
                             <template for:each={allDocumentTypes} for:item="document" for:index="index">
-                                <tr key={document.name} class="document-row">
+                                <tr key={document.name} class="document-row" data-customer-facing={document.isCustomerFacing}>
                                     <td class="document-name">
-                                        {document.name}
+                                        <template if:true={document.isCustomerFacing}>
+                                            <span class="slds-badge slds-badge_lightest customer-facing-pill"
+                                                  title="This document should be requested from the customer">
+                                                C
+                                            </span>
+                                        </template>
+                                         {document.name}
                                         <template if:true={document.isRequired}>
                                             <span class="required-indicator">*</span>
                                         </template>
@@ -55,10 +53,10 @@
                                         </template>
                                     </td>
                                     <td class="document-date">{document.date}</td>
-                                    <td>
-                                        <div class="document-actions">
-                                            <template if:true={document.isUploaded}>
-                                                <lightning-button-icon
+                                    <td class="next-step-column">
+                                        <template if:true={document.isUploaded}>
+                                            <span class="slds-badge slds-badge_success slds-m-right_x-small">Completed</span>
+                                            <lightning-button-icon
                                                     icon-name="utility:delete"
                                                     variant="bare"
                                                     alternative-text="Delete"
@@ -66,10 +64,23 @@
                                                     onclick={handleDeleteDocument}
                                                     class="delete-button"
                                                 ></lightning-button-icon>
+                                        </template>
+                                        <template if:true={document.isRequested}>
+                                            <span class="slds-badge slds-badge_warning">Await Customer</span>
+                                        </template>
+                                        <template if:true={document.isPending}>
+                                            <template if:true={document.isESignRequested}>
+                                                <c-ri-_-compliance-documents-e-sign
+                                                    record-id={policy.Id}
+                                                    object-api-name="VRNA__Policy__c"
+                                                    document-type={document.name}
+                                                    onesignrequested={handleESignRequested}
+                                                >
+                                                    <span class="slds-badge slds-badge_inverse clickable-pill">Request for e-Sign</span>
+                                                </c-ri-_-compliance-documents-e-sign>
                                             </template>
-
-                                            <template if:true={document.isPending}>
-                                                <label>
+                                            <template if:false={document.isESignRequested}>
+                                                <label class="slds-button slds-button_neutral slds-button_small">
                                                     <input
                                                         type="file"
                                                         hidden
@@ -79,10 +90,10 @@
                                                         required={document.isRequired}
                                                         data-id={document._tempId}
                                                     />
-                                                    <div class="action-button">Upload</div>
+                                                    Upload
                                                 </label>
                                             </template>
-                                        </div>
+                                        </template>
                                     </td>
                                 </tr>
                             </template>
@@ -90,23 +101,26 @@
                     </table>
 
                 </div>
+
+                <!-- Action Buttons Row -->
+                <div class="slds-grid slds-grid_align-spread slds-m-top_medium">
+                    <div class="slds-col slds-no-flex">
+                        <lightning-button
+                            label="Request Multiple Documents"
+                            variant="brand"
+                            onclick={handleRequestDocumentsFromInsured}>
+                        </lightning-button>
+                    </div>
+                    <div class="slds-col slds-no-flex">
+                        <lightning-button
+                            label="Upload Additional Documents"
+                            variant="brand"
+                            onclick={handleOpenUploadModal}>
+                        </lightning-button>
+                    </div>
+                </div>
             </div>
             <div class="sidebar">
-                <div class="action-buttons">
-                    <c-ri-_-compliance-documents-e-sign
-                        record-id={policy.Id}
-                        object-api-name="VRNA__Policy__c"
-                        onesignrequested={handleESignRequested}
-                    >
-                        <button class="secondary-button esign-request-button">
-                            Send Signed Application for E-Sign
-                        </button>
-                    </c-ri-_-compliance-documents-e-sign>
-
-                    <button class="secondary-button" onclick={handleOpenUploadModal}>
-                        <span>Upload Other Documents</span>
-                    </button>
-                </div>
                 <div>
                     <c-ri-_-quick-submission-summary-card
                         account={account}
@@ -118,19 +132,25 @@
 
         <div class="bottom-navigation">
             <template if:false={isSubmitDisabled}>
-                <button class="next-button" onclick={handleNext}>Save and Continue</button>
+                <lightning-button
+                    label="Save & Continue"
+                    variant="brand"
+                    onclick={handleNext}>
+                </lightning-button>
             </template>
             <template if:true={isSubmitDisabled}>
-                <button class="next-button" disabled>
-                    Saving...
-                </button>
+                <lightning-button
+                    label="Saving..."
+                    variant="brand"
+                    disabled>
+                </lightning-button>
             </template>
         </div>
     </div>
 
     <template if:true={showDocumentRequestModal}>
         <c-popup-modal
-            size="medium"
+            size="large"
             is-open={showDocumentRequestModal}
             onclosemodal={handleCloseDocumentRequestModal}
         >
@@ -145,7 +165,7 @@
 
     <template if:true={showUploadModal}>
         <c-popup-modal
-            size="small"
+            size="medium"
             is-open={showUploadModal}
             onclosemodal={handleCloseUploadModal}
         >

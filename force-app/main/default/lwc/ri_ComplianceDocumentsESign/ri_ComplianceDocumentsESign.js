@@ -15,6 +15,7 @@ import userNameField from '@salesforce/schema/User.Name';
 export default class RiComplianceDocumentsESign extends LightningElement {
     @api recordId; // Policy record ID
     @api objectApiName; // Object API name (should be VRNA__Policy__c)
+    @api documentType; // Document type passed from parent component
 
     @track isModalOpen = false;
     @track isLoading = false;
@@ -32,9 +33,6 @@ export default class RiComplianceDocumentsESign extends LightningElement {
     // Current user details
     @track currentUserEmail = '';
     @track currentUserName = '';
-
-    // Document type is always "Signed Application"
-    documentType = 'Signed Application';
 
     // Handle button click to trigger file input
     handleButtonClick() {
@@ -68,6 +66,12 @@ export default class RiComplianceDocumentsESign extends LightningElement {
     handleSendESignRequest(file) {
         if (!file) {
             this.showToast('Error', 'No file selected', 'error');
+            return;
+        }
+
+        if (!this.documentType) {
+            this.showToast('Error', 'Document type is missing', 'error');
+            console.error('@@ Document type is missing:', this.documentType);
             return;
         }
 
