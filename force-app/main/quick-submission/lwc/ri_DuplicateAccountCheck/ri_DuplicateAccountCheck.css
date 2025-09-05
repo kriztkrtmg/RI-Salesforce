@@ -1,11 +1,15 @@
 /* Duplicate Account Alert */
 .duplicate-account-alert {
     width: 100%;
+    min-width: 600px;
+    max-width: 800px;
     background-color: #fff3cd;
     border: 1px solid #ffeaa7;
     border-radius: 8px;
     padding: 1.5rem;
     margin-top: 0;
+    margin-left: -150px;
+    margin-right: auto;
 }
 
 .alert-header {
@@ -49,9 +53,24 @@
 
 .details-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1.5rem;
     margin-bottom: 1rem;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+    .duplicate-account-alert {
+        min-width: auto;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+    }
+    
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
 }
 
 .detail-item {

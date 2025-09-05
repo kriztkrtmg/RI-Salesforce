@@ -88,6 +88,8 @@
 .form-right {
     margin-top: 8rem;
     flex-basis: 400px;
+    margin-right: 100px;
+    width: 400px;
 }
 
 

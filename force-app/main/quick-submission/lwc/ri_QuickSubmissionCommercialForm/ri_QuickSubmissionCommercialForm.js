@@ -650,6 +650,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             };
             this.accountData.naicsCode = account.Business_NAICS_Code__r.NAICS_Code__c || '';
             this.accountData.naicsDescription = account.Business_NAICS_Code__r.NAICS_Description__c || '';
+            this.accountData.naicsIndustryTitle = account.Business_NAICS_Code__r.Industry_Title__c || '';
             
             // Prefill the NAICS component after a short delay to ensure it's loaded
             setTimeout(() => {
