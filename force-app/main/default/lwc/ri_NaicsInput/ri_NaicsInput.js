@@ -10,6 +10,7 @@ export default class Ri_NaicsInput extends LightningElement {
   @api placeholder = '';
   @api label = '';
   @api required = false;
+  @api prefilledResult = null;
 
   @track searchKey = '';
   @track results = [];
@@ -28,6 +29,14 @@ export default class Ri_NaicsInput extends LightningElement {
 
   set initialValue(value) {
     this._initialValue = value;
+    if (value && value.naicsCode) {
+      this.selectedResult = value;
+      this.searchKey = `${value.naicsCode}: ${value.description}`;
+    }
+  }
+
+  @api
+  setPrefilledResult(value) {
     if (value && value.naicsCode) {
       this.selectedResult = value;
       this.searchKey = `${value.naicsCode}: ${value.description}`;

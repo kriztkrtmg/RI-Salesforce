@@ -440,7 +440,8 @@ public with sharing class RI_QuickSubmissionService {
                     'VRNA__Account_Manager__r.Name, VRNA__Primary_Producer__r.Name, ' +
                     'VRNA__Referral_Source__c, Partner__c, Customer_Name__c, ' +
                     'Normalized_Phone__c, ' +
-                    'ShippingStreet, ShippingCity, ShippingState, ShippingPostalCode, ShippingCountry, ShippingStateCode ' +
+                    'ShippingStreet, ShippingCity, ShippingState, ShippingPostalCode, ShippingCountry, ShippingStateCode, ' +
+                    'VRNA__D_B_A__c, VRNA__Date_Business_Started__c, Business_NAICS_Code__r.NAICS_Code__c, Business_NAICS_Code__r.NAICS_Description__c, Business_NAICS_Code__r.Industry_Title__c ' +
                     'FROM Account ' +
                     'WHERE Name != null ' +
                     'AND (VRNA__Email__c != null OR Normalized_Phone__c != null) ' +

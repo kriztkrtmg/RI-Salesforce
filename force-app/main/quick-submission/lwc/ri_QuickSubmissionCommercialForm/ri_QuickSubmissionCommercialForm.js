@@ -568,11 +568,14 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
     @api
     prefillContactFields(account) {
         if (!account) return;
-        
-        console.log('Prefilling commercial contact fields with account:', account);
-        
+                
         // Store the duplicate account ID for updates
         this.duplicateAccountId = account.Id;
+        
+        // Prefill company name (most important for commercial accounts)
+        if (account.Name) {
+            this.accountData.companyName = account.Name;
+        }
         
         // Prefill contact information fields
         if (account.VRNA__First_Name__c) {
@@ -630,18 +633,42 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             this.accountData.address.country = account.ShippingCountry;
         }
         
+        // Prefill commercial-specific fields
+        if (account.VRNA__D_B_A__c) {
+            this.accountData.dbaName = account.VRNA__D_B_A__c;
+        }
+        if (account.VRNA__Date_Business_Started__c) {
+            // Format the date for the input field (YYYY-MM-DD format)
+            const date = new Date(account.VRNA__Date_Business_Started__c);
+            this.accountData.dateBusinessStarted = date.toISOString().split('T')[0];
+        }
+        if (account.Business_NAICS_Code__r.NAICS_Code__c || account.Business_NAICS_Code__r.NAICS_Description__c) {
+            // Set NAICS data for the NAICS input component
+            this.accountData.naics = {
+                naicsCode: account.Business_NAICS_Code__r.NAICS_Code__c || '',
+                description: account.Business_NAICS_Code__r.NAICS_Description__c || ''
+            };
+            this.accountData.naicsCode = account.Business_NAICS_Code__r.NAICS_Code__c || '';
+            this.accountData.naicsDescription = account.Business_NAICS_Code__r.NAICS_Description__c || '';
+            
+            // Prefill the NAICS component after a short delay to ensure it's loaded
+            setTimeout(() => {
+                const naicsComponent = this.template.querySelector('c-ri-_-naics-input');
+                if (naicsComponent && typeof naicsComponent.setPrefilledResult === 'function') {
+                    naicsComponent.setPrefilledResult(this.accountData.naics);
+                }
+            }, 100);
+        }
+        
         // Force re-render
         this.accountData = { ...this.accountData };
         this.accountData.address = { ...this.accountData.address };
         
-        console.log('Commercial contact fields prefilled:', this.accountData);
-        console.log('Duplicate account ID set:', this.duplicateAccountId);
     }
 
     // Method to clear policy fields when policy is deselected
     @api
     clearPolicyFields() {
-        console.log('Clearing policy fields in Commercial form');
         
         // Get the policy form component and clear policy fields
         this.policyData = {
@@ -658,7 +685,6 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         // Force re-render
         this.policyData = { ...this.policyData };
         
-        console.log('Policy fields cleared in Commercial form');
     }
 
     // Method to prefill policy fields from selected policy
@@ -666,7 +692,6 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
     prefillPolicyFields(policy) {
         if (!policy) return;
         
-        console.log('Prefilling policy fields in Commercial form with policy:', policy);
         
         // Get the policy form component and prefill policy fields
         const policyForm = this.template.querySelector('c-ri-_-quick-submission-policy-form');
@@ -680,7 +705,6 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
     // Method to clear contact fields
     @api
     clearContactFields() {
-        console.log('Clearing contact fields in Commercial form');
         
         // Clear duplicate account ID
         this.duplicateAccountId = null;
@@ -696,6 +720,8 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             dbaName: '',
             dateBusinessStarted: '',
             naics: null,
+            naicsCode: '',
+            naicsDescription: '',
             leadSource: '',
             address: {
                 street: '',
@@ -712,7 +738,15 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         this.isSelectedPartner = false;
         this.isSelectedCustomer = false;
         
-        // Force re-render
+        // Clear the NAICS component
+        setTimeout(() => {
+            const naicsComponent = this.template.querySelector('c-ri-_-naics-input');
+            if (naicsComponent && typeof naicsComponent.clearSearch === 'function') {
+                naicsComponent.clearSearch();
+            }
+        }, 100);
+        
+        // Force re-render to clear NAICS initial value
         this.accountData = { ...this.accountData };
         this.accountData.address = { ...this.accountData.address };
         
