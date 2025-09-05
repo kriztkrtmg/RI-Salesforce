@@ -93,6 +93,37 @@
     gap: 0.5rem;
 }
 
+/* Policy List Container with Scrolling */
+.policy-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 100%;
+    max-height: 120px; /* Height for approximately 2 items (2 * 50px + 1 * 0.5rem gap) */
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 8px; /* Space for scrollbar */
+}
+
+/* Custom scrollbar styling for policy list */
+.policy-list-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.policy-list-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.policy-list-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.policy-list-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
 .policy-pill {
     background-color: #e3f2fd;
     color: #1976d2;

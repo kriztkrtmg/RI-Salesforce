@@ -161,7 +161,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         this.accountData[name] = value;
         
         // Check for duplicate accounts when relevant fields change
-        if (['firstName', 'lastName', 'email', 'businessPhone', 'mobilePhone'].includes(name)) {
+        if (['firstName', 'lastName', 'email', 'businessPhone', 'mobilePhone', 'companyName'].includes(name)) {
             if (this.shouldCheckDuplicate()) {
                 this.checkForDuplicateAccount();
             } else {
@@ -191,8 +191,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
     }
 
     shouldCheckDuplicate() {
-        return this.accountData.firstName && 
-               this.accountData.lastName && 
+        return this.accountData.companyName && 
                (this.accountData.email || this.accountData.businessPhone || this.accountData.mobilePhone);
     }
 
