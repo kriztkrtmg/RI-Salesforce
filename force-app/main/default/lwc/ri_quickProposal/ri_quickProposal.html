@@ -1,7 +1,7 @@
 <!--
   @description       : HTML for the quick proposal component
   @author            : Binod
-  @last modified on  : 08-26-2025
+  @last modified on  : 09-04-2025
 -->
 <template>
 	<div>
@@ -184,20 +184,26 @@
 											<h2 class="slds-modal__title slds-hyphenate">Edit Proposal</h2>
 										</header>
 										<div class="slds-modal__content slds-p-around_medium">
-											<lightning-input
+											<lightning-record-picker
 												data-id="proposalEditCarrier"
-												name="proposalEditCarrier"
 												label="Issuing Carrier"
-												value={currentProposal.CarrierName}
-												disabled="true"
-											></lightning-input>
-											<lightning-input
+												placeholder="Search Carrier Account..."
+												object-api-name="Account"
+												value={proposalEditCarrier}
+												onchange={handleCarrierEditChange}
+												filter={carrierAccountFilterCriteria}
+												required
+											></lightning-record-picker>
+											<lightning-record-picker
 												data-id="proposalEditBillingCompany"
-												name="proposalEditBillingCompany"
 												label="Billing Company"
-												value={currentProposal.BillingCompanyName}
-												disabled="true"
-											></lightning-input>
+												placeholder="Search Billing Company Account..."
+												object-api-name="Account"
+												value={proposalEditBillingCompany}
+												onchange={handleBillingCompanyEditChange}
+												filter={billingCompanyAccountFilterCriteria}
+											></lightning-record-picker>
+
 											<lightning-input
 												data-id="proposalEditPremium"
 												name="proposalEditPremium"
