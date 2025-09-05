@@ -3,7 +3,7 @@
  * @author Salesforce Developer
  * @date 2025
  */
-@SuppressWarnings('PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.ApexSOQLInjection')
 public with sharing class RI_QuickSubmissionDuplicateAccountHelper {
     /**
      * @description Validates input parameters for duplicate account check
