@@ -53,6 +53,9 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     @api preselectedAccountId;
     @api preselectedAccount;
     @track selectedPolicy = null;
+    
+    // Selected policy message tracking
+    @track showSelectedPolicyMessage = false;
     @track policyFormKey = 0;
     @track selectedNaicsData = null;
     @track existingNaicsData = null; // Store existing NAICS data
@@ -107,18 +110,25 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         this.isLoadingPolicies = false;
         if (data) {
             // Filter policies to only show Prospective and Remarket record types
-            this.policies = data
-                .filter(policy => {
-                    const recordTypeName = policy.RecordType?.Name || '';
-                    const ccvPolicy = policy.CCV_Policy__c || false;
-                    return (recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket')) && !recordTypeName.includes('LOB')
-                           && ccvPolicy !== true;
-                })
-                .map(policy => ({
-                    ...policy,
-                    policyListItemClass: policy.Id === this.selectedPolicyId ? 'policy-list-item selected' : 'policy-list-item',
-                    selectedIcon: policy.Id === this.selectedPolicyId ? 'utility:check' : 'utility:chevronright'
-                }));
+            const filteredPolicies = data.filter(policy => {
+                const recordTypeName = policy.RecordType?.Name || '';
+                const ccvPolicy = policy.CCV_Policy__c || false;
+                return (recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket')) && !recordTypeName.includes('LOB')
+                       && ccvPolicy !== true;
+            });
+            
+            // Sort policies alphabetically by name
+            const sortedPolicies = filteredPolicies.sort((a, b) => {
+                const nameA = (a.Name || '').toLowerCase();
+                const nameB = (b.Name || '').toLowerCase();
+                return nameA.localeCompare(nameB);
+            });
+            
+            this.policies = sortedPolicies.map(policy => ({
+                ...policy,
+                policyListItemClass: policy.Id === this.selectedPolicyId ? 'policy-list-item selected' : 'policy-list-item',
+                selectedIcon: policy.Id === this.selectedPolicyId ? 'utility:check' : 'utility:chevronright'
+            }));
         } else if (error) {
             this.policies = [];
         } else if (!this.selectedAccountId) {
@@ -225,9 +235,12 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             // If clicking the same policy, deselect it
             if (this.selectedPolicyId === policyId) {
                 this.deselectPolicy();
+                this.showSelectedPolicyMessage = false;
             } else {
                 this.selectedPolicyId = policyId;
                 this.prefillPolicyForm();
+                // Show selected policy message after selecting a policy
+                this.showSelectedPolicyMessage = true;
             }
         }
     }
@@ -281,6 +294,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             this.selectedPolicyId = '';
             this.selectedPolicy = null;
             this.selectedNaicsData = null;
+            this.showSelectedPolicyMessage = false;
 
             // Update the policies array to remove selection
             this.policies = this.policies.map(policy => ({

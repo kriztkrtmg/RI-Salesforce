@@ -90,7 +90,14 @@ export default class RiDuplicateAccountCheck extends LightningElement {
                    && ccvPolicy !== true;
         });
         
-        return filteredPolicies.map(policy => ({
+        // Sort policies alphabetically by name
+        const sortedPolicies = filteredPolicies.sort((a, b) => {
+            const nameA = (a.Name || '').toLowerCase();
+            const nameB = (b.Name || '').toLowerCase();
+            return nameA.localeCompare(nameB);
+        });
+        
+        return sortedPolicies.map(policy => ({
             Id: policy.Id,
             displayText: policy.Name
         }));

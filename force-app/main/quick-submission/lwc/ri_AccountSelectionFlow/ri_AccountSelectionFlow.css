@@ -36,7 +36,7 @@
     width: 100%;
     display: flex;
     justify-content: flex-end;
-    padding-right: 40px;
+    padding: 0 40px;
     align-items: center;
     background-color: white;
     bottom: 2.4rem;
@@ -406,4 +406,40 @@ lightning-record-picker .slds-dropdown-trigger {
 .info-item .info-value .slds-text-color_weak {
     color: #706e6b;
     font-style: italic;
+}
+
+/* Selected Policy Message Styling */
+.selected-policy-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background-color: #e8f4fd;
+    border: 1px solid #0176d3;
+    border-radius: 4px;
+    margin-top: 1rem;
+    color: #0176d3;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.selected-policy-message .info-icon {
+    --slds-c-icon-color-foreground-default: #0176d3;
+}
+
+/* Bottom Navigation Message Styling */
+.selected-policy-message-bottom {
+    position: absolute;
+    left: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #0176d3;
+    font-size: 14px;
+    font-weight: 500;
+    max-width: 60%;
+}
+
+.selected-policy-message-bottom .info-icon {
+    --slds-c-icon-color-foreground-default: #0176d3;
 } 
