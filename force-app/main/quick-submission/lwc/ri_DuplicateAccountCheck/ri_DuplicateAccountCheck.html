@@ -64,15 +64,6 @@
                             <template for:each={policyList} for:item="policy">
                                 <div key={policy.Id} class="policy-item">
                                     <div class="policy-name">{policy.displayText}</div>
-                                    <div class="policy-action">
-                                        <span
-                                            class={policy.useButtonClass}
-                                            data-policy-id={policy.id}
-                                            onclick={handlePolicyPillClick}
-                                        >
-                                            Use
-                                        </span>
-                                    </div>
                                 </div>
                             </template>
                         </div>

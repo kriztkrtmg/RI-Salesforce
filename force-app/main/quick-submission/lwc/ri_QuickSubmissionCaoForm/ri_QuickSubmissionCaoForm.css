@@ -46,7 +46,7 @@
     width: 100%;
     display: flex;
     justify-content: flex-end;
-    padding-right: 40px;
+    padding: 0 40px;
     align-items: center;
     background-color: white;
     bottom: 2.4rem;
@@ -79,6 +79,28 @@
 .next-button:disabled {
     background-color: #6c757d;
     cursor: not-allowed;
+}
+
+.duplicate-warning-message {
+    position: absolute;
+    left: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #d32f2f;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.duplicate-warning-message .warning-icon {
+    --slds-c-icon-color-foreground-default: #d32f2f;
+}
+
+.button-container {
+    display: flex;
+    align-items: center;
 }
 
 .form-left {

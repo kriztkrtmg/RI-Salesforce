@@ -5,6 +5,10 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
     @track accountRecord;
     @track policyRecord;
     @track entryMode = 'manual';
+    
+    // Preselected account properties
+    @track preselectedAccountId = null;
+    @track preselectedAccount = null;
 
     get isAccountSelectionMode() {
         return this.entryMode === 'existing';
@@ -24,6 +28,9 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
 
     handleManualTabClick() {
         this.entryMode = 'manual';
+        // Clear preselected account data when switching to manual mode
+        this.preselectedAccountId = null;
+        this.preselectedAccount = null;
         this.focusActiveTab();
     }
 
@@ -47,6 +54,18 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         this.accountRecord = event.detail.account;
         this.policyRecord = event.detail.policy;
         this.confirmCAOComplete();
+    }
+
+    handleSwitchToAccountSelection(event) {
+        console.log('Switching to account selection with preselected account:', event.detail);
+        
+        // Set the preselected account data
+        this.preselectedAccountId = event.detail.preselectedAccountId;
+        this.preselectedAccount = event.detail.preselectedAccount;
+        
+        // Switch to account selection tab
+        this.entryMode = 'existing';
+        this.focusActiveTab();
     }
 
     confirmCAOComplete() {

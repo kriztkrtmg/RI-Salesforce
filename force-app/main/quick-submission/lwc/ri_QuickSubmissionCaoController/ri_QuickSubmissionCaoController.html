@@ -37,6 +37,8 @@
                 <div class="content-section">
                     <h2 class="section-heading">Select an existing account</h2>
                     <c-ri-_-account-selection-flow
+                        preselected-account-id={preselectedAccountId}
+                        preselected-account={preselectedAccount}
                         onaccountselectioncomplete={handleAccountSelectionComplete}
                     ></c-ri-_-account-selection-flow>
                 </div>
@@ -47,6 +49,7 @@
                     <c-ri-_-quick-submission-cao-form
                         oncaoformcomplete={handleCaoFormComplete}
                         onshowtoast={handleShowToast}
+                        onswitchtoaccountselection={handleSwitchToAccountSelection}
                     ></c-ri-_-quick-submission-cao-form>
                 </div>
             </template>

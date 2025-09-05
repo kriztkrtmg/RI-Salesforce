@@ -8,9 +8,10 @@ export default class RiDuplicateAccountCheck extends LightningElement {
     // Account selection tracking
     @track isAccountSelected = false;
     
-    // Policy selection tracking
+    // Policy selection tracking (for compatibility)
     @track selectedPolicyId = null;
     @track selectedPolicy = null;
+    
 
     handleAccountPillClick() {
         if (this.isAccountSelected) {
@@ -24,10 +25,11 @@ export default class RiDuplicateAccountCheck extends LightningElement {
         this.isAccountSelected = true;
         console.log('Account selected:', this.duplicateAccount);
         
-        // Dispatch event to parent component to prefill account fields
-        this.dispatchEvent(new CustomEvent('accountselected', {
+        // Dispatch event to parent component to open account selection flow
+        this.dispatchEvent(new CustomEvent('openaccountselection', {
             detail: { 
-                selectedAccount: this.duplicateAccount
+                preselectedAccountId: this.duplicateAccount.Id,
+                preselectedAccount: this.duplicateAccount
             }
         }));
     }
@@ -36,65 +38,10 @@ export default class RiDuplicateAccountCheck extends LightningElement {
         this.isAccountSelected = false;
         console.log('Account deselected');
         
-        // Clear policy selection when account is deselected
-        this.selectedPolicyId = null;
-        this.selectedPolicy = null;
-        
         // Dispatch event to parent component to clear all fields
         this.dispatchEvent(new CustomEvent('accountdeselected'));
     }
 
-    handlePolicyPillClick(event) {
-        // Only allow policy selection if account is selected
-        if (!this.isAccountSelected) {
-            console.log('Cannot select policy: account not selected');
-            return;
-        }
-        
-        const policyId = event.currentTarget.dataset.policyId;
-        if (policyId) {
-            // If clicking the same policy, deselect it
-            if (this.selectedPolicyId === policyId) {
-                this.deselectPolicy();
-            } else {
-                this.selectedPolicyId = policyId;
-                this.selectPolicy();
-            }
-        }
-    }
-
-    selectPolicy() {
-        try {
-            // Find the selected policy from the duplicatePolicies array
-            const selectedPolicy = this.duplicatePolicies.find(policy => policy && policy.Id === this.selectedPolicyId);
-
-            if (!selectedPolicy) {
-                console.error('Selected policy not found');
-                return;
-            }
-
-            this.selectedPolicy = selectedPolicy;
-            console.log('Selected policy:', this.selectedPolicy);
-            
-            // Dispatch event to parent component with policy data only
-            this.dispatchEvent(new CustomEvent('policyselected', {
-                detail: { 
-                    selectedPolicy: this.selectedPolicy
-                }
-            }));
-        } catch (error) {
-            console.error('Error selecting policy:', error);
-        }
-    }
-
-    deselectPolicy() {
-        this.selectedPolicyId = null;
-        this.selectedPolicy = null;
-        console.log('Policy deselected');
-        
-        // Dispatch event to parent component
-        this.dispatchEvent(new CustomEvent('policydeselected'));
-    }
 
     get duplicateAccountDisplay() {
         if (!this.duplicateAccount) return null;
@@ -132,34 +79,21 @@ export default class RiDuplicateAccountCheck extends LightningElement {
     get policyList() {
         if (!this.duplicatePolicies || this.duplicatePolicies.length === 0) return [];
         
-        return this.duplicatePolicies.map(policy => ({
-            id: policy.Id,
-            name: policy.Name,
-            expirationDate: policy.VRNA__Expiration_Date__c || 'N/A',
-            displayText: this.formatPolicyDisplay(policy),
-            isSelected: this.selectedPolicyId === policy.Id,
-            useButtonClass: this.isAccountSelected 
-                ? (this.selectedPolicyId === policy.Id ? 'policy-use-button selected' : 'policy-use-button')
-                : 'policy-use-button disabled'
-        }));
-    }
-
-    formatPolicyDisplay(policy) {
-        const policyType = policy.VRNA__Policy_Type__c;
-        const expirationDate = policy.VRNA__Expiration_Date__c;
+        // Filter policies to only show Prospective and Remarket record types (excluding LOB) and exclude CCV policies
+        const filteredPolicies = this.duplicatePolicies.filter(policy => {
+            const recordTypeName = policy.RecordType?.Name || '';
+            const ccvPolicy = policy.CCV_Policy__c || false;
+            
+            // Apply the same filter as in account selection flow
+            return (recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket')) 
+                   && !recordTypeName.includes('LOB')
+                   && ccvPolicy !== true;
+        });
         
-        if (expirationDate) {
-            // Format the date to be more readable
-            const date = new Date(expirationDate);
-            const formattedDate = date.toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-            });
-            return `${policyType}: ${formattedDate}`;
-        } else {
-            return `Exp: N/A`;
-        }
+        return filteredPolicies.map(policy => ({
+            Id: policy.Id,
+            displayText: policy.Name
+        }));
     }
 
     // Method to check if a specific policy is selected

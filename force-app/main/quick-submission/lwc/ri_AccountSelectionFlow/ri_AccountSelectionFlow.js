@@ -1,4 +1,4 @@
-import { LightningElement, track, wire } from 'lwc';
+import { LightningElement, track, wire, api } from 'lwc';
 import { getRecord, updateRecord } from "lightning/uiRecordApi";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
@@ -48,6 +48,10 @@ const COMMON_ACCOUNT_FIELDS = [
 export default class RiAccountSelectionFlow extends NavigationMixin(LightningElement) {
     @track selectedAccountId;
     @track selectedPolicyId;
+    
+    // Preselected account support
+    @api preselectedAccountId;
+    @api preselectedAccount;
     @track selectedPolicy = null;
     @track policyFormKey = 0;
     @track selectedNaicsData = null;
@@ -79,7 +83,9 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
     @wire(getRecord, { recordId: "$selectedAccountId", fields: COMMON_ACCOUNT_FIELDS })
     wiredAccount({ data, error }) {
+        console.log('Account wire method triggered with selectedAccountId:', this.selectedAccountId);
         if (data) {
+            console.log('Account data loaded:', data);
             this.account = data; // Store the full account record
             this.accountDetails = this.processAccountData(data);
             this.setExistingNaicsData(data); // Set existing NAICS data
@@ -120,6 +126,15 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             this.policies = [];
         } else {
             this.policies = [];
+        }
+    }
+
+    connectedCallback() {
+        // If a preselected account is provided, automatically select it
+        if (this.preselectedAccountId) {
+            this.selectedAccountId = this.preselectedAccountId;
+            console.log('Preselected account loaded:', this.preselectedAccountId);
+            console.log('Account selection flow - selectedAccountId set to:', this.selectedAccountId);
         }
     }
 
@@ -363,6 +378,11 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         } finally {
             this.isLoading = false;
         }
+    }
+
+    handleCancel() {
+        // Dispatch cancel event to parent component
+        this.dispatchEvent(new CustomEvent('cancel'));
     }
 
     get emailLink() {

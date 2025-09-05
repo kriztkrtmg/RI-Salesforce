@@ -9,18 +9,21 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
     // Duplicate account tracking properties
     @track duplicateAccount = null;
     @track duplicatePolicies = [];
-    @track selectedPolicyId = null;
-    @track selectedPolicy = null;
     
-    // Track selected duplicate account and policy for updates
-    @track selectedDuplicateAccountId = null;
-    @track selectedDuplicatePolicyId = null;
+    // Account selection flow properties
+    @track preselectedAccountId = null;
+    @track preselectedAccount = null;
 
     get lobOptions() {
-        return [
-            { label: 'Personal', value: 'Personal' },
-            { label: 'Commercial', value: 'Commercial' }
-        ];
+        try {
+            return [
+                { label: 'Personal', value: 'Personal' },
+                { label: 'Commercial', value: 'Commercial' }
+            ];
+        } catch (error) {
+            console.error('Error in lobOptions getter:', error);
+            return [];
+        }
     }
 
     get isPersonal() {
@@ -35,9 +38,18 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         return this.selectedLOB;
     }
 
+    get isSaveButtonDisabled() {
+        // Disable button if there's a duplicate account found
+        return this.hasDuplicate;
+    }
+
     handleLOBSelected(event) {
-        this.selectedLOB = event.detail;
-        this.clearDuplicateInfo();
+        try {
+            this.selectedLOB = event.detail;
+            this.clearDuplicateInfo();
+        } catch (error) {
+            console.error('Error in handleLOBSelected:', error);
+        }
     }
 
     clearDuplicateInfo() {
@@ -74,109 +86,32 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         });
     }
 
-    handleAccountSelected(event) {
-        const selectedAccount = event.detail.selectedAccount;
-        console.log('Account selected in CAO form:', selectedAccount);
+
+    handleOpenAccountSelection(event) {
+        console.log('Redirecting to account selection with preselected account:', event.detail);
         
-        // Store the selected duplicate account ID for updates
-        this.selectedDuplicateAccountId = selectedAccount.Id;
+        // Set the preselected account data
+        this.preselectedAccountId = event.detail.preselectedAccountId;
+        this.preselectedAccount = event.detail.preselectedAccount;
         
-        // Prefill contact information fields
-        this.prefillContactFields(selectedAccount);
+        // Redirect to account selection tab
+        this.redirectToAccountSelection();
     }
 
-    handleAccountDeselected() {
-        console.log('Account deselected in CAO form');
-        
-        // Clear duplicate account and policy IDs
-        this.selectedDuplicateAccountId = null;
-        this.selectedDuplicatePolicyId = null;
-        
-        // Clear all contact and policy fields
-        this.clearAllFields();
+    redirectToAccountSelection() {
+        // Dispatch event to parent component to switch to account selection tab
+        // with the preselected account data
+        this.dispatchEvent(new CustomEvent('switchtoaccountselection', {
+            detail: {
+                preselectedAccountId: this.preselectedAccountId,
+                preselectedAccount: this.preselectedAccount
+            }
+        }));
     }
 
-    handlePolicySelected(event) {
-        this.selectedPolicy = event.detail.selectedPolicy;
-        console.log('Policy selected in CAO form:', this.selectedPolicy);
-        
-        // Store the selected duplicate policy ID for updates
-        this.selectedDuplicatePolicyId = this.selectedPolicy.Id;
-        
-        // Prefill policy detail fields
-        this.prefillPolicyFields(this.selectedPolicy);
-    }
 
-    prefillContactFields(account) {
-        if (!account) return;
-        
-        // Get the current form component (Personal or Commercial)
-        let currentForm = null;
-        if (this.isPersonal) {
-            currentForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
-        } else if (this.isCommercial) {
-            currentForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
-        }
-        
-        if (currentForm && typeof currentForm.prefillContactFields === 'function') {
-            currentForm.prefillContactFields(account);
-        }
-    }
 
-    prefillPolicyFields(policy) {
-        if (!policy) return;
-        
-        // Get the current form component (Personal or Commercial) and prefill policy fields through it
-        let currentForm = null;
-        if (this.isPersonal) {
-            currentForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
-        } else if (this.isCommercial) {
-            currentForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
-        }
-        
-        if (currentForm && typeof currentForm.prefillPolicyFields === 'function') {
-            currentForm.prefillPolicyFields(policy);
-        }
-    }
 
-    handlePolicyDeselected() {
-        this.selectedPolicy = null;
-        console.log('Policy deselected in CAO form');
-        
-        // Clear policy fields but keep account fields
-        this.clearPolicyFieldsOnly();
-    }
-
-    clearPolicyFieldsOnly() {
-        // Get the current form component (Personal or Commercial) and clear policy fields through it
-        let currentForm = null;
-        if (this.isPersonal) {
-            currentForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
-        } else if (this.isCommercial) {
-            currentForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
-        }
-        
-        if (currentForm && typeof currentForm.clearPolicyFields === 'function') {
-            currentForm.clearPolicyFields();
-        }
-    }
-
-    clearAllFields() {
-        // Clear contact fields
-        let currentForm = null;
-        if (this.isPersonal) {
-            currentForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
-        } else if (this.isCommercial) {
-            currentForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
-        }
-        
-        if (currentForm && typeof currentForm.clearContactFields === 'function') {
-            currentForm.clearContactFields();
-        }
-        
-        // Clear policy fields
-        this.clearPolicyFieldsOnly();
-    }
 
     async handleSubmit(event) {
         event.preventDefault();

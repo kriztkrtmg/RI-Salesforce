@@ -20,7 +20,6 @@
                         <c-ri-_-quick-submission-personal-form
                             default-value={personalFormData}
                             onduplicatecheck={handleFormDuplicateCheck}
-                            selected-policy-data={selectedPolicy}
                         ></c-ri-_-quick-submission-personal-form>
                     </template>
 
@@ -28,7 +27,6 @@
                         <c-ri-_-quick-submission-commercial-form
                             default-value={commercialFormData}
                             onduplicatecheck={handleFormDuplicateCheck}
-                            selected-policy-data={selectedPolicy}
                         ></c-ri-_-quick-submission-commercial-form>
                     </template>
                 </div>
@@ -40,22 +38,27 @@
                     has-duplicate={hasDuplicate}
                     duplicate-account={duplicateAccount}
                     duplicate-policies={duplicatePolicies}
-                    onaccountselected={handleAccountSelected}
-                    onaccountdeselected={handleAccountDeselected}
-                    onpolicyselected={handlePolicySelected}
-                    onpolicydeselected={handlePolicyDeselected}
+                    onopenaccountselection={handleOpenAccountSelection}
                 ></c-ri-_-duplicate-account-check>
             </div>
         </div>
         <div class="bottom-navigation">
-            <template if:false={isLoading}>
-                <button class="next-button" type="submit">
-                    Save and Continue
-                </button>
+            <template if:true={hasDuplicate}>
+                <div class="duplicate-warning-message">
+                    <lightning-icon icon-name="utility:warning" size="x-small" class="warning-icon"></lightning-icon>
+                    <span>Please use the existing account or resolve the duplicate before proceeding.</span>
+                </div>
             </template>
-            <template if:true={isLoading}>
-                <button class="next-button" disabled>Saving...</button>
-            </template>
+            <div class="button-container">
+                <template if:false={isLoading}>
+                    <button class="next-button" type="submit" disabled={isSaveButtonDisabled}>
+                        Save and Continue
+                    </button>
+                </template>
+                <template if:true={isLoading}>
+                    <button class="next-button" disabled>Saving...</button>
+                </template>
+            </div>
         </div>
     </form>
 </template>
