@@ -378,7 +378,7 @@ lightning-record-picker .slds-dropdown-trigger {
 /* Ensure the component itself doesn't constrain */
 :host {
     overflow: visible !important;
-} 
+}
 
 /* NAICS Input Container Styling */
 .naics-input-container {
@@ -402,4 +402,4 @@ lightning-record-picker .slds-dropdown-trigger {
 .info-item .info-value .slds-text-color_weak {
     color: #706e6b;
     font-style: italic;
-} 
+}

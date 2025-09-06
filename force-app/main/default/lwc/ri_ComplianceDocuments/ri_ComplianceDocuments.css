@@ -5,6 +5,30 @@
   margin-bottom: 6rem;
 }
 
+.header-section {
+  margin-bottom: 1rem;
+}
+
+.document-section {
+  margin-bottom: 0.5rem;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.document-count {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #6c757d;
+}
+
 .main-content {
   display: flex;
   flex-direction: row;
@@ -15,7 +39,7 @@
   flex: 2;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1rem;
 }
 
 .page-title {
@@ -33,6 +57,29 @@
 
 .document-table-container {
   flex: 1;
+  max-height: 180px; /* Show approximately 3 rows */
+  overflow-y: auto;
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+}
+
+/* Custom scrollbar styling */
+.document-table-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.document-table-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.document-table-container::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.document-table-container::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
 }
 
 .document-table {
@@ -42,9 +89,17 @@
   box-shadow: 0 0 1px rgba(0, 0, 0, 0.5);
 }
 
+/* Sticky header for scrollable table */
+.document-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: #f8f9fa;
+}
+
 .document-table th {
   background-color: #f8f9fa;
-  padding: 1rem;
+  padding: 0.5rem 0.75rem;
   text-align: left;
   font-weight: 600;
   color: #495057;
@@ -52,7 +107,7 @@
 }
 
 .document-table td {
-  padding: 1rem;
+  padding: 0.5rem 0.75rem;
   border-bottom: 1px solid #f1f3f4;
   vertical-align: middle;
   text-align: left;

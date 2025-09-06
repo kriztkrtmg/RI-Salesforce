@@ -52,9 +52,6 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   // }>
   @track eSignRequestedDocuments = [];
 
-  // Documents requested from the customer
-  @track customerFacingDocuments = [];
-
   // Additional documents requested (not from document requirements)
   // Type: Array<{
   //   name: string,         // Document name entered by user
@@ -310,6 +307,55 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       return 0;
     }
     return this.allDocumentTypes.length;
+  }
+
+  // Required documents (both customer facing and non-customer facing)
+  get requiredDocuments() {
+    if (!this.allDocumentTypes || this.allDocumentTypes.length === 0) {
+      return [];
+    }
+    return this.allDocumentTypes.filter(doc => doc.isRequired);
+  }
+
+  get requiredDocumentsCount() {
+    return this.requiredDocuments.length;
+  }
+
+  // Customer facing documents (non-required only)
+  get customerFacingDocuments() {
+    if (!this.allDocumentTypes || this.allDocumentTypes.length === 0) {
+      return [];
+    }
+    return this.allDocumentTypes.filter(doc => doc.isCustomerFacing && !doc.isRequired);
+  }
+
+  get customerFacingDocumentsCount() {
+    return this.customerFacingDocuments.length;
+  }
+
+  // Non-customer facing documents (non-required only)
+  get nonCustomerFacingDocuments() {
+    if (!this.allDocumentTypes || this.allDocumentTypes.length === 0) {
+      return [];
+    }
+    return this.allDocumentTypes.filter(doc => !doc.isCustomerFacing && !doc.isRequired);
+  }
+
+  get nonCustomerFacingDocumentsCount() {
+    return this.nonCustomerFacingDocuments.length;
+  }
+
+  // Boolean getters for template conditional rendering
+  get hasRequiredDocuments() {
+    return this.requiredDocuments && this.requiredDocuments.length > 0;
+  }
+
+  get hasCustomerFacingDocuments() {
+    return this.customerFacingDocuments && this.customerFacingDocuments.length > 0;
+  }
+
+  get hasNonCustomerFacingDocuments() {
+    return this.nonCustomerFacingDocuments && this.nonCustomerFacingDocuments.length > 0;
   }
 
   @api

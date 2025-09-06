@@ -2,7 +2,7 @@
   @description       : LWC for Account Selection Flow
   @author            : Sankalpa KC
   @group             : Quick Submission
-  @last modified on  : 09-02-2025
+  @last modified on  : 09-06-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -11,8 +11,8 @@
             <div class="form-section">
                 <div class="form-row slds-p_medium">
                     <lightning-record-picker
-                        label="Select Account"
-                        placeholder="Search for an account..."
+                        label="Search for the existing Account"
+                        placeholder="Enter the name of the existing account to search...."
                         object-api-name="Account"
                         value={selectedAccountId}
                         onchange={handleAccountSelectionChange}

@@ -67,6 +67,55 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Billing Information -->
+            <template if:true={hasBillingData}>
+                <div class="info-section">
+                    <h4 class="section-title">Billing Details</h4>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">BILLING TYPE</span>
+                            <span class="info-value">{billingType}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">BILLING FREQUENCY</span>
+                            <span class="info-value">{billingFrequency}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">INITIAL PREMIUM</span>
+                            <span class="info-value">
+                                <lightning-formatted-number
+                                    value={policyInitialPremium}
+                                    format-style="currency"
+                                    currency-code="USD"
+                                    minimum-fraction-digits="2"
+                                    maximum-fraction-digits="2">
+                                </lightning-formatted-number>
+                            </span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">AMOUNT COLLECTED</span>
+                            <span class="info-value">{initialAmountCollected}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">BILLED VIA BROKER</span>
+                            <span class="info-value">{billedViaBroker}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">AGENCY CODE</span>
+                            <span class="info-value">{agencyCode}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">PAYMENT METHOD</span>
+                            <span class="info-value">{paymentMethod}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">PAY MODE</span>
+                            <span class="info-value">{payMode}</span>
+                        </div>
+                    </div>
+                </div>
+            </template>
         </div>
     </div>
 </template>

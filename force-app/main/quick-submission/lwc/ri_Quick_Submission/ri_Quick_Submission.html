@@ -1,6 +1,46 @@
+<!--
+  @description       : Master LWC for Quick Submission
+  @author            : Naabin Shrestha
+  @group             : Quick Submission
+  @last modified on  : 09-06-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <div class="quick-submission-container">
-        <!-- Step 1: CAO -->
+        <!-- Step Indicator Header -->
+        <div class="slds-card slds-m-bottom_medium">
+            <div class="slds-card__body slds-card__body_inner">
+                <div class="slds-grid slds-grid_align-spread slds-wrap">
+                    <div class="slds-col slds-grow">
+                        <div class="slds-grid slds-grid_vertical-align-center slds-gap_medium">
+                            <h2 class="slds-text-heading_large slds-m-bottom_none">Quick Submission </h2>
+                        </div>
+                        <span class="slds-text-heading_small slds-text-color_weak slds-m-top_x-small">{currentStepName}</span>
+                    </div>
+                    <div class="slds-col slds-no-flex">
+                        <div class="step-indicator slds-m-top_small">
+                            <template for:each={stepIndicatorData} for:item="step">
+                                <div key={step.name} class="step-dot" data-current={step.isCurrent} data-active={step.isActive}>
+                                    <template if:true={step.isActive}>
+                                        <template if:true={step.isCurrent}>
+                                            <span class="step-number current">{step.stepNumber}</span>
+                                        </template>
+                                        <template if:false={step.isCurrent}>
+                                            <span class="step-checkmark">✓</span>
+                                        </template>
+                                    </template>
+                                    <template if:false={step.isActive}>
+                                        <span class="step-number">{step.stepNumber}</span>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step Content -->
         <div class="step-content">
             <template if:true={isStepCAO}>
                 <c-ri-_-quick-submission-cao-controller

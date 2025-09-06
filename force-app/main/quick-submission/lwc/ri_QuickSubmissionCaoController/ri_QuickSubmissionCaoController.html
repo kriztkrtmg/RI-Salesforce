@@ -1,30 +1,37 @@
+<!--
+  @description       : LWC for Account and Policy Selection in Quick Submission Flow
+  @author            : Naabin Shrestha
+  @group             : Quick Submission
+  @last modified on  : 09-06-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <div class="cao-controller-container">
         <div class="tab-navigation slds-border_bottom">
             <div class="tab-container">
-                <button 
+                <button
                     class={manualTabClass}
                     onclick={handleManualTabClick}
                     aria-selected={isManualEntryMode}
                     role="tab"
                 >
-                    <lightning-icon 
-                        icon-name="utility:add" 
-                        size="small" 
+                    <lightning-icon
+                        icon-name="utility:add"
+                        size="small"
                         class="tab-icon slds-m-right_x-small"
                     ></lightning-icon>
                     <span class="tab-label">Create New Account</span>
                 </button>
-                
-                <button 
+
+                <button
                     class={existingTabClass}
                     onclick={handleExistingTabClick}
                     aria-selected={isAccountSelectionMode}
                     role="tab"
                 >
-                    <lightning-icon 
-                        icon-name="utility:search" 
-                        size="small" 
+                    <lightning-icon
+                        icon-name="utility:search"
+                        size="small"
                         class="tab-icon slds-m-right_x-small"
                     ></lightning-icon>
                     <span class="tab-label">Select Existing Account</span>
@@ -35,13 +42,12 @@
         <div class="tab-content" role="tabpanel">
             <template if:true={isAccountSelectionMode}>
                 <div class="content-section">
-                    <h2 class="section-heading">Select an existing account</h2>
                     <c-ri-_-account-selection-flow
                         onaccountselectioncomplete={handleAccountSelectionComplete}
                     ></c-ri-_-account-selection-flow>
                 </div>
             </template>
-            
+
             <template if:true={isManualEntryMode}>
                 <div class="content-section">
                     <c-ri-_-quick-submission-cao-form

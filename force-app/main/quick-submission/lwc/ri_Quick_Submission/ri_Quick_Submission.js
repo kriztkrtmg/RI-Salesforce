@@ -11,6 +11,38 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     @track policy = null;
     @track documents = null;
 
+    // Step configuration
+    get stepNames() {
+        return [
+            'Account & Policy Details',
+            'Billing Details',
+            'Manage Documents',
+            'Submission Summary'
+        ];
+    }
+
+    get totalSteps() {
+        return this.stepNames.length;
+    }
+
+    get currentStepName() {
+        return this.stepNames[this.currentStepIndex] || '';
+    }
+
+    get currentStepNumber() {
+        return this.currentStepIndex + 1;
+    }
+
+    get stepIndicatorData() {
+        return this.stepNames.map((stepName, index) => ({
+            name: stepName,
+            index: index,
+            stepNumber: index + 1,
+            isActive: index <= this.currentStepIndex,
+            isCurrent: index === this.currentStepIndex
+        }));
+    }
+
     get isStepCAO() {
         return this.currentStepIndex === 0;
     }
