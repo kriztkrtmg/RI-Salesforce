@@ -57,7 +57,7 @@
 
 .document-table-container {
   flex: 1;
-  max-height: 150px; /* Show ~3 rows with tighter padding */
+  max-height: 140px; /* Show ~3 rows with tighter padding */
   overflow-y: auto; /* Re-enabled with proper modal z-index */
   border: 1px solid #e5e5e5;
   border-radius: 4px;
