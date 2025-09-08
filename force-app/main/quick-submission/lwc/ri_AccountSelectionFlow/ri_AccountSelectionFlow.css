@@ -1,6 +1,6 @@
 .form-container {
     max-width: 800px;
-    margin-bottom: 80px;
+    margin-bottom: 40px;
 }
 
 /* Side-by-side layout for account and policy sections */
@@ -443,3 +443,8 @@ lightning-record-picker .slds-dropdown-trigger {
 .selected-policy-message-bottom .info-icon {
     --slds-c-icon-color-foreground-default: #0176d3;
 } 
+
+
+.account-selection-card .form-container {
+    margin-bottom: 0 !important;
+}

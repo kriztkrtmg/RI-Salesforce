@@ -57,12 +57,20 @@
     width: 100% !important;
 }
 
-.account-selection-card
-{
-    height: auto;
+.account-selection-card {
+    margin-bottom: 1rem;
+    background: white;
+    min-height: 120px;
+    border: 1px solid #c9c9c9;
+
 }
 
 .slds-card__header
 {
     padding-top:15px;
 }
+
+.account-selection-card .form-container {
+    margin-bottom: 0 !important;
+}
+

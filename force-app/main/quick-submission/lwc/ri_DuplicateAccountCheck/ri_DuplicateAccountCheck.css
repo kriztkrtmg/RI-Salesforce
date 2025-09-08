@@ -6,7 +6,8 @@
     border: 1px solid #ffeaa7;
     border-radius: 8px;
     padding: 1.5rem;
-    margin-top: 147px
+    margin-top: 147px;
+    position: fixed;
 }
 
 .alert-header {
