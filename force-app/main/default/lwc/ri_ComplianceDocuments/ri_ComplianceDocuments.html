@@ -18,7 +18,13 @@
                             <span class="document-count">({requiredDocumentsCount})</span>
                         </h3>
                     <div class="document-table-container">
-                        <table class="document-table">
+                        <table class="document-table slds-table slds-table_fixed-layout">
+                            <colgroup>
+                                <col class="col-type" />
+                                <col class="col-status" />
+                                <col class="col-last-action" />
+                                <col class="col-next-step" />
+                            </colgroup>
                             <thead>
                                 <tr>
                                     <th>Document Type</th>
@@ -78,7 +84,7 @@
                                                     </c-ri-_-compliance-documents-e-sign>
                                                 </template>
                                                 <template if:false={document.isESignRequested}>
-                                                    <label class="slds-button slds-button_neutral slds-button_small">
+                                                    <label class="slds-badge slds-badge_lightest clickable-upload-pill">
                                                         <input
                                                             type="file"
                                                             hidden
@@ -109,7 +115,13 @@
                             <span class="document-count">({customerFacingDocumentsCount})</span>
                         </h3>
                     <div class="document-table-container">
-                        <table class="document-table">
+                        <table class="document-table slds-table slds-table_fixed-layout">
+                            <colgroup>
+                                <col class="col-type" />
+                                <col class="col-status" />
+                                <col class="col-last-action" />
+                                <col class="col-next-step" />
+                            </colgroup>
                             <thead>
                                 <tr>
                                     <th>Document Type</th>
@@ -166,7 +178,7 @@
                                                     </c-ri-_-compliance-documents-e-sign>
                                                 </template>
                                                 <template if:false={document.isESignRequested}>
-                                                    <label class="slds-button slds-button_neutral slds-button_small">
+                                                    <label class="slds-badge slds-badge_lightest clickable-upload-pill">
                                                         <input
                                                             type="file"
                                                             hidden
@@ -197,7 +209,13 @@
                             <span class="document-count">({nonCustomerFacingDocumentsCount})</span>
                         </h3>
                     <div class="document-table-container">
-                        <table class="document-table">
+                        <table class="document-table slds-table slds-table_fixed-layout">
+                            <colgroup>
+                                <col class="col-type" />
+                                <col class="col-status" />
+                                <col class="col-last-action" />
+                                <col class="col-next-step" />
+                            </colgroup>
                             <thead>
                                 <tr>
                                     <th>Document Type</th>
@@ -250,7 +268,7 @@
                                                     </c-ri-_-compliance-documents-e-sign>
                                                 </template>
                                                 <template if:false={document.isESignRequested}>
-                                                    <label class="slds-button slds-button_neutral slds-button_small">
+                                                    <label class="slds-badge slds-badge_lightest clickable-upload-pill">
                                                         <input
                                                             type="file"
                                                             hidden
