@@ -101,6 +101,7 @@ public class RI_RenewPolicyScheduler_TEST {
      * @param department Department (e.g., 'Personal', 'Commercial')
      * @return VRNA__Policy__c configured policy
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private static VRNA__Policy__c createBasicPolicy(
         Id accountId,
         Id recordTypeId,
