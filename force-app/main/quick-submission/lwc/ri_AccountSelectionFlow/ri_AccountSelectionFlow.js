@@ -252,6 +252,9 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         } else {
             this.isLoadingPolicies = true;
             
+            // Clear duplicate info when account is selected
+            this.clearDuplicateInfo();
+            
             // Dispatch event to parent when account is selected
             this.dispatchEvent(new CustomEvent('accountselected', {
                 detail: {
@@ -591,5 +594,16 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         return true;
     }
 
+    // Method to clear duplicate info when account is selected
+    clearDuplicateInfo() {
+        // Dispatch event to parent to clear duplicate info
+        this.dispatchEvent(new CustomEvent('clearduplicateinfo', {
+            detail: {
+                hasDuplicate: false,
+                duplicateAccount: null,
+                duplicatePolicies: []
+            }
+        }));
+    }
 
 }

@@ -44,6 +44,15 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         // Clear previous records when account changes
         this.accountRecord = null;
         this.policyRecord = null;
+        
+        // Clear duplicate information when account is selected
+        this.dispatchEvent(new CustomEvent('duplicatedata', {
+            detail: {
+                hasDuplicate: false,
+                duplicateAccount: null,
+                duplicatePolicies: []
+            }
+        }));
     }
 
     handleAccountDeselected(event) {
@@ -80,6 +89,16 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         this.confirmCAOComplete();
     }
 
+    handleClearDuplicateInfo(event) {
+        // Dispatch event to parent to clear duplicate info
+        this.dispatchEvent(new CustomEvent('duplicatedata', {
+            detail: {
+                hasDuplicate: false,
+                duplicateAccount: null,
+                duplicatePolicies: []
+            }
+        }));
+    }
 
     confirmCAOComplete() {
         this.dispatchEvent(new CustomEvent('caocomplete', {
