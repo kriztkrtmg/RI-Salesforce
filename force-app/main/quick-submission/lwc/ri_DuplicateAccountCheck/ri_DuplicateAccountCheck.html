@@ -10,7 +10,7 @@
                 ></lightning-icon>
                 <h4 class="alert-title">Account Already Exists</h4>
             </div>
-            <p class="alert-message">An account with these details already exists in the system.</p>
+            <p class="alert-message">{alertMessage}</p>
 
             <div class="existing-account-details">
                 <h5 class="details-title">Existing Account Details:</h5>
@@ -52,7 +52,7 @@
 
                 <!-- Use This Account Pill - Now below the details -->
                 <div class="account-selection-section">
-                    <span class={accountPillClass} onclick={handleAccountPillClick}>
+                    <span class={accountPillClass} onclick={handleAccountPillClick} data-disabled={isUseAccountButtonDisabled}>
                         Use This Account
                     </span>
                 </div>

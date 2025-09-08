@@ -1,7 +1,7 @@
 /**
  * @description Service class that handles the creation and processing of Quick Submissions
  */
-public with sharing class RI_QuickSubmissionService {
+public without sharing class RI_QuickSubmissionService {
     /**
      * @description Creates Account, Contact, Policy, and Opportunity records for Quick Submission flow
      * @param payload - CAOSubmissionPayload containing all form data

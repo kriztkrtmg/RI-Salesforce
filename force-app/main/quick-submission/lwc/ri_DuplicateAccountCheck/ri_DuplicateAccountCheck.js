@@ -1,4 +1,7 @@
-import { LightningElement, api, track } from 'lwc';
+import { LightningElement, api, track, wire } from 'lwc';
+import { getRecord } from 'lightning/uiRecordApi';
+import USER_ID from '@salesforce/user/Id';
+import USER_NAME from '@salesforce/schema/User.Name';
 
 export default class RiDuplicateAccountCheck extends LightningElement {
     @api hasDuplicate = false;
@@ -8,15 +11,52 @@ export default class RiDuplicateAccountCheck extends LightningElement {
     // Account selection tracking
     @track isAccountSelected = false;
     
+    // Current user information
+    @track currentUser = null;
+    
     // Policy selection tracking (for compatibility)
     @track selectedPolicyId = null;
     @track selectedPolicy = null;
     @track policyExists = false;
+
+    // Wire service to get current user information
+    @wire(getRecord, { recordId: USER_ID, fields: [USER_NAME] })
+    wiredUser(result) {
+        if (result.data) {
+            this.currentUser = result.data;
+        } else if (result.error) {
+            console.error('Error loading user:', result.error);
+        }
+    }
     
 
+    // Permission check getters
+    get hasPermissionToUseAccount() {
+        if (!this.duplicateAccount || !this.currentUser) return false;
+        
+        const duplicateProducerId = this.duplicateAccount.VRNA__Primary_Producer__c;
+        const currentUserId = USER_ID;
+        
+        return duplicateProducerId === currentUserId;
+    }
+
+    get alertMessage() {
+        if (this.hasPermissionToUseAccount) {
+            return 'An account with these details already exists in the system.';
+        } else {
+            return 'This account already exists and may belong to another producer. Update fields if necessary.';
+        }
+    }
+
+    get isUseAccountButtonDisabled() {
+        return !this.hasPermissionToUseAccount;
+    }
+
     handleAccountPillClick() {
-        // Always open account selection flow when button is clicked
-        this.openAccountSelection();
+        // Only allow account selection if user has permission
+        if (this.hasPermissionToUseAccount) {
+            this.openAccountSelection();
+        }
     }
 
     openAccountSelection() {
