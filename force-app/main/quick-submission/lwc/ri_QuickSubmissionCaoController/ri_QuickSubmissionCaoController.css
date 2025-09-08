@@ -59,7 +59,7 @@
 
 .account-selection-card
 {
-    height: 130px;
+    height: auto;
 }
 
 .slds-card__header

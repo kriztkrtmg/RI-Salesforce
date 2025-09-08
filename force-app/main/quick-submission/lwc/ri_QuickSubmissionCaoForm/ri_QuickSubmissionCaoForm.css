@@ -108,12 +108,11 @@
 .form-left {
     flex: 1;
     min-width: 0;
-    margin-right: 2rem;
 }
 
 .form-right {
     flex: 0 0 400px;
-width: 400px;
+    width: 400px;
 }
 
 
