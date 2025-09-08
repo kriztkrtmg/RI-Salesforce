@@ -11,6 +11,7 @@ export default class RiDuplicateAccountCheck extends LightningElement {
     // Policy selection tracking (for compatibility)
     @track selectedPolicyId = null;
     @track selectedPolicy = null;
+    @track policyExists = false;
     
 
     handleAccountPillClick() {
@@ -78,6 +79,7 @@ export default class RiDuplicateAccountCheck extends LightningElement {
 
     get policyList() {
         if (!this.duplicatePolicies || this.duplicatePolicies.length === 0) return [];
+        this.policyExists = true;
         
         // Filter policies to only show Prospective and Remarket record types (excluding LOB) and exclude CCV policies
         const filteredPolicies = this.duplicatePolicies.filter(policy => {
