@@ -1,15 +1,12 @@
 /* Duplicate Account Alert */
 .duplicate-account-alert {
     width: 100%;
-    min-width: 600px;
-    max-width: 800px;
+    max-width: 550px;
     background-color: #fff3cd;
     border: 1px solid #ffeaa7;
     border-radius: 8px;
     padding: 1.5rem;
-    margin-top: 0;
-    margin-left: -150px;
-    margin-right: auto;
+    margin-top: 147px
 }
 
 .alert-header {

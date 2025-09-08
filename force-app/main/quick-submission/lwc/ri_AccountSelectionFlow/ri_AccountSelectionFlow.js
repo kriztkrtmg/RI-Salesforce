@@ -224,8 +224,24 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             this.department = null;
             this.existingNaicsData = null;
             this.policyFormKey++;
+            
+            // Dispatch event to parent when account is deselected
+            this.dispatchEvent(new CustomEvent('accountdeselected', {
+                detail: {
+                    selectedAccountId: null,
+                    account: null
+                }
+            }));
         } else {
             this.isLoadingPolicies = true;
+            
+            // Dispatch event to parent when account is selected
+            this.dispatchEvent(new CustomEvent('accountselected', {
+                detail: {
+                    selectedAccountId: this.selectedAccountId,
+                    account: this.account
+                }
+            }));
         }
     }
 

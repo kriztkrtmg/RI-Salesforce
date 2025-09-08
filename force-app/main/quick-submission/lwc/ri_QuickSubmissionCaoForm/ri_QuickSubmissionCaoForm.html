@@ -3,9 +3,7 @@
         <div class="form-container">
             <!-- Left Side - Form Details -->
             <div class="form-left">
-                <div class="form-section">
-                    <h2>Please fill in the submission details!</h2>
-
+                <div class="form-section lob-selector-section">
                     <div>
                         <c-ri-_-tab-selector
                             tabs={lobOptions}
@@ -31,22 +29,28 @@
                     </template>
                 </div>
             </div>
-
-            <!-- Right Side - Duplicate Account Alert -->
-            <div class="form-right">
-                <c-ri-_-duplicate-account-check
-                    has-duplicate={hasDuplicate}
-                    duplicate-account={duplicateAccount}
-                    duplicate-policies={duplicatePolicies}
-                    onopenaccountselection={handleOpenAccountSelection}
-                ></c-ri-_-duplicate-account-check>
-            </div>
+        </div>
+        <!-- Right Side - Duplicate Account Alert -->
+        <div class="form-right">
+            <c-ri-_-duplicate-account-check
+                has-duplicate={hasDuplicate}
+                duplicate-account={duplicateAccount}
+                duplicate-policies={duplicatePolicies}
+                onopenaccountselection={handleOpenAccountSelection}
+            ></c-ri-_-duplicate-account-check>
         </div>
         <div class="bottom-navigation">
             <template if:true={hasDuplicate}>
                 <div class="duplicate-warning-message">
-                    <lightning-icon icon-name="utility:warning" size="x-small" class="warning-icon"></lightning-icon>
-                    <span>Please use the existing account or use a different email/phone for creating a new account.</span>
+                    <lightning-icon
+                        icon-name="utility:warning"
+                        size="x-small"
+                        class="warning-icon"
+                    ></lightning-icon>
+                    <span>
+                        Please use the existing account or use a different email/phone for creating
+                        a new account.
+                    </span>
                 </div>
             </template>
             <div class="button-container">

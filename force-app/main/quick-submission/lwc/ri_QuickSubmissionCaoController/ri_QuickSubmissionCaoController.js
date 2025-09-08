@@ -4,44 +4,33 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 export default class RiQuickSubmissionCAOController extends LightningElement {
     @track accountRecord;
     @track policyRecord;
-    @track entryMode = 'manual';
     
-    // Preselected account properties
-    @track preselectedAccountId = null;
-    @track preselectedAccount = null;
+    // Account selection properties
+    @track selectedAccountId = null;
+    @track selectedAccount = null;
 
-    get isAccountSelectionMode() {
-        return this.entryMode === 'existing';
-    }
-    
-    get isManualEntryMode() {
-        return this.entryMode === 'manual';
+    get hasSelectedAccount() {
+        return this.selectedAccountId !== null && this.selectedAccountId !== undefined;
     }
 
-    get manualTabClass() {
-        return `tab-button ${this.isManualEntryMode ? 'active' : ''}`;
+    handleAccountSelected(event) {
+        console.log('Account selected:', event.detail);
+        this.selectedAccountId = event.detail.selectedAccountId;
+        this.selectedAccount = event.detail.account;
+        
+        // Clear previous records when account changes
+        this.accountRecord = null;
+        this.policyRecord = null;
     }
 
-    get existingTabClass() {
-        return `tab-button ${this.isAccountSelectionMode ? 'active' : ''}`;
-    }
-
-    handleManualTabClick() {
-        this.entryMode = 'manual';
-        // Clear preselected account data when switching to manual mode
-        this.preselectedAccountId = null;
-        this.preselectedAccount = null;
-        this.focusActiveTab();
-    }
-
-    handleExistingTabClick() {
-        this.entryMode = 'existing';
-        this.focusActiveTab();
-    }
-
-    focusActiveTab() {
-        // Focus the active tab for better accessibility
-        this.template.querySelector('.tab-button.active')?.focus();
+    handleAccountDeselected(event) {
+        console.log('Account deselected:', event.detail);
+        this.selectedAccountId = null;
+        this.selectedAccount = null;
+        
+        // Clear previous records when account is deselected
+        this.accountRecord = null;
+        this.policyRecord = null;
     }
 
     handleAccountSelectionComplete(event) {
@@ -59,13 +48,13 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
     handleSwitchToAccountSelection(event) {
         console.log('Switching to account selection with preselected account:', event.detail);
         
-        // Set the preselected account data
-        this.preselectedAccountId = event.detail.preselectedAccountId;
-        this.preselectedAccount = event.detail.preselectedAccount;
+        // Set the selected account data from the form
+        this.selectedAccountId = event.detail.preselectedAccountId;
+        this.selectedAccount = event.detail.preselectedAccount;
         
-        // Switch to account selection tab
-        this.entryMode = 'existing';
-        this.focusActiveTab();
+        // Clear form data
+        this.accountRecord = null;
+        this.policyRecord = null;
     }
 
     confirmCAOComplete() {

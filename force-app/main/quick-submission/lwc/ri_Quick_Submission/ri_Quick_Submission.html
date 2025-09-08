@@ -2,12 +2,25 @@
     <div class="quick-submission-container">
         <!-- Step 1: CAO -->
         <div class="step-content">
-            <template if:true={isStepCAO}>
-                <c-ri-_-quick-submission-cao-controller
-                    oncaocomplete={handleCAOComplete}
-                    onshowtoast={handleShowToast}
-                ></c-ri-_-quick-submission-cao-controller>
-            </template>
+            <div class="form-container">
+                <template if:true={isStepCAO}>
+                    <c-ri-_-quick-submission-cao-controller
+                        oncaocomplete={handleCAOComplete}
+                        onshowtoast={handleShowToast}
+                    ></c-ri-_-quick-submission-cao-controller>
+                </template>
+
+                <div class="form-right">
+                    <c-ri-_-duplicate-account-check
+                        has-duplicate=true
+                        duplicate-account={duplicateAccount}
+                        duplicate-policies={duplicatePolicies}
+                        onopenaccountselection={handleOpenAccountSelection}
+                    ></c-ri-_-duplicate-account-check>
+                </div>
+                
+            </div>
+          
 
             <!-- Step 2: Billing -->
             <template if:true={isStepBilling}>
