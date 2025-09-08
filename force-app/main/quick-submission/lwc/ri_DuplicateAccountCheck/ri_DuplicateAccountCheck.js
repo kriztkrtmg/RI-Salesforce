@@ -15,16 +15,11 @@ export default class RiDuplicateAccountCheck extends LightningElement {
     
 
     handleAccountPillClick() {
-        if (this.isAccountSelected) {
-            this.deselectAccount();
-        } else {
-            this.selectAccount();
-        }
+        // Always open account selection flow when button is clicked
+        this.openAccountSelection();
     }
 
-    selectAccount() {
-        this.isAccountSelected = true;
-        console.log('Account selected:', this.duplicateAccount);
+    openAccountSelection() {
         
         // Dispatch event to parent component to open account selection flow
         this.dispatchEvent(new CustomEvent('openaccountselection', {
@@ -33,6 +28,10 @@ export default class RiDuplicateAccountCheck extends LightningElement {
                 preselectedAccount: this.duplicateAccount
             }
         }));
+    }
+
+    selectAccount() {
+        this.isAccountSelected = true;
     }
 
     deselectAccount() {
@@ -74,7 +73,7 @@ export default class RiDuplicateAccountCheck extends LightningElement {
     }
 
     get accountPillClass() {
-        return this.isAccountSelected ? 'account-pill selected' : 'account-pill';
+        return 'account-pill';
     }
 
     get policyList() {

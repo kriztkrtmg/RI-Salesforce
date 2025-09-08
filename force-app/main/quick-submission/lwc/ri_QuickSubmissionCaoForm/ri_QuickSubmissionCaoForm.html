@@ -30,17 +30,8 @@
                 </div>
             </div>
         </div>
-        <!-- Right Side - Duplicate Account Alert -->
-        <div class="form-right">
-            <c-ri-_-duplicate-account-check
-                has-duplicate={hasDuplicate}
-                duplicate-account={duplicateAccount}
-                duplicate-policies={duplicatePolicies}
-                onopenaccountselection={handleOpenAccountSelection}
-            ></c-ri-_-duplicate-account-check>
-        </div>
         <div class="bottom-navigation">
-            <template if:true={hasDuplicate}>
+            <template if:true={shouldShowDuplicateAlert}>
                 <div class="duplicate-warning-message">
                     <lightning-icon
                         icon-name="utility:warning"

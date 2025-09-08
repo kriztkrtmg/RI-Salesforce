@@ -1,4 +1,4 @@
-import { LightningElement, track } from 'lwc';
+import { LightningElement, track, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RiQuickSubmissionCAOController extends LightningElement {
@@ -9,8 +9,28 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
     @track selectedAccountId = null;
     @track selectedAccount = null;
 
+    // Preselected account properties from parent
+    @api 
+    get preselectedAccountId() {
+        return this._preselectedAccountId;
+    }
+    set preselectedAccountId(value) {
+        this._preselectedAccountId = value;
+        if (value) {
+            this.selectedAccountId = value;
+            this.selectedAccount = this.preselectedAccount;
+        }
+    }
+    
+    @api preselectedAccount;
+    @api hasUsedExistingAccount = false;
+    
+    // Private property for preselected account ID
+    _preselectedAccountId;
+
     get hasSelectedAccount() {
-        return this.selectedAccountId !== null && this.selectedAccountId !== undefined;
+        const hasSelected = this.selectedAccountId !== null && this.selectedAccountId !== undefined;
+        return hasSelected;
     }
 
     handleAccountSelected(event) {
@@ -31,6 +51,15 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         // Clear previous records when account is deselected
         this.accountRecord = null;
         this.policyRecord = null;
+        
+        // Clear preselected account data and notify parent
+        this._preselectedAccountId = null;
+        this.preselectedAccount = null;
+        
+        // Dispatch event to parent to clear preselected account data
+        this.dispatchEvent(new CustomEvent('accountdeselected', {
+            detail: event.detail
+        }));
     }
 
     handleAccountSelectionComplete(event) {
@@ -45,17 +74,6 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         this.confirmCAOComplete();
     }
 
-    handleSwitchToAccountSelection(event) {
-        console.log('Switching to account selection with preselected account:', event.detail);
-        
-        // Set the selected account data from the form
-        this.selectedAccountId = event.detail.preselectedAccountId;
-        this.selectedAccount = event.detail.preselectedAccount;
-        
-        // Clear form data
-        this.accountRecord = null;
-        this.policyRecord = null;
-    }
 
     confirmCAOComplete() {
         this.dispatchEvent(new CustomEvent('caocomplete', {
@@ -73,5 +91,22 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
             message: message,
             variant: variant
         }));
+    }
+
+    handleDuplicateData(event) {
+        // Pass through the duplicate data event to parent
+        this.dispatchEvent(new CustomEvent('duplicatedata', {
+            detail: event.detail
+        }));
+    }
+
+    handleSwitchToAccountSelection(event) {        
+        // Set the selected account data from the duplicate check
+        this.selectedAccountId = event.detail.preselectedAccountId;
+        this.selectedAccount = event.detail.preselectedAccount;
+        
+        // Clear form data
+        this.accountRecord = null;
+        this.policyRecord = null;
     }
 } 

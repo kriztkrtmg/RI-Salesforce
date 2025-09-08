@@ -49,8 +49,21 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     @track selectedAccountId;
     @track selectedPolicyId;
     
+    // Private property for preselected account ID
+    _preselectedAccountId;
+    
     // Preselected account support
-    @api preselectedAccountId;
+    @api 
+    get preselectedAccountId() {
+        return this._preselectedAccountId;
+    }
+    set preselectedAccountId(value) {
+        this._preselectedAccountId = value;
+        if (value) {
+            this.selectedAccountId = value;
+        }
+    }
+    
     @api preselectedAccount;
     @track selectedPolicy = null;
     
@@ -87,6 +100,8 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     @wire(getRecord, { recordId: "$selectedAccountId", fields: COMMON_ACCOUNT_FIELDS })
     wiredAccount({ data, error }) {
         console.log('Account wire method triggered with selectedAccountId:', this.selectedAccountId);
+        console.log('Wire method data:', data);
+        console.log('Wire method error:', error);
         if (data) {
             console.log('Account data loaded:', data);
             this.account = data; // Store the full account record
@@ -140,6 +155,8 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     }
 
     connectedCallback() {
+        console.log('Account selection flow connectedCallback called');
+        console.log('Preselected account ID in connectedCallback:', this.preselectedAccountId);
         // If a preselected account is provided, automatically select it
         if (this.preselectedAccountId) {
             this.selectedAccountId = this.preselectedAccountId;

@@ -6,6 +6,9 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
     @track isLoading = false;
     @track hasDuplicate = false;
     
+    // Property to track if "Use This Account" has been used
+    @api hasUsedExistingAccount = false;
+    
     // Duplicate account tracking properties
     @track duplicateAccount = null;
     @track duplicatePolicies = [];
@@ -43,6 +46,11 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         return this.hasDuplicate;
     }
 
+    get shouldShowDuplicateAlert() {
+        // Show duplicate alert when there's a duplicate but "Use This Account" hasn't been used
+        return this.hasDuplicate && !this.hasUsedExistingAccount;
+    }
+
     handleLOBSelected(event) {
         try {
             this.selectedLOB = event.detail;
@@ -64,11 +72,14 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         // Clear policy fields when clearing duplicate info
         this.clearPolicyFieldsOnly();
         
-        // Clear selection in duplicate check component
-        const duplicateCheckComponent = this.template.querySelector('c-ri-_-duplicate-account-check');
-        if (duplicateCheckComponent && typeof duplicateCheckComponent.clearSelection === 'function') {
-            duplicateCheckComponent.clearSelection();
-        }
+        // Pass cleared duplicate data to parent component
+        this.dispatchEvent(new CustomEvent('duplicatedata', {
+            detail: {
+                hasDuplicate: false,
+                duplicateAccount: null,
+                duplicatePolicies: []
+            }
+        }));
     }
 
     handleFormDuplicateCheck(event) {
@@ -84,6 +95,15 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
             duplicateAccount: this.duplicateAccount,
             duplicatePolicies: this.duplicatePolicies
         });
+
+        // Pass duplicate data to parent component
+        this.dispatchEvent(new CustomEvent('duplicatedata', {
+            detail: {
+                hasDuplicate: this.hasDuplicate,
+                duplicateAccount: this.duplicateAccount,
+                duplicatePolicies: this.duplicatePolicies
+            }
+        }));
     }
 
 
