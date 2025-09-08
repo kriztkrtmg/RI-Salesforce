@@ -3,6 +3,7 @@ import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { getPicklistValues, getObjectInfo } from "lightning/uiObjectInfoApi";
 import LEAD_SOURCE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
 import ACCOUNT_OBJECT from "@salesforce/schema/Account";
+import checkDuplicateAccount from "@salesforce/apex/RI_QuickSubmissionService.checkDuplicateAccount";
 
 export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     department = 'Personal';
@@ -33,6 +34,13 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
 
     @track isLoading = false;
     @track leadSourceOptions = [];
+    
+    // Duplicate account tracking properties
+    @track duplicateAccount = null;
+    @track duplicatePolicies = [];
+    @track hasDuplicate = false;
+    @track isCheckingDuplicate = false;
+    duplicateAccountId = null;
 
     @track carrierFilter = {
         criteria: [
@@ -146,6 +154,15 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
                 // Clear both partner and customer data when selecting other sources
                 this.accountData.selectedPartnerId = '';
                 this.accountData.selectedCustomerId = '';
+            }
+        }
+
+        // Check for duplicate accounts when relevant fields change
+        if (['firstName', 'lastName', 'email', 'homePhone', 'mobilePhone'].includes(name)) {
+            if (this.shouldCheckDuplicate()) {
+                this.checkForDuplicateAccount();
+            } else {
+                this.clearDuplicateInfo();
             }
         }
     }
@@ -309,11 +326,37 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         }
 
         const policyData = policyFormElement.getFormData();
-        return {
-            accountDetails: { ...this.accountData },
-            policyDetails: { ...policyData },
-            department: this.department
+        
+        // If a policy is selected from duplicate account, use its data
+        if (this.selectedPolicy) {
+            // Merge selected policy data with form data
+            const mergedPolicyData = {
+                ...policyData,
+                policyId: this.selectedPolicy.Id,
+                // Add any other fields from the selected policy that should be preserved
+                selectedPolicyName: this.selectedPolicy.Name,
+                selectedPolicyType: this.selectedPolicy.VRNA__Policy_Type__c
+            };
+            
+                    return {
+            accountDetails: { 
+                ...this.accountData,
+                accountId: this.duplicateAccountId || null
+            },
+            policyDetails: mergedPolicyData,
+            department: this.department,
+            selectedPolicyId: this.selectedPolicy.Id
         };
+    }
+    
+    return {
+        accountDetails: { 
+            ...this.accountData,
+            accountId: this.duplicateAccountId || null
+        },
+        policyDetails: { ...policyData },
+        department: this.department
+    };
     }
 
     @api
@@ -378,5 +421,252 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             variant: variant
         });
         this.dispatchEvent(event);
+    }
+
+    shouldCheckDuplicate() {
+        return this.accountData.firstName && 
+               this.accountData.lastName && 
+               (this.accountData.email || this.accountData.homePhone || this.accountData.mobilePhone);
+    }
+
+    get duplicateAccountDisplay() {
+        if (!this.duplicateAccount) return null;
+        
+        const account = this.duplicateAccount;
+        return {
+            name: account.Name,
+            recordType: account.RecordType?.Name || 'N/A',
+            email: account.VRNA__Email__c || 'N/A',
+            phone: account.Phone || account.VRNA__Cell_Phone__c || 'N/A',
+            address: this.formatAddress(account),
+            accountManager: account.VRNA__Account_Manager__c || 'N/A',
+            customerServiceRep: account.Customer_Service_Rep__c || 'N/A'
+        };
+    }
+
+    formatAddress(account) {
+        const parts = [
+            account.ShippingStreet,
+            account.ShippingCity,
+            account.ShippingStateCode,
+            account.ShippingPostalCode,
+            account.ShippingCountry
+        ].filter(part => part);
+        
+        return parts.length > 0 ? parts.join(', ') : 'N/A';
+    }
+
+    get policyTypePills() {
+        if (!this.duplicatePolicies || this.duplicatePolicies.length === 0) return [];
+        
+        // Group policies by type and include policy ID for selection
+        const policyTypeMap = new Map();
+        this.duplicatePolicies.forEach(policy => {
+            if (policy.VRNA__Policy_Type__c) {
+                if (!policyTypeMap.has(policy.VRNA__Policy_Type__c)) {
+                    policyTypeMap.set(policy.VRNA__Policy_Type__c, []);
+                }
+                policyTypeMap.get(policy.VRNA__Policy_Type__c).push(policy);
+            }
+        });
+        
+        return Array.from(policyTypeMap.entries()).map(([type, policies]) => ({
+            label: type,
+            value: type,
+            policies: policies,
+            // Check if any policy of this type is selected
+            isSelected: policies.some(policy => policy.Id === this.selectedPolicyId)
+        }));
+    }
+
+    async checkForDuplicateAccount() {
+        if (this.isCheckingDuplicate) return;
+        
+        this.isCheckingDuplicate = true;
+        try {
+            const phone = this.accountData.homePhone || this.accountData.mobilePhone;
+            const result = await checkDuplicateAccount({
+                firstName: this.accountData.firstName,
+                lastName: this.accountData.lastName,
+                companyName: '', // Not used for Personal accounts
+                email: this.accountData.email,
+                phone: phone,
+                department: 'Personal'
+            });
+            
+            this.hasDuplicate = result.hasDuplicate;
+            this.duplicateAccount = result.duplicateAccount;
+            this.duplicatePolicies = result.policies || [];
+            
+            // Dispatch event to parent component
+            this.dispatchEvent(new CustomEvent('duplicatecheck', {
+                detail: { 
+                    hasDuplicate: this.hasDuplicate,
+                    duplicateAccount: this.duplicateAccount,
+                    duplicatePolicies: this.duplicatePolicies
+                }
+            }));
+        } catch (error) {
+            console.error('Error checking for duplicate account:', error);
+            this.hasDuplicate = false;
+            this.duplicateAccount = null;
+            this.duplicatePolicies = [];
+            
+            // Dispatch event to parent component
+            this.dispatchEvent(new CustomEvent('duplicatecheck', {
+                detail: { hasDuplicate: false }
+            }));
+        } finally {
+            this.isCheckingDuplicate = false;
+        }
+    }
+
+    clearDuplicateInfo() {
+        this.hasDuplicate = false;
+        this.duplicateAccount = null;
+        this.duplicatePolicies = [];
+        
+        // Dispatch event to parent component
+        this.dispatchEvent(new CustomEvent('duplicatecheck', {
+            detail: { hasDuplicate: false }
+        }));
+    }
+
+    // Method to prefill contact fields from selected policy's account
+    @api
+    prefillContactFields(account) {
+        if (!account) return;
+        
+        console.log('Prefilling contact fields with account:', account);
+        
+        // Store the duplicate account ID for updates
+        this.duplicateAccountId = account.Id;
+        
+        // Prefill contact information fields
+        if (account.VRNA__First_Name__c) {
+            this.accountData.firstName = account.VRNA__First_Name__c;
+        }
+        if (account.VRNA__Last_Name__c) {
+            this.accountData.lastName = account.VRNA__Last_Name__c;
+        }
+        if (account.VRNA__Email__c) {
+            this.accountData.email = account.VRNA__Email__c;
+        }
+        if (account.Phone) {
+            this.accountData.homePhone = account.Phone;
+        }
+        if (account.VRNA__Cell_Phone__c) {
+            this.accountData.mobilePhone = account.VRNA__Cell_Phone__c;
+        }
+        
+        // Prefill lead source if available
+        if (account.VRNA__Referral_Source__c) {
+            this.accountData.leadSource = account.VRNA__Referral_Source__c;
+            
+            // Handle referral partner and customer referral logic
+            if (account.VRNA__Referral_Source__c === 'Referral Partner' && account.Partner__c) {
+                this.accountData.selectedPartnerId = account.Partner__c;
+                this.isSelectedPartner = true;
+                this.isSelectedCustomer = false;
+            } else if (account.VRNA__Referral_Source__c === 'Customer Referral' && account.Customer_Name__c) {
+                this.accountData.selectedCustomerId = account.Customer_Name__c;
+                this.isSelectedCustomer = true;
+                this.isSelectedPartner = false;
+            } else {
+                // Reset partner and customer selections for other lead sources
+                this.accountData.selectedPartnerId = '';
+                this.accountData.selectedCustomerId = '';
+                this.isSelectedPartner = false;
+                this.isSelectedCustomer = false;
+            }
+        }
+        
+        // Prefill address fields
+        if (account.ShippingStreet) {
+            this.accountData.address.street = account.ShippingStreet;
+        }
+        if (account.ShippingCity) {
+            this.accountData.address.city = account.ShippingCity;
+        }
+        if (account.ShippingStateCode) {
+            this.accountData.address.state = account.ShippingStateCode;
+        }
+        if (account.ShippingPostalCode) {
+            this.accountData.address.postalCode = account.ShippingPostalCode;
+        }
+        if (account.ShippingCountry) {
+            this.accountData.address.country = account.ShippingCountry;
+        }
+        
+        // Force re-render
+        this.accountData = { ...this.accountData };
+        this.accountData.address = { ...this.accountData.address };
+        
+        console.log('Contact fields prefilled:', this.accountData);
+        console.log('Duplicate account ID set:', this.duplicateAccountId);
+    }
+
+    // Method to clear policy fields when policy is deselected
+    @api
+    clearPolicyFields() {
+        console.log('Clearing policy fields in Personal form');
+        
+        // Get the policy form component and clear policy fields
+        const policyForm = this.template.querySelector('c-ri-_-quick-submission-policy-form');
+        if (policyForm && typeof policyForm.clearPolicyFields === 'function') {
+            policyForm.clearPolicyFields();
+        }
+    }
+
+    // Method to prefill policy fields from selected policy
+    @api
+    prefillPolicyFields(policy) {
+        if (!policy) return;
+        
+        console.log('Prefilling policy fields in Personal form with policy:', policy);
+        
+        // Get the policy form component and prefill policy fields
+        const policyForm = this.template.querySelector('c-ri-_-quick-submission-policy-form');
+        if (policyForm && typeof policyForm.prefillPolicyFields === 'function') {
+            // Clear policy fields first, then prefill
+            policyForm.clearPolicyFields();
+            policyForm.prefillPolicyFields(policy);
+        }
+    }
+
+    // Method to clear contact fields
+    @api
+    clearContactFields() {
+        console.log('Clearing contact fields in Personal form');
+        
+        // Clear duplicate account ID
+        this.duplicateAccountId = null;
+        
+        // Reset account data to empty values
+        this.accountData = {
+            firstName: '',
+            lastName: '',
+            email: '',
+            homePhone: '',
+            mobilePhone: '',
+            leadSource: '',
+            address: {
+                street: '',
+                city: '',
+                state: '',
+                postalCode: '',
+                country: ''
+            },
+            selectedPartnerId: '',
+            selectedCustomerId: ''
+        };
+        
+        // Reset referral partner and customer selection states
+        this.isSelectedPartner = false;
+        this.isSelectedCustomer = false;
+        
+        // Force re-render
+        this.accountData = { ...this.accountData };
+        this.accountData.address = { ...this.accountData.address };
     }
 }

@@ -1,66 +1,67 @@
 .cao-controller-container {
-    overflow: hidden;
+    max-width: 830px;
+    margin: 0;
+    text-align: left;
 }
 
-.tab-navigation {
-    background: #f8f9fa;
+.cao-controller-container .slds-card {
+    max-width: 850px;
+    width: 100%;
 }
 
-.tab-container {
-    display: flex;
+.cao-controller-container .slds-card__body {
+    width: 100%;
 }
 
-.tab-button {
-    background: transparent;
-    border: none;
-    padding: 16px 24px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    font-size: 16px;
-    font-weight: 500;
-    color: #6c757d;
-    position: relative;
-    min-height: 56px;
-    border-radius: 0;
-    border-bottom: 3px solid transparent;
-    white-space: nowrap;
+.cao-controller-container .slds-card__body_inner {
+    width: 100%;
 }
 
-.tab-button:hover {
-    background: #e9ecef;
-    color: #495057;
+/* Make inner forms take full width */
+.cao-controller-container c-ri-_-account-selection-flow,
+.cao-controller-container c-ri-_-quick-submission-cao-form {
+    width: 100%;
+    display: block;
 }
 
-.tab-button.active {
-    background: transparent;
-    color: #2c3e50;
-    border-bottom: 3px solid #2c3e50;
-    font-weight: 600;
+.cao-controller-container .form-container,
+.cao-controller-container .form-section {
+    width: 100%;
 }
 
-.tab-button.active::before {
-    display: none;
+/* Make all form fields full width */
+.cao-controller-container .slds-form-element,
+.cao-controller-container .slds-form-element__control,
+.cao-controller-container .slds-input,
+.cao-controller-container .slds-select,
+.cao-controller-container .slds-combobox,
+.cao-controller-container .slds-combobox__input,
+.cao-controller-container .slds-combobox__input-entity-icon,
+.cao-controller-container .slds-combobox__input-entity-icon + .slds-input,
+.cao-controller-container lightning-input,
+.cao-controller-container lightning-combobox,
+.cao-controller-container lightning-dual-listbox,
+.cao-controller-container lightning-textarea {
+    width: 100% !important;
 }
 
-.tab-icon {
-    --sds-c-icon-color-foreground-default: currentColor;
+/* Make grid columns full width */
+.cao-controller-container .slds-col,
+.cao-controller-container .slds-grid {
+    width: 100%;
 }
 
-.tab-label {
-    font-size: 16px;
-    line-height: 1.4;
+/* Ensure form sections take full width */
+.cao-controller-container .slds-form-element__control .slds-input,
+.cao-controller-container .slds-form-element__control .slds-select {
+    width: 100% !important;
 }
 
-.tab-content {
-    padding: 1.5rem 0 6rem 0;
-}
-
-.content-section {
-    max-width: 100%;
-}
+.account-selection-card {
+    margin-bottom: 1rem;
+    background: white;
+    min-height: 120px;
+    border: 1px solid #c9c9c9;
 
 .section-heading {
     font-size: 1.5rem;
@@ -80,29 +81,12 @@
     .tab-navigation {
         padding: 0 16px;
     }
+.slds-card__header
+{
+    padding-top:15px;
 }
 
-/* Focus states for accessibility */
-.tab-button:focus {
-    outline: 2px solid #0d6efd;
-    outline-offset: 2px;
+.account-selection-card .form-container {
+    margin-bottom: 0 !important;
 }
 
-.tab-button:focus:not(:focus-visible) {
-    outline: none;
-}
-
-/* High contrast mode support */
-@media (prefers-contrast: high) {
-    .tab-button.active {
-        border-bottom-color: #000000;
-        color: #000000;
-    }
-}
-
-/* Reduced motion support */
-@media (prefers-reduced-motion: reduce) {
-    .tab-button {
-        transition: none;
-    }
-}

@@ -42,13 +42,32 @@
 
         <!-- Step Content -->
         <div class="step-content">
-            <template if:true={isStepCAO}>
-                <c-ri-_-quick-submission-cao-controller
-                    oncaocomplete={handleCAOComplete}
-                    onshowtoast={handleShowToast}
-                ></c-ri-_-quick-submission-cao-controller>
-            </template>
+            <div class="form-container">
+                <template if:true={isStepCAO}>
+                    <c-ri-_-quick-submission-cao-controller
+                        oncaocomplete={handleCAOComplete}
+                        onshowtoast={handleShowToast}
+                        onduplicatedata={handleDuplicateData}
+                        onaccountdeselected={handleAccountDeselected}
+                        preselected-account-id={preselectedAccountId}
+                        preselected-account={preselectedAccount}
+                        has-used-existing-account={hasUsedExistingAccount}
+                    ></c-ri-_-quick-submission-cao-controller>
+                </template>
 
+                <template if:true={shouldShowDuplicateCheck}>
+                    <div class="form-right">
+                        <c-ri-_-duplicate-account-check
+                            has-duplicate={hasDuplicate}
+                            duplicate-account={duplicateAccount}
+                            duplicate-policies={duplicatePolicies}
+                            has-used-existing-account={hasUsedExistingAccount}
+                            onopenaccountselection={handleOpenAccountSelection}
+                        ></c-ri-_-duplicate-account-check>
+                    </div>
+                </template>
+                
+            </div>
             <!-- Step 2: Billing -->
             <template if:true={isStepBilling}>
                 <c-ri-_-quick-submission-billing

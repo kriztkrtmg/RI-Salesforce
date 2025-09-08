@@ -94,3 +94,10 @@
 .slds-spinner_container {
     background: rgba(255, 255, 255, 0.8);
 }
+
+.form-container 
+{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+}
