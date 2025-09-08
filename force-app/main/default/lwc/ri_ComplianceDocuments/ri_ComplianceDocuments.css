@@ -58,7 +58,7 @@
 .document-table-container {
   flex: 1;
   max-height: 150px; /* Show ~3 rows with tighter padding */
-  overflow-y: auto;
+  overflow-y: auto; /* Re-enabled with proper modal z-index */
   border: 1px solid #e5e5e5;
   border-radius: 4px;
 }
@@ -93,12 +93,14 @@
 .document-table .col-type { width: 55%; }
 .document-table .col-status { width: 10%; }
 .document-table .col-last-action { width: 15%; }
-.document-table .col-next-step { width: 20%; }
+.document-table .col-next-step { text-align: center; width: 20%; }
 
-/* Ensure SLDS fixed layout works properly */
-.document-table.slds-table_fixed-layout {
+/* Apply fixed layout directly to document-table class */
+.document-table {
     table-layout: fixed;
 }
+
+
 
 /* Sticky header for scrollable table */
 .document-table thead {

@@ -2,7 +2,7 @@
   @description       : LWC for Compliance Documents in Submission Flow
   @author            : Nabin Shrestha
   @group             : Quick Submission
-  @last modified on  : 09-06-2025
+  @last modified on  : 09-09-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -17,57 +17,51 @@
                             Required Documents
                             <span class="document-count">({requiredDocumentsCount})</span>
                         </h3>
-                    <div class="document-table-container">
-                        <table class="document-table slds-table slds-table_fixed-layout">
-                            <colgroup>
-                                <col class="col-type" />
-                                <col class="col-status" />
-                                <col class="col-last-action" />
-                                <col class="col-next-step" />
-                            </colgroup>
-                            <thead>
-                                <tr>
-                                    <th>Document Type</th>
-                                    <th>Status</th>
-                                    <th>Last Action</th>
-                                    <th class="centered-header">Next Step</th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                <div class="document-table-container">
+                    <table class="document-table">
+                        <thead>
+                            <tr>
+                                    <th class="col-type">Document Type</th>
+                                    <th class="col-status">Status</th>
+                                    <th class="col-last-action">Last Action</th>
+                                    <th class="col-next-step">Next Step</th>
+                            </tr>
+                        </thead>
+                        <tbody>
                                 <template for:each={requiredDocuments} for:item="document" for:index="index">
                                     <tr key={document.name} class="document-row" data-customer-facing={document.isCustomerFacing}>
-                                        <td class="document-name">
+                                    <td class="document-name">
                                             <template if:true={document.isCustomerFacing}>
                                                 <span class="slds-badge slds-badge_lightest customer-facing-pill"
                                                       title="This document should be requested from the customer">
                                                     C
                                                 </span>
                                             </template>
-                                             {document.name}
+                                        {document.name}
                                             <span class="required-indicator">*</span>
-                                        </td>
-                                        <td class="document-status">
-                                            <template if:true={document.status}>
-                                                <span class={document.statusClass}>
-                                                    {document.statusText}
-                                                </span>
-                                            </template>
-                                            <template if:false={document.status}>
-                                                <span class="status-pending">-</span>
-                                            </template>
-                                        </td>
-                                        <td class="document-date">{document.date}</td>
+                                    </td>
+                                    <td class="document-status">
+                                        <template if:true={document.status}>
+                                            <span class={document.statusClass}>
+                                                {document.statusText}
+                                            </span>
+                                        </template>
+                                        <template if:false={document.status}>
+                                            <span class="status-pending">-</span>
+                                        </template>
+                                    </td>
+                                    <td class="document-date">{document.date}</td>
                                         <td class="next-step-column">
                                             <template if:true={document.isUploaded}>
                                                 <span class="slds-badge slds-badge_success slds-m-right_x-small">Completed</span>
                                                 <lightning-button-icon
-                                                        icon-name="utility:delete"
-                                                        variant="bare"
-                                                        alternative-text="Delete"
-                                                        data-id={document._tempId}
-                                                        onclick={handleDeleteDocument}
-                                                        class="delete-button"
-                                                    ></lightning-button-icon>
+                                                    icon-name="utility:delete"
+                                                    variant="bare"
+                                                    alternative-text="Delete"
+                                                    data-id={document._tempId}
+                                                    onclick={handleDeleteDocument}
+                                                    class="delete-button"
+                                                ></lightning-button-icon>
                                             </template>
                                             <template if:true={document.isRequested}>
                                                 <span class="slds-badge slds-badge_warning">Await Customer</span>
@@ -85,24 +79,24 @@
                                                 </template>
                                                 <template if:false={document.isESignRequested}>
                                                     <label class="slds-badge slds-badge_lightest clickable-upload-pill">
-                                                        <input
-                                                            type="file"
-                                                            hidden
-                                                            accept={fileAccept}
-                                                            onchange={handleFileChange}
-                                                            multiple={isMultiple}
-                                                            required={document.isRequired}
-                                                            data-id={document._tempId}
-                                                        />
+                                                    <input
+                                                        type="file"
+                                                        hidden
+                                                        accept={fileAccept}
+                                                        onchange={handleFileChange}
+                                                        multiple={isMultiple}
+                                                        required={document.isRequired}
+                                                        data-id={document._tempId}
+                                                    />
                                                         Upload
-                                                    </label>
+                                                </label>
                                                 </template>
                                             </template>
-                                        </td>
-                                    </tr>
-                                </template>
-                            </tbody>
-                        </table>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
                     </div>
                     </div>
                 </template>
@@ -115,19 +109,13 @@
                             <span class="document-count">({customerFacingDocumentsCount})</span>
                         </h3>
                     <div class="document-table-container">
-                        <table class="document-table slds-table slds-table_fixed-layout">
-                            <colgroup>
-                                <col class="col-type" />
-                                <col class="col-status" />
-                                <col class="col-last-action" />
-                                <col class="col-next-step" />
-                            </colgroup>
+                        <table class="document-table">
                             <thead>
                                 <tr>
-                                    <th>Document Type</th>
-                                    <th>Status</th>
-                                    <th>Last Action</th>
-                                    <th class="centered-header">Next Step</th>
+                                    <th class="col-type">Document Type</th>
+                                    <th class="col-status">Status</th>
+                                    <th class="col-last-action">Last Action</th>
+                                    <th class="col-next-step">Next Step</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -197,8 +185,8 @@
                                 </template>
                             </tbody>
                         </table>
-                    </div>
-                    </div>
+                </div>
+            </div>
                 </template>
 
                 <!-- Non-Customer Facing Documents Section -->
@@ -209,19 +197,13 @@
                             <span class="document-count">({nonCustomerFacingDocumentsCount})</span>
                         </h3>
                     <div class="document-table-container">
-                        <table class="document-table slds-table slds-table_fixed-layout">
-                            <colgroup>
-                                <col class="col-type" />
-                                <col class="col-status" />
-                                <col class="col-last-action" />
-                                <col class="col-next-step" />
-                            </colgroup>
+                        <table class="document-table">
                             <thead>
                                 <tr>
-                                    <th>Document Type</th>
-                                    <th>Status</th>
-                                    <th>Last Action</th>
-                                    <th class="centered-header">Next Step</th>
+                                    <th class="col-type">Document Type</th>
+                                    <th class="col-status">Status</th>
+                                    <th class="col-last-action">Last Action</th>
+                                    <th class="col-next-step">Next Step</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -258,14 +240,14 @@
                                             </template>
                                             <template if:true={document.isPending}>
                                                 <template if:true={document.isESignRequested}>
-                                                    <c-ri-_-compliance-documents-e-sign
-                                                        record-id={policy.Id}
-                                                        object-api-name="VRNA__Policy__c"
+                    <c-ri-_-compliance-documents-e-sign
+                        record-id={policy.Id}
+                        object-api-name="VRNA__Policy__c"
                                                         document-type={document.name}
-                                                        onesignrequested={handleESignRequested}
-                                                    >
+                        onesignrequested={handleESignRequested}
+                    >
                                                         <span class="slds-badge slds-badge_inverse clickable-pill">Request for e-Sign</span>
-                                                    </c-ri-_-compliance-documents-e-sign>
+                    </c-ri-_-compliance-documents-e-sign>
                                                 </template>
                                                 <template if:false={document.isESignRequested}>
                                                     <label class="slds-badge slds-badge_lightest clickable-upload-pill">
@@ -310,10 +292,10 @@
                 </div>
             </div>
             <div class="sidebar">
-                <c-ri-_-quick-submission-summary-card
-                    account={account}
-                    policy={policy}
-                ></c-ri-_-quick-submission-summary-card>
+                    <c-ri-_-quick-submission-summary-card
+                        account={account}
+                        policy={policy}
+                    ></c-ri-_-quick-submission-summary-card>
             </div>
         </div>
 
@@ -373,4 +355,6 @@
             </div>
         </c-popup-modal>
     </template>
+
+
 </template>

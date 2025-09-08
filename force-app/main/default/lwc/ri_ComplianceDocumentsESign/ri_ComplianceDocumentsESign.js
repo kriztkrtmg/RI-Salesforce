@@ -34,14 +34,6 @@ export default class RiComplianceDocumentsESign extends LightningElement {
     @track currentUserEmail = '';
     @track currentUserName = '';
 
-    // Handle button click to trigger file input
-    handleButtonClick() {
-        // Trigger the hidden file input
-        const fileInput = this.template.querySelector('input[type="file"]');
-        if (fileInput) {
-            fileInput.click();
-        }
-    }
 
     // Handle file selection
     handleFileChange(event) {

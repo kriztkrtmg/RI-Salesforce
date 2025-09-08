@@ -836,9 +836,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
 
       if (success) {
           this.updateDocumentStatusToESignRequested(documentType);
-
-          this.showToast('Success',
-              `E-Sign request sent successfully`, 'success');
+          this.showToast('Success', `E-Sign request sent successfully`, 'success');
       } else {
           this.showToast('Error', `E-sign request failed: ${error}`, 'error');
       }
@@ -865,6 +863,8 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   handleCloseUploadModal() {
     this.showUploadModal = false;
   }
+
+
 
   // Handle upload success from ri-document-uploader
   handleUploadSuccess(event) {
