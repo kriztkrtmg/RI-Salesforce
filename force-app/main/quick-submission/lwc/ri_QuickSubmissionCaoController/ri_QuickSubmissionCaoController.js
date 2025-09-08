@@ -38,6 +38,9 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         this.selectedAccountId = event.detail.selectedAccountId;
         this.selectedAccount = event.detail.account;
         
+        // Mark that an existing account has been selected
+        this.hasUsedExistingAccount = true;
+        
         // Clear previous records when account changes
         this.accountRecord = null;
         this.policyRecord = null;
@@ -47,6 +50,9 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         console.log('Account deselected:', event.detail);
         this.selectedAccountId = null;
         this.selectedAccount = null;
+        
+        // Reset the flag when account is deselected
+        this.hasUsedExistingAccount = false;
         
         // Clear previous records when account is deselected
         this.accountRecord = null;

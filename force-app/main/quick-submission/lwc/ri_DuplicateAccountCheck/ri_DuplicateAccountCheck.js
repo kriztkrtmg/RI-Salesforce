@@ -7,6 +7,7 @@ export default class RiDuplicateAccountCheck extends LightningElement {
     @api hasDuplicate = false;
     @api duplicateAccount = null;
     @api duplicatePolicies = [];
+    @api hasUsedExistingAccount = false;
     
     // Account selection tracking
     @track isAccountSelected = false;
@@ -50,6 +51,10 @@ export default class RiDuplicateAccountCheck extends LightningElement {
 
     get isUseAccountButtonDisabled() {
         return !this.hasPermissionToUseAccount;
+    }
+
+    get shouldShowAlert() {
+        return this.hasDuplicate && !this.isAccountSelected && !this.hasUsedExistingAccount;
     }
 
     handleAccountPillClick() {

@@ -1,6 +1,6 @@
 <template>
     <!-- Duplicate Account Alert -->
-    <template if:true={hasDuplicate}>
+    <template if:true={shouldShowAlert}>
         <div class="duplicate-account-alert">
             <div class="alert-header">
                 <lightning-icon

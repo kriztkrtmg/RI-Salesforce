@@ -83,6 +83,11 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
     }
 
     handleFormDuplicateCheck(event) {
+        // Don't process duplicate checks if an existing account has been selected
+        if (this.hasUsedExistingAccount) {
+            return;
+        }
+
         this.hasDuplicate = event.detail.hasDuplicate;
         this.duplicateAccount = event.detail.duplicateAccount || null;
         this.duplicatePolicies = event.detail.duplicatePolicies || [];

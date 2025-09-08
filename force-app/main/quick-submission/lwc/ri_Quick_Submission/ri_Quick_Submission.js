@@ -58,6 +58,12 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         // Clear preselected account data after CAO completion
         this.preselectedAccountId = null;
         this.preselectedAccount = null;
+        
+        // Clear duplicate check data when account is selected/completed
+        this.hasDuplicate = false;
+        this.duplicateAccount = null;
+        this.duplicatePolicies = [];
+        this.hasUsedExistingAccount = false;
 
         this.currentStepIndex = 1; // Move to Billing step
     }
@@ -83,6 +89,10 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
                 this.preselectedAccount = null;
                 // Reset the "Use This Account" flag so duplicate check can reappear
                 this.hasUsedExistingAccount = false;
+                // Clear any existing duplicate data when going back
+                this.hasDuplicate = false;
+                this.duplicateAccount = null;
+                this.duplicatePolicies = [];
             }
         }
     }
