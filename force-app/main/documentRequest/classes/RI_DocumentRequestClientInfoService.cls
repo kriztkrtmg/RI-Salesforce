@@ -23,7 +23,7 @@ public with sharing class RI_DocumentRequestClientInfoService {
 
             return buildClientInfoFromSubmission(submission);
         } catch (Exception e) {
-            Logger.info('Error getting client representative info: ' + e.getMessage());
+            Logger.error('Error getting client representative info: ' + e.getMessage());
             Logger.saveLog();
             return null;
         }
@@ -47,7 +47,7 @@ public with sharing class RI_DocumentRequestClientInfoService {
     private static Underwriting_Submission__c getUnderwritingSubmission(Id submissionId) {
         // Validate CRUD permissions
         if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
-            Logger.info('Insufficient permissions to access Underwriting_Submission__c records');
+            Logger.error('Insufficient permissions to access Underwriting_Submission__c records');
             Logger.saveLog();
             return null;
         }
