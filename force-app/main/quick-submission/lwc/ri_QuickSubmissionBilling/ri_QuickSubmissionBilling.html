@@ -275,12 +275,20 @@
         </div>
 
         <div class="bottom-navigation">
-            <template if:false={isLoading}>
-                <button class="next-button" type="submit">Continue</button>
-            </template>
-            <template if:true={isLoading}>
-                <button class="next-button" disabled>Saving...</button>
-            </template>
+            <div class="navigation-buttons">
+                <button
+                    onclick={handleBackClick}
+                    class="back-button"
+                >
+                    <span class="back-icon">◄</span> Back
+                </button>
+                <template if:false={isLoading}>
+                    <button class="next-button" type="submit">Continue</button>
+                </template>
+                <template if:true={isLoading}>
+                    <button class="next-button" disabled>Saving...</button>
+                </template>
+            </div>
         </div>
     </form>
 </template>

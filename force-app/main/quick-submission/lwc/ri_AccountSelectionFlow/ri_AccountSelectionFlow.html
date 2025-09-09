@@ -234,12 +234,20 @@
                     <span>Policy details have been prefilled from the selected policy. You can update them in the policy section if needed.</span>
                 </div>
             </template>
-            <template if:false={isLoading}>
-                <button class="next-button" type="submit">{submitButtonText}</button>
-            </template>
-            <template if:true={isLoading}>
-                <button class="next-button" disabled>Processing Policy...</button>
-            </template>
+            <div class="navigation-buttons">
+                <button
+                    onclick={handleBackClick}
+                    class="back-button"
+                >
+                    <span class="back-icon">◄</span> Back
+                </button>
+                <template if:false={isLoading}>
+                    <button class="next-button" type="submit">{submitButtonText}</button>
+                </template>
+                <template if:true={isLoading}>
+                    <button class="next-button" disabled>Processing Policy...</button>
+                </template>
+            </div>
         </div>
     </form>
 </template>

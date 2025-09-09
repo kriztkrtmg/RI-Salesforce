@@ -20,7 +20,7 @@
                     <div class="slds-col slds-no-flex">
                         <div class="step-indicator slds-m-top_small">
                             <template for:each={stepIndicatorData} for:item="step">
-                                <div key={step.name} class="step-dot" data-current={step.isCurrent} data-active={step.isActive}>
+                                <div key={step.name} class="step-dot" data-current={step.isCurrent} data-active={step.isActive} data-completed={step.isCompleted}>
                                     <template if:true={step.isActive}>
                                         <template if:true={step.isCurrent}>
                                             <span class="step-number current">{step.stepNumber}</span>
@@ -51,7 +51,9 @@
                         onaccountdeselected={handleAccountDeselected}
                         preselected-account-id={preselectedAccountId}
                         preselected-account={preselectedAccount}
+                        preselected-policy-id={preselectedPolicyId}
                         has-used-existing-account={hasUsedExistingAccount}
+                        onbackclick={handleBackClick}
                     ></c-ri-_-quick-submission-cao-controller>
                 </template>
 
@@ -74,6 +76,7 @@
                     account={account}
                     policy={policy}
                     onbillingcomplete={handleBillingComplete}
+                    onbackclick={handleBillingBackClick}
                 ></c-ri-_-quick-submission-billing>
             </template>
 
@@ -83,6 +86,7 @@
                     account={account}
                     policy={policy}
                     ondocumentscomplete={handleDocumentsComplete}
+                    onbackclick={handleDocumentsBackClick}
                 ></c-ri-_-quick-submission-documents>
             </template>
 

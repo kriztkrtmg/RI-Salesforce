@@ -39,7 +39,8 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             index: index,
             stepNumber: index + 1,
             isActive: index <= this.currentStepIndex,
-            isCurrent: index === this.currentStepIndex
+            isCurrent: index === this.currentStepIndex,
+            isCompleted: index < this.currentStepIndex
         }));
     }
 
@@ -51,6 +52,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     // Preselected account properties for CAO controller
     @track preselectedAccountId = null;
     @track preselectedAccount = null;
+    @track preselectedPolicyId = null;
 
     // Track if "Use This Account" has been used to permanently hide duplicate check
     @track hasUsedExistingAccount = false;
@@ -119,14 +121,34 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             if (this.currentStepIndex === 0) {
                 this.preselectedAccountId = null;
                 this.preselectedAccount = null;
+                this.preselectedPolicyId = null;
                 // Reset the "Use This Account" flag so duplicate check can reappear
                 this.hasUsedExistingAccount = false;
                 // Clear any existing duplicate data when going back
                 this.hasDuplicate = false;
                 this.duplicateAccount = null;
                 this.duplicatePolicies = [];
+                // Clear account and policy data when going back to account selection
+                this.account = null;
+                this.policy = null;
             }
         }
+    }
+
+    handleBillingBackClick() {
+        // When going back from billing to account selection, preserve the policy data
+        // so it can be preselected in the account selection flow
+        if (this.policy) {
+            this.preselectedAccountId = this.account?.Id;
+            this.preselectedAccount = this.account;
+            this.preselectedPolicyId = this.policy.Id;
+        }
+        this.currentStepIndex = 0;
+    }
+
+    handleDocumentsBackClick() {
+        // When going back from documents to billing, preserve all data
+        this.currentStepIndex = 1;
     }
 
     handleDocumentsComplete(event) {

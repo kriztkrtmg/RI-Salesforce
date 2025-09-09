@@ -299,22 +299,6 @@
             </div>
         </div>
 
-        <div class="bottom-navigation">
-            <template if:false={isSubmitDisabled}>
-                <lightning-button
-                    label="Save & Continue"
-                    variant="brand"
-                    onclick={handleNext}>
-                </lightning-button>
-            </template>
-            <template if:true={isSubmitDisabled}>
-                <lightning-button
-                    label="Saving..."
-                    variant="brand"
-                    disabled>
-                </lightning-button>
-            </template>
-        </div>
     </div>
 
     <template if:true={showDocumentRequestModal}>
@@ -356,5 +340,34 @@
         </c-popup-modal>
     </template>
 
+    <!-- Navigation Footer -->
+    <div class="bottom-navigation">
+        <div class="navigation-buttons">
+            <template if:true={showBackButton}>
+                <button
+                    onclick={handleBackClick}
+                    class="back-button"
+                >
+                    <span class="back-icon">◄</span> Back
+                </button>
+            </template>
+            <template if:false={isSubmitting}>
+                <button
+                    onclick={handleNext}
+                    class="next-button"
+                >
+                    Save & Continue
+                </button>
+            </template>
+            <template if:true={isSubmitting}>
+                <button
+                    class="next-button"
+                    disabled
+                >
+                    Saving...
+                </button>
+            </template>
+        </div>
+    </div>
 
 </template>

@@ -89,4 +89,11 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
             return fallbackPolicy;
         }
     }
+
+    handleBackClick() {
+        // Dispatch back click event to parent
+        this.dispatchEvent(new CustomEvent('backclick', {
+            detail: {}
+        }));
+    }
 }

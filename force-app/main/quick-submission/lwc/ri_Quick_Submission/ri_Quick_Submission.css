@@ -61,6 +61,18 @@
     border: none;
 }
 
+/* Completed step styling */
+.step-dot[data-completed="true"] {
+    background: #28a745;
+    border: 2px solid #28a745;
+}
+
+.step-dot[data-completed="true"] .step-number {
+    color: white;
+    background: transparent;
+    border: none;
+}
+
 
 @keyframes pulse {
     0% {

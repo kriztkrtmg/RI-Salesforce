@@ -12,6 +12,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   @api account;
   @api policy;
   @api isSubmitting;
+  @api showBackButton = false;
 
   // Base document requirements from Apex
   // Type: Array<{
@@ -894,5 +895,19 @@ export default class Ri_ComplianceDocuments extends LightningElement {
 
     // Close the modal after successful upload
     this.handleCloseUploadModal();
+  }
+
+  handleBackClick() {
+    // Dispatch back click event to parent
+    this.dispatchEvent(new CustomEvent('backclick', {
+      detail: {}
+    }));
+  }
+
+  handleNext() {
+    // Dispatch save and continue event to parent
+    this.dispatchEvent(new CustomEvent('completed', {
+      detail: {}
+    }));
   }
 }
