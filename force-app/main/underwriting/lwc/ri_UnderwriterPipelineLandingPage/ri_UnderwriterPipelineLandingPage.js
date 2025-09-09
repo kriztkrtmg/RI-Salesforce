@@ -8,6 +8,7 @@
 import { LightningElement, track } from 'lwc';
 import getUnderwriterPipelineData from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineData';
 import getUnderwriterPipelineCounts from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineCounts';
+import checkUWAdminAccess from '@salesforce/apex/RI_UnderwriterPipelineController.checkUWAdminAccess';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import USER_ID from '@salesforce/user/Id';
@@ -19,6 +20,7 @@ const STATUS_OPTIONS = [
     { label: 'Presented', value: 'Presented', bg: '#f8bbd0', color: '#880e4f' },
     { label: 'Won', value: 'Won', bg: '#c8e6c9', color: '#1b5e20' },
     { label: 'Lost', value: 'Lost', bg: '#f0baba', color: '#571118' },
+    { label: 'Unclaimed', value: 'Unclaimed', bg: '#ffecb3', color: '#e65100' },
 ];
 
 export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(LightningElement) {
@@ -27,7 +29,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     @track loading = false;
     @track error = null;
     @track filters = {
-        ownership: 'myQueue', // Default to 'myQueue' to show only records assigned to current user
+        ownership: 'myQueue', // Will be updated after permission check
         statuses: [],
         search: ''
     };
@@ -45,10 +47,17 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     }
 
     get ownershipOptions() {
-        return [
+        const baseOptions = [
             { label: 'Claimed', value: 'myQueue', bg: '#c8e6c9', color: '#1b5e20' },
             { label: 'Unclaimed', value: 'unclaimed', bg: '#e1bee7', color: '#4a148c' }
         ];
+        
+        // Add "All" option for UW Admins
+        if (this.hasUWAdminAccess) {
+            baseOptions.unshift({ label: 'All', value: 'all', bg: '#bbdefb', color: '#0d47a1' });
+        }
+        
+        return baseOptions;
     }
 
     get ownershipOptionsWithSelection() {
@@ -64,7 +73,10 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         // VRNA-7374: Filter status options based on ownership selection
         let filteredOptions = this.statusOptions;
         
-        if (this.filters.ownership === 'myQueue') {
+        if (this.filters.ownership === 'all') {
+            // "All" - show all statuses including "Unclaimed" for UW Admins
+            filteredOptions = this.statusOptions;
+        } else if (this.filters.ownership === 'myQueue') {
             // "In My Queue" - show all statuses except "Unclaimed" (since these are owned by current user)
             filteredOptions = this.statusOptions.filter(opt => opt.value !== 'Unclaimed');
         } else if (this.filters.ownership === 'unclaimed') {
@@ -170,9 +182,29 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         return this.actionMap[status] || this.defaultActions;
     }
 
-    connectedCallback() {
-        this.loadData();
-        this.loadCounts();
+    async connectedCallback() {
+        try {
+            // Check UW Admin Access permission
+            this.hasUWAdminAccess = await checkUWAdminAccess();
+            
+            // Set default ownership based on permission
+            if (this.hasUWAdminAccess) {
+                this.filters.ownership = 'all';
+            }
+            
+            // Debug: Log permission status
+            console.log('UW Admin Access Permission:', this.hasUWAdminAccess);
+            console.log('Default ownership filter:', this.filters.ownership);
+            console.log('Ownership options:', this.ownershipOptions);
+            
+            this.loadData();
+            this.loadCounts();
+        } catch (error) {
+            console.error('Error checking UW Admin Access:', error);
+            this.hasUWAdminAccess = false;
+            this.loadData();
+            this.loadCounts();
+        }
     }
 
     disconnectedCallback() {
@@ -309,6 +341,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 return 'pill-status-won';
             case 'Lost':
                 return 'pill-status-lost';
+            case 'Unclaimed':
+                return 'pill-status-unclaimed';
             default:
                 return 'pill';
         }
@@ -321,6 +355,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         
         // Return dynamic class based on ownership value
         switch (ownership) {
+            case 'all':
+                return 'pill-ownership-all';
             case 'myQueue':
                 return 'pill-ownership-my-queue';
             case 'unclaimed':
@@ -430,6 +466,9 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         if (!this.summary) return 0;
         
         switch (ownership) {
+            case 'all':
+                // Count ALL submissions (claimed + unclaimed) for UW Admins
+                return (this.summary.myQueue || 0) + (this.summary.openForClaim || 0);
             case 'myQueue':
                 // Count submissions owned by current user
                 return this.summary.myQueue || 0;
@@ -457,6 +496,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 return this.summary.won || 0;
             case 'Lost':
                 return this.summary.lost || 0;
+            case 'Unclaimed':
+                return this.summary.openForClaim || 0;
             default:
                 return 0;
         }
