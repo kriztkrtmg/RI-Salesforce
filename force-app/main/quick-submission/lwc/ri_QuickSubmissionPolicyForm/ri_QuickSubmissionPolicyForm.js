@@ -276,4 +276,62 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
             });
         }
     }
+
+    // Method to prefill policy fields from selected policy
+    @api
+    prefillPolicyFields(policy) {
+        if (!policy) return;
+        
+        console.log('Prefilling policy fields with policy:', policy);
+        
+        // Format dates for input fields
+        const formatDate = (dateString) => {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toISOString().split('T')[0];
+        };
+        
+        // Prefill policy information fields using correct field names
+        this.policyData = {
+            ...this.policyData, // Keep existing values for fields not being prefilled
+            policyCoverageType: policy.VRNA__Policy_Type__c || this.policyData.policyCoverageType,
+            policyNumber: policy.VRNA__Policy_Number__c || this.policyData.policyNumber,
+            carrier: policy.VRNA__Issuing_Carrier__c || this.policyData.carrier,
+            effectiveDate: formatDate(policy.VRNA__Effective_Date__c) || this.policyData.effectiveDate,
+            expirationDate: formatDate(policy.VRNA__Expiration_Date__c) || this.policyData.expirationDate,
+            policyBoundDate: formatDate(policy.Date_Bound__c) || this.policyData.policyBoundDate,
+            premium: policy.VRNA__Initial_Premium_Amount__c ? policy.VRNA__Initial_Premium_Amount__c.toString() : this.policyData.premium
+        };
+        
+        // Force re-render
+        this.policyData = { ...this.policyData };
+        
+        console.log('Policy fields prefilled:', this.policyData);
+    }
+
+    // Method to clear policy fields when policy is deselected
+    @api
+    clearPolicyFields() {
+        console.log('Clearing policy fields');
+        
+        // Clear all policy fields
+        this.policyData = {
+            ...this.policyData, // Keep existing values for fields not being cleared
+            policyCoverageType: '',
+            policyNumber: '',
+            carrier: '',
+            effectiveDate: '',
+            expirationDate: '',
+            policyBoundDate: '',
+            premium: ''
+        };
+        
+        // Reset carrier field UI
+        this.forceResetCarrierField();
+        
+        // Force re-render
+        this.policyData = { ...this.policyData };
+        
+        console.log('Policy fields cleared');
+    }
 }

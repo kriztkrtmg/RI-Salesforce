@@ -104,6 +104,8 @@
             </div>
         </div>
 
+
+
         <div class="form-section">
             <h3 class="form-header">Contact Information</h3>
 
@@ -165,6 +167,7 @@
                         street={accountData.address.street}
                         city={accountData.address.city}
                         state={accountData.address.state}
+                        province={accountData.address.state}
                         country={accountData.address.country}
                         postal-code={accountData.address.postalCode}
                         onchange={handleAddressChange}
@@ -179,6 +182,7 @@
         <c-ri-_-quick-submission-policy-form
             data-id="policyForm"
             department="Commercial"
+            selected-policy-data={selectedPolicy}
         ></c-ri-_-quick-submission-policy-form>
     </div>
 </template>
