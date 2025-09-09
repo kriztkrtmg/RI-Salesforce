@@ -5,6 +5,7 @@
  *   and supports filtering, pagination, and secure query construction.
  *   VRNA-7374: Enhanced ownership filtering logic - "In My Queue" shows only user's claimed submissions
  *   (excluding "Submitted" status), "Unclaimed" shows only unclaimed submissions with "Submitted" status.
+ *   Added "All" ownership filter for UW Admins to view all submissions regardless of ownership.
  */
 
 @SuppressWarnings('PMD.ApexSOQLInjection')
@@ -18,7 +19,7 @@ public with sharing class RI_UnderwriterPipelineController {
         /** @description Search term to filter records by name or policy name */
         @AuraEnabled
         public String searchTerm { get; set; }
-        /** @description Ownership filter (e.g., 'myQueue', 'unclaimed') */
+        /** @description Ownership filter (e.g., 'all', 'myQueue', 'unclaimed') */
         @AuraEnabled
         public String ownership { get; set; }
         /** @description List of status values to filter records */
@@ -100,11 +101,9 @@ public with sharing class RI_UnderwriterPipelineController {
             Integer total = RI_UnderwriterStatusService.aggregateStatusCountsForAll(counts);
             counts.put('total', total);
 
-            // Query for "In My Queue" - submissions owned by current user (excluding Unclaimed)
-            counts.put(
-                'myQueue',
-                [SELECT COUNT() FROM Underwriting_Submission__c WHERE OwnerId = :userId AND Status__c != 'Unclaimed']
-            );
+            // For UW Admins, "myQueue" represents ALL claimed submissions (not just current user's)
+            // This ensures the "All" count remains consistent when ownership changes
+            counts.put('myQueue', [SELECT COUNT() FROM Underwriting_Submission__c WHERE Status__c != 'Unclaimed']);
 
             // Query for "Unclaimed" - submissions with status "Unclaimed" and Claimed__c = false
             counts.put(

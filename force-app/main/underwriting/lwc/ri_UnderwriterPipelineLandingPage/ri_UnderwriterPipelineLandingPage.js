@@ -470,7 +470,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 // Count ALL submissions (claimed + unclaimed) for UW Admins
                 return (this.summary.myQueue || 0) + (this.summary.openForClaim || 0);
             case 'myQueue':
-                // Count submissions owned by current user
+                // Count submissions owned by current user (or all claimed for UW Admins)
                 return this.summary.myQueue || 0;
             case 'unclaimed':
                 // Count submissions with status "Unclaimed" and Claimed__c = false

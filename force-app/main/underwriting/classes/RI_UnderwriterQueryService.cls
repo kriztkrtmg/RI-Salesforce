@@ -51,9 +51,10 @@ public with sharing class RI_UnderwriterQueryService {
      *   Builds the WHERE clause for dynamic SOQL based on search term, ownership, and statuses.
      *   VRNA-7374: Enhanced ownership logic - "In My Queue" shows only user's claimed submissions
      *   (excluding "Submitted" status), "Unclaimed" shows only unclaimed submissions with "Submitted" status.
+     *   Added "All" ownership filter for UW Admins to view all submissions regardless of ownership.
      *   Escapes user input to prevent SOQL injection.
      * @param searchTerm The search string to filter by name or policy name.
-     * @param ownership The ownership filter (e.g., 'myQueue', 'unclaimed').
+     * @param ownership The ownership filter (e.g., 'all', 'myQueue', 'unclaimed').
      * @param statuses List of statuses to filter.
      * @return WhereClauseResult containing the clause and bind variables.
      */
@@ -68,15 +69,25 @@ public with sharing class RI_UnderwriterQueryService {
         // Handle ownership-based filtering
         if (String.isNotBlank(ownership)) {
             if (ownership == 'myQueue') {
-                // "In My Queue" - only show user's claimed submissions (excluding "Unclaimed" status)
-                whereClauses.add('OwnerId = \'' + String.escapeSingleQuotes(String.valueOf(userId)) + '\'');
-                whereClauses.add('Status__c != \'Unclaimed\'');
+                // Check if user has UW Admin Access to determine filtering logic
+                Boolean hasUWAdminAccess = RI_UnderwriterPipelineController.checkUWAdminAccess();
+
+                if (hasUWAdminAccess) {
+                    // For UW Admins, "myQueue" shows ALL claimed submissions (not just current user's)
+                    whereClauses.add('Status__c != \'Unclaimed\'');
+                } else {
+                    // For regular users, "myQueue" shows only their claimed submissions
+                    whereClauses.add('OwnerId = \'' + String.escapeSingleQuotes(String.valueOf(userId)) + '\'');
+                    whereClauses.add('Status__c != \'Unclaimed\'');
+                }
             } else if (ownership == 'unclaimed') {
                 // "Unclaimed" - only show unclaimed submissions with "Unclaimed" status
                 whereClauses.add('Claimed__c = false');
                 whereClauses.add('Status__c = \'Unclaimed\'');
             }
-        } else {
+            // Note: 'all' ownership filter intentionally has no WHERE clause
+            // This allows UW Admins to see ALL submissions regardless of ownership
+        } else if (String.isBlank(ownership)) {
             // Default to "myQueue" when no ownership filter is selected - only show user's claimed submissions
             whereClauses.add(
                 '(OwnerId = \'' + String.escapeSingleQuotes(String.valueOf(userId)) + '\' OR Status__c = \'Unclaimed\')'
