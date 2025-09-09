@@ -9,6 +9,11 @@ import { LightningElement, track } from 'lwc';
 import getCancellationPipelineData from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineData';
 import getCancellationPipelineCount from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineCount';
 import getCancellationPipelineCounterData from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineCounterData';
+import { createCacheUtils, getCurrentUserId } from 'c/genericCacheUtils';
+import saveUserFilters from '@salesforce/apex/RI_PipelineCacheController.saveUserFilters';
+import loadUserFilters from '@salesforce/apex/RI_PipelineCacheController.loadUserFilters';
+import clearUserFilters from '@salesforce/apex/RI_PipelineCacheController.clearUserFilters';
+import getCacheStats from '@salesforce/apex/RI_PipelineCacheController.getCacheStats';
 
 // Constants
 const DEFAULT_PAGE_SIZE = 25;
@@ -22,6 +27,14 @@ const DEFAULT_FILTERS = {
 };
 
 export default class CancellationPipelineLandingPage extends LightningElement {
+    // Create cache utilities for this pipeline
+    cacheUtils = createCacheUtils({
+        saveUserFilters,
+        loadUserFilters,
+        clearUserFilters,
+        getCacheStats
+    }, 'CancellationPipeline');
+
     policies = [];
     error;
     loading = true;
@@ -34,8 +47,10 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     @track filters = { ...DEFAULT_FILTERS };
     @track isQuickFiltersCollapsed = false;
     @track counterData = {};
+    timeoutId;
 
-    connectedCallback() {
+    async connectedCallback() {
+        await this.loadPersistedFilters();
         this.init();
         // Add scroll event listener for auto-collapse
         window.addEventListener('scroll', this.handleScroll.bind(this));
@@ -110,6 +125,90 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         }
     }
 
+    /**
+     * @description Loads and merges filters from multiple sources (URL, Platform Cache, localStorage, defaults)
+     * Priority: URL > Platform Cache > localStorage > defaults
+     */
+    async loadPersistedFilters() {
+        try {
+            const userId = getCurrentUserId();
+            
+            // Load filters from different sources using cross-browser loading
+            const crossBrowserFilters = await this.cacheUtils.loadFiltersCrossBrowser(userId);
+            
+            // Merge filters with priority
+            this.filters = this.cacheUtils.mergeFilters(DEFAULT_FILTERS, crossBrowserFilters);
+            
+            // Update active filter sections if we have filters
+            if (this.hasActiveFilters()) {
+                this.activeFilterSections = this.getActiveFilterSections();
+            }
+            
+        } catch (error) {
+            console.error('Error loading persisted filters:', error);
+            // Fallback to default filters
+            this.filters = { ...DEFAULT_FILTERS };
+        }
+    }
+
+    /**
+     * @description Checks if there are any active filters
+     * @returns {boolean} True if any filters are active
+     */
+    hasActiveFilters() {
+        const { quickFilters, ...otherFilters } = this.filters;
+        
+        // Check quick filters
+        if (quickFilters && Object.keys(quickFilters).length > 0) {
+            for (const [, value] of Object.entries(quickFilters)) {
+                if (Array.isArray(value) && value.length > 0) {
+                    return true;
+                }
+            }
+        }
+        
+        // Check other filters
+        for (const [, value] of Object.entries(otherFilters)) {
+            if (value !== null && value !== undefined && value !== '' && value !== false) {
+                if (Array.isArray(value) && value.length > 0) {
+                    return true;
+                } else if (!Array.isArray(value)) {
+                    return true;
+                }
+            }
+        }
+        
+        return false;
+    }
+
+    /**
+     * @description Determines which filter sections should be open based on active filters
+     * @returns {Array} Array of active section names
+     */
+    getActiveFilterSections() {
+        const activeSections = [];
+        
+        if (this.filters.billingCompanyFilter?.length > 0) {
+            activeSections.push('billingCompany');
+        }
+        if (this.filters.primaryProducerFilter?.length > 0) {
+            activeSections.push('primaryProducer');
+        }
+        if (this.filters.accountManagerFilter?.length > 0) {
+            activeSections.push('accountManager');
+        }
+        if (this.filters.houseFilter) {
+            activeSections.push('house');
+        }
+        if (this.filters.expirationDateFromFilter || this.filters.expirationDateToFilter) {
+            activeSections.push('expirationDate');
+        }
+        if (this.filters.lobFilter?.length > 0) {
+            activeSections.push('lob');
+        }
+        
+        return activeSections;
+    }
 
 
     async fetchTotalCount() {
@@ -271,6 +370,12 @@ export default class CancellationPipelineLandingPage extends LightningElement {
 
         this.pageNumber = 1;
         await this.init();
+
+        // Debounce persistFilters()
+        clearTimeout(this.timeoutId);
+        this.timeoutId = setTimeout(() => {
+            this.persistFilters();
+        }, 5000); // debounce delay (ms)
     }
 
     async handleFilterChange(event) {
@@ -283,12 +388,19 @@ export default class CancellationPipelineLandingPage extends LightningElement {
             ...filterChanges
         };
         
+        // Persist filters
+        this.persistFilters();
+        
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
 
     async handleResetFilters() {
         this.filters = { ...DEFAULT_FILTERS };
+        
+        // Clear persisted filters
+        this.clearPersistedFilters();
+        
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
@@ -338,4 +450,35 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     async handleRefreshData() {
         await this.init();
     }
+
+    /**
+     * @description Persists current filters to Platform Cache, localStorage
+     */
+    async persistFilters() {
+        try {
+            const userId = getCurrentUserId();
+            
+            // Use cross-browser persistence (Platform Cache + localStorage)
+            await this.cacheUtils.persistFiltersCrossBrowser(this.filters, userId);
+
+        } catch (error) {
+            console.error('Error persisting filters:', error);
+        }
+    }
+    
+    /**
+     * @description Clears all persisted filters from Platform Cache, localStorage
+     */
+    async clearPersistedFilters() {
+        try {
+            const userId = getCurrentUserId();
+            
+            // Use cross-browser clearing (Platform Cache + localStorage)
+            await this.cacheUtils.clearFiltersCrossBrowser(userId);
+
+        } catch (error) {
+            console.error('Error clearing persisted filters:', error);
+        }
+    }
+
 }

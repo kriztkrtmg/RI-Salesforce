@@ -1,0 +1,194 @@
+<!--
+  @description       : LWC for Summary in Quick Submission Flow
+  @author            : Arijeet
+  @group             : Quick Submission
+  @last modified on  : 09-02-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <div class="summary-container">
+        <div class="summary-header">
+            <h1 class="page-title">Your submission has been successfully completed</h1>
+        </div>
+
+        <div class="summary-content">
+            <div class="summary-grid">
+                <div class="info-section">
+                    <h2 class="section-title">Account Details</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">NAME</span>
+                            <span class="info-value">{accountName}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">EMAIL</span>
+                            <span class="info-value">{accountEmail}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">PHONE</span>
+                            <span class="info-value">{accountPhone}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">ADDRESS</span>
+                            <span class="info-value">{accountAddress}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h2 class="section-title">Policy Details</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">POLICY NUMBER</span>
+                            <span class="info-value">{policyNumber}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">DEPARTMENT</span>
+                            <span class="info-value">{department}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">POLICY TYPE</span>
+                            <span class="info-value">{policyType}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">EFFECTIVE DATE</span>
+                            <span class="info-value">{effectiveDate}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">EXPIRATION DATE</span>
+                            <span class="info-value">{expirationDate}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">POLICY BOUND DATE</span>
+                            <span class="info-value">{policyBoundDate}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">POLICY TERM</span>
+                            <span class="info-value">{policyTerm}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">PREMIUM</span>
+                            <span class="info-value">
+                                <lightning-formatted-number
+                                    value={policyInitialPremium}
+                                    format-style="currency"
+                                    currency-code="USD"
+                                    minimum-fraction-digits="2"
+                                    maximum-fraction-digits="2">
+                                </lightning-formatted-number>
+                            </span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">ISSUING CARRIER</span>
+                            <span class="info-value">
+                                <c-ri_object-field
+                                    record-id={issuingCarrierId}
+                                    object-type="Account"
+                                    field-api-name="Name">
+                                </c-ri_object-field>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <template if:true={isCommercialAccount}>
+                    <div class="info-section">
+                        <h2 class="section-title">Business Details</h2>
+                        <div class="info-grid">
+                            <template if:true={companyName}>
+                                <div class="info-item">
+                                    <span class="info-label">COMPANY NAME</span>
+                                    <span class="info-value">{companyName}</span>
+                                </div>
+                            </template>
+                            <template if:true={dbaName}>
+                                <div class="info-item">
+                                    <span class="info-label">DBA NAME</span>
+                                    <span class="info-value">{dbaName}</span>
+                                </div>
+                            </template>
+                            <template if:true={businessStartDate}>
+                                <div class="info-item">
+                                    <span class="info-label">BUSINESS START DATE</span>
+                                    <span class="info-value">{businessStartDate}</span>
+                                </div>
+                            </template>
+                            <template if:true={businessPhone}>
+                                <div class="info-item">
+                                    <span class="info-label">BUSINESS PHONE</span>
+                                    <span class="info-value">{businessPhone}</span>
+                                </div>
+                            </template>
+                            <template if:true={naicsCode}>
+                                <div class="info-item">
+                                    <span class="info-label">NAICS</span>
+                                    <span class="info-value">{naicsCode}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Billing Information Section -->
+            <div class="billing-section">
+                <h2 class="section-title">Billing Details</h2>
+                <div class="billing-grid">
+                    <div class="info-item">
+                        <span class="info-label">BILLING TYPE</span>
+                        <span class="info-value">{billingType}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">BILLING FREQUENCY</span>
+                        <span class="info-value">{billingFrequency}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">INITIAL PREMIUM AMOUNT</span>
+                        <span class="info-value">
+                            <lightning-formatted-number
+                                value={policyInitialPremium}
+                                format-style="currency"
+                                currency-code="USD"
+                                minimum-fraction-digits="2"
+                                maximum-fraction-digits="2">
+                            </lightning-formatted-number>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">INITIAL AMOUNT COLLECTED</span>
+                        <span class="info-value">{initialAmountCollected}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">BILLED VIA BROKER</span>
+                        <span class="info-value">{billedViaBroker}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">AGENCY CODE</span>
+                        <span class="info-value">{agencyCode}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">PAYMENT METHOD</span>
+                        <span class="info-value">{paymentMethod}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">PAY MODE</span>
+                        <span class="info-value">{payMode}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="action-button secondary" onclick={handleAddNew}>
+                    Add New
+                </button>
+                <a class="action-button secondary" href={accountUrl}>
+                    Go to Account Page
+                </a>
+                <a class="action-button primary" href={policyUrl}>
+                    Go to Policy Page
+                </a>
+            </div>
+        </div>
+    </div>
+</template>

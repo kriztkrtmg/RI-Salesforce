@@ -1,0 +1,8 @@
+<template>
+    <template if:true={hasData}>
+        <span class="field-value">{fieldValue}</span>
+    </template>
+    <template if:false={hasData}>
+        <span class="field-value">-</span>
+    </template>
+</template>

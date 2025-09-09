@@ -1,0 +1,137 @@
+import { LightningElement, track, api } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+
+export default class RiQuickSubmissionCAOController extends LightningElement {
+    @track accountRecord;
+    @track policyRecord;
+    
+    // Account selection properties
+    @track selectedAccountId = null;
+    @track selectedAccount = null;
+
+    // Preselected account properties from parent
+    @api 
+    get preselectedAccountId() {
+        return this._preselectedAccountId;
+    }
+    set preselectedAccountId(value) {
+        this._preselectedAccountId = value;
+        if (value) {
+            this.selectedAccountId = value;
+            this.selectedAccount = this.preselectedAccount;
+        }
+    }
+    
+    @api preselectedAccount;
+    @api hasUsedExistingAccount = false;
+    
+    // Private property for preselected account ID
+    _preselectedAccountId;
+
+    get hasSelectedAccount() {
+        const hasSelected = this.selectedAccountId !== null && this.selectedAccountId !== undefined;
+        return hasSelected;
+    }
+
+    handleAccountSelected(event) {
+        console.log('Account selected:', event.detail);
+        this.selectedAccountId = event.detail.selectedAccountId;
+        this.selectedAccount = event.detail.account;
+        
+        // Mark that an existing account has been selected
+        this.hasUsedExistingAccount = true;
+        
+        // Clear previous records when account changes
+        this.accountRecord = null;
+        this.policyRecord = null;
+        
+        // Clear duplicate information when account is selected
+        this.dispatchEvent(new CustomEvent('duplicatedata', {
+            detail: {
+                hasDuplicate: false,
+                duplicateAccount: null,
+                duplicatePolicies: []
+            }
+        }));
+    }
+
+    handleAccountDeselected(event) {
+        console.log('Account deselected:', event.detail);
+        this.selectedAccountId = null;
+        this.selectedAccount = null;
+        
+        // Reset the flag when account is deselected
+        this.hasUsedExistingAccount = false;
+        
+        // Clear previous records when account is deselected
+        this.accountRecord = null;
+        this.policyRecord = null;
+        
+        // Clear preselected account data and notify parent
+        this._preselectedAccountId = null;
+        this.preselectedAccount = null;
+        
+        // Dispatch event to parent to clear preselected account data
+        this.dispatchEvent(new CustomEvent('accountdeselected', {
+            detail: event.detail
+        }));
+    }
+
+    handleAccountSelectionComplete(event) {
+        this.accountRecord = event.detail.account;
+        this.policyRecord = event.detail.policy;
+        this.confirmCAOComplete();
+    }
+
+    handleCaoFormComplete(event) {
+        this.accountRecord = event.detail.account;
+        this.policyRecord = event.detail.policy;
+        this.confirmCAOComplete();
+    }
+
+    handleClearDuplicateInfo(event) {
+        // Dispatch event to parent to clear duplicate info
+        this.dispatchEvent(new CustomEvent('duplicatedata', {
+            detail: {
+                hasDuplicate: false,
+                duplicateAccount: null,
+                duplicatePolicies: []
+            }
+        }));
+    }
+
+    confirmCAOComplete() {
+        this.dispatchEvent(new CustomEvent('caocomplete', {
+            detail: {
+                account: this.accountRecord,
+                policy: this.policyRecord
+            }
+        }));
+    }
+
+    handleShowToast(event) {
+        const { title, message, variant } = event.detail;
+        this.dispatchEvent(new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        }));
+    }
+
+    handleDuplicateData(event) {
+        // Pass through the duplicate data event to parent
+        this.dispatchEvent(new CustomEvent('duplicatedata', {
+            detail: event.detail
+        }));
+    }
+
+    handleSwitchToAccountSelection(event) {        
+        // Set the selected account data from the duplicate check
+        this.selectedAccountId = event.detail.preselectedAccountId;
+        this.selectedAccount = event.detail.preselectedAccount;
+        
+        // Clear form data
+        this.accountRecord = null;
+        this.policyRecord = null;
+    }
+} 

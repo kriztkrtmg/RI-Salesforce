@@ -1,0 +1,72 @@
+<!--
+  @description       : LWC for Summary Card in Quick Submission Flow
+  @author            : Arijeet
+  @group             : Quick Submission
+  @last modified on  : 09-02-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <div class="card-content">
+        <div class="summary-grid">
+            <!-- Account Information -->
+            <div class="info-section">
+                <h4 class="section-title">Account Details</h4>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">NAME</span>
+                        <span class="info-value">{accountName}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">EMAIL</span>
+                        <span class="info-value">{account.VRNA__Email__c}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">ADDRESS</span>
+                        <span class="info-value">{accountAddress}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">PHONE</span>
+                        <span class="info-value">{accountPhone}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Policy Information -->
+            <div class="info-section">
+                <h4 class="section-title">Policy Details</h4>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">POLICY NUMBER</span>
+                        <span class="info-value">{policyNumber}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">POLICY TYPE</span>
+                        <span class="info-value">{policy.VRNA__Policy_Type__c}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">PREMIUM</span>
+                        <span class="info-value">
+                            <lightning-formatted-number
+                                value={policy.VRNA__Initial_Premium_Amount__c}
+                                format-style="currency"
+                                currency-code="USD"
+                                minimum-fraction-digits="2"
+                                maximum-fraction-digits="2">
+                            </lightning-formatted-number>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">CARRIER</span>
+                        <span class="info-value">
+                            <c-ri_object-field
+                                record-id={policy.VRNA__Issuing_Carrier__c}
+                                object-type="Account"
+                                field-api-name="Name">
+                            </c-ri_object-field>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

@@ -287,7 +287,7 @@ public with sharing class RI_DocumentRequestDataService {
             return new Map<String, String>{
                 'email' => submission.Submitted_By__r.Email,
                 'name' => submission.Submitted_By__r.Name,
-                'contactId' => submission.Submitted_By__r.ContactId
+                'contactId' => submission.Submitted_By__c
             };
         }
 

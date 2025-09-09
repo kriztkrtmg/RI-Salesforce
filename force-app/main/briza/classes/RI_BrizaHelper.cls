@@ -184,11 +184,11 @@ public with sharing class RI_BrizaHelper {
             throw new SecurityException('Insufficient permissions to access Carrier Mapper metadata records');
         }
         for (Carrier_Mapper__mdt brizaCarrierMapper : [
-            SELECT Carrier_Name__c, NAIC__c, Rater__c
+            SELECT Carrier_Name__c, NaicOrGroupCode__c, Rater__c
             FROM Carrier_Mapper__mdt
             WHERE Carrier_Name__c IN :carrierNames AND Rater__c = 'Briza'
         ]) {
-            brizaToNaic.put(brizaCarrierMapper.Carrier_Name__c, brizaCarrierMapper.NAIC__c);
+            brizaToNaic.put(brizaCarrierMapper.Carrier_Name__c, brizaCarrierMapper.NaicOrGroupCode__c);
         }
         return brizaToNaic;
     }

@@ -1,0 +1,46 @@
+.quick-submission-container {
+    padding-left: 40px;
+    padding-right: 40px;
+    padding-top: 10px;
+    margin-bottom: 10px;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+/* Step Content */
+.step-content {
+    margin-bottom: 1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .quick-submission-container {
+        padding: 1rem;
+    }
+
+    .step-content {
+        padding: 1rem;
+    }
+}
+
+/* Loading State */
+.slds-spinner_container {
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.form-container 
+{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+}

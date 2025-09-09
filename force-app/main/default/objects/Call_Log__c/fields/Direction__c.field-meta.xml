@@ -20,6 +20,11 @@
                 <default>false</default>
                 <label>Out Bound</label>
             </value>
+            <value>
+                <fullName>Internal</fullName>
+                <default>false</default>
+                <label>Internal</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

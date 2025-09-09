@@ -7,12 +7,20 @@
  */
 public with sharing class RI_BrizaCredentialController {
     /**
-     * @description Returns the credential keys map
+     * @description Returns the credential keys map filtered to only include keys that exist in Carrier_Mapper__mdt with Rater__c = 'Briza'
      * @return Map<String, List<String>> The credential keys map
      */
     @AuraEnabled(cacheable=true)
     public static Map<String, List<Map<String, String>>> getCredentialKeys() {
-        return RI_BrizaConfig.CREDENTIAL_KEYS;
+        Map<String, List<Map<String, String>>> credentialKeys = RI_BrizaConfig.CREDENTIAL_KEYS;
+        Map<String, String> brizaCarrierMappers = RI_BrizaHelper.getBrizaCarrierMappers(credentialKeys.keySet());
+        Map<String, List<Map<String, String>>> filteredCredentialKeys = new Map<String, List<Map<String, String>>>();
+        for (String key : credentialKeys.keySet()) {
+            if (brizaCarrierMappers.containsKey(key)) {
+                filteredCredentialKeys.put(key, credentialKeys.get(key));
+            }
+        }
+        return filteredCredentialKeys;
     }
 
     /**
@@ -51,8 +59,9 @@ public with sharing class RI_BrizaCredentialController {
      */
     private static List<RI_BrizaDTO.UnderwriterDTO> filterCarriers(List<RI_BrizaDTO.UnderwriterDTO> brizaCarriers) {
         List<RI_BrizaDTO.UnderwriterDTO> filteredCarriers = new List<RI_BrizaDTO.UnderwriterDTO>();
+        Map<String, List<Map<String, String>>> credentialKeys = getCredentialKeys();
         for (RI_BrizaDTO.UnderwriterDTO carrier : brizaCarriers) {
-            if (RI_BrizaConfig.CREDENTIAL_KEYS.containsKey(carrier.slug)) {
+            if (credentialKeys.containsKey(carrier.slug)) {
                 filteredCarriers.add(carrier);
             }
         }

@@ -1,0 +1,169 @@
+import { LightningElement, track, api } from "lwc";
+import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import { NavigationMixin } from 'lightning/navigation';
+
+export default class Ri_Quick_Submission extends NavigationMixin(LightningElement) {
+    @api recordId;
+
+    @track currentStepIndex = 0;
+
+    @track account = null;
+    @track policy = null;
+    @track documents = null;
+
+    // Duplicate account tracking properties
+    @track hasDuplicate = false;
+    @track duplicateAccount = null;
+    @track duplicatePolicies = [];
+
+    // Preselected account properties for CAO controller
+    @track preselectedAccountId = null;
+    @track preselectedAccount = null;
+    
+    // Track if "Use This Account" has been used to permanently hide duplicate check
+    @track hasUsedExistingAccount = false;
+
+    get isStepCAO() {
+        return this.currentStepIndex === 0;
+    }
+
+    get isStepBilling() {
+        return this.currentStepIndex === 1;
+    }
+
+    get isStepDocuments() {
+        return this.currentStepIndex === 2;
+    }
+
+    get isStepSummary() {
+        return this.currentStepIndex === 3;
+    }
+
+    get hasSelectedAccount() {
+        return this.preselectedAccountId !== null && this.preselectedAccountId !== undefined;
+    }
+
+    get shouldShowDuplicateCheck() {
+        // Show duplicate check when:
+        // 1. There's a duplicate detected AND
+        // 2. No account is currently selected in the account selection flow AND
+        // 3. "Use This Account" has not been used yet
+        return this.hasDuplicate && !this.hasSelectedAccount && !this.hasUsedExistingAccount;
+    }
+
+    handleCAOComplete(event) {
+        this.account = event.detail.account;
+        this.policy = event.detail.policy;
+
+        // Clear preselected account data after CAO completion
+        this.preselectedAccountId = null;
+        this.preselectedAccount = null;
+        
+        // Clear duplicate check data when account is selected/completed
+        this.hasDuplicate = false;
+        this.duplicateAccount = null;
+        this.duplicatePolicies = [];
+        this.hasUsedExistingAccount = false;
+
+        this.currentStepIndex = 1; // Move to Billing step
+    }
+
+    handleBillingComplete(event) {
+        const billingData = event.detail || {};
+        this.policy = {
+            ...(this.policy ?? {}),
+            ...(billingData ?? {})
+        };
+
+        this.currentStepIndex = 2; // Move to Documents step
+        this.showToast("Success", "Billing information saved successfully", "success");
+    }
+
+    handleBackClick() {
+        if (this.currentStepIndex > 0) {
+            this.currentStepIndex--;
+            
+            // Clear preselected account data when going back to CAO step
+            if (this.currentStepIndex === 0) {
+                this.preselectedAccountId = null;
+                this.preselectedAccount = null;
+                // Reset the "Use This Account" flag so duplicate check can reappear
+                this.hasUsedExistingAccount = false;
+                // Clear any existing duplicate data when going back
+                this.hasDuplicate = false;
+                this.duplicateAccount = null;
+                this.duplicatePolicies = [];
+            }
+        }
+    }
+
+    handleDocumentsComplete(event) {
+        const { success, message, error, policy, account } = event.detail;
+
+        if (success) {
+            if (policy) {
+                this.policy = policy;
+            }
+            if (account) {
+                this.account = account;
+            }
+
+            this.showToast("Success", message, "success");
+            this.currentStepIndex = 3;
+        } else {
+            this.showToast("Error", "Failed to submit policy: " + error, "error");
+        }
+    }
+
+    showToast(title, message, variant) {
+        const event = new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        });
+        this.dispatchEvent(event);
+    }
+
+    handleShowToast(event) {
+        const { title, message, variant } = event.detail;
+        this.showToast(title, message, variant);
+    }
+
+    handleDuplicateData(event) {
+        const previousDuplicateAccountId = this.duplicateAccount?.Id;
+        const newDuplicateAccountId = event.detail.duplicateAccount?.Id;
+        
+        this.hasDuplicate = event.detail.hasDuplicate;
+        this.duplicateAccount = event.detail.duplicateAccount;
+        this.duplicatePolicies = event.detail.duplicatePolicies;
+        
+        // If a new duplicate account is detected (different from previous), reset the flag
+        if (this.hasDuplicate && previousDuplicateAccountId !== newDuplicateAccountId) {
+            this.hasUsedExistingAccount = false;
+        }
+        
+        // If no duplicate is detected, also reset the flag so it can show for future duplicates
+        if (!this.hasDuplicate) {
+            this.hasUsedExistingAccount = false;
+        }
+    }
+
+    handleOpenAccountSelection(event) {
+        // Set the preselected account data for the CAO controller        
+        this.preselectedAccountId = event.detail.preselectedAccountId;
+        this.preselectedAccount = event.detail.preselectedAccount;
+        
+        // Mark that "Use This Account" has been used
+        this.hasUsedExistingAccount = true;
+        
+    }
+
+    handleAccountDeselected(event) {
+        // Clear preselected account data when account is deselected        
+        this.preselectedAccountId = null;
+        this.preselectedAccount = null;
+        
+        // Reset the "Use This Account" flag so duplicate check can reappear
+        this.hasUsedExistingAccount = false;
+    }
+}

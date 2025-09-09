@@ -1,0 +1,76 @@
+.cao-controller-container {
+    max-width: 830px;
+    margin: 0;
+    text-align: left;
+}
+
+.cao-controller-container .slds-card {
+    max-width: 850px;
+    width: 100%;
+}
+
+.cao-controller-container .slds-card__body {
+    width: 100%;
+}
+
+.cao-controller-container .slds-card__body_inner {
+    width: 100%;
+}
+
+/* Make inner forms take full width */
+.cao-controller-container c-ri-_-account-selection-flow,
+.cao-controller-container c-ri-_-quick-submission-cao-form {
+    width: 100%;
+    display: block;
+}
+
+.cao-controller-container .form-container,
+.cao-controller-container .form-section {
+    width: 100%;
+}
+
+/* Make all form fields full width */
+.cao-controller-container .slds-form-element,
+.cao-controller-container .slds-form-element__control,
+.cao-controller-container .slds-input,
+.cao-controller-container .slds-select,
+.cao-controller-container .slds-combobox,
+.cao-controller-container .slds-combobox__input,
+.cao-controller-container .slds-combobox__input-entity-icon,
+.cao-controller-container .slds-combobox__input-entity-icon + .slds-input,
+.cao-controller-container lightning-input,
+.cao-controller-container lightning-combobox,
+.cao-controller-container lightning-dual-listbox,
+.cao-controller-container lightning-textarea {
+    width: 100% !important;
+}
+
+/* Make grid columns full width */
+.cao-controller-container .slds-col,
+.cao-controller-container .slds-grid {
+    width: 100%;
+}
+
+/* Ensure form sections take full width */
+.cao-controller-container .slds-form-element__control .slds-input,
+.cao-controller-container .slds-form-element__control .slds-select {
+    width: 100% !important;
+}
+
+.account-selection-card {
+    margin-bottom: 1rem;
+    background: white;
+    min-height: 120px;
+    border: 1px solid #c9c9c9;
+
+}
+
+.slds-card__header
+{
+    padding-top:15px;
+}
+
+.account-selection-card .form-container {
+    margin-bottom: 0 !important;
+}
+

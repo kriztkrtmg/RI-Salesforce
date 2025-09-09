@@ -42,12 +42,14 @@
       OR(
         ISPICKVAL(VRNA__Status__c, "New"),
         ISPICKVAL(VRNA__Status__c, "Renewal"),
+        ISPICKVAL(VRNA__Status__c, ""),
         AND(
           NOT(ISBLANK(VRNA__Superseded_By__c)),
           NOT(VRNA__Superseded_By__r.CCV_Policy__c),
           OR(
             ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "New"),
-            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Renewal")
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Renewal"),
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "")
           )
         )
       ),
