@@ -86,7 +86,16 @@ public with sharing class RI_PolicySelector {
         'VRNA__Account__r.Business_NAICS_Code__r.NAICS_Code__c',
         'VRNA__Account__r.Business_NAICS_Code__r.NAICS_Description__c',
         'VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c',
-        'VRNA__Account__r.Business_NAICS_Text__c'
+        'VRNA__Account__r.Business_NAICS_Text__c',
+        'Initial_Amount_Collected__c',
+        'VRNA__Agency_Code__c',
+        'Post_Bind_Inspection_Required__c',
+        'Offered_300K_Personal_Liability_limit__c',
+        'Insured_prefer_100K_or_carrier_limit__c',
+        'Please_provide_more_detail__c',
+        'Detailed_Operation_Descriptions__c',
+        'Billed_Via_Broker__c',
+        'VRNA__Custom_Fee_2__c'
     };
 
     static Set<String> fieldListToGetPolicyDetails = new Set<String>{
