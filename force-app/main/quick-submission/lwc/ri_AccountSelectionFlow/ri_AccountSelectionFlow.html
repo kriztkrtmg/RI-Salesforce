@@ -235,13 +235,6 @@
                 </div>
             </template>
             <div class="navigation-buttons">
-                <button
-                    type="button"
-                    onclick={handleBackClick}
-                    class="back-button"
-                >
-                    <span class="back-icon">◄</span> Back
-                </button>
                 <template if:false={isLoading}>
                     <button class="next-button" type="submit">{submitButtonText}</button>
                 </template>
