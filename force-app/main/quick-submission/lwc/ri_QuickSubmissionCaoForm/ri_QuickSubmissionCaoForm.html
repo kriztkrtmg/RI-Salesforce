@@ -1,41 +1,59 @@
 <template>
     <form id="cao-form" onsubmit={handleSubmit}>
         <div class="form-container">
-            <div class="form-section">
-                <h2>Please fill in the submission details!</h2>
-
-                <div>
-                    <c-ri-_-tab-selector
-                        tabs={lobOptions}
-                        selected-tab={selectedLOB}
-                        ontabselected={handleLOBSelected}
-                    ></c-ri-_-tab-selector>
+            <!-- Left Side - Form Details -->
+            <div class="form-left">
+                <div class="form-section lob-selector-section">
+                    <div>
+                        <c-ri-_-tab-selector
+                            tabs={lobOptions}
+                            selected-tab={selectedLOB}
+                            ontabselected={handleLOBSelected}
+                        ></c-ri-_-tab-selector>
+                    </div>
                 </div>
-            </div>
 
-            <div class="form-section">
-                <template if:true={isPersonal}>
-                    <c-ri-_-quick-submission-personal-form
-                        default-value={personalFormData}
-                    ></c-ri-_-quick-submission-personal-form>
-                </template>
+                <div class="form-section">
+                    <template if:true={isPersonal}>
+                        <c-ri-_-quick-submission-personal-form
+                            default-value={personalFormData}
+                            onduplicatecheck={handleFormDuplicateCheck}
+                        ></c-ri-_-quick-submission-personal-form>
+                    </template>
 
-                <template if:true={isCommercial}>
-                    <c-ri-_-quick-submission-commercial-form
-                        default-value={commercialFormData}
-                    ></c-ri-_-quick-submission-commercial-form>
-                </template>
+                    <template if:true={isCommercial}>
+                        <c-ri-_-quick-submission-commercial-form
+                            default-value={commercialFormData}
+                            onduplicatecheck={handleFormDuplicateCheck}
+                        ></c-ri-_-quick-submission-commercial-form>
+                    </template>
+                </div>
             </div>
         </div>
         <div class="bottom-navigation">
-            <template if:false={isLoading}>
-                <button class="next-button" type="submit">Save and Continue</button>
+            <template if:true={shouldShowDuplicateAlert}>
+                <div class="duplicate-warning-message">
+                    <lightning-icon
+                        icon-name="utility:warning"
+                        size="x-small"
+                        class="warning-icon"
+                    ></lightning-icon>
+                    <span>
+                        Please use the existing account or use a different email/phone for creating
+                        a new account.
+                    </span>
+                </div>
             </template>
-            <template if:true={isLoading}>
-                <button class="next-button" disabled>
-                    Saving...
-                </button>
-            </template>
+            <div class="button-container">
+                <template if:false={isLoading}>
+                    <button class="next-button" type="submit" disabled={isSaveButtonDisabled}>
+                        Save and Continue
+                    </button>
+                </template>
+                <template if:true={isLoading}>
+                    <button class="next-button" disabled>Saving...</button>
+                </template>
+            </div>
         </div>
     </form>
 </template>
