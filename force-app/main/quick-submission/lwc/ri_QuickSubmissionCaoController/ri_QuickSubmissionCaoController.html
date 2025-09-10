@@ -34,11 +34,13 @@
         </div>
 
         <!-- OR Divider -->
-        <div class="or-divider">
-            <div class="or-divider-line"></div>
-            <div class="or-divider-text">OR</div>
-            <div class="or-divider-line"></div>
-        </div>
+        <template if:false={hasSelectedAccount}>
+            <div class="or-divider">
+                <div class="or-divider-line"></div>
+                <div class="or-divider-text">OR</div>
+                <div class="or-divider-line"></div>
+            </div>
+        </template>
 
         <!-- Manual Entry Form - Show when no account is selected -->
         <template if:false={hasSelectedAccount}>
