@@ -58,7 +58,6 @@
 }
 
 .account-selection-card {
-    margin-bottom: 1rem;
     background: white;
     min-height: 120px;
     border: 1px solid #c9c9c9;
@@ -78,6 +77,32 @@
 
 .account-selection-card .form-container {
     margin-bottom: 0 !important;
+}
+
+/* OR Divider */
+.or-divider {
+    display: flex;
+    align-items: center;
+    margin: .5rem 0;
+    text-align: center;
+}
+
+.or-divider-line {
+    flex: 1;
+    height: 1px;
+    background-color: #d8dde6;
+    margin: 0 1rem;
+}
+
+.or-divider-text {
+    background-color: white;
+    color: #007bff;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid #d8dde6;
+    border-radius: 1rem;
+    white-space: nowrap;
 }
 
 .back-button {
