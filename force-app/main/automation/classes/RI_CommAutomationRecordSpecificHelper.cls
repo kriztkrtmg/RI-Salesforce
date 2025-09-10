@@ -31,8 +31,8 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
             // Get the original automation
             Communication_Automation__c originalAutomation = loadOriginalAutomation(automationId);
 
-            // Check if this is already a rescheduled automation
-            if (originalAutomation.Is_Reschedule__c == true) {
+            // Check if this is already a rescheduled automation (but allow immediate execution)
+            if (originalAutomation.Is_Reschedule__c == true && !isImmediate) {
                 throw new AuraHandledException(
                     'Cannot reschedule an automation that has already been rescheduled. Please use the original automation for rescheduling.'
                 );
