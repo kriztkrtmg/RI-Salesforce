@@ -285,6 +285,36 @@ public with sharing class RI_OnboardingSequenceHelper {
             data.emailTemplateName = getEmailTemplateName(emailAuto.Email_Template__c);
             data.senderType = emailAuto.Sender_Type__c;
             data.recipientType = emailAuto.Recipient_Type__c;
+            data.hasEmail = true;
+        } else {
+            data.hasEmail = false;
+        }
+
+        // Set SMS configuration if available
+        if (!automation.SMS_Automations__r.isEmpty()) {
+            SMS_Automation__c smsAuto = automation.SMS_Automations__r[0];
+            data.smsTemplateId = smsAuto.SMS_Template__c;
+            data.smsTemplateName = getSMSTemplateName(smsAuto.SMS_Template__c);
+            data.smsRecipientType = smsAuto.Recipient_Type__c;
+            data.smsPhoneField = smsAuto.Phone_Field__c;
+            data.smsCustomMessage = smsAuto.Custom_Message__c;
+            data.hasSMS = true;
+        } else {
+            data.hasSMS = false;
+        }
+
+        // Set Task configuration if available
+        if (!automation.Task_Automations__r.isEmpty()) {
+            Task_Automation__c taskAuto = automation.Task_Automations__r[0];
+            data.taskSubject = taskAuto.Task_Subject__c;
+            data.taskDescription = taskAuto.Task_Description__c;
+            data.taskType = taskAuto.Task_Type__c;
+            data.taskPriority = taskAuto.Task_Priority__c;
+            data.taskAssigneeType = taskAuto.Assignee_Type__c;
+            data.taskAssigneeQueue = taskAuto.Assignee_Queue__c;
+            data.hasTask = true;
+        } else {
+            data.hasTask = false;
         }
 
         return data;
@@ -334,6 +364,25 @@ public with sharing class RI_OnboardingSequenceHelper {
             return template.Name;
         } catch (Exception e) {
             return 'Template not found';
+        }
+    }
+
+    /**
+     * @description Gets SMS template name by ID
+     * @param templateId The SMS template ID
+     * @return String The SMS template name
+     */
+    private static String getSMSTemplateName(Id templateId) {
+        if (templateId == null) {
+            return '';
+        }
+
+        try {
+            // SMS templates in Salesforce are typically stored in EmailTemplate with specific criteria
+            // or in a custom SMS template object. For now, return a generic name.
+            return 'SMS Template';
+        } catch (Exception e) {
+            return 'SMS Template not found';
         }
     }
 }

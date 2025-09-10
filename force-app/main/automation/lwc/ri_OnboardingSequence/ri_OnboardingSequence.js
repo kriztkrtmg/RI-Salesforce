@@ -250,36 +250,38 @@ export default class RiOnboardingSequence extends LightningElement {
         updateArray(this.automations);
     }
 
-    handlePreviewEmail(event) {
+    handlePreview(event) {
         const automationId = event.target.dataset.id;
-        const automation = this.automations.find(a => a.id === automationId);
+        const automation = this.allAutomations.find(a => a.id === automationId);
         
-        if (!automation || !automation.emailTemplateId) {
-            this.showToast('Error', 'No email template found for this automation', 'error');
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
             return;
         }
 
         this.selectedAutomation = automation;
         this.loading = true;
 
-        getEmailTemplatePreview({ 
-            templateId: automation.emailTemplateId, 
-            recordId: this.recordId,
-            recipientType: automation.emailRecipientType || 'Primary Contact'
-        })
-            .then(result => {
-                this.previewEmailSubject = result.subject || '';
-                this.previewEmailContent = result.body || '';
-                this.showPreviewModal = true;
-                this.loading = false;
-                
-                // Add attribute to prevent body scroll and trigger animations
-                this.template.host.setAttribute('data-modal-open', 'true');
-                
-                // Force a reflow to ensure animations work
-                setTimeout(() => {
-                    const modal = this.template.querySelector('.slds-modal');
-                    if (modal) {
+        // If automation has email, load email preview
+        if (automation.hasEmail && automation.emailTemplateId) {
+            getEmailTemplatePreview({ 
+                templateId: automation.emailTemplateId, 
+                recordId: this.recordId,
+                recipientType: automation.recipientType || 'Primary Contact'
+            })
+                .then(result => {
+                    this.previewEmailSubject = result.subject || '';
+                    this.previewEmailContent = result.body || '';
+                    this.showPreviewModal = true;
+                    this.loading = false;
+                    
+                    // Add attribute to prevent body scroll and trigger animations
+                    this.template.host.setAttribute('data-modal-open', 'true');
+                    
+                    // Force a reflow to ensure animations work
+                    setTimeout(() => {
+                        const modal = this.template.querySelector('.slds-modal');
+                        if (modal) {
                         modal.classList.add('slds-fade-in-open');
                     }
                 }, 10);
@@ -288,6 +290,24 @@ export default class RiOnboardingSequence extends LightningElement {
                 this.showToast('Error', error.body?.message || 'Error loading email preview', 'error');
                 this.loading = false;
             });
+        } else {
+            // For SMS or Task only automations, show preview modal without email content
+            this.previewEmailSubject = '';
+            this.previewEmailContent = '';
+            this.showPreviewModal = true;
+            this.loading = false;
+            
+            // Add attribute to prevent body scroll and trigger animations
+            this.template.host.setAttribute('data-modal-open', 'true');
+            
+            // Force a reflow to ensure animations work
+            setTimeout(() => {
+                const modal = this.template.querySelector('.slds-modal');
+                if (modal) {
+                    modal.classList.add('slds-fade-in-open');
+                }
+            }, 10);
+        }
     }
 
     handleClosePreview() {

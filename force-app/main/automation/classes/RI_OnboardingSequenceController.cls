@@ -154,6 +154,40 @@ public with sharing class RI_OnboardingSequenceController {
         public Boolean isReschedule;
         @AuraEnabled
         public String rescheduleReason;
+
+        // SMS configuration
+        @AuraEnabled
+        public String smsTemplateId;
+        @AuraEnabled
+        public String smsTemplateName;
+        @AuraEnabled
+        public String smsRecipientType;
+        @AuraEnabled
+        public String smsPhoneField;
+        @AuraEnabled
+        public String smsCustomMessage;
+
+        // Task configuration
+        @AuraEnabled
+        public String taskSubject;
+        @AuraEnabled
+        public String taskDescription;
+        @AuraEnabled
+        public String taskType;
+        @AuraEnabled
+        public String taskPriority;
+        @AuraEnabled
+        public String taskAssigneeType;
+        @AuraEnabled
+        public String taskAssigneeQueue;
+
+        // Automation types flags
+        @AuraEnabled
+        public Boolean hasEmail;
+        @AuraEnabled
+        public Boolean hasSMS;
+        @AuraEnabled
+        public Boolean hasTask;
     }
 
     /**
