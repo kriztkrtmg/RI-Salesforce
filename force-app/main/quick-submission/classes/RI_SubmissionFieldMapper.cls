@@ -44,6 +44,9 @@ public with sharing class RI_SubmissionFieldMapper {
         if (String.isNotBlank(accountData.homePhone)) {
             account.Phone = accountData.homePhone;
         }
+        if (String.isNotBlank(accountData.accountId)) {
+            account.Id = accountData.accountId;
+        }
 
         RI_QuickSubmissionCAOPayload.AddressDetails address = accountData.address;
         if (address == null) {
@@ -85,7 +88,9 @@ public with sharing class RI_SubmissionFieldMapper {
         account.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('Account', 'Business_Account_Suspect_Prospect');
         account.Name = accountData.companyName;
         account.Company__c = accountData.companyName;
-
+        if (String.isNotBlank(accountData.accountId)) {
+            account.Id = accountData.accountId;
+        }
         if (String.isNotBlank(accountData.dbaName)) {
             account.VRNA__D_B_A__c = accountData.dbaName;
         }

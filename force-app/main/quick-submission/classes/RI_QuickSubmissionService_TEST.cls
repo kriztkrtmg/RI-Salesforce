@@ -1,4 +1,5 @@
 @isTest
+@SuppressWarnings('PMD.ExcessiveParameterList')
 private class RI_QuickSubmissionService_TEST {
     private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
 
@@ -319,5 +320,298 @@ private class RI_QuickSubmissionService_TEST {
         policyDetails.premium = '2000';
 
         return policyDetails;
+    }
+
+    @isTest
+    static void testCheckDuplicateAccountPersonalNotFound() {
+        User testUser = getTestUser();
+
+        System.runAs(testUser) {
+            Test.startTest();
+            RI_QuickSubmissionService.DuplicateAccountResult result = RI_QuickSubmissionService.checkDuplicateAccount(
+                'Jane',
+                'Smith',
+                '',
+                'jane.smith@test.com',
+                '5559876543',
+                'Personal'
+            );
+            Test.stopTest();
+
+            System.assertEquals(false, result.hasDuplicate, 'Should not find duplicate account');
+            System.assertEquals(null, result.duplicateAccount, 'Duplicate account should be null');
+            System.assertEquals(null, result.policies, 'Policies should be null');
+        }
+    }
+
+    @isTest
+    static void testCheckDuplicateAccountCommercialNotFound() {
+        User testUser = getTestUser();
+
+        System.runAs(testUser) {
+            Test.startTest();
+            RI_QuickSubmissionService.DuplicateAccountResult result = RI_QuickSubmissionService.checkDuplicateAccount(
+                '',
+                '',
+                'New Company Inc',
+                'new@company.com',
+                '5559876543',
+                'Commercial'
+            );
+            Test.stopTest();
+
+            System.assertEquals(false, result.hasDuplicate, 'Should not find duplicate account');
+            System.assertEquals(null, result.duplicateAccount, 'Duplicate account should be null');
+            System.assertEquals(null, result.policies, 'Policies should be null');
+        }
+    }
+
+    @isTest
+    static void testCheckDuplicateAccountPersonalPhoneOnly() {
+        User testUser = getTestUser();
+
+        // Create existing personal account with phone only
+        Account existingAccount = createPersonalAccount('John', 'Doe', '', '5551234567', testUser);
+
+        System.runAs(testUser) {
+            Test.startTest();
+            RI_QuickSubmissionService.DuplicateAccountResult result = RI_QuickSubmissionService.checkDuplicateAccount(
+                'John',
+                'Doe',
+                '',
+                '',
+                '5551234567',
+                'Personal'
+            );
+            Test.stopTest();
+
+            System.assertEquals(true, result.hasDuplicate, 'Should find duplicate account with phone only');
+            System.assertEquals(
+                existingAccount.Id,
+                result.duplicateAccount.Id,
+                'Should return the correct duplicate account'
+            );
+        }
+    }
+
+    @isTest
+    static void testCheckDuplicateAccountPersonalEmailOnly() {
+        User testUser = getTestUser();
+
+        // Create existing personal account with email only
+        Account existingAccount = createPersonalAccount('John', 'Doe', 'john.doe@test.com', '', testUser);
+
+        System.runAs(testUser) {
+            Test.startTest();
+            RI_QuickSubmissionService.DuplicateAccountResult result = RI_QuickSubmissionService.checkDuplicateAccount(
+                'John',
+                'Doe',
+                '',
+                'john.doe@test.com',
+                '',
+                'Personal'
+            );
+            Test.stopTest();
+
+            System.assertEquals(true, result.hasDuplicate, 'Should find duplicate account with email only');
+            System.assertEquals(
+                existingAccount.Id,
+                result.duplicateAccount.Id,
+                'Should return the correct duplicate account'
+            );
+        }
+    }
+
+    @isTest
+    static void testCheckDuplicateAccountInvalidInputs() {
+        User testUser = getTestUser();
+
+        System.runAs(testUser) {
+            Test.startTest();
+
+            // Test with missing required fields for Personal
+            RI_QuickSubmissionService.DuplicateAccountResult result1 = RI_QuickSubmissionService.checkDuplicateAccount(
+                '',
+                'Doe',
+                '',
+                'john.doe@test.com',
+                '5551234567',
+                'Personal'
+            );
+            System.assertEquals(false, result1.hasDuplicate, 'Should not find duplicate with missing first name');
+
+            // Test with missing required fields for Commercial
+            RI_QuickSubmissionService.DuplicateAccountResult result2 = RI_QuickSubmissionService.checkDuplicateAccount(
+                '',
+                '',
+                '',
+                'test@company.com',
+                '5551234567',
+                'Commercial'
+            );
+            System.assertEquals(false, result2.hasDuplicate, 'Should not find duplicate with missing company name');
+
+            // Test with invalid department
+            RI_QuickSubmissionService.DuplicateAccountResult result3 = RI_QuickSubmissionService.checkDuplicateAccount(
+                'John',
+                'Doe',
+                '',
+                'john.doe@test.com',
+                '5551234567',
+                'Invalid'
+            );
+            System.assertEquals(false, result3.hasDuplicate, 'Should not find duplicate with invalid department');
+
+            Test.stopTest();
+        }
+    }
+
+    @isTest
+    static void testCheckDuplicateAccountRecordTypeFiltering() {
+        User testUser = getTestUser();
+
+        // Create personal account
+        Account personalAccount = createPersonalAccount('John', 'Doe', 'john.doe@test.com', '5551234567', testUser);
+
+        // Create commercial account with same name but different record type
+        Account commercialAccount = createCommercialAccount('John Doe', 'john.doe@test.com', '5551234567', testUser);
+
+        System.runAs(testUser) {
+            Test.startTest();
+
+            // Search for personal account - should only find personal
+            RI_QuickSubmissionService.DuplicateAccountResult personalResult = RI_QuickSubmissionService.checkDuplicateAccount(
+                'John',
+                'Doe',
+                '',
+                'john.doe@test.com',
+                '5551234567',
+                'Personal'
+            );
+            System.assertEquals(true, personalResult.hasDuplicate, 'Should find personal duplicate');
+            System.assertEquals(
+                personalAccount.Id,
+                personalResult.duplicateAccount.Id,
+                'Should return personal account'
+            );
+
+            // Search for commercial account - should only find commercial
+            RI_QuickSubmissionService.DuplicateAccountResult commercialResult = RI_QuickSubmissionService.checkDuplicateAccount(
+                '',
+                '',
+                'John Doe',
+                'john.doe@test.com',
+                '5551234567',
+                'Commercial'
+            );
+            System.assertEquals(true, commercialResult.hasDuplicate, 'Should find commercial duplicate');
+            System.assertEquals(
+                commercialAccount.Id,
+                commercialResult.duplicateAccount.Id,
+                'Should return commercial account'
+            );
+
+            Test.stopTest();
+        }
+    }
+
+    // ========== HELPER METHODS FOR DUPLICATE TESTS ==========
+
+    private static Account createPersonalAccount(
+        String firstName,
+        String lastName,
+        String email,
+        String phone,
+        User owner
+    ) {
+        Account account = new Account();
+        account.Name = firstName + ' ' + lastName;
+        account.VRNA__First_Name__c = firstName;
+        account.VRNA__Last_Name__c = lastName;
+        account.VRNA__Email__c = email;
+        account.Phone = phone;
+        account.Normalized_Phone__c = phone;
+
+        // Get Personal/Individual record type
+        List<RecordType> personalRecordTypes = [
+            SELECT Id
+            FROM RecordType
+            WHERE SObjectType = 'Account' AND DeveloperName LIKE '%Individual%'
+            LIMIT 1
+        ];
+        if (!personalRecordTypes.isEmpty()) {
+            account.RecordTypeId = personalRecordTypes[0].Id;
+        }
+
+        account.OwnerId = owner.Id;
+        account.ShippingCountry = 'United States';
+        account.ShippingStateCode = 'CA';
+        account.ShippingCity = 'San Francisco';
+        account.ShippingStreet = '123 Test Street';
+        account.ShippingPostalCode = '94102';
+        insert account;
+        return account;
+    }
+
+    private static Account createCommercialAccount(String companyName, String email, String phone, User owner) {
+        Account account = new Account();
+        account.Name = companyName;
+        account.VRNA__Email__c = email;
+        account.Phone = phone;
+        account.Normalized_Phone__c = phone;
+
+        // Get Business/Commercial record type
+        List<RecordType> businessRecordTypes = [
+            SELECT Id
+            FROM RecordType
+            WHERE SObjectType = 'Account' AND DeveloperName LIKE '%Business%'
+            LIMIT 1
+        ];
+        if (!businessRecordTypes.isEmpty()) {
+            account.RecordTypeId = businessRecordTypes[0].Id;
+        }
+
+        account.OwnerId = owner.Id;
+        account.ShippingCountry = 'United States';
+        account.ShippingStateCode = 'CA';
+        account.ShippingCity = 'San Francisco';
+        account.ShippingStreet = '123 Business Street';
+        account.ShippingPostalCode = '94102';
+        insert account;
+        return account;
+    }
+
+    private static VRNA__Policy__c createPolicy(Id accountId, String policyType, User owner) {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = accountId;
+        policy.VRNA__Policy_Type__c = policyType;
+        policy.VRNA__Policy_Number__c = 'POL-' + String.valueOf(Math.random()).substring(2, 10);
+        policy.VRNA__Status__c = 'Active';
+        policy.VRNA__Effective_Date__c = Date.today();
+        policy.VRNA__Expiration_Date__c = Date.today().addYears(1);
+        policy.VRNA__Initial_Premium_Amount__c = 1000;
+        policy.VRNA__Primary_Producer__c = owner.Id;
+
+        // Get Policy record type - try Personal Lines first, then Commercial
+        List<RecordType> policyRecordTypes = [
+            SELECT Id
+            FROM RecordType
+            WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName LIKE '%Prospective_PL%'
+            LIMIT 1
+        ];
+        if (policyRecordTypes.isEmpty()) {
+            policyRecordTypes = [
+                SELECT Id
+                FROM RecordType
+                WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName LIKE '%Prospective%'
+                LIMIT 1
+            ];
+        }
+        if (!policyRecordTypes.isEmpty()) {
+            policy.RecordTypeId = policyRecordTypes[0].Id;
+        }
+
+        insert policy;
+        return policy;
     }
 }
