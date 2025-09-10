@@ -1,12 +1,11 @@
 /* Duplicate Account Alert */
 .duplicate-account-alert {
     width: 100%;
-    max-width: 550px;
+    max-width: 500px;
     background-color: #fff3cd;
     border: 1px solid #ffeaa7;
     border-radius: 8px;
     padding: 1.5rem;
-    margin-top: 147px;
     position: fixed;
 }
 

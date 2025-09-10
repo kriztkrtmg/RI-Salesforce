@@ -65,6 +65,9 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     }
     
     @api preselectedAccount;
+    
+    // Preselected policy support
+    @api preselectedPolicyId;
     @track selectedPolicy = null;
     
     // Selected policy message tracking
@@ -144,6 +147,15 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                 policyListItemClass: policy.Id === this.selectedPolicyId ? 'policy-list-item selected' : 'policy-list-item',
                 selectedIcon: policy.Id === this.selectedPolicyId ? 'utility:check' : 'utility:chevronright'
             }));
+            
+            // Auto-select preselected policy if provided
+            if (this.preselectedPolicyId && !this.selectedPolicyId) {
+                const preselectedPolicy = this.policies.find(policy => policy.Id === this.preselectedPolicyId);
+                if (preselectedPolicy) {
+                    this.selectedPolicyId = this.preselectedPolicyId;
+                    this.prefillPolicyForm();
+                }
+            }
         } else if (error) {
             this.policies = [];
         } else if (!this.selectedAccountId) {
@@ -603,6 +615,33 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                 duplicateAccount: null,
                 duplicatePolicies: []
             }
+        }));
+    }
+
+    handleBackClick() {
+        // Clear all data when going back
+        this.selectedAccountId = null;
+        this.selectedAccount = null;
+        this.account = null;
+        this.accountDetails = null;
+        this.selectedPolicyId = '';
+        this.selectedPolicy = null;
+        this.policies = [];
+        this.department = null;
+        this.existingNaicsData = null;
+        this.policyFormKey++;
+        
+        // Clear the record picker selection
+        setTimeout(() => {
+            const recordPicker = this.template.querySelector('lightning-record-picker');
+            if (recordPicker) {
+                recordPicker.clearSelection();
+            }
+        }, 0);
+        
+        // Dispatch back click event to parent
+        this.dispatchEvent(new CustomEvent('backclick', {
+            detail: {}
         }));
     }
 
