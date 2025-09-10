@@ -90,7 +90,7 @@ export default class QuoteFollowupQuestion extends LightningElement {
             prefill: this.prefillQuestions
         };
         getFollowUpQuestion(payload)
-            .then(newFollowUpQuestions => {
+            .then(async newFollowUpQuestions => {
                 //No matter what remove old questions
                 this.followupQuestions = []; // Reset the follow up questions
                 if (newFollowUpQuestions && Array.isArray(newFollowUpQuestions) && newFollowUpQuestions.length) {
@@ -99,6 +99,10 @@ export default class QuoteFollowupQuestion extends LightningElement {
                         configureQuestion(newQuestion);
                         configuredFollowups.push(newQuestion);
                     }
+                    
+                    // Pre-load dependent choices for follow-up questions
+                    await this._preloadFollowupChoices(configuredFollowups);
+                    
                     //Add latest followups
                     this.followupQuestions = configuredFollowups.sort((a, b) => a.questionDisplayOrder - b.questionDisplayOrder);
                 }
@@ -140,6 +144,7 @@ export default class QuoteFollowupQuestion extends LightningElement {
             questionToGetChoicesFor: triggeringQuestion.childQuestionId,
             answeredQuestions: answeredDependents
         };
+        
         getChoicesForDependentQuestion(payload)
             .then(data => {
                 if (data.length == 0 && triggeringQuestion.questionId === "SAGE_PLAUTO_00002") {
@@ -153,6 +158,7 @@ export default class QuoteFollowupQuestion extends LightningElement {
                     choice.label = datum.name;
                     choices.push(choice);
                 }
+                
                 //loop through inputs to set the choices for the child question
                 for(let input of [...questions]){
                     let inputQuestion = Object.assign({}, input.question);
@@ -165,6 +171,94 @@ export default class QuoteFollowupQuestion extends LightningElement {
             .catch(error => {
                 this._showError(error);
             });
+    }
+
+    // Pre-load dependent choices for follow-up questions
+    async _preloadFollowupChoices(configuredFollowups) {
+        const dependentChoicePromises = [];
+        
+        // Find all follow-up questions that have dependencies and need choice loading
+        for (let question of configuredFollowups) {
+            if (question.hasDependentQuestion && question.answer) {
+                // Create a map of all questions for dependency resolution
+                const allQuestions = new Map();
+                configuredFollowups.forEach(q => allQuestions.set(q.questionId, q));
+                
+                // Build the dependency chain
+                let answeredDependents = [];
+                let trackingQuestion = question;
+                let moreDependents = false;
+                
+                do {
+                    if (trackingQuestion.answer) {
+                        answeredDependents.push(trackingQuestion);
+                        if (trackingQuestion.parentQuestionId) {
+                            trackingQuestion = allQuestions.get(trackingQuestion.parentQuestionId);
+                            moreDependents = true;
+                        } else {
+                            moreDependents = false;
+                        }
+                    } else {
+                        moreDependents = false;
+                    }
+                } while (moreDependents);
+                
+                // Create promise to load choices for this dependent question
+                const choicePromise = this._loadChoicesForFollowupQuestion(question, answeredDependents, configuredFollowups);
+                dependentChoicePromises.push(choicePromise);
+            }
+        }
+        
+        // Wait for all choice loading to complete
+        if (dependentChoicePromises.length > 0) {
+            await Promise.all(dependentChoicePromises);
+        }
+    }
+    
+    // Load choices for a specific dependent follow-up question
+    async _loadChoicesForFollowupQuestion(controllingQuestion, answeredDependents, configuredFollowups) {
+        try {
+            const payload = {
+                quoteRequestId: this.quoteRequestId,
+                questionToGetChoicesFor: controllingQuestion.childQuestionId,
+                answeredQuestions: answeredDependents,
+            };
+            
+            const data = await getChoicesForDependentQuestion(payload);
+            
+            if (data && data.length > 0) {
+                // Find the dependent question in the configuredFollowups array and set its choices
+                const dependentQuestion = configuredFollowups.find(
+                    q => q.questionId === controllingQuestion.childQuestionId
+                );
+                
+                if (dependentQuestion) {
+                    const choices = data.map(datum => ({
+                        value: datum.code,
+                        label: datum.name
+                    }));
+                    dependentQuestion.choices = choices;
+                    
+                    // Check if current answer matches one of the new choices
+                    if(dependentQuestion.answer && choices && choices.length > 0){
+                        const currentAnswer = dependentQuestion.answer;
+                        const matchingChoice = choices.find(choice => 
+                            choice.value === currentAnswer || choice.label === currentAnswer
+                        );
+                        
+                        if(matchingChoice){
+                            // Answer is still valid with new choices, keep it selected
+                        } else {
+                            // Current answer is not valid with new choices, clear it
+                            dependentQuestion.answer = null;
+                            dependentQuestion.value = null;
+                        }
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error loading choices for dependent follow-up question:', error);
+        }
     }
 
     _getDependentQuestionMap(questions){
