@@ -12,6 +12,16 @@ public with sharing class RI_UnderwriterStatusService {
     private static final String STATUS_WON = 'Won';
     private static final String STATUS_LOST = 'Lost';
 
+    // Status to count key mapping
+    private static final Map<String, String> STATUS_TO_COUNT_KEY = new Map<String, String>{
+        'Reviewing' => 'underReview',
+        'Quoting' => 'quoting',
+        'Won' => 'won',
+        'Lost' => 'lost',
+        'Presented' => 'presented',
+        'Needs Info' => 'needsInfo'
+    };
+
     /**
      * @description
      *   Gets the ID of the RNG_Underwriters_Queue group.
@@ -24,7 +34,7 @@ public with sharing class RI_UnderwriterStatusService {
         List<Group> underwritersQueue = [
             SELECT Id
             FROM Group
-            WHERE Name = 'RNG_Underwriters_Queue' AND Type = 'Queue'
+            WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
             LIMIT 1
         ];
         if (!underwritersQueue.isEmpty()) {
@@ -122,9 +132,10 @@ public with sharing class RI_UnderwriterStatusService {
     /**
      * @description
      *   Updates status-specific counts based on status value.
-     * @param status The status value.
+     *   Maps status values to their corresponding count keys and updates the counts map.
+     * @param status The status value to map.
      * @param cnt The count for this status.
-     * @param counts The map to update.
+     * @param counts The map to update with status counts.
      */
     public static void updateStatusCounts(String status, Integer cnt, Map<String, Integer> counts) {
         // Handle null counts map gracefully
@@ -132,23 +143,12 @@ public with sharing class RI_UnderwriterStatusService {
             return;
         }
 
-        if (STATUS_UNDER_REVIEW.contains(status)) {
-            counts.put('underReview', counts.get('underReview') + cnt);
-        }
-        if (STATUS_QUOTING.contains(status)) {
-            counts.put('quoting', counts.get('quoting') + cnt);
-        }
-        if (status == STATUS_WON) {
-            counts.put('won', counts.get('won') + cnt);
-        }
-        if (status == STATUS_LOST) {
-            counts.put('lost', counts.get('lost') + cnt);
-        }
-        if (STATUS_PRESENTED.contains(status)) {
-            counts.put('presented', counts.get('presented') + cnt);
-        }
-        if (STATUS_NEEDS_INFO.contains(status)) {
-            counts.put('needsInfo', counts.get('needsInfo') + cnt);
+        String countKey = STATUS_TO_COUNT_KEY.get(status);
+        if (countKey != null) {
+            counts.put(countKey, counts.get(countKey) + cnt);
+        } else {
+            // Log unmapped statuses for debugging - these are the missing records
+            Logger.debug('Unmapped status found: "' + status + '" with count: ' + cnt);
         }
     }
 

@@ -34,11 +34,11 @@ public class RI_UnderwriterStatusService_TEST {
         List<Underwriting_Submission__c> submissions = new List<Underwriting_Submission__c>();
 
         for (Integer i = 0; i < policies.size(); i++) {
-            Underwriting_Submission__c submission = new Underwriting_Submission__c(
-                Policy__c = policies[i].Id,
-                Status__c = statuses[i],
-                OwnerId = (statuses[i] == 'Unclaimed') ? queueGroup.Id : UserInfo.getUserId(),
-                Claimed__c = (statuses[i] != 'Unclaimed')
+            Underwriting_Submission__c submission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
+                policies[i].Id,
+                statuses[i],
+                (statuses[i] == 'Unclaimed') ? queueGroup.Id : UserInfo.getUserId(),
+                (statuses[i] != 'Unclaimed')
             );
             submissions.add(submission);
         }

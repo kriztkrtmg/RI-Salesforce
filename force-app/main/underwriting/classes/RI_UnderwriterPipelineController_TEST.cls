@@ -28,14 +28,14 @@ private class RI_UnderwriterPipelineController_TEST {
 
         // Create Underwriting_Submission__c records
         List<Underwriting_Submission__c> submissions = new List<Underwriting_Submission__c>{
-            new Underwriting_Submission__c(
-                Policy__c = policy.Id,
-                Status__c = 'Unclaimed',
-                OwnerId = queueGroup.Id,
-                Claimed__c = false
+            RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
+                policy.Id,
+                'Unclaimed',
+                queueGroup.Id,
+                false
             ),
-            new Underwriting_Submission__c(Policy__c = policy.Id, Status__c = 'Needs Info'),
-            new Underwriting_Submission__c(Policy__c = policy.Id, Status__c = 'Won')
+            RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatus(policy.Id, 'Needs Info'),
+            RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatus(policy.Id, 'Won')
         };
         insert submissions;
     }
@@ -83,11 +83,11 @@ private class RI_UnderwriterPipelineController_TEST {
         insert policy;
 
         // Create submission owned by queue
-        Underwriting_Submission__c submission = new Underwriting_Submission__c(
-            Policy__c = policy.Id,
-            Status__c = 'Unclaimed',
-            OwnerId = queueGroup.Id,
-            Claimed__c = false
+        Underwriting_Submission__c submission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
+            policy.Id,
+            'Unclaimed',
+            queueGroup.Id,
+            false
         );
         insert submission;
 
@@ -109,29 +109,24 @@ private class RI_UnderwriterPipelineController_TEST {
 
     @IsTest
     static void testGetUnderwriterPipelineDataWithPagination() {
-        // Test pagination
         Test.startTest();
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params.pageSize = 5;
-        params.pageNumber = 2;
-        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
-        Test.stopTest();
 
-        System.assertNotEquals(null, result, 'Should return non-null result with pagination');
-    }
+        // Test various pagination scenarios
+        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params1 = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
+        params1.pageSize = 5;
+        params1.pageNumber = 2;
+        List<Map<String, Object>> result1 = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params1);
+        System.assertNotEquals(null, result1, 'Should return non-null result with pagination');
 
-    @IsTest
-    static void testGetUnderwriterPipelineDataWithSpecialCharactersInSearch() {
         // Test search with special characters
-        Test.startTest();
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params.searchTerm = 'Test\'s "Special" Characters';
-        params.pageSize = 10;
-        params.pageNumber = 1;
-        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
-        Test.stopTest();
+        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params2 = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
+        params2.searchTerm = 'Test\'s "Special" Characters';
+        params2.pageSize = 10;
+        params2.pageNumber = 1;
+        List<Map<String, Object>> result2 = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params2);
+        System.assertNotEquals(null, result2, 'Should return non-null result with special characters');
 
-        System.assertNotEquals(null, result, 'Should return non-null result with special characters');
+        Test.stopTest();
     }
 
     /**
@@ -159,13 +154,19 @@ private class RI_UnderwriterPipelineController_TEST {
     @IsTest
     static void testGetUnderwriterPipelineDataWithOwnership() {
         Test.startTest();
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params.ownership = 'unclaimed';
-        params.pageSize = 10;
-        params.pageNumber = 1;
-        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
+
+        // Test different ownership filters
+        List<String> ownerships = new List<String>{ 'unclaimed', 'myQueue', 'all', '' };
+        for (String ownership : ownerships) {
+            RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
+            params.ownership = ownership;
+            params.pageSize = 10;
+            params.pageNumber = 1;
+            List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
+            System.assertNotEquals(null, result, 'Result should not be null for ownership: ' + ownership);
+        }
+
         Test.stopTest();
-        System.assertNotEquals(null, result, 'Result should not be null');
     }
 
     /**
@@ -285,11 +286,11 @@ private class RI_UnderwriterPipelineController_TEST {
         insert policy;
 
         // Create submission owned by queue with Unclaimed status
-        Underwriting_Submission__c submission = new Underwriting_Submission__c(
-            Policy__c = policy.Id,
-            Status__c = 'Unclaimed',
-            OwnerId = queueGroup.Id,
-            Claimed__c = false
+        Underwriting_Submission__c submission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
+            policy.Id,
+            'Unclaimed',
+            queueGroup.Id,
+            false
         );
         insert submission;
 
@@ -339,36 +340,6 @@ private class RI_UnderwriterPipelineController_TEST {
      * @description
      *   Test getUnderwriterPipelineData with different ownership filters - covers buildWhereClauses paths.
      */
-    @IsTest
-    static void testGetUnderwriterPipelineDataOwnershipFilters() {
-        Test.startTest();
-
-        // Test myQueue ownership
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params1 = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params1.ownership = 'myQueue';
-        params1.pageSize = 10;
-        params1.pageNumber = 1;
-        List<Map<String, Object>> result1 = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params1);
-        System.assertNotEquals(null, result1, 'Should handle myQueue ownership');
-
-        // Test unclaimed ownership
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params2 = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params2.ownership = 'unclaimed';
-        params2.pageSize = 10;
-        params2.pageNumber = 1;
-        List<Map<String, Object>> result2 = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params2);
-        System.assertNotEquals(null, result2, 'Should handle unclaimed ownership');
-
-        // Test empty ownership (default behavior)
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params3 = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params3.ownership = '';
-        params3.pageSize = 10;
-        params3.pageNumber = 1;
-        List<Map<String, Object>> result3 = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params3);
-        System.assertNotEquals(null, result3, 'Should handle empty ownership');
-
-        Test.stopTest();
-    }
 
     /**
      * @description
@@ -378,16 +349,25 @@ private class RI_UnderwriterPipelineController_TEST {
     static void testGetUnderwriterPipelineDataStatusFilters() {
         Test.startTest();
 
-        // Test with specific statuses
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params.ownership = 'myQueue';
-        params.statuses = new List<String>{ 'Reviewing', 'Won' };
-        params.pageSize = 10;
-        params.pageNumber = 1;
-        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
-        Test.stopTest();
+        // Test various status combinations
+        List<List<String>> statusCombinations = new List<List<String>>{
+            new List<String>{ 'Reviewing', 'Won' },
+            new List<String>{ 'Needs Info', 'Quoting', 'Presented' },
+            new List<String>{ 'Reviewing', 'Needs Info', 'Quoting', 'Presented', 'Won', 'Lost' },
+            new List<String>{ 'Unclaimed' }
+        };
 
-        System.assertNotEquals(null, result, 'Should handle status filters');
+        for (List<String> statuses : statusCombinations) {
+            RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
+            params.ownership = 'myQueue';
+            params.statuses = statuses;
+            params.pageSize = 10;
+            params.pageNumber = 1;
+            List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
+            System.assertNotEquals(null, result, 'Should handle status combination: ' + statuses);
+        }
+
+        Test.stopTest();
     }
 
     /**
@@ -398,309 +378,7 @@ private class RI_UnderwriterPipelineController_TEST {
     static void testGetUnderwriterPipelineDataWithSearch() {
         Test.startTest();
 
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params.ownership = 'myQueue';
-        params.searchTerm = 'Test';
-        params.pageSize = 10;
-        params.pageNumber = 1;
-        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should handle search term');
-    }
-
-    /**
-     * @description
-     *   Test getUnderwriterPipelineData with pagination - covers pagination logic.
-     */
-    @IsTest
-    static void testGetUnderwriterPipelineDataPagination() {
-        Test.startTest();
-
-        // Test with different page sizes and numbers
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params1 = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params1.ownership = 'myQueue';
-        params1.pageSize = 1;
-        params1.pageNumber = 1;
-        List<Map<String, Object>> result1 = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params1);
-        System.assertNotEquals(null, result1, 'Should handle page size 1');
-
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params2 = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params2.ownership = 'myQueue';
-        params2.pageSize = 100;
-        params2.pageNumber = 2;
-        List<Map<String, Object>> result2 = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params2);
-        System.assertNotEquals(null, result2, 'Should handle large page size');
-
-        Test.stopTest();
-    }
-
-    /**
-     * @description
-     *   Test getUnderwriterPipelineData with null parameters - covers error handling.
-     */
-    @IsTest
-    static void testGetUnderwriterPipelineDataNullParams() {
-        Test.startTest();
-        try {
-            RI_UnderwriterPipelineController.getUnderwriterPipelineData(null);
-            System.assert(false, 'Should have thrown exception for null parameters');
-        } catch (Exception e) {
-            System.assert(e.getMessage().contains('No parameters provided'), 'Should throw appropriate error message');
-        }
-        Test.stopTest();
-    }
-
-    /**
-     * @description
-     *   Test claimSubmission with already claimed submission - covers error handling.
-     */
-    @IsTest
-    static void testClaimSubmissionAlreadyClaimed() {
-        // Create a submission that's already claimed
-        Account acc = RI_TestUtility.createAccount('Test Account');
-        insert acc;
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Unclaimed', false);
-        insert policy;
-
-        Underwriting_Submission__c submission = new Underwriting_Submission__c(
-            Policy__c = policy.Id,
-            Status__c = 'Reviewing',
-            OwnerId = UserInfo.getUserId(),
-            Claimed__c = true
-        );
-        insert submission;
-
-        Test.startTest();
-        try {
-            RI_UnderwriterPipelineController.claimSubmission(submission.Id);
-            System.assert(false, 'Should have thrown exception for already claimed submission');
-        } catch (Exception e) {
-            System.assert(
-                e.getMessage().contains('Submission already claimed'),
-                'Should throw appropriate error message'
-            );
-        }
-        Test.stopTest();
-    }
-
-    /**
-     * @description
-     *   Test getUnderwriterPipelineData with comprehensive parameter combinations - covers multiple paths.
-     */
-    @IsTest
-    static void testGetUnderwriterPipelineDataComprehensive() {
-        Test.startTest();
-
-        // Test with null/empty parameters to cover default handling
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params1 = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params1.ownership = 'myQueue';
-        params1.searchTerm = null;
-        params1.statuses = null;
-        params1.pageSize = null;
-        params1.pageNumber = null;
-        List<Map<String, Object>> result1 = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params1);
-        System.assertNotEquals(null, result1, 'Should handle null parameters');
-
-        // Test with edge case values
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params2 = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params2.ownership = 'unclaimed';
-        params2.searchTerm = '';
-        params2.statuses = new List<String>();
-        params2.pageSize = 0;
-        params2.pageNumber = 0;
-        List<Map<String, Object>> result2 = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params2);
-        System.assertNotEquals(null, result2, 'Should handle edge case values');
-
-        // Test with negative values
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params3 = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params3.ownership = 'myQueue';
-        params3.pageSize = -5;
-        params3.pageNumber = -1;
-        List<Map<String, Object>> result3 = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params3);
-        System.assertNotEquals(null, result3, 'Should handle negative values');
-
-        Test.stopTest();
-    }
-
-    /**
-     * @description
-     *   Test getUnderwriterPipelineData with large page number - covers pagination edge cases.
-     */
-    @IsTest
-    static void testGetUnderwriterPipelineDataLargePageNumber() {
-        Test.startTest();
-
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params.ownership = 'myQueue';
-        params.pageSize = 10;
-        params.pageNumber = 200; // Within SOQL offset limit (200 * 10 = 2000)
-        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should handle large page number');
-    }
-
-    /**
-     * @description
-     *   Test getUnderwriterPipelineData with large page size - covers pagination edge cases.
-     */
-    @IsTest
-    static void testGetUnderwriterPipelineDataLargePageSize() {
-        Test.startTest();
-
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params.ownership = 'myQueue';
-        params.pageSize = 10000;
-        params.pageNumber = 1;
-        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should handle large page size');
-    }
-
-    /**
-     * @description
-     *   Test getUnderwriterPipelineData with special characters in search - covers search escaping.
-     */
-    @IsTest
-    static void testGetUnderwriterPipelineDataSpecialCharacters() {
-        Test.startTest();
-
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params.ownership = 'myQueue';
-        params.searchTerm = 'Test\'s "Special" Characters';
-        params.pageSize = 10;
-        params.pageNumber = 1;
-        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should handle special characters in search');
-    }
-
-    /**
-     * @description
-     *   Test getUnderwriterPipelineData with multiple statuses - covers status filtering.
-     */
-    @IsTest
-    static void testGetUnderwriterPipelineDataMultipleStatuses() {
-        Test.startTest();
-
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params.ownership = 'myQueue';
-        params.statuses = new List<String>{ 'Reviewing', 'Needs Info', 'Quoting', 'Presented', 'Won', 'Lost' };
-        params.pageSize = 10;
-        params.pageNumber = 1;
-        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should handle multiple statuses');
-    }
-
-    /**
-     * @description
-     *   Test getUnderwriterPipelineData with all parameters - covers comprehensive filtering.
-     */
-    @IsTest
-    static void testGetUnderwriterPipelineDataAllParameters() {
-        Test.startTest();
-
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params.ownership = 'unclaimed';
-        params.statuses = new List<String>{ 'Unclaimed' };
-        params.searchTerm = 'Test';
-        params.pageSize = 5;
-        params.pageNumber = 2;
-        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should handle all parameters together');
-    }
-
-    /**
-     * @description
-     *   Test getUnderwritersQueueId method - covers queue ID retrieval.
-     */
-    @IsTest
-    static void testGetUnderwritersQueueId() {
-        Test.startTest();
-        Map<String, Integer> counts = RI_UnderwriterPipelineController.getUnderwriterPipelineCounts();
-        Test.stopTest();
-
-        // This will call getUnderwritersQueueId internally
-        System.assertNotEquals(null, counts, 'Should successfully get queue ID and return counts');
-    }
-
-    /**
-     * @description
-     *   Test claimSubmission with different submission statuses - covers claim logic variations.
-     */
-    @IsTest
-    static void testClaimSubmissionDifferentStatuses() {
-        // Get the queue
-        Group queueGroup = [
-            SELECT Id, Name
-            FROM Group
-            WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
-            LIMIT 1
-        ];
-
-        // Create test data with different statuses
-        Account acc = RI_TestUtility.createAccount('Test Account');
-        insert acc;
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Unclaimed', false);
-        insert policy;
-
-        // Create submission with Unclaimed status (should be claimable)
-        Underwriting_Submission__c submission = new Underwriting_Submission__c(
-            Policy__c = policy.Id,
-            Status__c = 'Unclaimed',
-            OwnerId = queueGroup.Id,
-            Claimed__c = false
-        );
-        insert submission;
-
-        Test.startTest();
-        RI_UnderwriterPipelineController.claimSubmission(submission.Id);
-        Test.stopTest();
-
-        Underwriting_Submission__c updated = [
-            SELECT OwnerId, Claimed__c, Status__c
-            FROM Underwriting_Submission__c
-            WHERE Id = :submission.Id
-        ];
-        System.assertEquals(UserInfo.getUserId(), updated.OwnerId, 'Submission should be claimed by current user');
-        System.assertEquals(true, updated.Claimed__c, 'Submission should be marked as claimed');
-        System.assertEquals('Reviewing', updated.Status__c, 'Status should be changed to Reviewing');
-    }
-
-    /**
-     * @description
-     *   Test getUnderwriterPipelineData with 'all' ownership - covers the 'all' path in buildWhereClauses.
-     */
-    @IsTest
-    static void testGetUnderwriterPipelineDataAllOwnership() {
-        Test.startTest();
-        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-        params.ownership = 'all';
-        params.pageSize = 10;
-        params.pageNumber = 1;
-        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Result should not be null for all ownership');
-        System.assert(result.size() >= 0, 'Should return submissions from all owners');
-    }
-
-    /**
-     * @description
-     *   Test getUnderwriterPipelineData with complex search terms - covers search escaping.
-     */
-    @IsTest
-    static void testGetUnderwriterPipelineDataComplexSearch() {
-        Test.startTest();
-
-        // Test with various search terms to cover search logic
+        // Test various search terms including special characters
         List<String> searchTerms = new List<String>{
             'Test',
             'Test\'s',
@@ -729,29 +407,29 @@ private class RI_UnderwriterPipelineController_TEST {
 
     /**
      * @description
-     *   Test getUnderwriterPipelineData with various status combinations - covers status filtering logic.
+     *   Test getUnderwriterPipelineData with pagination - covers pagination logic.
      */
     @IsTest
-    static void testGetUnderwriterPipelineDataStatusCombinations() {
+    static void testGetUnderwriterPipelineDataPagination() {
         Test.startTest();
 
-        // Test different status combinations
-        List<List<String>> statusCombinations = new List<List<String>>{
-            new List<String>{ 'Reviewing' },
-            new List<String>{ 'Won', 'Lost' },
-            new List<String>{ 'Needs Info', 'Quoting', 'Presented' },
-            new List<String>{ 'Reviewing', 'Needs Info', 'Quoting', 'Presented', 'Won', 'Lost' },
-            new List<String>{ 'Unclaimed' }
+        // Test various pagination scenarios
+        List<Map<String, Object>> paginationTests = new List<Map<String, Object>>{
+            new Map<String, Object>{ 'pageSize' => 1, 'pageNumber' => 1, 'description' => 'page size 1' },
+            new Map<String, Object>{ 'pageSize' => 100, 'pageNumber' => 2, 'description' => 'large page size' },
+            new Map<String, Object>{ 'pageSize' => 0, 'pageNumber' => 0, 'description' => 'edge case values' },
+            new Map<String, Object>{ 'pageSize' => -5, 'pageNumber' => -1, 'description' => 'negative values' },
+            new Map<String, Object>{ 'pageSize' => 10000, 'pageNumber' => 1, 'description' => 'very large page size' },
+            new Map<String, Object>{ 'pageSize' => 10, 'pageNumber' => 200, 'description' => 'large page number' }
         };
 
-        for (List<String> statuses : statusCombinations) {
+        for (Map<String, Object> test : paginationTests) {
             RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
             params.ownership = 'myQueue';
-            params.statuses = statuses;
-            params.pageSize = 10;
-            params.pageNumber = 1;
+            params.pageSize = (Integer) test.get('pageSize');
+            params.pageNumber = (Integer) test.get('pageNumber');
             List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
-            System.assertNotEquals(null, result, 'Should handle status combination: ' + statuses);
+            System.assertNotEquals(null, result, 'Should handle ' + test.get('description'));
         }
 
         Test.stopTest();
@@ -759,95 +437,76 @@ private class RI_UnderwriterPipelineController_TEST {
 
     /**
      * @description
-     *   Test getUnderwriterPipelineData with different ownership and status combinations - covers buildWhereClauses logic.
+     *   Test getUnderwriterPipelineData with null parameters - covers error handling.
      */
     @IsTest
-    static void testGetUnderwriterPipelineDataOwnershipStatusCombinations() {
+    static void testGetUnderwriterPipelineDataNullParams() {
         Test.startTest();
 
-        // Test different ownership and status combinations
-        List<String> ownerships = new List<String>{ 'myQueue', 'unclaimed', 'all', '' };
-        List<List<String>> statusCombinations = new List<List<String>>{
-            new List<String>{ 'Reviewing' },
-            new List<String>{ 'Unclaimed' },
-            new List<String>{ 'Won', 'Lost' }
-        };
-
-        for (String ownership : ownerships) {
-            for (List<String> statuses : statusCombinations) {
-                RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
-                params.ownership = ownership;
-                params.statuses = statuses;
-                params.pageSize = 10;
-                params.pageNumber = 1;
-                List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
-                System.assertNotEquals(
-                    null,
-                    result,
-                    'Should handle ownership: ' + ownership + ' with statuses: ' + statuses
-                );
-            }
+        // Test null parameters
+        try {
+            RI_UnderwriterPipelineController.getUnderwriterPipelineData(null);
+            System.assert(false, 'Should have thrown exception for null parameters');
+        } catch (Exception e) {
+            System.assert(e.getMessage().contains('No parameters provided'), 'Should throw appropriate error message');
         }
 
+        // Test null/empty parameters in object
+        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
+        params.ownership = 'myQueue';
+        params.searchTerm = null;
+        params.statuses = null;
+        params.pageSize = null;
+        params.pageNumber = null;
+        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
+        System.assertNotEquals(null, result, 'Should handle null parameters in object');
+
         Test.stopTest();
     }
 
     /**
      * @description
-     *   Test checkUWAdminAccess method - covers permission checking logic.
+     *   Test claimSubmission with already claimed submission - covers error handling.
      */
     @IsTest
-    static void testCheckUWAdminAccess() {
-        Test.startTest();
-        Boolean hasAccess = RI_UnderwriterPipelineController.checkUWAdminAccess();
-        Test.stopTest();
-
-        // Should return a boolean value (true or false depending on user's permissions)
-        System.assertNotEquals(null, hasAccess, 'Should return a boolean value');
-        System.assert(hasAccess == true || hasAccess == false, 'Should return true or false');
-    }
-
-    /**
-     * @description
-     *   Test claimSubmission with valid submission - covers successful claim logic.
-     */
-    @IsTest
-    static void testClaimSubmissionValid() {
-        // Get the queue
-        Group queueGroup = [
-            SELECT Id, Name
-            FROM Group
-            WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
-            LIMIT 1
-        ];
-
-        // Create test data
+    static void testClaimSubmissionAlreadyClaimed() {
+        // Create a submission that's already claimed
         Account acc = RI_TestUtility.createAccount('Test Account');
         insert acc;
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Unclaimed', false);
         insert policy;
 
-        // Create submission with Unclaimed status (should be claimable)
-        Underwriting_Submission__c submission = new Underwriting_Submission__c(
-            Policy__c = policy.Id,
-            Status__c = 'Unclaimed',
-            OwnerId = queueGroup.Id,
-            Claimed__c = false
+        Underwriting_Submission__c submission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
+            policy.Id,
+            'Reviewing',
+            UserInfo.getUserId(),
+            true
         );
         insert submission;
 
         Test.startTest();
-        RI_UnderwriterPipelineController.claimSubmission(submission.Id);
-        Test.stopTest();
 
-        Underwriting_Submission__c updated = [
-            SELECT OwnerId, Claimed__c, Status__c
-            FROM Underwriting_Submission__c
-            WHERE Id = :submission.Id
-        ];
-        System.assertEquals(UserInfo.getUserId(), updated.OwnerId, 'Submission should be claimed by current user');
-        System.assertEquals(true, updated.Claimed__c, 'Submission should be marked as claimed');
-        System.assertEquals('Reviewing', updated.Status__c, 'Status should be changed to Reviewing');
+        // Test already claimed submission
+        try {
+            RI_UnderwriterPipelineController.claimSubmission(submission.Id);
+            System.assert(false, 'Should have thrown exception for already claimed submission');
+        } catch (Exception e) {
+            System.assert(
+                e.getMessage().contains('Submission already claimed'),
+                'Should throw appropriate error message'
+            );
+        }
+
+        // Test invalid submission ID
+        try {
+            Id fakeId = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
+            RI_UnderwriterPipelineController.claimSubmission(fakeId);
+            System.assert(false, 'Should have thrown exception for invalid submission ID');
+        } catch (Exception e) {
+            System.assert(true, 'Should throw exception for invalid ID');
+        }
+
+        Test.stopTest();
     }
 
     /**

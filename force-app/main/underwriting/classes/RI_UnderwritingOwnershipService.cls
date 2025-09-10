@@ -26,7 +26,7 @@ public with sharing class RI_UnderwritingOwnershipService {
 
         if (!hasUWAdminAccess) {
             newSubmission.addError(
-                'Only users with UW Admin Access permission can change ownership of underwriter submissions.'
+                'Looks like you don\'t have access to change the owner of this underwriter submission.'
             );
             Logger.error('Non-UW Admin user attempted to change ownership of submission: ' + newSubmission.Id);
             Logger.saveLog();
@@ -39,39 +39,44 @@ public with sharing class RI_UnderwritingOwnershipService {
      * @param newOwnerId The new owner ID
      * @return True if this is a queue-to-user change
      */
-    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static Boolean isQueueToUserOwnershipChange(Id oldOwnerId, Id newOwnerId) {
         // Check if old owner is a queue and new owner is a user
         try {
-            // Get the RNG Underwriters Queue ID
-            List<Group> queues = [
-                SELECT Id, Type
-                FROM Group
-                WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
-                LIMIT 1
-            ];
+            // Get the RNG Underwriters Queue ID using the existing service
+            Id queueId = RI_UnderwriterStatusService.getUnderwritersQueueId();
 
-            if (queues.isEmpty()) {
+            if (queueId == null) {
                 return false;
             }
 
-            Id queueId = queues[0].Id;
-
             // Check if old owner is the queue and new owner is a user (not a queue)
             if (oldOwnerId == queueId) {
-                // Verify new owner is a user (not a queue)
-                List<User> users = [
-                    SELECT Id
-                    FROM User
-                    WHERE Id = :newOwnerId
-                    LIMIT 1
-                ];
-                return !users.isEmpty();
+                return isUser(newOwnerId);
             }
 
             return false;
         } catch (Exception e) {
             Logger.error('Error checking queue-to-user ownership change: ' + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * @description Checks if the given ID belongs to a User
+     * @param userId The ID to check
+     * @return True if the ID belongs to a User
+     */
+    private static Boolean isUser(Id userId) {
+        if (userId == null) {
+            return false;
+        }
+
+        // Use the SObjectType to check if the ID belongs to a User
+        // This is more reliable than querying the User object
+        try {
+            return userId.getSObjectType() == Schema.User.SObjectType;
+        } catch (Exception e) {
+            Logger.error('Error checking if ID is a user: ' + e.getMessage());
             return false;
         }
     }
@@ -121,7 +126,6 @@ public with sharing class RI_UnderwritingOwnershipService {
      * @param oldSubmission The old submission record
      * @return OwnershipNotificationData object with notification data
      */
-    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static OwnershipNotificationData getOwnershipNotificationData(
         Underwriting_Submission__c newSubmission,
         Underwriting_Submission__c oldSubmission
@@ -145,7 +149,6 @@ public with sharing class RI_UnderwritingOwnershipService {
      * @param policyId The policy ID
      * @return The policy name or empty string
      */
-    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static String getPolicyName(Id policyId) {
         if (policyId == null || !Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
             return '';
@@ -165,7 +168,6 @@ public with sharing class RI_UnderwritingOwnershipService {
      * @param userId The user ID
      * @return The user name or empty string
      */
-    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static String getUserName(Id userId) {
         if (userId == null || !Schema.sObjectType.User.isAccessible()) {
             return '';
@@ -184,21 +186,30 @@ public with sharing class RI_UnderwritingOwnershipService {
      * @description Gets the custom notification type for underwriter submissions
      * @return CustomNotificationType or null if not found
      */
-    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static CustomNotificationType getNotificationType() {
-        List<CustomNotificationType> notifTypes = [
-            SELECT Id
-            FROM CustomNotificationType
-            WHERE DeveloperName = 'UnderwritingSubmissionUpdate'
-            LIMIT 1
-        ];
-
-        if (notifTypes.isEmpty()) {
-            Logger.error('CustomNotificationType not found: UnderwritingSubmissionUpdate');
+        if (!Schema.sObjectType.CustomNotificationType.isAccessible()) {
+            Logger.error('CustomNotificationType is not accessible');
             return null;
         }
 
-        return notifTypes[0];
+        try {
+            List<CustomNotificationType> notifTypes = [
+                SELECT Id
+                FROM CustomNotificationType
+                WHERE DeveloperName = 'UnderwritingSubmissionUpdate'
+                LIMIT 1
+            ];
+
+            if (notifTypes.isEmpty()) {
+                Logger.error('CustomNotificationType not found: UnderwritingSubmissionUpdate');
+                return null;
+            }
+
+            return notifTypes[0];
+        } catch (Exception e) {
+            Logger.error('Failed to get notification type: ' + e.getMessage());
+            return null;
+        }
     }
 
     /**

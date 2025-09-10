@@ -73,4 +73,46 @@ public with sharing class RI_UnderwritingTestUtility {
     static Underwriting_Submission__c createUnderwritingSubmissionWithUser(Id policyId, Id submittedById) {
         return createUnderwritingSubmission(policyId, null, null, submittedById);
     }
+
+    /**
+     * @description Creates an underwriting submission record with custom status and owner
+     * @param policyId The ID of the policy
+     * @param status The status of the submission
+     * @param ownerId The owner ID of the submission
+     * @param claimed Whether the submission is claimed
+     * @return Underwriting_Submission__c The created underwriting submission record
+     */
+    @TestVisible
+    static Underwriting_Submission__c createUnderwritingSubmissionWithStatusAndOwner(
+        Id policyId,
+        String status,
+        Id ownerId,
+        Boolean claimed
+    ) {
+        Underwriting_Submission__c submission = new Underwriting_Submission__c();
+        submission.Policy__c = policyId;
+        submission.Status__c = status;
+        submission.OwnerId = ownerId;
+        submission.Claimed__c = claimed;
+        submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
+        submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
+        return submission;
+    }
+
+    /**
+     * @description Creates an underwriting submission record with custom status
+     * @param policyId The ID of the policy
+     * @param status The status of the submission
+     * @return Underwriting_Submission__c The created underwriting submission record
+     */
+    @TestVisible
+    static Underwriting_Submission__c createUnderwritingSubmissionWithStatus(Id policyId, String status) {
+        Underwriting_Submission__c submission = new Underwriting_Submission__c();
+        submission.Policy__c = policyId;
+        submission.Status__c = status;
+        submission.Claimed__c = true; // Default to claimed to avoid validation issues
+        submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
+        submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
+        return submission;
+    }
 }

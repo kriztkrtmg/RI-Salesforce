@@ -68,26 +68,8 @@ public with sharing class RI_UnderwriterQueryService {
 
         // Handle ownership-based filtering
         if (String.isNotBlank(ownership)) {
-            if (ownership == 'myQueue') {
-                // Check if user has UW Admin Access to determine filtering logic
-                Boolean hasUWAdminAccess = RI_UnderwriterPipelineController.checkUWAdminAccess();
-
-                if (hasUWAdminAccess) {
-                    // For UW Admins, "myQueue" shows ALL claimed submissions (not just current user's)
-                    whereClauses.add('Status__c != \'Unclaimed\'');
-                } else {
-                    // For regular users, "myQueue" shows only their claimed submissions
-                    whereClauses.add('OwnerId = \'' + String.escapeSingleQuotes(String.valueOf(userId)) + '\'');
-                    whereClauses.add('Status__c != \'Unclaimed\'');
-                }
-            } else if (ownership == 'unclaimed') {
-                // "Unclaimed" - only show unclaimed submissions with "Unclaimed" status
-                whereClauses.add('Claimed__c = false');
-                whereClauses.add('Status__c = \'Unclaimed\'');
-            }
-            // Note: 'all' ownership filter intentionally has no WHERE clause
-            // This allows UW Admins to see ALL submissions regardless of ownership
-        } else if (String.isBlank(ownership)) {
+            addOwnershipWhereClauses(ownership, userId, whereClauses);
+        } else {
             // Default to "myQueue" when no ownership filter is selected - only show user's claimed submissions
             whereClauses.add(
                 '(OwnerId = \'' + String.escapeSingleQuotes(String.valueOf(userId)) + '\' OR Status__c = \'Unclaimed\')'
@@ -109,5 +91,55 @@ public with sharing class RI_UnderwriterQueryService {
         }
 
         return new RI_UnderwriterPipelineUtil.WhereClauseResult(whereClauses, new Map<String, Object>());
+    }
+
+    /**
+     * @description
+     *   Helper method to add ownership-based WHERE clauses to reduce nesting
+     * @param ownership The ownership filter value
+     * @param userId The current user's ID
+     * @param whereClauses The list of WHERE clauses to add to
+     */
+    private static void addOwnershipWhereClauses(String ownership, Id userId, List<String> whereClauses) {
+        switch on ownership {
+            when 'myQueue' {
+                addMyQueueWhereClauses(userId, whereClauses);
+            }
+            when 'unclaimed' {
+                addUnclaimedWhereClauses(whereClauses);
+            }
+            // Note: 'all' ownership filter intentionally has no WHERE clause
+            // This allows UW Admins to see ALL submissions regardless of ownership
+        }
+    }
+
+    /**
+     * @description
+     *   Adds WHERE clauses for 'myQueue' ownership filter
+     * @param userId The current user's ID
+     * @param whereClauses The list of WHERE clauses to add to
+     */
+    private static void addMyQueueWhereClauses(Id userId, List<String> whereClauses) {
+        Boolean hasUWAdminAccess = RI_UnderwriterPipelineController.checkUWAdminAccess();
+
+        if (hasUWAdminAccess) {
+            // For UW Admins, "myQueue" shows ALL claimed submissions (not just current user's)
+            whereClauses.add('Status__c != \'Unclaimed\'');
+        } else {
+            // For regular users, "myQueue" shows only their claimed submissions
+            whereClauses.add('OwnerId = \'' + String.escapeSingleQuotes(String.valueOf(userId)) + '\'');
+            whereClauses.add('Status__c != \'Unclaimed\'');
+        }
+    }
+
+    /**
+     * @description
+     *   Adds WHERE clauses for 'unclaimed' ownership filter
+     * @param whereClauses The list of WHERE clauses to add to
+     */
+    private static void addUnclaimedWhereClauses(List<String> whereClauses) {
+        // "Unclaimed" - only show unclaimed submissions with "Unclaimed" status
+        whereClauses.add('Claimed__c = false');
+        whereClauses.add('Status__c = \'Unclaimed\'');
     }
 }

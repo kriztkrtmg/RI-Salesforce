@@ -4,10 +4,10 @@
     <label>UW Admin Access</label>
     <objectPermissions>
         <allowCreate>true</allowCreate>
-        <allowDelete>false</allowDelete>
+        <allowDelete>true</allowDelete>
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
-        <modifyAllRecords>false</modifyAllRecords>
+        <modifyAllRecords>true</modifyAllRecords>
         <object>Underwriting_Submission__c</object>
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
