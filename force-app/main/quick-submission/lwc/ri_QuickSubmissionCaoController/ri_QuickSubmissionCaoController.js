@@ -23,6 +23,7 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
     }
     
     @api preselectedAccount;
+    @api preselectedPolicyId;
     @api hasUsedExistingAccount = false;
     
     // Private property for preselected account ID
@@ -133,5 +134,21 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         // Clear form data
         this.accountRecord = null;
         this.policyRecord = null;
+    }
+
+    handleBackClick() {
+        // Clear all data when going back
+        this.selectedAccountId = null;
+        this.selectedAccount = null;
+        this.accountRecord = null;
+        this.policyRecord = null;
+        this._preselectedAccountId = null;
+        this.preselectedAccount = null;
+        this.hasUsedExistingAccount = false;
+        
+        // Dispatch back click event to parent
+        this.dispatchEvent(new CustomEvent('backclick', {
+            detail: {}
+        }));
     }
 } 

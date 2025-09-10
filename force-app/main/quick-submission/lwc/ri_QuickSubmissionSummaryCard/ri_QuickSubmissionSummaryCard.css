@@ -23,7 +23,7 @@
 .summary-grid {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: .5rem;
 }
 
 .info-section {
@@ -74,11 +74,11 @@
         grid-template-columns: 1fr;
         gap: 1rem;
     }
-    
+
     .info-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .card-content {
         padding: 1rem;
     }
