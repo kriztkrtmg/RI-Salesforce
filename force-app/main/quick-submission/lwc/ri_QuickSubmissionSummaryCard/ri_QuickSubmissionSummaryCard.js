@@ -52,7 +52,14 @@ export default class RI_QuickSubmissionSummaryCard extends LightningElement {
 
     get initialAmountCollected() {
         const amt = this.policy?.Initial_Amount_Collected__c;
-        return typeof amt === 'number' ? `$${amt.toLocaleString()}` : '-';
+        // Handle different data types
+        if (amt === null || amt === undefined || amt === '') {
+            return '-';
+        }
+        
+        // Convert to number if it's a string
+        const numValue = typeof amt === 'number' ? amt : parseFloat(amt);
+        return !isNaN(numValue) && numValue > 0 ? `$${numValue.toLocaleString()}` : '-';
     }
 
     get billedViaBroker() {
