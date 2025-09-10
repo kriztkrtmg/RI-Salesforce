@@ -45,7 +45,7 @@ export default class RiDuplicateAccountCheck extends LightningElement {
         if (this.hasPermissionToUseAccount) {
             return 'An account with these details already exists in the system.';
         } else {
-            return 'This account already exists and may belong to another producer. Update fields if necessary.';
+            return 'This account already exists and may belong to another user. Update fields if necessary.';
         }
     }
 

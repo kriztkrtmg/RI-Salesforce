@@ -7,6 +7,7 @@ import docusealScript from '@salesforce/resourceUrl/DocusealTemplateBuilder';
 import createSubmission from '@salesforce/apex/RI_DocuSealService.createSubmissions';
 import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
 import getSynergyUrlforUpload from "@salesforce/apex/RI_DocuSealTemplatePDFController.getSynergyUrlforUpload";
+import getEnvironmentName from "@salesforce/apex/RI_EnvironmentUtils.getEnvironmentName";
 import ESIGN_SUBMISSION_OBJECT from '@salesforce/schema/ESign_Submission__c';
 
 import POLICY_NAME_FIELD from "@salesforce/schema/VRNA__Policy__c.Name";
@@ -41,6 +42,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     @track signerName ='';
     @track signerEmail ='';
     @track signerPhone ='';
+    @track customerPortalUrl;
 
     get isFileInputDisabled() {
         return !this.documentType || this.documentType === 'NA';
@@ -67,6 +69,27 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         if (!phoneNumber) return '';
         const cleanNumber = phoneNumber.replace(/\D/g, '');
         return cleanNumber.startsWith('+1') ? cleanNumber : '+1' + cleanNumber;
+    }
+
+    getCustomerPortalUrl(envName) {
+        switch(envName){
+            case 'production':
+                return 'https://customer.renegadeinsurance.com';
+            case 'qa':
+                return 'https://qa-customer.renegadeinsurance.com';
+            default:
+                return 'https://qa-customer.renegadeinsurance.com';
+        }
+    }
+
+    @wire(getEnvironmentName)
+    wiredEnvironmentName({ error, data }) {
+        if (data) {
+            this.customerPortalUrl = this.getCustomerPortalUrl(data);
+        } else if (error) {
+            console.error('Error loading environment name:', error);
+            this.customerPortalUrl = 'https://customer.renegadeinsurance.com';
+        }
     }
 
     @wire(getRecord, { recordId: Id, fields: [userEmailFIELD, userNameFIELD]}) 
@@ -112,7 +135,6 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         reader.onerror = () => {
             this.showToast('Error', 'Error reading file', 'error');
             this.isLoading = false;
-            console.error('@@Error reading file:', error);
         };
         reader.readAsDataURL(file);
     }
@@ -279,7 +301,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 this.documentType + ' by '+ 
                 this.currentUserName.split(' ')[0] +
                 ', your insurance agent at {{account.name}}.\n' +
-                'Please review and sign [here]({{submitter.link}}).\n' +
+                `Please review and sign [here](${this.customerPortalUrl}/app/action-page/submission/{submitter.slug}). \n` +
                 'Feel free to contact us by replying to this email if you have any questions.\n\n' +
                 'Thanks,\n' +
                 this.currentUserName;
