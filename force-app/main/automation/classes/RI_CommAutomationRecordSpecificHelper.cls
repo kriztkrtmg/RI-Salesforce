@@ -208,7 +208,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
             Name = executionDetails.automationName,
             Target_Object__c = originalAutomation.Target_Object__c,
             Lifecycle_Stage__c = originalAutomation.Lifecycle_Stage__c,
-            Schedule_Frequency__c = 'Once', // Set to once since it's record-specific
+            Schedule_Frequency__c = 'Immediate', // Set to immediate for temporary automations
             Execution_Time__c = executionDetails.executionTime,
             Next_Execution_Time__c = executionDetails.executionTime, // Set next execution time to the same as execution time
             Is_Active__c = true,

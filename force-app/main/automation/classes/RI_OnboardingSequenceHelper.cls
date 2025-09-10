@@ -70,7 +70,7 @@ public with sharing class RI_OnboardingSequenceHelper {
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
-            WHERE Is_Active__c = TRUE AND Target_Object__c = :objectType
+            WHERE Is_Active__c = TRUE AND Target_Object__c = :objectType AND Schedule_Frequency__c != 'Immediate'
         ];
     }
 

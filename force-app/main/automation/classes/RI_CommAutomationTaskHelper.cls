@@ -56,9 +56,15 @@ public with sharing class RI_CommAutomationTaskHelper {
             // Calculate due date (default to tomorrow for now)
             Date dueDate = Date.today().addDays(1);
 
+            // Get record name for subject
+            String recordName = (String) targetRecord.get('Name');
+            String taskSubject = String.isNotBlank(recordName)
+                ? taskAuto.Task_Subject__c + ' - ' + recordName
+                : taskAuto.Task_Subject__c;
+
             // Create task
             Task newTask = new Task(
-                Subject = taskAuto.Task_Subject__c,
+                Subject = taskSubject,
                 Type = taskAuto.Task_Type__c,
                 Priority = taskAuto.Task_Priority__c,
                 Status = 'Not Started',
