@@ -29,7 +29,7 @@ public with sharing class RI_Document_Request {
         if (Trigger.isAfter && Trigger.isUpdate) {
             validateAndSendClientEmail();
         }
-        if (Trigger.isBefore) {
+        if (Trigger.isBefore && (Trigger.isInsert || Trigger.isUpdate)) {
             updateDocumentTypesForEmailTemplate();
         }
     }
@@ -73,12 +73,19 @@ public with sharing class RI_Document_Request {
         for (Document_Request__c docRequest : docRequestRecords) {
             if (userByUserIds.containsKey(docRequest.OwnerId)) {
                 VRNA__Policy__c associatedPolicy = policyMap.get(docRequest.Policy__c);
+
+                // Get client representative info for UW submissions
+                Map<String, String> clientRepresentativeInfo = RI_DocumentRequestClientInfoService.getClientRepresentativeInfo(
+                    docRequest
+                );
+
                 formRequests.put(
                     docRequest.Id,
                     RI_DocumentRequestPayloadBuilder.buildRequestPayloadForCallout(
                         docRequest,
                         userByUserIds.get(docRequest.OwnerId),
-                        accountsMap.get(associatedPolicy.VRNA__Account__c)
+                        accountsMap.get(associatedPolicy.VRNA__Account__c),
+                        clientRepresentativeInfo
                     )
                 );
             }
