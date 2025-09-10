@@ -122,11 +122,25 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
     }
 
     /**
-     * @description Batch finish method - logs completion
+     * @description Batch finish method - updates automation status and logs completion
      * @param context The batchable context
      */
     public void finish(Database.BatchableContext context) {
         try {
+            if (this.automation != null) {
+                // Update the automation's last execution time
+                this.automation.Last_Execution_Time__c = DateTime.now();
+
+                // For "Once" frequency, deactivate the automation after execution
+                if (this.automation.Schedule_Frequency__c == 'Once') {
+                    this.automation.Is_Active__c = false;
+                    this.automation.Next_Execution_Time__c = null; // No next execution for "Once" automations
+                    Logger.info('Deactivated "Once" frequency automation: ' + this.automation.Name);
+                }
+
+                update this.automation;
+            }
+
             // Log the batch execution
             Logger.info(
                 'Immediate batch completed for automation: ' +

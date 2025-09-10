@@ -324,12 +324,18 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
      */
     private static void handleAutomationExecution(Communication_Automation__c newAutomation, Boolean isImmediate) {
         if (isImmediate && Schema.sObjectType.Communication_Automation__c.isUpdateable()) {
-            // Execute the automation immediately by running the batch job
-            Database.executeBatch(new RI_CommAutomationScheduler(newAutomation.Id), 10);
-
-            // Deactivate the temporary automation after execution
-            newAutomation.Is_Active__c = false;
-            update newAutomation;
+            // For immediate execution, extract the record ID from the where clause
+            String recordId = extractRecordIdFromWhereClause(newAutomation.Where_Clause__c);
+            if (String.isNotBlank(recordId)) {
+                // Execute the automation immediately using the dedicated immediate batch class
+                Database.executeBatch(new RI_CommAutomationImmediateBatch(newAutomation.Id, recordId), 10);
+                Logger.info('Immediate batch queued for automation: ' + newAutomation.Name + ', record: ' + recordId);
+            } else {
+                Logger.error(
+                    'Could not extract record ID from where clause for immediate execution: ' +
+                    newAutomation.Where_Clause__c
+                );
+            }
         } else {
             // Schedule the new automation
             if (newAutomation.Is_Active__c) {
@@ -337,5 +343,26 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                 Logger.info('New automation scheduled with job ID: ' + jobId);
             }
         }
+    }
+
+    /**
+     * @description Extracts record ID from where clause like "Id = '001...'"
+     * @param whereClause The where clause to parse
+     * @return String The record ID
+     */
+    private static String extractRecordIdFromWhereClause(String whereClause) {
+        if (String.isBlank(whereClause)) {
+            return null;
+        }
+
+        // Look for pattern: Id = 'recordId'
+        Pattern idPattern = Pattern.compile('Id\\s*=\\s*[\'"]?([a-zA-Z0-9]{15,18})[\'"]?');
+        Matcher matcher = idPattern.matcher(whereClause);
+
+        if (matcher.find()) {
+            return matcher.group(1);
+        }
+
+        return null;
     }
 }

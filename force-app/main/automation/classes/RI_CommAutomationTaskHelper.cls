@@ -219,11 +219,15 @@ public with sharing class RI_CommAutomationTaskHelper {
      */
     private static Id getQueueAssignee(String queueName) {
         try {
-            if (String.isBlank(queueName) || !Schema.sObjectType.Group.isAccessible()) {
+            if (
+                String.isBlank(queueName) ||
+                !Schema.sObjectType.Group.isAccessible() ||
+                !Schema.sObjectType.QueueSobject.isAccessible()
+            ) {
                 return null;
             }
 
-            // Query for the queue by DeveloperName
+            // Query for the queue by DeveloperName and check if it supports Task objects
             List<Group> queues = [
                 SELECT Id, DeveloperName
                 FROM Group
@@ -232,9 +236,29 @@ public with sharing class RI_CommAutomationTaskHelper {
             ];
 
             if (!queues.isEmpty()) {
-                return queues[0].Id;
+                Id queueId = queues[0].Id;
+
+                // Check if this queue supports Task objects
+                List<QueueSobject> queueSobjects = [
+                    SELECT Id
+                    FROM QueueSobject
+                    WHERE QueueId = :queueId AND SobjectType = 'Task'
+                    LIMIT 1
+                ];
+
+                if (!queueSobjects.isEmpty()) {
+                    return queueId;
+                } else {
+                    Logger.error(
+                        'Queue "' +
+                            queueName +
+                            '" does not support Task objects. Please configure the queue to support Task objects.'
+                    );
+                    return null;
+                }
             }
 
+            Logger.error('Queue not found: ' + queueName);
             return null;
         } catch (Exception e) {
             Logger.error('Error getting queue assignee: ' + e.getMessage());
