@@ -78,7 +78,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             case 'qa':
                 return 'https://qa-customer.renegadeinsurance.com';
             default:
-                return 'https://customer.renegadeinsurance.com';
+                return 'https://qa-customer.renegadeinsurance.com';
         }
     }
 
