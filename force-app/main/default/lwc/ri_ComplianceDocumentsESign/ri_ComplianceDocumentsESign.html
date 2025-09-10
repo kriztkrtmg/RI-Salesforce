@@ -1,9 +1,16 @@
+<!--
+  @description       : LWC for E-Sign Request Builder
+  @author            : Nabin Shrestha
+  @group             : Quick Submission
+  @last modified on  : 09-09-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <div class="esign-button-container">
-        <label onclick={handleButtonClick}>
-            <input 
-                type="file" 
-                hidden 
+        <label>
+            <input
+                type="file"
+                hidden
                 accept=".pdf,.doc,.docx"
                 onchange={handleFileChange}
             />
@@ -13,7 +20,7 @@
                 </button>
             </slot>
         </label>
-        
+
         <!-- Loading Spinner Overlay -->
         <template if:true={isLoading}>
             <div class="spinner-overlay">

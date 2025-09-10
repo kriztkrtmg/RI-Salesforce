@@ -12,6 +12,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   @api account;
   @api policy;
   @api isSubmitting;
+  @api showBackButton = false;
 
   // Base document requirements from Apex
   // Type: Array<{
@@ -138,6 +139,8 @@ export default class Ri_ComplianceDocuments extends LightningElement {
           description: docMapper.Description__c,
           isRequired: this.isRequiredDocument(docMapper.Document_Label__c, this.policy.VRNA__Department__c, this.policy.VRNA__Policy_Type__c),
           complianceField: docMapper.Corresponding_Field_API_Name__c,
+          isCustomerFacing: docMapper.Customer_Facing__c,
+          isESignRequested: docMapper.Esign_Requested__c,
           // Using a random UUID to avoid duplicate IDs in individual rows
           _tempId: crypto.randomUUID()
         };
@@ -176,6 +179,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   //   isUploaded: boolean,
   //   isRequested: boolean,
   //   isESignRequested: boolean,
+  //   isCustomerFacing: boolean,
   //
   //   // Additional metadata
   //   uploadedFile: {docId: string, genCode: string, documentName: string, fileName: string, uploadDate: string} | null,
@@ -191,7 +195,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       // Determine current status based on all state sources
       const status = this.determineDocumentStatus(doc);
 
-      return {
+      const result = {
         ...doc,
         status: status,
         statusClass: this.getStatusClass(status),
@@ -202,12 +206,14 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         isUploading: status === this.STATUS.UPLOADING,
         isUploaded: status === this.STATUS.UPLOADED,
         isRequested: status === this.STATUS.REQUESTED,
-        isESignRequested: status === this.STATUS.ESIGN_REQUESTED,
+        // Keep the original isESignRequested value from Document_Mapper__c
+        // isESignRequested: status === this.STATUS.ESIGN_REQUESTED, // This was wrong!
 
         // Additional metadata
         uploadedFile: this.getUploadedFileForDocument(doc),
         date: this.getDateForDocument(doc)
       };
+      return result;
     });
 
     // Add additional requested documents
@@ -257,7 +263,20 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       date: this.formatDateForDisplay(doc.uploadDate)
     }));
 
-    return [...documentTypes, ...additionalDocs, ...manualDocs];
+    // Sort all documents with customer-facing first, then by required status
+    const allDocs = [...documentTypes, ...additionalDocs, ...manualDocs];
+    return allDocs.sort((a, b) => {
+      // First sort by customer-facing (true first)
+      if (a.isCustomerFacing !== b.isCustomerFacing) {
+        return b.isCustomerFacing - a.isCustomerFacing;
+      }
+      // Then sort by required status (required first)
+      if (a.isRequired !== b.isRequired) {
+        return b.isRequired - a.isRequired;
+      }
+      // Finally sort alphabetically by name
+      return a.name.localeCompare(b.name);
+    });
   }
 
   get availableDocuments() {
@@ -267,12 +286,77 @@ export default class Ri_ComplianceDocuments extends LightningElement {
 
     return this.documentRequirements.filter(doc => {
       const status = this.determineDocumentStatus(doc);
-      return status === this.STATUS.PENDING && doc.genCode !== 'SIGNAPP';
+      return status === this.STATUS.PENDING &&
+             doc.genCode !== 'SIGNAPP' &&
+             doc.isCustomerFacing === true; // Filter the customer facing documents only to be available for outbound requests
     });
   }
 
   get isSubmitDisabled() {
     return this.isSubmitting || this.isLoading;
+  }
+
+  get completedDocumentsCount() {
+    if (!this.allDocumentTypes || this.allDocumentTypes.length === 0) {
+      return 0;
+    }
+    return this.allDocumentTypes.filter(doc => doc.isUploaded).length;
+  }
+
+  get totalDocumentsCount() {
+    if (!this.allDocumentTypes || this.allDocumentTypes.length === 0) {
+      return 0;
+    }
+    return this.allDocumentTypes.length;
+  }
+
+  // Required documents (both customer facing and non-customer facing)
+  get requiredDocuments() {
+    if (!this.allDocumentTypes || this.allDocumentTypes.length === 0) {
+      return [];
+    }
+    return this.allDocumentTypes.filter(doc => doc.isRequired);
+  }
+
+  get requiredDocumentsCount() {
+    return this.requiredDocuments.length;
+  }
+
+  // Customer facing documents (non-required only)
+  get customerFacingDocuments() {
+    if (!this.allDocumentTypes || this.allDocumentTypes.length === 0) {
+      return [];
+    }
+    return this.allDocumentTypes.filter(doc => doc.isCustomerFacing && !doc.isRequired);
+  }
+
+  get customerFacingDocumentsCount() {
+    return this.customerFacingDocuments.length;
+  }
+
+  // Non-customer facing documents (non-required only)
+  get nonCustomerFacingDocuments() {
+    if (!this.allDocumentTypes || this.allDocumentTypes.length === 0) {
+      return [];
+    }
+    return this.allDocumentTypes.filter(doc => !doc.isCustomerFacing && !doc.isRequired);
+  }
+
+  get nonCustomerFacingDocumentsCount() {
+    return this.nonCustomerFacingDocuments.length;
+  }
+
+  // Boolean getters for template conditional rendering
+  get hasRequiredDocuments() {
+    return this.requiredDocuments && this.requiredDocuments.length > 0;
+  }
+
+  get hasCustomerFacingDocuments() {
+    return this.customerFacingDocuments && this.customerFacingDocuments.length > 0;
+  }
+
+  get hasNonCustomerFacingDocuments() {
+    return this.nonCustomerFacingDocuments && this.nonCustomerFacingDocuments.length > 0;
   }
 
   @api
@@ -537,11 +621,13 @@ export default class Ri_ComplianceDocuments extends LightningElement {
 
       const uploadedDoc = {
         docId: uploadResult.docId,
-        genCode: uploadResult.genCode,
+        genCode: documentData.genCode, // Use the document requirement's genCode, not the server response
         documentName: documentData.name,
         fileName: file.name,
         uploadDate: new Date().toISOString()
       };
+
+
       this.uploadedDocuments = [...(this.uploadedDocuments || []), uploadedDoc];
       this.uploadingDocuments = this.uploadingDocuments.filter(id => id !== tempId);
 
@@ -751,23 +837,21 @@ export default class Ri_ComplianceDocuments extends LightningElement {
 
       if (success) {
           this.updateDocumentStatusToESignRequested(documentType);
-
-          this.showToast('Success',
-              `E-Sign request sent successfully`, 'success');
+          this.showToast('Success', `E-Sign request sent successfully`, 'success');
       } else {
           this.showToast('Error', `E-sign request failed: ${error}`, 'error');
       }
   }
 
   updateDocumentStatusToESignRequested(documentType) {
-      const signedAppDoc = this.documentRequirements.find(doc =>
-          doc.name === 'Signed Application' || doc.name === documentType
+      const doc = this.documentRequirements.find(doc =>
+          doc.name === documentType
       );
 
-      if (signedAppDoc) {
+      if (doc) {
           const requestDate = new Date().toISOString().split('T')[0];
           this.eSignRequestedDocuments = [{
-              _tempId: signedAppDoc._tempId,
+              _tempId: doc._tempId,
               requestDate: requestDate
           }];
       }
@@ -780,6 +864,8 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   handleCloseUploadModal() {
     this.showUploadModal = false;
   }
+
+
 
   // Handle upload success from ri-document-uploader
   handleUploadSuccess(event) {
@@ -809,5 +895,19 @@ export default class Ri_ComplianceDocuments extends LightningElement {
 
     // Close the modal after successful upload
     this.handleCloseUploadModal();
+  }
+
+  handleBackClick() {
+    // Dispatch back click event to parent
+    this.dispatchEvent(new CustomEvent('backclick', {
+      detail: {}
+    }));
+  }
+
+  handleNext() {
+    // Dispatch save and continue event to parent
+    this.dispatchEvent(new CustomEvent('completed', {
+      detail: {}
+    }));
   }
 }
