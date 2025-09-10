@@ -124,7 +124,7 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                     Task_Type__c = automationData.taskType,
                     Task_Priority__c = automationData.taskPriority,
                     Assignee_Type__c = automationData.taskAssigneeType,
-                    Assignee_Field__c = automationData.taskAssigneeField
+                    Assignee_Queue__c = automationData.taskAssigneeQueue
                 );
                 relatedRecords.add(taskAuto);
             }

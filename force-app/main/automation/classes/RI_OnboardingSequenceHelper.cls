@@ -66,7 +66,7 @@ public with sharing class RI_OnboardingSequenceHelper {
                         Task_Type__c,
                         Task_Priority__c,
                         Assignee_Type__c,
-                        Assignee_Field__c
+                        Assignee_Queue__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c

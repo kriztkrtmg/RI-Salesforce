@@ -115,7 +115,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                         Task_Type__c,
                         Task_Priority__c,
                         Assignee_Type__c,
-                        Assignee_Field__c
+                        Assignee_Queue__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
@@ -275,7 +275,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                 Task_Type__c = taskAuto.Task_Type__c,
                 Task_Priority__c = taskAuto.Task_Priority__c,
                 Assignee_Type__c = taskAuto.Assignee_Type__c,
-                Assignee_Field__c = taskAuto.Assignee_Field__c
+                Assignee_Queue__c = taskAuto.Assignee_Queue__c
             );
             relatedRecords.add(newTaskAuto);
         }

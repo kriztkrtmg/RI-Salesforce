@@ -60,8 +60,11 @@
                         task-type={taskType}
                         task-priority={taskPriority}
                         task-assignee-type={taskAssigneeType}
-                        task-assignee-field={taskAssigneeField}
+                        task-assignee-queue={taskAssigneeQueue}
                         task-description={taskDescription}
+                        task-due-date-value={taskDueDateValue}
+                        task-due-date-literal={taskDueDateLiteral}
+                        task-dynamic-days={taskDynamicDays}
                         task-subject-error={taskSubjectError}
                         email-template-options={emailTemplateOptions}
                         email-sender-type-options={emailSenderTypeOptions}
@@ -70,6 +73,7 @@
                         task-type-options={taskTypeOptions}
                         task-priority-options={taskPriorityOptions}
                         task-assignee-type-options={taskAssigneeTypeOptions}
+                        task-assignee-queue-options={taskAssigneeQueueOptions}
                         onemailtoggle={handleEmailToggle}
                         onsmstoggle={handleSMSToggle}
                         ontasktoggle={handleTaskToggle}
@@ -85,8 +89,11 @@
                         ontasktypechange={handleTaskTypeChange}
                         ontaskprioritychange={handleTaskPriorityChange}
                         ontaskassigneetypechange={handleTaskAssigneeTypeChange}
-                        ontaskassigneefieldchange={handleTaskAssigneeFieldChange}
+                        ontaskassigneequeuechange={handleTaskAssigneeQueueChange}
                         ontaskdescriptionchange={handleTaskDescriptionChange}
+                        ontaskduedatechange={handleTaskDueDateChange}
+                        ontaskduedateliteralchange={handleTaskDueDateLiteralChange}
+                        ontaskdynamicdayschange={handleTaskDynamicDaysChange}
                         onpreviewtemplate={handlePreviewTemplate}
                     ></c-ri-_-communication-types-section>
 

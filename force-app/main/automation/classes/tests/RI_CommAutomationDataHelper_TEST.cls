@@ -48,7 +48,6 @@ private class RI_CommAutomationDataHelper_TEST {
             existingTask.Task_Type__c = 'Call';
             existingTask.Task_Priority__c = 'Normal';
             existingTask.Assignee_Type__c = 'Account Owner';
-            existingTask.Assignee_Field__c = 'OwnerId';
             insert existingTask;
         }
     }
@@ -82,7 +81,6 @@ private class RI_CommAutomationDataHelper_TEST {
         automationData.taskType = 'Call';
         automationData.taskPriority = 'High';
         automationData.taskAssigneeType = 'Account Owner';
-        automationData.taskAssigneeField = 'OwnerId';
 
         Test.startTest();
         RI_CommunicationAutomationDataHelper.updateRelatedAutomations(testAutomation.Id, automationData);
@@ -236,7 +234,6 @@ private class RI_CommAutomationDataHelper_TEST {
         automationData.taskType = 'Call';
         automationData.taskPriority = 'High';
         automationData.taskAssigneeType = 'Account Owner';
-        automationData.taskAssigneeField = 'OwnerId';
 
         Test.startTest();
         RI_CommunicationAutomationDataHelper.updateRelatedAutomations(testAutomation.Id, automationData);

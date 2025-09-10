@@ -91,9 +91,9 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Task assignee type */
         @AuraEnabled
         public String taskAssigneeType { get; set; }
-        /** @description Task assignee field */
+        /** @description Task assignee queue */
         @AuraEnabled
-        public String taskAssigneeField { get; set; }
+        public String taskAssigneeQueue { get; set; }
         /** @description Task description */
         @AuraEnabled
         public String taskDescription { get; set; }

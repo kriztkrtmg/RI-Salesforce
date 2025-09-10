@@ -13,9 +13,9 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Account Owner</fullName>
+                <fullName>Account Manager</fullName>
                 <default>true</default>
-                <label>Account Owner</label>
+                <label>Account Manager</label>
             </value>
             <value>
                 <fullName>Primary Producer</fullName>
@@ -23,9 +23,19 @@
                 <label>Primary Producer</label>
             </value>
             <value>
-                <fullName>Custom Field</fullName>
+                <fullName>CSR</fullName>
                 <default>false</default>
-                <label>Custom Field</label>
+                <label>CSR</label>
+            </value>
+            <value>
+                <fullName>Queue</fullName>
+                <default>false</default>
+                <label>Queue</label>
+            </value>
+            <value>
+                <fullName>Record Owner</fullName>
+                <default>false</default>
+                <label>Record Owner</label>
             </value>
         </valueSetDefinition>
     </valueSet>

@@ -22,7 +22,7 @@
                 >
                     <lightning-icon icon-name="utility:phone_portrait" size="small"></lightning-icon>
                     SMS
-                </button>
+                </button> -->
                 <button 
                     class={taskButtonClass}
                     onclick={handleTaskToggle}
@@ -30,7 +30,7 @@
                 >
                     <lightning-icon icon-name="utility:task" size="small"></lightning-icon>
                     Task
-                </button> -->
+                </button>
             </div>
             <template if:true={communicationTypesError}>
                 <div class="slds-m-top_x-small">
@@ -178,6 +178,36 @@
                                 options={taskPriorityOptions}
                                 onchange={handleTaskPriorityChange}
                             ></lightning-combobox>
+                            <div class="date-input-container">
+                                <lightning-input
+                                    label="Due Date"
+                                    type="date"
+                                    value={taskDueDateValue}
+                                    onchange={handleTaskDueDateChange}
+                                    placeholder="YYYY-MM-DD"
+                                ></lightning-input>
+                                <lightning-combobox
+                                    label="Or select a date literal"
+                                    value={taskDueDateLiteral}
+                                    options={dateLiteralOptions}
+                                    onchange={handleTaskDueDateLiteralChange}
+                                    placeholder="Or select a date literal"
+                                ></lightning-combobox>
+                                <!-- Show days input only when TODAY is selected -->
+                                <template if:true={showDynamicDays}>
+                                    <div class="dynamic-date-input">
+                                        <lightning-input
+                                            type="number"
+                                            value={taskDynamicDays}
+                                            onchange={handleTaskDynamicDaysChange}
+                                            placeholder="Days to add"
+                                            min="1"
+                                            max="3650"
+                                            step="1"
+                                        ></lightning-input>
+                                    </div>
+                                </template>
+                            </div>
                         </div>
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-combobox
@@ -186,11 +216,15 @@
                                 options={taskAssigneeTypeOptions}
                                 onchange={handleTaskAssigneeTypeChange}
                             ></lightning-combobox>
-                            <lightning-input
-                                label="Assignee Field"
-                                value={taskAssigneeField}
-                                onchange={handleTaskAssigneeFieldChange}
-                            ></lightning-input>
+                            <template if:true={showQueueSelection}>
+                                <lightning-combobox
+                                    label="Select Queue"
+                                    value={taskAssigneeQueue}
+                                    options={taskAssigneeQueueOptions}
+                                    onchange={handleTaskAssigneeQueueChange}
+                                    placeholder="Select Queue"
+                                ></lightning-combobox>
+                            </template>
                             <lightning-textarea
                                 label="Task Description"
                                 value={taskDescription}

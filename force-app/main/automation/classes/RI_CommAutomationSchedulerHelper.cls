@@ -56,7 +56,7 @@ public with sharing class RI_CommAutomationSchedulerHelper {
                             Task_Type__c,
                             Task_Priority__c,
                             Assignee_Type__c,
-                            Assignee_Field__c
+                            Assignee_Queue__c
                         FROM Task_Automations__r
                     )
                 FROM Communication_Automation__c
@@ -256,7 +256,7 @@ public with sharing class RI_CommAutomationSchedulerHelper {
             }
             when 'VRNA__Policy__c' {
                 conditions.add('VRNA__Account__r.Automated_Insured_Communication__c = TRUE');
-                conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
+                // conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
             }
         }
         if (Test.isRunningTest()) {

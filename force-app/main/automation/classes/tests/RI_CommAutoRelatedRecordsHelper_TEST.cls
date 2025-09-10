@@ -104,7 +104,6 @@ private class RI_CommAutoRelatedRecordsHelper_TEST {
         automationData.taskType = 'Call';
         automationData.taskPriority = 'Normal';
         automationData.taskAssigneeType = 'Account Owner';
-        automationData.taskAssigneeField = 'OwnerId';
 
         Test.startTest();
 
@@ -129,7 +128,6 @@ private class RI_CommAutoRelatedRecordsHelper_TEST {
         System.assertEquals('Call', taskAuto.Task_Type__c, 'Should set correct task type');
         System.assertEquals('Normal', taskAuto.Task_Priority__c, 'Should set correct task priority');
         System.assertEquals('Account Owner', taskAuto.Assignee_Type__c, 'Should set correct assignee type');
-        System.assertEquals('OwnerId', taskAuto.Assignee_Field__c, 'Should set correct assignee field');
     }
 
     @IsTest
@@ -256,7 +254,6 @@ private class RI_CommAutoRelatedRecordsHelper_TEST {
         automationData.taskType = 'Call';
         automationData.taskPriority = 'Normal';
         automationData.taskAssigneeType = 'Account Owner';
-        automationData.taskAssigneeField = 'OwnerId';
 
         Test.startTest();
 
@@ -281,7 +278,6 @@ private class RI_CommAutoRelatedRecordsHelper_TEST {
         automationData.taskType = 'Call';
         automationData.taskPriority = 'Normal';
         automationData.taskAssigneeType = 'Account Owner';
-        automationData.taskAssigneeField = 'OwnerId';
 
         Test.startTest();
 

@@ -41,7 +41,7 @@ public with sharing class RI_CommAutomationLoadHelper {
                             Task_Type__c,
                             Task_Priority__c,
                             Assignee_Type__c,
-                            Assignee_Field__c
+                            Assignee_Queue__c
                         FROM Task_Automations__r
                     )
                 FROM Communication_Automation__c
@@ -100,7 +100,7 @@ public with sharing class RI_CommAutomationLoadHelper {
         data.taskType = '';
         data.taskPriority = '';
         data.taskAssigneeType = '';
-        data.taskAssigneeField = '';
+        data.taskAssigneeQueue = '';
 
         return data;
     }
@@ -199,7 +199,7 @@ public with sharing class RI_CommAutomationLoadHelper {
             data.taskType = taskAuto.Task_Type__c;
             data.taskPriority = taskAuto.Task_Priority__c;
             data.taskAssigneeType = taskAuto.Assignee_Type__c;
-            data.taskAssigneeField = taskAuto.Assignee_Field__c;
+            data.taskAssigneeQueue = taskAuto.Assignee_Queue__c;
         }
         return data;
     }
@@ -254,7 +254,7 @@ public with sharing class RI_CommAutomationLoadHelper {
                             Task_Type__c,
                             Task_Priority__c,
                             Assignee_Type__c,
-                            Assignee_Field__c
+                            Assignee_Queue__c
                         FROM Task_Automations__r
                     )
                 FROM Communication_Automation__c
@@ -273,6 +273,39 @@ public with sharing class RI_CommAutomationLoadHelper {
             Logger.error('Error retrieving automations: ' + e.getMessage(), e);
             Logger.saveLog();
             throw new AuraHandledException('Error retrieving automations: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Gets all available queue groups for task assignment
+     * @return List of queue options with label and value
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, String>> getQueueOptions() {
+        try {
+            List<Map<String, String>> queueOptions = new List<Map<String, String>>();
+
+            // Add default option
+            queueOptions.add(new Map<String, String>{ 'label' => 'Select Queue', 'value' => '' });
+
+            // Query all queues
+            List<Group> queues = [
+                SELECT Id, Name, DeveloperName
+                FROM Group
+                WHERE Type = 'Queue'
+                ORDER BY Name ASC
+            ];
+
+            // Add queue options
+            for (Group queue : queues) {
+                queueOptions.add(new Map<String, String>{ 'label' => queue.Name, 'value' => queue.DeveloperName });
+            }
+
+            return queueOptions;
+        } catch (Exception e) {
+            Logger.error('Error getting queue options: ' + e.getMessage(), e);
+            Logger.saveLog();
+            throw new AuraHandledException('Error getting queue options: ' + e.getMessage());
         }
     }
 }

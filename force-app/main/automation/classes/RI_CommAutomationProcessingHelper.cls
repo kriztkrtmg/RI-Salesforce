@@ -4,6 +4,9 @@
  * @author Binod Mishra
  */
 public with sharing class RI_CommAutomationProcessingHelper {
+    // Import task automation helper
+    // Note: This class will be used for task automation processing
+
     /**
      * @description Processes SMS automation for a target record
      * @param targetRecord The target record
@@ -43,7 +46,7 @@ public with sharing class RI_CommAutomationProcessingHelper {
     //         // 3. Setting the task description from taskAuto.Task_Description__c
     //         // 4. Setting the task type from taskAuto.Task_Type__c
     //         // 5. Setting the task priority from taskAuto.Task_Priority__c
-    //         // 6. Determining the assignee based on taskAuto.Assignee_Type__c and taskAuto.Assignee_Field__c
+    //         // 6. Determining the assignee based on taskAuto.Assignee_Type__c
     //         // 7. Setting the WhatId to the target record ID
     //         // 8. Inserting the task
     //         // }
@@ -100,13 +103,17 @@ public with sharing class RI_CommAutomationProcessingHelper {
             // }
 
             // Process task automation if configured
-            // if (!automation.Task_Automations__r.isEmpty()) {
-            //     Boolean taskSuccess = processTaskAutomation(targetRecord, automation);
-            //     if (!taskSuccess) {
-            //         // Task automation failed
-            //         return false;
-            //     }
-            // }
+            if (automation.Task_Automations__r != null && !automation.Task_Automations__r.isEmpty()) {
+                Boolean taskSuccess = RI_CommAutomationTaskHelper.processTaskAutomation(
+                    targetRecord,
+                    automation,
+                    bulkData
+                );
+                if (!taskSuccess) {
+                    // Task automation failed
+                    return false;
+                }
+            }
 
             return true;
         } catch (Exception e) {

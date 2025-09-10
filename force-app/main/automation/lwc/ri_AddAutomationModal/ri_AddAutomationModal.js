@@ -11,6 +11,7 @@ import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loa
 import getEmailTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplates';
 import getPolicyFieldOptions from '@salesforce/apex/RI_CommAutomationOptionsController.getPolicyFieldOptions';
 import getEmailTemplatePreview from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplatePreview';
+import getQueueOptions from '@salesforce/apex/RI_CommAutomationLoadHelper.getQueueOptions';
 
 // Validation operations
 import validateCondition from '@salesforce/apex/RI_CommAutomationValidationController.validateCondition';
@@ -78,8 +79,11 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track taskType = 'Call';
     @track taskPriority = 'Normal';
     @track taskAssigneeType = 'Record Owner';
-    @track taskAssigneeField = '';
+    @track taskAssigneeQueue = '';
     @track taskDescription = '';
+    @track taskDueDateValue = '';
+    @track taskDueDateLiteral = '';
+    @track taskDynamicDays = '';
     
     // UI state
     @track isSaving = false;
@@ -203,6 +207,9 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: RECIPIENT_TYPE_FIELD })
     recipientTypePicklistValues;
+
+    @wire(getQueueOptions)
+    wiredQueueOptions;
 
     // Alternative approach: Add a method that can be called from parent
     @api
@@ -342,13 +349,16 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.smsPhoneField = automationData.smsPhoneField || '';
         this.smsCustomMessage = automationData.smsCustomMessage || '';
 
-        // Task configuration
-        this.taskSubject = automationData.taskSubject || '';
-        this.taskType = automationData.taskType || 'Call';
-        this.taskPriority = automationData.taskPriority || 'Normal';
-        this.taskAssigneeType = automationData.taskAssigneeType || 'Record Owner';
-        this.taskAssigneeField = automationData.taskAssigneeField || '';
-        this.taskDescription = automationData.taskDescription || '';
+                    // Task configuration
+            this.taskSubject = automationData.taskSubject || '';
+            this.taskType = automationData.taskType || 'Call';
+            this.taskPriority = automationData.taskPriority || 'Normal';
+            this.taskAssigneeType = automationData.taskAssigneeType || 'Record Owner';
+            this.taskAssigneeQueue = automationData.taskAssigneeQueue || '';
+            this.taskDescription = automationData.taskDescription || '';
+            this.taskDueDateValue = automationData.taskDueDateValue || '';
+            this.taskDueDateLiteral = automationData.taskDueDateLiteral || '';
+            this.taskDynamicDays = automationData.taskDynamicDays || '';
 
         // Primary Producer and Agency filtering
     }
@@ -782,10 +792,21 @@ export default class RI_AddAutomationModal extends LightningElement {
     get taskAssigneeTypeOptions() {
         return [
             { label: 'Record Owner', value: 'Record Owner' },
-            { label: 'Specific User', value: 'Specific User' },
+            { label: 'Primary Producer', value: 'Primary Producer' },
+            { label: 'Account Manager', value: 'Account Manager' },
+            { label: 'CSR', value: 'CSR' },
             { label: 'Queue', value: 'Queue' }
         ];
     }
+
+    get taskAssigneeQueueOptions() {
+        if (this.wiredQueueOptions.data) {
+            return this.wiredQueueOptions.data;
+        }
+        // Return default option while loading
+        return [{ label: 'Select Queue', value: '' }];
+    }
+
 
     // Simple accordion methods
     toggleSection(sectionName) {
@@ -1253,14 +1274,43 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleTaskAssigneeTypeChange(event) {
         this.taskAssigneeType = event.detail.value;
+        // Clear queue selection if not Queue type
+        if (this.taskAssigneeType !== 'Queue') {
+            this.taskAssigneeQueue = '';
+        }
     }
 
-    handleTaskAssigneeFieldChange(event) {
-        this.taskAssigneeField = event.detail.value;
+    handleTaskAssigneeQueueChange(event) {
+        this.taskAssigneeQueue = event.detail.value;
     }
+
 
     handleTaskDescriptionChange(event) {
         this.taskDescription = event.detail.value;
+    }
+
+    handleTaskDueDateChange(event) {
+        this.taskDueDateValue = event.detail.value;
+        // Clear date literal when specific date is selected
+        if (this.taskDueDateValue) {
+            this.taskDueDateLiteral = '';
+        }
+    }
+
+    handleTaskDueDateLiteralChange(event) {
+        this.taskDueDateLiteral = event.detail.value;
+        // Clear specific date when date literal is selected
+        if (this.taskDueDateLiteral) {
+            this.taskDueDateValue = '';
+        }
+        // Clear dynamic days if not TODAY
+        if (this.taskDueDateLiteral !== 'TODAY') {
+            this.taskDynamicDays = '';
+        }
+    }
+
+    handleTaskDynamicDaysChange(event) {
+        this.taskDynamicDays = event.detail.value;
     }
 
 
@@ -1838,8 +1888,11 @@ export default class RI_AddAutomationModal extends LightningElement {
                 taskType: this.taskType,
                 taskPriority: this.taskPriority,
                 taskAssigneeType: this.taskAssigneeType,
-                taskAssigneeField: this.taskAssigneeField,
-                taskDescription: this.taskDescription
+                taskAssigneeQueue: this.taskAssigneeQueue,
+                taskDescription: this.taskDescription,
+                taskDueDateValue: this.taskDueDateValue,
+                taskDueDateLiteral: this.taskDueDateLiteral,
+                taskDynamicDays: this.taskDynamicDays
             };
 
             let automationId;
@@ -1971,8 +2024,11 @@ export default class RI_AddAutomationModal extends LightningElement {
                 taskType: this.taskType,
                 taskPriority: this.taskPriority,
                 taskAssigneeType: this.taskAssigneeType,
-                taskAssigneeField: this.taskAssigneeField,
-                taskDescription: this.taskDescription
+                taskAssigneeQueue: this.taskAssigneeQueue,
+                taskDescription: this.taskDescription,
+                taskDueDateValue: this.taskDueDateValue,
+                taskDueDateLiteral: this.taskDueDateLiteral,
+                taskDynamicDays: this.taskDynamicDays
             };
 
             const automationId = await saveAutomation({ automationData });
@@ -2061,8 +2117,11 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskSubject = '';
         this.taskType = 'Call';
         this.taskPriority = 'Normal';
+        this.taskDueDateValue = '';
+        this.taskDueDateLiteral = '';
+        this.taskDynamicDays = '';
         this.taskAssigneeType = 'Record Owner';
-        this.taskAssigneeField = '';
+        this.taskAssigneeQueue = '';
         this.taskDescription = '';
 
         this.conditionRows = [
@@ -3238,3 +3297,4 @@ export default class RI_AddAutomationModal extends LightningElement {
         return this.recordsList[0].objectApiName === 'VRNA__Policy__c';
     }
 }
+

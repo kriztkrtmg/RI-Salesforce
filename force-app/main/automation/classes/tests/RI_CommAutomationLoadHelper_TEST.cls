@@ -53,7 +53,6 @@ private class RI_CommAutomationLoadHelper_TEST {
             taskAuto.Task_Type__c = 'Call';
             taskAuto.Task_Priority__c = 'High';
             taskAuto.Assignee_Type__c = 'Account Owner';
-            taskAuto.Assignee_Field__c = 'OwnerId';
             insert taskAuto;
         }
     }
@@ -286,6 +285,5 @@ private class RI_CommAutomationLoadHelper_TEST {
         System.assertEquals('Call', result.taskType, 'Should return correct task type');
         System.assertEquals('High', result.taskPriority, 'Should return correct task priority');
         System.assertEquals('Account Owner', result.taskAssigneeType, 'Should return correct task assignee type');
-        System.assertEquals('OwnerId', result.taskAssigneeField, 'Should return correct task assignee field');
     }
 }
