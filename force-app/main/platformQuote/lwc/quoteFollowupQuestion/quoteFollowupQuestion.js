@@ -67,7 +67,7 @@ export default class QuoteFollowupQuestion extends LightningElement {
     }
 
     _setSelectedQuestion() {
-        if(!!this.selectedFormQuestions) {
+        if(this.selectedFormQuestions) {
             this.selectedQuestion = this.selectedFormQuestions.find(ques => ques.questionId === this._controllingQuestion.questionId);
         }
     }
