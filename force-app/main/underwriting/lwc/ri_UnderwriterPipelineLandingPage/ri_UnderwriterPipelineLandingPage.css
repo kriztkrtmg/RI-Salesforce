@@ -193,6 +193,22 @@
     outline: none !important;
 }
 
+.pill-ownership-all {
+    background: #bbdefb !important;
+    color: #0d47a1 !important;
+    border: 1px solid #e0e0e0 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
 /* Status Filter Pill Colors (When Selected) */
 .pill-status-reviewing {
     background: #bbdefb !important;
@@ -290,7 +306,24 @@
     outline: none !important;
 }
 
+.pill-status-unclaimed {
+    background: #ffecb3 !important;
+    color: #e65100 !important;
+    border: 1px solid #e0e0e0 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
 /* Focus styles for all dynamic pill classes */
+.pill-ownership-all:focus-visible,
 .pill-ownership-my-queue:focus-visible,
 .pill-ownership-unclaimed:focus-visible,
 .pill-status-reviewing:focus-visible,
@@ -299,6 +332,7 @@
 .pill-status-won:focus-visible,
 .pill-status-lost:focus-visible,
 .pill-status-needs-info:focus-visible,
+.pill-status-unclaimed:focus-visible,
 .pill-status-quoting:focus-visible {
     outline: 3px solid #1976d2 !important;
     outline-offset: 2px !important;
