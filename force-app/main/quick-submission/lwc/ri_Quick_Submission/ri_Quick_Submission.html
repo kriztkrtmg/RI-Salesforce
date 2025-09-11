@@ -37,8 +37,9 @@
         </div>
 
         <!-- Step Content -->
-        <div class="step-content">
-            <div class="form-container">
+        <div class="scrollable-content">
+            <div class="step-content">
+                <div class="form-container">
                 <template if:true={isStepCAO}>
                     <c-ri-_-quick-submission-cao-controller
                         oncaocomplete={handleCAOComplete}
@@ -93,6 +94,7 @@
                     policy-id={policy.Id}
                 ></c-ri-_-quick-submission-summary>
             </template>
+            </div>
         </div>
     </div>
 </template>

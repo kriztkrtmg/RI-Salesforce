@@ -61,6 +61,7 @@
     background: white;
     min-height: 120px;
     border: 1px solid #c9c9c9;
+    border-radius: var(--lwc-borderRadiusLarge, 8px);
 }
 
 .section-heading {

@@ -25,15 +25,12 @@
     min-width: 0;
 }
 
-/* Sticky Header */
+/* Header Card */
 .slds-card {
-    position: sticky;
-    top: 150px; /* Account for Salesforce navigation bar */
-    z-index: 50; /* Lower than Salesforce navigation */
     background: white;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     border-bottom: 1px solid #e5e5e5;
-    margin-bottom: 0;
+    margin-bottom: 1rem;
 }
 
 .step-indicator {
@@ -182,16 +179,24 @@
     }
 }
 
+/* Scrollable Content Container */
+.scrollable-content {
+    max-height: calc(100vh - 200px); /* Adjust based on header height */
+    overflow-y: auto;
+    background: #f8f9fa;
+    border-radius: 0.25rem;
+}
+
 /* Step Content */
 .step-content {
     margin-bottom: 1rem;
-    padding-top: 1rem;
+    padding-top: 0;
 }
 
-/* Salesforce Navigation Adjustment */
+/* Mobile Responsive */
 @media (max-width: 768px) {
     .slds-card {
-        top: 50px; /* Smaller navigation on mobile */
+        margin-bottom: 0.5rem;
     }
 }
 
