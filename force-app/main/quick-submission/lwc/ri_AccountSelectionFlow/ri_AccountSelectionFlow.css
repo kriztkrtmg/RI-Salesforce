@@ -1,6 +1,6 @@
 .form-container {
     max-width: 800px;
-    margin-bottom: 80px;
+    margin-bottom: 40px;
 }
 
 /* Side-by-side layout for account and policy sections */
@@ -52,7 +52,7 @@
     color: white;
     padding: 12px 24px;
     border-radius: 4px;
-    border: none;
+    border: 1px solid #232A40;
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
@@ -69,6 +69,38 @@
 .next-button:disabled {
     background-color: #6c757d;
     cursor: not-allowed;
+}
+
+.navigation-buttons {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.back-button {
+    background-color: #f8f9fa;
+    color: #222;
+    border: 1px solid #d8dde6;
+    padding: 12px 24px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    height: auto;
+}
+
+.back-button:hover {
+    background-color: #e9ecef;
+}
+
+.back-icon {
+    font-size: 14px;
+    font-weight: bold;
 }
 
 .slds-card {
@@ -161,9 +193,9 @@
 }
 
 .policy-list-item.selected {
-    background-color: #f0f9f0;
-    border-color: #4caf50;
-    box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
+    background-color: #bee6fb;
+    border-color: #bee6fb;
+    box-shadow: 0 2px 8px rgba(190, 230, 251, 0.3);
 }
 
 .policy-list-content {
@@ -190,6 +222,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.policy-list-item.selected .policy-name {
+    color: #1a365d;
 }
 
 .policy-meta {
@@ -240,7 +276,7 @@
 }
 
 .policy-list-item.selected .policy-list-icon {
-    color: #4caf50;
+    color: #1a365d;
 }
 
 .no-policies-message {
@@ -402,4 +438,45 @@ lightning-record-picker .slds-dropdown-trigger {
 .info-item .info-value .slds-text-color_weak {
     color: #706e6b;
     font-style: italic;
-} 
+}
+
+/* Selected Policy Message Styling */
+.selected-policy-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background-color: #e8f4fd;
+    border: 1px solid #0176d3;
+    border-radius: 4px;
+    margin-top: 1rem;
+    color: #0176d3;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.selected-policy-message .info-icon {
+    --slds-c-icon-color-foreground-default: #0176d3;
+}
+
+/* Bottom Navigation Message Styling */
+.selected-policy-message-bottom {
+    position: absolute;
+    left: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #0176d3;
+    font-size: 14px;
+    font-weight: 500;
+    max-width: 60%;
+}
+
+.selected-policy-message-bottom .info-icon {
+    --slds-c-icon-color-foreground-default: #0176d3;
+}
+
+
+.account-selection-card .form-container {
+    margin-bottom: 0 !important;
+}

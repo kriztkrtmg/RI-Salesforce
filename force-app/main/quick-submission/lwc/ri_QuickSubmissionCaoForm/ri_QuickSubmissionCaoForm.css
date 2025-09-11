@@ -1,10 +1,14 @@
 .form-container {
-    max-width: 800px;
-    margin-bottom: 80px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    align-items: flex-start;
+    min-height: 0;
 }
 
 .form-section {
-    margin-bottom: 40px;
+    margin-bottom: 1rem;
 }
 
 .form-section h2 {
@@ -44,7 +48,7 @@
     width: 100%;
     display: flex;
     justify-content: flex-end;
-    padding-right: 40px;
+    padding: 0 40px;
     align-items: center;
     background-color: white;
     bottom: 2.4rem;
@@ -77,4 +81,41 @@
 .next-button:disabled {
     background-color: #6c757d;
     cursor: not-allowed;
+}
+
+.duplicate-warning-message {
+    position: absolute;
+    left: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #d32f2f;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.duplicate-warning-message .warning-icon {
+    --slds-c-icon-color-foreground-default: #d32f2f;
+}
+
+.button-container {
+    display: flex;
+    align-items: center;
+}
+
+.form-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.form-right {
+    flex: 0 0 400px;
+    width: 400px;
+}
+
+
+.lob-selector-section {
+    margin-bottom: 20px;
 }

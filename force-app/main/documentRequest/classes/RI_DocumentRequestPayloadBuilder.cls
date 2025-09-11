@@ -15,12 +15,14 @@ public with sharing class RI_DocumentRequestPayloadBuilder {
      * @param docRequest The document request record
      * @param user The user record
      * @param associatedAccount The associated account record
+     * @param clientRepresentativeInfo client representative information for UW submissions
      * @return RI_DocumentRequestPayload The complete payload for API callout
      */
     public static RI_DocumentRequestPayload buildRequestPayloadForCallout(
         Document_Request__c docRequest,
         User user,
-        Account associatedAccount
+        Account associatedAccount,
+        Map<String, String> clientRepresentativeInfo
     ) {
         List<RI_DocumentRequestPayload.Documents> listOfDocuments = new List<RI_DocumentRequestPayload.Documents>();
 
@@ -52,7 +54,7 @@ public with sharing class RI_DocumentRequestPayloadBuilder {
         docRequestWrapper.type = docRequest.Type__c.toUpperCase();
         docRequestWrapper.agent = getAgent(user);
         docRequestWrapper.documentTypes = listOfDocumentTypes;
-        docRequestWrapper.contact = getContact(associatedAccount);
+        docRequestWrapper.contact = getContact(docRequest, associatedAccount, clientRepresentativeInfo);
         docRequestWrapper.parentId = docRequest.Policy__c;
         docRequestWrapper.parentType = PARENT_TYPE;
         docRequestWrapper.documentRequestId = docRequest.Id;
@@ -131,15 +133,37 @@ public with sharing class RI_DocumentRequestPayloadBuilder {
 
     /**
      * @description Create contact for Document request payload
+     * @param docRequest The document request record
      * @param sourceAccount The account record to create contact payload from
+     * @param clientRepresentativeInfo Optional client representative information for UW submissions
      * @return RI_DocumentRequestPayload.Contact The contact payload
      */
-    private static RI_DocumentRequestPayload.Contact getContact(Account sourceAccount) {
+    private static RI_DocumentRequestPayload.Contact getContact(
+        Document_Request__c docRequest,
+        Account sourceAccount,
+        Map<String, String> clientRepresentativeInfo
+    ) {
         RI_DocumentRequestPayload.Contact contact = new RI_DocumentRequestPayload.Contact();
-        contact.firstName = sourceAccount.VRNA__First_Name__c;
-        contact.lastName = sourceAccount.VRNA__Last_Name__c;
-        contact.email = sourceAccount.VRNA__Email__c;
-        contact.phoneNumber = sourceAccount.Phone;
+
+        // For underwriting submissions, use client representative info if available
+        if (
+            docRequest.Created_From_Underwriting_Submission__c == true &&
+            clientRepresentativeInfo != null &&
+            clientRepresentativeInfo.containsKey('email') &&
+            String.isNotBlank(clientRepresentativeInfo.get('email'))
+        ) {
+            contact.firstName = clientRepresentativeInfo.get('firstName');
+            contact.lastName = clientRepresentativeInfo.get('lastName');
+            contact.email = clientRepresentativeInfo.get('email');
+            contact.phoneNumber = clientRepresentativeInfo.get('phoneNumber');
+        } else {
+            // For regular document requests, use account information (insured)
+            contact.firstName = sourceAccount.VRNA__First_Name__c;
+            contact.lastName = sourceAccount.VRNA__Last_Name__c;
+            contact.email = sourceAccount.VRNA__Email__c;
+            contact.phoneNumber = sourceAccount.Phone;
+        }
+
         return contact;
     }
 

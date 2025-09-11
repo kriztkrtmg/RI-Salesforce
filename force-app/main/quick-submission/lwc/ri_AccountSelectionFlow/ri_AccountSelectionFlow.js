@@ -1,4 +1,4 @@
-import { LightningElement, track, wire } from 'lwc';
+import { LightningElement, track, wire, api } from 'lwc';
 import { getRecord, updateRecord } from "lightning/uiRecordApi";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
@@ -48,7 +48,30 @@ const COMMON_ACCOUNT_FIELDS = [
 export default class RiAccountSelectionFlow extends NavigationMixin(LightningElement) {
     @track selectedAccountId;
     @track selectedPolicyId;
+    
+    // Private property for preselected account ID
+    _preselectedAccountId;
+    
+    // Preselected account support
+    @api 
+    get preselectedAccountId() {
+        return this._preselectedAccountId;
+    }
+    set preselectedAccountId(value) {
+        this._preselectedAccountId = value;
+        if (value) {
+            this.selectedAccountId = value;
+        }
+    }
+    
+    @api preselectedAccount;
+    
+    // Preselected policy support
+    @api preselectedPolicyId;
     @track selectedPolicy = null;
+    
+    // Selected policy message tracking
+    @track showSelectedPolicyMessage = false;
     @track policyFormKey = 0;
     @track selectedNaicsData = null;
     @track existingNaicsData = null; // Store existing NAICS data
@@ -79,7 +102,11 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
     @wire(getRecord, { recordId: "$selectedAccountId", fields: COMMON_ACCOUNT_FIELDS })
     wiredAccount({ data, error }) {
+        console.log('Account wire method triggered with selectedAccountId:', this.selectedAccountId);
+        console.log('Wire method data:', data);
+        console.log('Wire method error:', error);
         if (data) {
+            console.log('Account data loaded:', data);
             this.account = data; // Store the full account record
             this.accountDetails = this.processAccountData(data);
             this.setExistingNaicsData(data); // Set existing NAICS data
@@ -101,18 +128,34 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         this.isLoadingPolicies = false;
         if (data) {
             // Filter policies to only show Prospective and Remarket record types
-            this.policies = data
-                .filter(policy => {
-                    const recordTypeName = policy.RecordType?.Name || '';
-                    const ccvPolicy = policy.CCV_Policy__c || false;
-                    return (recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket')) && !recordTypeName.includes('LOB')
-                           && ccvPolicy !== true;
-                })
-                .map(policy => ({
-                    ...policy,
-                    policyListItemClass: policy.Id === this.selectedPolicyId ? 'policy-list-item selected' : 'policy-list-item',
-                    selectedIcon: policy.Id === this.selectedPolicyId ? 'utility:check' : 'utility:chevronright'
-                }));
+            const filteredPolicies = data.filter(policy => {
+                const recordTypeName = policy.RecordType?.Name || '';
+                const ccvPolicy = policy.CCV_Policy__c || false;
+                return (recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket')) && !recordTypeName.includes('LOB')
+                       && ccvPolicy !== true;
+            });
+            
+            // Sort policies alphabetically by name
+            const sortedPolicies = filteredPolicies.sort((a, b) => {
+                const nameA = (a.Name || '').toLowerCase();
+                const nameB = (b.Name || '').toLowerCase();
+                return nameA.localeCompare(nameB);
+            });
+            
+            this.policies = sortedPolicies.map(policy => ({
+                ...policy,
+                policyListItemClass: policy.Id === this.selectedPolicyId ? 'policy-list-item selected' : 'policy-list-item',
+                selectedIcon: policy.Id === this.selectedPolicyId ? 'utility:check' : 'utility:chevronright'
+            }));
+            
+            // Auto-select preselected policy if provided
+            if (this.preselectedPolicyId && !this.selectedPolicyId) {
+                const preselectedPolicy = this.policies.find(policy => policy.Id === this.preselectedPolicyId);
+                if (preselectedPolicy) {
+                    this.selectedPolicyId = this.preselectedPolicyId;
+                    this.prefillPolicyForm();
+                }
+            }
         } else if (error) {
             this.policies = [];
         } else if (!this.selectedAccountId) {
@@ -120,6 +163,17 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             this.policies = [];
         } else {
             this.policies = [];
+        }
+    }
+
+    connectedCallback() {
+        console.log('Account selection flow connectedCallback called');
+        console.log('Preselected account ID in connectedCallback:', this.preselectedAccountId);
+        // If a preselected account is provided, automatically select it
+        if (this.preselectedAccountId) {
+            this.selectedAccountId = this.preselectedAccountId;
+            console.log('Preselected account loaded:', this.preselectedAccountId);
+            console.log('Account selection flow - selectedAccountId set to:', this.selectedAccountId);
         }
     }
 
@@ -199,8 +253,27 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             this.department = null;
             this.existingNaicsData = null;
             this.policyFormKey++;
+            
+            // Dispatch event to parent when account is deselected
+            this.dispatchEvent(new CustomEvent('accountdeselected', {
+                detail: {
+                    selectedAccountId: null,
+                    account: null
+                }
+            }));
         } else {
             this.isLoadingPolicies = true;
+            
+            // Clear duplicate info when account is selected
+            this.clearDuplicateInfo();
+            
+            // Dispatch event to parent when account is selected
+            this.dispatchEvent(new CustomEvent('accountselected', {
+                detail: {
+                    selectedAccountId: this.selectedAccountId,
+                    account: this.account
+                }
+            }));
         }
     }
 
@@ -210,9 +283,12 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             // If clicking the same policy, deselect it
             if (this.selectedPolicyId === policyId) {
                 this.deselectPolicy();
+                this.showSelectedPolicyMessage = false;
             } else {
                 this.selectedPolicyId = policyId;
                 this.prefillPolicyForm();
+                // Show selected policy message after selecting a policy
+                this.showSelectedPolicyMessage = true;
             }
         }
     }
@@ -266,6 +342,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             this.selectedPolicyId = '';
             this.selectedPolicy = null;
             this.selectedNaicsData = null;
+            this.showSelectedPolicyMessage = false;
 
             // Update the policies array to remove selection
             this.policies = this.policies.map(policy => ({
@@ -363,6 +440,11 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         } finally {
             this.isLoading = false;
         }
+    }
+
+    handleCancel() {
+        // Dispatch cancel event to parent component
+        this.dispatchEvent(new CustomEvent('cancel'));
     }
 
     get emailLink() {
@@ -524,5 +606,43 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         return true;
     }
 
+    // Method to clear duplicate info when account is selected
+    clearDuplicateInfo() {
+        // Dispatch event to parent to clear duplicate info
+        this.dispatchEvent(new CustomEvent('clearduplicateinfo', {
+            detail: {
+                hasDuplicate: false,
+                duplicateAccount: null,
+                duplicatePolicies: []
+            }
+        }));
+    }
+
+    handleBackClick() {
+        // Clear all data when going back
+        this.selectedAccountId = null;
+        this.selectedAccount = null;
+        this.account = null;
+        this.accountDetails = null;
+        this.selectedPolicyId = '';
+        this.selectedPolicy = null;
+        this.policies = [];
+        this.department = null;
+        this.existingNaicsData = null;
+        this.policyFormKey++;
+        
+        // Clear the record picker selection
+        setTimeout(() => {
+            const recordPicker = this.template.querySelector('lightning-record-picker');
+            if (recordPicker) {
+                recordPicker.clearSelection();
+            }
+        }, 0);
+        
+        // Dispatch back click event to parent
+        this.dispatchEvent(new CustomEvent('backclick', {
+            detail: {}
+        }));
+    }
 
 }
