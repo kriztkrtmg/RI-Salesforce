@@ -82,7 +82,7 @@
                                                         Await Customer
                                                     </span>
                                                 </template>
-                                                <template if:true={document.isPending}>
+                                                <template if:true={document.showActionButtons}>
                                                     <template if:true={document.isESignRequested}>
                                                         <c-ri-_-compliance-documents-e-sign
                                                             record-id={policy.Id}
@@ -192,7 +192,7 @@
                                                         Await Customer
                                                     </span>
                                                 </template>
-                                                <template if:true={document.isPending}>
+                                                <template if:true={document.showActionButtons}>
                                                     <template if:true={document.isESignRequested}>
                                                         <c-ri-_-compliance-documents-e-sign
                                                             record-id={policy.Id}
@@ -294,7 +294,7 @@
                                                         Await Customer
                                                     </span>
                                                 </template>
-                                                <template if:true={document.isPending}>
+                                                <template if:true={document.showActionButtons}>
                                                     <template if:true={document.isESignRequested}>
                                                         <c-ri-_-compliance-documents-e-sign
                                                             record-id={policy.Id}

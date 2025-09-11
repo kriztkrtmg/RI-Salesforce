@@ -196,7 +196,7 @@ public with sharing class RI_DocuSealSubmissionController {
      * @param parentId The parent ID
      * @return List<ESign_Submission__c> The submissions
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled(cacheable=false)
     public static List<ESign_Submission__c> getSubmissions(String parentId) {
         if (!Schema.sObjectType.ESign_Submission__c.isAccessible()) {
             throw new AuraHandledException('You do not have access to ESign Submission records');
