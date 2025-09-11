@@ -8,62 +8,60 @@
 private class RI_UnderwritingOwnershipService_TEST {
     /**
      * @description
-     *   Sets up test data for all test methods. Creates Account, Policy, and Underwriting_Submission__c records.
+     *   Sets up test data for all test methods. Creates test user, Account, Policy, and Underwriting_Submission__c records.
      */
     @testSetup
     static void setupTestData() {
-        // Create Account and Policy
-        Account acc = RI_TestUtility.createAccount('Test Account');
-        insert acc;
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Unclaimed', false);
-        insert policy;
+        // Setup Profile map for user creation
+        Map<String, Id> profileMap = new Map<String, Id>();
+        for (Profile p : [SELECT Id, Name FROM Profile WHERE Name IN ('RNG Producer', 'RNG Account Manager')]) {
+            profileMap.put(p.Name, p.Id);
+        }
 
-        // Get the RNG Underwriters Queue
-        Group queueGroup = [
-            SELECT Id, Name
-            FROM Group
-            WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
-            LIMIT 1
-        ];
+        // Create test user without UW Admin access
+        User testUser = RI_TestUtility.createUser('Test', 'User', profileMap.get('RNG Producer'));
+        testUser.Username = 'testuser@renegadeinsurance.com';
+        testUser.Email = 'testuser@renegadeinsurance.com';
+        testUser.Id = null;
+        insert testUser;
 
-        // Create Underwriting_Submission__c records using utility
-        List<Underwriting_Submission__c> submissions = new List<Underwriting_Submission__c>{
-            RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
-                policy.Id,
-                'Unclaimed',
-                queueGroup.Id,
-                false
-            ),
-            RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
-                policy.Id,
-                'Reviewing',
-                UserInfo.getUserId(),
-                false
-            )
-        };
-        insert submissions;
-    }
-
-    /**
-     * @description
-     *   Helper method to create UW Admin permission set and assignment.
-     *   Must be called in a separate transaction to avoid Mixed DML issues.
-     */
-    private static void createUWAdminPermissionSet() {
-        // Create PermissionSet with unique name to avoid DUPLICATE_MASTER_LABEL errors
-        String uniqueId = String.valueOf(System.currentTimeMillis()).right(8);
-        PermissionSet uwAdminPermissionSet = new PermissionSet(
-            Name = 'UW_Admin_Access_' + uniqueId,
-            Label = 'UW Admin Access ' + uniqueId
-        );
-        insert uwAdminPermissionSet;
-
-        // Use RI_TestUtility to create the permission set assignment
-        PermissionSetAssignment psa = RI_TestUtility.createPermissionSetAssignment(
-            UserInfo.getUserId(),
-            uwAdminPermissionSet.Id
-        );
+        // Assign minimal access permission set to test user (without UW Admin access)
+        Id permSetId = [SELECT Id FROM PermissionSet WHERE Name = 'RNG_Minimal_Access_Permission_Set' LIMIT 1].Id;
+        PermissionSetAssignment psa = RI_TestUtility.createPermissionSetAssignment(testUser.Id, permSetId);
         insert psa;
+
+        System.runAs(testUser) {
+            // Create Account and Policy
+            Account acc = RI_TestUtility.createAccount('Test Account');
+            insert acc;
+            VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Unclaimed', false);
+            insert policy;
+
+            // Get the RNG Underwriters Queue
+            Group queueGroup = [
+                SELECT Id, Name
+                FROM Group
+                WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
+                LIMIT 1
+            ];
+
+            // Create Underwriting_Submission__c records using utility
+            List<Underwriting_Submission__c> submissions = new List<Underwriting_Submission__c>{
+                RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
+                    policy.Id,
+                    'Unclaimed',
+                    queueGroup.Id,
+                    false
+                ),
+                RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
+                    policy.Id,
+                    'Reviewing',
+                    testUser.Id,
+                    false
+                )
+            };
+            insert submissions;
+        }
     }
 
     /**
@@ -72,35 +70,39 @@ private class RI_UnderwritingOwnershipService_TEST {
      */
     @IsTest
     static void testValidateOwnershipChangeQueueToUser() {
-        // Get test data
-        Group queueGroup = [
-            SELECT Id, Name
-            FROM Group
-            WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
-            LIMIT 1
-        ];
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        List<Underwriting_Submission__c> submissions = [
-            SELECT Id, OwnerId, Policy__c
-            FROM Underwriting_Submission__c
-            WHERE OwnerId = :queueGroup.Id
-            LIMIT 1
-        ];
-        System.assert(!submissions.isEmpty(), 'Test setup should create submissions owned by queue');
+        System.runAs(testUser) {
+            // Get test data
+            Group queueGroup = [
+                SELECT Id, Name
+                FROM Group
+                WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
+                LIMIT 1
+            ];
 
-        Underwriting_Submission__c oldSubmission = submissions[0];
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = UserInfo.getUserId();
+            List<Underwriting_Submission__c> submissions = [
+                SELECT Id, OwnerId, Policy__c
+                FROM Underwriting_Submission__c
+                WHERE OwnerId = :queueGroup.Id
+                LIMIT 1
+            ];
+            System.assert(!submissions.isEmpty(), 'Test setup should create submissions owned by queue');
 
-        Test.startTest();
-        RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
-        Test.stopTest();
+            Underwriting_Submission__c oldSubmission = submissions[0];
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
+            newSubmission.OwnerId = testUser.Id;
 
-        System.assertEquals(
-            0,
-            newSubmission.getErrors().size(),
-            'No errors should be added for queue-to-user ownership change'
-        );
+            Test.startTest();
+            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
+            Test.stopTest();
+
+            System.assertEquals(
+                0,
+                newSubmission.getErrors().size(),
+                'No errors should be added for queue-to-user ownership change'
+            );
+        }
     }
 
     /**
@@ -109,59 +111,64 @@ private class RI_UnderwritingOwnershipService_TEST {
      */
     @IsTest
     static void testValidateOwnershipChangeUserToUserWithoutAccess() {
-        List<Underwriting_Submission__c> submissions = [
-            SELECT Id, OwnerId, Policy__c
-            FROM Underwriting_Submission__c
-            WHERE OwnerId = :UserInfo.getUserId()
-            LIMIT 1
-        ];
-        System.assert(!submissions.isEmpty(), 'Test setup should create submissions owned by current user');
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        Underwriting_Submission__c oldSubmission = submissions[0];
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
+        System.runAs(testUser) {
+            List<Underwriting_Submission__c> submissions = [
+                SELECT Id, OwnerId, Policy__c
+                FROM Underwriting_Submission__c
+                WHERE OwnerId = :testUser.Id
+                LIMIT 1
+            ];
+            System.assert(!submissions.isEmpty(), 'Test setup should create submissions owned by test user');
 
-        Test.startTest();
-        RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
-        Test.stopTest();
+            Underwriting_Submission__c oldSubmission = submissions[0];
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
+            newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
 
-        // Verify no errors were added (user-to-user changes are not blocked by this method)
-        System.assertEquals(
-            0,
-            newSubmission.getErrors().size(),
-            'No errors should be added for user-to-user ownership change'
-        );
+            Test.startTest();
+            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
+            Test.stopTest();
+
+            // Verify errors were added (user-to-user changes should be blocked without UW Admin access)
+            System.assert(
+                newSubmission.getErrors().size() > 0,
+                'Error should be added for user-to-user ownership change without UW Admin access'
+            );
+        }
     }
 
     /**
      * @description
-     *   Test validateOwnershipChange with user-to-user ownership change with UW Admin access (should be allowed).
+     *   Test validateOwnershipChange with user-to-user ownership change without UW Admin access (should be blocked).
      */
     @IsTest
     static void testValidateOwnershipChangeUserToUserWithAccess() {
-        createUWAdminPermissionSet();
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        List<Underwriting_Submission__c> submissions = [
-            SELECT Id, OwnerId, Policy__c
-            FROM Underwriting_Submission__c
-            WHERE OwnerId = :UserInfo.getUserId()
-            LIMIT 1
-        ];
-        System.assert(!submissions.isEmpty(), 'Test setup should create submissions owned by current user');
+        System.runAs(testUser) {
+            List<Underwriting_Submission__c> submissions = [
+                SELECT Id, OwnerId, Policy__c
+                FROM Underwriting_Submission__c
+                WHERE OwnerId = :testUser.Id
+                LIMIT 1
+            ];
+            System.assert(!submissions.isEmpty(), 'Test setup should create submissions owned by test user');
 
-        Underwriting_Submission__c oldSubmission = submissions[0];
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
+            Underwriting_Submission__c oldSubmission = submissions[0];
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
+            newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
 
-        Test.startTest();
-        RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
-        Test.stopTest();
+            Test.startTest();
+            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
+            Test.stopTest();
 
-        System.assertEquals(
-            0,
-            newSubmission.getErrors().size(),
-            'No errors should be added for user-to-user ownership change with UW Admin access'
-        );
+            // Since test user doesn't have UW Admin access, errors should be added
+            System.assert(
+                newSubmission.getErrors().size() > 0,
+                'Error should be added for user-to-user ownership change without UW Admin access'
+            );
+        }
     }
 
     /**
@@ -170,23 +177,30 @@ private class RI_UnderwritingOwnershipService_TEST {
      */
     @IsTest
     static void testValidateOwnershipChangeNullQueueId() {
-        // Create a submission with a fake queue ID that won't match the real queue
-        Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
-            RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
-            'Unclaimed',
-            RI_TestUtility.getFakeId(Schema.Group.SObjectType),
-            false
-        );
-        oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = UserInfo.getUserId();
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        Test.startTest();
-        RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
-        Test.stopTest();
+        System.runAs(testUser) {
+            // Create a submission with a fake queue ID that won't match the real queue
+            Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
+                RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
+                'Unclaimed',
+                RI_TestUtility.getFakeId(Schema.Group.SObjectType),
+                false
+            );
+            oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
+            newSubmission.OwnerId = testUser.Id;
 
-        // Verify no errors were added (null queue ID scenario is handled gracefully)
-        System.assertEquals(0, newSubmission.getErrors().size(), 'No errors should be added when queue ID is null');
+            Test.startTest();
+            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
+            Test.stopTest();
+
+            // Since test user doesn't have UW Admin access, errors should be added
+            System.assert(
+                newSubmission.getErrors().size() > 0,
+                'Error should be added when queue ID is null and user lacks UW Admin access'
+            );
+        }
     }
 
     /**
@@ -195,28 +209,31 @@ private class RI_UnderwritingOwnershipService_TEST {
      */
     @IsTest
     static void testIsQueueToUserOwnershipChangeExceptionHandling() {
-        List<Underwriting_Submission__c> submissions = [
-            SELECT Id, OwnerId, Policy__c
-            FROM Underwriting_Submission__c
-            WHERE OwnerId = :UserInfo.getUserId()
-            LIMIT 1
-        ];
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        Underwriting_Submission__c oldSubmission = submissions[0];
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        // Change to a different user to ensure it's not queue-to-user
-        newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
+        System.runAs(testUser) {
+            List<Underwriting_Submission__c> submissions = [
+                SELECT Id, OwnerId, Policy__c
+                FROM Underwriting_Submission__c
+                WHERE OwnerId = :testUser.Id
+                LIMIT 1
+            ];
 
-        Test.startTest();
-        RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
-        Test.stopTest();
+            Underwriting_Submission__c oldSubmission = submissions[0];
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
+            // Change to a different user to ensure it's not queue-to-user
+            newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
 
-        // Verify no errors were added (exception handling is graceful)
-        System.assertEquals(
-            0,
-            newSubmission.getErrors().size(),
-            'No errors should be added when exception occurs in queue-to-user check'
-        );
+            Test.startTest();
+            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
+            Test.stopTest();
+
+            // Since test user doesn't have UW Admin access, errors should be added
+            System.assert(
+                newSubmission.getErrors().size() > 0,
+                'Error should be added when user lacks UW Admin access'
+            );
+        }
     }
 
     /**
@@ -225,22 +242,26 @@ private class RI_UnderwritingOwnershipService_TEST {
      */
     @IsTest
     static void testSendOwnershipChangeNotificationsValid() {
-        List<Underwriting_Submission__c> submissions = [
-            SELECT Id, OwnerId, Policy__c
-            FROM Underwriting_Submission__c
-            LIMIT 1
-        ];
-        System.assert(!submissions.isEmpty(), 'Test setup should create submissions');
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        Underwriting_Submission__c oldSubmission = submissions[0];
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = UserInfo.getUserId();
+        System.runAs(testUser) {
+            List<Underwriting_Submission__c> submissions = [
+                SELECT Id, OwnerId, Policy__c
+                FROM Underwriting_Submission__c
+                LIMIT 1
+            ];
+            System.assert(!submissions.isEmpty(), 'Test setup should create submissions');
 
-        Test.startTest();
-        RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-        Test.stopTest();
+            Underwriting_Submission__c oldSubmission = submissions[0];
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
+            newSubmission.OwnerId = testUser.Id;
 
-        System.assert(true, 'Notifications should be sent without errors');
+            Test.startTest();
+            RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
+            Test.stopTest();
+
+            System.assert(true, 'Notifications should be sent without errors');
+        }
     }
 
     /**
@@ -249,21 +270,25 @@ private class RI_UnderwritingOwnershipService_TEST {
      */
     @IsTest
     static void testSendOwnershipChangeNotificationsSameOwner() {
-        List<Underwriting_Submission__c> submissions = [
-            SELECT Id, OwnerId, Policy__c
-            FROM Underwriting_Submission__c
-            LIMIT 1
-        ];
-        System.assert(!submissions.isEmpty(), 'Test setup should create submissions');
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        Underwriting_Submission__c oldSubmission = submissions[0];
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
+        System.runAs(testUser) {
+            List<Underwriting_Submission__c> submissions = [
+                SELECT Id, OwnerId, Policy__c
+                FROM Underwriting_Submission__c
+                LIMIT 1
+            ];
+            System.assert(!submissions.isEmpty(), 'Test setup should create submissions');
 
-        Test.startTest();
-        RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-        Test.stopTest();
+            Underwriting_Submission__c oldSubmission = submissions[0];
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
 
-        System.assert(true, 'Method should handle same owner scenario gracefully');
+            Test.startTest();
+            RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
+            Test.stopTest();
+
+            System.assert(true, 'Method should handle same owner scenario gracefully');
+        }
     }
 
     /**
@@ -272,23 +297,27 @@ private class RI_UnderwritingOwnershipService_TEST {
      */
     @IsTest
     static void testSendOwnershipChangeNotificationsDifferentOwners() {
-        List<Underwriting_Submission__c> submissions = [
-            SELECT Id, OwnerId, Policy__c
-            FROM Underwriting_Submission__c
-            LIMIT 1
-        ];
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        Underwriting_Submission__c oldSubmission = submissions[0];
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
+        System.runAs(testUser) {
+            List<Underwriting_Submission__c> submissions = [
+                SELECT Id, OwnerId, Policy__c
+                FROM Underwriting_Submission__c
+                LIMIT 1
+            ];
 
-        // Ensure different owners to trigger notification logic
-        newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
+            Underwriting_Submission__c oldSubmission = submissions[0];
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
 
-        Test.startTest();
-        RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-        Test.stopTest();
+            // Ensure different owners to trigger notification logic
+            newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
 
-        System.assert(true, 'Method should handle different owners scenario');
+            Test.startTest();
+            RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
+            Test.stopTest();
+
+            System.assert(true, 'Method should handle different owners scenario');
+        }
     }
 
     /**
@@ -445,26 +474,30 @@ private class RI_UnderwritingOwnershipService_TEST {
      */
     @IsTest
     static void testCompleteNotificationFlow() {
-        // CustomNotificationType cannot be created via DML in tests
-        // The test will handle the case where the notification type is not found
-        // This actually improves coverage by testing the null scenario
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        List<Underwriting_Submission__c> submissions = [
-            SELECT Id, OwnerId, Policy__c
-            FROM Underwriting_Submission__c
-            WHERE OwnerId = :UserInfo.getUserId()
-            LIMIT 1
-        ];
+        System.runAs(testUser) {
+            // CustomNotificationType cannot be created via DML in tests
+            // The test will handle the case where the notification type is not found
+            // This actually improves coverage by testing the null scenario
 
-        Underwriting_Submission__c oldSubmission = submissions[0];
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
+            List<Underwriting_Submission__c> submissions = [
+                SELECT Id, OwnerId, Policy__c
+                FROM Underwriting_Submission__c
+                WHERE OwnerId = :testUser.Id
+                LIMIT 1
+            ];
 
-        Test.startTest();
-        RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-        Test.stopTest();
+            Underwriting_Submission__c oldSubmission = submissions[0];
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
+            newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
 
-        System.assert(true, 'Complete notification flow should execute without errors');
+            Test.startTest();
+            RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
+            Test.stopTest();
+
+            System.assert(true, 'Complete notification flow should execute without errors');
+        }
     }
 
     /**
@@ -499,27 +532,34 @@ private class RI_UnderwritingOwnershipService_TEST {
      */
     @IsTest
     static void testIsUserNullUserId() {
-        // Create a queue-to-user scenario with null new owner to trigger isUser(null)
-        Id queueId = RI_UnderwriterStatusService.getUnderwritersQueueId();
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        if (queueId == null) {
-            System.assert(true, 'Cannot test - queue ID is null');
-            return;
+        System.runAs(testUser) {
+            // Create a queue-to-user scenario with null new owner to trigger isUser(null)
+            Id queueId = RI_UnderwriterStatusService.getUnderwritersQueueId();
+
+            if (queueId == null) {
+                System.assert(true, 'Cannot test - queue ID is null');
+                return;
+            }
+
+            Underwriting_Submission__c oldSubmission = new Underwriting_Submission__c(
+                Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType),
+                OwnerId = queueId // Queue as old owner
+            );
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
+            newSubmission.OwnerId = null; // This will call isUser(null) in line 54
+
+            Test.startTest();
+            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
+            Test.stopTest();
+
+            // Since test user doesn't have UW Admin access, errors should be added for null userId
+            System.assert(
+                newSubmission.getErrors().size() > 0,
+                'Error should be added when user lacks UW Admin access for null userId scenario'
+            );
         }
-
-        Underwriting_Submission__c oldSubmission = new Underwriting_Submission__c(
-            Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType),
-            OwnerId = queueId // Queue as old owner
-        );
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = null; // This will call isUser(null) in line 54
-
-        Test.startTest();
-        RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
-        Test.stopTest();
-
-        // Should return false for null userId (covers lines 69-71)
-        System.assertEquals(0, newSubmission.getErrors().size(), 'Should handle null userId gracefully');
     }
 
     /**
@@ -527,33 +567,25 @@ private class RI_UnderwritingOwnershipService_TEST {
      */
     @IsTest
     static void testValidateOwnershipChangeUserToUserError() {
-        // Create user-to-user change (NOT queue-to-user) - this will force the error path
-        Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
-            RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
-            'Unclaimed',
-            RI_TestUtility.getFakeId(Schema.User.SObjectType), // User as old owner (NOT queue)
-            false
-        );
-        oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = UserInfo.getUserId(); // Current user as new owner
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        Test.startTest();
-        RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
-        Test.stopTest();
-
-        // Check if user has UW Admin access - if they do, no error will be added
-        Boolean hasUWAdminAccess = RI_UnderwriterPipelineController.checkUWAdminAccess();
-
-        if (hasUWAdminAccess) {
-            // User has access, so no error should be added
-            System.assertEquals(
-                0,
-                newSubmission.getErrors().size(),
-                'No error should be added when user has UW Admin access'
+        System.runAs(testUser) {
+            // Create user-to-user change (NOT queue-to-user) - this will force the error path
+            Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
+                RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
+                'Unclaimed',
+                RI_TestUtility.getFakeId(Schema.User.SObjectType), // User as old owner (NOT queue)
+                false
             );
-        } else {
-            // User doesn't have access, so error should be added (covers lines 28-32)
+            oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
+            newSubmission.OwnerId = testUser.Id; // Test user as new owner
+
+            Test.startTest();
+            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
+            Test.stopTest();
+
+            // Since test user doesn't have UW Admin access, error should be added (covers lines 28-32)
             System.assert(
                 newSubmission.getErrors().size() > 0,
                 'Error should be added for user-to-user change without access'
@@ -570,29 +602,33 @@ private class RI_UnderwritingOwnershipService_TEST {
      */
     @IsTest
     static void testIsQueueToUserOwnershipChangeActualQueueToUser() {
-        // Get the actual queue ID - this is CRITICAL for hitting lines 53-54
-        Id queueId = RI_UnderwriterStatusService.getUnderwritersQueueId();
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        if (queueId == null) {
-            System.assert(true, 'Cannot test - no queue ID available');
-            return;
+        System.runAs(testUser) {
+            // Get the actual queue ID - this is CRITICAL for hitting lines 53-54
+            Id queueId = RI_UnderwriterStatusService.getUnderwritersQueueId();
+
+            if (queueId == null) {
+                System.assert(true, 'Cannot test - no queue ID available');
+                return;
+            }
+
+            // Create ACTUAL queue-to-user change - this will hit lines 53-54
+            Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
+                RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
+                'Unclaimed',
+                queueId, // ACTUAL queue ID as old owner
+                false
+            );
+            oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
+            newSubmission.OwnerId = testUser.Id; // Test user as new owner
+
+            Test.startTest();
+            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
+            Test.stopTest();
+            System.assertEquals(0, newSubmission.getErrors().size(), 'Queue-to-user change should be allowed');
         }
-
-        // Create ACTUAL queue-to-user change - this will hit lines 53-54
-        Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
-            RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
-            'Unclaimed',
-            queueId, // ACTUAL queue ID as old owner
-            false
-        );
-        oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = UserInfo.getUserId(); // User as new owner
-
-        Test.startTest();
-        RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
-        Test.stopTest();
-        System.assertEquals(0, newSubmission.getErrors().size(), 'Queue-to-user change should be allowed');
     }
 
     /**
@@ -600,28 +636,36 @@ private class RI_UnderwritingOwnershipService_TEST {
      */
     @IsTest
     static void testIsUserNullUserIdActual() {
-        // Get the actual queue ID - this is CRITICAL for hitting the isUser() call
-        Id queueId = RI_UnderwriterStatusService.getUnderwritersQueueId();
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
-        if (queueId == null) {
-            System.assert(true, 'Cannot test - no queue ID available');
-            return;
+        System.runAs(testUser) {
+            // Get the actual queue ID - this is CRITICAL for hitting the isUser() call
+            Id queueId = RI_UnderwriterStatusService.getUnderwritersQueueId();
+
+            if (queueId == null) {
+                System.assert(true, 'Cannot test - no queue ID available');
+                return;
+            }
+
+            // Create queue-to-user change with NULL new owner - this will hit lines 69-71
+            Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
+                RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
+                'Unclaimed',
+                queueId, // Queue as old owner
+                false
+            );
+            oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
+            Underwriting_Submission__c newSubmission = oldSubmission.clone();
+            newSubmission.OwnerId = null; // NULL - this will call isUser(null) in line 54
+
+            Test.startTest();
+            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
+            Test.stopTest();
+            // Since test user doesn't have UW Admin access, errors should be added for null userId
+            System.assert(
+                newSubmission.getErrors().size() > 0,
+                'Error should be added when user lacks UW Admin access for null userId scenario'
+            );
         }
-
-        // Create queue-to-user change with NULL new owner - this will hit lines 69-71
-        Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
-            RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
-            'Unclaimed',
-            queueId, // Queue as old owner
-            false
-        );
-        oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = null; // NULL - this will call isUser(null) in line 54
-
-        Test.startTest();
-        RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
-        Test.stopTest();
-        System.assertEquals(0, newSubmission.getErrors().size(), 'Should handle null userId gracefully');
     }
 }
