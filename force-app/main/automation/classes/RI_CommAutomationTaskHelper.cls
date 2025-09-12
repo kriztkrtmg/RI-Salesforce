@@ -1,6 +1,12 @@
+/**
+ * @description Helper class for processing task automations in communication automation system.
+ * This class handles the creation and assignment of tasks based on automation configurations,
+ * including support for various assignee types (Record Owner, Primary Producer, Account Manager, CSR, Queue).
+ * @author AI Assistant
+ */
 public with sharing class RI_CommAutomationTaskHelper {
     /**
-     * Process task automation for a target record
+     * @description Process task automation for a target record
      * @param targetRecord The target record (Policy, Account, etc.)
      * @param automation The communication automation record
      * @param bulkData Pre-queried data to avoid queries in loops
@@ -34,7 +40,7 @@ public with sharing class RI_CommAutomationTaskHelper {
     }
 
     /**
-     * Create a task from automation configuration
+     * @description Create a task from automation configuration
      * @param targetRecord The target record
      * @param taskAuto The task automation configuration
      * @param bulkData Pre-queried data
@@ -86,7 +92,7 @@ public with sharing class RI_CommAutomationTaskHelper {
     }
 
     /**
-     * Get task assignee based on automation configuration
+     * @description Get task assignee based on automation configuration
      * @param targetRecord The target record
      * @param taskAuto The task automation configuration
      * @param bulkData Pre-queried data
@@ -95,34 +101,125 @@ public with sharing class RI_CommAutomationTaskHelper {
     private static Id getTaskAssignee(sObject targetRecord, Task_Automation__c taskAuto, Map<String, Object> bulkData) {
         String assigneeType = taskAuto.Assignee_Type__c;
 
-        switch on assigneeType {
-            when 'Record Owner' {
-                return getRecordOwner(targetRecord);
-            }
-            when 'Primary Producer' {
-                return getPrimaryProducerAssignee(targetRecord, bulkData);
-            }
-            when 'Account Manager' {
-                return getAccountManagerAssignee(targetRecord, bulkData);
-            }
-            when 'CSR' {
-                return getCSRAssignee(targetRecord, bulkData);
-            }
-            when 'Specific User' {
-                // Specific User assignment removed - assignee field no longer supported
-                return getRecordOwner(targetRecord);
-            }
-            when 'Queue' {
-                return getQueueAssignee(taskAuto.Assignee_Queue__c);
-            }
-            when else {
-                return getRecordOwner(targetRecord);
-            }
+        // Use map-based approach to reduce cyclomatic complexity
+        Map<String, AssigneeResolver> assigneeResolvers = new Map<String, AssigneeResolver>{
+            'Record Owner' => new RecordOwnerResolver(),
+            'Primary Producer' => new PrimaryProducerResolver(),
+            'Account Manager' => new AccountManagerResolver(),
+            'CSR' => new CSRResolver(),
+            'Specific User' => new RecordOwnerResolver(), // Fallback to record owner
+            'Queue' => new QueueResolver(taskAuto.Assignee_Queue__c)
+        };
+
+        AssigneeResolver resolver = assigneeResolvers.get(assigneeType);
+        if (resolver != null) {
+            return resolver.resolve(targetRecord, bulkData);
+        }
+
+        // Default fallback
+        return getRecordOwner(targetRecord);
+    }
+
+    /**
+     * @description Interface for assignee resolution
+     */
+    private interface AssigneeResolver {
+        /**
+         * @description Resolve the assignee for the given record
+         * @param targetRecord The target record
+         * @param bulkData Pre-queried data
+         * @return Id of the resolved assignee
+         */
+        Id resolve(sObject targetRecord, Map<String, Object> bulkData);
+    }
+
+    /**
+     * @description Record owner assignee resolver
+     */
+    private class RecordOwnerResolver implements AssigneeResolver {
+        /**
+         * @description Resolve record owner as assignee
+         * @param targetRecord The target record
+         * @param bulkData Pre-queried data
+         * @return Record owner ID
+         */
+        public Id resolve(sObject targetRecord, Map<String, Object> bulkData) {
+            return getRecordOwner(targetRecord);
         }
     }
 
     /**
-     * Get record owner
+     * @description Primary producer assignee resolver
+     */
+    private class PrimaryProducerResolver implements AssigneeResolver {
+        /**
+         * @description Resolve primary producer as assignee
+         * @param targetRecord The target record
+         * @param bulkData Pre-queried data
+         * @return Primary producer ID
+         */
+        public Id resolve(sObject targetRecord, Map<String, Object> bulkData) {
+            return getPrimaryProducerAssignee(targetRecord, bulkData);
+        }
+    }
+
+    /**
+     * @description Account manager assignee resolver
+     */
+    private class AccountManagerResolver implements AssigneeResolver {
+        /**
+         * @description Resolve account manager as assignee
+         * @param targetRecord The target record
+         * @param bulkData Pre-queried data
+         * @return Account manager ID
+         */
+        public Id resolve(sObject targetRecord, Map<String, Object> bulkData) {
+            return getAccountManagerAssignee(targetRecord, bulkData);
+        }
+    }
+
+    /**
+     * @description CSR assignee resolver
+     */
+    private class CSRResolver implements AssigneeResolver {
+        /**
+         * @description Resolve CSR as assignee
+         * @param targetRecord The target record
+         * @param bulkData Pre-queried data
+         * @return CSR ID
+         */
+        public Id resolve(sObject targetRecord, Map<String, Object> bulkData) {
+            return getCSRAssignee(targetRecord, bulkData);
+        }
+    }
+
+    /**
+     * @description Queue assignee resolver
+     */
+    private class QueueResolver implements AssigneeResolver {
+        private String queueName;
+
+        /**
+         * @description Constructor for queue resolver
+         * @param queueName The queue name to resolve
+         */
+        public QueueResolver(String queueName) {
+            this.queueName = queueName;
+        }
+
+        /**
+         * @description Resolve queue as assignee
+         * @param targetRecord The target record
+         * @param bulkData Pre-queried data
+         * @return Queue ID
+         */
+        public Id resolve(sObject targetRecord, Map<String, Object> bulkData) {
+            return getQueueAssignee(this.queueName);
+        }
+    }
+
+    /**
+     * @description Get record owner
      * @param targetRecord The target record
      * @return Owner ID
      */
@@ -134,7 +231,7 @@ public with sharing class RI_CommAutomationTaskHelper {
     }
 
     /**
-     * Get primary producer assignee
+     * @description Get primary producer assignee
      * @param targetRecord The target record
      * @param bulkData Pre-queried data
      * @return Primary producer user ID
@@ -147,16 +244,13 @@ public with sharing class RI_CommAutomationTaskHelper {
                     return null;
                 }
                 // Get producer user from bulk data if available
-                if (bulkData != null && bulkData.containsKey('producerUserMap')) {
-                    Map<Id, User> producerUserMap = (Map<Id, User>) bulkData.get('producerUserMap');
-                    if (producerUserMap.containsKey(policy.VRNA__Primary_Producer__c)) {
-                        return producerUserMap.get(policy.VRNA__Primary_Producer__c).Id;
-                    }
+                if (bulkData == null || !bulkData.containsKey('producerUserMap')) {
+                    return null;
                 }
-
-                // Fallback: query producer user
-                User producerUser = [SELECT Id FROM User WHERE Id = :policy.VRNA__Primary_Producer__c LIMIT 1];
-                return producerUser.Id;
+                Map<Id, User> producerUserMap = (Map<Id, User>) bulkData.get('producerUserMap');
+                if (producerUserMap.containsKey(policy.VRNA__Primary_Producer__c)) {
+                    return producerUserMap.get(policy.VRNA__Primary_Producer__c).Id;
+                }
             }
             return null;
         } catch (Exception e) {
@@ -166,7 +260,7 @@ public with sharing class RI_CommAutomationTaskHelper {
     }
 
     /**
-     * Get account manager assignee
+     * @description Get account manager assignee
      * @param targetRecord The target record
      * @param bulkData Pre-queried data
      * @return Account manager user ID
@@ -179,24 +273,13 @@ public with sharing class RI_CommAutomationTaskHelper {
                     return null;
                 }
                 // Get account manager from bulk data if available
-                if (bulkData != null && bulkData.containsKey('accountManagerUserMap')) {
-                    Map<Id, User> accountManagerUserMap = (Map<Id, User>) bulkData.get('accountManagerUserMap');
-                    if (accountManagerUserMap.containsKey(policy.VRNA__Account__c)) {
-                        return accountManagerUserMap.get(policy.VRNA__Account__c).Id;
-                    }
-                }
-
-                // Fallback: query account manager
-                Account acc = [
-                    SELECT VRNA__Account_Manager__c
-                    FROM Account
-                    WHERE Id = :policy.VRNA__Account__c
-                    LIMIT 1
-                ];
-                if (acc.VRNA__Account_Manager__c == null) {
+                if (bulkData == null || !bulkData.containsKey('accountManagerUserMap')) {
                     return null;
                 }
-                return acc.VRNA__Account_Manager__c;
+                Map<Id, User> accountManagerUserMap = (Map<Id, User>) bulkData.get('accountManagerUserMap');
+                if (accountManagerUserMap.containsKey(policy.VRNA__Account__c)) {
+                    return accountManagerUserMap.get(policy.VRNA__Account__c).Id;
+                }
             }
 
             return null;
@@ -207,7 +290,7 @@ public with sharing class RI_CommAutomationTaskHelper {
     }
 
     /**
-     * Get CSR assignee (placeholder for future implementation)
+     * @description Get CSR assignee (placeholder for future implementation)
      * @param targetRecord The target record
      * @param bulkData Pre-queried data
      * @return CSR user ID
@@ -219,7 +302,7 @@ public with sharing class RI_CommAutomationTaskHelper {
     }
 
     /**
-     * Get queue assignee
+     * @description Get queue assignee
      * @param queueName The queue name
      * @return Queue ID
      */
@@ -273,7 +356,7 @@ public with sharing class RI_CommAutomationTaskHelper {
     }
 
     /**
-     * Get task type options for UI
+     * @description Get task type options for UI
      * @return List of task type options
      */
     public static List<Map<String, String>> getTaskTypeOptions() {
@@ -286,7 +369,7 @@ public with sharing class RI_CommAutomationTaskHelper {
     }
 
     /**
-     * Get task priority options for UI
+     * @description Get task priority options for UI
      * @return List of task priority options
      */
     public static List<Map<String, String>> getTaskPriorityOptions() {
@@ -298,7 +381,7 @@ public with sharing class RI_CommAutomationTaskHelper {
     }
 
     /**
-     * Get assignee type options for UI
+     * @description Get assignee type options for UI
      * @return List of assignee type options
      */
     public static List<Map<String, String>> getAssigneeTypeOptions() {

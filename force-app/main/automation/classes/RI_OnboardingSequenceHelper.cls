@@ -153,27 +153,22 @@ public with sharing class RI_OnboardingSequenceHelper {
      * @return The SOQL query string
      */
     public static String buildRecordQuery(String objectType) {
-        switch on objectType {
-            when 'VRNA__Policy__c' {
-                return 'SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Policy_Number__c FROM VRNA__Policy__c';
-            }
-            when 'Account' {
-                return 'SELECT Id, Name, Type, Industry FROM Account';
-            }
-            when 'Contact' {
-                return 'SELECT Id, Name, Email, AccountId, Account.Name FROM Contact';
-            }
-            when 'Opportunity' {
-                return 'SELECT Id, Name, AccountId, Account.Name, StageName, Amount FROM Opportunity';
-            }
-            when 'Lead' {
-                return 'SELECT Id, Name, Email, Company, Status FROM Lead';
-            }
-            when else {
-                // For any other object type, try to get basic fields
-                return 'SELECT Id, Name FROM ' + objectType;
-            }
+        // Use map-based approach to reduce cyclomatic complexity
+        Map<String, String> objectQueries = new Map<String, String>{
+            'VRNA__Policy__c' => 'SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Policy_Number__c FROM VRNA__Policy__c',
+            'Account' => 'SELECT Id, Name, Type, Industry FROM Account',
+            'Contact' => 'SELECT Id, Name, Email, AccountId, Account.Name FROM Contact',
+            'Opportunity' => 'SELECT Id, Name, AccountId, Account.Name, StageName, Amount FROM Opportunity',
+            'Lead' => 'SELECT Id, Name, Email, Company, Status FROM Lead'
+        };
+
+        String query = objectQueries.get(objectType);
+        if (String.isNotBlank(query)) {
+            return query;
         }
+
+        // Default fallback for any other object type
+        return 'SELECT Id, Name FROM ' + objectType;
     }
 
     /**

@@ -288,7 +288,11 @@ public with sharing class RI_CommAutomationLoadHelper {
             // Add default option
             queueOptions.add(new Map<String, String>{ 'label' => 'Select Queue', 'value' => '' });
 
-            // Query all queues
+            // Query all queues with CRUD validation
+            if (!Schema.sObjectType.Group.isAccessible()) {
+                return queueOptions;
+            }
+
             List<Group> queues = [
                 SELECT Id, Name, DeveloperName
                 FROM Group
