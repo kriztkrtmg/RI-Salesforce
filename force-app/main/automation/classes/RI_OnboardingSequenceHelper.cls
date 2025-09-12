@@ -267,8 +267,8 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.isActive = automation.Is_Active__c;
         data.isCompleted = automation.Last_Execution_Time__c != null;
         data.appliesTo = objectType;
-        data.formattedExecutionDate = formatExecutionDate(automation.Execution_Time__c);
-        data.statusClass = getStatusClass(automation);
+        data.formattedExecutionDate = RI_OnboardingSequenceUtils.formatExecutionDate(automation.Execution_Time__c);
+        data.statusClass = RI_OnboardingSequenceUtils.getStatusClass(automation);
         data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
         data.isReschedule = automation.Is_Reschedule__c;
         data.rescheduleReason = automation.Reschedule_Reason__c;
@@ -277,7 +277,7 @@ public with sharing class RI_OnboardingSequenceHelper {
         if (!automation.Email_Automations__r.isEmpty()) {
             Email_Automation__c emailAuto = automation.Email_Automations__r[0];
             data.emailTemplateId = emailAuto.Email_Template__c;
-            data.emailTemplateName = getEmailTemplateName(emailAuto.Email_Template__c);
+            data.emailTemplateName = RI_OnboardingSequenceUtils.getEmailTemplateName(emailAuto.Email_Template__c);
             data.senderType = emailAuto.Sender_Type__c;
             data.recipientType = emailAuto.Recipient_Type__c;
             data.hasEmail = true;
@@ -289,7 +289,7 @@ public with sharing class RI_OnboardingSequenceHelper {
         if (!automation.SMS_Automations__r.isEmpty()) {
             SMS_Automation__c smsAuto = automation.SMS_Automations__r[0];
             data.smsTemplateId = smsAuto.SMS_Template__c;
-            data.smsTemplateName = getSMSTemplateName(smsAuto.SMS_Template__c);
+            data.smsTemplateName = RI_OnboardingSequenceUtils.getSMSTemplateName(smsAuto.SMS_Template__c);
             data.smsRecipientType = smsAuto.Recipient_Type__c;
             data.smsPhoneField = smsAuto.Phone_Field__c;
             data.smsCustomMessage = smsAuto.Custom_Message__c;
@@ -313,71 +313,5 @@ public with sharing class RI_OnboardingSequenceHelper {
         }
 
         return data;
-    }
-
-    /**
-     * @description Formats execution date for display
-     * @param executionTime The execution time
-     * @return String Formatted execution date
-     */
-    private static String formatExecutionDate(DateTime executionTime) {
-        if (executionTime == null) {
-            return 'Not scheduled';
-        }
-
-        String timezone = UserInfo.getTimeZone().getID();
-        return executionTime.format('MMM dd, yyyy h:mm a', timezone);
-    }
-
-    /**
-     * @description Gets the status class for the automation
-     * @param automation The automation
-     * @return String The status class
-     */
-    private static String getStatusClass(Communication_Automation__c automation) {
-        if (!automation.Is_Active__c) {
-            return 'inactive';
-        }
-        if (automation.Last_Execution_Time__c != null) {
-            return 'completed';
-        }
-        return 'active';
-    }
-
-    /**
-     * @description Gets the email template name
-     * @param templateId The template ID
-     * @return String The template name
-     */
-    private static String getEmailTemplateName(Id templateId) {
-        if (templateId == null || !Schema.sObjectType.EmailTemplate.isAccessible()) {
-            return '';
-        }
-
-        try {
-            EmailTemplate template = [SELECT Name FROM EmailTemplate WHERE Id = :templateId LIMIT 1];
-            return template.Name;
-        } catch (Exception e) {
-            return 'Template not found';
-        }
-    }
-
-    /**
-     * @description Gets SMS template name by ID
-     * @param templateId The SMS template ID
-     * @return String The SMS template name
-     */
-    private static String getSMSTemplateName(Id templateId) {
-        if (templateId == null) {
-            return '';
-        }
-
-        try {
-            // SMS templates in Salesforce are typically stored in EmailTemplate with specific criteria
-            // or in a custom SMS template object. For now, return a generic name.
-            return 'SMS Template';
-        } catch (Exception e) {
-            return 'SMS Template not found';
-        }
     }
 }
