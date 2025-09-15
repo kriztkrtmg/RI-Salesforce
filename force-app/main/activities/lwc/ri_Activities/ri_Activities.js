@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 08-20-2025
+ * @last modified by  : Sumee
+**/
 import { LightningElement, api } from 'lwc';
 
 export default class RiActivities extends LightningElement {
@@ -64,6 +71,6 @@ export default class RiActivities extends LightningElement {
     }
 
     get showDocumentRequest() {
-        return !this.isUnderwritingSubmission;
+        return this.isPolicy || this.isAccount || this.isUnderwritingSubmission;
     }
 }

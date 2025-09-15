@@ -57,7 +57,7 @@
          <!-- Content -->
          <template if:true={policies}>
             <c-ri-_-policy-pipeline-table policies={policies} loading={loading} onrowselected={handleRowSelection}
-               onsavedocumentrequest={handleDocumentRequest} onloadmore={handleLoadMore} class="table"
+               onsavedocumentrequest={handleDocumentRequest} onloadmore={handleLoadMore} onsortchange={handleSortChange} class="table"
                is-appending={isAppending}
                is-quick-filters-collapsed={isQuickFiltersCollapsed}></c-ri-_-policy-pipeline-table>
          </template>

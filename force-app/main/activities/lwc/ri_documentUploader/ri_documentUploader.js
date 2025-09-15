@@ -2,8 +2,8 @@
  * @description       : 
  * @author            : Binod Mishra
  * @group             : 
- * @last modified on  : 08-20-2025
- * @last modified by  : Ranjan Koirala
+ * @last modified on  : 08-27-2025
+ * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -65,6 +65,10 @@ export default class RiDocumentUploader extends LightningElement {
 			console.log(error.body.message);
 		}
 	}
+
+    get documentName() {
+        return this.documentTypeOptions.find(option => option.value === this.documentType)?.label;
+    }
 
     handleDocumentTypeChange(event) {
         this.documentType = event.detail.value;
@@ -140,6 +144,8 @@ export default class RiDocumentUploader extends LightningElement {
             if (result && result.length > 0) {
                 this.dispatchEvent(new CustomEvent('uploadsuccess', {
                     detail: {
+                        documentId: result[0].docId,
+                        documentName: this.documentName,
                         documentType: this.documentType,
                         fileName: result[0].fileName,
                         complianceData: {
@@ -211,7 +217,6 @@ export default class RiDocumentUploader extends LightningElement {
     }
 
     async uploadFilesSequentially(files) {
-        const uploadResults = [];
         let successCount = 0;
         let failureCount = 0;
         const failedFiles = [];
@@ -291,6 +296,8 @@ export default class RiDocumentUploader extends LightningElement {
             // Dispatch event for successful upload
             this.dispatchEvent(new CustomEvent('uploadsuccess', {
                 detail: {
+                    documentId: result.docId,
+                    documentName: this.documentName,
                     documentType: fileData.documentType, // Use the documentType from the fileData
                     fileName: fileData.name,
                     complianceData: {

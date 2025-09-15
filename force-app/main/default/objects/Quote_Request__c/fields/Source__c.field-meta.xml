@@ -56,6 +56,11 @@
                 <default>false</default>
                 <label>Customer Onboarding</label>
             </value>
+            <value>
+                <fullName>Quick_Submission</fullName>
+                <default>false</default>
+                <label>Quick_Submission</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

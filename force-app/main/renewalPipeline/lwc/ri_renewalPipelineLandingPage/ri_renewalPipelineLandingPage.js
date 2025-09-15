@@ -11,6 +11,11 @@ import getRenewalPipelineCount from "@salesforce/apex/RI_RenewalPipelineExtracto
 import getRenewalPipelineCounterData from '@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCounterData';
 import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
+import { createCacheUtils, getCurrentUserId } from 'c/genericCacheUtils';
+import saveUserFilters from '@salesforce/apex/RI_PipelineCacheController.saveUserFilters';
+import loadUserFilters from '@salesforce/apex/RI_PipelineCacheController.loadUserFilters';
+import clearUserFilters from '@salesforce/apex/RI_PipelineCacheController.clearUserFilters';
+import getCacheStats from '@salesforce/apex/RI_PipelineCacheController.getCacheStats';
 
 // Constants
 const DEFAULT_PAGE_SIZE = 25;
@@ -20,10 +25,20 @@ const DEFAULT_FILTERS = {
 	searchTerm: "",
 	quickFilters: {
 		Stage: ["Renewal Prep", "Policy Review", "Quoting", "Proposal", "Pending"]
-	}
+	},
+	sortBy: 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
+	sortDirection: 'ASC'
 };
 
 export default class RI_RenewalPipelineLandingPage extends LightningElement {
+	// Create cache utilities for this pipeline
+	cacheUtils = createCacheUtils({
+		saveUserFilters,
+		loadUserFilters,
+		clearUserFilters,
+		getCacheStats
+	}, 'RenewalPipeline');
+
 	// Properties
 	policies = [];
 	error;
@@ -50,10 +65,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	@track filters = { ...DEFAULT_FILTERS };
 	@track isQuickFiltersCollapsed = false;
 	@track counterData = {};
+	timeoutId;
 
 	// Lifecycle methods
 	connectedCallback() {
-		this.fetchPicklistLabels().then(() => {
+		this.fetchPicklistLabels().then(async () => {
+			await this.loadPersistedFilters();
 			this.init();
 		});
 		// Add scroll event listener for auto-collapse
@@ -99,6 +116,91 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		this.isQuickFiltersCollapsed = !this.isQuickFiltersCollapsed;
 	}
 
+	/**
+	 * @description Loads and merges filters from multiple sources (URL, Platform Cache, localStorage, defaults)
+	 * Priority: URL > Platform Cache > localStorage > defaults
+	 */
+	async loadPersistedFilters() {
+		try {
+			const userId = getCurrentUserId();
+			
+			// Load filters from different sources using cross-browser loading
+			const crossBrowserFilters = await this.cacheUtils.loadFiltersCrossBrowser(userId);
+			
+			// Merge filters with priority
+			this.filters = this.cacheUtils.mergeFilters(DEFAULT_FILTERS, crossBrowserFilters);
+			
+			// Update active filter sections if we have filters
+			if (this.hasActiveFilters()) {
+				this.activeFilterSections = this.getActiveFilterSections();
+			}
+			
+		} catch (error) {
+			console.error('Error loading persisted filters:', error);
+			// Fallback to default filters
+			this.filters = { ...DEFAULT_FILTERS };
+		}
+	}
+
+	/**
+	 * @description Checks if there are any active filters
+	 * @returns {boolean} True if any filters are active
+	 */
+	hasActiveFilters() {
+		const { quickFilters, ...otherFilters } = this.filters;
+		
+		// Check quick filters
+		if (quickFilters && Object.keys(quickFilters).length > 0) {
+			for (const [, value] of Object.entries(quickFilters)) {
+				if (Array.isArray(value) && value.length > 0) {
+					return true;
+				}
+			}
+		}
+		
+		// Check other filters
+		for (const [, value] of Object.entries(otherFilters)) {
+			if (value !== null && value !== undefined && value !== '' && value !== false) {
+				if (Array.isArray(value) && value.length > 0) {
+					return true;
+				} else if (!Array.isArray(value)) {
+					return true;
+				}
+			}
+		}
+		
+		return false;
+	}
+
+	/**
+	 * @description Determines which filter sections should be open based on active filters
+	 * @returns {Array} Array of active section names
+	 */
+	getActiveFilterSections() {
+		const activeSections = [];
+		
+		if (this.filters.billingCompanyFilter?.length > 0) {
+			activeSections.push('billingCompany');
+		}
+		if (this.filters.primaryProducerFilter?.length > 0) {
+			activeSections.push('primaryProducer');
+		}
+		if (this.filters.accountManagerFilter?.length > 0) {
+			activeSections.push('accountManager');
+		}
+		if (this.filters.houseFilter) {
+			activeSections.push('house');
+		}
+		if (this.filters.expirationDateFromFilter || this.filters.expirationDateToFilter) {
+			activeSections.push('expirationDate');
+		}
+		if (this.filters.lobFilter?.length > 0) {
+			activeSections.push('lob');
+		}
+		
+		return activeSections;
+	}
+
 	get isPreviousPageDisabled() {
 		return this.pageNumber <= 1 || this.loading;
 	}
@@ -136,6 +238,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 		this.pageNumber = 1;
 		await this.init();
+
+		// Debounce persistFilters()
+		clearTimeout(this.timeoutId);
+		this.timeoutId = setTimeout(() => {
+			this.persistFilters();
+		}, 5000); // debounce delay (ms)
 	}
 
 	/**
@@ -150,6 +258,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			...this.filters,
 			...filterChanges
 		};
+		
+		// Persist filters
+		this.persistFilters();
+		
 		await this.resetToFirstPageAndRefresh();
 	}
 
@@ -158,6 +270,16 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleResetFilters() {
 		this.filters = { ...DEFAULT_FILTERS };
+		
+		// Clear persisted filters
+		this.clearPersistedFilters();
+
+		// Reset table sort state
+        const tableComponent = this.template.querySelector('c-ri-_renewal-pipeline-table');
+        if (tableComponent) {
+            tableComponent.resetSortState();
+        }
+		
 		this.pageNumber = 1;
 		await this.init();
 	}
@@ -168,6 +290,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleSearch(event) {
 		this.filters.searchTerm = event.detail.searchTerm;
+		
+		// Persist filters
+		this.persistFilters();
+		
 		await this.resetToFirstPageAndRefresh();
 	}
 
@@ -257,6 +383,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			expirationDateFromFilter: filters?.expirationDateFromFilter || '',
 			expirationDateToFilter: filters?.expirationDateToFilter || '',
 			lobFilter: filters?.lobFilter || [],
+			// Add sorting parameters
+			sortBy: filters?.sortBy || 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
+			sortDirection: filters?.sortDirection || 'ASC',
 			...additionalParams
 		};
 	}
@@ -450,6 +579,23 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	/**
+	 * @description Handles sorting changes from the sorting component
+	 * @param {Event} event - The event object containing sort details
+	 */
+	async handleSortChange(event) {
+		// Update filters with new sorting parameters
+		this.filters = {
+			...this.filters,
+			sortBy: event.detail.sortBy,
+			sortDirection: event.detail.sortDirection
+		};
+		
+		// Reset to first page when sorting changes
+		this.pageNumber = 1;
+		await this.init();
+	}
+
+	/**
 	 * @description Extracts error message from error object
 	 * @param {Error} err - The error object
 	 * @returns {string} The extracted error message
@@ -458,5 +604,33 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		return (err && err.body && err.body.message) ||
 			(err && err.message) ||
 			"An error occurred while loading data";
+	}
+
+	/**
+	 * @description Persists current filters to Platform Cache, localStorage
+	 */
+	async persistFilters() {
+		try {
+			const userId = getCurrentUserId();
+			
+			// Use cross-browser persistence (Platform Cache + localStorage)
+			await this.cacheUtils.persistFiltersCrossBrowser(this.filters, userId);
+		} catch (error) {
+			console.error('Error persisting filters:', error);
+		}
+	}
+
+	/**
+	 * @description Clears all persisted filters from Platform Cache, localStorage
+	 */
+	async clearPersistedFilters() {
+		try {
+			const userId = getCurrentUserId();
+			
+			// Use cross-browser clearing (Platform Cache + localStorage)
+			await this.cacheUtils.clearFiltersCrossBrowser(userId);
+		} catch (error) {
+			console.error('Error clearing persisted filters:', error);
+		}
 	}
 }

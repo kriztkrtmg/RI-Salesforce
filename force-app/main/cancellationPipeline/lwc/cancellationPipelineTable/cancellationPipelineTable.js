@@ -24,6 +24,7 @@ const COLUMNS = [
         fieldName: 'tag',
         type: 'customTag',
         initialWidth: 160,
+        sortable: true,
         typeAttributes: {
             tagValue: { fieldName: 'tag' }
         }
@@ -33,6 +34,7 @@ const COLUMNS = [
         fieldName: 'VRNA__Status__c', 
         type: 'customStatus',
         initialWidth: 200,
+        sortable: true,
         typeAttributes: {
             statusValue: { fieldName: 'VRNA__Status__c' }
         }
@@ -42,17 +44,19 @@ const COLUMNS = [
         fieldName: 'policyLink',
         type: 'url',
         wrapText: true,
+        sortable: true,
         typeAttributes: {
             label: { fieldName: 'Name' },
             target: '_self',
         }
     },   
-    { label: 'Cancellation Type', fieldName: 'cancellationType', wrapText: true },
+    { label: 'Cancellation Type', fieldName: 'Latest_Cancellation_Reason__c', wrapText: true, sortable: true },
     { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
     {
         label: 'Billing Company',
         fieldName: 'carrierDisplay',
         type: 'carrierLink',
+        sortable: true,
         typeAttributes: {
             carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
             carrierDisplay: { fieldName: 'carrierDisplay' },
@@ -61,7 +65,7 @@ const COLUMNS = [
         wrapText: true,
         initialWidth: 180
     },
-    { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text' },
+    { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text', sortable: true },
     { label: 'Remarket Policy',
         fieldName: 'Superseded_By_Deep_Link__c',
         type: 'url',
@@ -122,8 +126,19 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         cl: null
     };
     @track isCreatingRewriteShell = false;
+    @track sortBy;
+    @track sortDirection;
 
     _selectedRows = [];
+
+    /**
+     * @description Resets the sort state to default values
+     */
+    @api
+    resetSortState() {
+        this.sortBy = '';
+        this.sortDirection = 'asc';
+    }
 
     get tableHeightStyle() {
         return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 550px)'}; position: relative;`;
@@ -440,7 +455,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         
         // Call the Apex method to create the remarketing shell
         createRemarketingShell({ policyId: this.rowId })
-            .then(result => {
+            .then(() => {
                 this.handleCloseRewriteModal();
                 this.showToast('Success', 'Rewrite shell created successfully.', 'success');
 
@@ -513,6 +528,38 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     handleCopyPolicyNumberToast(event) {
         this.showToast('Success', event.detail.message, 'success');
+    }
+
+    /**
+     * @description Handles sort events from the Lightning Data Table
+     * @param {Event} event - The sort event from the data table
+     */
+    handleSort(event) {
+        const { fieldName, sortDirection } = event.detail;
+        
+        // Map UI field names to actual database field names for server-side sorting
+        // Using relationship fields for efficient database-level sorting
+        const fieldMapping = {
+            'tag': 'Cancellation_Tag__c',
+            'policyLink': 'Name',
+            'carrierDisplay': 'VRNA__Billing_Company__r.Name',    // Relationship field sorting
+        };
+        
+        const mappedField = fieldMapping[fieldName] || fieldName;
+                
+        this.sortBy = fieldName;
+        this.sortDirection = sortDirection;
+        
+        // Dispatch sort event to parent component for server-side sorting
+        const sortEvent = new CustomEvent('sortchange', {
+            detail: {
+                sortBy: mappedField,
+                sortDirection: sortDirection
+            },
+            bubbles: true,
+            composed: true
+        });
+        this.dispatchEvent(sortEvent);
     }
 }
 

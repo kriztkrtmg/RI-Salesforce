@@ -6,7 +6,7 @@
     <inlineHelpText>The current status of the request.</inlineHelpText>
     <label>Status</label>
     <required>true</required>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>

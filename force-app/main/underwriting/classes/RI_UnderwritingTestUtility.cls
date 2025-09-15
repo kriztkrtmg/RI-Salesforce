@@ -1,0 +1,118 @@
+/**
+ * @description Test utility class for underwriting-related test data creation
+ * @author Sumee
+ * @date 2025-09-04
+ */
+@SuppressWarnings('PMD.ExcessiveParameterList')
+@IsTest
+public with sharing class RI_UnderwritingTestUtility {
+    /**
+     * @description Creates an underwriting submission record for testing
+     * @param policyId The ID of the policy
+     * @param email The email address (optional)
+     * @param phone The phone number (optional)
+     * @param submittedById The ID of the user who submitted (optional)
+     * @return Underwriting_Submission__c The created underwriting submission record
+     */
+    @TestVisible
+    static Underwriting_Submission__c createUnderwritingSubmission(
+        Id policyId,
+        String email,
+        String phone,
+        Id submittedById
+    ) {
+        Underwriting_Submission__c submission = new Underwriting_Submission__c();
+        submission.Policy__c = policyId;
+        submission.Claimed__c = true; // Set claimed to true to avoid validation rule
+        submission.Status__c = 'Reviewing'; // Set status to avoid validation issues
+        submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
+        submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
+
+        if (String.isNotBlank(email)) {
+            submission.Email__c = email;
+        }
+        if (String.isNotBlank(phone)) {
+            submission.Phone__c = phone;
+        }
+        if (submittedById != null) {
+            submission.Submitted_By__c = submittedById;
+        }
+
+        return submission;
+    }
+
+    /**
+     * @description Creates an underwriting submission record with minimal required fields
+     * @param policyId The ID of the policy
+     * @return Underwriting_Submission__c The created underwriting submission record
+     */
+    @TestVisible
+    static Underwriting_Submission__c createUnderwritingSubmission(Id policyId) {
+        return createUnderwritingSubmission(policyId, null, null, null);
+    }
+
+    /**
+     * @description Creates an underwriting submission record with email and phone
+     * @param policyId The ID of the policy
+     * @param email The email address
+     * @param phone The phone number
+     * @return Underwriting_Submission__c The created underwriting submission record
+     */
+    @TestVisible
+    static Underwriting_Submission__c createUnderwritingSubmission(Id policyId, String email, String phone) {
+        return createUnderwritingSubmission(policyId, email, phone, null);
+    }
+
+    /**
+     * @description Creates an underwriting submission record with submitted user
+     * @param policyId The ID of the policy
+     * @param submittedById The ID of the user who submitted
+     * @return Underwriting_Submission__c The created underwriting submission record
+     */
+    @TestVisible
+    static Underwriting_Submission__c createUnderwritingSubmissionWithUser(Id policyId, Id submittedById) {
+        return createUnderwritingSubmission(policyId, null, null, submittedById);
+    }
+
+    /**
+     * @description Creates an underwriting submission record with custom status and owner
+     * @param policyId The ID of the policy
+     * @param status The status of the submission
+     * @param ownerId The owner ID of the submission
+     * @param claimed Whether the submission is claimed
+     * @return Underwriting_Submission__c The created underwriting submission record
+     */
+    @TestVisible
+    static Underwriting_Submission__c createUnderwritingSubmissionWithStatusAndOwner(
+        Id policyId,
+        String status,
+        Id ownerId,
+        Boolean claimed
+    ) {
+        Underwriting_Submission__c submission = new Underwriting_Submission__c();
+        submission.Policy__c = policyId;
+        submission.Status__c = status;
+        submission.OwnerId = ownerId;
+        submission.Claimed__c = claimed;
+        submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
+        submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
+        return submission;
+    }
+
+    /**
+     * @description Creates an underwriting submission record with custom status
+     * @param policyId The ID of the policy
+     * @param status The status of the submission
+     * @return Underwriting_Submission__c The created underwriting submission record
+     */
+    @TestVisible
+    static Underwriting_Submission__c createUnderwritingSubmissionWithStatus(Id policyId, String status) {
+        Underwriting_Submission__c submission = new Underwriting_Submission__c();
+        submission.Policy__c = policyId;
+        submission.Status__c = status;
+        submission.Claimed__c = true; // Default to claimed to avoid validation issues
+        submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
+        submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
+        return submission;
+    }
+}

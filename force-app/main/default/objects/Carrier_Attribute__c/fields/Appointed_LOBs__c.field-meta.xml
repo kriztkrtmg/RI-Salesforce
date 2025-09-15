@@ -152,6 +152,11 @@
                 <label>Homeowners</label>
             </value>
             <value>
+                <fullName>Hurricane</fullName>
+                <default>false</default>
+                <label>Hurricane</label>
+            </value>
+            <value>
                 <fullName>Installation / Builders Risk</fullName>
                 <default>false</default>
                 <label>Installation / Builders Risk</label>

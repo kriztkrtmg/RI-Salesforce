@@ -779,6 +779,10 @@
             <fullName>PolicyQuickAdd</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Quick_Submission</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>MVRs_provided_with_Quote_if_applicable__c</picklist>
@@ -1508,6 +1512,10 @@
         </values>
         <values>
             <fullName>Windi Attales</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hello Insurance LLC</fullName>
             <default>false</default>
         </values>
     </picklistValues>

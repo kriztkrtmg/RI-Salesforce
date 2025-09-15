@@ -85,6 +85,10 @@
             <fullName>PolicyQuickAdd</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Quick_Submission</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Any_excluded_drivers__c</picklist>
@@ -1487,6 +1491,10 @@
         </values>
         <values>
             <fullName>Harun Ciplak</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hello Insurance LLC</fullName>
             <default>false</default>
         </values>
         <values>
