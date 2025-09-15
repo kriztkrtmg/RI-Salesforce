@@ -66,8 +66,8 @@ public with sharing class RI_CommAutomationTaskHelper {
                 return null;
             }
 
-            // Calculate due date (default to tomorrow for now)
-            Date dueDate = Date.today().addDays(1);
+            // Calculate due date based on task automation configuration
+            Date dueDate = calculateTaskDueDate(taskAuto);
 
             // Get record name for subject
             String recordName = (String) targetRecord.get('Name');
@@ -106,6 +106,65 @@ public with sharing class RI_CommAutomationTaskHelper {
             taskAuto.Assignee_Queue__c,
             bulkData
         );
+    }
+
+    /**
+     * @description Calculate task due date based on task automation configuration
+     * @param taskAuto The task automation configuration
+     * @return Date The calculated due date
+     */
+    private static Date calculateTaskDueDate(Task_Automation__c taskAuto) {
+        try {
+            // If a fixed due date value is set, use it
+            if (taskAuto.Due_Date_Value__c != null) {
+                return taskAuto.Due_Date_Value__c;
+            }
+
+            // If a due date literal is set, calculate based on it
+            if (String.isNotBlank(taskAuto.Due_Date_Literal__c)) {
+                Date baseDate = getBaseDateFromLiteral(taskAuto.Due_Date_Literal__c);
+
+                // Apply dynamic days if specified
+                if (taskAuto.Dynamic_Days__c != null) {
+                    return baseDate.addDays(Integer.valueOf(taskAuto.Dynamic_Days__c));
+                }
+
+                return baseDate;
+            }
+
+            // Default to tomorrow if no due date configuration
+            return Date.today().addDays(1);
+        } catch (Exception e) {
+            Logger.error('Error calculating task due date: ' + e.getMessage());
+            // Fallback to tomorrow
+            return Date.today().addDays(1);
+        }
+    }
+
+    /**
+     * @description Get base date from date literal
+     * @param literal The date literal (TODAY, TOMORROW, etc.)
+     * @return Date The base date
+     */
+    private static Date getBaseDateFromLiteral(String literal) {
+        switch on literal {
+            when 'TODAY' {
+                return Date.today();
+            }
+            when 'TOMORROW' {
+                return Date.today().addDays(1);
+            }
+            when 'NEXT_WEEK' {
+                return Date.today().addDays(7);
+            }
+            when 'NEXT_MONTH' {
+                return Date.today().addMonths(1);
+            }
+            when else {
+                // Default to today for unknown literals
+                return Date.today();
+            }
+        }
     }
 
     /**

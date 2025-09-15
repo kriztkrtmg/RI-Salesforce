@@ -124,7 +124,14 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                     Task_Type__c = automationData.taskType,
                     Task_Priority__c = automationData.taskPriority,
                     Assignee_Type__c = automationData.taskAssigneeType,
-                    Assignee_Queue__c = automationData.taskAssigneeQueue
+                    Assignee_Queue__c = automationData.taskAssigneeQueue,
+                    Due_Date_Value__c = String.isNotBlank(automationData.taskDueDateValue)
+                        ? Date.valueOf(automationData.taskDueDateValue)
+                        : null,
+                    Due_Date_Literal__c = automationData.taskDueDateLiteral,
+                    Dynamic_Days__c = String.isNotBlank(automationData.taskDynamicDays)
+                        ? Integer.valueOf(automationData.taskDynamicDays)
+                        : null
                 );
                 relatedRecords.add(taskAuto);
             }

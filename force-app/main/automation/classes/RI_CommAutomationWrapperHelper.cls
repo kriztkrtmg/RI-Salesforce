@@ -97,6 +97,15 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Task description */
         @AuraEnabled
         public String taskDescription { get; set; }
+        /** @description Task due date value */
+        @AuraEnabled
+        public String taskDueDateValue { get; set; }
+        /** @description Task due date literal */
+        @AuraEnabled
+        public String taskDueDateLiteral { get; set; }
+        /** @description Task dynamic days */
+        @AuraEnabled
+        public String taskDynamicDays { get; set; }
     }
 
     /**
