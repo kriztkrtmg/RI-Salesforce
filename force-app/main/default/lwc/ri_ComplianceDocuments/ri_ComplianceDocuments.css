@@ -41,7 +41,6 @@
   flex: 2;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
   background: white;
   border: 1px solid #d8dde6;
   border-radius: 8px;
@@ -68,6 +67,8 @@
   overflow-y: auto; /* Re-enabled with proper modal z-index */
   border: 1px solid #e5e5e5;
   border-radius: 4px;
+  /* Reserve space for scrollbar even when not present */
+  scrollbar-gutter: stable;
 }
 
 /* Custom scrollbar styling */
@@ -97,17 +98,27 @@
 }
 
 /* Consistent column widths across all tables */
-.document-table .col-type { width: 55%; }
-.document-table .col-status { width: 10%; }
-.document-table .col-last-action { width: 15%; }
-.document-table .col-next-step { text-align: center; width: 20%; }
+.document-table .col-type {
+  width: 45%;
+  text-align: left;
+}
+.document-table .col-status {
+  width: 18%;
+  text-align: center;
+}
+.document-table .col-last-action {
+  width: 12%;
+  text-align: center;
+}
+.document-table .col-next-step {
+  text-align: center;
+  width: 20%;
+}
 
 /* Apply fixed layout directly to document-table class */
 .document-table {
     table-layout: fixed;
 }
-
-
 
 /* Sticky header for scrollable table */
 .document-table thead {
@@ -126,11 +137,18 @@
   border-bottom: 1px solid #dee2e6;
 }
 
+/* Header alignment to match column content */
+.document-table th.col-type { text-align: left; }
+.document-table th.col-status { text-align: center; }
+.document-table th.col-last-action { text-align: center; }
+.document-table th.col-next-step { text-align: center; }
+
 .document-table td {
   padding: 0.375rem 0.5rem;
   border-bottom: 1px solid #f1f3f4;
   vertical-align: middle;
-  text-align: left;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 /* Next Step column styling */
@@ -191,12 +209,13 @@
 }
 
 .document-status {
-  text-align: left;
+  text-align: center;
 }
 
 .document-date {
   color: #6c757d;
   font-size: 0.9rem;
+  text-align: center;
 }
 
 .clickable-pill {
@@ -253,7 +272,7 @@
 /* Removed custom action-button styles - now using SLDS classes */
 
 .delete-button {
-  padding: 8px;
+  padding: 6px;
   background-color: #E6E9F0;
   border-radius: 4px;
 }
@@ -266,6 +285,7 @@
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: 500;
+  text-align: center;
 }
 
 .status-requested {
@@ -275,11 +295,13 @@
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: 500;
+  text-align: center;
 }
 
 .status-pending {
   color: #6c757d;
   font-style: italic;
+  text-align: center;
 }
 
 .status-uploading {
@@ -290,6 +312,7 @@
   font-size: 0.8rem;
   font-weight: 500;
   animation: pulse 1.5s infinite;
+  text-align: center;
 }
 
 .status-esign-requested {
@@ -299,6 +322,7 @@
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: 500;
+  text-align: center;
 }
 
 @keyframes pulse {

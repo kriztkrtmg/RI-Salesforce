@@ -2,7 +2,7 @@
   @description       : LWC for Account and Policy Selection in Quick Submission Flow
   @author            : Naabin Shrestha
   @group             : Quick Submission
-  @last modified on  : 09-09-2025
+  @last modified on  : 09-11-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -16,7 +16,7 @@
                         size="small"
                         class="slds-m-right_x-small"
                     ></lightning-icon>
-                    Select an existing Account
+                    Start with an existing Account
                 </h2>
             </div>
             <div class="slds-card__body slds-card__body_inner">
@@ -32,6 +32,15 @@
                 ></c-ri-_-account-selection-flow>
             </div>
         </div>
+
+        <!-- OR Divider -->
+        <template if:false={hasSelectedAccount}>
+            <div class="or-divider">
+                <div class="or-divider-line"></div>
+                <div class="or-divider-text">OR</div>
+                <div class="or-divider-line"></div>
+            </div>
+        </template>
 
         <!-- Manual Entry Form - Show when no account is selected -->
         <template if:false={hasSelectedAccount}>

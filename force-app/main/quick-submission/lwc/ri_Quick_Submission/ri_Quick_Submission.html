@@ -2,7 +2,7 @@
   @description       : Master LWC for Quick Submission
   @author            : Naabin Shrestha
   @group             : Quick Submission
-  @last modified on  : 09-06-2025
+  @last modified on  : 09-11-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -10,29 +10,25 @@
         <!-- Step Indicator Header -->
         <div class="slds-card slds-m-bottom_medium">
             <div class="slds-card__body slds-card__body_inner">
-                <div class="slds-grid slds-grid_align-spread slds-wrap">
-                    <div class="slds-col slds-grow">
-                        <div class="slds-grid slds-grid_vertical-align-center slds-gap_medium">
-                            <h2 class="slds-text-heading_large slds-m-bottom_none">Quick Submission </h2>
-                        </div>
-                        <span class="slds-text-heading_small slds-text-color_weak slds-m-top_x-small">{currentStepName}</span>
-                    </div>
-                    <div class="slds-col slds-no-flex">
-                        <div class="step-indicator slds-m-top_small">
+                <div class="header-layout">
+                    <h2 class="slds-text-heading_large slds-m-bottom_none">Quick Submission</h2>
+                    <div class="step-indicator-container">
+                        <div class="step-indicator">
                             <template for:each={stepIndicatorData} for:item="step">
-                                <div key={step.name} class="step-dot" data-current={step.isCurrent} data-active={step.isActive} data-completed={step.isCompleted}>
-                                    <template if:true={step.isActive}>
-                                        <template if:true={step.isCurrent}>
-                                            <span class="step-number current">{step.stepNumber}</span>
-                                        </template>
-                                        <template if:false={step.isCurrent}>
+                                <div key={step.name} class="step-item" data-current={step.isCurrent} data-active={step.isActive} data-completed={step.isCompleted}>
+                                    <div class="step-circle">
+                                        <template if:true={step.isCompleted}>
                                             <span class="step-checkmark">✓</span>
                                         </template>
-                                    </template>
-                                    <template if:false={step.isActive}>
-                                        <span class="step-number">{step.stepNumber}</span>
-                                    </template>
+                                        <template if:false={step.isCompleted}>
+                                            <span class="step-number" data-current={step.isCurrent}>{step.stepNumber}</span>
+                                        </template>
+                                    </div>
+                                    <div class="step-label">{step.name}</div>
                                 </div>
+                                <!-- <template if:false={step.isLast}>
+                                    <div key={step.index} class="step-connector"></div>
+                                </template> -->
                             </template>
                         </div>
                     </div>
@@ -41,8 +37,9 @@
         </div>
 
         <!-- Step Content -->
-        <div class="step-content">
-            <div class="form-container">
+        <div class="scrollable-content">
+            <div class="step-content">
+                <div class="form-container">
                 <template if:true={isStepCAO}>
                     <c-ri-_-quick-submission-cao-controller
                         oncaocomplete={handleCAOComplete}
@@ -68,7 +65,7 @@
                         ></c-ri-_-duplicate-account-check>
                     </div>
                 </template>
-                
+
             </div>
             <!-- Step 2: Billing -->
             <template if:true={isStepBilling}>
@@ -97,6 +94,7 @@
                     policy-id={policy.Id}
                 ></c-ri-_-quick-submission-summary>
             </template>
+            </div>
         </div>
     </div>
 </template>
