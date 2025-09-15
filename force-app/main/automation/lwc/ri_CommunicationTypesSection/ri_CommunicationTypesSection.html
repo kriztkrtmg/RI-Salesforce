@@ -178,35 +178,13 @@
                                 options={taskPriorityOptions}
                                 onchange={handleTaskPriorityChange}
                             ></lightning-combobox>
-                            <div class="date-input-container">
-                                <lightning-input
-                                    label="Due Date"
-                                    type="date"
-                                    value={taskDueDateValue}
-                                    onchange={handleTaskDueDateChange}
-                                    placeholder="YYYY-MM-DD"
-                                ></lightning-input>
-                                <lightning-combobox
-                                    label="Or select a date literal"
-                                    value={taskDueDateLiteral}
-                                    options={dateLiteralOptions}
-                                    onchange={handleTaskDueDateLiteralChange}
-                                    placeholder="Or select a date literal"
-                                ></lightning-combobox>
-                                <!-- Show days input only when TODAY is selected -->
-                                <template if:true={showDynamicDays}>
-                                    <div class="dynamic-date-input">
-                                        <lightning-input
-                                            type="number"
-                                            value={taskDynamicDays}
-                                            onchange={handleTaskDynamicDaysChange}
-                                            placeholder="Days to add"
-                                            min="1"
-                                            max="3650"
-                                            step="1"
-                                        ></lightning-input>
-                                    </div>
-                                </template>
+                            <div class="due-date-config-container">
+                                <lightning-button
+                                    label={dueDateButtonLabel}
+                                    variant="neutral"
+                                    onclick={handleOpenDueDateModal}
+                                    class="due-date-button"
+                                ></lightning-button>
                             </div>
                         </div>
                         <div class="slds-col slds-size_1-of-2">
@@ -236,4 +214,14 @@
             </template>
         </div>
     </div>
+
+    <!-- Due Date Configuration Modal -->
+    <c-ri_-task-due-date-modal
+        show-modal={showDueDateModal}
+        due-date-value={taskDueDateValue}
+        due-date-literal={taskDueDateLiteral}
+        dynamic-days={taskDynamicDays}
+        onapply={handleDueDateModalApply}
+        oncancel={handleDueDateModalCancel}
+    ></c-ri_-task-due-date-modal>
 </template>

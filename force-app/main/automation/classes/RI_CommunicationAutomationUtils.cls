@@ -100,6 +100,11 @@ public with sharing class RI_CommunicationAutomationUtils {
             whereClause = processTodayPlusOldFormat(whereClause);
         }
 
+        // Replace TODAY - N with actual date calculations (negative days format)
+        if (whereClause.contains('TODAY -')) {
+            whereClause = processTodayMinusFormat(whereClause);
+        }
+
         return whereClause;
     }
 
@@ -153,15 +158,40 @@ public with sharing class RI_CommunicationAutomationUtils {
     }
 
     /**
-     * @description Extracts numeric characters from the beginning of a string
+     * @description Processes TODAY - N format in where clauses
+     * @param whereClause The where clause to process
+     * @return String The processed where clause
+     */
+    private static String processTodayMinusFormat(String whereClause) {
+        String[] parts = whereClause.split('TODAY -');
+        for (Integer i = 1; i < parts.size(); i++) {
+            String part = parts[i];
+            String numberStr = extractNumberFromString(part);
+
+            if (String.isNotBlank(numberStr)) {
+                Integer days = Integer.valueOf(numberStr);
+                Date calculatedDate = Date.today().addDays(-days); // Subtract days
+                String year = String.valueOf(calculatedDate.year());
+                String month = String.valueOf(calculatedDate.month()).leftPad(2, '0');
+                String day = String.valueOf(calculatedDate.day()).leftPad(2, '0');
+
+                whereClause = whereClause.replace('TODAY -' + numberStr, year + '-' + month + '-' + day);
+            }
+        }
+        return whereClause;
+    }
+
+    /**
+     * @description Extracts numeric characters from the beginning of a string (including negative numbers)
      * @param inputString The string to extract numbers from
      * @return String The extracted number string
      */
     private static String extractNumberFromString(String inputString) {
         String numberStr = '';
         for (Integer j = 0; j < inputString.length(); j++) {
-            if (inputString.substring(j, j + 1).isNumeric()) {
-                numberStr += inputString.substring(j, j + 1);
+            String currentChar = inputString.substring(j, j + 1);
+            if (currentChar.isNumeric() || (j == 0 && currentChar == '-')) {
+                numberStr += currentChar;
             } else {
                 break;
             }

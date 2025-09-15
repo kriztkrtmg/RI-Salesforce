@@ -34,6 +34,9 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api taskDynamicDays = '';
     @api taskSubjectError = '';
     
+    // Due date modal
+    @track showDueDateModal = false;
+    
     // Options for comboboxes
     @api emailTemplateOptions = [];
     @api emailSenderTypeOptions = [];
@@ -72,6 +75,21 @@ export default class RI_CommunicationTypesSection extends LightningElement {
 
     get showQueueSelection() {
         return this.taskAssigneeType === 'Queue';
+    }
+
+    get dueDateButtonLabel() {
+        if (this.taskDueDateValue) {
+            return `Due Date: ${this.taskDueDateValue}`;
+        } else if (this.taskDueDateLiteral) {
+            const literalLabel = this.dateLiteralOptions.find(option => option.value === this.taskDueDateLiteral)?.label || this.taskDueDateLiteral;
+            if (this.taskDueDateLiteral === 'TODAY' && this.taskDynamicDays) {
+                const days = parseInt(this.taskDynamicDays);
+                const operator = days >= 0 ? '+' : '';
+                return `Due Date: ${literalLabel} ${operator}${days} days`;
+            }
+            return `Due Date: ${literalLabel}`;
+        }
+        return 'Configure Due Date';
     }
 
     get dateLiteralOptions() {
@@ -240,6 +258,39 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         }));
     }
 
+    handleOpenDueDateModal() {
+        this.showDueDateModal = true;
+        // Refresh the modal values when opening
+        setTimeout(() => {
+            const modal = this.template.querySelector('c-ri_-task-due-date-modal');
+            if (modal && modal.refreshValues) {
+                modal.refreshValues();
+            }
+        }, 100);
+    }
+
+    handleDueDateModalApply(event) {
+        const { dueDateValue, dueDateLiteral, dynamicDays } = event.detail;
+        
+        // Dispatch events to update the parent component
+        this.dispatchEvent(new CustomEvent('taskduedatechange', {
+            detail: { value: dueDateValue }
+        }));
+        
+        this.dispatchEvent(new CustomEvent('taskduedateliteralchange', {
+            detail: { value: dueDateLiteral }
+        }));
+        
+        this.dispatchEvent(new CustomEvent('taskdynamicdayschange', {
+            detail: { value: dynamicDays }
+        }));
+        
+        this.showDueDateModal = false;
+    }
+
+    handleDueDateModalCancel() {
+        this.showDueDateModal = false;
+    }
     
     handlePreviewTemplate() {
         this.dispatchEvent(new CustomEvent('previewtemplate'));

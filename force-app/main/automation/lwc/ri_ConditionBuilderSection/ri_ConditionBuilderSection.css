@@ -233,6 +233,12 @@
     min-width: 120px;
 }
 
+.slds-form-element__help {
+    font-size: 0.75rem;
+    color: #706e6b;
+    margin-top: 0.25rem;
+}
+
 /* Multi-select user field styles */
 .multiselect-container {
     width: 100%;

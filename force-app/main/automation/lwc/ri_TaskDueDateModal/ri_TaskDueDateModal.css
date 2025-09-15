@@ -1,0 +1,28 @@
+.slds-modal__container {
+    max-width: 500px;
+    width: 500px;
+}
+
+.slds-form-element {
+    margin-bottom: 1rem;
+}
+
+.slds-theme_shade {
+    background-color: #f3f3f3;
+    border-radius: 0.25rem;
+}
+
+.slds-text-heading_small {
+    font-weight: 600;
+    color: #181818;
+}
+
+.slds-text-body_regular {
+    color: #3e3e3c;
+}
+
+.slds-form-element__help {
+    font-size: 0.75rem;
+    color: #706e6b;
+    margin-top: 0.25rem;
+}
