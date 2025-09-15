@@ -105,6 +105,27 @@
                     </div>
                 </div>
 
+                <div class="slds-m-bottom_medium">
+                    <div class="slds-form-element" data-field="confirmPassword">
+                        <label class="slds-form-element__label">
+                            <span class="slds-grid slds-grid_align-center slds-gutters_small">
+                                <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
+                                    <abbr class="slds-required" title="required">*</abbr>
+                                    Confirm Password
+                                </span>
+                            </span>
+                        </label>
+                        <div class="slds-form-element__control">
+                            <lightning-input
+                                type="password"
+                                value={confirmPassword}
+                                onchange={handleConfirmPasswordChange}>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-form-element__help slds-hide" data-error="confirmPassword">Confirm password is required</div>
+                    </div>
+                </div>
+
                 <div class="slds-m-bottom_medium" if:true={shouldShowSubcode}>
                     <div class="slds-form-element" data-field="subcode">
                         <label class="slds-form-element__label">
