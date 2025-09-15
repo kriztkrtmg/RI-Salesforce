@@ -52,7 +52,7 @@ private class RI_CommAutomationLoadHelper_TEST {
             taskAuto.Task_Description__c = 'Test task description';
             taskAuto.Task_Type__c = 'Call';
             taskAuto.Task_Priority__c = 'High';
-            taskAuto.Assignee_Type__c = 'Account Owner';
+            taskAuto.Assignee_Type__c = 'Primary Producer';
             insert taskAuto;
         }
     }

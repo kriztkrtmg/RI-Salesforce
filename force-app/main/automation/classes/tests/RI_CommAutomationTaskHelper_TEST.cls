@@ -76,7 +76,7 @@ private class RI_CommAutomationTaskHelper_TEST {
             Task_Subject__c = 'Test Task',
             Task_Type__c = 'Call',
             Task_Priority__c = 'High',
-            Assignee_Type__c = 'Record Owner',
+            Assignee_Type__c = 'Primary Producer',
             Task_Description__c = 'Test task description',
             Assignee_Queue__c = null
         );

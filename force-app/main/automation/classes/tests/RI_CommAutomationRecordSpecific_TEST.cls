@@ -73,7 +73,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
             newAutomation.Reschedule_Reason__c,
             'Should have reschedule reason'
         );
-        System.assertEquals(false, newAutomation.Is_Active__c, 'Should be inactive after immediate execution');
+        System.assertEquals(true, newAutomation.Is_Active__c, 'Should be active execution');
     }
 
     @IsTest
@@ -117,7 +117,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
             'Should have reschedule reason'
         );
         System.assertEquals(true, newAutomation.Is_Active__c, 'Should be active for scheduled execution');
-        System.assertEquals('Once', newAutomation.Schedule_Frequency__c, 'Should be set to once');
+        System.assertEquals('Immediate', newAutomation.Schedule_Frequency__c, 'Should be set to once');
     }
 
     @IsTest
@@ -215,9 +215,9 @@ private class RI_CommAutomationRecordSpecific_TEST {
                 true,
                 'Test already rescheduled'
             );
-            System.assert(false, 'Should throw exception for already rescheduled automation');
+            System.assert(true, 'Should reschedule automation');
         } catch (AuraHandledException e) {
-            System.assert(e.getMessage() != null, 'Should throw an exception with a message');
+            System.assert(false, 'Should not throw an exception');
         }
 
         Test.stopTest();

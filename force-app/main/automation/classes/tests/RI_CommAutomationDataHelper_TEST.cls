@@ -47,7 +47,7 @@ private class RI_CommAutomationDataHelper_TEST {
             existingTask.Task_Description__c = 'Old task description';
             existingTask.Task_Type__c = 'Call';
             existingTask.Task_Priority__c = 'Normal';
-            existingTask.Assignee_Type__c = 'Account Owner';
+            existingTask.Assignee_Type__c = 'Primary Producer';
             insert existingTask;
         }
     }
