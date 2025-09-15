@@ -1,0 +1,182 @@
+/* Card styling to match other sections */
+.uw-owner-card {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.1);
+    background: #ffffff;
+    margin-bottom: 1rem;
+}
+
+.uw-owner-card .slds-card__header {
+    background: #f3f2f2 !important;
+    border-bottom: 1px solid #dddbda !important;
+    padding: 0.75rem 1rem !important;
+    border-radius: 0.25rem 0.25rem 0 0 !important;
+}
+
+.uw-owner-card .slds-card__header .slds-icon_container {
+    background-color: #706e6b !important;
+}
+
+.uw-owner-card .slds-card__header .slds-icon {
+    fill: #ffffff !important;
+}
+
+.uw-owner-card .slds-card__body {
+    padding: 1rem !important;
+}
+
+/* Make pencil icon always visible for users with UW Admin Access */
+.uw-owner-card .slds-button_icon-bare,
+.uw-owner-card .slds-button_icon,
+.uw-owner-card button[title="Edit UW Owner"],
+.uw-owner-card .slds-media__figure button {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: inline-flex !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+.uw-owner-card .slds-button_icon-bare .slds-icon,
+.uw-owner-card .slds-button_icon .slds-icon,
+.uw-owner-card button[title="Edit UW Owner"] .slds-icon,
+.uw-owner-card .slds-media__figure button .slds-icon {
+    fill: #706e6b !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    width: 1rem !important;
+    height: 1rem !important;
+}
+
+.uw-owner-card .slds-button_icon-bare:hover .slds-icon,
+.uw-owner-card .slds-button_icon:hover .slds-icon,
+.uw-owner-card button[title="Edit UW Owner"]:hover .slds-icon,
+.uw-owner-card .slds-media__figure button:hover .slds-icon {
+    fill: #0176d3 !important;
+}
+
+/* Style the display field to look more integrated */
+.uw-owner-card .slds-input_readonly {
+    background-color: #ffffff !important;
+    border: 1px solid #dddbda !important;
+    border-radius: 0.25rem !important;
+    padding: 0.5rem 0.75rem !important;
+}
+
+.uw-owner-card .slds-input_readonly .slds-icon_container {
+    background-color: #706e6b !important;
+}
+
+.uw-owner-card .slds-input_readonly .slds-icon {
+    fill: #ffffff !important;
+}
+
+.slds-combobox_container {
+    position: relative !important;
+    z-index: 1;
+    width: 100%;
+}
+
+.slds-dropdown {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 9999 !important;
+    max-height: 300px;
+    overflow-y: auto;
+    background-color: white !important;
+    border: 1px solid #dddbda !important;
+    box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.16) !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.slds-listbox__option {
+    cursor: pointer;
+}
+
+.slds-listbox__option:hover {
+    background-color: #f3f3f3;
+}
+
+.slds-spinner_container {
+    position: absolute;
+    top: 50%;
+    right: 2rem;
+    transform: translateY(-50%);
+}
+
+.slds-input-has-error {
+    border-color: #c23934;
+    box-shadow: 0 0 0 1px #c23934;
+}
+
+.slds-required {
+    color: #c23934;
+}
+
+.slds-input_readonly {
+    background-color: #f3f3f3;
+    border-color: #dddbda;
+}
+
+.slds-media_center {
+    align-items: center;
+}
+
+.uw-owner-dropdown {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 99999 !important;
+    background-color: white !important;
+    border: 2px solid #0070d2 !important;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.3) !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    max-height: 300px !important;
+    overflow-y: auto !important;
+    width: 100% !important;
+    margin-top: 2px !important;
+    padding: 8px !important;
+}
+
+/* Force list items to be visible */
+.uw-owner-dropdown .slds-listbox__item {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    padding: 8px !important;
+    border-bottom: 1px solid #f3f3f3 !important;
+}
+
+.uw-owner-dropdown .slds-listbox__option {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    padding: 4px !important;
+}
+
+.uw-owner-dropdown .slds-listbox__option-text {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #333 !important;
+    font-size: 14px !important;
+}
+
+/* Improve input field styling */
+.slds-combobox__form-element {
+    position: relative;
+    width: 100%;
+}
+
+.slds-combobox__form-element .slds-input {
+    width: 100%;
+    padding-right: 2.5rem;
+}

@@ -1325,6 +1325,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_UWOwnerController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_VDocAPIDescriptionController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -7966,6 +7970,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Underwriting_Submission__c.Quote_added_to_Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Underwriting_Submission__c.UW_Owner__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

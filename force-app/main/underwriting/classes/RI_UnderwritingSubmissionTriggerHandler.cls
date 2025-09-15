@@ -49,6 +49,8 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
             // Check ownership change restrictions
             if (us.OwnerId != oldUs.OwnerId) {
                 RI_UnderwritingOwnershipService.validateOwnershipChange(us, oldUs);
+                // Sync UW_Owner__c with OwnerId when OwnerId changes
+                RI_UWOwnerController.syncWithOwnerId(us.Id, us.OwnerId);
             }
 
             // Update status dates (in before trigger, records are writable)
