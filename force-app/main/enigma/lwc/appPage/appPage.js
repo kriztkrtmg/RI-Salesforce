@@ -54,12 +54,26 @@ export default class AppPage extends LightningElement {
         this.editData = null; // Clear edit data when going back
         
         // Update the carrier login status in the carrier grid component for the immediate selected carrier
+        // Use a longer timeout to ensure the component is fully rendered
         setTimeout(() => {
             const carrierGridComponent = this.template.querySelector('c-carrier-grid');
-            if (carrierGridComponent) {
-                carrierGridComponent.updateCarrierLoginStatus(tempSelectedCarrier, tempSelectedCarrierLoginSet);
+            if (carrierGridComponent && typeof carrierGridComponent.updateCarrierLoginStatus === 'function') {
+                try {
+                    carrierGridComponent.updateCarrierLoginStatus(tempSelectedCarrier, tempSelectedCarrierLoginSet);
+                } catch (error) {
+                    console.warn('Could not update carrier login status:', error);
+                }
+            } else {
+                // Fallback: dispatch a custom event that the carrier grid can listen for
+                const updateEvent = new CustomEvent('updatecarrierstatus', {
+                    detail: {
+                        carrierCode: tempSelectedCarrier,
+                        isLoginSet: tempSelectedCarrierLoginSet
+                    }
+                });
+                this.dispatchEvent(updateEvent);
             }
-        }, 0);
+        }, 100);
     }
     
 
