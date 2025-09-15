@@ -6,6 +6,10 @@
         <apexClass>RI_UWOwnerController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>RI_UWOwnerHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Underwriting_Submission__c.UW_Owner__c</field>
