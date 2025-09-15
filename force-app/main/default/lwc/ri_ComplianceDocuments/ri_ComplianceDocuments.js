@@ -7,7 +7,7 @@ import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSyn
 import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
 import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
 import deleteDocument from '@salesforce/apex/RI_VDocAPIService.deleteDocument';
-import getSubmissions from '@salesforce/apex/RI_DocuSealSubmissionController.getSubmissions';
+import getSubmissions from '@salesforce/apex/RI_DocuSealSubmissionController.getSubmissionsNonCacheable';
 
 export default class Ri_ComplianceDocuments extends LightningElement {
   @api account;

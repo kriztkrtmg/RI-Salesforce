@@ -192,12 +192,31 @@ public with sharing class RI_DocuSealSubmissionController {
     }
 
     /**
-     * @description Get the submissions
+     * @description Get the submissions (cacheable for @wire)
+     * @param parentId The parent ID
+     * @return List<ESign_Submission__c> The submissions
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<ESign_Submission__c> getSubmissions(String parentId) {
+        return getSubmissionsInternal(parentId);
+    }
+
+    /**
+     * @description Get the submissions (non-cacheable for manual calls)
      * @param parentId The parent ID
      * @return List<ESign_Submission__c> The submissions
      */
     @AuraEnabled(cacheable=false)
-    public static List<ESign_Submission__c> getSubmissions(String parentId) {
+    public static List<ESign_Submission__c> getSubmissionsNonCacheable(String parentId) {
+        return getSubmissionsInternal(parentId);
+    }
+
+    /**
+     * @description Internal method to get submissions
+     * @param parentId The parent ID
+     * @return List<ESign_Submission__c> The submissions
+     */
+    private static List<ESign_Submission__c> getSubmissionsInternal(String parentId) {
         if (!Schema.sObjectType.ESign_Submission__c.isAccessible()) {
             throw new AuraHandledException('You do not have access to ESign Submission records');
         }
