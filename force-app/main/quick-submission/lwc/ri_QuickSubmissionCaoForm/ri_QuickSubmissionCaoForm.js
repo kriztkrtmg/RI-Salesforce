@@ -4,12 +4,29 @@ import submitCAODetails from '@salesforce/apex/RI_QuickSubmissionService.submitC
 export default class RiQuickSubmissionCAOForm extends LightningElement {
     @track selectedLOB = 'Personal';
     @track isLoading = false;
+    @track hasDuplicate = false;
+    
+    // Property to track if "Use This Account" has been used
+    @api hasUsedExistingAccount = false;
+    
+    // Duplicate account tracking properties
+    @track duplicateAccount = null;
+    @track duplicatePolicies = [];
+    
+    // Account selection flow properties
+    @track preselectedAccountId = null;
+    @track preselectedAccount = null;
 
     get lobOptions() {
-        return [
-            { label: 'Personal', value: 'Personal' },
-            { label: 'Commercial', value: 'Commercial' }
-        ];
+        try {
+            return [
+                { label: 'Personal', value: 'Personal' },
+                { label: 'Commercial', value: 'Commercial' }
+            ];
+        } catch (error) {
+            console.error('Error in lobOptions getter:', error);
+            return [];
+        }
     }
 
     get isPersonal() {
@@ -24,9 +41,102 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         return this.selectedLOB;
     }
 
-    handleLOBSelected(event) {
-        this.selectedLOB = event.detail;
+    get isSaveButtonDisabled() {
+        // Disable button if there's a duplicate account found
+        return this.hasDuplicate;
     }
+
+    get shouldShowDuplicateAlert() {
+        // Show duplicate alert when there's a duplicate but "Use This Account" hasn't been used
+        return this.hasDuplicate && !this.hasUsedExistingAccount;
+    }
+
+    handleLOBSelected(event) {
+        try {
+            this.selectedLOB = event.detail;
+            this.clearDuplicateInfo();
+        } catch (error) {
+            console.error('Error in handleLOBSelected:', error);
+        }
+    }
+
+    clearDuplicateInfo() {
+        this.hasDuplicate = false;
+        this.duplicateAccount = null;
+        this.duplicatePolicies = [];
+        this.selectedPolicyId = null;
+        this.selectedPolicy = null;
+        this.selectedDuplicateAccountId = null;
+        this.selectedDuplicatePolicyId = null;
+        
+        // Clear policy fields when clearing duplicate info
+        this.clearPolicyFieldsOnly();
+        
+        // Pass cleared duplicate data to parent component
+        this.dispatchEvent(new CustomEvent('duplicatedata', {
+            detail: {
+                hasDuplicate: false,
+                duplicateAccount: null,
+                duplicatePolicies: []
+            }
+        }));
+    }
+
+    handleFormDuplicateCheck(event) {
+        // Don't process duplicate checks if an existing account has been selected
+        if (this.hasUsedExistingAccount) {
+            return;
+        }
+
+        this.hasDuplicate = event.detail.hasDuplicate;
+        this.duplicateAccount = event.detail.duplicateAccount || null;
+        this.duplicatePolicies = event.detail.duplicatePolicies || [];
+        this.selectedPolicyId = null;
+        this.selectedPolicy = null;
+        
+        // Log for debugging
+        console.log('Duplicate check received:', {
+            hasDuplicate: this.hasDuplicate,
+            duplicateAccount: this.duplicateAccount,
+            duplicatePolicies: this.duplicatePolicies
+        });
+
+        // Pass duplicate data to parent component
+        this.dispatchEvent(new CustomEvent('duplicatedata', {
+            detail: {
+                hasDuplicate: this.hasDuplicate,
+                duplicateAccount: this.duplicateAccount,
+                duplicatePolicies: this.duplicatePolicies
+            }
+        }));
+    }
+
+
+    handleOpenAccountSelection(event) {
+        console.log('Redirecting to account selection with preselected account:', event.detail);
+        
+        // Set the preselected account data
+        this.preselectedAccountId = event.detail.preselectedAccountId;
+        this.preselectedAccount = event.detail.preselectedAccount;
+        
+        // Redirect to account selection tab
+        this.redirectToAccountSelection();
+    }
+
+    redirectToAccountSelection() {
+        // Dispatch event to parent component to switch to account selection tab
+        // with the preselected account data
+        this.dispatchEvent(new CustomEvent('switchtoaccountselection', {
+            detail: {
+                preselectedAccountId: this.preselectedAccountId,
+                preselectedAccount: this.preselectedAccount
+            }
+        }));
+    }
+
+
+
+
 
     async handleSubmit(event) {
         event.preventDefault();
@@ -59,7 +169,9 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                         companyName: formData.accountDetails.companyName || null,
                         dateBusinessStarted: formData.accountDetails.dateBusinessStarted || null,
                         businessPhone: formData.accountDetails.businessPhone || null,
-                        naics: formData.accountDetails.naics || null
+                        naics: formData.accountDetails.naics || null,
+                        // Add account ID for updates if duplicate is selected
+                        accountId: this.selectedDuplicateAccountId || null
                     },
                     policyDetails: {
                         policyId: formData.policyDetails.policyId || null,
@@ -70,6 +182,8 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                         expirationDate: formData.policyDetails.expirationDate,
                         policyBoundDate: formData.policyDetails.policyBoundDate,
                         premium: formData.policyDetails.premium,
+                        // Add policy ID for updates if duplicate is selected
+                        policyId: this.selectedDuplicatePolicyId || null
                     },
                     lob: this.selectedLOB,
                     department: this.selectedLOB

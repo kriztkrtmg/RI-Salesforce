@@ -2,7 +2,7 @@
   @description       : LWC for Account Selection Flow
   @author            : Sankalpa KC
   @group             : Quick Submission
-  @last modified on  : 09-02-2025
+  @last modified on  : 09-11-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -11,8 +11,7 @@
             <div class="form-section">
                 <div class="form-row slds-p_medium">
                     <lightning-record-picker
-                        label="Select Account"
-                        placeholder="Search for an account..."
+                        label="Enter the name of the existing account to search...."
                         object-api-name="Account"
                         value={selectedAccountId}
                         onchange={handleAccountSelectionChange}
@@ -21,6 +20,7 @@
                     ></lightning-record-picker>
                 </div>
                 <template if:true={accountDetails}>
+                    <br>
                     <div class="slds-card slds-m-bottom_medium">
                         <div class="slds-card__header">
                             <h2 class="slds-card__header-title slds-text-heading_small">
@@ -85,97 +85,107 @@
 
                 <!-- Policy Pills Section -->
                 <template if:true={accountDetails}>
-                    <div class="slds-card slds-m-bottom_medium">
-                        <div class="slds-card__header">
-                            <h2 class="slds-card__header-title slds-text-heading_small">
-                                <lightning-icon
-                                    icon-name="standard:policy"
-                                    size="small"
-                                    class="slds-m-right_x-small"
-                                ></lightning-icon>
-                                Existing Policies
-                            </h2>
-                        </div>
-                        <div class="slds-card__body slds-card__body_inner">
-                            <template if:true={isLoadingPolicies}>
-                                <div class="slds-spinner_container">
-                                    <div
-                                        role="status"
-                                        class="slds-spinner slds-spinner_small slds-spinner_brand"
-                                    >
-                                        <span class="slds-assistive-text">Loading</span>
-                                        <div class="slds-spinner__dot-a"></div>
-                                        <div class="slds-spinner__dot-b"></div>
-                                    </div>
-                                </div>
-                            </template>
-                            <template if:false={isLoadingPolicies}>
-                                <template if:true={policies.length}>
-                                    <div class="policy-list-container">
-                                        <template for:each={policies} for:item="policy">
-                                            <div
-                                                key={policy.Id}
-                                                class={policy.policyListItemClass}
-                                                data-policy-id={policy.Id}
-                                                onclick={handlePolicyPillClick}
-                                            >
-                                                <template if:false={isLoading}>
-                                                    <div class="policy-list-content">
-                                                        <div class="policy-main-info">
-                                                            <div class="policy-name">
-                                                                {policy.Name}
-                                                            </div>
-                                                            <div class="policy-meta">
-                                                                <span class="policy-record-type">
-                                                                    {policy.RecordType.Name}
-                                                                </span>
-                                                                <span class="policy-status">
-                                                                    {policy.VRNA__Status__c}
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="policy-list-actions">
-                                                        <lightning-icon
-                                                            icon-name={policy.selectedIcon}
-                                                            size="small"
-                                                            class="policy-list-icon"
-                                                        ></lightning-icon>
-                                                    </div>
-                                                </template>
-                                                <template if:true={isLoading}>
-                                                    <div class="policy-list-content">
-                                                        <div class="policy-main-info">
-                                                            <div class="policy-name">
-                                                                Processing...
-                                                            </div>
-                                                            <div class="policy-meta">
-                                                                <span class="policy-record-type">
-                                                                    Please wait
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="slds-spinner_container">
-                                                        <div
-                                                            role="status"
-                                                            class="slds-spinner slds-spinner_small slds-spinner_brand"
-                                                        >
-                                                            <span class="slds-assistive-text">
-                                                                Loading
-                                                            </span>
-                                                            <div class="slds-spinner__dot-a"></div>
-                                                            <div class="slds-spinner__dot-b"></div>
-                                                        </div>
-                                                    </div>
-                                                </template>
-                                            </div>
-                                        </template>
+                    <template if:true={policies.length}>
+                        <div class="slds-card slds-m-bottom_medium">
+                            <div class="slds-card__header">
+                                <h2 class="slds-card__header-title slds-text-heading_small">
+                                    <lightning-icon
+                                        icon-name="standard:policy"
+                                        size="small"
+                                        class="slds-m-right_x-small"
+                                    ></lightning-icon>
+                                    Existing Policies
+                                </h2>
+                            </div>
+                            <div class="slds-card__body slds-card__body_inner">
+                                <template if:true={isLoadingPolicies}>
+                                    <div class="slds-spinner_container">
+                                        <div
+                                            role="status"
+                                            class="slds-spinner slds-spinner_small slds-spinner_brand"
+                                        >
+                                            <span class="slds-assistive-text">Loading</span>
+                                            <div class="slds-spinner__dot-a"></div>
+                                            <div class="slds-spinner__dot-b"></div>
+                                        </div>
                                     </div>
                                 </template>
-                            </template>
+                                <template if:false={isLoadingPolicies}>
+                                    <template if:true={policies.length}>
+                                        <div class="policy-list-container">
+                                            <template for:each={policies} for:item="policy">
+                                                <div
+                                                    key={policy.Id}
+                                                    class={policy.policyListItemClass}
+                                                    data-policy-id={policy.Id}
+                                                    onclick={handlePolicyPillClick}
+                                                >
+                                                    <template if:false={isLoading}>
+                                                        <div class="policy-list-content">
+                                                            <div class="policy-main-info">
+                                                                <div class="policy-name">
+                                                                    {policy.Name}
+                                                                </div>
+                                                                <div class="policy-meta">
+                                                                    <span
+                                                                        class="policy-record-type"
+                                                                    >
+                                                                        {policy.RecordType.Name}
+                                                                    </span>
+                                                                    <span class="policy-status">
+                                                                        {policy.VRNA__Status__c}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="policy-list-actions">
+                                                            <lightning-icon
+                                                                icon-name={policy.selectedIcon}
+                                                                size="small"
+                                                                class="policy-list-icon"
+                                                            ></lightning-icon>
+                                                        </div>
+                                                    </template>
+                                                    <template if:true={isLoading}>
+                                                        <div class="policy-list-content">
+                                                            <div class="policy-main-info">
+                                                                <div class="policy-name">
+                                                                    Processing...
+                                                                </div>
+                                                                <div class="policy-meta">
+                                                                    <span
+                                                                        class="policy-record-type"
+                                                                    >
+                                                                        Please wait
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="slds-spinner_container">
+                                                            <div
+                                                                role="status"
+                                                                class="slds-spinner slds-spinner_small slds-spinner_brand"
+                                                            >
+                                                                <span class="slds-assistive-text">
+                                                                    Loading
+                                                                </span>
+                                                                <div
+                                                                    class="slds-spinner__dot-a"
+                                                                ></div>
+                                                                <div
+                                                                    class="slds-spinner__dot-b"
+                                                                ></div>
+                                                            </div>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </template>
+                            </div>
                         </div>
-                    </div>
+                    </template>
                 </template>
             </div>
             <div>
@@ -217,12 +227,20 @@
             </template>
         </div>
         <div class="bottom-navigation">
-            <template if:false={isLoading}>
-                <button class="next-button" type="submit">{submitButtonText}</button>
+            <template if:true={showSelectedPolicyMessage}>
+                <div class="selected-policy-message-bottom">
+                    <lightning-icon icon-name="utility:info" size="x-small" class="info-icon"></lightning-icon>
+                    <span>Policy details have been prefilled from the selected policy. You can update them in the policy section if needed.</span>
+                </div>
             </template>
-            <template if:true={isLoading}>
-                <button class="next-button" disabled>Processing Policy...</button>
-            </template>
+            <div class="navigation-buttons">
+                <template if:false={isLoading}>
+                    <button class="next-button" type="submit">{submitButtonText}</button>
+                </template>
+                <template if:true={isLoading}>
+                    <button class="next-button" disabled>Processing Policy...</button>
+                </template>
+            </div>
         </div>
     </form>
 </template>

@@ -446,11 +446,11 @@ export default class QuoteQuestionForm extends LightningElement {
      * Sets the modalQuestionList to the configured questions and shows the modal with the prefillFollowUps flag set to true.
      * @param {Event} event - The event fired when the user clicks the edit button.
      */
-    handleEditEntry(event) {
+    async handleEditEntry(event) {
         try {
             const entryToEdit = event.target.dataset.assetId;
             if (this._formEntries.has(entryToEdit)) {
-                this._showEditModal(entryToEdit);
+                await this._showEditModal(entryToEdit);
             }
         } catch (error) {
             this._showError(error);
@@ -657,6 +657,13 @@ export default class QuoteQuestionForm extends LightningElement {
         hasError = false,
         selected = false,
     ) {
+        console.log('DEBUG: _makeCard called with cardKey:', cardKey, 'type:', typeof cardKey);
+        
+        if (!cardKey || typeof cardKey !== 'string') {
+            console.error('ERROR: cardKey is undefined or not a string:', cardKey);
+            return;
+        }
+        
         const key = cardKey.trim().toUpperCase().replace(/\s+/g, '');
         const exists = this.cardItems.some((card) => card.cardKey === key);
         if (exists) {
@@ -811,7 +818,7 @@ export default class QuoteQuestionForm extends LightningElement {
     }
 
     // Handle asset toggle
-    handleAssetToggle(event) {
+    async handleAssetToggle(event) {
         const assetId = event.target.dataset.assetId;
         const isChecked = event.target.checked;
 
@@ -827,10 +834,10 @@ export default class QuoteQuestionForm extends LightningElement {
         if (isChecked) {
             // Asset is being selected - add to form entries if not already there
             if (!this._formEntries.has(assetId)) {
-                this._loadAssetData(assetId);
+                await this._loadAssetData(assetId);
             } else {
                 // Asset already has data - show edit modal
-                this._showEditModal(assetId);
+                await this._showEditModal(assetId);
             }
         } else {
             // Asset is being unselected - remove from form entries but keep in manually added data
@@ -840,14 +847,14 @@ export default class QuoteQuestionForm extends LightningElement {
     }
 
     // Load asset data (for fetched assets or restore manually added data)
-    _loadAssetData(assetId) {
+    async _loadAssetData(assetId) {
         this._assetSelected = assetId;
         
         // First check if we have manually added data for this asset
         if (this._manuallyAddedData.has(assetId)) {
             // Restore manually added data
             this._formEntries.set(assetId, this._manuallyAddedData.get(assetId));
-            this._showEditModal(assetId);
+            await this._showEditModal(assetId);
             return;
         }
         
@@ -884,7 +891,7 @@ export default class QuoteQuestionForm extends LightningElement {
     }
 
     // Show edit modal for existing asset data
-    _showEditModal(assetId) {
+    async _showEditModal(assetId) {
         this._assetSelected = assetId;
         this.selectedNickname = assetId;
         let configuredList = [];
@@ -908,6 +915,7 @@ export default class QuoteQuestionForm extends LightningElement {
         this.prefillFollowUps = true;
         this.formButtonLabel = 'Edit Entry';
         this.isEditing = true;
+        
         this._modal.show();
     }
 
@@ -955,6 +963,13 @@ export default class QuoteQuestionForm extends LightningElement {
     }
 
     cleanseDisplayName(displayName) {
+        console.log('DEBUG: cleanseDisplayName called with displayName:', displayName, 'type:', typeof displayName);
+        
+        if (!displayName || typeof displayName !== 'string') {
+            console.error('ERROR: displayName is undefined or not a string:', displayName);
+            return displayName || '';
+        }
+        
         let cleanedName = displayName;
 
         // Remove "VIN:" if it appears anywhere in the string
@@ -971,3 +986,4 @@ export default class QuoteQuestionForm extends LightningElement {
 
 
 }
+

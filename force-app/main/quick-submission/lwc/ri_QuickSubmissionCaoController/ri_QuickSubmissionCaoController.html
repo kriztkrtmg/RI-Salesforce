@@ -1,55 +1,70 @@
+<!--
+  @description       : LWC for Account and Policy Selection in Quick Submission Flow
+  @author            : Naabin Shrestha
+  @group             : Quick Submission
+  @last modified on  : 09-11-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <div class="cao-controller-container">
-        <div class="tab-navigation slds-border_bottom">
-            <div class="tab-container">
-                <button 
-                    class={manualTabClass}
-                    onclick={handleManualTabClick}
-                    aria-selected={isManualEntryMode}
-                    role="tab"
-                >
-                    <lightning-icon 
-                        icon-name="utility:add" 
-                        size="small" 
-                        class="tab-icon slds-m-right_x-small"
+        <!-- Account Selection Section - Always visible -->
+        <div class="account-selection-card">
+            <div class="slds-card__header">
+                <h2 class="slds-card__header-title slds-text-heading_small">
+                    <lightning-icon
+                        icon-name="utility:search"
+                        size="small"
+                        class="slds-m-right_x-small"
                     ></lightning-icon>
-                    <span class="tab-label">Create New Account</span>
-                </button>
-                
-                <button 
-                    class={existingTabClass}
-                    onclick={handleExistingTabClick}
-                    aria-selected={isAccountSelectionMode}
-                    role="tab"
-                >
-                    <lightning-icon 
-                        icon-name="utility:search" 
-                        size="small" 
-                        class="tab-icon slds-m-right_x-small"
-                    ></lightning-icon>
-                    <span class="tab-label">Select Existing Account</span>
-                </button>
+                    Start with an existing Account
+                </h2>
+            </div>
+            <div class="slds-card__body slds-card__body_inner">
+                <c-ri-_-account-selection-flow
+                    preselected-account-id={selectedAccountId}
+                    preselected-account={selectedAccount}
+                    preselected-policy-id={preselectedPolicyId}
+                    onaccountselectioncomplete={handleAccountSelectionComplete}
+                    onaccountselected={handleAccountSelected}
+                    onaccountdeselected={handleAccountDeselected}
+                    onclearduplicateinfo={handleClearDuplicateInfo}
+                    onbackclick={handleBackClick}
+                ></c-ri-_-account-selection-flow>
             </div>
         </div>
 
-        <div class="tab-content" role="tabpanel">
-            <template if:true={isAccountSelectionMode}>
-                <div class="content-section">
-                    <h2 class="section-heading">Select an existing account</h2>
-                    <c-ri-_-account-selection-flow
-                        onaccountselectioncomplete={handleAccountSelectionComplete}
-                    ></c-ri-_-account-selection-flow>
+        <!-- OR Divider -->
+        <template if:false={hasSelectedAccount}>
+            <div class="or-divider">
+                <div class="or-divider-line"></div>
+                <div class="or-divider-text">OR</div>
+                <div class="or-divider-line"></div>
+            </div>
+        </template>
+
+        <!-- Manual Entry Form - Show when no account is selected -->
+        <template if:false={hasSelectedAccount}>
+            <div class="slds-card slds-m-bottom_medium">
+                <div class="slds-card__header">
+                    <h2 class="slds-card__header-title slds-text-heading_small">
+                        <lightning-icon
+                            icon-name="utility:add"
+                            size="small"
+                            class="slds-m-right_x-small"
+                        ></lightning-icon>
+                        Create New Account & Submit
+                    </h2>
                 </div>
-            </template>
-            
-            <template if:true={isManualEntryMode}>
-                <div class="content-section">
+                <div class="slds-card__body slds-card__body_inner">
                     <c-ri-_-quick-submission-cao-form
                         oncaoformcomplete={handleCaoFormComplete}
                         onshowtoast={handleShowToast}
+                        onswitchtoaccountselection={handleSwitchToAccountSelection}
+                        onduplicatedata={handleDuplicateData}
+                        has-used-existing-account={hasUsedExistingAccount}
                     ></c-ri-_-quick-submission-cao-form>
                 </div>
-            </template>
-        </div>
+            </div>
+        </template>
     </div>
 </template>
