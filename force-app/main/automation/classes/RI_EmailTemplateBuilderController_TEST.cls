@@ -1,0 +1,195 @@
+/**
+ * @description Test class for RI_EmailTemplateBuilderController
+ * @author Renegade
+ */
+@IsTest
+public class RI_EmailTemplateBuilderController_TEST {
+    @TestSetup
+    static void setupTestData() {
+        // Create test user
+        User testUser = new User(
+            FirstName = 'Test',
+            LastName = 'User',
+            Email = 'testuser@test.com',
+            Username = 'testuser@test.com.test',
+            Alias = 'tuser',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            LocaleSidKey = 'en_US',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1]
+            .Id
+        );
+        insert testUser;
+    }
+
+    @IsTest
+    static void testGetMergeFields() {
+        Test.startTest();
+
+        List<Map<String, Object>> result = RI_EmailTemplateBuilderController.getMergeFields('User', 'Policy');
+
+        Test.stopTest();
+
+        Assert.isNotNull(result, 'Merge fields should not be null');
+        Assert.isTrue(result.size() > 0, 'Should return merge fields');
+
+        // Verify we have fields for different types
+        Boolean hasUserFields = false;
+        Boolean hasPolicyFields = false;
+        Boolean hasSystemFields = false;
+
+        for (Map<String, Object> field : result) {
+            String fieldType = (String) field.get('type');
+            if (fieldType == 'User') {
+                hasUserFields = true;
+            }
+            if (fieldType == 'Policy') {
+                hasPolicyFields = true;
+            }
+            if (fieldType == 'System') {
+                hasSystemFields = true;
+            }
+        }
+
+        Assert.isTrue(hasUserFields, 'Should have User fields');
+        Assert.isTrue(hasPolicyFields, 'Should have Policy fields');
+        Assert.isTrue(hasSystemFields, 'Should have System fields');
+    }
+
+    @IsTest
+    static void testGetMergeFieldsContactAccount() {
+        Test.startTest();
+
+        List<Map<String, Object>> result = RI_EmailTemplateBuilderController.getMergeFields('Contact', 'Account');
+
+        Test.stopTest();
+
+        Assert.isNotNull(result, 'Merge fields should not be null');
+        Assert.isTrue(result.size() > 0, 'Should return merge fields');
+
+        // Verify we have Contact and Account fields
+        Boolean hasContactFields = false;
+        Boolean hasAccountFields = false;
+
+        for (Map<String, Object> field : result) {
+            String fieldType = (String) field.get('type');
+            if (fieldType == 'Contact') {
+                hasContactFields = true;
+            }
+            if (fieldType == 'Account') {
+                hasAccountFields = true;
+            }
+        }
+
+        Assert.isTrue(hasContactFields, 'Should have Contact fields');
+        Assert.isTrue(hasAccountFields, 'Should have Account fields');
+    }
+
+    @IsTest
+    static void testCreateEmailTemplateSuccess() {
+        Test.startTest();
+
+        RI_EmailTemplateBuilderController.EmailTemplateData templateData = new RI_EmailTemplateBuilderController.EmailTemplateData();
+        templateData.templateName = 'Test Template';
+        templateData.templateDescription = 'Test Description';
+        templateData.emailContent = '<p>Test email content</p>';
+        templateData.recipientType = 'User';
+        templateData.targetObjectType = 'Policy';
+
+        String result = RI_EmailTemplateBuilderController.createEmailTemplate(templateData);
+
+        Test.stopTest();
+
+        Assert.isNotNull(result, 'Template ID should not be null');
+
+        // Verify template was created
+        List<EmailTemplate> templates = [
+            SELECT Id, Name, Description, Body, IsActive, TemplateType, Subject
+            FROM EmailTemplate
+            WHERE Id = :result
+        ];
+
+        Assert.areEqual(1, templates.size(), 'Template should be created');
+        Assert.areEqual('Test Template', templates[0].Name, 'Template name should match');
+        Assert.areEqual('Test Description', templates[0].Description, 'Template description should match');
+        Assert.areEqual('<p>Test email content</p>', templates[0].Body, 'Template content should match');
+    }
+
+    @IsTest
+    static void testCreateEmailTemplateValidation() {
+        Test.startTest();
+
+        // Test null template data
+        try {
+            RI_EmailTemplateBuilderController.createEmailTemplate(null);
+            Assert.fail('Should have thrown exception for null template data');
+        } catch (Exception e) {
+            Assert.isTrue(
+                e.getMessage().contains('Template data is required'),
+                'Should validate null data. Actual message: ' + e.getMessage()
+            );
+        }
+
+        // Test missing template name
+        RI_EmailTemplateBuilderController.EmailTemplateData templateData = new RI_EmailTemplateBuilderController.EmailTemplateData();
+        templateData.templateName = '';
+        templateData.emailContent = '<p>Test content</p>';
+
+        try {
+            RI_EmailTemplateBuilderController.createEmailTemplate(templateData);
+            Assert.fail('Should have thrown exception for missing template name');
+        } catch (Exception e) {
+            Assert.isTrue(
+                e.getMessage().contains('Template name is required'),
+                'Should validate template name. Actual message: ' + e.getMessage()
+            );
+        }
+
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testCreateEmailTemplateDuplicateName() {
+        // Get the Renegade Automation Templates folder
+        List<Folder> automationFolders = [
+            SELECT Id
+            FROM Folder
+            WHERE Name = 'Renegade Automation Templates' AND Type = 'Email'
+            LIMIT 1
+        ];
+
+        // Create first template
+        EmailTemplate existingTemplate = new EmailTemplate(
+            Name = 'Duplicate Test',
+            DeveloperName = 'Duplicate_Test',
+            Body = '<p>Existing template</p>',
+            IsActive = true,
+            TemplateType = 'text',
+            Subject = 'Test Subject',
+            FolderId = automationFolders[0].Id
+        );
+        insert existingTemplate;
+
+        Test.startTest();
+
+        // Try to create duplicate
+        RI_EmailTemplateBuilderController.EmailTemplateData templateData = new RI_EmailTemplateBuilderController.EmailTemplateData();
+        templateData.templateName = 'Duplicate Test';
+        templateData.emailContent = '<p>New template</p>';
+        templateData.recipientType = 'User';
+        templateData.targetObjectType = 'Policy';
+
+        try {
+            RI_EmailTemplateBuilderController.createEmailTemplate(templateData);
+            Assert.fail('Should have thrown exception for duplicate name');
+        } catch (Exception e) {
+            Assert.isTrue(
+                e.getMessage().contains('already exists'),
+                'Should detect duplicate name. Actual message: ' + e.getMessage()
+            );
+        }
+
+        Test.stopTest();
+    }
+}

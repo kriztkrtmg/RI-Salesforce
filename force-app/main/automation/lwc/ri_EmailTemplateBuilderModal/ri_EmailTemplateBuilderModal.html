@@ -1,0 +1,23 @@
+<template>
+    <!-- Email Template Builder Modal -->
+    <template if:true={showModal}>
+        <div class="template-builder-backdrop" onclick={handleCloseModal}></div>
+        <div class="template-builder-slider">
+            <div class="slider-header">
+                <h2>Create Email Template</h2>
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    onclick={handleCloseModal}
+                    alternative-text="Close"
+                ></lightning-button-icon>
+            </div>
+            <div class="slider-content">
+                <c-ri_-email-template-builder
+                    recipient-type={recipientType}
+                    target-object-type={targetObjectType}
+                    ontemplatecreated={handleTemplateCreated}
+                ></c-ri_-email-template-builder>
+            </div>
+        </div>
+    </template>
+</template>
