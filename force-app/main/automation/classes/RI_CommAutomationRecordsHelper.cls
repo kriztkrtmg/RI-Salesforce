@@ -214,7 +214,8 @@ public with sharing class RI_CommAutomationRecordsHelper {
                     'VRNA__Branch__c',
                     'VRNA__Primary_Producer__r.Name',
                     'VRNA__House__c',
-                    'VRNA__Account_Manager__r.Name'
+                    'VRNA__Account_Manager__r.Name',
+                    'Customer_Service_Representative__c'
                 }
             );
         }

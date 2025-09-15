@@ -284,6 +284,6 @@ private class RI_CommAutomationLoadHelper_TEST {
         System.assertEquals('Test task description', result.taskDescription, 'Should return correct task description');
         System.assertEquals('Call', result.taskType, 'Should return correct task type');
         System.assertEquals('High', result.taskPriority, 'Should return correct task priority');
-        System.assertEquals('Account Owner', result.taskAssigneeType, 'Should return correct task assignee type');
+        System.assertEquals('Primary Producer', result.taskAssigneeType, 'Should return correct task assignee type');
     }
 }

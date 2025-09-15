@@ -15,19 +15,20 @@ public with sharing class RI_CommAutomationDataBuilder {
         Set<Id> producerIds = new Set<Id>();
         Set<Id> accountManagerIds = new Set<Id>();
         Set<Id> accountIds = new Set<Id>();
+        Set<Id> csrIds = new Set<Id>();
 
         for (sObject targetRecord : scope) {
             switch on automation.Target_Object__c {
                 when 'VRNA__Policy__c' {
-                    collectPolicyIds(targetRecord, producerIds, accountManagerIds, accountIds);
+                    collectPolicyIds(targetRecord, producerIds, accountManagerIds, accountIds, csrIds);
                 }
                 when 'Account' {
-                    collectAccountIds(targetRecord, producerIds, accountManagerIds, accountIds);
+                    collectAccountIds(targetRecord, producerIds, accountManagerIds, accountIds, csrIds);
                 }
             }
         }
 
-        return new BulkDataIds(producerIds, accountManagerIds, accountIds);
+        return new BulkDataIds(producerIds, accountManagerIds, accountIds, csrIds);
     }
 
     /**
@@ -36,12 +37,14 @@ public with sharing class RI_CommAutomationDataBuilder {
      * @param producerIds Set to collect producer IDs
      * @param accountManagerIds Set to collect account manager IDs
      * @param accountIds Set to collect account IDs
+     * @param csrIds Set to collect CSR IDs
      */
     public static void collectPolicyIds(
         sObject targetRecord,
         Set<Id> producerIds,
         Set<Id> accountManagerIds,
-        Set<Id> accountIds
+        Set<Id> accountIds,
+        Set<Id> csrIds
     ) {
         if (targetRecord.get('VRNA__Primary_Producer__c') != null) {
             producerIds.add((Id) targetRecord.get('VRNA__Primary_Producer__c'));
@@ -52,6 +55,9 @@ public with sharing class RI_CommAutomationDataBuilder {
         if (targetRecord.get('VRNA__Account__c') != null) {
             accountIds.add((Id) targetRecord.get('VRNA__Account__c'));
         }
+        if (targetRecord.get('Customer_Service_Representative__c') != null) {
+            csrIds.add((Id) targetRecord.get('Customer_Service_Representative__c'));
+        }
     }
 
     /**
@@ -60,12 +66,14 @@ public with sharing class RI_CommAutomationDataBuilder {
      * @param producerIds Set to collect producer IDs
      * @param accountManagerIds Set to collect account manager IDs
      * @param accountIds Set to collect account IDs
+     * @param csrIds Set to collect CSR IDs
      */
     public static void collectAccountIds(
         sObject targetRecord,
         Set<Id> producerIds,
         Set<Id> accountManagerIds,
-        Set<Id> accountIds
+        Set<Id> accountIds,
+        Set<Id> csrIds
     ) {
         if (targetRecord.getSObjects('VRNA__Policies__r') != null) {
             for (sObject policy : targetRecord.getSObjects('VRNA__Policies__r')) {
@@ -74,6 +82,9 @@ public with sharing class RI_CommAutomationDataBuilder {
                 }
                 if (policy.get('VRNA__Account_Manager__c') != null) {
                     accountManagerIds.add((Id) policy.get('VRNA__Account_Manager__c'));
+                }
+                if (policy.get('Customer_Service_Representative__c') != null) {
+                    csrIds.add((Id) policy.get('Customer_Service_Representative__c'));
                 }
             }
         }
@@ -142,6 +153,25 @@ public with sharing class RI_CommAutomationDataBuilder {
     }
 
     /**
+     * @description Builds CSR user map
+     * @param csrIds Set of CSR user IDs
+     * @return Map<Id, User> Map of CSR user IDs to User records
+     */
+    public static Map<Id, User> buildCSRUserMap(Set<Id> csrIds) {
+        if (csrIds.isEmpty() || !Schema.sObjectType.User.isAccessible()) {
+            return new Map<Id, User>();
+        }
+
+        return new Map<Id, User>(
+            [
+                SELECT Id, Email
+                FROM User
+                WHERE Id IN :csrIds AND Email != NULL
+            ]
+        );
+    }
+
+    /**
      * @description Builds account contacts map
      * @param accountIds Set of account IDs
      * @return Map<Id, List<Contact>> Map of account IDs to their contacts
@@ -181,17 +211,21 @@ public with sharing class RI_CommAutomationDataBuilder {
         public Set<Id> accountManagerIds;
         /** @description Set of account IDs */
         public Set<Id> accountIds;
+        /** @description Set of CSR IDs */
+        public Set<Id> csrIds;
 
         /**
          * @description Constructor for BulkDataIds
          * @param producerIds Set of producer IDs
          * @param accountManagerIds Set of account manager IDs
          * @param accountIds Set of account IDs
+         * @param csrIds Set of CSR IDs
          */
-        public BulkDataIds(Set<Id> producerIds, Set<Id> accountManagerIds, Set<Id> accountIds) {
+        public BulkDataIds(Set<Id> producerIds, Set<Id> accountManagerIds, Set<Id> accountIds, Set<Id> csrIds) {
             this.producerIds = producerIds;
             this.accountManagerIds = accountManagerIds;
             this.accountIds = accountIds;
+            this.csrIds = csrIds;
         }
     }
 }

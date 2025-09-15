@@ -198,15 +198,27 @@ public with sharing class RI_CommAutomationTaskAssignee {
     }
 
     /**
-     * @description Get CSR assignee (placeholder for future implementation)
+     * @description Get CSR assignee from bulk data
      * @param targetRecord The target record
      * @param bulkData Pre-queried data
      * @return CSR user ID
      */
     private static Id getCSRAssignee(sObject targetRecord, Map<String, Object> bulkData) {
-        // TODO: Implement CSR assignment logic
-        // This could be based on policy type, account, or other criteria
-        return null;
+        try {
+            if (!isPolicyRecord(targetRecord)) {
+                return null;
+            }
+
+            VRNA__Policy__c policy = (VRNA__Policy__c) targetRecord;
+            if (policy.Customer_Service_Representative__c == null) {
+                return null;
+            }
+
+            return getCSRFromBulkData(policy.Customer_Service_Representative__c, bulkData);
+        } catch (Exception e) {
+            Logger.error('Error getting CSR assignee: ' + e.getMessage());
+            return null;
+        }
     }
 
     /**
@@ -295,6 +307,25 @@ public with sharing class RI_CommAutomationTaskAssignee {
         Map<Id, User> accountManagerUserMap = (Map<Id, User>) bulkData.get('accountManagerUserMap');
         if (accountManagerUserMap.containsKey(accountId)) {
             return accountManagerUserMap.get(accountId).Id;
+        }
+
+        return null;
+    }
+
+    /**
+     * @description Get CSR from bulk data
+     * @param csrId The CSR user ID
+     * @param bulkData Pre-queried data
+     * @return CSR user ID
+     */
+    private static Id getCSRFromBulkData(Id csrId, Map<String, Object> bulkData) {
+        if (bulkData == null || !bulkData.containsKey('csrUserMap')) {
+            return null;
+        }
+
+        Map<Id, User> csrUserMap = (Map<Id, User>) bulkData.get('csrUserMap');
+        if (csrUserMap.containsKey(csrId)) {
+            return csrUserMap.get(csrId).Id;
         }
 
         return null;

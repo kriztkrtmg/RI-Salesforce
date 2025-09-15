@@ -123,7 +123,7 @@ public with sharing class RI_CommAutomationSchedulerHelper {
                 baseQuery += ', Email, Phone, AccountId, Account.Name, Account.Phone, Account.OwnerId';
             }
             when 'VRNA__Policy__c' {
-                baseQuery += ', VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Agency__c, OwnerId';
+                baseQuery += ', VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, Customer_Service_Representative__c, VRNA__Agency__c, OwnerId';
             }
             when 'Task' {
                 baseQuery += ', Subject, Description, WhatId, WhoId, Status, Priority, OwnerId';
@@ -153,32 +153,176 @@ public with sharing class RI_CommAutomationSchedulerHelper {
     public static Map<String, Object> collectBulkData(List<sObject> scope, Communication_Automation__c automation) {
         Map<String, Object> bulkData = new Map<String, Object>();
 
-        // Only collect email-related data if email automations are configured
-        if (!automation.Email_Automations__r.isEmpty() && Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
+        // Analyze what data is actually needed based on automation configurations
+        Set<String> requiredUserTypes = analyzeRequiredUserTypes(automation);
+        boolean needsAccountContacts = analyzeNeedsAccountContacts(automation);
+        boolean needsOrgWideEmails = analyzeNeedsOrgWideEmails(automation);
+
+        if (!requiredUserTypes.isEmpty() || needsAccountContacts || needsOrgWideEmails) {
             // Collect IDs from scope
             RI_CommAutomationDataBuilder.BulkDataIds ids = RI_CommAutomationDataBuilder.collectIdsFromScope(
                 scope,
                 automation
             );
 
-            // Query and build data maps
-            Map<String, Id> orgWideEmailMap = RI_CommAutomationDataBuilder.buildOrgWideEmailMap();
-            Map<Id, User> producerUserMap = RI_CommAutomationDataBuilder.buildProducerUserMap(ids.producerIds);
-            Map<Id, User> accountManagerUserMap = RI_CommAutomationDataBuilder.buildAccountManagerUserMap(
-                ids.accountManagerIds
-            );
-            Map<Id, List<Contact>> accountContactsMap = RI_CommAutomationDataBuilder.buildAccountContactsMap(
-                ids.accountIds
-            );
+            // Build user maps based on what's actually needed
+            if (requiredUserTypes.contains('PrimaryProducer')) {
+                Map<Id, User> producerUserMap = RI_CommAutomationDataBuilder.buildProducerUserMap(ids.producerIds);
+                bulkData.put('producerUserMap', producerUserMap);
+            }
 
-            // Store all email-related data in the map
-            bulkData.put('orgWideEmailMap', orgWideEmailMap);
-            bulkData.put('producerUserMap', producerUserMap);
-            bulkData.put('accountManagerUserMap', accountManagerUserMap);
-            bulkData.put('accountContactsMap', accountContactsMap);
+            if (requiredUserTypes.contains('AccountManager')) {
+                Map<Id, User> accountManagerUserMap = RI_CommAutomationDataBuilder.buildAccountManagerUserMap(
+                    ids.accountManagerIds
+                );
+                bulkData.put('accountManagerUserMap', accountManagerUserMap);
+            }
+
+            if (requiredUserTypes.contains('CSR')) {
+                Map<Id, User> csrUserMap = RI_CommAutomationDataBuilder.buildCSRUserMap(ids.csrIds);
+                bulkData.put('csrUserMap', csrUserMap);
+            }
+
+            // Account contacts are needed for email recipients (Primary Contact, Custom Field)
+            if (needsAccountContacts) {
+                Map<Id, List<Contact>> accountContactsMap = RI_CommAutomationDataBuilder.buildAccountContactsMap(
+                    ids.accountIds
+                );
+                bulkData.put('accountContactsMap', accountContactsMap);
+            }
+
+            // Org-wide emails are needed for DoNotReply sender type
+            if (needsOrgWideEmails && Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
+                Map<String, Id> orgWideEmailMap = RI_CommAutomationDataBuilder.buildOrgWideEmailMap();
+                bulkData.put('orgWideEmailMap', orgWideEmailMap);
+            }
         }
 
         return bulkData;
+    }
+
+    /**
+     * @description Analyzes what user types are required based on automation configurations
+     * @param automation The automation configuration
+     * @return Set of required user types
+     */
+    private static Set<String> analyzeRequiredUserTypes(Communication_Automation__c automation) {
+        Set<String> requiredTypes = new Set<String>();
+
+        // Check email automations
+        if (automation.Email_Automations__r != null) {
+            requiredTypes.addAll(analyzeRequiredUserTypesForEmailAutomations(automation.Email_Automations__r));
+        }
+
+        // Check task automations
+        if (automation.Task_Automations__r != null) {
+            requiredTypes.addAll(analyzeRequiredUserTypesForTaskAutomations(automation.Task_Automations__r));
+        }
+
+        return requiredTypes;
+    }
+
+    /**
+     * @description Analyzes what user types are required based on task automation configurations
+     * @param taskAutomations The task automation configurations
+     * @return Set of required user types
+     */
+    private static Set<String> analyzeRequiredUserTypesForTaskAutomations(List<Task_Automation__c> taskAutomations) {
+        Set<String> requiredTypes = new Set<String>();
+
+        for (Task_Automation__c taskAuto : taskAutomations) {
+            switch on taskAuto.Assignee_Type__c {
+                when 'Primary Producer' {
+                    requiredTypes.add('PrimaryProducer');
+                }
+                when 'Account Manager' {
+                    requiredTypes.add('AccountManager');
+                }
+                when 'CSR' {
+                    requiredTypes.add('CSR');
+                }
+                // Record Owner and Queue don't need user data
+            }
+        }
+
+        return requiredTypes;
+    }
+
+    /**
+     * @description Analyzes what user types are required based on email automation configurations
+     * @param emailAutomations The email automation configurations
+     * @return Set of required user types
+     */
+    private static Set<String> analyzeRequiredUserTypesForEmailAutomations(List<Email_Automation__c> emailAutomations) {
+        Set<String> requiredTypes = new Set<String>();
+
+        for (Email_Automation__c emailAuto : emailAutomations) {
+            // Check sender types
+            switch on emailAuto.Sender_Type__c {
+                when 'PrimaryProducer' {
+                    requiredTypes.add('PrimaryProducer');
+                }
+                when 'AccountManager' {
+                    requiredTypes.add('AccountManager');
+                }
+                // DoNotReply and Owner don't need user data
+            }
+
+            // Check recipient types
+            switch on emailAuto.Recipient_Type__c {
+                when 'Primary Producer' {
+                    requiredTypes.add('PrimaryProducer');
+                }
+                when 'Account Manager' {
+                    requiredTypes.add('AccountManager');
+                }
+                // Primary Contact, Owner, and Custom Field don't need user data
+            }
+        }
+
+        return requiredTypes;
+    }
+
+    /**
+     * @description Analyzes if account contacts are needed for email automations
+     * @param automation The automation configuration
+     * @return Boolean indicating if account contacts are needed
+     */
+    private static Boolean analyzeNeedsAccountContacts(Communication_Automation__c automation) {
+        if (automation.Email_Automations__r == null) {
+            return false;
+        }
+
+        for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
+            switch on emailAuto.Recipient_Type__c {
+                when 'Primary Contact', 'Custom Field' {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @description Analyzes if org-wide emails are needed for email automations
+     * @param automation The automation configuration
+     * @return Boolean indicating if org-wide emails are needed
+     */
+    private static Boolean analyzeNeedsOrgWideEmails(Communication_Automation__c automation) {
+        if (automation.Email_Automations__r == null) {
+            return false;
+        }
+
+        for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
+            switch on emailAuto.Sender_Type__c {
+                when 'DoNotReply' {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

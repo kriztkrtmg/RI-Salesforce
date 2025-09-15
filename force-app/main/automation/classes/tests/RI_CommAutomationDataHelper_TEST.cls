@@ -80,7 +80,7 @@ private class RI_CommAutomationDataHelper_TEST {
         automationData.taskDescription = 'New task description';
         automationData.taskType = 'Call';
         automationData.taskPriority = 'High';
-        automationData.taskAssigneeType = 'Account Owner';
+        automationData.taskAssigneeType = 'Primary Producer';
 
         Test.startTest();
         RI_CommunicationAutomationDataHelper.updateRelatedAutomations(testAutomation.Id, automationData);
@@ -233,7 +233,7 @@ private class RI_CommAutomationDataHelper_TEST {
         automationData.taskDescription = 'Task only description';
         automationData.taskType = 'Call';
         automationData.taskPriority = 'High';
-        automationData.taskAssigneeType = 'Account Owner';
+        automationData.taskAssigneeType = 'Primary Producer';
 
         Test.startTest();
         RI_CommunicationAutomationDataHelper.updateRelatedAutomations(testAutomation.Id, automationData);
