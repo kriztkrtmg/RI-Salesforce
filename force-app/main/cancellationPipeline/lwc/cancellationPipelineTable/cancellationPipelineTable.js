@@ -455,7 +455,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         
         // Call the Apex method to create the remarketing shell
         createRemarketingShell({ policyId: this.rowId })
-            .then(result => {
+            .then(() => {
                 this.handleCloseRewriteModal();
                 this.showToast('Success', 'Rewrite shell created successfully.', 'success');
 

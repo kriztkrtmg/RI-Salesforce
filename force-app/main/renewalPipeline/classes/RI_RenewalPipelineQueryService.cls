@@ -18,10 +18,6 @@ public with sharing class RI_RenewalPipelineQueryService {
     public static List<VRNA__Policy__c> queryRenewals(RI_RenewalPipelineExtractorDto params) {
         QueryBuilder queryBuilder = new QueryBuilder();
 
-        // Determine if user has selected custom expiration date filters
-        Boolean hasCustomExpirationDateFilter =
-            String.isNotBlank(params.expirationDateFromFilter) || String.isNotBlank(params.expirationDateToFilter);
-
         // Build base query
         queryBuilder.selectFields(RI_RenewalPipelineConstants.POLICY_QUERY_FIELDS)
             .fromObject('VRNA__Policy__c')
@@ -59,10 +55,6 @@ public with sharing class RI_RenewalPipelineQueryService {
      */
     public static Integer countRenewals(RI_RenewalPipelineExtractorDto params) {
         QueryBuilder queryBuilder = new QueryBuilder();
-
-        // Determine if user has selected custom expiration date filters
-        Boolean hasCustomExpirationDateFilter =
-            String.isNotBlank(params.expirationDateFromFilter) || String.isNotBlank(params.expirationDateToFilter);
 
         // Build count query
         queryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions().addSearchFilter(params.searchTerm);
