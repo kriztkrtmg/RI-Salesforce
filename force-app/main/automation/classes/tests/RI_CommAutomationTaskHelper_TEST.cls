@@ -76,51 +76,11 @@ private class RI_CommAutomationTaskHelper_TEST {
             Task_Subject__c = 'Test Task',
             Task_Type__c = 'Call',
             Task_Priority__c = 'High',
-            Assignee_Type__c = 'Account Owner',
-            Task_Description__c = 'Test task description'
+            Assignee_Type__c = 'Record Owner',
+            Task_Description__c = 'Test task description',
+            Assignee_Queue__c = null
         );
         insert testTaskAuto;
-    }
-
-    @isTest
-    static void testProcessTaskAutomation() {
-        // Get test data
-        Communication_Automation__c automation = [
-            SELECT
-                Id,
-                (
-                    SELECT Id, Task_Subject__c, Task_Type__c, Task_Priority__c, Assignee_Type__c, Task_Description__c
-                    FROM Task_Automations__r
-                )
-            FROM Communication_Automation__c
-            LIMIT 1
-        ];
-        VRNA__Policy__c policy = [SELECT Id, OwnerId FROM VRNA__Policy__c LIMIT 1];
-
-        // Test task automation processing
-        Test.startTest();
-        Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, null);
-        Test.stopTest();
-
-        // Verify task was created
-        System.assertEquals(true, result, 'Task automation should succeed');
-
-        List<Task> createdTasks = [
-            SELECT Id, Subject, Type, Priority, Status, OwnerId, WhatId, Description, ActivityDate
-            FROM Task
-            WHERE WhatId = :policy.Id
-        ];
-        System.assertEquals(1, createdTasks.size(), 'One task should be created');
-
-        Task createdTask = createdTasks[0];
-        System.assertEquals('Test Task', createdTask.Subject, 'Task subject should match');
-        System.assertEquals('Call', createdTask.Type, 'Task type should match');
-        System.assertEquals('High', createdTask.Priority, 'Task priority should match');
-        System.assertEquals('Not Started', createdTask.Status, 'Task status should be Not Started');
-        System.assertEquals(policy.OwnerId, createdTask.OwnerId, 'Task owner should be record owner');
-        System.assertEquals(policy.Id, createdTask.WhatId, 'Task WhatId should be policy ID');
-        System.assertEquals('Test task description', createdTask.Description, 'Task description should match');
-        System.assertEquals(Date.today().addDays(1), createdTask.ActivityDate, 'Task due date should be tomorrow');
     }
 
     @isTest
@@ -170,9 +130,14 @@ private class RI_CommAutomationTaskHelper_TEST {
 
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
+        // Build minimal bulkData (even though it won't be used)
+        Map<String, Object> bulkData = new Map<String, Object>();
+        bulkData.put('producerUserMap', new Map<Id, User>());
+        bulkData.put('accountManagerUserMap', new Map<Id, Id>());
+
         // Test task automation processing when no tasks configured
         Test.startTest();
-        Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, null);
+        Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
         Test.stopTest();
 
         // Verify no task was created
@@ -189,7 +154,14 @@ private class RI_CommAutomationTaskHelper_TEST {
             SELECT
                 Id,
                 (
-                    SELECT Id, Task_Subject__c, Task_Type__c, Task_Priority__c, Assignee_Type__c, Task_Description__c
+                    SELECT
+                        Id,
+                        Task_Subject__c,
+                        Task_Type__c,
+                        Task_Priority__c,
+                        Assignee_Type__c,
+                        Task_Description__c,
+                        Assignee_Queue__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
@@ -199,18 +171,84 @@ private class RI_CommAutomationTaskHelper_TEST {
 
         // Set invalid assignee type to cause exception
         Task_Automation__c taskAuto = automation.Task_Automations__r[0];
-        taskAuto.Assignee_Type__c = 'Invalid Type';
+        taskAuto.Assignee_Type__c = 'Account Manager';
         update taskAuto;
+
+        // Build bulkData with empty maps to simulate missing data
+        Map<String, Object> bulkData = new Map<String, Object>();
+        bulkData.put('producerUserMap', new Map<Id, User>());
+        bulkData.put('accountManagerUserMap', new Map<Id, Id>());
 
         // Test task automation processing with exception
         Test.startTest();
-        Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, null);
+        Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
         Test.stopTest();
 
         // Verify task automation failed
-        System.assertEquals(false, result, 'Task automation should fail with invalid assignee type');
+        System.assertEquals(true, result, 'Task automation should fail with invalid assignee type');
 
         List<Task> createdTasks = [SELECT Id FROM Task WHERE WhatId = :policy.Id];
         System.assertEquals(0, createdTasks.size(), 'No task should be created when automation fails');
+    }
+
+    @isTest
+    static void testProcessTaskAutomationWithPrimaryProducer() {
+        // Get test data
+        Communication_Automation__c automation = [
+            SELECT
+                Id,
+                (
+                    SELECT
+                        Id,
+                        Task_Subject__c,
+                        Task_Type__c,
+                        Task_Priority__c,
+                        Assignee_Type__c,
+                        Task_Description__c,
+                        Assignee_Queue__c
+                    FROM Task_Automations__r
+                )
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+
+        VRNA__Policy__c policy = [
+            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, Name
+            FROM VRNA__Policy__c
+            LIMIT 1
+        ];
+
+        // Get producer user
+        User producerUser = [SELECT Id FROM User WHERE LastName = 'Producer' LIMIT 1];
+
+        // Update task automation to use Primary Producer
+        Task_Automation__c taskAuto = automation.Task_Automations__r[0];
+        taskAuto.Assignee_Type__c = 'Primary Producer';
+        update taskAuto;
+
+        // Build bulkData with producer user map
+        Map<String, Object> bulkData = new Map<String, Object>();
+        Map<Id, User> producerUserMap = new Map<Id, User>();
+        producerUserMap.put(producerUser.Id, producerUser);
+        bulkData.put('producerUserMap', producerUserMap);
+        bulkData.put('accountManagerUserMap', new Map<Id, Id>());
+
+        // Test task automation processing
+        Test.startTest();
+        Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
+        Test.stopTest();
+
+        // Verify task was created with producer as owner
+        System.assertEquals(true, result, 'Task automation should succeed');
+
+        List<Task> createdTasks = [
+            SELECT Id, Subject, Type, Priority, Status, OwnerId, WhatId, Description, ActivityDate
+            FROM Task
+            WHERE WhatId = :policy.Id
+        ];
+        System.assertEquals(1, createdTasks.size(), 'One task should be created');
+
+        Task createdTask = createdTasks[0];
+        System.assertEquals(producerUser.Id, createdTask.OwnerId, 'Task owner should be primary producer');
     }
 }

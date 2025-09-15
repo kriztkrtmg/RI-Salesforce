@@ -23,16 +23,23 @@ public with sharing class RI_CommAutomationTaskHelper {
                 return true; // No task automation, consider it successful
             }
 
-            // Process each task automation configuration
-            Boolean allTasksSuccessful = true;
+            // Collect all tasks to be created
+            List<Task> tasksToInsert = new List<Task>();
+
             for (Task_Automation__c taskAuto : automation.Task_Automations__r) {
-                Boolean taskSuccess = createTaskFromAutomation(targetRecord, taskAuto, bulkData);
-                if (!taskSuccess) {
-                    allTasksSuccessful = false;
+                Task newTask = createTaskFromAutomation(targetRecord, taskAuto, bulkData);
+                if (newTask != null) {
+                    tasksToInsert.add(newTask);
                 }
             }
 
-            return allTasksSuccessful;
+            // Bulk insert all tasks
+            if (!tasksToInsert.isEmpty() && Schema.sObjectType.Task.isCreateable()) {
+                insert tasksToInsert;
+                Logger.info('Successfully created ' + tasksToInsert.size() + ' tasks for record: ' + targetRecord.Id);
+            }
+
+            return true;
         } catch (Exception e) {
             Logger.error('Error processing task automation: ' + e.getMessage());
             return false;
@@ -44,9 +51,9 @@ public with sharing class RI_CommAutomationTaskHelper {
      * @param targetRecord The target record
      * @param taskAuto The task automation configuration
      * @param bulkData Pre-queried data
-     * @return Boolean indicating success
+     * @return Task object or null if creation fails
      */
-    private static Boolean createTaskFromAutomation(
+    private static Task createTaskFromAutomation(
         sObject targetRecord,
         Task_Automation__c taskAuto,
         Map<String, Object> bulkData
@@ -56,7 +63,7 @@ public with sharing class RI_CommAutomationTaskHelper {
             Id assigneeId = getTaskAssignee(targetRecord, taskAuto, bulkData);
             if (assigneeId == null || !Schema.sObjectType.Task.isCreateable()) {
                 Logger.info('No assignee found for task automation');
-                return false;
+                return null;
             }
 
             // Calculate due date (default to tomorrow for now)
@@ -69,7 +76,7 @@ public with sharing class RI_CommAutomationTaskHelper {
                 : taskAuto.Task_Subject__c;
 
             // Create task
-            Task newTask = new Task(
+            return new Task(
                 Subject = taskSubject,
                 Type = taskAuto.Task_Type__c,
                 Priority = taskAuto.Task_Priority__c,
@@ -79,15 +86,9 @@ public with sharing class RI_CommAutomationTaskHelper {
                 Description = taskAuto.Task_Description__c,
                 ActivityDate = dueDate
             );
-
-            // Insert task
-            insert newTask;
-
-            Logger.info('Task created successfully: ' + newTask.Id);
-            return true;
         } catch (Exception e) {
             Logger.error('Error creating task from automation: ' + e.getMessage());
-            return false;
+            return null;
         }
     }
 

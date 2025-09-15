@@ -231,10 +231,17 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
                     successfullyProcessedRecordIds.size() +
                     ' processed records'
             );
-            for (String recordId : successfullyProcessedRecordIds) {
-                Logger.info('Creating skipped automation record for record: ' + recordId);
-                RI_CommAutomationRecordSpecificHelper.handleSkippedAutomation(this.automation, recordId);
-            }
+
+            // Use bulk processing instead of individual calls
+            Date originalNextExecutionDate = RI_SkippedAutomationHandler.getNextExecutionDate(this.automation.Id);
+            RI_SkippedAutomationHandler.bulkToggleSkippedAutomation(
+                this.automation.Id,
+                successfullyProcessedRecordIds,
+                this.automation.Target_Object__c,
+                originalNextExecutionDate,
+                true // Set as active to skip this record
+            );
+
             Logger.info(
                 'Successfully created skipped automation records for ' +
                     successfullyProcessedRecordIds.size() +

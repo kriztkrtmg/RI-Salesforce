@@ -30,6 +30,30 @@ public with sharing class RI_SkippedAutomationHandler {
     }
 
     /**
+     * @description Bulk creates or updates skipped automation records
+     * @param automationId The ID of the communication automation
+     * @param recordIds Set of record IDs to process
+     * @param recordType The type of record (e.g., 'VRNA__Policy__c')
+     * @param nextExecutionDate The next execution date from the communication automation
+     * @param isActive Whether the skip should be active (true) or inactive (false)
+     */
+    public static void bulkToggleSkippedAutomation(
+        String automationId,
+        Set<String> recordIds,
+        String recordType,
+        Date nextExecutionDate,
+        Boolean isActive
+    ) {
+        RI_SkippedAutomationHelper.bulkToggleSkippedAutomation(
+            automationId,
+            recordIds,
+            recordType,
+            nextExecutionDate,
+            isActive
+        );
+    }
+
+    /**
      * @description Processes automation records and filters out those that should be skipped based on toggle settings
      * @param automation The communication automation
      * @param records List of records that match the automation criteria
