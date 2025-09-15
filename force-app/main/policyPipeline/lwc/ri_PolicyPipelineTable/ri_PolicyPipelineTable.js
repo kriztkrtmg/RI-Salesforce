@@ -22,6 +22,15 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     @track actionRow;
     @track selectedPolicies = [];
 
+    @track sortBy;
+    @track sortDirection;
+
+    @api
+    resetSortState() {
+        this.sortBy = '';
+        this.sortDirection = 'asc';
+    }
+
     _selectedRows = [];
 
     get tableHeightStyle() {
@@ -68,6 +77,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 fieldName: 'tag',
                 type: 'customTag',
                 initialWidth: 120,
+                sortable: true,
                 typeAttributes: {
                     tagValue: { fieldName: 'tag' }
                 }
@@ -77,6 +87,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 fieldName: 'VRNA__Status__c',
                 type: 'customStatus',
                 initialWidth: 170,
+                sortable: true,
                 typeAttributes: {
                     statusValue: { fieldName: 'VRNA__Status__c' }
                 }
@@ -87,11 +98,12 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 type: 'url',
                 initialWidth: 320,
                 wrapText: true,
+                sortable: true,
                 typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
             },
-            { label: 'Added Date', fieldName: 'CreatedDate', type: 'date' },
-            { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text' },
-            { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes: { alignment: 'left' } },
+            { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', sortable: true },
+            { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', sortable: true },
+            { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, cellAttributes: { alignment: 'left' } },
             {
                 label: 'Source',
                 fieldName: 'ReferralSource',
@@ -332,5 +344,33 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
     handleLoadMore() {
         this.dispatchEvent(new CustomEvent('loadmore', { bubbles: true, composed: true }));
+    }
+
+    /**
+     * @description Handles sort events from the Lightning Data Table
+     * @param {Event} event - The sort event from the data table
+     */
+    handleSort(event) {
+        const { fieldName, sortDirection } = event.detail;
+        
+        // Map field names to actual database field names for server-side sorting
+        const fieldMapping = {
+            'tag': 'Tag__c',
+            'policyLink': 'Name',
+        };
+        
+        const mappedField = fieldMapping[fieldName] || fieldName;
+        
+        this.sortBy = fieldName;
+        this.sortDirection = sortDirection;
+        
+        // Dispatch sort event to parent component
+        const sortEvent = new CustomEvent('sortchange', {
+            detail: {
+                sortBy: mappedField,
+                sortDirection: sortDirection
+            }
+        });
+        this.dispatchEvent(sortEvent);
     }
 }

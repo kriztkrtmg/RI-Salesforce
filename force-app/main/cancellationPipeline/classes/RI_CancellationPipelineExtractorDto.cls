@@ -86,6 +86,18 @@ public class RI_CancellationPipelineExtractorDto {
     public String cancellationDateToFilter { get; set; }
 
     /**
+     * @description Field to sort by (e.g., 'Name', 'VRNA__Cancellation_Date__c', 'VRNA__Effective_Date__c')
+     */
+    @AuraEnabled
+    public String sortBy { get; set; }
+
+    /**
+     * @description Sort direction: 'ASC' or 'DESC'
+     */
+    @AuraEnabled
+    public String sortDirection { get; set; }
+
+    /**
      * @description Inner class to represent billing company filter data
      */
     public class BillingCompanyFilter {
@@ -145,5 +157,7 @@ public class RI_CancellationPipelineExtractorDto {
         this.lobFilter = new List<String>();
         this.primaryProducerFilter = new List<PrimaryProducerFilter>();
         this.accountManagerFilter = new List<AccountManagerFilter>();
+        this.sortBy = 'VRNA__Cancellation_Date__c'; // Default sort field
+        this.sortDirection = 'ASC'; // Default sort direction
     }
 }

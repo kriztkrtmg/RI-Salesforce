@@ -58,6 +58,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         effectiveDateToFilter: '',
         initialPremiumMinimumFilter: '',
         initialPremiumMaximumFilter: '',
+        sortBy: 'Tag_Priority__c',
+        sortDirection: 'ASC'
     };
     @track isQuickFiltersCollapsed = false;
     timeoutId;
@@ -314,6 +316,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                     this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter:
                     this.filters.initialPremiumMaximumFilter,
+                // Add sorting parameters
+                sortBy: this.filters.sortBy || 'Tag_Priority__c',
+                sortDirection: this.filters.sortDirection || 'ASC',
             };
             const data = await getPolicyPipelineData({ params: params });
             const formattedData = data.map((policy) => {
@@ -429,6 +434,12 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         
         // Clear persisted filters
         this.clearPersistedFilters();
+        
+        // Reset table sort state
+        const tableComponent = this.template.querySelector('c-ri-_-policy-pipeline-table');
+        if (tableComponent) {
+            tableComponent.resetSortState();
+        }
         
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
@@ -657,5 +668,23 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         } catch (error) {
             console.error('Error clearing persisted filters:', error);
         }
+    }
+
+    /**
+     * @description Handles sorting changes from the sorting component
+     * @param {Event} event - The event object containing sort details
+     */
+    async handleSortChange(event) {
+        // Update filters with new sorting parameters
+        this.filters = {
+            ...this.filters,
+            sortBy: event.detail.sortBy,
+            sortDirection: event.detail.sortDirection,
+            isUserInitiatedSort: true // Mark as user-initiated sorting
+        };
+        
+        // Reset to first page when sorting changes
+        this.pageNumber = 1;
+        await this.init();
     }
 }
