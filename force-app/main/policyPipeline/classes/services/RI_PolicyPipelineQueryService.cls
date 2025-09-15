@@ -48,7 +48,16 @@ public with sharing class RI_PolicyPipelineQueryService {
             params.initialPremiumMaximumFilter
         );
         queryStr += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
-        queryStr += ' ORDER BY Tag_Priority__c ASC, CreatedDate DESC';
+
+        // Handle sorting based on user intent
+        if (!params.isUserInitiatedSort && params.sortBy == 'Tag_Priority__c' && params.sortDirection == 'ASC') {
+            // This is the initial load - add secondary sort
+            queryStr += ' ORDER BY Tag_Priority__c ASC, CreatedDate DESC';
+        } else {
+            // This is user-initiated sorting - no secondary sort
+            queryStr += ' ORDER BY ' + params.sortBy + ' ' + params.sortDirection;
+        }
+
         queryStr += ' LIMIT :limitSize OFFSET :offsetSize';
 
         // Execute the query

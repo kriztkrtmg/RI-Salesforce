@@ -17,7 +17,7 @@
         <div style={tableHeightStyle} class="slds-is-relative">
             <c-ri-_-policy-pipeline-datatable key-field="Id" data={processedPolicies} columns={columns} show-row-number-column
                 enable-infinite-loading onloadmore={handleLoadMore} onrowselection={handleRowSelection}
-                onactionevent={handleActionEvent}></c-ri-_-policy-pipeline-datatable>
+                onactionevent={handleActionEvent} onsort={handleSort} sorted-by={sortBy} sorted-direction={sortDirection}></c-ri-_-policy-pipeline-datatable>
 
             <template if:true={isAppending}>
                 <div class="slds-p-around_x-small slds-align_absolute-center" style="padding-top: 15px;">

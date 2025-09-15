@@ -37,7 +37,13 @@ public with sharing class RI_RenewalPipelineQueryService {
         queryBuilder.addAllFilters(params);
 
         queryBuilder.addUserAccessFilter()
-            .addOrderBy('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c ASC')
+            .addOrderBy(
+                RI_PipelineSortingUtils.buildOrderByClause(
+                    params.sortBy,
+                    params.sortDirection,
+                    RI_PipelineSortingUtils.PipelineType.RENEWAL
+                )
+            )
             .addPagination(params.limitSize, params.offsetSize);
 
         // Execute query and return results
