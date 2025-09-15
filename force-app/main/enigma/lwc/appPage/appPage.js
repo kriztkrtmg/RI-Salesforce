@@ -10,6 +10,7 @@ export default class AppPage extends LightningElement {
     @track selectedCarrierCode = '';
     @track selectedCarrierLogoUrl = '';
     @track selectedCarrierLoginSet = false;
+    @track selectedCarrierUrl = '';
     @api agentId = USER_ID; // Default to current user if not provided
     
     @track selectedCarrier;// holds the selected carrier object
@@ -35,6 +36,7 @@ export default class AppPage extends LightningElement {
         this.selectedCarrierName = selectedCarrier.carrierName;
         this.selectedCarrierCode = selectedCarrier.carrierCode;
         this.selectedCarrierLogoUrl = selectedCarrier.carrierLogoUrl;
+        this.selectedCarrierUrl = selectedCarrier.carrierLoginUrl || selectedCarrier.carrierUrl || '';
         this.selectedCarrierLoginSet = isLoginSet;
         this.selectedCarrier = selectedCarrier;
         this.showLoginContainer = true;
@@ -187,12 +189,40 @@ export default class AppPage extends LightningElement {
         this.dispatchEvent(toast);
     }
 
+    get carrierUrlFormatted() {
+        if (!this.selectedCarrierUrl) return null;
+        return this.selectedCarrierUrl.startsWith('http') ? this.selectedCarrierUrl : `https://${this.selectedCarrierUrl}`;
+    }
+
+    get isExternalLinkDisabled() {
+        return !this.selectedCarrierUrl || this.selectedCarrierUrl.trim() === '';
+    }
+
+    get externalLinkHref() {
+        if (this.isExternalLinkDisabled) {
+            return 'javascript:void(0);';
+        }
+        return this.carrierUrlFormatted;
+    }
+
+    handleExternalLinkClick(event) {
+        if (this.isExternalLinkDisabled) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'No Website Available',
+                message: `${this.selectedCarrierName} does not have a website configured.`,
+                variant: 'warning'
+            }));
+        }
+    }
+
     get loginStatusText() {
         return this.selectedCarrierLoginSet ? 'Login Set' : 'Login Required';
     }
 
     get loginStatusClass() {
         const baseClass = this.selectedCarrierLoginSet ? 'slds-badge slds-theme_success' : 'slds-badge slds-theme_warning';
-        return `${baseClass} slds-m-left_small`;
+        return `${baseClass} login-status-badge`;
     }
 }
