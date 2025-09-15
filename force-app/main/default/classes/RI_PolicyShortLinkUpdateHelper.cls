@@ -22,7 +22,16 @@ public with sharing class RI_PolicyShortLinkUpdateHelper {
             }
         }
 
-        retrieveAndUpdateShortLinksForPolicies(policyIds);
+        if (!policyIds.isEmpty()) {
+            // Check if we're in a batch context
+            if (System.isBatch() || System.isScheduled()) {
+                // Use Queueable for batch/scheduled contexts
+                System.enqueueJob(new PolicyShortLinkUpdateQueueable(policyIds));
+            } else {
+                // Use Future method for normal contexts
+                retrieveAndUpdateShortLinksForPolicies(policyIds);
+            }
+        }
     }
 
     /**
@@ -31,9 +40,26 @@ public with sharing class RI_PolicyShortLinkUpdateHelper {
      */
     @Future(callout=true)
     private static void retrieveAndUpdateShortLinksForPolicies(List<Id> recordIds) {
-        List<VRNA__Policy__c> recordsToUpdate = new List<VRNA__Policy__c>();
+        processShortLinkUpdates(recordIds);
+    }
 
-        for (Id recordId : recordIds) {
+    /**
+     * @description Processes short link updates for the given policy IDs
+     * @param recordIds List of policy IDs
+     */
+    public static void processShortLinkUpdates(List<Id> recordIds) {
+        // Limit to 50 records per transaction to avoid callout limits
+        // Salesforce allows up to 100 callouts per transaction, so 50 provides a safe buffer
+        final Integer maxRecordsPerBatch = 50;
+
+        List<VRNA__Policy__c> recordsToUpdate = new List<VRNA__Policy__c>();
+        List<Id> remainingIds = new List<Id>();
+
+        // Process up to maxRecordsPerBatch records in this transaction
+        Integer recordsToProcess = Math.min(recordIds.size(), maxRecordsPerBatch);
+
+        for (Integer i = 0; i < recordsToProcess; i++) {
+            Id recordId = recordIds[i];
             String longUrl = BASE_URL + 'login?redirect_url=/app/renewal-summary/' + recordId + '&utm_source=sms';
             try {
                 RI_TinyUrlService.TinyUrlResponse response = RI_TinyUrlService.createShortUrl(longUrl, DOMAIN, TAG);
@@ -51,6 +77,15 @@ public with sharing class RI_PolicyShortLinkUpdateHelper {
             }
         }
 
+        // If there are more records to process, queue another job
+        if (recordIds.size() > maxRecordsPerBatch) {
+            for (Integer i = maxRecordsPerBatch; i < recordIds.size(); i++) {
+                remainingIds.add(recordIds[i]);
+            }
+            System.enqueueJob(new PolicyShortLinkUpdateQueueable(remainingIds));
+        }
+
+        // Update the processed records
         if (!recordsToUpdate.isEmpty() && Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
             update recordsToUpdate;
         }

@@ -17,7 +17,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             'Account & Policy Details',
             'Billing Details',
             'Manage Documents',
-            'Submission Summary'
+            'Summary'
         ];
     }
 
@@ -40,7 +40,8 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             stepNumber: index + 1,
             isActive: index <= this.currentStepIndex,
             isCurrent: index === this.currentStepIndex,
-            isCompleted: index < this.currentStepIndex
+            isCompleted: index < this.currentStepIndex,
+            isLast: index === this.stepNames.length - 1
         }));
     }
 
