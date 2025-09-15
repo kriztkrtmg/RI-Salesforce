@@ -24,6 +24,15 @@ export default class RenewalPipelineTable extends LightningElement {
     };
     @track actionRow;
     @track selectedPolicies = [];
+
+    @track sortBy;
+    @track sortDirection;
+    
+    @api
+    resetSortState() {
+        this.sortBy = '';
+        this.sortDirection = 'asc';
+    }
     
     get tableHeightStyle() {
         return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 550px)'}; position: relative;`;
@@ -69,6 +78,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 fieldName: 'tagValue',
                 type: 'customTag',
                 initialWidth: 160,
+                sortable: true,
                 typeAttributes: {
                     tagValue: { fieldName: 'tagValue' }
                 },
@@ -79,6 +89,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 fieldName: 'VRNA__Status__c',
                 type: 'customStage',
                 initialWidth: 160,
+                sortable: true,
                 typeAttributes: {
                     stageValue: { fieldName: 'VRNA__Status__c' }
                 },
@@ -90,17 +101,18 @@ export default class RenewalPipelineTable extends LightningElement {
                 type: 'url',
                 wrapText: true,
                 initialWidth: 200,
+                sortable: true,
                 typeAttributes: { label: { fieldName: 'name' }, target: '_self' }
             },
             { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
-            { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text' },
+            { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
             {
-                label: 'Expiring Premium', fieldName: 'priorExpiredPolicyPremium', type: 'currency', cellAttributes: {
+                label: 'Expiring Premium', fieldName: 'priorExpiredPolicyPremium', type: 'currency', sortable: true, cellAttributes: {
                     alignment: 'left'
                 }
             },
             {
-                label: 'Renewal Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes: {
+                label: 'Renewal Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, cellAttributes: {
                     alignment: 'left'
                 }
             },
@@ -127,6 +139,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 label: 'Carrier',
                 fieldName: 'carrierDisplay',
                 type: 'carrierLink', // custom type for hyperlink logic
+                sortable: true,
                 typeAttributes: {
                     carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
                     carrierDisplay: { fieldName: 'carrierDisplay' },
@@ -344,5 +357,35 @@ export default class RenewalPipelineTable extends LightningElement {
                 variant
             })
         );
+    }
+
+    /**
+     * @description Handles sort events from the Lightning Data Table
+     * @param {Event} event - The sort event from the data table
+     */
+    handleSort(event) {
+        const { fieldName, sortDirection } = event.detail;
+        
+        // Map field names to actual database field names for server-side sorting
+        const fieldMapping = {
+            'tagValue': 'Renewal_Stage__c',
+            'policyLink': 'Name',
+            'priorExpiredPolicyExpirationDate': 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
+            'priorExpiredPolicyPremium': 'VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c',
+            'carrierDisplay': 'VRNA__Billing_Company__r.Name',
+        };
+        
+        const mappedField = fieldMapping[fieldName] || fieldName;
+        
+        this.sortBy = fieldName;
+        this.sortDirection = sortDirection;
+        // Dispatch sort event to parent component
+        const sortEvent = new CustomEvent('sortchange', {
+            detail: {
+                sortBy: mappedField,
+                sortDirection: sortDirection
+            }
+        });
+        this.dispatchEvent(sortEvent);
     }
 }
