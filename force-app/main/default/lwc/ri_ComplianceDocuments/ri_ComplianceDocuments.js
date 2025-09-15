@@ -7,12 +7,20 @@ import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSyn
 import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
 import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
 import deleteDocument from '@salesforce/apex/RI_VDocAPIService.deleteDocument';
+import getSubmissions from '@salesforce/apex/RI_DocuSealSubmissionController.getSubmissionsNonCacheable';
 
 export default class Ri_ComplianceDocuments extends LightningElement {
   @api account;
   @api policy;
   @api isSubmitting;
   @api showBackButton = false;
+
+  connectedCallback() {
+    // Always refresh eSign submissions when component loads
+    if (this.policy && this.policy.Id) {
+      this.refreshESignSubmissions();
+    }
+  }
 
   // Base document requirements from Apex
   // Type: Array<{
@@ -46,12 +54,16 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   // }>
   @track requestedDocuments = [];
 
-  // Documents requested via E-Sign
+  // Documents requested via E-Sign (legacy - for current session only)
   // Type: Array<{
   //   _tempId: string,      // _tempId from documentRequirements
   //   requestDate: string   // Date when requested (YYYY-MM-DD format)
   // }>
   @track eSignRequestedDocuments = [];
+
+  // Actual eSign submissions from database
+  // Type: Map<string, ESignSubmissionWrapper> - key is document type name
+  @track eSignSubmissions = new Map();
 
   // Additional documents requested (not from document requirements)
   // Type: Array<{
@@ -85,7 +97,9 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       UPLOADING: 'uploading',
       UPLOADED: 'uploaded',
       REQUESTED: 'requested',
-      ESIGN_REQUESTED: 'esign_requested'
+      ESIGN_REQUESTED: 'esign_requested',
+      DECLINED: 'declined',
+      CANCELLED: 'cancelled'
     };
   }
 
@@ -166,6 +180,27 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     }
   }
 
+
+  // Process eSign submissions data (extracted for reuse)
+  processESignSubmissions(data) {
+    // Group by Document_Type__c and keep only the latest record for each type
+    const submissionsByType = new Map();
+
+    data.forEach(submission => {
+      const docType = submission.Document_Type__c;
+      const existingSubmission = submissionsByType.get(docType);
+
+      if (!existingSubmission || submission.CreatedDate > existingSubmission.CreatedDate) {
+        submissionsByType.set(docType, submission);
+      }
+    });
+
+    this.eSignSubmissions = submissionsByType;
+
+    // Force reactivity update
+    this.eSignSubmissions = new Map(this.eSignSubmissions);
+  }
+
   // Main aggregator - combines all state sources
   // Returns: Array<{
   //   // All properties from documentRequirements
@@ -206,8 +241,10 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         isUploading: status === this.STATUS.UPLOADING,
         isUploaded: status === this.STATUS.UPLOADED,
         isRequested: status === this.STATUS.REQUESTED,
-        // Keep the original isESignRequested value from Document_Mapper__c
-        // isESignRequested: status === this.STATUS.ESIGN_REQUESTED, // This was wrong!
+        // isESignRequested should be based on document requirements, not current status
+        isESignRequested: doc.isESignRequested,
+        // Show action buttons for pending, declined, or eSign requested statuses
+        showActionButtons: this.shouldShowActionButtons(status),
 
         // Additional metadata
         uploadedFile: this.getUploadedFileForDocument(doc),
@@ -435,12 +472,31 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       return this.STATUS.UPLOADING;
     }
 
-    if (this.requestedDocuments.some(reqDoc => reqDoc._tempId === doc._tempId)) {
-      return this.STATUS.REQUESTED;
+    // Check for actual eSign submissions from database first
+    const eSignSubmission = this.eSignSubmissions.get(doc.name);
+
+    if (eSignSubmission) {
+      if (eSignSubmission.Status__c === 'Completed') {
+        return this.STATUS.UPLOADED;
+      } else if (eSignSubmission.Status__c === 'Declined') {
+        return this.STATUS.DECLINED;
+      } else if (eSignSubmission.Status__c === 'Cancelled') {
+        return this.STATUS.CANCELLED;
+      } else if (eSignSubmission.Status__c === 'Submitted' ||
+                 eSignSubmission.Status__c === 'Sent' ||
+                 eSignSubmission.Status__c === 'Awaiting' ||
+                 eSignSubmission.Status__c === 'Viewed') {
+        return this.STATUS.ESIGN_REQUESTED;
+      }
     }
 
+    // Fallback to legacy session-based tracking
     if (this.eSignRequestedDocuments.some(esignDoc => esignDoc._tempId === doc._tempId)) {
       return this.STATUS.ESIGN_REQUESTED;
+    }
+
+    if (this.requestedDocuments.some(reqDoc => reqDoc._tempId === doc._tempId)) {
+      return this.STATUS.REQUESTED;
     }
 
     if (this.uploadedDocuments && this.uploadedDocuments.length > 0) {
@@ -483,13 +539,28 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       }
     }
 
+    // Check for actual eSign submissions from database first
+    const eSignSubmission = this.eSignSubmissions.get(doc.name);
+    if (eSignSubmission) {
+      // Use the most recent date available
+      if (eSignSubmission.Completed_At__c) {
+        return this.formatDateForDisplay(eSignSubmission.Completed_At__c);
+      } else if (eSignSubmission.Declined_At__c) {
+        return this.formatDateForDisplay(eSignSubmission.Declined_At__c);
+      } else if (eSignSubmission.Sent_At__c) {
+        return this.formatDateForDisplay(eSignSubmission.Sent_At__c);
+      } else if (eSignSubmission.CreatedDate) {
+        return this.formatDateForDisplay(eSignSubmission.CreatedDate);
+      }
+    }
+
     // Check if document was requested via document request
     const requestedDoc = this.requestedDocuments.find(reqDoc => reqDoc._tempId === doc._tempId);
     if (requestedDoc) {
       return this.formatDateForDisplay(requestedDoc.requestDate);
     }
 
-    // Check if document was requested via e-sign
+    // Fallback to legacy session-based eSign tracking
     const esignDoc = this.eSignRequestedDocuments.find(esignDoc => esignDoc._tempId === doc._tempId);
     if (esignDoc) {
       return this.formatDateForDisplay(esignDoc.requestDate);
@@ -508,6 +579,10 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         return 'status-esign-requested';
       case this.STATUS.UPLOADING:
         return 'status-uploading';
+      case this.STATUS.DECLINED:
+        return 'status-declined';
+      case this.STATUS.CANCELLED:
+        return 'status-cancelled';
       default:
         return 'status-pending';
     }
@@ -523,20 +598,33 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         return 'E-Sign Requested';
       case this.STATUS.UPLOADING:
         return 'Uploading...';
+      case this.STATUS.DECLINED:
+        return 'Declined';
+      case this.STATUS.CANCELLED:
+        return 'Cancelled';
       default:
         return '';
     }
   }
 
+  shouldShowActionButtons(status) {
+    // Show action buttons for pending, declined, or cancelled statuses
+    // Don't show for eSign requested (already sent) or uploaded (completed)
+    return status === this.STATUS.PENDING ||
+           status === this.STATUS.DECLINED ||
+           status === this.STATUS.CANCELLED;
+  }
+
   /**
-   * Formats a date string consistently for display
-   * @param {string} dateString - Date string to format
+   * Formats a date string or DateTime consistently for display
+   * @param {string|DateTime} dateInput - Date string or DateTime to format
    * @returns {string} Formatted date string
    */
-  formatDateForDisplay(dateString) {
-    if (!dateString) return '';
+  formatDateForDisplay(dateInput) {
+    if (!dateInput) return '';
 
-    const date = new Date(dateString);
+    // Handle both string and DateTime objects
+    const date = typeof dateInput === 'string' ? new Date(dateInput) : new Date(dateInput);
     return date.toLocaleDateString('en-US', {
       day: '2-digit',
       month: 'short',
@@ -627,7 +715,6 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         uploadDate: new Date().toISOString()
       };
 
-
       this.uploadedDocuments = [...(this.uploadedDocuments || []), uploadedDoc];
       this.uploadingDocuments = this.uploadingDocuments.filter(id => id !== tempId);
 
@@ -692,7 +779,6 @@ export default class Ri_ComplianceDocuments extends LightningElement {
             doc._tempId !== documentId
           );
         }
-
         this.showToast('Success', 'Document deleted successfully', 'success');
 
       } catch (error) {
@@ -832,18 +918,19 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     this.dispatchEvent(event);
   }
 
-  handleESignRequested(event) {
+  async handleESignRequested(event) {
       const { success, documentType, error } = event.detail;
 
       if (success) {
-          this.updateDocumentStatusToESignRequested(documentType);
+          await this.updateDocumentStatusToESignRequested(documentType);
+          this.refreshESignSubmissions();
           this.showToast('Success', `E-Sign request sent successfully`, 'success');
       } else {
           this.showToast('Error', `E-sign request failed: ${error}`, 'error');
       }
   }
 
-  updateDocumentStatusToESignRequested(documentType) {
+  async updateDocumentStatusToESignRequested(documentType) {
       const doc = this.documentRequirements.find(doc =>
           doc.name === documentType
       );
@@ -854,6 +941,17 @@ export default class Ri_ComplianceDocuments extends LightningElement {
               _tempId: doc._tempId,
               requestDate: requestDate
           }];
+      }
+  }
+
+
+  // Method to refresh eSign submissions
+  async refreshESignSubmissions() {
+      try {
+          const submissions = await getSubmissions({ parentId: this.policy.Id });
+          this.processESignSubmissions(submissions);
+      } catch (error) {
+          console.error('Error refreshing eSign submissions:', error);
       }
   }
 
@@ -904,10 +1002,4 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     }));
   }
 
-  handleNext() {
-    // Dispatch save and continue event to parent
-    this.dispatchEvent(new CustomEvent('completed', {
-      detail: {}
-    }));
-  }
 }
