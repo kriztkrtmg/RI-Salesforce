@@ -79,7 +79,7 @@ export default class RiUwOwnerField extends LightningElement {
         
         try {
             // Try to sync the current owner with UW_Owner__c
-            const synced = await syncCurrentOwner({ recordId: this.recordId });
+            await syncCurrentOwner({ recordId: this.recordId });
             
             // Always refresh the UW Owner data after sync attempt
             await refreshApex(this.wiredUWOwner);

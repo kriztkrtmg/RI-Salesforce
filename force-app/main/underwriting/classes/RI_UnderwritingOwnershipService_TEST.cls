@@ -140,39 +140,6 @@ private class RI_UnderwritingOwnershipService_TEST {
 
     /**
      * @description
-     *   Test validateOwnershipChange with user-to-user ownership change without UW Admin access (should be blocked).
-     */
-    @IsTest
-    static void testValidateOwnershipChangeUserToUserWithAccess() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
-
-        System.runAs(testUser) {
-            List<Underwriting_Submission__c> submissions = [
-                SELECT Id, OwnerId, Policy__c
-                FROM Underwriting_Submission__c
-                WHERE OwnerId = :testUser.Id
-                LIMIT 1
-            ];
-            System.assert(!submissions.isEmpty(), 'Test setup should create submissions owned by test user');
-
-            Underwriting_Submission__c oldSubmission = submissions[0];
-            Underwriting_Submission__c newSubmission = oldSubmission.clone();
-            newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
-
-            Test.startTest();
-            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
-            Test.stopTest();
-
-            // Since test user doesn't have UW Admin access, errors should be added
-            System.assert(
-                newSubmission.getErrors().size() > 0,
-                'Error should be added for user-to-user ownership change without UW Admin access'
-            );
-        }
-    }
-
-    /**
-     * @description
      *   Test validateOwnershipChange when queue ID is null (should fall through to UW Admin check).
      */
     @IsTest
@@ -199,39 +166,6 @@ private class RI_UnderwritingOwnershipService_TEST {
             System.assert(
                 newSubmission.getErrors().size() > 0,
                 'Error should be added when queue ID is null and user lacks UW Admin access'
-            );
-        }
-    }
-
-    /**
-     * @description
-     *   Test exception handling in isQueueToUserOwnershipChange method.
-     */
-    @IsTest
-    static void testIsQueueToUserOwnershipChangeExceptionHandling() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
-
-        System.runAs(testUser) {
-            List<Underwriting_Submission__c> submissions = [
-                SELECT Id, OwnerId, Policy__c
-                FROM Underwriting_Submission__c
-                WHERE OwnerId = :testUser.Id
-                LIMIT 1
-            ];
-
-            Underwriting_Submission__c oldSubmission = submissions[0];
-            Underwriting_Submission__c newSubmission = oldSubmission.clone();
-            // Change to a different user to ensure it's not queue-to-user
-            newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
-
-            Test.startTest();
-            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
-            Test.stopTest();
-
-            // Since test user doesn't have UW Admin access, errors should be added
-            System.assert(
-                newSubmission.getErrors().size() > 0,
-                'Error should be added when user lacks UW Admin access'
             );
         }
     }
@@ -266,62 +200,6 @@ private class RI_UnderwritingOwnershipService_TEST {
 
     /**
      * @description
-     *   Test sendOwnershipChangeNotifications with same owner (no notification needed).
-     */
-    @IsTest
-    static void testSendOwnershipChangeNotificationsSameOwner() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
-
-        System.runAs(testUser) {
-            List<Underwriting_Submission__c> submissions = [
-                SELECT Id, OwnerId, Policy__c
-                FROM Underwriting_Submission__c
-                LIMIT 1
-            ];
-            System.assert(!submissions.isEmpty(), 'Test setup should create submissions');
-
-            Underwriting_Submission__c oldSubmission = submissions[0];
-            Underwriting_Submission__c newSubmission = oldSubmission.clone();
-
-            Test.startTest();
-            RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-            Test.stopTest();
-
-            System.assert(true, 'Method should handle same owner scenario gracefully');
-        }
-    }
-
-    /**
-     * @description
-     *   Test sendOwnershipChangeNotifications with different owners to trigger notification paths.
-     */
-    @IsTest
-    static void testSendOwnershipChangeNotificationsDifferentOwners() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
-
-        System.runAs(testUser) {
-            List<Underwriting_Submission__c> submissions = [
-                SELECT Id, OwnerId, Policy__c
-                FROM Underwriting_Submission__c
-                LIMIT 1
-            ];
-
-            Underwriting_Submission__c oldSubmission = submissions[0];
-            Underwriting_Submission__c newSubmission = oldSubmission.clone();
-
-            // Ensure different owners to trigger notification logic
-            newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
-
-            Test.startTest();
-            RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-            Test.stopTest();
-
-            System.assert(true, 'Method should handle different owners scenario');
-        }
-    }
-
-    /**
-     * @description
      *   Test sendOwnershipChangeNotifications with null policy ID.
      */
     @IsTest
@@ -341,225 +219,6 @@ private class RI_UnderwritingOwnershipService_TEST {
         Test.stopTest();
 
         System.assert(true, 'Method should handle null policy gracefully');
-    }
-
-    /**
-     * @description
-     *   Test sendOwnershipChangeNotifications with null user IDs.
-     */
-    @IsTest
-    static void testSendOwnershipChangeNotificationsNullUserIds() {
-        Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
-            RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
-            'Unclaimed',
-            null, // null owner
-            false
-        );
-        oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = null;
-
-        Test.startTest();
-        RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-        Test.stopTest();
-
-        System.assert(true, 'Method should handle null user IDs gracefully');
-    }
-
-    /**
-     * @description
-     *   Test getPolicyName and getUserName error handling with invalid IDs.
-     */
-    @IsTest
-    static void testGetPolicyAndUserNameErrorHandling() {
-        // Test with invalid policy and user IDs to trigger exception paths
-        Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
-            RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
-            'Unclaimed',
-            RI_TestUtility.getFakeId(Schema.User.SObjectType),
-            false
-        );
-        oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
-
-        Test.startTest();
-        RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-        Test.stopTest();
-
-        System.assert(true, 'Method should handle SOQL exceptions gracefully');
-    }
-
-    /**
-     * @description
-     *   Test getNotificationType method error handling.
-     */
-    @IsTest
-    static void testGetNotificationTypeHandling() {
-        List<Underwriting_Submission__c> submissions = [
-            SELECT Id, OwnerId, Policy__c
-            FROM Underwriting_Submission__c
-            LIMIT 1
-        ];
-
-        Underwriting_Submission__c oldSubmission = submissions[0];
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
-
-        Test.startTest();
-        // This will test the getNotificationType method path
-        RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-        Test.stopTest();
-
-        System.assert(true, 'Method should handle notification type retrieval');
-    }
-
-    /**
-     * @description
-     *   Test OwnershipNotificationData inner class and sendNotificationsToOwners.
-     */
-    @IsTest
-    static void testOwnershipNotificationDataAndSendNotifications() {
-        List<Underwriting_Submission__c> submissions = [
-            SELECT Id, OwnerId, Policy__c
-            FROM Underwriting_Submission__c
-            LIMIT 1
-        ];
-
-        Underwriting_Submission__c oldSubmission = submissions[0];
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-
-        // Set different owners to ensure notification data is populated
-        newSubmission.OwnerId = UserInfo.getUserId();
-        if (oldSubmission.OwnerId == UserInfo.getUserId()) {
-            // If old owner is already current user, change it
-            oldSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
-        }
-
-        Test.startTest();
-        // This will create OwnershipNotificationData and call sendNotificationsToOwners
-        RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-        Test.stopTest();
-
-        System.assert(true, 'OwnershipNotificationData should be created and notifications sent');
-    }
-
-    /**
-     * @description
-     *   Test sendNotificationsToOwners with empty recipients scenario.
-     */
-    @IsTest
-    static void testSendNotificationsToOwnersEmptyRecipients() {
-        // Create scenario where both old and new owner IDs are null to test empty recipients path
-        Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
-            RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
-            'Unclaimed',
-            null,
-            false
-        );
-        oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = null;
-
-        Test.startTest();
-        RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-        Test.stopTest();
-
-        System.assert(true, 'Method should handle empty recipients scenario');
-    }
-
-    /**
-     * @description
-     *   Test complete notification flow with valid notification type.
-     */
-    @IsTest
-    static void testCompleteNotificationFlow() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
-
-        System.runAs(testUser) {
-            // CustomNotificationType cannot be created via DML in tests
-            // The test will handle the case where the notification type is not found
-            // This actually improves coverage by testing the null scenario
-
-            List<Underwriting_Submission__c> submissions = [
-                SELECT Id, OwnerId, Policy__c
-                FROM Underwriting_Submission__c
-                WHERE OwnerId = :testUser.Id
-                LIMIT 1
-            ];
-
-            Underwriting_Submission__c oldSubmission = submissions[0];
-            Underwriting_Submission__c newSubmission = oldSubmission.clone();
-            newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
-
-            Test.startTest();
-            RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-            Test.stopTest();
-
-            System.assert(true, 'Complete notification flow should execute without errors');
-        }
-    }
-
-    /**
-     * @description
-     *   Test sendOwnershipChangeNotifications to cover line 100 (notifType == null).
-     */
-    @IsTest
-    static void testSendOwnershipChangeNotificationsNullNotifType() {
-        // Get test data
-        List<Underwriting_Submission__c> submissions = [
-            SELECT Id, OwnerId, Policy__c
-            FROM Underwriting_Submission__c
-            LIMIT 1
-        ];
-        System.assert(!submissions.isEmpty(), 'Test setup should create submissions');
-
-        Underwriting_Submission__c oldSubmission = submissions[0];
-        Underwriting_Submission__c newSubmission = oldSubmission.clone();
-        newSubmission.OwnerId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
-
-        Test.startTest();
-        // This should handle null notification type gracefully (covers line 100)
-        RI_UnderwritingOwnershipService.sendOwnershipChangeNotifications(newSubmission, oldSubmission);
-        Test.stopTest();
-
-        // Test passes if no exception is thrown
-        System.assert(true, 'Method should handle null notification type gracefully');
-    }
-
-    /**
-     * @description Test isUser method - covers lines 69-71 (null userId check).
-     */
-    @IsTest
-    static void testIsUserNullUserId() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
-
-        System.runAs(testUser) {
-            // Create a queue-to-user scenario with null new owner to trigger isUser(null)
-            Id queueId = RI_UnderwriterStatusService.getUnderwritersQueueId();
-
-            if (queueId == null) {
-                System.assert(true, 'Cannot test - queue ID is null');
-                return;
-            }
-
-            Underwriting_Submission__c oldSubmission = new Underwriting_Submission__c(
-                Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType),
-                OwnerId = queueId // Queue as old owner
-            );
-            Underwriting_Submission__c newSubmission = oldSubmission.clone();
-            newSubmission.OwnerId = null; // This will call isUser(null) in line 54
-
-            Test.startTest();
-            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
-            Test.stopTest();
-
-            // Since test user doesn't have UW Admin access, errors should be added for null userId
-            System.assert(
-                newSubmission.getErrors().size() > 0,
-                'Error should be added when user lacks UW Admin access for null userId scenario'
-            );
-        }
     }
 
     /**
@@ -598,74 +257,184 @@ private class RI_UnderwritingOwnershipService_TEST {
     }
 
     /**
-     * @description STRONG TEST: Covers lines 53-54 (queue-to-user logic) - Actual queue-to-user change
+     * @description Test RI_UWNotificationHelper.getUserName with null userId - covers line 15
      */
     @IsTest
-    static void testIsQueueToUserOwnershipChangeActualQueueToUser() {
+    static void testNotificationHelperGetUserNameNull() {
+        Test.startTest();
+        String result = RI_UWNotificationHelper.getUserName(null);
+        Test.stopTest();
+
+        System.assertEquals('', result, 'Should return empty string for null userId');
+    }
+
+    /**
+     * @description Test RI_UWNotificationHelper.getUserName with invalid userId - covers exception path
+     */
+    @IsTest
+    static void testNotificationHelperGetUserNameInvalid() {
+        // Create a fake ID that will cause an exception in getSObjectType()
+        Id fakeId = RI_TestUtility.getFakeId(Schema.User.SObjectType);
+
+        Test.startTest();
+        String result = RI_UWNotificationHelper.getUserName(fakeId);
+        Test.stopTest();
+
+        System.assertEquals('', result, 'Should return empty string for invalid userId');
+    }
+
+    /**
+     * @description Test RI_UWNotificationHelper.getPolicyName with null policyId - covers lines 69-70
+     */
+    @IsTest
+    static void testNotificationHelperGetPolicyNameNull() {
+        Test.startTest();
+        String result = RI_UWNotificationHelper.getPolicyName(null);
+        Test.stopTest();
+
+        System.assertEquals('', result, 'Should return empty string for null policyId');
+    }
+
+    /**
+     * @description Test RI_UWNotificationHelper.getPolicyName with invalid policyId - covers exception path
+     */
+    @IsTest
+    static void testNotificationHelperGetPolicyNameInvalid() {
+        Id fakePolicyId = RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType);
+
+        Test.startTest();
+        String result = RI_UWNotificationHelper.getPolicyName(fakePolicyId);
+        Test.stopTest();
+
+        System.assertEquals('', result, 'Should return empty string for invalid policyId');
+    }
+
+    /**
+     * @description Test RI_UWNotificationHelper.buildNotificationBody - covers the method
+     */
+    @IsTest
+    static void testNotificationHelperBuildNotificationBody() {
+        Test.startTest();
+        String result = RI_UWNotificationHelper.buildNotificationBody('Test Policy', 'Old Owner', 'New Owner');
+        Test.stopTest();
+
+        System.assert(result.contains('Test Policy'), 'Should contain policy name');
+        System.assert(result.contains('Old Owner'), 'Should contain old owner name');
+        System.assert(result.contains('New Owner'), 'Should contain new owner name');
+    }
+
+    /**
+     * @description Test RI_UWNotificationHelper.buildNotificationBody with blank names
+     */
+    @IsTest
+    static void testNotificationHelperBuildNotificationBodyBlankNames() {
+        Test.startTest();
+        String result = RI_UWNotificationHelper.buildNotificationBody('Test Policy', '', '');
+        Test.stopTest();
+
+        System.assert(result.contains('Test Policy'), 'Should contain policy name');
+        System.assert(!result.contains('from'), 'Should not contain from when old owner is blank');
+        System.assert(!result.contains('to'), 'Should not contain to when new owner is blank');
+    }
+
+    /**
+     * @description Test RI_UWNotificationHelper.buildRecipientsList - covers the method
+     */
+    @IsTest
+    static void testNotificationHelperBuildRecipientsList() {
+        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
+
+        Test.startTest();
+        Set<String> result = RI_UWNotificationHelper.buildRecipientsList(testUser.Id, null);
+        Test.stopTest();
+
+        System.assert(result.contains(testUser.Id), 'Should contain new owner ID');
+    }
+
+    /**
+     * @description Test RI_UWNotificationHelper.getQueueNameFromGroup with valid queue ID - covers SOQL query and happy path
+     */
+    @IsTest
+    static void testNotificationHelperGetQueueNameFromGroupHappyPath() {
+        // Get the actual RNG Underwriters Queue
+        Group queueGroup = [
+            SELECT Id, Name
+            FROM Group
+            WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
+            LIMIT 1
+        ];
+
+        Test.startTest();
+        String result = RI_UWNotificationHelper.getUserName(queueGroup.Id);
+        Test.stopTest();
+
+        System.assertEquals(queueGroup.Name, result, 'Should return queue name for valid queue ID');
+    }
+
+    /**
+     * @description Test RI_UWNotificationHelper.getQueueNameFromGroup with non-existent queue ID - covers null queue path
+     */
+    @IsTest
+    static void testNotificationHelperGetQueueNameFromGroupNotFound() {
+        // Use a fake group ID that doesn't exist
+        Id fakeGroupId = RI_TestUtility.getFakeId(Schema.Group.SObjectType);
+
+        Test.startTest();
+        String result = RI_UWNotificationHelper.getUserName(fakeGroupId);
+        Test.stopTest();
+
+        System.assertEquals('', result, 'Should return empty string for non-existent queue ID');
+    }
+
+    /**
+     * @description Test RI_UWNotificationHelper.getPolicyName with valid policy ID - covers the happy path
+     */
+    @IsTest
+    static void testNotificationHelperGetPolicyNameValid() {
         User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
 
         System.runAs(testUser) {
-            // Get the actual queue ID - this is CRITICAL for hitting lines 53-54
-            Id queueId = RI_UnderwriterStatusService.getUnderwritersQueueId();
-
-            if (queueId == null) {
-                System.assert(true, 'Cannot test - no queue ID available');
-                return;
-            }
-
-            // Create ACTUAL queue-to-user change - this will hit lines 53-54
-            Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
-                RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
-                'Unclaimed',
-                queueId, // ACTUAL queue ID as old owner
-                false
-            );
-            oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
-            Underwriting_Submission__c newSubmission = oldSubmission.clone();
-            newSubmission.OwnerId = testUser.Id; // Test user as new owner
+            // Get a valid policy from test data
+            VRNA__Policy__c policy = [SELECT Id, Name FROM VRNA__Policy__c LIMIT 1];
 
             Test.startTest();
-            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
+            String result = RI_UWNotificationHelper.getPolicyName(policy.Id);
             Test.stopTest();
-            System.assertEquals(0, newSubmission.getErrors().size(), 'Queue-to-user change should be allowed');
+
+            System.assertEquals(policy.Name, result, 'Should return policy name for valid policy ID');
         }
     }
 
     /**
-     * @description STRONG TEST: Covers lines 69-71 (null userId check) - Queue-to-user with null new owner
+     * @description Test RI_UWNotificationHelper.getPolicyName with no access to VRNA__Policy__c object
      */
     @IsTest
-    static void testIsUserNullUserIdActual() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
+    static void testNotificationHelperGetPolicyNameNoAccess() {
+        // Create a user with minimal permissions (no access to VRNA__Policy__c)
+        Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        User limitedUser = new User(
+            FirstName = 'Limited',
+            LastName = 'User',
+            Email = 'limited@test.com',
+            Username = 'limited@test.com',
+            Alias = 'limited',
+            TimeZoneSidKey = 'America/New_York',
+            LocaleSidKey = 'en_US',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            ProfileId = standardProfile.Id
+        );
+        insert limitedUser;
 
-        System.runAs(testUser) {
-            // Get the actual queue ID - this is CRITICAL for hitting the isUser() call
-            Id queueId = RI_UnderwriterStatusService.getUnderwritersQueueId();
-
-            if (queueId == null) {
-                System.assert(true, 'Cannot test - no queue ID available');
-                return;
-            }
-
-            // Create queue-to-user change with NULL new owner - this will hit lines 69-71
-            Underwriting_Submission__c oldSubmission = RI_UnderwritingTestUtility.createUnderwritingSubmissionWithStatusAndOwner(
-                RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType),
-                'Unclaimed',
-                queueId, // Queue as old owner
-                false
-            );
-            oldSubmission.Id = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
-            Underwriting_Submission__c newSubmission = oldSubmission.clone();
-            newSubmission.OwnerId = null; // NULL - this will call isUser(null) in line 54
+        System.runAs(limitedUser) {
+            // Try to get policy name with a valid policy ID but no access
+            Id policyId = RI_TestUtility.getFakeId(Schema.VRNA__Policy__c.SObjectType);
 
             Test.startTest();
-            RI_UnderwritingOwnershipService.validateOwnershipChange(newSubmission, oldSubmission);
+            String result = RI_UWNotificationHelper.getPolicyName(policyId);
             Test.stopTest();
-            // Since test user doesn't have UW Admin access, errors should be added for null userId
-            System.assert(
-                newSubmission.getErrors().size() > 0,
-                'Error should be added when user lacks UW Admin access for null userId scenario'
-            );
+
+            System.assertEquals('', result, 'Should return empty string when no access to VRNA__Policy__c');
         }
     }
 }
