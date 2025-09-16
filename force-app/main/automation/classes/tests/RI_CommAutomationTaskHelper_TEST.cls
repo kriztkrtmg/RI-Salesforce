@@ -78,7 +78,9 @@ private class RI_CommAutomationTaskHelper_TEST {
             Task_Priority__c = 'High',
             Assignee_Type__c = 'Primary Producer',
             Task_Description__c = 'Test task description',
-            Assignee_Queue__c = null
+            Assignee_Queue__c = null,
+            Due_Date_Literal__c = 'TODAY',
+            Dynamic_Days__c = 2
         );
         insert testTaskAuto;
     }
@@ -250,5 +252,9 @@ private class RI_CommAutomationTaskHelper_TEST {
 
         Task createdTask = createdTasks[0];
         System.assertEquals(producerUser.Id, createdTask.OwnerId, 'Task owner should be primary producer');
+
+        // Verify due date is set correctly (TODAY + 2 days)
+        Date expectedDueDate = Date.today().addDays(2);
+        System.assertEquals(expectedDueDate, createdTask.ActivityDate, 'Task due date should be TODAY + 2 days');
     }
 }

@@ -242,6 +242,9 @@ public with sharing class RI_CommAutomationSaveHelper {
         existingAutomation.Execution_Time__c = automationData.scheduleFrequency == 'Daily'
             ? RI_CommunicationAutomationUtils.parseDateTime(automationData.executionTime)
             : existingAutomation.Execution_Time__c;
+        existingAutomation.Next_Execution_Time__c = RI_CommunicationAutomationUtils.parseDateTime(
+            automationData.executionTime
+        );
         existingAutomation.Is_Active__c = Boolean.valueOf(automationData.isActive);
         existingAutomation.Description__c = automationData.description;
         existingAutomation.Where_Clause__c = automationData.whereClause;

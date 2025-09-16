@@ -115,7 +115,10 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                         Task_Type__c,
                         Task_Priority__c,
                         Assignee_Type__c,
-                        Assignee_Queue__c
+                        Assignee_Queue__c,
+                        Due_Date_Value__c,
+                        Due_Date_Literal__c,
+                        Dynamic_Days__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
@@ -275,7 +278,10 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                 Task_Type__c = taskAuto.Task_Type__c,
                 Task_Priority__c = taskAuto.Task_Priority__c,
                 Assignee_Type__c = taskAuto.Assignee_Type__c,
-                Assignee_Queue__c = taskAuto.Assignee_Queue__c
+                Assignee_Queue__c = taskAuto.Assignee_Queue__c,
+                Due_Date_Value__c = taskAuto.Due_Date_Value__c,
+                Due_Date_Literal__c = taskAuto.Due_Date_Literal__c,
+                Dynamic_Days__c = taskAuto.Dynamic_Days__c
             );
             relatedRecords.add(newTaskAuto);
         }

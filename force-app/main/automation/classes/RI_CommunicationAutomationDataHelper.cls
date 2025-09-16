@@ -21,121 +21,158 @@ public with sharing class RI_CommunicationAutomationDataHelper {
             ) {
                 return;
             }
-            // Delete existing related records
-            delete [SELECT Id FROM Email_Automation__c WHERE Communication_Automation__c = :automationId];
-            delete [SELECT Id FROM SMS_Automation__c WHERE Communication_Automation__c = :automationId];
-            delete [SELECT Id FROM Task_Automation__c WHERE Communication_Automation__c = :automationId];
 
-            // Create new related records
-            List<SObject> relatedRecords = new List<SObject>();
-
-            createEmailAutomation(automationData, automationId, relatedRecords);
-
-            createSMSAutomation(automationData, automationId, relatedRecords);
-
-            createTaskAutomation(automationData, automationId, relatedRecords);
-
-            // Insert related records
-            if (!relatedRecords.isEmpty()) {
-                insert relatedRecords;
-            }
+            // Update each automation type separately
+            updateEmailAutomations(automationId, automationData);
+            updateSMSAutomations(automationId, automationData);
+            updateTaskAutomations(automationId, automationData);
         } catch (Exception e) {
+            Logger.error('Error updating related automations: ' + e.getMessage(), e);
             return;
         }
     }
 
     /**
-     * @description Creates an email automation record
-     * @param automationData The automation data
+     * @description Updates email automation records
      * @param automationId The automation ID
-     * @param relatedRecords The list of related records
+     * @param automationData The automation data
      */
-    private static void createEmailAutomation(
-        RI_CommAutomationWrapperHelper.AutomationData automationData,
+    private static void updateEmailAutomations(
         String automationId,
-        List<SObject> relatedRecords
+        RI_CommAutomationWrapperHelper.AutomationData automationData
     ) {
         try {
-            // Email automation
-            if (automationData.enableEmail && String.isNotBlank(automationData.emailTemplateId)) {
-                Email_Automation__c emailAuto = new Email_Automation__c(
-                    Communication_Automation__c = automationId,
-                    Email_Template__c = automationData.emailTemplateId,
-                    Sender_Type__c = automationData.emailSenderType,
-                    Recipient_Type__c = automationData.emailRecipientType,
-                    Contact_Field__c = automationData.emailContactField
-                );
-                relatedRecords.add(emailAuto);
-            }
-        } catch (Exception e) {
-            return;
-        }
-    }
+            // Get existing email automation records
+            List<Email_Automation__c> existingEmails = [
+                SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
+                FROM Email_Automation__c
+                WHERE Communication_Automation__c = :automationId
+            ];
 
-    /**
-     * @description Creates an SMS automation record
-     * @param automationData The automation data
-     * @param automationId The automation ID
-     * @param relatedRecords The list of related records
-     */
-    private static void createSMSAutomation(
-        RI_CommAutomationWrapperHelper.AutomationData automationData,
-        String automationId,
-        List<SObject> relatedRecords
-    ) {
-        try {
-            // SMS automation
             if (
+                !existingEmails.isEmpty() &&
+                automationData.enableEmail &&
+                (String.isNotBlank(automationData.emailTemplateId) || String.isNotBlank(automationData.emailSenderType))
+            ) {
+                // Update existing Email_Automation__c
+                Email_Automation__c existingEmail = existingEmails[0];
+                RI_CommAutoRelatedRecordHandler.updateEmailAutomationFields(existingEmail, automationData);
+                update existingEmail;
+            } else if (
+                existingEmails.isEmpty() &&
+                automationData.enableEmail &&
+                (String.isNotBlank(automationData.emailTemplateId) || String.isNotBlank(automationData.emailSenderType))
+            ) {
+                // Create new Email_Automation__c
+                List<SObject> emailRecords = new List<SObject>();
+                RI_CommAutoRelatedRecordHandler.createEmailAutomation(automationData, automationId, emailRecords);
+                if (!emailRecords.isEmpty()) {
+                    insert emailRecords;
+                }
+            }
+            // Note: We don't delete existing records when automation is disabled - they remain for future use
+        } catch (Exception e) {
+            Logger.error('Error updating email automations: ' + e.getMessage(), e);
+            return;
+        }
+    }
+
+    /**
+     * @description Updates SMS automation records
+     * @param automationId The automation ID
+     * @param automationData The automation data
+     */
+    private static void updateSMSAutomations(
+        String automationId,
+        RI_CommAutomationWrapperHelper.AutomationData automationData
+    ) {
+        try {
+            // Get existing SMS automation records
+            List<SMS_Automation__c> existingSMS = [
+                SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                FROM SMS_Automation__c
+                WHERE Communication_Automation__c = :automationId
+            ];
+
+            if (
+                !existingSMS.isEmpty() &&
                 automationData.enableSMS &&
                 (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
             ) {
-                SMS_Automation__c smsAuto = new SMS_Automation__c(
-                    Communication_Automation__c = automationId,
-                    SMS_Template__c = automationData.smsTemplate,
-                    Recipient_Type__c = automationData.smsRecipientType,
-                    Phone_Field__c = automationData.smsPhoneField,
-                    Custom_Message__c = automationData.smsCustomMessage
-                );
-                relatedRecords.add(smsAuto);
+                // Update existing SMS_Automation__c
+                SMS_Automation__c existingSMSRecord = existingSMS[0];
+                RI_CommAutoRelatedRecordHandler.updateSMSAutomationFields(existingSMSRecord, automationData);
+                update existingSMSRecord;
+            } else if (
+                existingSMS.isEmpty() &&
+                automationData.enableSMS &&
+                (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
+            ) {
+                // Create new SMS_Automation__c
+                List<SObject> smsRecords = new List<SObject>();
+                RI_CommAutoRelatedRecordHandler.createSMSAutomation(automationData, automationId, smsRecords);
+                if (!smsRecords.isEmpty()) {
+                    insert smsRecords;
+                }
             }
+            // Note: We don't delete existing records when automation is disabled - they remain for future use
         } catch (Exception e) {
+            Logger.error('Error updating SMS automations: ' + e.getMessage(), e);
             return;
         }
     }
 
     /**
-     * @description Creates a task automation record
-     * @param automationData The automation data
+     * @description Updates task automation records
      * @param automationId The automation ID
-     * @param relatedRecords The list of related records
+     * @param automationData The automation data
      */
-    private static void createTaskAutomation(
-        RI_CommAutomationWrapperHelper.AutomationData automationData,
+    private static void updateTaskAutomations(
         String automationId,
-        List<SObject> relatedRecords
+        RI_CommAutomationWrapperHelper.AutomationData automationData
     ) {
         try {
-            // Task automation
-            if (automationData.enableTask && String.isNotBlank(automationData.taskSubject)) {
-                Task_Automation__c taskAuto = new Task_Automation__c(
-                    Communication_Automation__c = automationId,
-                    Task_Subject__c = automationData.taskSubject,
-                    Task_Description__c = automationData.taskDescription,
-                    Task_Type__c = automationData.taskType,
-                    Task_Priority__c = automationData.taskPriority,
-                    Assignee_Type__c = automationData.taskAssigneeType,
-                    Assignee_Queue__c = automationData.taskAssigneeQueue,
-                    Due_Date_Value__c = String.isNotBlank(automationData.taskDueDateValue)
-                        ? Date.valueOf(automationData.taskDueDateValue)
-                        : null,
-                    Due_Date_Literal__c = automationData.taskDueDateLiteral,
-                    Dynamic_Days__c = String.isNotBlank(automationData.taskDynamicDays)
-                        ? Integer.valueOf(automationData.taskDynamicDays)
-                        : null
-                );
-                relatedRecords.add(taskAuto);
+            // Get existing task automation records
+            List<Task_Automation__c> existingTasks = [
+                SELECT
+                    Id,
+                    Task_Subject__c,
+                    Task_Description__c,
+                    Task_Type__c,
+                    Task_Priority__c,
+                    Assignee_Type__c,
+                    Assignee_Queue__c,
+                    Due_Date_Value__c,
+                    Due_Date_Literal__c,
+                    Dynamic_Days__c
+                FROM Task_Automation__c
+                WHERE Communication_Automation__c = :automationId
+            ];
+
+            if (
+                !existingTasks.isEmpty() &&
+                automationData.enableTask &&
+                String.isNotBlank(automationData.taskSubject)
+            ) {
+                // Update existing Task_Automation__c
+                Task_Automation__c existingTask = existingTasks[0];
+                RI_CommAutoRelatedRecordHandler.updateTaskAutomationFields(existingTask, automationData);
+                update existingTask;
+            } else if (
+                existingTasks.isEmpty() &&
+                automationData.enableTask &&
+                String.isNotBlank(automationData.taskSubject)
+            ) {
+                // Create new Task_Automation__c
+                List<SObject> taskRecords = new List<SObject>();
+                RI_CommAutoRelatedRecordHandler.createTaskAutomation(automationData, automationId, taskRecords);
+                if (!taskRecords.isEmpty()) {
+                    insert taskRecords;
+                }
             }
+            // Note: We don't delete existing records when automation is disabled - they remain for future use
         } catch (Exception e) {
+            Logger.error('Error updating task automations: ' + e.getMessage(), e);
             return;
         }
     }
