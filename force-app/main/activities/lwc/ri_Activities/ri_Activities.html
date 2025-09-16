@@ -12,7 +12,7 @@
                 <template if:true={showNotesTab}>
                     <lightning-tab icon-name="standard:note" label="Notes">
                         <div class="tab-content-wrapper">
-                            <c-ri-_-notes record-id={recordId}></c-ri-_-notes>
+                            <c-ri-_-notes record-id={recordId} object-api-name={objectApiName}></c-ri-_-notes>
                         </div>
                     </lightning-tab>
                 </template>
@@ -46,10 +46,10 @@
                                 >
                                     <c-ri_document-uploader
                                         record-id={recordId}
+                                        object-api-name={objectApiName}
                                         comments="Add new Comments"
                                         show-upload-button="true"
                                         show-document-type="true"
-                
                                         is-multiple="false"
                                         is-upload-required="false"
                                         show-error-and-omission-toggle="true"

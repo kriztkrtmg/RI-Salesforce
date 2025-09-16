@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Binod Mishra
  * @group             : 
- * @last modified on  : 08-27-2025
+ * @last modified on  : 09-16-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -25,6 +25,7 @@ export default class RiDocumentUploader extends LightningElement {
     @api fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg';
     @api showUploadButton = false;
     @api showDocumentType = false;
+    @api objectApiName;
 
     @api showUploadedDocuments = false;
     @api showErrorAndOmmissionToggle = false;
@@ -75,6 +76,7 @@ export default class RiDocumentUploader extends LightningElement {
         // Clear error when document type is selected
         if (this.documentType && this.documentType !== '') {
             this.fileError = '';
+            this.updateDocumentTypeForFiles(); // Ensure files get updated document type
         }
     }
 
@@ -86,6 +88,25 @@ export default class RiDocumentUploader extends LightningElement {
         if (!value || !this.documentTypeOptions) return '';
         const option = this.documentTypeOptions.find(opt => opt.value === value);
         return option ? option.label : value;
+    }
+
+    get isUnderwritingSubmission() {
+        return this.objectApiName === 'Underwriting_Submission__c';
+    }
+
+    updateDocumentTypeForFiles() {
+        if (this.selectedFiles && this.selectedFiles.length > 0) {
+            this.selectedFiles = this.selectedFiles.map(file => ({
+                ...file,
+                documentType: this.documentType || '',
+                documentTypeLabel: this.getDocumentTypeLabel(this.documentType)
+            }));
+        }
+    }
+
+    @api
+    checkIfHasFiles() {
+        return this.selectedFiles && this.selectedFiles.length > 0;
     }
 
 
@@ -250,12 +271,16 @@ export default class RiDocumentUploader extends LightningElement {
 
     async uploadSingleFile(fileData) {
         try {
+            // Clean HTML tags from comments for document notes
+            const cleanComments = this.comments ? this.comments.replace(/<[^>]+>/g, ' ').trim() : '';
+            const cleanFileNotes = fileData.notes ? fileData.notes.replace(/<[^>]+>/g, ' ').trim() : '';
+            
             const documentUploadRequest = {
                 fileName: fileData.name,
                 fileExtension: fileData.extension,
                 recordId: this.recordId,
                 documentType: fileData.documentType, // Use the documentType from the fileData
-                notes: fileData.notes || this.comments, // Use file-specific notes or fallback to comments
+                notes: cleanFileNotes || cleanComments, // Use file-specific notes or fallback to comments (both cleaned)
                 customDocumentTypeName: this.customDocumentTypeName
             };
 

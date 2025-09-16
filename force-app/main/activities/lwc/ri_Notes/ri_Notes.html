@@ -2,8 +2,8 @@
   @description       : Notes component for the RI_Notes object
   @author            : Binod Mishra
   @group             : Communication Center
-  @last modified on  : 07-07-2025
-  @last modified by  : Arijeet
+  @last modified on  : 09-16-2025
+  @last modified by  : Sumee
 -->
 <template>
     <div class="slds-box slds-m-around_xxx-small">
@@ -155,12 +155,12 @@
 
                 <c-ri_document-uploader
                     record-id={noteId}
+                    object-api-name={objectApiName}
                     document-type=""
                     comments={newNoteContent}
                     custom-document-type-name=""
                     show-upload-button={showUploadButton}
                     show-document-type={showDocumentType}
-                    
                     is-multiple={isMultiple}
                     is-upload-required={isUploadRequired}
                     show-uploaded-documents="false"
