@@ -25,7 +25,9 @@ const DEFAULT_FILTERS = {
 	searchTerm: "",
 	quickFilters: {
 		Stage: ["Renewal Prep", "Policy Review", "Quoting", "Proposal", "Pending"]
-	}
+	},
+	sortBy: 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
+	sortDirection: 'ASC'
 };
 
 export default class RI_RenewalPipelineLandingPage extends LightningElement {
@@ -271,6 +273,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		
 		// Clear persisted filters
 		this.clearPersistedFilters();
+
+		// Reset table sort state
+        const tableComponent = this.template.querySelector('c-ri-_renewal-pipeline-table');
+        if (tableComponent) {
+            tableComponent.resetSortState();
+        }
 		
 		this.pageNumber = 1;
 		await this.init();
@@ -375,6 +383,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			expirationDateFromFilter: filters?.expirationDateFromFilter || '',
 			expirationDateToFilter: filters?.expirationDateToFilter || '',
 			lobFilter: filters?.lobFilter || [],
+			// Add sorting parameters
+			sortBy: filters?.sortBy || 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
+			sortDirection: filters?.sortDirection || 'ASC',
 			...additionalParams
 		};
 	}
@@ -565,6 +576,23 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		} finally {
 			this.loading = false;
 		}
+	}
+
+	/**
+	 * @description Handles sorting changes from the sorting component
+	 * @param {Event} event - The event object containing sort details
+	 */
+	async handleSortChange(event) {
+		// Update filters with new sorting parameters
+		this.filters = {
+			...this.filters,
+			sortBy: event.detail.sortBy,
+			sortDirection: event.detail.sortDirection
+		};
+		
+		// Reset to first page when sorting changes
+		this.pageNumber = 1;
+		await this.init();
 	}
 
 	/**

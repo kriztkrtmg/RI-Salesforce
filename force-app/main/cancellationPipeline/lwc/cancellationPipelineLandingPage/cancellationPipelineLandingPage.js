@@ -23,7 +23,9 @@ const DEFAULT_FILTERS = {
     searchTerm: '',
     quickFilters: {
         Tag: ["Not Started", "In Progress"]
-    }
+    },
+    sortBy: 'VRNA__Cancellation_Date__c',
+    sortDirection: 'ASC'
 };
 
 export default class CancellationPipelineLandingPage extends LightningElement {
@@ -250,6 +252,9 @@ export default class CancellationPipelineLandingPage extends LightningElement {
             quickFilters: formattedQuickFilters,
             expirationDateFromFilter: filters?.expirationDateFromFilter || '',
             expirationDateToFilter: filters?.expirationDateToFilter || '',
+            // Add sorting parameters
+            sortBy: filters?.sortBy || 'VRNA__Cancellation_Date__c',
+            sortDirection: filters?.sortDirection || 'ASC',
             // Add the missing advanced filter parameters
             billingCompanyFilter: filters?.billingCompanyFilter || [],
             houseFilter: filters?.houseFilter || false,
@@ -401,6 +406,12 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         // Clear persisted filters
         this.clearPersistedFilters();
         
+        // Reset table sort state
+        const tableComponent = this.template.querySelector('c-cancellation-pipeline-table');
+        if (tableComponent) {
+            tableComponent.resetSortState();
+        }
+        
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
@@ -442,6 +453,23 @@ export default class CancellationPipelineLandingPage extends LightningElement {
 
     get isNextPageDisabled() {
         return this.pageNumber >= this.totalPages;
+    }
+
+    /**
+     * @description Handles sorting changes from the sorting component
+     * @param {Event} event - The event object containing sort details
+     */
+    async handleSortChange(event) {        
+        // Update filters with new sorting parameters
+        this.filters = {
+            ...this.filters,
+            sortBy: event.detail.sortBy,
+            sortDirection: event.detail.sortDirection
+        };
+        
+        // Reset to first page when sorting changes
+        this.pageNumber = 1;
+        await this.init();
     }
 
     /**

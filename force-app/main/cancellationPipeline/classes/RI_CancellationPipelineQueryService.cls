@@ -32,7 +32,13 @@ public with sharing class RI_CancellationPipelineQueryService {
         queryBuilder.addAllFilters(params);
 
         queryBuilder.addUserAccessFilter()
-            .addOrderBy('Cancellation_Tag_Priority__c ASC, VRNA__Cancellation_Date__c ASC')
+            .addOrderBy(
+                RI_PipelineSortingUtils.buildOrderByClause(
+                    params.sortBy,
+                    params.sortDirection,
+                    RI_PipelineSortingUtils.PipelineType.CANCELLATION
+                )
+            )
             .addPagination(params.limitSize, params.offsetSize);
 
         // Execute query and return results
@@ -82,7 +88,9 @@ public with sharing class RI_CancellationPipelineQueryService {
             Integer totalPoliciesInPipeline = getTotalPoliciesInPipelineCount(params);
 
             // Calculate saved percentage using total policies in pipeline
-            Decimal savedPercentage = totalPoliciesInPipeline > 0 ? (savedPolicies * 100.0 / totalPoliciesInPipeline).setScale(1) : 0;
+            Decimal savedPercentage = totalPoliciesInPipeline > 0
+                ? (savedPolicies * 100.0 / totalPoliciesInPipeline).setScale(1)
+                : 0;
 
             // Get premium totals
             Map<String, Object> premiumData = getPremiumData(params);
@@ -220,7 +228,6 @@ public with sharing class RI_CancellationPipelineQueryService {
         queryBuilder.addUserAccessFilter();
         queryBuilder.conditions.add('Cancellation_Tag__c IN (\'Not Started\', \'In Progress\', \'Saved\', \'Lost\')');
 
-
         String query = queryBuilder.build();
         return Database.countQuery(query);
     }
@@ -252,7 +259,7 @@ public with sharing class RI_CancellationPipelineQueryService {
      */
     private static Decimal getSavedPremiumTotal(RI_CancellationPipelineExtractorDto params) {
         Decimal totalSavedPremium = 0;
-        
+
         // Query 1: Sum premiums for policies with superseding policies (New/Renewal status)
         QueryBuilder supersedingQueryBuilder = new QueryBuilder();
         supersedingQueryBuilder.selectFields('SUM(VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c) totalPremium')
@@ -273,13 +280,15 @@ public with sharing class RI_CancellationPipelineQueryService {
         // Add saved tag filter and superseding policy conditions
         supersedingQueryBuilder.conditions.add('Cancellation_Tag__c = \'Saved\'');
         supersedingQueryBuilder.conditions.add('VRNA__Superseded_By__c != null');
-        supersedingQueryBuilder.conditions.add('(VRNA__Superseded_By__r.VRNA__Status__c = \'New\' OR VRNA__Superseded_By__r.VRNA__Status__c = \'Renewal\')');
+        supersedingQueryBuilder.conditions.add(
+            '(VRNA__Superseded_By__r.VRNA__Status__c = \'New\' OR VRNA__Superseded_By__r.VRNA__Status__c = \'Renewal\')'
+        );
         supersedingQueryBuilder.conditions.add('VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c != null');
 
         String supersedingQuery = supersedingQueryBuilder.build();
         AggregateResult supersedingResult = Database.query(supersedingQuery);
         Decimal supersedingPremium = (Decimal) supersedingResult.get('totalPremium') ?? 0;
-        
+
         // Query 2: Sum premiums for policies without superseding policies (Reinstatement)
         QueryBuilder reinstatementQueryBuilder = new QueryBuilder();
         reinstatementQueryBuilder.selectFields('SUM(VRNA__Initial_Premium_Amount__c) totalPremium')
@@ -299,16 +308,18 @@ public with sharing class RI_CancellationPipelineQueryService {
 
         // Add saved tag filter and reinstatement conditions
         reinstatementQueryBuilder.conditions.add('Cancellation_Tag__c = \'Saved\'');
-        reinstatementQueryBuilder.conditions.add('(VRNA__Superseded_By__c = null OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'New\', \'Renewal\'))');
+        reinstatementQueryBuilder.conditions.add(
+            '(VRNA__Superseded_By__c = null OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'New\', \'Renewal\'))'
+        );
         reinstatementQueryBuilder.conditions.add('VRNA__Initial_Premium_Amount__c != null');
 
         String reinstatementQuery = reinstatementQueryBuilder.build();
         AggregateResult reinstatementResult = Database.query(reinstatementQuery);
         Decimal reinstatementPremium = (Decimal) reinstatementResult.get('totalPremium') ?? 0;
-        
+
         // Combine both premiums
         totalSavedPremium = supersedingPremium + reinstatementPremium;
-        
+
         return totalSavedPremium;
     }
 
