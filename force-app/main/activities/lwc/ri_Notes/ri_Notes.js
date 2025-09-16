@@ -1,10 +1,3 @@
-/**
- * @description       : 
- * @author            : Sumee
- * @group             : 
- * @last modified on  : 09-16-2025
- * @last modified by  : Sumee
-**/
 import { LightningElement, api, track, wire } from 'lwc';
 import getNotes from '@salesforce/apex/RI_NotesController.getNotes';
 import saveNoteRecord from '@salesforce/apex/RI_NotesController.saveNoteRecord';
