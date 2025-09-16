@@ -325,16 +325,6 @@
                 <default>false</default>
                 <label>Insured Refused to Complete UW Requirements</label>
             </value>
-                        <value>
-                <fullName>Amount of Claims Submitted</fullName>
-                <default>false</default>
-                <label>Amount of Claims Submitted</label>
-            </value>
-            <value>
-                <fullName>Insured Refused to Complete UW Requirements</fullName>
-                <default>false</default>
-                <label>Insured Refused to Complete UW Requirements</label>
-            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
