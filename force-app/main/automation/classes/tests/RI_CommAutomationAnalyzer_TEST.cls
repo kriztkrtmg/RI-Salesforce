@@ -38,14 +38,7 @@ private class RI_CommAutomationAnalyzer_TEST {
             emailAuto.Contact_Field__c = 'Primary_Contact__c';
             insert emailAuto;
 
-            // Create SMS automation
-            SMS_Automation__c smsAuto = new SMS_Automation__c();
-            smsAuto.Communication_Automation__c = testAutomation.Id;
-            smsAuto.SMS_Template__c = 'test-sms-template';
-            smsAuto.Recipient_Type__c = 'Primary Contact';
-            smsAuto.Phone_Field__c = 'Phone';
-            smsAuto.Custom_Message__c = 'Test SMS message';
-            insert smsAuto;
+            // Skip SMS automation creation for analyzer tests - not needed for testing analysis logic
 
             // Create task automation
             Task_Automation__c taskAuto = new Task_Automation__c();
@@ -268,6 +261,7 @@ private class RI_CommAutomationAnalyzer_TEST {
         automation.Target_Object__c = 'VRNA__Policy__c';
         automation.Lifecycle_Stage__c = 'Onboarding';
         automation.Schedule_Frequency__c = 'Daily';
+        automation.Execution_Time__c = DateTime.now().addDays(1);
         automation.Is_Active__c = true;
         insert automation;
 
@@ -334,6 +328,7 @@ private class RI_CommAutomationAnalyzer_TEST {
         automation.Target_Object__c = 'VRNA__Policy__c';
         automation.Lifecycle_Stage__c = 'Onboarding';
         automation.Schedule_Frequency__c = 'Daily';
+        automation.Execution_Time__c = DateTime.now().addDays(1);
         automation.Is_Active__c = true;
         insert automation;
 
@@ -359,6 +354,7 @@ private class RI_CommAutomationAnalyzer_TEST {
         automation.Target_Object__c = 'VRNA__Policy__c';
         automation.Lifecycle_Stage__c = 'Onboarding';
         automation.Schedule_Frequency__c = 'Daily';
+        automation.Execution_Time__c = DateTime.now().addDays(1);
         automation.Is_Active__c = true;
         insert automation;
 

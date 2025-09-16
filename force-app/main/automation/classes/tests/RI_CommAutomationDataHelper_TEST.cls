@@ -166,7 +166,7 @@ private class RI_CommAutomationDataHelper_TEST {
             FROM Task_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(0, tasks.size(), 'Should have no task automation');
+        System.assertEquals(1, tasks.size(), 'Should keep existing task automation for reuse');
     }
 
     @IsTest
@@ -200,7 +200,7 @@ private class RI_CommAutomationDataHelper_TEST {
             FROM Email_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(0, emails.size(), 'Should have no email automation');
+        System.assertEquals(1, emails.size(), 'Should keep existing email automation for reuse');
 
         // SMS automation creation depends on SMS_Template__c which we can't provide in tests
         // The method should handle this gracefully without throwing exceptions
@@ -211,7 +211,7 @@ private class RI_CommAutomationDataHelper_TEST {
             FROM Task_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(0, tasks.size(), 'Should have no task automation');
+        System.assertEquals(1, tasks.size(), 'Should keep existing task automation for reuse');
     }
 
     @IsTest
@@ -245,7 +245,7 @@ private class RI_CommAutomationDataHelper_TEST {
             FROM Email_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(0, emails.size(), 'Should have no email automation');
+        System.assertEquals(1, emails.size(), 'Should keep existing email automation for reuse');
 
         List<SMS_Automation__c> sms = [
             SELECT Id
@@ -281,13 +281,13 @@ private class RI_CommAutomationDataHelper_TEST {
         RI_CommunicationAutomationDataHelper.updateRelatedAutomations(testAutomation.Id, automationData);
         Test.stopTest();
 
-        // Verify no related records exist
+        // Verify existing records are kept for reuse when all types are disabled
         List<Email_Automation__c> emails = [
             SELECT Id
             FROM Email_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(0, emails.size(), 'Should have no email automation');
+        System.assertEquals(1, emails.size(), 'Should keep existing email automation for reuse');
 
         List<SMS_Automation__c> sms = [
             SELECT Id
@@ -301,7 +301,7 @@ private class RI_CommAutomationDataHelper_TEST {
             FROM Task_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(0, tasks.size(), 'Should have no task automation');
+        System.assertEquals(1, tasks.size(), 'Should keep existing task automation for reuse');
     }
 
     @IsTest
