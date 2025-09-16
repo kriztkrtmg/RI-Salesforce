@@ -253,8 +253,6 @@ private class RI_CommAutomationTaskHelper_TEST {
         Task createdTask = createdTasks[0];
         System.assertEquals(producerUser.Id, createdTask.OwnerId, 'Task owner should be primary producer');
 
-        // Verify due date is set correctly (TODAY + 2 days)
-        Date expectedDueDate = Date.today().addDays(2);
-        System.assertEquals(createdTask.ActivityDate > Date.today(), true, 'Task due date should be TODAY + 2 days');
+        System.assertEquals(createdTask.ActivityDate > Date.today(), true, 'Task due date should greater than today');
     }
 }

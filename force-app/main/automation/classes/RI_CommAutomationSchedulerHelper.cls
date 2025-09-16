@@ -161,44 +161,40 @@ public with sharing class RI_CommAutomationSchedulerHelper {
         boolean needsAccountContacts = RI_CommAutomationAnalyzer.analyzeNeedsAccountContacts(automation);
         boolean needsOrgWideEmails = RI_CommAutomationAnalyzer.analyzeNeedsOrgWideEmails(automation);
 
-        if (!requiredUserTypes.isEmpty() || needsAccountContacts || needsOrgWideEmails) {
-            // Collect IDs from scope
-            RI_CommAutomationDataBuilder.BulkDataIds ids = RI_CommAutomationDataBuilder.collectIdsFromScope(
-                scope,
-                automation
+        if (requiredUserTypes.isEmpty() && !needsAccountContacts && !needsOrgWideEmails) {
+            return bulkData;
+        }
+
+        // Collect IDs from scope
+        RI_CommAutomationDataBuilder.BulkDataIds ids = RI_CommAutomationDataBuilder.collectIdsFromScope(
+            scope,
+            automation
+        );
+
+        // Build user maps based on what's actually needed
+        if (requiredUserTypes.contains('PrimaryProducer')) {
+            bulkData.put('producerUserMap', RI_CommAutomationDataBuilder.buildProducerUserMap(ids.producerIds));
+        }
+
+        if (requiredUserTypes.contains('AccountManager')) {
+            bulkData.put(
+                'accountManagerUserMap',
+                RI_CommAutomationDataBuilder.buildAccountManagerUserMap(ids.accountManagerIds)
             );
+        }
 
-            // Build user maps based on what's actually needed
-            if (requiredUserTypes.contains('PrimaryProducer')) {
-                Map<Id, User> producerUserMap = RI_CommAutomationDataBuilder.buildProducerUserMap(ids.producerIds);
-                bulkData.put('producerUserMap', producerUserMap);
-            }
+        if (requiredUserTypes.contains('CSR')) {
+            bulkData.put('csrUserMap', RI_CommAutomationDataBuilder.buildCSRUserMap(ids.csrIds));
+        }
 
-            if (requiredUserTypes.contains('AccountManager')) {
-                Map<Id, User> accountManagerUserMap = RI_CommAutomationDataBuilder.buildAccountManagerUserMap(
-                    ids.accountManagerIds
-                );
-                bulkData.put('accountManagerUserMap', accountManagerUserMap);
-            }
+        // Account contacts are needed for email recipients (Primary Contact, Custom Field)
+        if (needsAccountContacts) {
+            bulkData.put('accountContactsMap', RI_CommAutomationDataBuilder.buildAccountContactsMap(ids.accountIds));
+        }
 
-            if (requiredUserTypes.contains('CSR')) {
-                Map<Id, User> csrUserMap = RI_CommAutomationDataBuilder.buildCSRUserMap(ids.csrIds);
-                bulkData.put('csrUserMap', csrUserMap);
-            }
-
-            // Account contacts are needed for email recipients (Primary Contact, Custom Field)
-            if (needsAccountContacts) {
-                Map<Id, List<Contact>> accountContactsMap = RI_CommAutomationDataBuilder.buildAccountContactsMap(
-                    ids.accountIds
-                );
-                bulkData.put('accountContactsMap', accountContactsMap);
-            }
-
-            // Org-wide emails are needed for DoNotReply sender type
-            if (needsOrgWideEmails && Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
-                Map<String, Id> orgWideEmailMap = RI_CommAutomationDataBuilder.buildOrgWideEmailMap();
-                bulkData.put('orgWideEmailMap', orgWideEmailMap);
-            }
+        // Org-wide emails are needed for DoNotReply sender type
+        if (needsOrgWideEmails && Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
+            bulkData.put('orgWideEmailMap', RI_CommAutomationDataBuilder.buildOrgWideEmailMap());
         }
 
         return bulkData;

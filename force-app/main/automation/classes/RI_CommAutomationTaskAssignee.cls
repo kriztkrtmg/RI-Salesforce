@@ -162,7 +162,7 @@ public with sharing class RI_CommAutomationTaskAssignee {
             }
 
             VRNA__Policy__c policy = (VRNA__Policy__c) targetRecord;
-            if (!hasValidPrimaryProducer(policy)) {
+            if (policy.VRNA__Primary_Producer__c == null || !Schema.sObjectType.User.isAccessible()) {
                 return null;
             }
 
@@ -186,7 +186,7 @@ public with sharing class RI_CommAutomationTaskAssignee {
             }
 
             VRNA__Policy__c policy = (VRNA__Policy__c) targetRecord;
-            if (!hasValidAccount(policy)) {
+            if (policy.VRNA__Account__c == null || !Schema.sObjectType.Account.isAccessible()) {
                 return null;
             }
 
@@ -254,24 +254,6 @@ public with sharing class RI_CommAutomationTaskAssignee {
      */
     private static Boolean isPolicyRecord(sObject targetRecord) {
         return targetRecord.getSObjectType() == VRNA__Policy__c.SObjectType;
-    }
-
-    /**
-     * @description Check if policy has valid primary producer
-     * @param policy The policy record
-     * @return Boolean indicating if primary producer is valid
-     */
-    private static Boolean hasValidPrimaryProducer(VRNA__Policy__c policy) {
-        return policy.VRNA__Primary_Producer__c != null && Schema.sObjectType.User.isAccessible();
-    }
-
-    /**
-     * @description Check if policy has valid account
-     * @param policy The policy record
-     * @return Boolean indicating if account is valid
-     */
-    private static Boolean hasValidAccount(VRNA__Policy__c policy) {
-        return policy.VRNA__Account__c != null && Schema.sObjectType.Account.isAccessible();
     }
 
     /**

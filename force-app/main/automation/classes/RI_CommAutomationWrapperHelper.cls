@@ -8,7 +8,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
      * @description Data transfer object for automation configuration
      * @author Binod Mishra
      */
-    @SuppressWarnings('PMD.ExcessivePublicCount')
+    @SuppressWarnings('PMD.ExcessivePublicCount, PMD.CyclomaticComplexity')
     public class AutomationData {
         /** @description Name of the automation */
         @AuraEnabled
