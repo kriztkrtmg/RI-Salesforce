@@ -1,0 +1,83 @@
+<!--
+  @description       : Displays recent events for a record and allows users to add a new event.
+  @author            : Sankalpa KC
+  @group             : Communication Center
+  @last modified on  : 09-16-2025
+-->
+<template>
+    <div class="slds-box slds-m-around_xxx-small">
+        <c-loading-status is-loading={isLoading} message="Loading events..."></c-loading-status>
+        <template if:true={isEventsLoaded}>
+            <div class="timeline-container slds-p-around_small">
+                <template if:true={isEventsLoaded}>
+                    <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">
+                        Recent Events
+                    </div>
+                    <template for:each={events} for:item="event">
+                        <div key={event.Id} class="slds-grid slds-wrap slds-m-vertical_small timeline-item">
+                            <!-- Left timeline line + icon -->
+                            <div class="slds-col slds-size_1-of-12 slds-text-align_center">
+                                <div class="timeline-line"></div>
+                                <lightning-icon
+                                    icon-name="standard:event"
+                                    alternative-text="Event"
+                                    title="Event"
+                                    size="small"
+                                    class="slds-m-top_xxx-small slds-m-right_x-small">
+                                </lightning-icon>
+                            </div>
+                            <!-- Right content -->
+                            <div class="slds-col slds-size_11-of-12">
+                                <h5 class="slds-text-heading_small slds-m-bottom_xxx-small slds-m-left_x-small">
+                                    <a
+                                        href={event.linkName}
+                                        target="_blank"
+                                        class="slds-text-link_small"
+                                    >
+                                        {event.formattedSubject}
+                                    </a>
+                                </h5>
+                                <div class="slds-text-color_weak slds-text-body_small slds-m-left_x-small">
+                                    <span>
+                                        <template if:true={event.expanded}>
+                                            {event.Description}
+                                            <a href="javascript:void(0);" data-id={event.Id} onclick={handleToggleExpand}> Show less</a>
+                                        </template>
+                                        <template if:false={event.expanded}>
+                                            {event.truncatedDescription}
+                                            <template if:true={event.isTruncated}>
+                                                <a href="javascript:void(0);" data-id={event.Id} onclick={handleToggleExpand}> Show more</a>
+                                            </template>
+                                        </template>
+                                    </span>
+                                    <br/>
+                                    <span>
+                                        <strong>{event.type}</strong> • {event.startDateTimeFormatted} - {event.endDateTimeFormatted} • <i>{event.ownerName}</i>
+                                    </span>
+                                    <template if:true={event.location}>
+                                        <br/>
+                                        <span class="slds-text-color_weak">
+                                            📍 {event.location}
+                                        </span>
+                                    </template>
+                                    <br/>
+                                    <span class="slds-text-color_weak">
+                                        Last modified: {event.lastModifiedDateFormatted}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </template>
+            </div>
+        </template>
+        <div class="slds-grid slds-grid_align-spread">
+            <lightning-button
+                label="Add Event"
+                icon-name="utility:add"
+                onclick={handleAddEvent}
+                variant="brand">
+            </lightning-button>
+        </div>
+    </div>
+</template>
