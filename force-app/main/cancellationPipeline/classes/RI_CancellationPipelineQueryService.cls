@@ -574,7 +574,11 @@ public with sharing class RI_CancellationPipelineQueryService {
             String query = selectClause + ' ' + fromClause;
 
             if (!conditions.isEmpty()) {
-                query += ' WHERE ' + String.join(conditions, ' AND ');
+                // Use intelligent filter combination instead of simple AND joining
+                String whereClause = RI_CancellationPipelineFilterCombiner.combineConditions(conditions);
+                if (String.isNotBlank(whereClause)) {
+                    query += ' WHERE ' + whereClause;
+                }
             }
 
             if (String.isNotBlank(orderByClause)) {
