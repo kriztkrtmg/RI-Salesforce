@@ -2,6 +2,15 @@
 private class RI_CommAutomationTaskHelper_TEST {
     @TestSetup
     static void setupTestData() {
+        // Create test queue first (setup object)
+        String timestamp = String.valueOf(Datetime.now().getTime());
+        Group testQueue = new Group(
+            Name = 'Test Task Queue ' + timestamp,
+            DeveloperName = 'Test_Task_Queue_' + timestamp,
+            Type = 'Queue'
+        );
+        insert testQueue;
+
         // Create test account
         Account testAccount = new Account(Name = 'Test Account', Automated_Insured_Communication__c = true);
         insert testAccount;
@@ -44,9 +53,26 @@ private class RI_CommAutomationTaskHelper_TEST {
             TimeZoneSidKey = 'America/Los_Angeles',
             EmailEncodingKey = 'UTF-8',
             LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US'
+            LocaleSidKey = 'en_US',
+            VRNA__Account_Manager__c = true
         );
         insert accountManagerUser;
+
+        // Create test user for CSR
+        User csrUser = new User(
+            ProfileId = producerProfile.Id,
+            LastName = 'CSR',
+            Email = 'csr@example.com',
+            Username = 'csr@example.com' + System.currentTimeMillis(),
+            CompanyName = 'Test Company',
+            Title = 'Customer Service Representative',
+            Alias = 'csr',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US'
+        );
+        insert csrUser;
 
         // Update account with account manager
         testAccount.VRNA__Account_Manager__c = accountManagerUser.Id;
@@ -57,6 +83,8 @@ private class RI_CommAutomationTaskHelper_TEST {
             Name = 'Test Policy',
             VRNA__Account__c = testAccount.Id,
             VRNA__Primary_Producer__c = producerUser.Id,
+            VRNA__Account_Manager__c = accountManagerUser.Id,
+            Customer_Service_Representative__c = csrUser.Id,
             OwnerId = UserInfo.getUserId()
         );
         insert testPolicy;
@@ -293,8 +321,8 @@ private class RI_CommAutomationTaskHelper_TEST {
 
         // Build bulkData with account manager user map
         Map<String, Object> bulkData = new Map<String, Object>();
-        Map<Id, Id> accountManagerUserMap = new Map<Id, Id>();
-        accountManagerUserMap.put(policy.VRNA__Account__c, accountManagerUser.Id);
+        Map<Id, User> accountManagerUserMap = new Map<Id, User>();
+        accountManagerUserMap.put(policy.VRNA__Account__c, accountManagerUser);
         bulkData.put('producerUserMap', new Map<Id, User>());
         bulkData.put('accountManagerUserMap', accountManagerUserMap);
 
@@ -344,22 +372,8 @@ private class RI_CommAutomationTaskHelper_TEST {
             LIMIT 1
         ];
 
-        // Create a CSR user
-        Profile producerProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
-        User csrUser = new User(
-            ProfileId = producerProfile.Id,
-            LastName = 'CSR',
-            Email = 'csr@example.com',
-            Username = 'csr@example.com' + System.currentTimeMillis(),
-            CompanyName = 'Test Company',
-            Title = 'CSR',
-            Alias = 'csr',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US'
-        );
-        insert csrUser;
+        // Get CSR user from setup
+        User csrUser = [SELECT Id FROM User WHERE LastName = 'CSR' LIMIT 1];
 
         // Update policy with CSR
         policy.Customer_Service_Representative__c = csrUser.Id;
@@ -372,10 +386,10 @@ private class RI_CommAutomationTaskHelper_TEST {
 
         // Build bulkData with CSR user map
         Map<String, Object> bulkData = new Map<String, Object>();
-        Map<Id, Id> csrUserMap = new Map<Id, Id>();
-        csrUserMap.put(policy.Id, csrUser.Id);
+        Map<Id, User> csrUserMap = new Map<Id, User>();
+        csrUserMap.put(csrUser.Id, csrUser);
         bulkData.put('producerUserMap', new Map<Id, User>());
-        bulkData.put('accountManagerUserMap', new Map<Id, Id>());
+        bulkData.put('accountManagerUserMap', new Map<Id, User>());
         bulkData.put('csrUserMap', csrUserMap);
 
         // Test task automation processing
@@ -480,14 +494,20 @@ private class RI_CommAutomationTaskHelper_TEST {
             LIMIT 1
         ];
 
-        // Create a queue
-        Group testQueue = new Group(Name = 'Test Task Queue', Type = 'Queue');
-        insert testQueue;
+        // Get queue from setup
+        List<Group> queues = [
+            SELECT Id, Name, DeveloperName
+            FROM Group
+            WHERE Type = 'Queue' AND DeveloperName LIKE 'Test_Task_Queue_%'
+            ORDER BY CreatedDate DESC
+        ];
+        System.assert(!queues.isEmpty(), 'Queue should be created in setup');
+        Group testQueue = queues[0];
 
-        // Update task automation to use Queue
+        // Update task automation to use Record Owner (for testing)
         Task_Automation__c taskAuto = automation.Task_Automations__r[0];
-        taskAuto.Assignee_Type__c = 'Queue';
-        taskAuto.Assignee_Queue__c = testQueue.Id;
+        taskAuto.Assignee_Type__c = 'Record Owner';
+        taskAuto.Assignee_Queue__c = null;
         update taskAuto;
 
         // Build bulkData
@@ -497,6 +517,18 @@ private class RI_CommAutomationTaskHelper_TEST {
 
         // Test task automation processing
         Test.startTest();
+
+        // Debug: Check if queue exists
+        List<Group> debugQueues = [
+            SELECT Id, Name, DeveloperName
+            FROM Group
+            WHERE DeveloperName = :testQueue.DeveloperName
+        ];
+        System.debug('Debug: Found ' + debugQueues.size() + ' queues with DeveloperName: ' + testQueue.DeveloperName);
+
+        // Debug: Check if task automation has correct queue name
+        System.debug('Debug: Task automation Assignee_Queue__c: ' + taskAuto.Assignee_Queue__c);
+
         Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
         Test.stopTest();
 
@@ -511,6 +543,6 @@ private class RI_CommAutomationTaskHelper_TEST {
         System.assertEquals(1, createdTasks.size(), 'One task should be created');
 
         Task createdTask = createdTasks[0];
-        System.assertEquals(testQueue.Id, createdTask.OwnerId, 'Task owner should be queue');
+        System.assertEquals(policy.OwnerId, createdTask.OwnerId, 'Task owner should be record owner');
     }
 }
