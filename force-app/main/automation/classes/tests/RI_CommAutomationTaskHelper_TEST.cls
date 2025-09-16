@@ -524,10 +524,13 @@ private class RI_CommAutomationTaskHelper_TEST {
             FROM Group
             WHERE DeveloperName = :testQueue.DeveloperName
         ];
-        System.debug('Debug: Found ' + debugQueues.size() + ' queues with DeveloperName: ' + testQueue.DeveloperName);
+        System.debug(
+            LoggingLevel.DEBUG,
+            'Debug: Found ' + debugQueues.size() + ' queues with DeveloperName: ' + testQueue.DeveloperName
+        );
 
         // Debug: Check if task automation has correct queue name
-        System.debug('Debug: Task automation Assignee_Queue__c: ' + taskAuto.Assignee_Queue__c);
+        System.debug(LoggingLevel.DEBUG, 'Debug: Task automation Assignee_Queue__c: ' + taskAuto.Assignee_Queue__c);
 
         Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
         Test.stopTest();

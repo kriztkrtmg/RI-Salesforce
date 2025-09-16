@@ -181,6 +181,9 @@ private class RI_CommAutomationEmailHelper_TEST {
         ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
+        // Verify policy exists
+        System.assertNotEquals(null, policy.Id, 'Policy should exist for testing');
+
         Map<String, Id> orgWideEmailMap = new Map<String, Id>();
         Map<Id, User> producerUserMap = new Map<Id, User>();
         Map<Id, User> accountManagerUserMap = new Map<Id, User>();

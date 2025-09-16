@@ -165,6 +165,10 @@ private class RI_CommAutomationTaskAssignee_TEST {
     static void testGetTaskAssigneeWithSpecificUser() {
         VRNA__Policy__c policy = [SELECT Id, OwnerId FROM VRNA__Policy__c LIMIT 1];
         User producerUser = [SELECT Id FROM User WHERE LastName = 'Producer' LIMIT 1];
+
+        // Verify producer user exists
+        System.assertNotEquals(null, producerUser.Id, 'Producer user should exist for testing');
+
         Map<String, Object> bulkData = new Map<String, Object>();
 
         Test.startTest();

@@ -233,6 +233,9 @@ private class RI_CommAutomationDataBuilder_TEST {
             WHERE VRNA__Account__c = :account.Id
         ];
 
+        // Verify policies exist for the account
+        System.assert(policies.size() > 0, 'Should have policies for the account');
+
         // Account manager should be collected from the account itself, not from policies
         // Since Policy doesn't have account manager field, we expect 0 account manager IDs from policies
         System.assertEquals(
