@@ -52,6 +52,7 @@ public class RI_EventController_TEST {
 
     /**
      * @description Get admin user for testing
+     * @return User - System Administrator user
      */
     private static User getAdminUser() {
         return [SELECT Id FROM User WHERE Profile.Name = 'System Administrator' LIMIT 1];
