@@ -105,7 +105,7 @@ private class RI_CommAutomationEmailHelper_TEST {
         Contact contact = [SELECT Id FROM Contact LIMIT 1];
 
         // Set up email template ID (using a mock ID for testing)
-        automation.Email_Automations__r[0].Email_Template__c = '00X000000000000';
+        automation.Email_Automations__r[0].Email_Template__c = RI_TestUtility.getFakeId(EmailTemplate.SObjectType);
         update automation.Email_Automations__r[0];
 
         Map<String, Id> orgWideEmailMap = new Map<String, Id>();
