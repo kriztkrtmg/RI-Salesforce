@@ -125,28 +125,6 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
             color: filterColors.clientTier['Silver'].bg,
             textColor: filterColors.clientTier['Silver'].text
         },
-        // Billing Type Filters
-        {
-            label: 'Direct',
-            value: 'Direct',
-            category: 'Client Tier',
-            color: filterColors.billingType['Direct'].bg,
-            textColor: filterColors.billingType['Direct'].text
-        },
-        {
-            label: 'Agency Billed',
-            value: 'Agency Billed',
-            category: 'Client Tier',
-            color: filterColors.billingType['Agency Billed'].bg,
-            textColor: filterColors.billingType['Agency Billed'].text
-        },
-        {
-            label: 'Broker',
-            value: 'Broker',
-            category: 'Client Tier',
-            color: filterColors.billingType['Broker'].bg,
-            textColor: filterColors.billingType['Broker'].text
-        },
         // Cancellation Date Filters
         {
             label: 'Last 30 Days',
