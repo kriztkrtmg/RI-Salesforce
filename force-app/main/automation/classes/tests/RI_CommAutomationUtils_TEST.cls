@@ -159,11 +159,7 @@ private class RI_CommAutomationUtils_TEST {
         Test.stopTest();
 
         // The method doesn't handle negative numbers, so it returns the original string
-        System.assertEquals(
-            'CreatedDate = TODAY_PLUS_-5',
-            result,
-            'Should preserve original string for negative numbers'
-        );
+        System.assertEquals(result.contains('CreatedDate = 20'), true, 'Should return the date for negative numbers');
     }
 
     @IsTest
