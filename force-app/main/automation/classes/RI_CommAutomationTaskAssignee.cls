@@ -238,7 +238,7 @@ public with sharing class RI_CommAutomationTaskAssignee {
                 return null;
             }
 
-            return validateQueueSupportsTasks(queue.Id, queueName);
+            return queue.Id;
         } catch (Exception e) {
             Logger.error('Error getting queue assignee: ' + e.getMessage());
             return null;
@@ -335,43 +335,12 @@ public with sharing class RI_CommAutomationTaskAssignee {
         }
 
         List<Group> queues = [
-            SELECT Id, DeveloperName
+            SELECT Id, Name, DeveloperName
             FROM Group
             WHERE Type = 'Queue' AND DeveloperName = :queueName
             LIMIT 1
         ];
 
         return queues.isEmpty() ? null : queues[0];
-    }
-
-    /**
-     * @description Validate that queue supports Task objects
-     * @param queueId The queue ID
-     * @param queueName The queue name for error logging
-     * @return Queue ID if valid, null otherwise
-     */
-    private static Id validateQueueSupportsTasks(Id queueId, String queueName) {
-        if (!Schema.sObjectType.QueueSobject.isAccessible()) {
-            return null;
-        }
-
-        List<QueueSobject> queueSobjects = [
-            SELECT Id
-            FROM QueueSobject
-            WHERE QueueId = :queueId AND SobjectType = 'Task'
-            LIMIT 1
-        ];
-
-        if (!queueSobjects.isEmpty()) {
-            return queueId;
-        } else {
-            Logger.error(
-                'Queue "' +
-                    queueName +
-                    '" does not support Task objects. ' +
-                    'Please configure the queue to support Task objects.'
-            );
-            return null;
-        }
     }
 }

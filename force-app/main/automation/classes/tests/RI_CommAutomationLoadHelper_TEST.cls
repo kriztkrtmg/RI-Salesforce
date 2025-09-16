@@ -102,35 +102,59 @@ private class RI_CommAutomationLoadHelper_TEST {
 
     @IsTest
     static void testLoadAutomationWithDifferentLifecycleStages() {
+        Communication_Automation__c testAutomation = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Name = 'Test Load Automation'
+            LIMIT 1
+        ];
+
         Test.startTest();
-
-        RI_CommAutomationWrapperHelper.AutomationData result = RI_CommAutomationLoadHelper.loadAutomation(null);
-
+        RI_CommAutomationWrapperHelper.AutomationData result = RI_CommAutomationLoadHelper.loadAutomation(
+            testAutomation.Id
+        );
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return automation data');
+        System.assertEquals('Onboarding', result.lifecycleStage, 'Should return correct lifecycle stage');
     }
 
     @IsTest
     static void testLoadAutomationWithDifferentScheduleFrequencies() {
+        Communication_Automation__c testAutomation = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Name = 'Test Load Automation'
+            LIMIT 1
+        ];
+
         Test.startTest();
-
-        RI_CommAutomationWrapperHelper.AutomationData result = RI_CommAutomationLoadHelper.loadAutomation(null);
-
+        RI_CommAutomationWrapperHelper.AutomationData result = RI_CommAutomationLoadHelper.loadAutomation(
+            testAutomation.Id
+        );
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return automation data');
+        System.assertEquals('Daily', result.scheduleFrequency, 'Should return correct schedule frequency');
     }
 
     @IsTest
     static void testLoadAutomationWithDifferentTargetObjects() {
+        Communication_Automation__c testAutomation = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Name = 'Test Load Automation'
+            LIMIT 1
+        ];
+
         Test.startTest();
-
-        RI_CommAutomationWrapperHelper.AutomationData result = RI_CommAutomationLoadHelper.loadAutomation(null);
-
+        RI_CommAutomationWrapperHelper.AutomationData result = RI_CommAutomationLoadHelper.loadAutomation(
+            testAutomation.Id
+        );
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return automation data');
+        System.assertEquals('VRNA__Policy__c', result.targetObject, 'Should return correct target object');
     }
 
     @IsTest
@@ -208,34 +232,41 @@ private class RI_CommAutomationLoadHelper_TEST {
     @IsTest
     static void testLoadAutomationWithNullExecutionTime() {
         Test.startTest();
-
         RI_CommAutomationWrapperHelper.AutomationData result = RI_CommAutomationLoadHelper.loadAutomation(null);
-
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return automation data');
+        System.assertEquals('', result.automationName, 'Should return empty automation name for null ID');
     }
 
     @IsTest
     static void testLoadAutomationWithNullId() {
         Test.startTest();
-
         RI_CommAutomationWrapperHelper.AutomationData result = RI_CommAutomationLoadHelper.loadAutomation(null);
-
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return initialized automation data');
+        System.assertEquals('', result.automationName, 'Should return empty automation name for null ID');
     }
 
     @IsTest
     static void testLoadAutomationWithRescheduleFields() {
+        Communication_Automation__c testAutomation = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Name = 'Test Load Automation'
+            LIMIT 1
+        ];
+
         Test.startTest();
-
-        RI_CommAutomationWrapperHelper.AutomationData result = RI_CommAutomationLoadHelper.loadAutomation(null);
-
+        RI_CommAutomationWrapperHelper.AutomationData result = RI_CommAutomationLoadHelper.loadAutomation(
+            testAutomation.Id
+        );
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return automation data');
+        System.assertEquals(true, result.isReschedule, 'Should return correct reschedule status');
+        System.assertEquals('Test reschedule', result.rescheduleReason, 'Should return correct reschedule reason');
     }
 
     @IsTest
