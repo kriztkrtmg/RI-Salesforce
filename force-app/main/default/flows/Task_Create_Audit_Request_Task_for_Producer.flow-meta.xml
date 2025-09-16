@@ -277,9 +277,9 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     TEXT({!$Record.Send_To__c}) = &quot;Internal Audit Queue&quot;,
     CASE(
         WEEKDAY(TODAY()),
-        6, TODAY() + 3,
-        7, TODAY() + 2,
-        TODAY() + 1
+        6, TODAY() + 13,
+        7, TODAY() + 12,
+        TODAY() + 10
     ),
     CASE(
         WEEKDAY(TODAY()), 
