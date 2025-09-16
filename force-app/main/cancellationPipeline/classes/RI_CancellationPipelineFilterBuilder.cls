@@ -38,6 +38,9 @@ public class RI_CancellationPipelineFilterBuilder {
         // Add CSR filter
         addCSRCondition(params.csrFilter, conditions);
 
+        // Add cancellation date range filter
+        addCancellationDateRangeCondition(params, conditions);
+
         return conditions;
     }
 
@@ -178,6 +181,29 @@ public class RI_CancellationPipelineFilterBuilder {
                 quotedIds.add('\'' + csr.id + '\'');
             }
             conditions.add('Customer_Service_Representative__c IN (' + String.join(quotedIds, ',') + ')');
+        }
+    }
+
+    /**
+     * @description Adds cancellation date range filter condition
+     * @param params RI_CancellationPipelineExtractorDto containing date filter parameters
+     * @param conditions List to add the condition to
+     */
+    private static void addCancellationDateRangeCondition(
+        RI_CancellationPipelineExtractorDto params,
+        List<String> conditions
+    ) {
+        if (
+            String.isNotBlank(params.cancellationDateFromFilter) || String.isNotBlank(params.cancellationDateToFilter)
+        ) {
+            if (String.isNotBlank(params.cancellationDateFromFilter)) {
+                Date cancellationDateFrom = Date.valueOf(params.cancellationDateFromFilter);
+                conditions.add('VRNA__Cancellation_Date__c >= ' + String.valueOf(cancellationDateFrom));
+            }
+            if (String.isNotBlank(params.cancellationDateToFilter)) {
+                Date cancellationDateTo = Date.valueOf(params.cancellationDateToFilter);
+                conditions.add('VRNA__Cancellation_Date__c <= ' + String.valueOf(cancellationDateTo));
+            }
         }
     }
 }
