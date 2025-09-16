@@ -328,7 +328,8 @@
   {!$Record.Owner:User.LastName} &lt;&gt; &quot;Account&quot;,
   NOT({!$Record.VRNA__House__c}),
   ISCHANGED({!$Record.Commission_Status__c}),
-  TEXT({!$Record.Commission_Status__c}) = &quot;Exempt&quot;
+  TEXT({!$Record.Commission_Status__c}) = &quot;Exempt&quot;,
+   {!$Record.Days_Between_Bind_Submit__c} &gt; 5
 )</filterFormula>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Update</recordTriggerType>

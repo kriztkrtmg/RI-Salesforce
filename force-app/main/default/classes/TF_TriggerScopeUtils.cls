@@ -62,10 +62,6 @@ public class TF_TriggerScopeUtils {
      * @return Boolean indicating if any of the specified fields have changed
      */
     private static Boolean hasAnyFieldChanged(SObject record, SObject oldRecord, List<String> fieldsToCheck) {
-        if (!areFieldsPopulated(record, fieldsToCheck)) {
-            return false;
-        }
-
         for (String field : fieldsToCheck) {
             Object currentVal = record.get(field);
             Object oldVal = oldRecord.get(field);
