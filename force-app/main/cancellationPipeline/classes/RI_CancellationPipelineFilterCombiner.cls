@@ -1,15 +1,37 @@
 /**
  * @description       : Utility class for intelligently combining filter conditions
- * @author            : Renegade AI
+ * @author            : Ranjan
  * @group             : Cancellation Pipeline
- * @last modified on  : 12-19-2024
- * @last modified by  : Renegade AI
+ * @last modified on  : 09-16-2025
+ * @last modified by  : Ranjan Koirala
  **/
 public class RI_CancellationPipelineFilterCombiner {
     // Field name constants for fields that should use OR combination when multiple filters target the same field
     private static final Set<String> OR_COMBINATION_FIELDS = new Set<String>{
         'VRNA__Cancellation_Date__c'
         // Add other fields here in the future if they need OR combination
+    };
+
+    // Field mapping for extracting field names from conditions
+    private static final Map<String, String> FIELD_MAPPING = new Map<String, String>{
+        'VRNA__Cancellation_Date__c' => 'VRNA__Cancellation_Date__c',
+        'RecordType.DeveloperName' => 'RecordType.DeveloperName',
+        'VRNA__Status__c' => 'VRNA__Status__c',
+        'Cancellation_Tag__c' => 'Cancellation_Tag__c',
+        'VRNA__Billing_Company__c' => 'VRNA__Billing_Company__c',
+        'VRNA__Primary_Producer__c' => 'VRNA__Primary_Producer__c',
+        'VRNA__Account_Manager__c' => 'VRNA__Account_Manager__c',
+        'VRNA__House__c' => 'VRNA__House__c',
+        'VRNA__Policy_Type__c' => 'VRNA__Policy_Type__c',
+        'VRNA__Branch__c' => 'VRNA__Branch__c',
+        'VRNA__Department__c' => 'VRNA__Department__c',
+        'Customer_Service_Representative__c' => 'Customer_Service_Representative__c',
+        'Days_Between_Effective_and_Cancellation__c' => 'Days_Between_Effective_and_Cancellation__c',
+        'VRNA__Agency_Business_Type__c' => 'VRNA__Agency_Business_Type__c',
+        'VRNA__Account__r.Customer_Tier__c' => 'VRNA__Account__r.Customer_Tier__c',
+        'VRNA__Billing_Type__c' => 'VRNA__Billing_Type__c',
+        'Latest_Cancellation_Reason__c' => 'Latest_Cancellation_Reason__c',
+        'OwnerId' => 'OwnerId'
     };
 
     /**
@@ -87,60 +109,11 @@ public class RI_CancellationPipelineFilterCombiner {
             return 'other';
         }
 
-        // Handle different condition patterns
-        if (condition.contains('VRNA__Cancellation_Date__c')) {
-            return 'VRNA__Cancellation_Date__c';
-        }
-        if (condition.contains('RecordType.DeveloperName')) {
-            return 'RecordType.DeveloperName';
-        }
-        if (condition.contains('VRNA__Status__c')) {
-            return 'VRNA__Status__c';
-        }
-        if (condition.contains('Cancellation_Tag__c')) {
-            return 'Cancellation_Tag__c';
-        }
-        if (condition.contains('VRNA__Billing_Company__c')) {
-            return 'VRNA__Billing_Company__c';
-        }
-        if (condition.contains('VRNA__Primary_Producer__c')) {
-            return 'VRNA__Primary_Producer__c';
-        }
-        if (condition.contains('VRNA__Account_Manager__c')) {
-            return 'VRNA__Account_Manager__c';
-        }
-        if (condition.contains('VRNA__House__c')) {
-            return 'VRNA__House__c';
-        }
-        if (condition.contains('VRNA__Policy_Type__c')) {
-            return 'VRNA__Policy_Type__c';
-        }
-        if (condition.contains('VRNA__Branch__c')) {
-            return 'VRNA__Branch__c';
-        }
-        if (condition.contains('VRNA__Department__c')) {
-            return 'VRNA__Department__c';
-        }
-        if (condition.contains('Customer_Service_Representative__c')) {
-            return 'Customer_Service_Representative__c';
-        }
-        if (condition.contains('Days_Between_Effective_and_Cancellation__c')) {
-            return 'Days_Between_Effective_and_Cancellation__c';
-        }
-        if (condition.contains('VRNA__Agency_Business_Type__c')) {
-            return 'VRNA__Agency_Business_Type__c';
-        }
-        if (condition.contains('VRNA__Account__r.Customer_Tier__c')) {
-            return 'VRNA__Account__r.Customer_Tier__c';
-        }
-        if (condition.contains('VRNA__Billing_Type__c')) {
-            return 'VRNA__Billing_Type__c';
-        }
-        if (condition.contains('Latest_Cancellation_Reason__c')) {
-            return 'Latest_Cancellation_Reason__c';
-        }
-        if (condition.contains('OwnerId')) {
-            return 'OwnerId';
+        // Check each field mapping to find a match
+        for (String fieldPattern : FIELD_MAPPING.keySet()) {
+            if (condition.contains(fieldPattern)) {
+                return FIELD_MAPPING.get(fieldPattern);
+            }
         }
 
         // For search conditions and other complex conditions, group them separately
