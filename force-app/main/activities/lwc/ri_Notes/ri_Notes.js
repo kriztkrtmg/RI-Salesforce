@@ -15,7 +15,6 @@ import { refreshApex } from '@salesforce/apex';
 
 export default class RI_Notes extends LightningElement {
     @api recordId;
-    @api objectApiName;
     @track notes = [];
     @track showAddForm = false;
     newNoteTitle = '';
@@ -218,26 +217,10 @@ export default class RI_Notes extends LightningElement {
                 this.noteId = result.Id;
                 // Upload documents using the child component
                 const documentUploader = this.template.querySelector('c-ri_document-uploader');
-                if (documentUploader && documentUploader.checkIfHasFiles()) {
-                    try {
-                        // For UW submissions, upload only to the main Documents tab
-                        if (this.isUnderwritingSubmission) {
-                            // Upload to the UW submission
-                            documentUploader.recordId = this.recordId;
-                            documentUploader.objectApiName = this.objectApiName;
-                            documentUploader.isErrorAndOmissionChecked = true;
-                            await documentUploader.uploadAllFiles();
-                        } else {
-                            // For other cases (like Policy), upload to the note
-                            documentUploader.recordId = this.noteId;
-                            documentUploader.objectApiName = this.objectApiName;
-                            documentUploader.isErrorAndOmissionChecked = true;
-                            await documentUploader.uploadAllFiles();
-                        }
-                    } catch (uploadError) {
-                        console.error('Document upload error:', uploadError);
-                        // Don't throw the error here, let the note save succeed
-                    }
+                if (documentUploader) {
+                    documentUploader.recordId = this.noteId;
+                    documentUploader.isErrorAndOmissionChecked = true;
+                    await documentUploader.uploadAllFiles();
                 }
     
                 // Refresh the notes list
@@ -301,10 +284,6 @@ export default class RI_Notes extends LightningElement {
         this.contentError = '';
         this.priorityError = '';
         this.showAddForm = false;
-    }
-
-    get isUnderwritingSubmission() {
-        return this.objectApiName === 'Underwriting_Submission__c';
     }
 
     refreshActivities() {
