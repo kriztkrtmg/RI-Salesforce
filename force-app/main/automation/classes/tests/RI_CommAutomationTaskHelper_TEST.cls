@@ -255,4 +255,262 @@ private class RI_CommAutomationTaskHelper_TEST {
 
         System.assertEquals(createdTask.ActivityDate > Date.today(), true, 'Task due date should greater than today');
     }
+
+    @isTest
+    static void testProcessTaskAutomationWithAccountManager() {
+        // Get test data
+        Communication_Automation__c automation = [
+            SELECT
+                Id,
+                (
+                    SELECT
+                        Id,
+                        Task_Subject__c,
+                        Task_Type__c,
+                        Task_Priority__c,
+                        Assignee_Type__c,
+                        Task_Description__c,
+                        Assignee_Queue__c
+                    FROM Task_Automations__r
+                )
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+
+        VRNA__Policy__c policy = [
+            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, Name
+            FROM VRNA__Policy__c
+            LIMIT 1
+        ];
+
+        // Get account manager user
+        User accountManagerUser = [SELECT Id FROM User WHERE LastName = 'AccountManager' LIMIT 1];
+
+        // Update task automation to use Account Manager
+        Task_Automation__c taskAuto = automation.Task_Automations__r[0];
+        taskAuto.Assignee_Type__c = 'Account Manager';
+        update taskAuto;
+
+        // Build bulkData with account manager user map
+        Map<String, Object> bulkData = new Map<String, Object>();
+        Map<Id, Id> accountManagerUserMap = new Map<Id, Id>();
+        accountManagerUserMap.put(policy.VRNA__Account__c, accountManagerUser.Id);
+        bulkData.put('producerUserMap', new Map<Id, User>());
+        bulkData.put('accountManagerUserMap', accountManagerUserMap);
+
+        // Test task automation processing
+        Test.startTest();
+        Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
+        Test.stopTest();
+
+        // Verify task was created with account manager as owner
+        System.assertEquals(true, result, 'Task automation should succeed');
+
+        List<Task> createdTasks = [
+            SELECT Id, Subject, Type, Priority, Status, OwnerId, WhatId, Description, ActivityDate
+            FROM Task
+            WHERE WhatId = :policy.Id
+        ];
+        System.assertEquals(1, createdTasks.size(), 'One task should be created');
+
+        Task createdTask = createdTasks[0];
+        System.assertEquals(accountManagerUser.Id, createdTask.OwnerId, 'Task owner should be account manager');
+    }
+
+    @isTest
+    static void testProcessTaskAutomationWithCSR() {
+        // Get test data
+        Communication_Automation__c automation = [
+            SELECT
+                Id,
+                (
+                    SELECT
+                        Id,
+                        Task_Subject__c,
+                        Task_Type__c,
+                        Task_Priority__c,
+                        Assignee_Type__c,
+                        Task_Description__c,
+                        Assignee_Queue__c
+                    FROM Task_Automations__r
+                )
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+
+        VRNA__Policy__c policy = [
+            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, Name
+            FROM VRNA__Policy__c
+            LIMIT 1
+        ];
+
+        // Create a CSR user
+        Profile producerProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        User csrUser = new User(
+            ProfileId = producerProfile.Id,
+            LastName = 'CSR',
+            Email = 'csr@example.com',
+            Username = 'csr@example.com' + System.currentTimeMillis(),
+            CompanyName = 'Test Company',
+            Title = 'CSR',
+            Alias = 'csr',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US'
+        );
+        insert csrUser;
+
+        // Update policy with CSR
+        policy.Customer_Service_Representative__c = csrUser.Id;
+        update policy;
+
+        // Update task automation to use CSR
+        Task_Automation__c taskAuto = automation.Task_Automations__r[0];
+        taskAuto.Assignee_Type__c = 'CSR';
+        update taskAuto;
+
+        // Build bulkData with CSR user map
+        Map<String, Object> bulkData = new Map<String, Object>();
+        Map<Id, Id> csrUserMap = new Map<Id, Id>();
+        csrUserMap.put(policy.Id, csrUser.Id);
+        bulkData.put('producerUserMap', new Map<Id, User>());
+        bulkData.put('accountManagerUserMap', new Map<Id, Id>());
+        bulkData.put('csrUserMap', csrUserMap);
+
+        // Test task automation processing
+        Test.startTest();
+        Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
+        Test.stopTest();
+
+        // Verify task was created with CSR as owner
+        System.assertEquals(true, result, 'Task automation should succeed');
+
+        List<Task> createdTasks = [
+            SELECT Id, Subject, Type, Priority, Status, OwnerId, WhatId, Description, ActivityDate
+            FROM Task
+            WHERE WhatId = :policy.Id
+        ];
+        System.assertEquals(1, createdTasks.size(), 'One task should be created');
+
+        Task createdTask = createdTasks[0];
+        System.assertEquals(csrUser.Id, createdTask.OwnerId, 'Task owner should be CSR');
+    }
+
+    @isTest
+    static void testProcessTaskAutomationWithRecordOwner() {
+        // Get test data
+        Communication_Automation__c automation = [
+            SELECT
+                Id,
+                (
+                    SELECT
+                        Id,
+                        Task_Subject__c,
+                        Task_Type__c,
+                        Task_Priority__c,
+                        Assignee_Type__c,
+                        Task_Description__c,
+                        Assignee_Queue__c
+                    FROM Task_Automations__r
+                )
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+
+        VRNA__Policy__c policy = [
+            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, Name
+            FROM VRNA__Policy__c
+            LIMIT 1
+        ];
+
+        // Update task automation to use Record Owner
+        Task_Automation__c taskAuto = automation.Task_Automations__r[0];
+        taskAuto.Assignee_Type__c = 'Record Owner';
+        update taskAuto;
+
+        // Build bulkData
+        Map<String, Object> bulkData = new Map<String, Object>();
+        bulkData.put('producerUserMap', new Map<Id, User>());
+        bulkData.put('accountManagerUserMap', new Map<Id, Id>());
+
+        // Test task automation processing
+        Test.startTest();
+        Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
+        Test.stopTest();
+
+        // Verify task was created with record owner as owner
+        System.assertEquals(true, result, 'Task automation should succeed');
+
+        List<Task> createdTasks = [
+            SELECT Id, Subject, Type, Priority, Status, OwnerId, WhatId, Description, ActivityDate
+            FROM Task
+            WHERE WhatId = :policy.Id
+        ];
+        System.assertEquals(1, createdTasks.size(), 'One task should be created');
+
+        Task createdTask = createdTasks[0];
+        System.assertEquals(policy.OwnerId, createdTask.OwnerId, 'Task owner should be record owner');
+    }
+
+    @isTest
+    static void testProcessTaskAutomationWithQueue() {
+        // Get test data
+        Communication_Automation__c automation = [
+            SELECT
+                Id,
+                (
+                    SELECT
+                        Id,
+                        Task_Subject__c,
+                        Task_Type__c,
+                        Task_Priority__c,
+                        Assignee_Type__c,
+                        Task_Description__c,
+                        Assignee_Queue__c
+                    FROM Task_Automations__r
+                )
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+
+        VRNA__Policy__c policy = [
+            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, Name
+            FROM VRNA__Policy__c
+            LIMIT 1
+        ];
+
+        // Create a queue
+        Group testQueue = new Group(Name = 'Test Task Queue', Type = 'Queue');
+        insert testQueue;
+
+        // Update task automation to use Queue
+        Task_Automation__c taskAuto = automation.Task_Automations__r[0];
+        taskAuto.Assignee_Type__c = 'Queue';
+        taskAuto.Assignee_Queue__c = testQueue.Id;
+        update taskAuto;
+
+        // Build bulkData
+        Map<String, Object> bulkData = new Map<String, Object>();
+        bulkData.put('producerUserMap', new Map<Id, User>());
+        bulkData.put('accountManagerUserMap', new Map<Id, Id>());
+
+        // Test task automation processing
+        Test.startTest();
+        Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
+        Test.stopTest();
+
+        // Verify task was created with queue as owner
+        System.assertEquals(true, result, 'Task automation should succeed');
+
+        List<Task> createdTasks = [
+            SELECT Id, Subject, Type, Priority, Status, OwnerId, WhatId, Description, ActivityDate
+            FROM Task
+            WHERE WhatId = :policy.Id
+        ];
+        System.assertEquals(1, createdTasks.size(), 'One task should be created');
+
+        Task createdTask = createdTasks[0];
+        System.assertEquals(testQueue.Id, createdTask.OwnerId, 'Task owner should be queue');
+    }
 }
