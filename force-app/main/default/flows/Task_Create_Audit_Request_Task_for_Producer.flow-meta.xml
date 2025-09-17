@@ -278,8 +278,8 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     CASE(
         WEEKDAY(TODAY()),
         1, TODAY() + 12,
-        7, TODAY() + 13,
-        TODAY() + 14
+        2, TODAY() + 11,
+        TODAY() + 13
     ),
     CASE(
         WEEKDAY(TODAY()), 
