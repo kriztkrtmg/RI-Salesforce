@@ -121,16 +121,51 @@ public class RI_PipelineSortingUtils {
     }
 
     /**
-     * @description Builds the ORDER BY clause for SOQL queries
+     * @description Builds the ORDER BY clause for SOQL queries with secondary sorting
      * @param sortBy String containing the field to sort by
      * @param sortDirection String containing the sort direction
      * @param pipelineType The type of pipeline
-     * @return String Complete ORDER BY clause
+     * @return String Complete ORDER BY clause with secondary sorting
      */
     public static String buildOrderByClause(String sortBy, String sortDirection, PipelineType pipelineType) {
         String validatedField = validateSortField(sortBy, pipelineType);
         String validatedDirection = validateSortDirection(sortDirection);
 
-        return validatedField + ' ' + validatedDirection;
+        // Get secondary sort field for the pipeline
+        String secondarySortField = getSecondarySortField(pipelineType);
+
+        // Build the complete ORDER BY clause
+        String orderByClause = validatedField + ' ' + validatedDirection;
+
+        // Add secondary sort if it's different from the primary sort field
+        if (String.isNotBlank(secondarySortField)) {
+            // Extract field name from secondary sort field (remove direction)
+            String secondaryFieldName = secondarySortField.split(' ')[0];
+            // Only add secondary sort if the field is different from primary sort
+            if (!secondaryFieldName.equals(validatedField)) {
+                orderByClause += ', ' + secondarySortField;
+            }
+        }
+
+        return orderByClause;
+    }
+
+    /**
+     * @description Gets the secondary sort field for each pipeline type
+     * @param pipelineType The type of pipeline
+     * @return String Secondary sort field name
+     */
+    private static String getSecondarySortField(PipelineType pipelineType) {
+        switch on pipelineType {
+            when CANCELLATION {
+                return 'VRNA__Cancellation_Date__c ASC';
+            }
+            when RENEWAL {
+                return 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c ASC';
+            }
+            when else {
+                return '';
+            }
+        }
     }
 }
