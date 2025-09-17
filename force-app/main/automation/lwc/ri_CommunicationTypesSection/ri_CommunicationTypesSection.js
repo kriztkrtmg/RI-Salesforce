@@ -295,4 +295,8 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     handlePreviewTemplate() {
         this.dispatchEvent(new CustomEvent('previewtemplate'));
     }
+    
+    handleCreateTemplate() {
+        this.dispatchEvent(new CustomEvent('createtemplate'));
+    }
 }

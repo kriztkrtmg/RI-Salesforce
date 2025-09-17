@@ -95,6 +95,8 @@
                         ontaskduedateliteralchange={handleTaskDueDateLiteralChange}
                         ontaskdynamicdayschange={handleTaskDynamicDaysChange}
                         onpreviewtemplate={handlePreviewTemplate}
+                        ontemplaterefreshed={handleTemplateRefreshed}
+                        oncreatetemplate={handleCreateTemplate}
                     ></c-ri-_-communication-types-section>
 
                                         <!-- Condition Builder Section -->
@@ -180,6 +182,15 @@
             </div>
         </div>
     </template>
+
+    <!-- Email Template Builder Modal -->
+    <c-ri_-email-template-builder-modal
+        show-modal={showTemplateBuilderModal}
+        recipient-type="Contact"
+        target-object-type="Policy"
+        onclosemodal={handleCloseTemplateBuilder}
+        ontemplaterefreshed={handleTemplateRefreshed}
+    ></c-ri_-email-template-builder-modal>
 
     <!-- Records Modal (sliding panel from right) -->
     <template if:true={showRecordsModal}>

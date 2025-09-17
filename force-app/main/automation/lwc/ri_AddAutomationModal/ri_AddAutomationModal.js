@@ -48,6 +48,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track showConditionBuilderModal = false;
     @track showTemplatePreviewModal = false;
     @track selectedTemplatePreview = null;
+    @track showTemplateBuilderModal = false;
     @track conditionRows = [
         { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
             { label: '=', value: '=' },
@@ -1236,6 +1237,24 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleEmailContactFieldChange(event) {
         this.emailContactField = event.detail.value;
+    }
+
+    handleCreateTemplate() {
+        this.showTemplateBuilderModal = true;
+    }
+
+    handleCloseTemplateBuilder() {
+        this.showTemplateBuilderModal = false;
+    }
+
+    handleTemplateRefreshed(event) {
+        // Refresh the email template options when a new template is created
+        this.fetchEmailTemplates();
+        
+        // Optionally select the newly created template
+        if (event.detail && event.detail.templateId) {
+            this.emailTemplateId = event.detail.templateId;
+        }
     }
 
     // Event handlers for SMS configuration
