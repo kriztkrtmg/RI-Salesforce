@@ -2,14 +2,14 @@
  * @description       : Quick filters component for the Cancellation Pipeline
  * @author            : Kishan
  * @group             : Cancellation Pipeline
- * @last modified on  : 08-07-2025
- * @last modified by  : Sumee
+ * @last modified on  : 09-16-2025
+ * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track } from 'lwc';
 import { filterColors } from 'c/cancellationPipelineUtils';
 
 export default class CancellationPipelineQuickFilters extends LightningElement {
-    @api 
+    @api
     get selectedQuickFilter() {
         return this._selectedFilters;
     }
@@ -125,28 +125,6 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
             color: filterColors.clientTier['Silver'].bg,
             textColor: filterColors.clientTier['Silver'].text
         },
-        // Billing Type Filters
-        {
-            label: 'Direct',
-            value: 'Direct',
-            category: 'Client Tier',
-            color: filterColors.billingType['Direct'].bg,
-            textColor: filterColors.billingType['Direct'].text
-        },
-        {
-            label: 'Agency Billed',
-            value: 'Agency Billed',
-            category: 'Client Tier',
-            color: filterColors.billingType['Agency Billed'].bg,
-            textColor: filterColors.billingType['Agency Billed'].text
-        },
-        {
-            label: 'Broker',
-            value: 'Broker',
-            category: 'Client Tier',
-            color: filterColors.billingType['Broker'].bg,
-            textColor: filterColors.billingType['Broker'].text
-        },
         // Cancellation Date Filters
         {
             label: 'Last 30 Days',
@@ -201,8 +179,8 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
             }
             groups[filter.category].push({
                 ...filter,
-                style: this._selectedFilters.includes(filter.value) 
-                    ? `background-color: ${filter.color}; color: ${filter.textColor || 'white'};` 
+                style: this._selectedFilters.includes(filter.value)
+                    ? `background-color: ${filter.color}; color: ${filter.textColor || 'white'};`
                     : ''
             });
         });
@@ -273,7 +251,7 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
 
         this._selectedFilters = newFilters;
         console.log('New filters after click:', newFilters);
-        
+
         // Group selected filters by category
         const groupedSelectedFilters = this.filters
             .filter(filter => newFilters.includes(filter.value))
@@ -288,7 +266,7 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
         console.log('Grouped filters being dispatched:', groupedSelectedFilters);
 
         const quickFilterEvent = new CustomEvent('quickfilterchange', {
-            detail: { 
+            detail: {
                 filters: groupedSelectedFilters
             }
         });
@@ -311,7 +289,7 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
             this._initialized = true;
             this.updateFilterStyles();
             console.log('Initialized _selectedFilters:', this._selectedFilters);
-            
+
             // Don't dispatch event here - parent already has the filters
             // The initial load will use filters.quickFilters directly
         }

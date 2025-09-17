@@ -2,8 +2,8 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-05-2025
- * @last modified by  : Sumee
+ * @last modified on  : 09-16-2025
+ * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, track } from 'lwc';
 import getCancellationPipelineData from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineData';
@@ -44,7 +44,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
-    isModalOpen = false;  
+    isModalOpen = false;
     @track activeFilterSections = [];
     @track filters = { ...DEFAULT_FILTERS };
     @track isQuickFiltersCollapsed = false;
@@ -67,7 +67,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         const scrollTop = document.documentElement.scrollTop;
         const windowHeight = window.innerHeight;
         const documentHeight = document.documentElement.scrollHeight;
-        
+
         // Check if scrolled to bottom
         if (scrollTop + windowHeight >= documentHeight) {
             if (!this.isQuickFiltersCollapsed) {
@@ -76,26 +76,26 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         }
     }
 
-	// Collapsible quick filters getters and methods
-	get getQuickFiltersIconName() {
-		return this.isQuickFiltersCollapsed ? 'utility:chevronright' : 'utility:chevrondown';
-	}
+    // Collapsible quick filters getters and methods
+    get getQuickFiltersIconName() {
+        return this.isQuickFiltersCollapsed ? 'utility:chevronright' : 'utility:chevrondown';
+    }
 
-	get quickFiltersToggleLabel() {
-		return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
-	}
+    get quickFiltersToggleLabel() {
+        return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+    }
 
-	get quickFiltersStyle() {
-		return this.isQuickFiltersCollapsed ? 'flex-direction: row; width: 100%; gap: 1rem; margin-top: -1rem;' : 'flex-direction: column;';
-	}
+    get quickFiltersStyle() {
+        return this.isQuickFiltersCollapsed ? 'flex-direction: row; width: 100%; gap: 1rem; margin-top: -1rem;' : 'flex-direction: column;';
+    }
 
-	get quickFiltersContainerStyle() {
-		return `justify-content: ${this.isQuickFiltersCollapsed ? 'flex-start' : 'space-between'};`;
-	}
+    get quickFiltersContainerStyle() {
+        return `justify-content: ${this.isQuickFiltersCollapsed ? 'flex-start' : 'space-between'};`;
+    }
 
-	handleToggleQuickFilters() {
-		this.isQuickFiltersCollapsed = !this.isQuickFiltersCollapsed;
-	}
+    handleToggleQuickFilters() {
+        this.isQuickFiltersCollapsed = !this.isQuickFiltersCollapsed;
+    }
 
     /**
      * @description Handles active sections change event from filter component
@@ -104,7 +104,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     handleActiveSectionsChange(event) {
         this.activeFilterSections = event.detail.activeSections;
     }
-    
+
     /**
      * @description Initializes component by loading policy data and count
      * Handles loading state and error handling
@@ -134,18 +134,18 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     async loadPersistedFilters() {
         try {
             const userId = getCurrentUserId();
-            
+
             // Load filters from different sources using cross-browser loading
             const crossBrowserFilters = await this.cacheUtils.loadFiltersCrossBrowser(userId);
-            
+
             // Merge filters with priority
             this.filters = this.cacheUtils.mergeFilters(DEFAULT_FILTERS, crossBrowserFilters);
-            
+
             // Update active filter sections if we have filters
             if (this.hasActiveFilters()) {
                 this.activeFilterSections = this.getActiveFilterSections();
             }
-            
+
         } catch (error) {
             console.error('Error loading persisted filters:', error);
             // Fallback to default filters
@@ -159,7 +159,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
      */
     hasActiveFilters() {
         const { quickFilters, ...otherFilters } = this.filters;
-        
+
         // Check quick filters
         if (quickFilters && Object.keys(quickFilters).length > 0) {
             for (const [, value] of Object.entries(quickFilters)) {
@@ -168,7 +168,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                 }
             }
         }
-        
+
         // Check other filters
         for (const [, value] of Object.entries(otherFilters)) {
             if (value !== null && value !== undefined && value !== '' && value !== false) {
@@ -179,7 +179,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                 }
             }
         }
-        
+
         return false;
     }
 
@@ -189,7 +189,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
      */
     getActiveFilterSections() {
         const activeSections = [];
-        
+
         if (this.filters.billingCompanyFilter?.length > 0) {
             activeSections.push('billingCompany');
         }
@@ -208,7 +208,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         if (this.filters.lobFilter?.length > 0) {
             activeSections.push('lob');
         }
-        
+
         return activeSections;
     }
 
@@ -217,13 +217,17 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         try {
             const countParams = this.buildApexParams(this.filters);
             console.log('fetchTotalCount - params being sent to Apex:', JSON.stringify(countParams, null, 2));
+
+            // Validate parameters before sending
+            this.validateApexParams(countParams);
+
             const count = await getCancellationPipelineCount({
                 params: countParams
             });
             this.totalRecords = count;
             console.log('fetchTotalCount - total records:', this.totalRecords);
             this.totalPages = Math.ceil(count / this.pageSize);
-        } catch(err) {
+        } catch (err) {
             console.error('Error fetching count:', err);
             throw err;
         }
@@ -238,13 +242,71 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     buildApexParams(filters = {}, additionalParams = {}) {
         // Ensure quickFilters is properly structured for Apex consumption
         const quickFilters = filters?.quickFilters || {};
-        
+
         // Ensure all arrays in quickFilters are properly formatted
         const formattedQuickFilters = {};
         for (const [key, value] of Object.entries(quickFilters)) {
-            formattedQuickFilters[key] = Array.isArray(value) ? value : [];
+            if (value && Array.isArray(value)) {
+                // Ensure all array elements are strings
+                formattedQuickFilters[key] = value.map(item => String(item));
+            } else if (value) {
+                formattedQuickFilters[key] = [String(value)];
+            } else {
+                formattedQuickFilters[key] = [];
+            }
         }
-        
+
+        // If no quickFilters, ensure it's an empty object, not undefined
+        if (Object.keys(formattedQuickFilters).length === 0) {
+            formattedQuickFilters[''] = [];
+        }
+
+        // Convert branch filter from string array to BranchFilter objects if needed
+        let branchFilter = filters?.branchFilter || [];
+        if (Array.isArray(branchFilter) && branchFilter.length > 0) {
+            if (typeof branchFilter[0] === 'string') {
+                // Convert string array to BranchFilter objects
+                branchFilter = branchFilter.map(branchValue => ({
+                    value: branchValue,
+                    label: branchValue
+                }));
+            } else if (typeof branchFilter[0] === 'object' && branchFilter[0] !== null) {
+                // Ensure existing objects have correct structure
+                branchFilter = branchFilter.map(item => {
+                    if (item.value && item.label) {
+                        return item; // Already correct structure
+                    } else if (typeof item === 'string') {
+                        return { value: item, label: item };
+                    } else {
+                        return { value: String(item), label: String(item) };
+                    }
+                });
+            }
+        }
+
+        // Convert department filter from string array to DepartmentFilter objects if needed
+        let departmentFilter = filters?.departmentFilter || [];
+        if (Array.isArray(departmentFilter) && departmentFilter.length > 0) {
+            if (typeof departmentFilter[0] === 'string') {
+                // Convert string array to DepartmentFilter objects
+                departmentFilter = departmentFilter.map(deptValue => ({
+                    value: deptValue,
+                    label: deptValue
+                }));
+            } else if (typeof departmentFilter[0] === 'object' && departmentFilter[0] !== null) {
+                // Ensure existing objects have correct structure
+                departmentFilter = departmentFilter.map(item => {
+                    if (item.value && item.label) {
+                        return item; // Already correct structure
+                    } else if (typeof item === 'string') {
+                        return { value: item, label: item };
+                    } else {
+                        return { value: String(item), label: String(item) };
+                    }
+                });
+            }
+        }
+
         const params = {
             limitSize: additionalParams?.limitSize || filters?.limitSize || null,
             offsetSize: additionalParams?.offsetSize || filters?.offsetSize || null,
@@ -255,16 +317,67 @@ export default class CancellationPipelineLandingPage extends LightningElement {
             // Add sorting parameters
             sortBy: filters?.sortBy || 'VRNA__Cancellation_Date__c',
             sortDirection: filters?.sortDirection || 'ASC',
+            cancellationDateFromFilter: filters?.cancellationDateFromFilter || '',
+            cancellationDateToFilter: filters?.cancellationDateToFilter || '',
             // Add the missing advanced filter parameters
             billingCompanyFilter: filters?.billingCompanyFilter || [],
             houseFilter: filters?.houseFilter || false,
             lobFilter: filters?.lobFilter || [],
             primaryProducerFilter: filters?.primaryProducerFilter || [],
             accountManagerFilter: filters?.accountManagerFilter || [],
+            branchFilter: branchFilter,
+            departmentFilter: departmentFilter,
+            csrFilter: filters?.csrFilter || [],
             ...additionalParams
         };
-        
+
         return params;
+    }
+
+    /**
+     * @description Validates Apex parameters before sending to identify potential issues
+     * @param {Object} params - The parameters to validate
+     */
+    validateApexParams(params) {
+        console.log('validateApexParams - Starting validation...');
+
+        // Check for undefined or null values that might cause issues
+        const problematicFields = [];
+
+        Object.entries(params).forEach(([key, value]) => {
+            if (value === undefined) {
+                problematicFields.push(`${key}: undefined`);
+            } else if (value === null && key !== 'limitSize' && key !== 'offsetSize') {
+                problematicFields.push(`${key}: null`);
+            } else if (Array.isArray(value)) {
+                // Check for invalid array elements
+                value.forEach((item, index) => {
+                    if (item === undefined) {
+                        problematicFields.push(`${key}[${index}]: undefined`);
+                    } else if (typeof item === 'object' && item !== null) {
+                        // Check object properties
+                        Object.entries(item).forEach(([propKey, propValue]) => {
+                            if (propValue === undefined) {
+                                problematicFields.push(`${key}[${index}].${propKey}: undefined`);
+                            }
+                        });
+                    }
+                });
+            } else if (typeof value === 'object' && value !== null) {
+                // Check object properties
+                Object.entries(value).forEach(([propKey, propValue]) => {
+                    if (propValue === undefined) {
+                        problematicFields.push(`${key}.${propKey}: undefined`);
+                    }
+                });
+            }
+        });
+
+        if (problematicFields.length > 0) {
+            console.error('validateApexParams - Found problematic fields:', problematicFields);
+        } else {
+            console.log('validateApexParams - All parameters look valid');
+        }
     }
 
     async loadData() {
@@ -274,23 +387,27 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                 offsetSize: (this.pageNumber - 1) * this.pageSize
             });
             console.log('loadData - params being sent to Apex:', JSON.stringify(params, null, 2));
-            const data = await getCancellationPipelineData({params: params});
+
+            // Validate parameters before sending
+            this.validateApexParams(params);
+
+            const data = await getCancellationPipelineData({ params: params });
             this.policies = data.map(policy => {
                 return {
                     ...policy,
                     policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : '',
-                    Superseded_By_Deep_Link__c: policy?.VRNA__Superseded_By__r && 
-                                               !policy?.VRNA__Superseded_By__r?.CCV_Policy__c  ?
-                                               `/lightning/r/VRNA__Policy__c/${policy.VRNA__Superseded_By__r.Id}/view` : 
-                                               null,
-                    hasSupersededByLink: policy?.VRNA__Superseded_By__r && 
-                                       !policy?.VRNA__Superseded_By__r?.CCV_Policy__c &&
-                                       policy?.VRNA__Superseded_By__r?.VRNA__Status__c !== 'Not Written (Not Sold)',
+                    Superseded_By_Deep_Link__c: policy?.VRNA__Superseded_By__r &&
+                        !policy?.VRNA__Superseded_By__r?.CCV_Policy__c ?
+                        `/lightning/r/VRNA__Policy__c/${policy.VRNA__Superseded_By__r.Id}/view` :
+                        null,
+                    hasSupersededByLink: policy?.VRNA__Superseded_By__r &&
+                        !policy?.VRNA__Superseded_By__r?.CCV_Policy__c &&
+                        policy?.VRNA__Superseded_By__r?.VRNA__Status__c !== 'Not Written (Not Sold)',
                     tag: policy?.Cancellation_Tag__c || '',
-                    supersededByStatus: policy?.VRNA__Superseded_By__r && 
-                                       policy?.VRNA__Superseded_By__r?.VRNA__Status__c && 
-                                       !policy?.VRNA__Superseded_By__r?.CCV_Policy__c
-                        ? policy.VRNA__Superseded_By__r.VRNA__Status__c 
+                    supersededByStatus: policy?.VRNA__Superseded_By__r &&
+                        policy?.VRNA__Superseded_By__r?.VRNA__Status__c &&
+                        !policy?.VRNA__Superseded_By__r?.CCV_Policy__c
+                        ? policy.VRNA__Superseded_By__r.VRNA__Status__c
                         : '',
                     Name: policy?.Name || '',
                     VRNA__Status__c: policy?.VRNA__Status__c || '',
@@ -311,12 +428,13 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                     cancellationType: policy?.Latest_Cancellation_Reason__c || '',
                     primaryProducer: policy?.VRNA__Primary_Producer__r?.Name || "",
                     billingCompany: policy?.VRNA__Billing_Company__r?.Name || "",
-                    remarketBillingCompany: policy?.VRNA__Superseded_By__r && 
-                        !policy.VRNA__Superseded_By__r.CCV_Policy__c 
-                        ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || "" 
-                        : ""};
+                    remarketBillingCompany: policy?.VRNA__Superseded_By__r &&
+                        !policy.VRNA__Superseded_By__r.CCV_Policy__c
+                        ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || ""
+                        : ""
+                };
             });
-        } catch(err) {
+        } catch (err) {
             console.error('Error loading data:', err);
             throw err;
         }
@@ -347,7 +465,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                 params: counterParams
             });
             this.counterData = counterData;
-        } catch(err) {
+        } catch (err) {
             console.error('Error loading counter data:', err);
             this.counterData = {};
         }
@@ -386,23 +504,23 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     async handleFilterChange(event) {
         // Update filters object with new filter values from event
         const filterChanges = event.detail;
-        
+
         // Create a new filters object to trigger reactivity
         this.filters = {
             ...this.filters,
             ...filterChanges
         };
-        
+
         // Persist filters
         this.persistFilters();
-        
+
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
 
     async handleResetFilters() {
         this.filters = { ...DEFAULT_FILTERS };
-        
+
         // Clear persisted filters
         this.clearPersistedFilters();
         
@@ -411,7 +529,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         if (tableComponent) {
             tableComponent.resetSortState();
         }
-        
+
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
@@ -485,7 +603,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     async persistFilters() {
         try {
             const userId = getCurrentUserId();
-            
+
             // Use cross-browser persistence (Platform Cache + localStorage)
             await this.cacheUtils.persistFiltersCrossBrowser(this.filters, userId);
 
@@ -493,14 +611,14 @@ export default class CancellationPipelineLandingPage extends LightningElement {
             console.error('Error persisting filters:', error);
         }
     }
-    
+
     /**
      * @description Clears all persisted filters from Platform Cache, localStorage
      */
     async clearPersistedFilters() {
         try {
             const userId = getCurrentUserId();
-            
+
             // Use cross-browser clearing (Platform Cache + localStorage)
             await this.cacheUtils.clearFiltersCrossBrowser(userId);
 
