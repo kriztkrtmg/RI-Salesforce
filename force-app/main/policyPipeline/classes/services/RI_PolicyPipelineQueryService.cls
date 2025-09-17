@@ -49,14 +49,14 @@ public with sharing class RI_PolicyPipelineQueryService {
         );
         queryStr += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
 
-        // Handle sorting based on user intent
-        if (!params.isUserInitiatedSort && params.sortBy == 'Tag_Priority__c' && params.sortDirection == 'ASC') {
-            // This is the initial load - add secondary sort
-            queryStr += ' ORDER BY Tag_Priority__c ASC, CreatedDate DESC';
-        } else {
-            // This is user-initiated sorting - no secondary sort
-            queryStr += ' ORDER BY ' + params.sortBy + ' ' + params.sortDirection;
-        }
+        // Use the shared sorting utility for consistent secondary sorting
+        queryStr +=
+            ' ORDER BY Tag_Priority__c ASC, ' +
+            RI_PipelineSortingUtils.buildOrderByClause(
+                params.sortBy,
+                params.sortDirection,
+                RI_PipelineSortingUtils.PipelineType.POLICY
+            );
 
         queryStr += ' LIMIT :limitSize OFFSET :offsetSize';
 
@@ -64,7 +64,7 @@ public with sharing class RI_PolicyPipelineQueryService {
         List<VRNA__Policy__c> rawPolicies = Database.query(queryStr);
 
         // Return filtered or ordered policies -- If filter is applied, return filtered policies, else filtering is not needed
-        return RI_PolicyPipelineUtils.orderPoliciesByTag(rawPolicies);
+        return rawPolicies;
     }
 
     /**
