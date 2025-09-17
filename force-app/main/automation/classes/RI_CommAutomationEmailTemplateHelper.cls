@@ -35,42 +35,4 @@ public with sharing class RI_CommAutomationEmailTemplateHelper {
             throw new AuraHandledException('Error getting email templates: ' + e.getMessage());
         }
     }
-
-    /**
-     * @description Gets email template preview data
-     * @param templateId The ID of the email template
-     * @return Map<String, Object> Template preview data
-     */
-    public static Map<String, Object> getEmailTemplatePreview(String templateId) {
-        try {
-            if (String.isBlank(templateId)) {
-                throw new AuraHandledException('Template ID is required.');
-            }
-
-            List<EmailTemplate> templates = [
-                SELECT Id, Name, Subject, Body, HtmlValue, TemplateType
-                FROM EmailTemplate
-                WHERE Id = :templateId AND IsActive = TRUE
-                LIMIT 1
-            ];
-
-            if (templates.isEmpty()) {
-                throw new AuraHandledException('Template not found or inactive.');
-            }
-
-            EmailTemplate template = templates[0];
-
-            Map<String, Object> result = new Map<String, Object>{
-                'name' => template.Name,
-                'subject' => template.Subject,
-                'body' => String.isNotBlank(template.HtmlValue) ? template.HtmlValue : template.Body,
-                'templateType' => template.TemplateType
-            };
-
-            return result;
-        } catch (Exception e) {
-            Logger.error('Error getting email template preview: ' + e.getMessage(), e);
-            throw new AuraHandledException('Error getting email template preview: ' + e.getMessage());
-        }
-    }
 }

@@ -71,8 +71,8 @@ public with sharing class RI_OnboardingSequenceController {
     @AuraEnabled
     public static EmailPreviewData getEmailTemplatePreview(String templateId, String recordId, String recipientType) {
         try {
-            if (String.isBlank(templateId) || String.isBlank(recordId)) {
-                throw new AuraHandledException('Template ID and Record ID are required');
+            if (String.isBlank(templateId)) {
+                throw new AuraHandledException('Template ID is required');
             }
 
             // Determine the appropriate contact based on recipient type and record type

@@ -37,26 +37,6 @@ private class RI_CommAutomationOptionsController_TEST {
     }
 
     @IsTest
-    static void testGetEmailTemplatePreview() {
-        User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
-
-        System.runAs(testUser) {
-            Test.startTest();
-            try {
-                Map<String, Object> preview = RI_CommAutomationOptionsController.getEmailTemplatePreview(
-                    'invalid-template-id'
-                );
-                // If no exception is thrown, the method handled the error gracefully
-                System.assertNotEquals(null, preview, 'Should return a preview object even for invalid template');
-            } catch (Exception e) {
-                // If an exception is thrown, that's also acceptable
-                System.debug('Email template preview failed as expected: ' + e.getMessage());
-            }
-            Test.stopTest();
-        }
-    }
-
-    @IsTest
     static void testGetPolicyFieldOptions() {
         User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
 

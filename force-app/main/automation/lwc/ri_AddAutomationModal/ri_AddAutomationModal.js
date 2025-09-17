@@ -10,7 +10,7 @@ import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loa
 // Options operations
 import getEmailTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplates';
 import getPolicyFieldOptions from '@salesforce/apex/RI_CommAutomationOptionsController.getPolicyFieldOptions';
-import getEmailTemplatePreview from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplatePreview';
+import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
 import getQueueOptions from '@salesforce/apex/RI_CommAutomationLoadHelper.getQueueOptions';
 
 // Validation operations
@@ -1173,7 +1173,11 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
 
         try {
-            this.selectedTemplatePreview = await getEmailTemplatePreview({ templateId: this.emailTemplateId });
+            this.selectedTemplatePreview = await getEmailTemplatePreview({ 
+                templateId: this.emailTemplateId,
+                recordId: this.recordId,
+                recipientType: 'Primary Contact'
+            });
             this.showTemplatePreviewModal = true;
             
             // Add attribute to prevent body scroll and trigger animations

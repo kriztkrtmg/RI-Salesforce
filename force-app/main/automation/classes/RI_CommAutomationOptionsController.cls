@@ -14,16 +14,6 @@ public with sharing class RI_CommAutomationOptionsController {
     }
 
     /**
-     * @description Gets email template preview data
-     * @param templateId The ID of the email template
-     * @return Map<String, Object> Template preview data
-     */
-    @AuraEnabled
-    public static Map<String, Object> getEmailTemplatePreview(String templateId) {
-        return RI_CommAutomationEmailTemplateHelper.getEmailTemplatePreview(templateId);
-    }
-
-    /**
      * @description Returns a curated list of fields for Policy object for building conditions
      * @return List<Map<String, Object>> List of field options for Policy object
      */
