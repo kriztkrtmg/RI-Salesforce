@@ -217,6 +217,14 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Amount of Claims Submitted</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured Refused to Complete UW Requirements</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Broker of Record Change</fullName>
             <default>false</default>
         </values>
