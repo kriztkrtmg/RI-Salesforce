@@ -77,7 +77,6 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 fieldName: 'tag',
                 type: 'customTag',
                 initialWidth: 120,
-                sortable: true,
                 typeAttributes: {
                     tagValue: { fieldName: 'tag' }
                 }
@@ -355,7 +354,6 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         
         // Map field names to actual database field names for server-side sorting
         const fieldMapping = {
-            'tag': 'Tag__c',
             'policyLink': 'Name',
         };
         
