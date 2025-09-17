@@ -39,6 +39,7 @@
     position: fixed !important;
     top: 0 !important;
     right: 0 !important;
+    width: 1000px !important;
     height: 100vh !important;
     background: white;
     z-index: 10001 !important;
