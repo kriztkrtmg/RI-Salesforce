@@ -78,26 +78,12 @@
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
             <name>NewApproval</name>
-            <conditionLogic>(1 OR 4) AND (3 OR 5) AND 2</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Written (Sold)</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.Approval_Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Submitted</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Draft</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
@@ -107,13 +93,6 @@
                     <stringValue>New</stringValue>
                 </rightValue>
             </conditions>
-            <conditions>
-                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
             <connector>
                 <targetReference>Is_it_an_Existing_Customer</targetReference>
             </connector>
@@ -121,7 +100,7 @@
         </rules>
         <rules>
             <name>Rewrite_Policy</name>
-            <conditionLogic>1 AND (2 OR 3 OR 6) AND (4 OR 5)</conditionLogic>
+            <conditionLogic>1 AND (2 OR 3 OR 4)</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.Is_Rewrite_Policy__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -144,20 +123,6 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Draft</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
                 <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
@@ -171,33 +136,12 @@
         </rules>
         <rules>
             <name>Changed_Carrier_Policy</name>
-            <conditionLogic>1 AND 2 AND (3 OR 4)</conditionLogic>
+            <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Renewal</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.Approval_Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Submitted</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Draft</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -768,19 +712,12 @@
         <connector>
             <targetReference>Current_Policy_Status</targetReference>
         </connector>
-        <filterLogic>1 AND 2 AND (NOT(3 AND 4))</filterLogic>
+        <filterLogic>1 AND (NOT(2 AND 3)) AND (4 OR 5 OR 6)</filterLogic>
         <filters>
             <field>VRNA__Account_Manager__c</field>
             <operator>IsNull</operator>
             <value>
                 <booleanValue>false</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Approval_Status__c</field>
-            <operator>IsChanged</operator>
-            <value>
-                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <filters>
@@ -795,6 +732,27 @@
             <operator>EqualTo</operator>
             <value>
                 <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>New</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Written (Sold)</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Renewal</stringValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>

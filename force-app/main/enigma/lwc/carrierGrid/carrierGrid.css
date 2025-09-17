@@ -14,4 +14,82 @@
 	display: block;
 	height: 100%;
 	width: 100%;
-} 
+}
+
+/* Filter Container Styles (minimal to match clean design) */
+.filter-container {
+    padding: 8px 0;
+}
+
+.search-section {
+    margin-bottom: 8px;
+}
+
+.search-row .search-wrapper {
+    min-width: 280px;
+    max-width: 420px;
+    flex: 0 0 auto;
+}
+
+.search-row {
+    gap: 8px;
+}
+
+.filter-toggle {
+    cursor: pointer;
+}
+
+.filters-section {
+    padding-top: 0;
+}
+
+.filters-header {
+    display: flex;
+    align-items: center;
+}
+
+.filter-icon {
+    margin-right: 8px;
+    color: #0176d3;
+}
+
+.filters-label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.filters-label[role="button"] {
+    cursor: pointer;
+}
+
+.filters-content {
+    align-items: flex-end;
+}
+
+.filter-dropdown {
+    min-width: 240px;
+    max-width: 360px;
+    flex: 0 0 auto;
+}
+
+/* Inline row for filters + clear button */
+.filters-inline {
+    display: inline-flex;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.filters-clear {
+    display: inline-flex;
+    align-items: center;
+}
+
+.filter-label {
+    font-size: 12px;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+.clear-filters-button {
+    margin-left: auto;
+}
