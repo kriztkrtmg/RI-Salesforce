@@ -219,55 +219,6 @@ public with sharing class RI_CustomObjectUploadFactory {
     }
 
     /**
-     * @description Creates an upload request for the underwriting submission.
-     * @param requestBody The request body.
-     * @param user The user.
-     * @return The upload request.
-     */
-    public static RI_VDocUploadFileRequest createUnderwritingSubmissionUploadRequest(
-        RI_IncomingDocumentUploadRequest requestBody,
-        User user
-    ) {
-        try {
-            if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
-                throw new AuraHandledException(
-                    'You do not have permission to access the Underwriting_Submission__c object'
-                );
-            }
-
-            Underwriting_Submission__c underwritingSubmission = [
-                SELECT Id, Name
-                FROM Underwriting_Submission__c
-                WHERE Id = :requestBody.parentId
-                LIMIT 1
-            ];
-
-            String finalNotes = String.isNotBlank(requestBody.notes)
-                ? requestBody.notes
-                : 'Document Name: ' +
-                  (String.isNotBlank(requestBody.attachmentLabel) ? requestBody.attachmentLabel : 'Untitled Document');
-
-            return new RI_VDocUploadFileRequest.Builder()
-                .withAccountId(underwritingSubmission.Account__c)
-                .withAccountName(underwritingSubmission.Account__r.Name)
-                .withUserId(user.Id)
-                .withAddWho((user.FirstName + ' ' + user.LastName).trim())
-                .withFileType(requestBody.attachmentType)
-                .withFileDesc(underwritingSubmission.Name + '-' + requestBody.documentTypeLabel)
-                .withFileCode(requestBody.documentTypeCode)
-                .withFileName(requestBody.attachmentLabel)
-                .withFile(requestBody.attachmentBlob)
-                .withUnderwritingSubmissionId(requestBody.parentId)
-                .withNotes(finalNotes)
-                .withCabinetId('Policy')
-                .build();
-        } catch (Exception e) {
-            setErrorResponse('Error creating underwriting submission upload request: ' + e.getMessage());
-            return null;
-        }
-    }
-
-    /**
      * @description Creates an upload request for the note.
      * @param requestBody The request body.
      * @param user The user.
