@@ -10,6 +10,7 @@ export default class AppPage extends LightningElement {
     @track selectedCarrierCode = '';
     @track selectedCarrierLogoUrl = '';
     @track selectedCarrierLoginSet = false;
+    @track selectedCarrierUrl = '';
     @api agentId = USER_ID; // Default to current user if not provided
     
     @track selectedCarrier;// holds the selected carrier object
@@ -35,6 +36,7 @@ export default class AppPage extends LightningElement {
         this.selectedCarrierName = selectedCarrier.carrierName;
         this.selectedCarrierCode = selectedCarrier.carrierCode;
         this.selectedCarrierLogoUrl = selectedCarrier.carrierLogoUrl;
+        this.selectedCarrierUrl = selectedCarrier.carrierLoginUrl || selectedCarrier.carrierUrl || '';
         this.selectedCarrierLoginSet = isLoginSet;
         this.selectedCarrier = selectedCarrier;
         this.showLoginContainer = true;
@@ -54,12 +56,26 @@ export default class AppPage extends LightningElement {
         this.editData = null; // Clear edit data when going back
         
         // Update the carrier login status in the carrier grid component for the immediate selected carrier
+        // Use a longer timeout to ensure the component is fully rendered
         setTimeout(() => {
             const carrierGridComponent = this.template.querySelector('c-carrier-grid');
-            if (carrierGridComponent) {
-                carrierGridComponent.updateCarrierLoginStatus(tempSelectedCarrier, tempSelectedCarrierLoginSet);
+            if (carrierGridComponent && typeof carrierGridComponent.updateCarrierLoginStatus === 'function') {
+                try {
+                    carrierGridComponent.updateCarrierLoginStatus(tempSelectedCarrier, tempSelectedCarrierLoginSet);
+                } catch (error) {
+                    console.warn('Could not update carrier login status:', error);
+                }
+            } else {
+                // Fallback: dispatch a custom event that the carrier grid can listen for
+                const updateEvent = new CustomEvent('updatecarrierstatus', {
+                    detail: {
+                        carrierCode: tempSelectedCarrier,
+                        isLoginSet: tempSelectedCarrierLoginSet
+                    }
+                });
+                this.dispatchEvent(updateEvent);
             }
-        }, 0);
+        }, 100);
     }
     
 
@@ -173,12 +189,40 @@ export default class AppPage extends LightningElement {
         this.dispatchEvent(toast);
     }
 
+    get carrierUrlFormatted() {
+        if (!this.selectedCarrierUrl) return null;
+        return this.selectedCarrierUrl.startsWith('http') ? this.selectedCarrierUrl : `https://${this.selectedCarrierUrl}`;
+    }
+
+    get isExternalLinkDisabled() {
+        return !this.selectedCarrierUrl || this.selectedCarrierUrl.trim() === '';
+    }
+
+    get externalLinkHref() {
+        if (this.isExternalLinkDisabled) {
+            return 'javascript:void(0);';
+        }
+        return this.carrierUrlFormatted;
+    }
+
+    handleExternalLinkClick(event) {
+        if (this.isExternalLinkDisabled) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'No Website Available',
+                message: `${this.selectedCarrierName} does not have a website configured.`,
+                variant: 'warning'
+            }));
+        }
+    }
+
     get loginStatusText() {
         return this.selectedCarrierLoginSet ? 'Login Set' : 'Login Required';
     }
 
     get loginStatusClass() {
         const baseClass = this.selectedCarrierLoginSet ? 'slds-badge slds-theme_success' : 'slds-badge slds-theme_warning';
-        return `${baseClass} slds-m-left_small`;
+        return `${baseClass} login-status-badge`;
     }
 }
