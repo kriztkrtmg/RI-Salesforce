@@ -2,6 +2,7 @@
     padding: 1rem;
     background-color: #f8f9fa;
     min-height: 100vh;
+    min-width: 1000;
 }
 
 .sidebar-container {
@@ -30,6 +31,11 @@
     padding-left: 0.5rem;
     padding-right: 0.5rem;
     border-radius: 0.25rem;
+    transition: background-color 0.2s ease;
+}
+
+.category-header:hover {
+    background-color: #e5e5e5;
 }
 
 .category-title {
@@ -147,6 +153,21 @@
     transform: rotate(5deg);
 }
 
+/* Global drag restrictions */
+body.dragging-merge-field {
+    cursor: not-allowed !important;
+}
+
+body.dragging-merge-field .rich-text-editor {
+    cursor: copy !important;
+}
+
+/* Visual feedback for invalid drop zones */
+.invalid-drop-zone {
+    background-color: #fef7f7 !important;
+    border: 2px dashed #ea001e !important;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
     .slds-grid.slds-gutters {
@@ -234,7 +255,67 @@
     color: #1589ee;
 }
 
-/* Merge field styles in the editor */
+/* Merge field pill styles in the editor */
+.merge-field-pill {
+    background-color: #e8f4fd !important;
+    color: #0176d3 !important;
+    padding: 2px 4px !important;
+    border-radius: 12px !important;
+    border: 1px solid #1589ee !important;
+    font-weight: bold !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    cursor: default !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    pointer-events: auto !important;
+    font-family: 'Salesforce Sans', Arial, sans-serif !important;
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+    margin: 0 2px !important;
+    position: relative !important;
+    transition: all 0.2s ease !important;
+}
+
+.merge-field-pill:hover {
+    background-color: #d8eafd !important;
+    border-color: #0176d3 !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Remove button styles */
+.merge-field-pill .remove-button {
+    color: #706e6b !important;
+    cursor: pointer !important;
+    font-size: 14px !important;
+    font-weight: bold !important;
+    margin-left: 2px !important;
+    padding: 0 2px !important;
+    border-radius: 50% !important;
+    width: 16px !important;
+    height: 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    transition: all 0.2s ease !important;
+}
+
+.merge-field-pill .remove-button:hover {
+    background-color: #ea001e !important;
+    color: #ffffff !important;
+}
+
+/* Prevent editing of merge field pills */
+.merge-field-pill[contenteditable="false"] {
+    -webkit-user-modify: read-only !important;
+    -moz-user-modify: read-only !important;
+    user-modify: read-only !important;
+}
+
+/* Legacy merge field styles for backward compatibility */
 .merge-field {
     background-color: #e8f4fd !important;
     color: #0176d3 !important;
@@ -266,13 +347,5 @@
     -webkit-user-modify: read-only !important;
     -moz-user-modify: read-only !important;
     user-modify: read-only !important;
-}
-
-/* Visual indicator that merge fields are protected */
-.merge-field::before {
-    content: "🔒";
-    font-size: 0.75rem;
-    margin-right: 2px;
-    opacity: 0.7;
 }
 
