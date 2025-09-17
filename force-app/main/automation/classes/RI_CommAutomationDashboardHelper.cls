@@ -16,7 +16,7 @@ public with sharing class RI_CommAutomationDashboardHelper {
             List<Communication_Automation__c> automations = [
                 SELECT Id, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, Next_Execution_Time__c
                 FROM Communication_Automation__c
-                WHERE Id != NULL
+                WHERE Id != NULL AND Schedule_Frequency__c != 'Immediate'
             ];
 
             return getAutomationSummaryCounts(automations);
