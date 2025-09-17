@@ -24,6 +24,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Underwriting_Submission__c.UW_Owner__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Underwriting_Submission__c.Presented_At__c</field>
         <readable>true</readable>
     </fieldPermissions>
