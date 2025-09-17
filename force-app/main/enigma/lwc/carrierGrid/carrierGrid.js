@@ -5,10 +5,22 @@ export default class CarrierGrid extends LightningElement {
     @track carriers = [];
     @track filteredCarriers = [];
     @track searchTerm = '';
+    @track selectedLob = '';
+    @track selectedState = '';
+    @track lobOptions = [];
+    @track stateOptions = [];
+    @track showFilters = false;
     @api agentId;
 
     connectedCallback() {
         this.getCarriers();
+        // Listen for carrier status update events from parent
+        this.addEventListener('updatecarrierstatus', this.handleCarrierStatusUpdate.bind(this));
+    }
+
+    disconnectedCallback() {
+        // Clean up event listener
+        this.removeEventListener('updatecarrierstatus', this.handleCarrierStatusUpdate.bind(this));
     }
 
     getCarriers() {
@@ -17,6 +29,7 @@ export default class CarrierGrid extends LightningElement {
                 this.carriers = result;
                 this.filteredCarriers = result;
                 this.filteredCarriers = [...this.filteredCarriers].sort((a, b) => a.carrierCode.localeCompare(b.carrierCode));
+                this.extractFilterOptions();
             })
             .catch(error => {
                 console.error('Error fetching carriers:', error);
@@ -28,19 +41,91 @@ export default class CarrierGrid extends LightningElement {
         this.filterCarriers();
     }
 
+    handleToggleFilters() {
+        this.showFilters = !this.showFilters;
+    }
+
     filterCarriers() {
-        if (!this.searchTerm) {
-            this.filteredCarriers = this.carriers;
-        } else {
-            this.filteredCarriers = this.carriers.filter(carrier =>
+        let filtered = this.carriers;
+
+        // Apply search filter
+        if (this.searchTerm) {
+            filtered = filtered.filter(carrier =>
                 carrier.carrierName.toLowerCase().includes(this.searchTerm.toLowerCase())
             );
         }
-        this.filteredCarriers = [...this.filteredCarriers].sort((a, b) => a.carrierCode.localeCompare(b.carrierCode));
+
+        // Apply LOB filter
+        if (this.selectedLob) {
+            filtered = filtered.filter(carrier =>
+                carrier.policyTypes && carrier.policyTypes.includes(this.selectedLob)
+            );
+        }
+
+        // Apply State filter
+        if (this.selectedState) {
+            filtered = filtered.filter(carrier =>
+                carrier.states && carrier.states.includes(this.selectedState)
+            );
+        }
+
+        this.filteredCarriers = [...filtered].sort((a, b) => a.carrierCode.localeCompare(b.carrierCode));
+    }
+
+    extractFilterOptions() {
+        const lobSet = new Set();
+        const stateSet = new Set();
+
+        this.carriers.forEach(carrier => {
+            if (carrier.policyTypes) {
+                carrier.policyTypes.forEach(lob => lobSet.add(lob));
+            }
+            if (carrier.states) {
+                carrier.states.forEach(state => stateSet.add(state));
+            }
+        });
+
+        this.lobOptions = [
+            { label: 'All LOBs', value: '' },
+            ...Array.from(lobSet).sort().map(lob => ({ label: lob, value: lob }))
+        ];
+
+        this.stateOptions = [
+            { label: 'All States', value: '' },
+            ...Array.from(stateSet).sort().map(state => ({ label: state, value: state }))
+        ];
+    }
+
+    handleLobChange(event) {
+        this.selectedLob = event.detail.value;
+        this.filterCarriers();
+    }
+
+    handleStateChange(event) {
+        this.selectedState = event.detail.value;
+        this.filterCarriers();
+    }
+
+    handleClearFilters() {
+        this.selectedLob = '';
+        this.selectedState = '';
+        this.searchTerm = '';
+        this.filterCarriers();
+        
+        // Clear search bar by triggering its clear method
+        const searchBar = this.template.querySelector('c-carrier-search-bar');
+        if (searchBar) {
+            searchBar.handleClearSearch();
+        }
     }
 
     getSelectedCarrier(carrierCode) {
         return this.carriers.find(carrier => carrier.carrierCode === carrierCode);
+    }
+
+    handleCarrierStatusUpdate(event) {
+        const { carrierCode, isLoginSet } = event.detail;
+        this.updateCarrierLoginStatus(carrierCode, isLoginSet);
     }
 
     handleLogin(event) {

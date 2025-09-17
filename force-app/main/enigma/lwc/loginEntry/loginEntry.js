@@ -51,6 +51,7 @@ export default class LoginEntry extends LightningElement {
     @track selectedState = '';
     @track username = '';
     @track password = '';
+    @track confirmPassword = '';
     @track subcode = '';
     @track isEditMode = false; // Track if we're in edit mode
     @track hasDefaultCredentialResult = false; // Track if default credential exists
@@ -254,6 +255,7 @@ export default class LoginEntry extends LightningElement {
             this.isEditMode = true;
             this.username = '';
             this.password = '';
+            this.confirmPassword = '';
             this.subcode = '';
             this.selectedState = '';
             this.selectedLob = '';
@@ -311,6 +313,7 @@ export default class LoginEntry extends LightningElement {
         // Clear basic form fields
         this.username = '';
         this.password = '';
+        this.confirmPassword = '';
         this.subcode = '';
         this.isEditMode = false;
         this.hasDefaultCredentialResult = true;
@@ -461,6 +464,15 @@ export default class LoginEntry extends LightningElement {
         }
     }
 
+    handleConfirmPasswordChange(event) {
+        try {
+            this.confirmPassword = (event && event.detail && event.detail.value) || '';
+        } catch (error) {
+            console.error('Error in handleConfirmPasswordChange:', error);
+            this.confirmPassword = '';
+        }
+    }
+
     handleSubcodeChange(event) {
         try {
             this.subcode = (event && event.detail && event.detail.value) || '';
@@ -519,6 +531,15 @@ export default class LoginEntry extends LightningElement {
 
         if (!this.password || this.password.trim() === '') {
             this.showValidationError('password', 'Password is required');
+            hasErrors = true;
+        }
+
+        // Validate confirm password
+        if (!this.confirmPassword || this.confirmPassword.trim() === '') {
+            this.showValidationError('confirmPassword', 'Confirm password is required');
+            hasErrors = true;
+        } else if (this.password !== this.confirmPassword) {
+            this.showValidationError('confirmPassword', 'Passwords do not match');
             hasErrors = true;
         }
 
