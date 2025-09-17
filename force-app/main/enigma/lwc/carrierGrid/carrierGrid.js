@@ -106,6 +106,10 @@ export default class CarrierGrid extends LightningElement {
         this.filterCarriers();
     }
 
+    get filtersLabel() {
+        return this.showFilters? 'Hide Filter(s)' : 'Show Filter(s)';
+    }
+
     handleClearFilters() {
         this.selectedLob = '';
         this.selectedState = '';
