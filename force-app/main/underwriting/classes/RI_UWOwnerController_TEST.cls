@@ -270,18 +270,14 @@ public class RI_UWOwnerController_TEST {
     }
 
     @isTest
-    static void testGetUnderwriterPermissionSetNames() {
+    static void testGetUnderwriterPermissionSetName() {
         User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'Underwriter' LIMIT 1];
 
         Test.startTest();
         System.runAs(testUser) {
-            Set<String> result = RI_UWOwnerHelper.getUnderwriterPermissionSetNames();
-            System.assertNotEquals(null, result, 'Should return permission set names');
-            System.assert(result.size() >= 3, 'Should return at least the 3 hardcoded permission set names');
-            // Verify the hardcoded names are present
-            System.assert(result.contains('RNG_Underwriter_Queue'), 'Should contain RNG_Underwriter_Queue');
-            System.assert(result.contains('RNG Underwriter Queue'), 'Should contain RNG Underwriter Queue');
-            System.assert(result.contains('RNG_UnderwriterQueue'), 'Should contain RNG_UnderwriterQueue');
+            String result = RI_UWOwnerHelper.UNDERWRITER_PERMISSION_SET_NAME;
+            System.assertNotEquals(null, result, 'Should return permission set name');
+            System.assertEquals('RNG_Underwriter_Queue', result, 'Should return RNG_Underwriter_Queue');
         }
         Test.stopTest();
     }
@@ -289,11 +285,10 @@ public class RI_UWOwnerController_TEST {
     @isTest
     static void testQueryUnderwriterUsersSuccess() {
         User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'Underwriter' LIMIT 1];
-        Set<String> permissionSetNames = new Set<String>{ 'RNG_Underwriter_Queue' };
 
         Test.startTest();
         System.runAs(testUser) {
-            List<User> result = RI_UWOwnerHelper.queryUnderwriterUsers('Test', permissionSetNames);
+            List<User> result = RI_UWOwnerHelper.queryUnderwriterUsers('Test');
             System.assertNotEquals(null, result, 'Should return search results');
             System.assert(result.size() >= 0, 'Should return list of users');
         }
@@ -303,11 +298,10 @@ public class RI_UWOwnerController_TEST {
     @isTest
     static void testQueryUnderwriterUsersNoAccess() {
         User regularUser = [SELECT Id FROM User WHERE FirstName = 'Regular' AND LastName = 'User' LIMIT 1];
-        Set<String> permissionSetNames = new Set<String>{ 'RNG_Underwriter_Queue' };
 
         Test.startTest();
         System.runAs(regularUser) {
-            List<User> result = RI_UWOwnerHelper.queryUnderwriterUsers('Test', permissionSetNames);
+            List<User> result = RI_UWOwnerHelper.queryUnderwriterUsers('Test');
             System.assertNotEquals(null, result, 'Should return empty list when no access');
             System.assertEquals(0, result.size(), 'Should return empty list when no access to users');
         }
@@ -523,17 +517,16 @@ public class RI_UWOwnerController_TEST {
     @isTest
     static void testQueryUnderwriterUsersWithPatterns() {
         User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'Underwriter' LIMIT 1];
-        Set<String> permissionSetNames = new Set<String>{ 'RNG_Underwriter_Queue' };
 
         Test.startTest();
         System.runAs(testUser) {
             // Test name pattern
-            List<User> nameResult = RI_UWOwnerHelper.queryUnderwriterUsers('%Test%', permissionSetNames);
+            List<User> nameResult = RI_UWOwnerHelper.queryUnderwriterUsers('%Test%');
             System.assertNotEquals(null, nameResult, 'Should return search results for name pattern');
             System.assert(nameResult.size() >= 0, 'Should return list of users from name pattern');
 
             // Test email pattern
-            List<User> emailResult = RI_UWOwnerHelper.queryUnderwriterUsers('%test.com%', permissionSetNames);
+            List<User> emailResult = RI_UWOwnerHelper.queryUnderwriterUsers('%test.com%');
             System.assertNotEquals(null, emailResult, 'Should return search results for email pattern');
             System.assert(emailResult.size() >= 0, 'Should return list of users matching email pattern');
         }
@@ -552,15 +545,19 @@ public class RI_UWOwnerController_TEST {
             System.assertEquals(true, hasAccess, 'UW Admin should have access');
 
             // Test RI_UWOwnerHelper methods
-            Set<String> permissionSets = RI_UWOwnerHelper.getUnderwriterPermissionSetNames();
-            System.assertNotEquals(null, permissionSets, 'Should return permission set names');
-            System.assert(permissionSets.size() >= 3, 'Should have at least 3 permission set names');
+            String permissionSet = RI_UWOwnerHelper.UNDERWRITER_PERMISSION_SET_NAME;
+            System.assertNotEquals(null, permissionSet, 'Should return permission set name');
+            System.assertEquals(
+                'RNG_Underwriter_Queue',
+                permissionSet,
+                'Should have RNG_Underwriter_Queue permission set name'
+            );
 
             // Test user search with comprehensive patterns
-            List<User> usersByName = RI_UWOwnerHelper.queryUnderwriterUsers('%Test%', permissionSets);
+            List<User> usersByName = RI_UWOwnerHelper.queryUnderwriterUsers('%Test%');
             System.assertNotEquals(null, usersByName, 'Should return users by name pattern');
 
-            List<User> usersByEmail = RI_UWOwnerHelper.queryUnderwriterUsers('%test.com%', permissionSets);
+            List<User> usersByEmail = RI_UWOwnerHelper.queryUnderwriterUsers('%test.com%');
             System.assertNotEquals(null, usersByEmail, 'Should return users by email pattern');
 
             // Test isUser method with different ID types

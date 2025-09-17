@@ -63,9 +63,8 @@ public with sharing class RI_UWOwnerController {
             }
 
             String searchPattern = '%' + searchTerm + '%';
-            Set<String> permissionSetNames = RI_UWOwnerHelper.getUnderwriterPermissionSetNames();
 
-            return RI_UWOwnerHelper.queryUnderwriterUsers(searchPattern, permissionSetNames);
+            return RI_UWOwnerHelper.queryUnderwriterUsers(searchPattern);
         } catch (Exception e) {
             Logger.error('Error searching underwriters: ' + e.getMessage());
             return new List<User>();

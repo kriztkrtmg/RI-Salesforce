@@ -5,18 +5,13 @@
  * @last modified on  : 09-15-2025
  * @last modified by  : Sumee
 **/
-import { LightningElement, api, track, wire } from 'lwc';
-import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { refreshApex } from '@salesforce/apex';
 import hasUWAdminAccess from '@salesforce/apex/RI_UWOwnerController.hasUWAdminAccess';
 import getUWOwner from '@salesforce/apex/RI_UWOwnerController.getUWOwner';
 import searchUnderwriters from '@salesforce/apex/RI_UWOwnerController.searchUnderwriters';
 import updateUWOwner from '@salesforce/apex/RI_UWOwnerController.updateUWOwner';
 import syncCurrentOwner from '@salesforce/apex/RI_UWOwnerController.syncCurrentOwner';
-
-// Import the OwnerId field to sync with
-import OWNER_ID_FIELD from '@salesforce/schema/Underwriting_Submission__c.OwnerId';
 
 export default class RiUwOwnerField extends LightningElement {
     @api recordId;
@@ -32,47 +27,44 @@ export default class RiUwOwnerField extends LightningElement {
     @track isEditing = false;
     @track isUpdating = false;
     
-    // Wire the record to get current OwnerId and sync
-    @wire(getRecord, { recordId: '$recordId', fields: [OWNER_ID_FIELD] })
-    wiredRecord(result) {
-        if (result.data) {
-            const ownerId = getFieldValue(result.data, OWNER_ID_FIELD);
-            if (ownerId) {
-                this.loadUWOwner();
-            }
-        }
+    // Store the wired result for refreshApex
+    wiredUWOwner;
+    
+    connectedCallback() {
+        this.initializeComponent();
     }
     
-    // Wire to check permissions
-    @wire(hasUWAdminAccess)
-    wiredPermission(result) {
-        if (result.data) {
-            this.hasPermission = result.data;
-        } else if (result.error) {
-            console.error('Error checking UW Admin Access:', result.error);
+    async initializeComponent() {
+        try {
+            // Check permissions first
+            const hasAccess = await hasUWAdminAccess();
+            this.hasPermission = hasAccess;
+            
+            // Load UW Owner data directly (instead of relying on wire)
+            await this.loadUWOwner();
+            
+            // Then sync owner if needed
+            await this.autoSyncOwner();
+        } catch (error) {
+            console.error('Error initializing component:', error);
             this.hasPermission = false;
         }
     }
     
-    // Wire to get current UW Owner
-    @wire(getUWOwner, { recordId: '$recordId' })
-    wiredUWOwner(result) {
-        if (result.data) {
-            this.selectedUser = result.data;
-            this.searchTerm = result.data ? result.data.Name : '';
-        } else if (result.error) {
-            console.error('Error in wiredUWOwner:', result.error);
+    async loadUWOwner() {
+        if (!this.recordId) return;
+        
+        try {
+            const uwOwnerData = await getUWOwner({ recordId: this.recordId });
+            if (uwOwnerData) {
+                this.selectedUser = uwOwnerData;
+                this.searchTerm = uwOwnerData.Name || '';
+            }
+        } catch (error) {
+            console.error('Error loading UW Owner:', error);
         }
     }
     
-    connectedCallback() {
-        this.loadUWOwner();
-        this.autoSyncOwner();
-    }
-    
-    loadUWOwner() {
-        // This will be handled by the wire method
-    }
     
     async autoSyncOwner() {
         if (!this.recordId) return;
@@ -80,23 +72,14 @@ export default class RiUwOwnerField extends LightningElement {
         try {
             // Try to sync the current owner with UW_Owner__c
             await syncCurrentOwner({ recordId: this.recordId });
-            
-            // Always refresh the UW Owner data after sync attempt
-            await refreshApex(this.wiredUWOwner);
-            
-            // Also explicitly call getUWOwner to get fresh data
-            const uwOwnerData = await getUWOwner({ recordId: this.recordId });
-            
-            if (uwOwnerData) {
-                this.selectedUser = uwOwnerData;
-                this.searchTerm = uwOwnerData.Name || '';
-            }
         } catch (error) {
-            // Still try to refresh the data even if sync failed
+            console.error('Error syncing owner:', error);
+        } finally {
+            // Always refresh the UW Owner data after sync attempt
             try {
-                await refreshApex(this.wiredUWOwner);
+                await this.loadUWOwner();
             } catch (refreshError) {
-                // Silent error handling
+                console.error('Error refreshing UW Owner data:', refreshError);
             }
         }
     }
@@ -177,11 +160,9 @@ export default class RiUwOwnerField extends LightningElement {
             
             this.showToast('Success', 'UW Owner updated successfully', 'success');
             
-            // Refresh the record
-            await refreshApex(this.wiredUWOwner);
-            
         } catch (error) {
             this.showToast('Error', 'Failed to update UW Owner: ' + error.body.message, 'error');
+            throw error; // Re-throw to be handled by caller
         }
     }
     

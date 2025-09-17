@@ -7,6 +7,11 @@
  */
 public with sharing class RI_UWOwnerHelper {
     /**
+     * @description The underwriter permission set name
+     */
+    public static final String UNDERWRITER_PERMISSION_SET_NAME = 'RNG_Underwriter_Queue';
+
+    /**
      * @description Get the owner user from submission record
      * @param recordId The record ID
      * @return The owner user or null
@@ -69,40 +74,11 @@ public with sharing class RI_UWOwnerHelper {
     }
 
     /**
-     * @description Get the set of underwriter permission set names
-     * @return Set of permission set names
-     */
-    public static Set<String> getUnderwriterPermissionSetNames() {
-        Set<String> permissionSetNames = new Set<String>{
-            'RNG_Underwriter_Queue',
-            'RNG Underwriter Queue',
-            'RNG_UnderwriterQueue'
-        };
-
-        if (!Schema.sObjectType.PermissionSet.isAccessible()) {
-            return permissionSetNames;
-        }
-
-        List<PermissionSet> underwriterPermissionSets = [
-            SELECT Id, Name
-            FROM PermissionSet
-            WHERE Name LIKE '%Underwriter%'
-        ];
-
-        for (PermissionSet ps : underwriterPermissionSets) {
-            permissionSetNames.add(ps.Name);
-        }
-
-        return permissionSetNames;
-    }
-
-    /**
      * @description Query users with underwriter permissions
      * @param searchPattern The search pattern
-     * @param permissionSetNames The permission set names
      * @return List of matching users
      */
-    public static List<User> queryUnderwriterUsers(String searchPattern, Set<String> permissionSetNames) {
+    public static List<User> queryUnderwriterUsers(String searchPattern) {
         if (!Schema.sObjectType.User.isAccessible() || !Schema.sObjectType.PermissionSetAssignment.isAccessible()) {
             return new List<User>();
         }
@@ -115,7 +91,7 @@ public with sharing class RI_UWOwnerHelper {
                 AND Id IN (
                     SELECT AssigneeId
                     FROM PermissionSetAssignment
-                    WHERE PermissionSet.Name IN :permissionSetNames
+                    WHERE PermissionSet.Name = :UNDERWRITER_PERMISSION_SET_NAME
                 )
                 AND (Name LIKE :searchPattern
                 OR Email LIKE :searchPattern)
