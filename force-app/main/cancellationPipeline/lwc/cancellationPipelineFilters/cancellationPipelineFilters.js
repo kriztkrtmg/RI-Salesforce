@@ -2,8 +2,8 @@
  * @description       : Advanced filter component for cancellation pipeline
  * @author            : Kishan
  * @group             : 
- * @last modified on  : 08-05-2025
- * @last modified by  : Kishan
+ * @last modified on  : 09-16-2025
+ * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
@@ -11,6 +11,8 @@ import NAME_FIELD from '@salesforce/schema/Account.Name';
 import USER_NAME_FIELD from '@salesforce/schema/User.Name';
 import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
+import BRANCH_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Branch__c';
+import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 
 export default class CancellationPipelineFilters extends LightningElement {
     @api filters;
@@ -19,12 +21,17 @@ export default class CancellationPipelineFilters extends LightningElement {
     @track selectedBillingCompanies = [];
     @track selectedProducers = [];
     @track selectedAccountManagers = [];
+    @track selectedCSRs = [];
     @track pendingRecordId = null;
     @track pendingUserRecordId = null;
-    @track pendingUserType = null; // 'producer' or 'accountManager'
+    @track pendingUserType = null; // 'producer', 'accountManager', or 'csr'
     @track pendingUserQueue = []; // Queue for pending user requests
     @track lobOptions = [];
+    @track branchOptions = [];
+    @track departmentOptions = [];
     allLobOptions = [];
+    allBranchOptions = [];
+    allDepartmentOptions = [];
 
     static MASTER_RECORD_TYPE_ID = '012000000000000AAA';
 
@@ -36,6 +43,28 @@ export default class CancellationPipelineFilters extends LightningElement {
                 .sort((a, b) => a.label.localeCompare(b.label));
         } else if (error) {
             console.error('Error getting picklist values for VRNA__Policy_Type__c:', error);
+        }
+    }
+
+    @wire(getPicklistValues, { recordTypeId: CancellationPipelineFilters.MASTER_RECORD_TYPE_ID, fieldApiName: BRANCH_FIELD })
+    wiredBranchPicklistValues({ error, data }) {
+        if (data) {
+            this.allBranchOptions = this.branchOptions = data.values
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error getting picklist values for VRNA__Branch__c:', error);
+        }
+    }
+
+    @wire(getPicklistValues, { recordTypeId: CancellationPipelineFilters.MASTER_RECORD_TYPE_ID, fieldApiName: DEPARTMENT_FIELD })
+    wiredDepartmentPicklistValues({ error, data }) {
+        if (data) {
+            this.allDepartmentOptions = this.departmentOptions = data.values
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error getting picklist values for VRNA__Department__c:', error);
         }
     }
 
@@ -52,12 +81,18 @@ export default class CancellationPipelineFilters extends LightningElement {
                     fieldPath: 'VRNA__Billing_Company__c',
                     operator: 'eq',
                     value: true
+                },
+                {
+                    fieldPath: 'VRNA__MGA_Broker_Checkbox__c',
+                    operator: 'eq',
+                    value: true
                 }
-            ]
+            ],
+            filterLogic: '1 AND (2 OR 3)'
         };
     }
 
-    // Filter for producers
+    // Filter for primary producers
     get primaryProducerFilter() {
         return {
             criteria: [
@@ -83,15 +118,28 @@ export default class CancellationPipelineFilters extends LightningElement {
         };
     }
 
+    // Filter for CSRs
+    get csrFilter() {
+        return {
+            criteria: [
+                {
+                    fieldPath: 'CSR__c',
+                    operator: 'eq',
+                    value: true
+                }
+            ]
+        };
+    }
+
     @wire(getRecord, { recordId: '$pendingRecordId', fields: [NAME_FIELD] })
     wiredAccount({ error, data }) {
         if (data) {
             const recordId = this.pendingRecordId;
             const recordName = data.fields.Name.value;
-            
+
             // Check if the company is already selected
             const isAlreadySelected = this.selectedBillingCompanies.some(company => company.name === recordId);
-            
+
             if (!isAlreadySelected) {
                 this.selectedBillingCompanies = [...this.selectedBillingCompanies, {
                     label: recordName,
@@ -102,7 +150,7 @@ export default class CancellationPipelineFilters extends LightningElement {
                     name: company.label
                 }));
             }
-            
+
             // Reset pending record ID
             this.pendingRecordId = null;
         } else if (error) {
@@ -116,11 +164,11 @@ export default class CancellationPipelineFilters extends LightningElement {
         if (data) {
             const recordId = this.pendingUserRecordId;
             const userName = data.fields.Name.value;
-            
+
             if (this.pendingUserType === 'producer') {
                 // Check if producer is already selected
                 const isAlreadySelected = this.selectedProducers.some(producer => producer.name === recordId);
-                
+
                 if (!isAlreadySelected) {
                     this.selectedProducers = [...this.selectedProducers, {
                         label: userName,
@@ -134,7 +182,7 @@ export default class CancellationPipelineFilters extends LightningElement {
             } else if (this.pendingUserType === 'accountManager') {
                 // Check if account manager is already selected
                 const isAlreadySelected = this.selectedAccountManagers.some(manager => manager.name === recordId);
-                
+
                 if (!isAlreadySelected) {
                     this.selectedAccountManagers = [...this.selectedAccountManagers, {
                         label: userName,
@@ -145,8 +193,22 @@ export default class CancellationPipelineFilters extends LightningElement {
                         name: manager.label
                     }));
                 }
+            } else if (this.pendingUserType === 'csr') {
+                // Check if CSR is already selected
+                const isAlreadySelected = this.selectedCSRs.some(csr => csr.name === recordId);
+
+                if (!isAlreadySelected) {
+                    this.selectedCSRs = [...this.selectedCSRs, {
+                        label: userName,
+                        name: recordId
+                    }];
+                    this.localFilters.csrFilter = this.selectedCSRs.map(csr => ({
+                        id: csr.name,
+                        name: csr.label
+                    }));
+                }
             }
-            
+
             // Process next item in queue
             this.processNextUserInQueue();
         } else if (error) {
@@ -192,10 +254,16 @@ export default class CancellationPipelineFilters extends LightningElement {
                 houseFilter: this.filters.houseFilter || false,
                 expirationDateFromFilter: this.filters.expirationDateFromFilter || '',
                 expirationDateToFilter: this.filters.expirationDateToFilter || '',
+                cancellationDateFromFilter: this.filters.cancellationDateFromFilter || '',
+                cancellationDateToFilter: this.filters.cancellationDateToFilter || '',
                 lobFilter: [...(this.filters.lobFilter || [])],
                 primaryProducerFilter: this.filters.primaryProducerFilter || [],
                 accountManagerFilter: this.filters.accountManagerFilter || [],
+                csrFilter: this.filters.csrFilter || [],
+                branchFilter: this.filters.branchFilter || [],
+                departmentFilter: this.filters.departmentFilter || []
             };
+
             // Initialize selected billing companies if they exist
             if (this.filters.billingCompanyFilter) {
                 this.selectedBillingCompanies = this.filters.billingCompanyFilter.map(company => ({
@@ -203,6 +271,7 @@ export default class CancellationPipelineFilters extends LightningElement {
                     name: company.id
                 }));
             }
+
             // Initialize selected producers if they exist
             if (this.filters.primaryProducerFilter) {
                 this.selectedProducers = this.filters.primaryProducerFilter.map(producer =>
@@ -211,6 +280,7 @@ export default class CancellationPipelineFilters extends LightningElement {
                         : { label: producer, name: producer }
                 );
             }
+
             // Initialize selected account managers if they exist
             if (this.filters.accountManagerFilter) {
                 this.selectedAccountManagers = this.filters.accountManagerFilter.map(manager =>
@@ -219,13 +289,41 @@ export default class CancellationPipelineFilters extends LightningElement {
                         : { label: manager, name: manager }
                 );
             }
+
+            // Initialize selected CSRs if they exist
+            if (this.filters.csrFilter) {
+                this.selectedCSRs = this.filters.csrFilter.map(csr =>
+                    typeof csr === 'object'
+                        ? { label: csr.name, name: csr.id }
+                        : { label: csr, name: csr }
+                );
+            }
+
+            // Convert branch and department filters from objects to strings for dual listbox
+            if (this.filters.branchFilter && Array.isArray(this.filters.branchFilter)) {
+                this.localFilters.branchFilter = this.filters.branchFilter.map(item => {
+                    if (typeof item === 'object' && item !== null) {
+                        return item.value || item.label || String(item);
+                    }
+                    return String(item);
+                });
+            }
+
+            if (this.filters.departmentFilter && Array.isArray(this.filters.departmentFilter)) {
+                this.localFilters.departmentFilter = this.filters.departmentFilter.map(item => {
+                    if (typeof item === 'object' && item !== null) {
+                        return item.value || item.label || String(item);
+                    }
+                    return String(item);
+                });
+            }
         }
     }
 
     handleBillingCompanyChange(event) {
         const recordId = event.detail.recordId;
         this.pendingRecordId = recordId; // This will trigger the wire service
-        
+
         // Clear the correct record picker
         const recordPicker = this.template.querySelector('.billing-company-picker');
         if (recordPicker) {
@@ -249,8 +347,20 @@ export default class CancellationPipelineFilters extends LightningElement {
         let fieldValue = event.detail?.value || event.target.value;
 
         // Handle dual listboxes
-        if (['lobFilter'].includes(fieldName)) {
+        if (['lobFilter', 'branchFilter', 'departmentFilter'].includes(fieldName)) {
             fieldValue = [...fieldValue]; // ensure it's an array
+
+            // For branch and department filters, store as strings for dual listbox functionality
+            // The conversion to objects will happen in handleApplyFilters
+            if (fieldName === 'branchFilter' || fieldName === 'departmentFilter') {
+                // Keep as strings for dual listbox, but ensure they're strings
+                fieldValue = fieldValue.map(item => {
+                    if (typeof item === 'object' && item !== null) {
+                        return item.value || item.label || String(item);
+                    }
+                    return String(item);
+                });
+            }
         }
 
         // Handle checkbox
@@ -278,7 +388,21 @@ export default class CancellationPipelineFilters extends LightningElement {
             }
         }
 
-        // Ensure correct structure for primaryProducerFilter and accountManagerFilter
+        // Validate cancellation date ranges
+        if (this.localFilters.cancellationDateFromFilter && this.localFilters.cancellationDateToFilter) {
+            const fromDate = new Date(this.localFilters.cancellationDateFromFilter);
+            const toDate = new Date(this.localFilters.cancellationDateToFilter);
+            if (fromDate > toDate) {
+                this.dispatchEvent(new CustomEvent('error', {
+                    detail: {
+                        message: 'Cancellation From date cannot be greater than To date'
+                    }
+                }));
+                return;
+            }
+        }
+
+        // Ensure correct structure for all user filters
         this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => ({
             id: producer.name,
             name: producer.label
@@ -287,6 +411,34 @@ export default class CancellationPipelineFilters extends LightningElement {
             id: manager.name,
             name: manager.label
         }));
+        this.localFilters.csrFilter = this.selectedCSRs.map(csr => ({
+            id: csr.name,
+            name: csr.label
+        }));
+
+        // Convert branch filter from string array to BranchFilter objects if needed
+        if (this.localFilters.branchFilter && Array.isArray(this.localFilters.branchFilter)) {
+            if (this.localFilters.branchFilter.length > 0 && typeof this.localFilters.branchFilter[0] === 'string') {
+                // Only convert if it's a string array
+                this.localFilters.branchFilter = this.localFilters.branchFilter.map(branchValue => ({
+                    value: branchValue,
+                    label: branchValue
+                }));
+            }
+            // If it's already an object array, leave it as is
+        }
+
+        // Convert department filter from string array to DepartmentFilter objects if needed
+        if (this.localFilters.departmentFilter && Array.isArray(this.localFilters.departmentFilter)) {
+            if (this.localFilters.departmentFilter.length > 0 && typeof this.localFilters.departmentFilter[0] === 'string') {
+                // Only convert if it's a string array
+                this.localFilters.departmentFilter = this.localFilters.departmentFilter.map(deptValue => ({
+                    value: deptValue,
+                    label: deptValue
+                }));
+            }
+            // If it's already an object array, leave it as is
+        }
 
         this.dispatchEvent(new CustomEvent('filterchange', {
             detail: this.localFilters
@@ -302,13 +454,19 @@ export default class CancellationPipelineFilters extends LightningElement {
             houseFilter: false,
             expirationDateFromFilter: '',
             expirationDateToFilter: '',
+            cancellationDateFromFilter: '',
+            cancellationDateToFilter: '',
             lobFilter: [],
             primaryProducerFilter: [],
             accountManagerFilter: [],
+            csrFilter: [],
+            branchFilter: [],
+            departmentFilter: []
         };
         this.selectedBillingCompanies = [];
         this.selectedProducers = [];
         this.selectedAccountManagers = [];
+        this.selectedCSRs = [];
         this.handleApplyFilters();
     }
 
@@ -316,7 +474,7 @@ export default class CancellationPipelineFilters extends LightningElement {
         const searchTerm = (event.target.value || '').toLowerCase();
         const selectedValues = new Set(this.localFilters.lobFilter || []);
 
-        this.lobOptions = this.allLobOptions.filter(option => 
+        this.lobOptions = this.allLobOptions.filter(option =>
             option.label.toLowerCase().includes(searchTerm) || selectedValues.has(option.value)
         );
     }
@@ -326,13 +484,13 @@ export default class CancellationPipelineFilters extends LightningElement {
         if (recordId) {
             // Check if producer is already selected
             const isAlreadySelected = this.selectedProducers.some(producer => producer.name === recordId);
-            
+
             if (!isAlreadySelected) {
                 // Add to queue for fetching user name
                 this.addToUserQueue(recordId, 'producer');
             }
         }
-        
+
         // Clear the correct record picker
         const recordPicker = this.template.querySelector('.primary-producer-picker');
         if (recordPicker) {
@@ -356,13 +514,13 @@ export default class CancellationPipelineFilters extends LightningElement {
         if (recordId) {
             // Check if account manager is already selected
             const isAlreadySelected = this.selectedAccountManagers.some(manager => manager.name === recordId);
-            
+
             if (!isAlreadySelected) {
                 // Add to queue for fetching user name
                 this.addToUserQueue(recordId, 'accountManager');
             }
         }
-        
+
         // Clear the correct record picker
         const recordPicker = this.template.querySelector('.account-manager-picker');
         if (recordPicker) {
@@ -378,6 +536,34 @@ export default class CancellationPipelineFilters extends LightningElement {
         this.localFilters.accountManagerFilter = this.selectedAccountManagers.map(manager => ({
             id: manager.name,
             name: manager.label
+        }));
+    }
+
+    handleCSRChange(event) {
+        const recordId = event.detail.recordId;
+        if (recordId) {
+            // Check if CSR is already selected
+            const isAlreadySelected = this.selectedCSRs.some(csr => csr.name === recordId);
+
+            if (!isAlreadySelected) {
+                // Add to queue for fetching user name
+                this.addToUserQueue(recordId, 'csr');
+            }
+        }
+
+        // Clear the correct record picker
+        const recordPicker = this.template.querySelector('.csr-picker');
+        if (recordPicker) {
+            recordPicker.clearSelection();
+        }
+    }
+
+    handleRemoveCSR(event) {
+        const removedCSR = event.detail.item;
+        this.selectedCSRs = this.selectedCSRs.filter(csr => csr.name !== removedCSR.name);
+        this.localFilters.csrFilter = this.selectedCSRs.map(csr => ({
+            id: csr.name,
+            name: csr.label
         }));
     }
 }
