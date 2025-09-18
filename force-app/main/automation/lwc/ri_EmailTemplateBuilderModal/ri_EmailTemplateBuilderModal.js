@@ -3,8 +3,8 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RiEmailTemplateBuilderModal extends LightningElement {
     @api showModal = false;
-    @api recipientType = 'User';
-    @api targetObjectType = 'Policy';
+    @api recipientType;
+    @api targetObjectType;
     
     @track isLoading = false;
 

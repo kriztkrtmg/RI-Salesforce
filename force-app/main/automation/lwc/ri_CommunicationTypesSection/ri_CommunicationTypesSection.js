@@ -5,6 +5,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api enableSMS = false;
     @api enableTask = false;
     @api communicationTypesError = '';
+    @api targetObject;
     
     // Email configuration
     @api emailTemplateId = '';
@@ -297,6 +298,11 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     }
     
     handleCreateTemplate() {
-        this.dispatchEvent(new CustomEvent('createtemplate'));
+        this.dispatchEvent(new CustomEvent('createtemplate', {
+            detail: {
+                recipientType: this.emailRecipientType,
+                targetObjectType: this.targetObject
+            }
+        }));
     }
 }

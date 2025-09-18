@@ -261,45 +261,6 @@ public class RI_FieldMerger {
     }
 
     /**
-     * @description Gets a user-friendly label for a field
-     * @param objectName The name of the object
-     * @param fieldName The name of the field
-     * @return String The user-friendly label
-     */
-    private static String getFieldLabel(String objectName, String fieldName) {
-        Map<String, String> fieldLabels = new Map<String, String>{
-            'FirstName' => 'First Name',
-            'LastName' => 'Last Name',
-            'Email' => 'Email Address',
-            'Phone' => 'Phone Number',
-            'MailingStreet' => 'Mailing Street',
-            'MailingCity' => 'Mailing City',
-            'MailingState' => 'Mailing State',
-            'MailingPostalCode' => 'Mailing ZIP',
-            'Name' => objectName == 'User' ? 'User Name' : (objectName == 'VRNA__Policy__c' ? 'Policy Number' : 'Name'),
-            'Title' => 'Job Title',
-            'Department' => 'Department',
-            'VRNA__Policy_Type__c' => 'Policy Type',
-            'VRNA__Premium__c' => 'Premium Amount',
-            'VRNA__Effective_Date__c' => 'Effective Date',
-            'VRNA__Expiration_Date__c' => 'Expiration Date',
-            'Industry' => 'Industry',
-            'BillingStreet' => 'Billing Street',
-            'BillingCity' => 'Billing City',
-            'BillingState' => 'Billing State',
-            'BillingPostalCode' => 'Billing ZIP',
-            'TODAY' => 'Today\'s Date',
-            'NOW' => 'Current Date/Time',
-            'USER_NAME' => 'Current User Name',
-            'ORGANIZATION_NAME' => 'Organization Name',
-            'ORGANIZATION_ADDRESS' => 'Organization Address',
-            'ORGANIZATION_PHONE' => 'Organization Phone'
-        };
-
-        return fieldLabels.containsKey(fieldName) ? fieldLabels.get(fieldName) : fieldName;
-    }
-
-    /**
      * @description Gets the appropriate icon for an object
      * @param objectName The name of the object
      * @return String The icon name

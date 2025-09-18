@@ -6,13 +6,36 @@ import mergeTemplate from '@salesforce/apex/RI_EmailTemplateBuilderController.me
 
 export default class RiEmailTemplateBuilder extends LightningElement {
     @api recordId;
-    @api recipientType = 'User'; // Default to User, can be 'Contact' for primary contact
-    @api targetObjectType = 'VRNA__Policy__c'; // Default target record type
+    @api recipientType;
+    @api targetObjectType;
+    
+    set recipientType(value) {
+        this._recipientType = value;
+        if (this.connected) {
+            this.loadMergeFields();
+        }
+    }
+    
+    get recipientType() {
+        return this._recipientType || 'User';
+    }
+    
+    set targetObjectType(value) {
+        this._targetObjectType = value;
+        if (this.connected) {
+            this.loadMergeFields();
+        }
+    }
+    
+    get targetObjectType() {
+        return this._targetObjectType || 'VRNA__Policy__c';
+    }
     
     @track templateName = '';
     @track templateDescription = '';
     @track emailSubject = '';
     @track emailContent = '';
+    @track connected = false;
     @track mergeFields = [];
     @track isLoading = false;
     @track activeTab = 'editor';
@@ -31,6 +54,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     };
 
     connectedCallback() {
+        this.connected = true;
         this.loadMergeFields();
         this.setupKeyboardShortcuts();
         this.setupDragAndDropRestrictions();
@@ -42,6 +66,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     }
 
     disconnectedCallback() {
+        this.connected = false;
         // Clean up event listeners
         document.removeEventListener('dragover', this.handleGlobalDragOver);
         document.removeEventListener('drop', this.handleGlobalDrop);
@@ -88,11 +113,16 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
     loadMergeFields() {
         this.isLoading = true;
+        console.log('Loading merge fields with:', {
+            recipientType: this.recipientType,
+            targetObjectType: this.targetObjectType
+        });
         getMergeFields({ 
             recipientType: this.recipientType,
             targetObjectType: this.targetObjectType 
         })
         .then(result => {
+            console.log('Merge fields result:', result);
             this.mergeFields = result;
             this.initializeCollapsedCategories();
             this.isLoading = false;
@@ -172,7 +202,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
             emailContent: processedContent || '',
             emailSubject: this.emailSubject || '',
             recipientType: this.recipientType || 'Contact',
-            targetObjectType: this.targetObjectType || 'Policy'
+            targetObjectType: this.targetObjectType || 'VRNA__Policy__c'
         })
         .then(result => {
             try {
@@ -886,19 +916,25 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     getAllowedCategories() {
         const allowedCategories = ['System']; // System fields are always shown
         
-        console.log('targetObjectType: ' + this.targetObjectType);
         // Add categories based on target object type
-        if (this.targetObjectType === 'Policy') {
-            allowedCategories.push('Account', 'Policy');
-        }
-        console.log('recipientType: ' + this.recipientType);
-        // Add categories based on recipient type
-        if (this.recipientType === 'Primary Contact') {
-            allowedCategories.push('Contact');
-        } else {
-            allowedCategories.push('User');
+        if (this.targetObjectType === 'VRNA__Policy__c' || this.targetObjectType === 'Policy') {
+            allowedCategories.push('Account', 'VRNA__Policy__c');
+            console.log('Added Policy and Account categories');
+        } else if (this.targetObjectType === 'Account') {
+            allowedCategories.push('Account');
+            console.log('Added Account category');
         }
         
+        // Add categories based on recipient type
+        if (this.isUserRecipientType(this.recipientType)) {
+            allowedCategories.push('User');
+            console.log('Added User category');
+        } else if (this.isContactRecipientType(this.recipientType)) {
+            allowedCategories.push('Contact');
+            console.log('Added Contact category');
+        }
+        
+        console.log('Final allowed categories:', allowedCategories);
         return allowedCategories;
     }
 
@@ -918,7 +954,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         const titles = {
             'User': 'User Information',
             'Contact': 'Contact Information',
-            'Policy': 'Policy Details',
+            'VRNA__Policy__c': 'Policy Details',
             'Account': 'Account Information',
             'System': 'System Information'
         };
@@ -929,7 +965,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         const icons = {
             'User': 'utility:user',
             'Contact': 'utility:contact',
-            'Policy': 'utility:policy',
+            'VRNA__Policy__c': 'utility:policy',
             'Account': 'utility:account',
             'System': 'utility:settings'
         };
@@ -940,7 +976,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         const order = {
             'User': 1,
             'Contact': 2,
-            'Policy': 3,
+            'VRNA__Policy__c': 3,
             'Account': 4,
             'System': 5
         };
@@ -983,6 +1019,53 @@ export default class RiEmailTemplateBuilder extends LightningElement {
             allCategories.add(field.type);
         });
         this.collapsedCategories = allCategories;
+    }
+
+    /**
+     * Determines if a recipient type should use User fields
+     * @param {string} recipientType The recipient type value
+     * @returns {boolean} True if it should use User fields
+     */
+    isUserRecipientType(recipientType) {
+        if (!recipientType) {
+            return false;
+        }
+        
+        // User-related recipient types (these are typically internal users/staff)
+        const userRecipientTypes = [
+            'User',
+            'Primary Producer',
+            'Account Manager', 
+            'Owner',
+            'Producer',
+            'Sub-Producer',
+            'Customer Service Representative',
+            'CSR'
+        ];
+        
+        return userRecipientTypes.includes(recipientType);
+    }
+
+    /**
+     * Determines if a recipient type should use Contact fields
+     * @param {string} recipientType The recipient type value
+     * @returns {boolean} True if it should use Contact fields
+     */
+    isContactRecipientType(recipientType) {
+        if (!recipientType) {
+            return false;
+        }
+        
+        // Contact-related recipient types (these are typically external contacts/clients)
+        const contactRecipientTypes = [
+            'Contact',
+            'Primary Contact',
+            'Insured',
+            'Client',
+            'Customer'
+        ];
+        
+        return contactRecipientTypes.includes(recipientType);
     }
 }
 

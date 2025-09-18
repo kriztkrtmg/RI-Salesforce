@@ -44,6 +44,7 @@
                         enable-sms={enableSMS}
                         enable-task={enableTask}
                         communication-types-error={communicationTypesError}
+                        target-object={targetObject}
                         email-template-id={emailTemplateId}
                         email-sender-type={emailSenderType}
                         email-recipient-type={emailRecipientType}
@@ -186,8 +187,8 @@
     <!-- Email Template Builder Modal -->
     <c-ri_-email-template-builder-modal
         show-modal={showTemplateBuilderModal}
-        recipient-type="Contact"
-        target-object-type="Policy"
+        recipient-type={templateBuilderRecipientType}
+        target-object-type={templateBuilderTargetObjectType}
         onclosemodal={handleCloseTemplateBuilder}
         ontemplaterefreshed={handleTemplateRefreshed}
     ></c-ri_-email-template-builder-modal>

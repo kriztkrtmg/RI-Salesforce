@@ -49,6 +49,8 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track showTemplatePreviewModal = false;
     @track selectedTemplatePreview = null;
     @track showTemplateBuilderModal = false;
+    @track templateBuilderRecipientType = 'Primary Contact';
+    @track templateBuilderTargetObjectType = 'VRNA__Policy__c';
     @track conditionRows = [
         { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
             { label: '=', value: '=' },
@@ -1239,7 +1241,14 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.emailContactField = event.detail.value;
     }
 
-    handleCreateTemplate() {
+    handleCreateTemplate(event) {
+        // Get the values from the CommunicationTypesSection
+        const { recipientType, targetObjectType } = event.detail || {};
+        
+        // Set the values for the template builder modal
+        this.templateBuilderRecipientType = recipientType || this.emailRecipientType;
+        this.templateBuilderTargetObjectType = targetObjectType || this.targetObject;
+        
         this.showTemplateBuilderModal = true;
     }
 

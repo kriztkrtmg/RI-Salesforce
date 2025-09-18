@@ -34,15 +34,16 @@ public with sharing class RI_EmailTemplateBuilderController {
 
         try {
             // Add recipient fields using actual object names
-            if (recipientType == 'User') {
+            if (isUserRecipientType(recipientType)) {
                 mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('User'));
-            } else if (recipientType == 'Contact') {
+            } else if (isContactRecipientType(recipientType)) {
                 mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('Contact'));
             }
 
             // Add target object fields using actual object names
-            if (targetObjectType == 'Policy') {
+            if (targetObjectType == 'VRNA__Policy__c' || targetObjectType == 'Policy') {
                 mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('VRNA__Policy__c'));
+                mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('Account'));
             } else if (targetObjectType == 'Account') {
                 mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('Account'));
             }
@@ -164,93 +165,6 @@ public with sharing class RI_EmailTemplateBuilderController {
     }
 
     /**
-     * Get template preview with sample data (for preview only)
-     * @param body Email body content
-     * @param subject Email subject
-     * @return String Processed HTML content for preview
-     */
-    @AuraEnabled(cacheable=false)
-    public static String mergeTemplate(String body, String subject) {
-        try {
-            if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
-                throw new AuraHandledException('You do not have access to EmailTemplate records');
-            }
-
-            // Create sample data for preview using hardcoded values
-            Map<String, Object> sampleDataMap = new Map<String, Object>();
-
-            // Contact sample data
-            Map<String, Object> contactData = new Map<String, Object>();
-            contactData.put('FirstName', 'John');
-            contactData.put('LastName', 'Doe');
-            contactData.put('Email', 'john.doe@example.com');
-            contactData.put('Phone', '(555) 123-4567');
-            sampleDataMap.put('Contact', contactData);
-
-            // User sample data
-            Map<String, Object> userData = new Map<String, Object>();
-            userData.put('Name', 'Jane Smith');
-            userData.put('Email', 'jane.smith@renegade.com');
-            userData.put('Title', 'Account Manager');
-            userData.put('Department', 'Sales');
-            userData.put('Phone', '(555) 987-6543');
-            sampleDataMap.put('User', userData);
-
-            // Policy sample data
-            Map<String, Object> policyData = new Map<String, Object>();
-            policyData.put('Name', 'POL-2024-001');
-            policyData.put('VRNA__Policy_Type__c', 'General Liability');
-            policyData.put('VRNA__Premium__c', 2500.00);
-            policyData.put('VRNA__Effective_Date__c', Date.today());
-            policyData.put('VRNA__Expiration_Date__c', Date.today().addYears(1));
-            sampleDataMap.put('VRNA__Policy__c', policyData);
-
-            // Account sample data
-            Map<String, Object> accountData = new Map<String, Object>();
-            accountData.put('Name', 'Acme Corporation');
-            accountData.put('Industry', 'Technology');
-            accountData.put('BillingStreet', '456 Business Ave');
-            accountData.put('BillingCity', 'Business City');
-            accountData.put('BillingState', 'NY');
-            accountData.put('BillingPostalCode', '54321');
-            accountData.put('Phone', '(555) 555-5555');
-            sampleDataMap.put('Account', accountData);
-
-            // System sample data
-            Map<String, Object> systemData = new Map<String, Object>();
-            systemData.put('TODAY', Date.today().format());
-            systemData.put('NOW', DateTime.now().format());
-            systemData.put('USER_NAME', UserInfo.getName());
-            systemData.put('ORGANIZATION_NAME', UserInfo.getOrganizationName());
-            systemData.put('ORGANIZATION_ADDRESS', '123 Business St, City, State 12345');
-            systemData.put('ORGANIZATION_PHONE', '(555) 123-4567');
-            sampleDataMap.put('System', systemData);
-
-            // Use the field merger to merge the template for preview only
-            String mergedBody = RI_FieldMerger.mergeTemplateWithMap(body, sampleDataMap);
-
-            EmailTemplate defaultTemplate = [
-                SELECT Id, HtmlValue
-                FROM EmailTemplate
-                WHERE DeveloperName = 'Renegade_Email_Template'
-            ];
-            if (defaultTemplate != null) {
-                // Always use the template wrapper for consistent preview
-                String processedBody = mergedBody;
-                Boolean hasImages = Pattern.compile('<img[^>]*>').matcher(mergedBody).find();
-                if (hasImages) {
-                    // Remove images if present
-                    processedBody = mergedBody.replaceAll('<img[^>]*>', '');
-                }
-                return defaultTemplate.HtmlValue.replace('body-here', processedBody).replace('subject-here', subject);
-            }
-            return mergedBody;
-        } catch (Exception e) {
-            throw new AuraHandledException(e.getMessage());
-        }
-    }
-
-    /**
      * Merge template content with actual SObject records
      * @param body Email body content
      * @param subject Email subject
@@ -305,14 +219,7 @@ public with sharing class RI_EmailTemplateBuilderController {
     }
 
     @AuraEnabled(cacheable=false)
-    public static String mergeTemplate(
-        String body,
-        String subject,
-        Contact contactRecord,
-        User userRecord,
-        VRNA__Policy__c policyRecord,
-        Account accountRecord
-    ) {
+    public static String mergeTemplate(String body, String subject) {
         try {
             if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
                 throw new AuraHandledException('You do not have access to EmailTemplate records');
@@ -337,5 +244,53 @@ public with sharing class RI_EmailTemplateBuilderController {
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }
+    }
+
+    /**
+     * @description Determines if a recipient type should use User fields
+     * @param recipientType The recipient type value
+     * @return Boolean True if it should use User fields
+     */
+    private static Boolean isUserRecipientType(String recipientType) {
+        if (String.isBlank(recipientType)) {
+            return false;
+        }
+
+        // User-related recipient types (these are typically internal users/staff)
+        Set<String> userRecipientTypes = new Set<String>{
+            'User',
+            'Primary Producer',
+            'Account Manager',
+            'Owner',
+            'Producer',
+            'Sub-Producer',
+            'Account Manager',
+            'Customer Service Representative',
+            'CSR'
+        };
+
+        return userRecipientTypes.contains(recipientType);
+    }
+
+    /**
+     * @description Determines if a recipient type should use Contact fields
+     * @param recipientType The recipient type value
+     * @return Boolean True if it should use Contact fields
+     */
+    private static Boolean isContactRecipientType(String recipientType) {
+        if (String.isBlank(recipientType)) {
+            return false;
+        }
+
+        // Contact-related recipient types (these are typically external contacts/clients)
+        Set<String> contactRecipientTypes = new Set<String>{
+            'Contact',
+            'Primary Contact',
+            'Insured',
+            'Client',
+            'Customer'
+        };
+
+        return contactRecipientTypes.contains(recipientType);
     }
 }
