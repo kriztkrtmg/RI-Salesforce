@@ -23,16 +23,6 @@ public with sharing class RI_EmailTemplateBuilderController {
     }
 
     /**
-     * @description Wrapper class for merge field data
-     */
-    private class MergeFieldData {
-        public String value;
-        public String label;
-        public String type;
-        public String icon;
-    }
-
-    /**
      * @description Gets available merge fields based on recipient and target object types
      * @param recipientType Type of recipient (User, Contact)
      * @param targetObjectType Type of target record (Policy, Account, etc.)
@@ -43,22 +33,22 @@ public with sharing class RI_EmailTemplateBuilderController {
         List<Map<String, Object>> mergeFields = new List<Map<String, Object>>();
 
         try {
-            // Add recipient fields
+            // Add recipient fields using actual object names
             if (recipientType == 'User') {
-                mergeFields.addAll(getUserMergeFields());
+                mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('User'));
             } else if (recipientType == 'Contact') {
-                mergeFields.addAll(getContactMergeFields());
+                mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('Contact'));
             }
 
-            // Add target object fields
+            // Add target object fields using actual object names
             if (targetObjectType == 'Policy') {
-                mergeFields.addAll(getPolicyMergeFields());
+                mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('VRNA__Policy__c'));
             } else if (targetObjectType == 'Account') {
-                mergeFields.addAll(getAccountMergeFields());
+                mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('Account'));
             }
 
-            // Add common system fields
-            mergeFields.addAll(getSystemMergeFields());
+            // Add common system fields using the field merger
+            mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('System'));
         } catch (Exception e) {
             throw new AuraHandledException('Failed to load merge fields: ' + e.getMessage());
         }
@@ -144,14 +134,15 @@ public with sharing class RI_EmailTemplateBuilderController {
                 folderId = automationFolders[0].Id;
             }
 
+            // Save the template HTML as-is without merging fields
             EmailTemplate emailTemplate = new EmailTemplate(
                 Name = templateName.trim(),
                 DeveloperName = developerName,
                 Description = String.isBlank(templateDescription) ? null : templateDescription.trim(),
-                HtmlValue = emailContent, // Use the HTML content directly
+                HtmlValue = mergeTemplate(emailContent, emailSubject), // Save the HTML content as-is with merge fields
                 Body = emailContent, // Keep Body for compatibility
                 IsActive = true,
-                TemplateType = 'text', // Use text template type (supports HTML but doesn't require letterhead)
+                TemplateType = 'custom', // Use text template type (supports HTML but doesn't require letterhead)
                 Subject = String.isBlank(emailSubject) ? 'Email Template' : emailSubject.trim(),
                 FolderId = folderId
             );
@@ -173,525 +164,10 @@ public with sharing class RI_EmailTemplateBuilderController {
     }
 
     /**
-     * @description Gets User merge fields (for Primary Producer/Owner/Account Manager)
-     * @return List<Map<String, Object>> User merge fields
-     */
-    private static List<Map<String, Object>> getUserMergeFields() {
-        List<Map<String, Object>> fields = new List<Map<String, Object>>();
-
-        fields.add(createMergeField(createFieldData('{!recipient.Name}', 'User Name', 'User', 'utility:user')));
-        fields.add(
-            createMergeField(createFieldData('{!recipient.FirstName}', 'User First Name', 'User', 'utility:user'))
-        );
-        fields.add(
-            createMergeField(createFieldData('{!recipient.LastName}', 'User Last Name', 'User', 'utility:user'))
-        );
-        fields.add(createMergeField(createFieldData('{!recipient.Email}', 'User Email', 'User', 'utility:email')));
-        fields.add(
-            createMergeField(createFieldData('{!recipient.Phone}', 'User Phone', 'User', 'utility:phone_portrait'))
-        );
-        fields.add(createMergeField(createFieldData('{!recipient.Title}', 'User Title', 'User', 'utility:user')));
-        fields.add(
-            createMergeField(createFieldData('{!recipient.Department}', 'User Department', 'User', 'utility:building'))
-        );
-        fields.add(
-            createMergeField(createFieldData('{!recipient.CompanyName}', 'User Company', 'User', 'utility:company'))
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!recipient.MobilePhone}', 'User Mobile Phone', 'User', 'utility:phone_portrait')
-            )
-        );
-        fields.add(createMergeField(createFieldData('{!recipient.Fax}', 'User Fax', 'User', 'utility:phone_portrait')));
-
-        return fields;
-    }
-
-    /**
-     * @description Gets Contact merge fields (for Primary Contact)
-     * @return List<Map<String, Object>> Contact merge fields
-     */
-    private static List<Map<String, Object>> getContactMergeFields() {
-        List<Map<String, Object>> fields = new List<Map<String, Object>>();
-
-        fields.add(
-            createMergeField(createFieldData('{!recipient.Name}', 'Contact Name', 'Contact', 'utility:contact'))
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!recipient.FirstName}', 'Contact First Name', 'Contact', 'utility:contact')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!recipient.LastName}', 'Contact Last Name', 'Contact', 'utility:contact')
-            )
-        );
-        fields.add(
-            createMergeField(createFieldData('{!recipient.Email}', 'Contact Email', 'Contact', 'utility:email'))
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!recipient.Phone}', 'Contact Phone', 'Contact', 'utility:phone_portrait')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!recipient.MobilePhone}', 'Contact Mobile Phone', 'Contact', 'utility:phone_portrait')
-            )
-        );
-        fields.add(
-            createMergeField(createFieldData('{!recipient.Title}', 'Contact Title', 'Contact', 'utility:contact'))
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!recipient.Department}', 'Contact Department', 'Contact', 'utility:building')
-            )
-        );
-        fields.add(
-            createMergeField(createFieldData('{!recipient.Account.Name}', 'Account Name', 'Contact', 'utility:account'))
-        );
-        fields.add(
-            createMergeField(createFieldData('{!recipient.Account.Type}', 'Account Type', 'Contact', 'utility:account'))
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!recipient.Account.Industry}', 'Account Industry', 'Contact', 'utility:account')
-            )
-        );
-
-        return fields;
-    }
-
-    /**
-     * @description Gets Policy merge fields (VRNA__Policy__c) - Comprehensive list from actual email templates
-     * @return List<Map<String, Object>> Policy merge fields
-     */
-    private static List<Map<String, Object>> getPolicyMergeFields() {
-        List<Map<String, Object>> fields = new List<Map<String, Object>>();
-
-        // Basic Policy Information
-        fields.add(createMergeField(createFieldData('{!relatedTo.Name}', 'Policy Name', 'Policy', 'utility:policy')));
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.VRNA__Policy_Number__c}', 'Policy Number', 'Policy', 'utility:policy')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.VRNA__Policy_Type__c}', 'Policy Type', 'Policy', 'utility:policy')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.VRNA__Effective_Date__c}', 'Effective Date', 'Policy', 'utility:date_time')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Expiration_Date__c}',
-                    'Expiration Date',
-                    'Policy',
-                    'utility:date_time'
-                )
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Days_Until_Expired__c}',
-                    'Days Until Expired',
-                    'Policy',
-                    'utility:date_time'
-                )
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Policy_Issuing_State_picklist__c}',
-                    'Policy Issuing State',
-                    'Policy',
-                    'utility:location'
-                )
-            )
-        );
-
-        // Carrier Information
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Issuing_Carrier__r.Name}',
-                    'Issuing Carrier',
-                    'Policy',
-                    'utility:company'
-                )
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Issuing_Carrier__r.Phone}',
-                    'Carrier Phone',
-                    'Policy',
-                    'utility:phone_portrait'
-                )
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Billing_Company__r.Name}',
-                    'Billing Company',
-                    'Policy',
-                    'utility:company'
-                )
-            )
-        );
-
-        // Agency Information
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.Agency_Phones__c}', 'Agency Phone', 'Policy', 'utility:phone_portrait')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.Agency_Timings__c}', 'Agency Hours', 'Policy', 'utility:date_time')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.VRNA__Department__c}', 'Department', 'Policy', 'utility:building')
-            )
-        );
-        fields.add(
-            createMergeField(createFieldData('{!relatedTo.VRNA__Branch__c}', 'Branch', 'Policy', 'utility:building'))
-        );
-
-        // Financial Information
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.VRNA__Premium_Amount__c}', 'Premium Amount', 'Policy', 'utility:currency')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Coverage_Amount__c}',
-                    'Coverage Amount',
-                    'Policy',
-                    'utility:currency'
-                )
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Initial_Premium_Amount__c}',
-                    'Initial Premium Amount',
-                    'Policy',
-                    'utility:currency'
-                )
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.Payment_Type__c}', 'Payment Type', 'Policy', 'utility:currency')
-            )
-        );
-
-        // Account Information (via Policy → Account relationship)
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.VRNA__Account__r.Name}', 'Account Name', 'Policy', 'utility:account')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Account__r.VRNA__First_Name__c}',
-                    'Account First Name',
-                    'Policy',
-                    'utility:contact'
-                )
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Account__r.Insured_App_Link__c}',
-                    'Insured App Link',
-                    'Policy',
-                    'utility:link'
-                )
-            )
-        );
-
-        // Primary Producer Information
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Primary_Producer__r.Name}',
-                    'Primary Producer Name',
-                    'Policy',
-                    'utility:user'
-                )
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Primary_Producer__r.FirstName}',
-                    'Primary Producer First Name',
-                    'Policy',
-                    'utility:user'
-                )
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Primary_Producer__r.Email}',
-                    'Primary Producer Email',
-                    'Policy',
-                    'utility:email'
-                )
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Primary_Producer__r.Phone}',
-                    'Primary Producer Phone',
-                    'Policy',
-                    'utility:phone_portrait'
-                )
-            )
-        );
-
-        // Account Manager Information
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Account_Manager__r.Name}',
-                    'Account Manager Name',
-                    'Policy',
-                    'utility:user'
-                )
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Account_Manager__r.Email}',
-                    'Account Manager Email',
-                    'Policy',
-                    'utility:email'
-                )
-            )
-        );
-
-        // Policy Owner Information
-        fields.add(
-            createMergeField(createFieldData('{!relatedTo.Owner.Name}', 'Policy Owner', 'Policy', 'utility:user'))
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.Owner.FirstName}', 'Owner First Name', 'Policy', 'utility:user')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.Owner.LastName}', 'Owner Last Name', 'Policy', 'utility:user')
-            )
-        );
-        fields.add(
-            createMergeField(createFieldData('{!relatedTo.Owner.Email}', 'Owner Email', 'Policy', 'utility:email'))
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.Owner.Phone}', 'Owner Phone', 'Policy', 'utility:phone_portrait')
-            )
-        );
-
-        // Prior Policy Information
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Prior_Expired_Policy__c}',
-                    'Prior Expired Policy ID',
-                    'Policy',
-                    'utility:policy'
-                )
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c}',
-                    'Prior Policy Premium',
-                    'Policy',
-                    'utility:currency'
-                )
-            )
-        );
-
-        // Superseded Policy Information
-        fields.add(
-            createMergeField(
-                createFieldData(
-                    '{!relatedTo.VRNA__Superseded_By__r.Outreach_URL__c}',
-                    'Superseded Policy Outreach URL',
-                    'Policy',
-                    'utility:link'
-                )
-            )
-        );
-
-        // Additional Policy Fields
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.Online_Request_Url__c}', 'Online Request URL', 'Policy', 'utility:link')
-            )
-        );
-        fields.add(createMergeField(createFieldData('{!relatedTo.Id}', 'Policy ID', 'Policy', 'utility:policy')));
-
-        return fields;
-    }
-
-    /**
-     * @description Gets Account merge fields (when target object is Account)
-     * @return List<Map<String, Object>> Account merge fields
-     */
-    private static List<Map<String, Object>> getAccountMergeFields() {
-        List<Map<String, Object>> fields = new List<Map<String, Object>>();
-
-        fields.add(
-            createMergeField(createFieldData('{!relatedTo.Name}', 'Account Name', 'Account', 'utility:account'))
-        );
-        fields.add(
-            createMergeField(createFieldData('{!relatedTo.Type}', 'Account Type', 'Account', 'utility:account'))
-        );
-        fields.add(
-            createMergeField(createFieldData('{!relatedTo.Industry}', 'Industry', 'Account', 'utility:account'))
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.Phone}', 'Account Phone', 'Account', 'utility:phone_portrait')
-            )
-        );
-        fields.add(createMergeField(createFieldData('{!relatedTo.Website}', 'Website', 'Account', 'utility:link')));
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.BillingStreet}', 'Billing Street', 'Account', 'utility:location')
-            )
-        );
-        fields.add(
-            createMergeField(createFieldData('{!relatedTo.BillingCity}', 'Billing City', 'Account', 'utility:location'))
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.BillingState}', 'Billing State', 'Account', 'utility:location')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.BillingPostalCode}', 'Billing Postal Code', 'Account', 'utility:location')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!relatedTo.BillingCountry}', 'Billing Country', 'Account', 'utility:location')
-            )
-        );
-        fields.add(
-            createMergeField(createFieldData('{!relatedTo.Owner.Name}', 'Account Owner', 'Account', 'utility:user'))
-        );
-        fields.add(
-            createMergeField(createFieldData('{!relatedTo.Owner.Email}', 'Owner Email', 'Account', 'utility:email'))
-        );
-
-        return fields;
-    }
-
-    /**
-     * @description Gets system merge fields
-     * @return List<Map<String, Object>> System merge fields
-     */
-    private static List<Map<String, Object>> getSystemMergeFields() {
-        List<Map<String, Object>> fields = new List<Map<String, Object>>();
-
-        fields.add(
-            createMergeField(createFieldData('{!$System.Today}', 'Today\'s Date', 'System', 'utility:date_time'))
-        );
-        fields.add(
-            createMergeField(createFieldData('{!$System.Now}', 'Current Date/Time', 'System', 'utility:date_time'))
-        );
-        fields.add(
-            createMergeField(createFieldData('{!$Organization.Name}', 'Organization Name', 'System', 'utility:company'))
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!$Organization.Address}', 'Organization Address', 'System', 'utility:location')
-            )
-        );
-        fields.add(
-            createMergeField(
-                createFieldData('{!$Organization.Phone}', 'Organization Phone', 'System', 'utility:phone_portrait')
-            )
-        );
-        fields.add(createMergeField(createFieldData('{!$User.Name}', 'Current User Name', 'System', 'utility:user')));
-        fields.add(
-            createMergeField(createFieldData('{!$User.FirstName}', 'Current User First Name', 'System', 'utility:user'))
-        );
-        fields.add(
-            createMergeField(createFieldData('{!$User.LastName}', 'Current User Last Name', 'System', 'utility:user'))
-        );
-        fields.add(
-            createMergeField(createFieldData('{!$User.Email}', 'Current User Email', 'System', 'utility:email'))
-        );
-
-        return fields;
-    }
-
-    /**
-     * @description Creates a merge field map
-     * @param fieldData MergeFieldData object containing field information
-     * @return Map<String, Object> Merge field map
-     */
-    private static Map<String, Object> createMergeField(MergeFieldData fieldData) {
-        Map<String, Object> field = new Map<String, Object>();
-        field.put('value', fieldData.value);
-        field.put('label', fieldData.label);
-        field.put('type', fieldData.type);
-        field.put('icon', fieldData.icon);
-        return field;
-    }
-
-    /**
-     * @description Helper method to create MergeFieldData object
-     * @param value Field API name
-     * @param label Field label
-     * @param type Field type/category
-     * @param icon Icon name
-     * @return MergeFieldData Merge field data object
-     */
-    private static MergeFieldData createFieldData(String value, String label, String type, String icon) {
-        MergeFieldData fieldData = new MergeFieldData();
-        fieldData.value = value;
-        fieldData.label = label;
-        fieldData.type = type;
-        fieldData.icon = icon;
-        return fieldData;
-    }
-
-    /**
-     * Merge template content with default template wrapper
+     * Get template preview with sample data (for preview only)
      * @param body Email body content
      * @param subject Email subject
-     * @return String Processed HTML content
+     * @return String Processed HTML content for preview
      */
     @AuraEnabled(cacheable=false)
     public static String mergeTemplate(String body, String subject) {
@@ -699,6 +175,149 @@ public with sharing class RI_EmailTemplateBuilderController {
             if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
                 throw new AuraHandledException('You do not have access to EmailTemplate records');
             }
+
+            // Create sample data for preview using hardcoded values
+            Map<String, Object> sampleDataMap = new Map<String, Object>();
+
+            // Contact sample data
+            Map<String, Object> contactData = new Map<String, Object>();
+            contactData.put('FirstName', 'John');
+            contactData.put('LastName', 'Doe');
+            contactData.put('Email', 'john.doe@example.com');
+            contactData.put('Phone', '(555) 123-4567');
+            sampleDataMap.put('Contact', contactData);
+
+            // User sample data
+            Map<String, Object> userData = new Map<String, Object>();
+            userData.put('Name', 'Jane Smith');
+            userData.put('Email', 'jane.smith@renegade.com');
+            userData.put('Title', 'Account Manager');
+            userData.put('Department', 'Sales');
+            userData.put('Phone', '(555) 987-6543');
+            sampleDataMap.put('User', userData);
+
+            // Policy sample data
+            Map<String, Object> policyData = new Map<String, Object>();
+            policyData.put('Name', 'POL-2024-001');
+            policyData.put('VRNA__Policy_Type__c', 'General Liability');
+            policyData.put('VRNA__Premium__c', 2500.00);
+            policyData.put('VRNA__Effective_Date__c', Date.today());
+            policyData.put('VRNA__Expiration_Date__c', Date.today().addYears(1));
+            sampleDataMap.put('VRNA__Policy__c', policyData);
+
+            // Account sample data
+            Map<String, Object> accountData = new Map<String, Object>();
+            accountData.put('Name', 'Acme Corporation');
+            accountData.put('Industry', 'Technology');
+            accountData.put('BillingStreet', '456 Business Ave');
+            accountData.put('BillingCity', 'Business City');
+            accountData.put('BillingState', 'NY');
+            accountData.put('BillingPostalCode', '54321');
+            accountData.put('Phone', '(555) 555-5555');
+            sampleDataMap.put('Account', accountData);
+
+            // System sample data
+            Map<String, Object> systemData = new Map<String, Object>();
+            systemData.put('TODAY', Date.today().format());
+            systemData.put('NOW', DateTime.now().format());
+            systemData.put('USER_NAME', UserInfo.getName());
+            systemData.put('ORGANIZATION_NAME', UserInfo.getOrganizationName());
+            systemData.put('ORGANIZATION_ADDRESS', '123 Business St, City, State 12345');
+            systemData.put('ORGANIZATION_PHONE', '(555) 123-4567');
+            sampleDataMap.put('System', systemData);
+
+            // Use the field merger to merge the template for preview only
+            String mergedBody = RI_FieldMerger.mergeTemplateWithMap(body, sampleDataMap);
+
+            EmailTemplate defaultTemplate = [
+                SELECT Id, HtmlValue
+                FROM EmailTemplate
+                WHERE DeveloperName = 'Renegade_Email_Template'
+            ];
+            if (defaultTemplate != null) {
+                // Always use the template wrapper for consistent preview
+                String processedBody = mergedBody;
+                Boolean hasImages = Pattern.compile('<img[^>]*>').matcher(mergedBody).find();
+                if (hasImages) {
+                    // Remove images if present
+                    processedBody = mergedBody.replaceAll('<img[^>]*>', '');
+                }
+                return defaultTemplate.HtmlValue.replace('body-here', processedBody).replace('subject-here', subject);
+            }
+            return mergedBody;
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * Merge template content with actual SObject records
+     * @param body Email body content
+     * @param subject Email subject
+     * @param contactRecord Contact record (optional)
+     * @param userRecord User record (optional)
+     * @param policyRecord VRNA__Policy__c record (optional)
+     * @param accountRecord Account record (optional)
+     * @return String Processed HTML content
+     */
+    @AuraEnabled(cacheable=false)
+    public static String mergeTemplateWithRecords(
+        String body,
+        String subject,
+        Contact contactRecord,
+        User userRecord,
+        VRNA__Policy__c policyRecord,
+        Account accountRecord
+    ) {
+        try {
+            if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
+                throw new AuraHandledException('You do not have access to EmailTemplate records');
+            }
+
+            // Use the field merger to merge the template with actual records
+            String mergedBody = RI_FieldMerger.mergeTemplate(
+                body,
+                contactRecord,
+                userRecord,
+                policyRecord,
+                accountRecord
+            );
+
+            EmailTemplate defaultTemplate = [
+                SELECT Id, HtmlValue
+                FROM EmailTemplate
+                WHERE DeveloperName = 'Renegade_Email_Template'
+            ];
+            if (defaultTemplate != null) {
+                // Always use the template wrapper for consistent preview
+                String processedBody = mergedBody;
+                Boolean hasImages = Pattern.compile('<img[^>]*>').matcher(mergedBody).find();
+                if (hasImages) {
+                    // Remove images if present
+                    processedBody = mergedBody.replaceAll('<img[^>]*>', '');
+                }
+                return defaultTemplate.HtmlValue.replace('body-here', processedBody).replace('subject-here', subject);
+            }
+            return mergedBody;
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    @AuraEnabled(cacheable=false)
+    public static String mergeTemplate(
+        String body,
+        String subject,
+        Contact contactRecord,
+        User userRecord,
+        VRNA__Policy__c policyRecord,
+        Account accountRecord
+    ) {
+        try {
+            if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
+                throw new AuraHandledException('You do not have access to EmailTemplate records');
+            }
+
             EmailTemplate defaultTemplate = [
                 SELECT Id, HtmlValue
                 FROM EmailTemplate

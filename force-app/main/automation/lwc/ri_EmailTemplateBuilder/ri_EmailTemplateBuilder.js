@@ -7,7 +7,7 @@ import mergeTemplate from '@salesforce/apex/RI_EmailTemplateBuilderController.me
 export default class RiEmailTemplateBuilder extends LightningElement {
     @api recordId;
     @api recipientType = 'User'; // Default to User, can be 'Contact' for primary contact
-    @api targetObjectType = 'Policy'; // Default target record type
+    @api targetObjectType = 'VRNA__Policy__c'; // Default target record type
     
     @track templateName = '';
     @track templateDescription = '';
@@ -165,17 +165,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         
         // Get the processed email content (with merge field syntax)
         const processedContent = this.getProcessedEmailContent();
-        
-        // Create template data object with explicit values
-        const templateData = {
-            templateName: this.templateName || '',
-            templateDescription: this.templateDescription || '',
-            emailContent: processedContent || '',
-            emailSubject: this.emailSubject || '',
-            recipientType: this.recipientType || 'Contact',
-            targetObjectType: this.targetObjectType || 'Policy'
-        };
-        
+                
         createEmailTemplate({
             templateName: this.templateName || '',
             templateDescription: this.templateDescription || '',
@@ -896,11 +886,12 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     getAllowedCategories() {
         const allowedCategories = ['System']; // System fields are always shown
         
+        console.log('targetObjectType: ' + this.targetObjectType);
         // Add categories based on target object type
         if (this.targetObjectType === 'Policy') {
             allowedCategories.push('Account', 'Policy');
         }
-        
+        console.log('recipientType: ' + this.recipientType);
         // Add categories based on recipient type
         if (this.recipientType === 'Primary Contact') {
             allowedCategories.push('Contact');
