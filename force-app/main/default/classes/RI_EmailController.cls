@@ -75,44 +75,7 @@ public with sharing class RI_EmailController {
      */
     @AuraEnabled(cacheable=true)
     public static List<RI_EmailFolderDto> getEmailFolders() {
-        if (!Schema.sObjectType.EmailTemplate.isAccessible() || !Schema.sObjectType.UserRecordAccess.isAccessible()) {
-            throw new AuraHandledException('You do not have access to EmailTemplate or UserRecordAccess records');
-        }
-
-        Id userId = UserInfo.getUserId();
-
-        List<EmailTemplate> allEmailTemplates = [
-            SELECT FolderId, FolderName
-            FROM EmailTemplate
-            WHERE IsActive = TRUE
-            ORDER BY FolderName
-        ];
-
-        Map<Id, String> folderIdAndNameMap = new Map<Id, String>();
-        for (EmailTemplate template : allEmailTemplates) {
-            if (!folderIdAndNameMap.containsKey(template.FolderId)) {
-                folderIdAndNameMap.put(template.FolderId, template.FolderName);
-            }
-        }
-
-        Map<Id, UserRecordAccess> folderAccessMap = new Map<Id, UserRecordAccess>(
-            [
-                SELECT RecordId, HasReadAccess
-                FROM UserRecordAccess
-                WHERE UserId = :userId AND RecordId IN :folderIdAndNameMap.keySet()
-            ]
-        );
-
-        List<RI_EmailFolderDto> emailFolderDtos = new List<RI_EmailFolderDto>();
-
-        for (Id folderId : folderAccessMap.keySet()) {
-            if (folderAccessMap.get(folderId).HasReadAccess) {
-                emailFolderDtos.add(new RI_EmailFolderDto(folderId, folderIdAndNameMap.get(folderId)));
-            }
-        }
-
-        emailFolderDtos.sort();
-        return emailFolderDtos;
+        return RI_EmailControllerUtils.getEmailFolders();
     }
 
     /**
@@ -123,15 +86,7 @@ public with sharing class RI_EmailController {
      */
     @AuraEnabled(cacheable=true)
     public static List<EmailTemplate> getEmailTemplates(Id recordId, Id folderId) {
-        if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
-            throw new AuraHandledException('You do not have access to EmailTemplate records');
-        }
-        List<EmailTemplate> allTemplates = [
-            SELECT Id, Name, Subject, Body, TemplateType, Markup, HtmlValue
-            FROM EmailTemplate
-            WHERE IsActive = TRUE AND FolderId = :folderId
-        ];
-        return allTemplates;
+        return RI_EmailControllerUtils.getEmailTemplates(recordId, folderId);
     }
 
     /**
@@ -142,26 +97,7 @@ public with sharing class RI_EmailController {
      */
     @AuraEnabled(cacheable=true)
     public static String getEmailTemplateAlert(Id recordId, Id templateId) {
-        String recordSObjectType = recordId.getSObjectType().getDescribe().getName();
-        if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
-            throw new AuraHandledException('You do not have access to EmailTemplate records');
-        }
-        EmailTemplate template = [
-            SELECT Body, TemplateType, Markup, HtmlValue, RelatedEntityType
-            FROM EmailTemplate
-            WHERE Id = :templateId
-        ];
-
-        if (template.TemplateType == 'visualforce') {
-            if (RI_EmailControllerHelper.isVisualforceTemplateSupported(template, recordSObjectType)) {
-                return null;
-            }
-        } else if (template.TemplateType == 'custom' || template.TemplateType == 'text') {
-            if (RI_EmailControllerHelper.isCustomOrTextTemplateSupported(template, recordSObjectType)) {
-                return null;
-            }
-        }
-        return 'Selected email template is not supported in this record.';
+        return RI_EmailControllerUtils.getEmailTemplateAlert(recordId, templateId);
     }
 
     /**
@@ -170,10 +106,7 @@ public with sharing class RI_EmailController {
      */
     @AuraEnabled(cacheable=true)
     public static String getCurrentUserEmail() {
-        if (!Schema.sObjectType.User.isAccessible()) {
-            throw new AuraHandledException('You do not have access to User records');
-        }
-        return [SELECT Email FROM User WHERE Id = :UserInfo.getUserId()].Email;
+        return RI_EmailControllerUtils.getCurrentUserEmail();
     }
 
     /**
@@ -239,15 +172,7 @@ public with sharing class RI_EmailController {
      */
     @AuraEnabled
     public static List<Contact> getMortgageContacts() {
-        if (!Schema.sObjectType.Contact.isAccessible() || !Schema.sObjectType.Account.isAccessible()) {
-            throw new AuraHandledException('You do not have access to Contact or Account records');
-        }
-        return [
-            SELECT Id, Name, Email
-            FROM Contact
-            WHERE Email != NULL AND Account.VRNA__Vendor_Type__c = 'Mortgage Company'
-            ORDER BY Name
-        ];
+        return RI_EmailControllerUtils.getMortgageContacts();
     }
 
     /**
@@ -332,26 +257,7 @@ public with sharing class RI_EmailController {
      */
     @AuraEnabled
     public static void removeFile(List<String> contentVersionIds) {
-        try {
-            if (
-                !Schema.sObjectType.ContentDocument.isAccessible() ||
-                !Schema.sObjectType.ContentDocument.isDeletable() ||
-                !Schema.sObjectType.ContentVersion.isAccessible()
-            ) {
-                throw new AuraHandledException('You do not have access to ContentDocument or ContentVersion records');
-            }
-            List<ContentDocument> contentDocs = [
-                SELECT Id
-                FROM ContentDocument
-                WHERE Id IN (SELECT ContentDocumentId FROM ContentVersion WHERE Id IN :contentVersionIds)
-            ];
-
-            if (!contentDocs.isEmpty()) {
-                delete contentDocs;
-            }
-        } catch (Exception e) {
-            throw new AuraHandledException(e.getMessage());
-        }
+        RI_EmailControllerUtils.removeFile(contentVersionIds);
     }
 
     /**
@@ -364,30 +270,7 @@ public with sharing class RI_EmailController {
      */
     @AuraEnabled(cacheable=true)
     public static List<EmailMessage> getRecentEmailsForRecord(Id recordId) {
-        if (recordId == null) {
-            return new List<EmailMessage>();
-        }
-        if (!Schema.sObjectType.EmailMessage.isAccessible()) {
-            throw new AuraHandledException('You do not have access to EmailMessage records');
-        }
-        return [
-            SELECT
-                Id,
-                Subject,
-                FromAddress,
-                ToAddress,
-                CcAddress,
-                BccAddress,
-                MessageDate,
-                Status,
-                TextBody,
-                HtmlBody,
-                CreatedBy.Name
-            FROM EmailMessage
-            WHERE RelatedToId = :recordId
-            ORDER BY MessageDate DESC
-            LIMIT 5
-        ];
+        return RI_EmailControllerUtils.getRecentEmailsForRecord(recordId);
     }
 
     /**
@@ -397,26 +280,6 @@ public with sharing class RI_EmailController {
      * @throws AuraHandledException if the user does not have access to required records.
      */
     private static List<Contact> getContactsForPolicyChangeEndorsement(Id recordId) {
-        if (
-            !Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible() ||
-            !Schema.sObjectType.Contact.isAccessible()
-        ) {
-            throw new AuraHandledException('You do not have access to Change Request Endorsement or Contact records');
-        }
-
-        VRNA__Change_Request_Endorsement__c policyChange = [
-            SELECT VRNA__Policy__r.VRNA__Account__c
-            FROM VRNA__Change_Request_Endorsement__c
-            WHERE Id = :recordId AND VRNA__Policy__r.VRNA__Account__c != NULL
-        ];
-
-        if (policyChange != null) {
-            return [
-                SELECT Id, Name, Email
-                FROM Contact
-                WHERE AccountId = :policyChange.VRNA__Policy__r.VRNA__Account__c AND Email != NULL
-            ];
-        }
-        return new List<Contact>();
+        return RI_EmailControllerUtils.getContactsForPolicyChangeEndorsement(recordId);
     }
 }
