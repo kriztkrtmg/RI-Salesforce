@@ -412,6 +412,16 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.OwnerId</fieldItem>
+                <identifier>RecordOwnerIdField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.CreatedById</fieldItem>
@@ -802,12 +812,6 @@
             <componentInstance>
                 <componentName>ri_Activities</componentName>
                 <identifier>c_ri_Activities</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_uwOwnerField</componentName>
-                <identifier>c_ri_uwOwnerField</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
