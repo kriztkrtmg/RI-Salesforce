@@ -136,9 +136,9 @@ public with sharing class RI_UnderwritingOwnershipService {
         // Get policy name
         data.policyName = RI_UWNotificationHelper.getPolicyName(newSubmission.Policy__c);
 
-        // Get user data - prioritize UW_Owner__c for notifications since that's what users see
-        data.newOwnerId = newSubmission.UW_Owner__c != null ? newSubmission.UW_Owner__c : newSubmission.OwnerId;
-        data.oldOwnerId = oldSubmission.UW_Owner__c != null ? oldSubmission.UW_Owner__c : oldSubmission.OwnerId;
+        // Use OwnerId values since UW_Owner__c field is disabled
+        data.newOwnerId = newSubmission.OwnerId;
+        data.oldOwnerId = oldSubmission.OwnerId;
         data.newOwnerName = RI_UWNotificationHelper.getUserName(data.newOwnerId);
         data.oldOwnerName = RI_UWNotificationHelper.getUserName(data.oldOwnerId);
 

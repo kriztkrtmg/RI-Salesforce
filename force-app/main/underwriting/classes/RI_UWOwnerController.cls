@@ -20,13 +20,13 @@ public with sharing class RI_UWOwnerController {
             List<PermissionSetAssignment> assignments = [
                 SELECT Id
                 FROM PermissionSetAssignment
-                WHERE AssigneeId = :UserInfo.getUserId() AND PermissionSet.Name = 'UW_Admin_Access'
+                WHERE AssigneeId = :UserInfo.getUserId() AND PermissionSet.Name = 'RNG_UW_Admin_Access'
                 LIMIT 1
             ];
 
             return !assignments.isEmpty();
         } catch (Exception e) {
-            Logger.error('Error checking UW Admin Access: ' + e.getMessage());
+            Logger.error('Error checking RNG UW Admin Access: ' + e.getMessage());
             return false;
         }
     }
