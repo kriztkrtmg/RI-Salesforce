@@ -250,6 +250,7 @@
                                         data-bold="true"
                                         onclick={handleBold} 
                                         title="Bold (Ctrl+B)"
+                                        class:slds-is-selected={editorState.isBold}
                                     >
                                         <lightning-icon icon-name="utility:bold" size="x-small"></lightning-icon>
                                     </button>
@@ -258,6 +259,7 @@
                                         data-italic="true"
                                         onclick={handleItalic} 
                                         title="Italic (Ctrl+I)"
+                                        class:slds-is-selected={editorState.isItalic}
                                     >
                                         <lightning-icon icon-name="utility:italic" size="x-small"></lightning-icon>
                                     </button>
@@ -266,6 +268,7 @@
                                         data-underline="true"
                                         onclick={handleUnderline} 
                                         title="Underline (Ctrl+U)"
+                                        class:slds-is-selected={editorState.isUnderline}
                                     >
                                         <lightning-icon icon-name="utility:underline" size="x-small"></lightning-icon>
                                     </button>
@@ -276,44 +279,46 @@
                                         data-alignment="left"
                                         onclick={handleAlignLeft} 
                                         title="Align Left"
+                                        class:slds-is-selected={isLeftAligned}
                                     >
-                                        <lightning-icon icon-name="utility:align_left" size="x-small"></lightning-icon>
+                                        <lightning-icon icon-name="utility:left_align_text" size="x-small"></lightning-icon>
                                     </button>
                                     <button 
                                         class="slds-button slds-button_neutral" 
                                         data-alignment="center"
                                         onclick={handleAlignCenter} 
                                         title="Align Center"
+                                        class:slds-is-selected={isCenterAligned}
                                     >
-                                        <lightning-icon icon-name="utility:align_center" size="x-small"></lightning-icon>
+                                        <lightning-icon icon-name="utility:center_align_text" size="x-small"></lightning-icon>
                                     </button>
                                     <button 
                                         class="slds-button slds-button_neutral" 
                                         data-alignment="right"
                                         onclick={handleAlignRight} 
                                         title="Align Right"
+                                        class:slds-is-selected={isRightAligned}
                                     >
-                                        <lightning-icon icon-name="utility:align_right" size="x-small"></lightning-icon>
+                                        <lightning-icon icon-name="utility:right_align_text" size="x-small"></lightning-icon>
                                     </button>
                                     <button 
                                         class="slds-button slds-button_neutral" 
                                         data-alignment="justify"
                                         onclick={handleJustify} 
                                         title="Justify"
+                                        class:slds-is-selected={isJustifyAligned}
                                     >
-                                        <lightning-icon icon-name="utility:justify" size="x-small"></lightning-icon>
+                                        <lightning-icon icon-name="utility:justify_text" size="x-small"></lightning-icon>
                                     </button>
                                 </div>
                                 <div class="slds-button-group" role="group">
                                     <button class="slds-button slds-button_neutral" onclick={handleBulletList} title="Bullet List">
-                                        <lightning-icon icon-name="utility:list" size="x-small"></lightning-icon>
+                                        <lightning-icon icon-name="utility:richtextbulletedlist" size="x-small"></lightning-icon>
                                     </button>
                                     <button class="slds-button slds-button_neutral" onclick={handleNumberList} title="Number List">
-                                        <lightning-icon icon-name="utility:ordered_list" size="x-small"></lightning-icon>
+                                        <lightning-icon icon-name="utility:richtextnumberedlist" size="x-small"></lightning-icon>
                                     </button>
-                                    <button class="slds-button slds-button_neutral" onclick={handleBlockquote} title="Blockquote">
-                                        <lightning-icon icon-name="utility:quote" size="x-small"></lightning-icon>
-                                    </button>
+
                                 </div>
                                 <div class="slds-button-group" role="group">
                                     <button 
@@ -321,6 +326,7 @@
                                         data-undo="true"
                                         onclick={handleUndo} 
                                         title="Undo (Ctrl+Z)"
+                                        disabled={isUndoDisabled}
                                     >
                                         <lightning-icon icon-name="utility:undo" size="x-small"></lightning-icon>
                                     </button>
@@ -329,6 +335,7 @@
                                         data-redo="true"
                                         onclick={handleRedo} 
                                         title="Redo (Ctrl+Y)"
+                                        disabled={isRedoDisabled}
                                     >
                                         <lightning-icon icon-name="utility:redo" size="x-small"></lightning-icon>
                                     </button>

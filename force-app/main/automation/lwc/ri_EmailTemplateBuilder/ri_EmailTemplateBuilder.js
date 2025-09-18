@@ -34,6 +34,11 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         this.loadMergeFields();
         this.setupKeyboardShortcuts();
         this.setupDragAndDropRestrictions();
+        
+        // Initialize editor state after component is rendered
+        setTimeout(() => {
+            this.updateEditorState();
+        }, 100);
     }
 
     disconnectedCallback() {
@@ -821,6 +826,32 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
     get isPreviewTabActive() {
         return this.activeTab === 'preview';
+    }
+
+    // Alignment state getters
+    get isLeftAligned() {
+        return this.editorState.alignment === 'left';
+    }
+
+    get isCenterAligned() {
+        return this.editorState.alignment === 'center';
+    }
+
+    get isRightAligned() {
+        return this.editorState.alignment === 'right';
+    }
+
+    get isJustifyAligned() {
+        return this.editorState.alignment === 'justify';
+    }
+
+    // Disabled state getters
+    get isUndoDisabled() {
+        return !this.editorState.canUndo;
+    }
+
+    get isRedoDisabled() {
+        return !this.editorState.canRedo;
     }
 
     // Getter for categorized merge fields

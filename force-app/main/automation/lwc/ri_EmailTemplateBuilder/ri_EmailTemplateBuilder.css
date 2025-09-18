@@ -99,7 +99,27 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    border: 1px solid #dddbda;
+    background-color: #ffffff;
 }
+
+.rich-text-toolbar .slds-button:hover {
+    background-color: #f3f2f2;
+    border-color: #1589ee;
+}
+
+.rich-text-toolbar .slds-button:active,
+.rich-text-toolbar .slds-button.slds-is-selected {
+    background-color: #1589ee;
+    border-color: #1589ee;
+    color: #ffffff;
+}
+
+.rich-text-toolbar .slds-button:active .lightning-icon,
+.rich-text-toolbar .slds-button.slds-is-selected .lightning-icon {
+    color: #ffffff !important;
+}
+
 
 .email-content-area {
     min-height: 500px;
@@ -275,11 +295,15 @@ body.dragging-merge-field .rich-text-editor {
 
 /* Icon colors */
 .lightning-icon {
-    color: #706e6b;
+    color: #181818 !important;
+}
+
+.rich-text-toolbar .lightning-icon {
+    color: #181818 !important;
 }
 
 .merge-field-item:hover .lightning-icon {
-    color: #1589ee;
+    color: #1589ee !important;
 }
 
 /* Merge field pill styles in the editor */
