@@ -2,7 +2,7 @@
  * @description       : Utility class for intelligently combining filter conditions
  * @author            : Ranjan
  * @group             : Cancellation Pipeline
- * @last modified on  : 09-16-2025
+ * @last modified on  : 09-17-2025
  * @last modified by  : Ranjan Koirala
  **/
 public class RI_CancellationPipelineFilterCombiner {
@@ -35,15 +35,14 @@ public class RI_CancellationPipelineFilterCombiner {
     };
 
     /**
-     * @description Intelligently combines filter conditions, using OR for same-field filters and AND for different fields
-     * @param conditions List of filter conditions to combine
-     * @return String Combined WHERE clause with appropriate AND/OR logic
+     * @description Combines filter conditions
+     * @param conditions List of filter conditions
+     * @return String Combined conditions
      */
     public static String combineConditions(List<String> conditions) {
         if (conditions == null || conditions.isEmpty()) {
             return '';
         }
-
         if (conditions.size() == 1) {
             return conditions[0];
         }
@@ -57,25 +56,64 @@ public class RI_CancellationPipelineFilterCombiner {
         for (String field : fieldGroups.keySet()) {
             List<String> fieldConditions = fieldGroups.get(field);
 
-            // Process date range conditions to properly pair >= and <= conditions
+            // Process date range conditions
             List<String> processedFieldConditions = processDateRangeConditions(fieldConditions);
 
-            if (processedFieldConditions.size() == 1) {
-                // Single condition for this field
-                combinedConditions.add(processedFieldConditions[0]);
-            } else if (OR_COMBINATION_FIELDS.contains(field)) {
-                // Use OR for fields that should be combined with OR
-                String orCondition = '(' + String.join(processedFieldConditions, ' OR ') + ')';
-                combinedConditions.add(orCondition);
-            } else {
-                // Use AND for other fields (default behavior)
-                String andCondition = '(' + String.join(processedFieldConditions, ' AND ') + ')';
-                combinedConditions.add(andCondition);
-            }
+            combinedConditions.add(buildFieldCondition(field, processedFieldConditions));
         }
 
         // Join all field groups with AND
         return String.join(combinedConditions, ' AND ');
+    }
+
+    /**
+     * @description Builds a field condition
+     * @param field String field name
+     * @param processedFieldConditions List of processed field conditions
+     * @return String Field condition
+     */
+    private static String buildFieldCondition(String field, List<String> processedFieldConditions) {
+        if (processedFieldConditions.size() == 1) {
+            return processedFieldConditions[0];
+        }
+        if (OR_COMBINATION_FIELDS.contains(field)) {
+            return buildOrCondition(processedFieldConditions);
+        }
+        return buildAndCondition(processedFieldConditions);
+    }
+
+    /**
+     * @description Builds an OR condition
+     * @param conditions List of conditions
+     * @return String OR condition
+     */
+    private static String buildOrCondition(List<String> conditions) {
+        List<String> wrappedConditions = new List<String>();
+        for (String condition : conditions) {
+            wrappedConditions.add(wrapCondition(condition));
+        }
+        return '(' + String.join(wrappedConditions, ' OR ') + ')';
+    }
+
+    /**
+     * @description Builds an AND condition
+     * @param conditions List of conditions
+     * @return String AND condition
+     */
+    private static String buildAndCondition(List<String> conditions) {
+        return '(' + String.join(conditions, ' AND ') + ')';
+    }
+
+    /**
+     * @description Wraps a condition
+     * @param condition String condition
+     * @return String Wrapped condition
+     */
+    private static String wrapCondition(String condition) {
+        if (!condition.startsWith('(') || !condition.endsWith(')')) {
+            return '(' + condition + ')';
+        }
+        return condition;
     }
 
     /**
@@ -121,46 +159,73 @@ public class RI_CancellationPipelineFilterCombiner {
     }
 
     /**
-     * @description Processes date range conditions to properly pair >= and <= conditions
-     * @param fieldConditions List of conditions for a specific field
-     * @return List<String> Processed conditions ready for OR combination
+     * @description Processes date range conditions
+     * @param fieldConditions List of field conditions
+     * @return List<String> List of processed conditions
      */
     private static List<String> processDateRangeConditions(List<String> fieldConditions) {
-        List<String> processedConditions = new List<String>();
         List<String> greaterThanConditions = new List<String>();
         List<String> lessThanConditions = new List<String>();
         List<String> otherConditions = new List<String>();
 
-        // Separate conditions by type
+        // Separate conditions
         for (String condition : fieldConditions) {
-            if (condition.contains(' >= ')) {
-                greaterThanConditions.add(condition);
-            } else if (condition.contains(' <= ')) {
-                lessThanConditions.add(condition);
-            } else {
-                otherConditions.add(condition);
-            }
+            categorizeCondition(condition, greaterThanConditions, lessThanConditions, otherConditions);
         }
 
-        // Add other conditions as-is (these are complete conditions like quick filters)
+        List<String> processedConditions = new List<String>();
         processedConditions.addAll(otherConditions);
 
-        // Pair up >= and <= conditions for the same field (drawer filter range)
+        // Handle range conditions
         if (!greaterThanConditions.isEmpty() && !lessThanConditions.isEmpty()) {
-            // Combine drawer filter range conditions with AND
-            for (String greaterCondition : greaterThanConditions) {
-                for (String lessCondition : lessThanConditions) {
-                    String combinedRange = '(' + greaterCondition + ' AND ' + lessCondition + ')';
-                    processedConditions.add(combinedRange);
-                }
-            }
+            processedConditions.addAll(combineRanges(greaterThanConditions, lessThanConditions));
         } else {
-            // If we only have one type, add them as-is
             processedConditions.addAll(greaterThanConditions);
             processedConditions.addAll(lessThanConditions);
         }
 
         return processedConditions;
+    }
+
+    /**
+     * @description Categorizes a condition into greater than, less than, or other conditions
+     * @param condition String condition
+     * @param greaterThanConditions List to add greater than conditions to
+     * @param lessThanConditions List to add less than conditions to
+     * @param otherConditions List to add other conditions to
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    private static void categorizeCondition(
+        String condition,
+        List<String> greaterThanConditions,
+        List<String> lessThanConditions,
+        List<String> otherConditions
+    ) {
+        if (condition.contains(' >= ') && condition.contains(' <= ')) {
+            otherConditions.add(condition);
+        } else if (condition.contains(' >= ')) {
+            greaterThanConditions.add(condition);
+        } else if (condition.contains(' <= ')) {
+            lessThanConditions.add(condition);
+        } else {
+            otherConditions.add(condition);
+        }
+    }
+
+    /**
+     * @description Combines date range conditions
+     * @param greaterThanConditions List of greater than conditions
+     * @param lessThanConditions List of less than conditions
+     * @return List<String> List of combined conditions
+     */
+    private static List<String> combineRanges(List<String> greaterThanConditions, List<String> lessThanConditions) {
+        List<String> combined = new List<String>();
+        for (String greaterCondition : greaterThanConditions) {
+            for (String lessCondition : lessThanConditions) {
+                combined.add('(' + greaterCondition + ' AND ' + lessCondition + ')');
+            }
+        }
+        return combined;
     }
 
     /**

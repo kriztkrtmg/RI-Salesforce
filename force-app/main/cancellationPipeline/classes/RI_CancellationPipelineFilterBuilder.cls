@@ -2,7 +2,7 @@
  * @description       : Utility class for building filter conditions for Cancellation Pipeline queries
  * @author            : Kishan
  * @group             : Cancellation Pipeline
- * @last modified on  : 09-16-2025
+ * @last modified on  : 09-17-2025
  * @last modified by  : Ranjan Koirala
  **/
 public class RI_CancellationPipelineFilterBuilder {
@@ -197,12 +197,24 @@ public class RI_CancellationPipelineFilterBuilder {
             String.isNotBlank(params.cancellationDateFromFilter) || String.isNotBlank(params.cancellationDateToFilter)
         ) {
             if (String.isNotBlank(params.cancellationDateFromFilter)) {
-                Date cancellationDateFrom = Date.valueOf(params.cancellationDateFromFilter);
-                conditions.add('VRNA__Cancellation_Date__c >= ' + String.valueOf(cancellationDateFrom));
+                try {
+                    Date cancellationDateFrom = Date.valueOf(params.cancellationDateFromFilter);
+                    conditions.add('VRNA__Cancellation_Date__c >= ' + String.valueOf(cancellationDateFrom));
+                } catch (TypeException e) {
+                    // Skip invalid date format - log error but don't break the query
+                    Logger.error('Invalid cancellation date from filter: ' + params.cancellationDateFromFilter);
+                    Logger.saveLog();
+                }
             }
             if (String.isNotBlank(params.cancellationDateToFilter)) {
-                Date cancellationDateTo = Date.valueOf(params.cancellationDateToFilter);
-                conditions.add('VRNA__Cancellation_Date__c <= ' + String.valueOf(cancellationDateTo));
+                try {
+                    Date cancellationDateTo = Date.valueOf(params.cancellationDateToFilter);
+                    conditions.add('VRNA__Cancellation_Date__c <= ' + String.valueOf(cancellationDateTo));
+                } catch (TypeException e) {
+                    // Skip invalid date format - log error but don't break the query
+                    Logger.error('Invalid cancellation date to filter: ' + params.cancellationDateToFilter);
+                    Logger.saveLog();
+                }
             }
         }
     }
