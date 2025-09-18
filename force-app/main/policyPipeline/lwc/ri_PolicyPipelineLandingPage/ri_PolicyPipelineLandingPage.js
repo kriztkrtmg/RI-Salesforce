@@ -48,7 +48,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         offsetSize: null,
         searchTerm: '',
         tagFilter: [],
-        lobFilter: [],
         statusFilter: [],
         addedDateFromFilter: '',
         addedDateToFilter: '',
@@ -58,6 +57,12 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         effectiveDateToFilter: '',
         initialPremiumMinimumFilter: '',
         initialPremiumMaximumFilter: '',
+        primaryProducerFilter: [],
+        accountManagerFilter: [],
+        csrFilter: [],
+        houseFilter: false,
+        branchFilter: [],
+        departmentFilter: [],
         sortBy: 'CreatedDate',
         sortDirection: 'DESC'
     };
@@ -170,7 +175,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 offsetSize: null,
                 searchTerm: '',
                 tagFilter: [],
-                lobFilter: [],
                 statusFilter: [],
                 addedDateFromFilter: '',
                 addedDateToFilter: '',
@@ -180,6 +184,12 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 effectiveDateToFilter: '',
                 initialPremiumMinimumFilter: '',
                 initialPremiumMaximumFilter: '',
+                primaryProducerFilter: [],
+                accountManagerFilter: [],
+                csrFilter: [],
+                houseFilter: false,
+                branchFilter: [],
+                departmentFilter: [],
             };
         }
     }
@@ -223,9 +233,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         if (this.filters.statusFilter?.length > 0) {
             activeSections.push('status');
         }
-        if (this.filters.lobFilter?.length > 0) {
-            activeSections.push('lob');
-        }
         if (this.filters.addedDateFromFilter || this.filters.addedDateToFilter) {
             activeSections.push('addedDate');
         }
@@ -237,6 +244,24 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         }
         if (this.filters.initialPremiumMinimumFilter || this.filters.initialPremiumMaximumFilter) {
             activeSections.push('premium');
+        }
+        if (this.filters.primaryProducerFilter?.length > 0) {
+            activeSections.push('primaryProducer');
+        }
+        if (this.filters.accountManagerFilter?.length > 0) {
+            activeSections.push('accountManager');
+        }
+        if (this.filters.csrFilter?.length > 0) {
+            activeSections.push('csr');
+        }
+        if (this.filters.houseFilter) {
+            activeSections.push('house');
+        }
+        if (this.filters.branchFilter?.length > 0) {
+            activeSections.push('branch');
+        }
+        if (this.filters.departmentFilter?.length > 0) {
+            activeSections.push('department');
         }
         
         return activeSections;
@@ -272,7 +297,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             const countParams = {
                 searchTerm: this.filters.searchTerm,
                 tagFilter: this.filters.tagFilter,
-                lobFilter: this.filters.lobFilter,
                 statusFilter: this.filters.statusFilter,
                 addedDateFromFilter: this.filters.addedDateFromFilter,
                 addedDateToFilter: this.filters.addedDateToFilter,
@@ -284,6 +308,12 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                     this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter:
                     this.filters.initialPremiumMaximumFilter,
+                primaryProducerFilter: this.filters.primaryProducerFilter,
+                accountManagerFilter: this.filters.accountManagerFilter,
+                csrFilter: this.filters.csrFilter,
+                houseFilter: this.filters.houseFilter,
+                branchFilter: this.filters.branchFilter,
+                departmentFilter: this.filters.departmentFilter,
             };
             const count = await getPolicyPipelineCount({
                 params: countParams,
@@ -304,7 +334,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 offsetSize: offset,
                 tagFilter: this.filters.tagFilter,
                 searchTerm: this.filters.searchTerm,
-                lobFilter: this.filters.lobFilter,
                 statusFilter: this.filters.statusFilter,
                 addedDateFromFilter: this.filters.addedDateFromFilter,
                 addedDateToFilter: this.filters.addedDateToFilter,
@@ -316,6 +345,12 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                     this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter:
                     this.filters.initialPremiumMaximumFilter,
+                primaryProducerFilter: this.filters.primaryProducerFilter,
+                accountManagerFilter: this.filters.accountManagerFilter,
+                csrFilter: this.filters.csrFilter,
+                houseFilter: this.filters.houseFilter,
+                branchFilter: this.filters.branchFilter,
+                departmentFilter: this.filters.departmentFilter,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -420,7 +455,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             offsetSize: null,
             searchTerm: '',
             tagFilter: [],
-            lobFilter: [],
             statusFilter: [],
             addedDateFromFilter: '',
             addedDateToFilter: '',
@@ -430,6 +464,12 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             effectiveDateToFilter: '',
             initialPremiumMinimumFilter: '',
             initialPremiumMaximumFilter: '',
+            primaryProducerFilter: [],
+            accountManagerFilter: [],
+            csrFilter: [],
+            houseFilter: false,
+            branchFilter: [],
+            departmentFilter: [],
         };
         
         // Clear persisted filters

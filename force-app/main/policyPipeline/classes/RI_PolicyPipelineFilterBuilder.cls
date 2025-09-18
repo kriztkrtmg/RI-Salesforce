@@ -1,0 +1,135 @@
+/**
+ * @description       : Utility class for building filter conditions for Policy Pipeline queries
+ * @author            : Renegade AI
+ * @group             : Policy Pipeline
+ * @last modified on  : 12-19-2024
+ * @last modified by  : Renegade AI
+ **/
+public class RI_PolicyPipelineFilterBuilder {
+    /**
+     * @description Builds all filter conditions from the DTO parameters
+     * @param params RI_PolicyPipelineExtractorDto Parameters containing all filter values
+     * @return List<String> List of filter conditions
+     */
+    public static List<String> buildFilterConditions(RI_PolicyPipelineExtractorDto params) {
+        List<String> conditions = new List<String>();
+
+        // Add primary producer filter
+        addPrimaryProducerCondition(params.primaryProducerFilter, conditions);
+
+        // Add account manager filter
+        addAccountManagerCondition(params.accountManagerFilter, conditions);
+
+        // Add house filter
+        addHouseCondition(params.houseFilter, conditions);
+
+        // Add branch filter
+        addBranchCondition(params.branchFilter, conditions);
+
+        // Add department filter
+        addDepartmentCondition(params.departmentFilter, conditions);
+
+        // Add CSR filter
+        addCSRCondition(params.csrFilter, conditions);
+
+        return conditions;
+    }
+
+    /**
+     * @description Adds primary producer filter condition
+     * @param primaryProducers List of selected primary producers
+     * @param conditions List to add the condition to
+     */
+    private static void addPrimaryProducerCondition(
+        List<RI_PolicyPipelineExtractorDto.PrimaryProducerFilter> primaryProducers,
+        List<String> conditions
+    ) {
+        if (primaryProducers != null && !primaryProducers.isEmpty()) {
+            List<String> producerIds = new List<String>();
+            for (RI_PolicyPipelineExtractorDto.PrimaryProducerFilter producer : primaryProducers) {
+                producerIds.add('\'' + producer.id + '\'');
+            }
+            conditions.add('VRNA__Primary_Producer__c IN (' + String.join(producerIds, ', ') + ')');
+        }
+    }
+
+    /**
+     * @description Adds account manager filter condition
+     * @param accountManagers List of selected account managers
+     * @param conditions List to add the condition to
+     */
+    private static void addAccountManagerCondition(
+        List<RI_PolicyPipelineExtractorDto.AccountManagerFilter> accountManagers,
+        List<String> conditions
+    ) {
+        if (accountManagers != null && !accountManagers.isEmpty()) {
+            List<String> managerIds = new List<String>();
+            for (RI_PolicyPipelineExtractorDto.AccountManagerFilter manager : accountManagers) {
+                managerIds.add('\'' + manager.id + '\'');
+            }
+            conditions.add('VRNA__Account_Manager__c IN (' + String.join(managerIds, ', ') + ')');
+        }
+    }
+
+    /**
+     * @description Adds house filter condition
+     * @param houseFilter Boolean flag for house filter
+     * @param conditions List to add the condition to
+     */
+    private static void addHouseCondition(Boolean houseFilter, List<String> conditions) {
+        if (houseFilter != null && houseFilter) {
+            conditions.add('VRNA__House__c = true');
+        }
+    }
+
+    /**
+     * @description Adds branch filter condition
+     * @param branches List of selected branches
+     * @param conditions List to add the condition to
+     */
+    private static void addBranchCondition(
+        List<RI_PolicyPipelineExtractorDto.BranchFilter> branches,
+        List<String> conditions
+    ) {
+        if (branches != null && !branches.isEmpty()) {
+            List<String> branchValues = new List<String>();
+            for (RI_PolicyPipelineExtractorDto.BranchFilter branch : branches) {
+                branchValues.add('\'' + String.escapeSingleQuotes(branch.value) + '\'');
+            }
+            conditions.add('VRNA__Branch__c IN (' + String.join(branchValues, ', ') + ')');
+        }
+    }
+
+    /**
+     * @description Adds department filter condition
+     * @param departments List of selected departments
+     * @param conditions List to add the condition to
+     */
+    private static void addDepartmentCondition(
+        List<RI_PolicyPipelineExtractorDto.DepartmentFilter> departments,
+        List<String> conditions
+    ) {
+        if (departments != null && !departments.isEmpty()) {
+            List<String> departmentValues = new List<String>();
+            for (RI_PolicyPipelineExtractorDto.DepartmentFilter department : departments) {
+                departmentValues.add('\'' + String.escapeSingleQuotes(department.value) + '\'');
+            }
+            conditions.add('VRNA__Department__c IN (' + String.join(departmentValues, ', ') + ')');
+        }
+    }
+
+    /**
+     * @description Adds CSR filter condition
+     * @param csrs List of selected CSRs
+     * @param conditions List to add the condition to
+     */
+    private static void addCSRCondition(List<RI_PolicyPipelineExtractorDto.CSRFilter> csrs, List<String> conditions) {
+        if (csrs != null && !csrs.isEmpty()) {
+            List<String> csrIds = new List<String>();
+            for (RI_PolicyPipelineExtractorDto.CSRFilter csr : csrs) {
+                csrIds.add('\'' + csr.id + '\'');
+            }
+            conditions.add('Customer_Service_Representative__c IN (' + String.join(csrIds, ', ') + ')');
+        }
+    }
+}
