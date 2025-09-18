@@ -8,7 +8,7 @@ public with sharing class RI_CommAutomationOptionsController {
      * @description Gets available email templates
      * @return List<Map<String, String>> List of email templates with ID and name
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static List<Map<String, String>> getEmailTemplates() {
         return RI_CommAutomationEmailTemplateHelper.getEmailTemplates();
     }

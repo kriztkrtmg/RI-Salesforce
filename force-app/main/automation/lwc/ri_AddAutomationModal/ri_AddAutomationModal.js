@@ -1256,9 +1256,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.showTemplateBuilderModal = false;
     }
 
-    handleTemplateRefreshed(event) {
+    async handleTemplateRefreshed(event) {
         // Refresh the email template options when a new template is created
-        this.fetchEmailTemplates();
+        await this.loadEmailTemplates();
         
         // Optionally select the newly created template
         if (event.detail && event.detail.templateId) {

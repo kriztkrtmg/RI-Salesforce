@@ -113,16 +113,11 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
     loadMergeFields() {
         this.isLoading = true;
-        console.log('Loading merge fields with:', {
-            recipientType: this.recipientType,
-            targetObjectType: this.targetObjectType
-        });
         getMergeFields({ 
             recipientType: this.recipientType,
             targetObjectType: this.targetObjectType 
         })
         .then(result => {
-            console.log('Merge fields result:', result);
             this.mergeFields = result;
             this.initializeCollapsedCategories();
             this.isLoading = false;
@@ -208,8 +203,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
             try {
             this.showToast('Success', 'Email template created successfully', 'success');
             
-                // Dispatch template refreshed event
-                const templateRefreshedEvent = new CustomEvent('templaterefreshed', {
+                // Dispatch template created event
+                const templateCreatedEvent = new CustomEvent('templatecreated', {
                 detail: {
                     templateId: result,
                     templateName: this.templateName
@@ -217,7 +212,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
                     bubbles: true,
                     composed: true
             });
-                this.dispatchEvent(templateRefreshedEvent);
+                this.dispatchEvent(templateCreatedEvent);
             
             this.resetForm();
             this.isLoading = false;
@@ -919,22 +914,16 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         // Add categories based on target object type
         if (this.targetObjectType === 'VRNA__Policy__c' || this.targetObjectType === 'Policy') {
             allowedCategories.push('Account', 'VRNA__Policy__c');
-            console.log('Added Policy and Account categories');
         } else if (this.targetObjectType === 'Account') {
             allowedCategories.push('Account');
-            console.log('Added Account category');
         }
         
         // Add categories based on recipient type
         if (this.isUserRecipientType(this.recipientType)) {
             allowedCategories.push('User');
-            console.log('Added User category');
         } else if (this.isContactRecipientType(this.recipientType)) {
             allowedCategories.push('Contact');
-            console.log('Added Contact category');
         }
-        
-        console.log('Final allowed categories:', allowedCategories);
         return allowedCategories;
     }
 
