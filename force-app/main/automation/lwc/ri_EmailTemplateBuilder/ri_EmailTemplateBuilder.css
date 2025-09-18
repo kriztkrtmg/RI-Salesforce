@@ -238,6 +238,33 @@ body.dragging-merge-field .rich-text-editor {
     border-color: #dddbda;
 }
 
+/* Custom validation error styles */
+.slds-has-error .slds-input,
+.slds-has-error .slds-textarea,
+.slds-has-error .rich-text-editor {
+    border-color: #ea001e !important;
+    box-shadow: 0 0 0 1px #ea001e !important;
+}
+
+.slds-form-element__help {
+    color: #ea001e !important;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    display: block;
+    font-weight: 500;
+}
+
+/* Rich text editor error styling */
+.rich-text-editor[data-error="true"] {
+    border: 2px solid #ea001e !important;
+    background-color: #fef7f7 !important;
+}
+
+.rich-text-editor[data-error="true"]:focus {
+    border-color: #ea001e !important;
+    box-shadow: 0 0 0 1px #ea001e !important;
+}
+
 /* Badge styles for field types */
 .slds-badge_lightest {
     background-color: #f3f2f2;

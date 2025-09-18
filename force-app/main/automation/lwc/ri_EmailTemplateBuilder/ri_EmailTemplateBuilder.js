@@ -101,14 +101,20 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
     handleTemplateNameChange(event) {
         this.templateName = event.target.value;
+        // Clear validation error when user starts typing
+        this.clearFieldError(event.target);
     }
 
     handleTemplateDescriptionChange(event) {
         this.templateDescription = event.target.value;
+        // Clear validation error when user starts typing
+        this.clearFieldError(event.target);
     }
 
     handleEmailSubjectChange(event) {
         this.emailSubject = event.target.value;
+        // Clear validation error when user starts typing
+        this.clearFieldError(event.target);
     }
 
     handleSearchChange(event) {
@@ -123,6 +129,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         this.emailContent = event.target.innerHTML;
         this.updateEditorState();
         this.protectMergeFields();
+        // Clear validation error when user starts typing
+        this.clearFieldError(event.target);
     }
     
     protectMergeFields() {
@@ -141,34 +149,57 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         });
     }
 
-    handleSaveTemplate() {
-        if (!this.validateTemplate()) {
+    async handleSaveTemplate() {
+        const validationResult = this.validateTemplate();
+        
+        if (!validationResult) {
             return;
         }
 
         this.isLoading = true;
+        
+        // Get the processed email content (with merge field syntax)
+        const processedContent = this.getProcessedEmailContent();
+        
+        // Create template data object with explicit values
         const templateData = {
-            templateName: this.templateName,
-            templateDescription: this.templateDescription,
-            emailContent: this.getProcessedEmailContent(),
-            recipientType: this.recipientType,
-            targetObjectType: this.targetObjectType
+            templateName: this.templateName || '',
+            templateDescription: this.templateDescription || '',
+            emailContent: processedContent || '',
+            emailSubject: this.emailSubject || '',
+            recipientType: this.recipientType || 'Contact',
+            targetObjectType: this.targetObjectType || 'Policy'
         };
-        createEmailTemplate({ templateData })
+        
+        createEmailTemplate({
+            templateName: this.templateName || '',
+            templateDescription: this.templateDescription || '',
+            emailContent: processedContent || '',
+            emailSubject: this.emailSubject || '',
+            recipientType: this.recipientType || 'Contact',
+            targetObjectType: this.targetObjectType || 'Policy'
+        })
         .then(result => {
+            try {
             this.showToast('Success', 'Email template created successfully', 'success');
             
-            // Dispatch template created event
-            const templateCreatedEvent = new CustomEvent('templatecreated', {
+                // Dispatch template refreshed event
+                const templateRefreshedEvent = new CustomEvent('templaterefreshed', {
                 detail: {
                     templateId: result,
                     templateName: this.templateName
-                }
+                    },
+                    bubbles: true,
+                    composed: true
             });
-            this.dispatchEvent(templateCreatedEvent);
+                this.dispatchEvent(templateRefreshedEvent);
             
             this.resetForm();
             this.isLoading = false;
+            } catch (error) {
+                console.error('Error in success callback:', error);
+                this.isLoading = false;
+            }
         })
         .catch(error => {
             console.error('Error creating email template:', error);
@@ -178,54 +209,131 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     }
 
     validateTemplate() {
-        const errors = [];
+        let isValid = true;
+        
+        // Clear previous validation errors
+        this.clearValidationErrors();
         
         // Validate template name
+        const templateNameField = this.template.querySelector('#template-name');
+        
         if (!this.templateName.trim()) {
-            errors.push('Template name is required');
+            this.setFieldError(templateNameField, 'Template name is required');
+            isValid = false;
         } else if (this.templateName.trim().length < 3) {
-            errors.push('Template name must be at least 3 characters long');
+            this.setFieldError(templateNameField, 'Template name must be at least 3 characters long');
+            isValid = false;
         } else if (this.templateName.trim().length > 80) {
-            errors.push('Template name must be less than 80 characters');
+            this.setFieldError(templateNameField, 'Template name must be less than 80 characters');
+            isValid = false;
+        } else {
+            this.clearFieldError(templateNameField);
         }
         
         // Validate email content
+        const emailContentField = this.template.querySelector('.rich-text-editor');
         if (!this.emailContent.trim()) {
-            errors.push('Email content is required');
+            this.setFieldError(emailContentField, 'Email content is required');
+            isValid = false;
         } else if (this.emailContent.trim().length < 10) {
-            errors.push('Email content must be at least 10 characters long');
+            this.setFieldError(emailContentField, 'Email content must be at least 10 characters long');
+            isValid = false;
+        } else {
+            this.clearFieldError(emailContentField);
         }
         
         // Validate description if provided
+        const descriptionField = this.template.querySelector('#template-description');
         if (this.templateDescription.trim() && this.templateDescription.trim().length > 255) {
-            errors.push('Description must be less than 255 characters');
+            this.setFieldError(descriptionField, 'Description must be less than 255 characters');
+            isValid = false;
+        } else {
+            this.clearFieldError(descriptionField);
         }
         
-        // Check for required merge fields based on recipient type
-        if (this.recipientType === 'Contact' && !this.emailContent.includes('Contact.')) {
-            errors.push('Contact merge fields are recommended for Contact recipient type');
+        // Validate email subject (required)
+        const emailSubjectField = this.template.querySelector('#email-subject');
+        
+        if (!this.emailSubject || !this.emailSubject.trim()) {
+            this.setFieldError(emailSubjectField, 'Email subject is required');
+            isValid = false;
+        } else if (this.emailSubject.trim().length > 255) {
+            this.setFieldError(emailSubjectField, 'Email subject must be less than 255 characters');
+            isValid = false;
+        } else {
+            this.clearFieldError(emailSubjectField);
         }
         
-        if (this.targetObjectType === 'Policy' && !this.emailContent.includes('Policy.')) {
-            errors.push('Policy merge fields are recommended for Policy target object type');
+        return isValid;
+    }
+
+    setFieldError(field, message) {
+        if (field) {
+            field.setAttribute('data-error', 'true');
+            field.setAttribute('data-error-message', message);
+            field.classList.add('slds-has-error');
+            
+            // Find the form element container (slds-form-element)
+            let formElement = field.closest('.slds-form-element');
+            
+            if (!formElement) {
+                formElement = field.parentNode;
+            }
+            
+            // Add error message element if it doesn't exist
+            let errorElement = formElement.querySelector('.slds-form-element__help');
+            
+            if (!errorElement) {
+                errorElement = document.createElement('div');
+                errorElement.className = 'slds-form-element__help';
+                formElement.appendChild(errorElement);
+            }
+            errorElement.textContent = message;
         }
-        
-        if (errors.length > 0) {
-            this.showToast('Validation Error', errors.join('. '), 'error');
-            return false;
+    }
+
+    clearFieldError(field) {
+        if (field) {
+            field.removeAttribute('data-error');
+            field.removeAttribute('data-error-message');
+            field.classList.remove('slds-has-error');
+            
+            // Find the form element container (slds-form-element)
+            let formElement = field.closest('.slds-form-element');
+            if (!formElement) {
+                formElement = field.parentNode;
+            }
+            
+            // Remove error message element
+            const errorElement = formElement.querySelector('.slds-form-element__help');
+            if (errorElement) {
+                errorElement.remove();
+            }
         }
-        
-        return true;
+    }
+
+    clearValidationErrors() {
+        const fields = this.template.querySelectorAll('[data-error="true"]');
+        fields.forEach(field => {
+            this.clearFieldError(field);
+        });
     }
 
     resetForm() {
         this.templateName = '';
         this.templateDescription = '';
         this.emailContent = '';
+        this.emailSubject = '';
+        
+        // Clear the rich text editor
         const editor = this.template.querySelector('.rich-text-editor');
         if (editor) {
             editor.innerHTML = '';
         }
+        
+        // Clear any validation errors
+        this.clearValidationErrors();
+        
         this.activeTab = 'editor';
     }
 
@@ -352,7 +460,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
         // Ensure the editor is focused and has a proper selection
         editor.focus();
-        
+
         const selection = window.getSelection();
         let range;
         
@@ -376,8 +484,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
             selection.addRange(range);
         }
         
-        range.deleteContents();
-        
+            range.deleteContents();
+            
         // Create the main pill container
         const pillContainer = document.createElement('span');
         pillContainer.className = 'merge-field-pill';
@@ -443,51 +551,51 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         // Assemble the pill
         pillContainer.appendChild(labelSpan);
         pillContainer.appendChild(removeButton);
-        
-        // Make the merge field non-editable
+            
+            // Make the merge field non-editable
         pillContainer.addEventListener('keydown', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-        });
-        
+                e.preventDefault();
+                e.stopPropagation();
+            });
+            
         pillContainer.addEventListener('input', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-        });
-        
+                e.preventDefault();
+                e.stopPropagation();
+            });
+            
         pillContainer.addEventListener('paste', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-        });
-        
+                e.preventDefault();
+                e.stopPropagation();
+            });
+            
         pillContainer.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            // Move cursor after the merge field
-            const range = document.createRange();
+                e.preventDefault();
+                e.stopPropagation();
+                // Move cursor after the merge field
+                const range = document.createRange();
             range.setStartAfter(pillContainer);
             range.setEndAfter(pillContainer);
-            const selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
-        });
-        
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+            });
+            
         pillContainer.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-        });
-        
+                e.preventDefault();
+                e.stopPropagation();
+            });
+            
         // Insert the pill into the editor
         range.insertNode(pillContainer);
         
         // Position cursor after the inserted pill
         range.setStartAfter(pillContainer);
         range.setEndAfter(pillContainer);
-        selection.removeAllRanges();
-        selection.addRange(range);
-        
+            selection.removeAllRanges();
+            selection.addRange(range);
+            
         // Ensure editor stays focused
-        editor.focus();
+            editor.focus();
         
         // Update the email content
         this.updateEmailContent();
@@ -619,8 +727,6 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         if (previewContainer) {
             // Get the processed email content (with merge field syntax)
             const processedContent = this.getProcessedEmailContent();
-            console.log('Processed content:', processedContent);
-            console.log('Email subject:', this.emailSubject || 'Email Subject');
             
             // Use the mergeTemplate method to get the final HTML
             mergeTemplate({ 
@@ -628,8 +734,6 @@ export default class RiEmailTemplateBuilder extends LightningElement {
                 subject: this.emailSubject || 'Email Subject' 
             })
             .then(result => {
-                console.log('Merged template result:', result);
-                console.log('Result length:', result.length);
                 previewContainer.innerHTML = result;
             })
             .catch(error => {
@@ -637,6 +741,24 @@ export default class RiEmailTemplateBuilder extends LightningElement {
                 // Fallback to showing the processed content directly
                 previewContainer.innerHTML = processedContent;
             });
+        }
+    }
+
+    async getPreviewHtmlContent() {
+        // Get the processed email content (with merge field syntax)
+        const processedContent = this.getProcessedEmailContent();
+        
+        try {
+            // Use the mergeTemplate method to get the final HTML
+            const result = await mergeTemplate({ 
+                body: processedContent, 
+                subject: this.emailSubject || 'Email Subject' 
+            });
+            return result;
+        } catch (error) {
+            console.error('Error getting preview HTML:', error);
+            // Fallback to processed content if mergeTemplate fails
+            return processedContent;
         }
     }
 
@@ -705,8 +827,17 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     get categorizedMergeFields() {
         const categories = {};
         
-        // Filter fields based on search term
+        // Define which categories to show based on object type and recipient type
+        const allowedCategories = this.getAllowedCategories();
+        
+        // Filter fields based on search term and allowed categories
         const filteredFields = this.mergeFields.filter(field => {
+            // Only include fields from allowed categories
+            if (!allowedCategories.includes(field.type)) {
+                return false;
+            }
+            
+            // Filter by search term if provided
             if (!this.searchTerm) return true;
             return field.label.toLowerCase().includes(this.searchTerm) || 
                    field.value.toLowerCase().includes(this.searchTerm);
@@ -729,6 +860,36 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         
         // Convert to array and sort
         return Object.values(categories).sort((a, b) => this.getCategoryOrder(a.type) - this.getCategoryOrder(b.type));
+    }
+
+    getAllowedCategories() {
+        const allowedCategories = ['System']; // System fields are always shown
+        
+        // Add categories based on target object type
+        if (this.targetObjectType === 'Policy') {
+            allowedCategories.push('Account', 'Policy');
+        }
+        
+        // Add categories based on recipient type
+        if (this.recipientType === 'Primary Contact') {
+            allowedCategories.push('Contact');
+        } else {
+            allowedCategories.push('User');
+        }
+        
+        return allowedCategories;
+    }
+
+    // Method to refresh merge fields when object type or recipient type changes
+    refreshMergeFieldsForContext() {
+        // Clear search term to show all relevant fields
+        this.searchTerm = '';
+        
+        // Re-initialize collapsed categories for the new context
+        this.initializeCollapsedCategories();
+        
+        // Force re-render of the categorized merge fields
+        this.template.querySelector('.merge-fields-container')?.dispatchEvent(new CustomEvent('refresh'));
     }
 
     getCategoryTitle(type) {

@@ -97,7 +97,14 @@ public class RI_EmailTemplateBuilderController_TEST {
         templateData.recipientType = 'User';
         templateData.targetObjectType = 'Policy';
 
-        String result = RI_EmailTemplateBuilderController.createEmailTemplate(templateData);
+        String result = RI_EmailTemplateBuilderController.createEmailTemplate(
+            templateData.templateName,
+            templateData.templateDescription,
+            templateData.emailContent,
+            templateData.emailSubject,
+            templateData.recipientType,
+            templateData.targetObjectType
+        );
 
         Test.stopTest();
 
@@ -120,14 +127,14 @@ public class RI_EmailTemplateBuilderController_TEST {
     static void testCreateEmailTemplateValidation() {
         Test.startTest();
 
-        // Test null template data
+        // Test null template name
         try {
-            RI_EmailTemplateBuilderController.createEmailTemplate(null);
-            Assert.fail('Should have thrown exception for null template data');
+            RI_EmailTemplateBuilderController.createEmailTemplate(null, null, null, null, null, null);
+            Assert.fail('Should have thrown exception for null template name');
         } catch (Exception e) {
             Assert.isTrue(
-                e.getMessage().contains('Template data is required'),
-                'Should validate null data. Actual message: ' + e.getMessage()
+                e.getMessage().contains('Template name is required'),
+                'Should validate null template name. Actual message: ' + e.getMessage()
             );
         }
 
@@ -137,7 +144,14 @@ public class RI_EmailTemplateBuilderController_TEST {
         templateData.emailContent = '<p>Test content</p>';
 
         try {
-            RI_EmailTemplateBuilderController.createEmailTemplate(templateData);
+            RI_EmailTemplateBuilderController.createEmailTemplate(
+                templateData.templateName,
+                templateData.templateDescription,
+                templateData.emailContent,
+                templateData.emailSubject,
+                templateData.recipientType,
+                templateData.targetObjectType
+            );
             Assert.fail('Should have thrown exception for missing template name');
         } catch (Exception e) {
             Assert.isTrue(
@@ -181,7 +195,14 @@ public class RI_EmailTemplateBuilderController_TEST {
         templateData.targetObjectType = 'Policy';
 
         try {
-            RI_EmailTemplateBuilderController.createEmailTemplate(templateData);
+            RI_EmailTemplateBuilderController.createEmailTemplate(
+                templateData.templateName,
+                templateData.templateDescription,
+                templateData.emailContent,
+                templateData.emailSubject,
+                templateData.recipientType,
+                templateData.targetObjectType
+            );
             Assert.fail('Should have thrown exception for duplicate name');
         } catch (Exception e) {
             Assert.isTrue(

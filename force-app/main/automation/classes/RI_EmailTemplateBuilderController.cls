@@ -15,6 +15,8 @@ public with sharing class RI_EmailTemplateBuilderController {
         @AuraEnabled
         public String emailContent;
         @AuraEnabled
+        public String emailSubject;
+        @AuraEnabled
         public String recipientType;
         @AuraEnabled
         public String targetObjectType;
@@ -58,7 +60,6 @@ public with sharing class RI_EmailTemplateBuilderController {
             // Add common system fields
             mergeFields.addAll(getSystemMergeFields());
         } catch (Exception e) {
-            System.debug('Error getting merge fields: ' + e.getMessage());
             throw new AuraHandledException('Failed to load merge fields: ' + e.getMessage());
         }
 
@@ -67,25 +68,31 @@ public with sharing class RI_EmailTemplateBuilderController {
 
     /**
      * @description Creates a new email template
-     * @param templateData EmailTemplateData object containing template information
+     * @param templateName Name of the template
+     * @param templateDescription Description of the template
+     * @param emailContent HTML content of the email
+     * @param emailSubject Subject line of the email
+     * @param recipientType Type of recipient (Contact, User, etc.)
+     * @param targetObjectType Type of target object (Policy, Account, etc.)
      * @return String ID of the created template
      */
     @AuraEnabled
-    public static String createEmailTemplate(EmailTemplateData templateData) {
+    public static String createEmailTemplate(
+        String templateName,
+        String templateDescription,
+        String emailContent,
+        String emailSubject,
+        String recipientType,
+        String targetObjectType
+    ) {
         try {
             // Validate input data
-            if (templateData == null) {
-                throw new AuraHandledException('Template data is required');
-            }
-
-            if (String.isBlank(templateData.templateName)) {
+            if (String.isBlank(templateName)) {
                 throw new AuraHandledException('Template name is required');
             }
-
-            if (String.isBlank(templateData.emailContent)) {
+            if (String.isBlank(emailContent)) {
                 throw new AuraHandledException('Email content is required');
             }
-
             // Check if user has permission to create email templates
             if (!Schema.sObjectType.EmailTemplate.isCreateable()) {
                 throw new AuraHandledException('Insufficient permissions to create email templates');
@@ -95,7 +102,7 @@ public with sharing class RI_EmailTemplateBuilderController {
             List<EmailTemplate> existingTemplates = [
                 SELECT Id
                 FROM EmailTemplate
-                WHERE Name = :templateData.templateName
+                WHERE Name = :templateName
                 WITH SECURITY_ENFORCED
                 LIMIT 1
             ];
@@ -107,7 +114,7 @@ public with sharing class RI_EmailTemplateBuilderController {
             }
 
             // Create email template record
-            String developerName = templateData.templateName.trim().replaceAll('[^a-zA-Z0-9_]', '_');
+            String developerName = templateName.trim().replaceAll('[^a-zA-Z0-9_]', '_');
             developerName = developerName.substring(0, Math.min(developerName.length(), 80));
 
             // Get the Renegade Automation Templates folder
@@ -119,28 +126,40 @@ public with sharing class RI_EmailTemplateBuilderController {
                 LIMIT 1
             ];
 
+            Id folderId;
             if (automationFolders.isEmpty()) {
-                throw new AuraHandledException('Email template folder not found');
+                // If folder doesn't exist, try to find the default email templates folder
+                List<Folder> defaultFolders = [
+                    SELECT Id
+                    FROM Folder
+                    WHERE Type = 'Email'
+                    WITH SECURITY_ENFORCED
+                    LIMIT 1
+                ];
+                if (defaultFolders.isEmpty()) {
+                    throw new AuraHandledException('No email template folders found');
+                }
+                folderId = defaultFolders[0].Id;
+            } else {
+                folderId = automationFolders[0].Id;
             }
 
             EmailTemplate emailTemplate = new EmailTemplate(
-                Name = templateData.templateName.trim(),
+                Name = templateName.trim(),
                 DeveloperName = developerName,
-                Description = String.isBlank(templateData.templateDescription)
-                    ? null
-                    : templateData.templateDescription.trim(),
-                Body = templateData.emailContent,
+                Description = String.isBlank(templateDescription) ? null : templateDescription.trim(),
+                HtmlValue = emailContent, // Use the HTML content directly
+                Body = emailContent, // Keep Body for compatibility
                 IsActive = true,
-                TemplateType = 'text',
-                Subject = 'Email Template',
-                FolderId = automationFolders[0].Id
+                TemplateType = 'text', // Use text template type (supports HTML but doesn't require letterhead)
+                Subject = String.isBlank(emailSubject) ? 'Email Template' : emailSubject.trim(),
+                FolderId = folderId
             );
 
             insert emailTemplate;
 
             return emailTemplate.Id;
         } catch (DmlException e) {
-            System.debug('DML Error creating email template: ' + e.getMessage());
             String errorMessage = 'Failed to create email template';
             if (e.getDmlType(0) == StatusCode.DUPLICATE_VALUE) {
                 errorMessage = 'A template with this name already exists';
@@ -149,7 +168,6 @@ public with sharing class RI_EmailTemplateBuilderController {
             }
             throw new AuraHandledException(errorMessage);
         } catch (Exception e) {
-            System.debug('Error creating email template: ' + e.getMessage());
             throw new AuraHandledException('Failed to create email template: ' + e.getMessage());
         }
     }
