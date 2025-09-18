@@ -80,7 +80,7 @@ public class RI_UWOwnerController_TEST {
     ) {
         // Define user-to-permission-set mapping
         Map<User, String> userPermissionMap = new Map<User, String>{
-            uwAdminUser => 'UW_Admin_Access',
+            uwAdminUser => 'RNG_UW_Admin_Access',
             underwriterUser => 'RNG_Underwriter_Queue',
             regularUser => 'RNG_Minimal_Access_Permission_Set'
         };

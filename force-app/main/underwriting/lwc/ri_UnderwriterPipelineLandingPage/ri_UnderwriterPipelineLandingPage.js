@@ -192,15 +192,11 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 this.filters.ownership = 'all';
             }
             
-            // Debug: Log permission status
-            console.log('UW Admin Access Permission:', this.hasUWAdminAccess);
-            console.log('Default ownership filter:', this.filters.ownership);
-            console.log('Ownership options:', this.ownershipOptions);
             
             this.loadData();
             this.loadCounts();
         } catch (error) {
-            console.error('Error checking UW Admin Access:', error);
+            console.error('Error checking RNG UW Admin Access:', error);
             this.hasUWAdminAccess = false;
             this.loadData();
             this.loadCounts();

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Permission set for Underwriter Admin users to view all underwriter requests and manage submission ownership</description>
-    <label>UW Admin Access</label>
+    <label>RNG UW Admin Access</label>
     <classAccesses>
         <apexClass>RI_UWOwnerController</apexClass>
         <enabled>true</enabled>
