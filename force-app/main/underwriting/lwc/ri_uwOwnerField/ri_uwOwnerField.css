@@ -1,0 +1,68 @@
+.uw-owner-card {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.1);
+    background: #ffffff;
+    margin-bottom: 1rem;
+}
+
+.uw-owner-card .slds-card__header {
+    background: #f3f2f2;
+    border-bottom: 1px solid #dddbda;
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem 0.25rem 0 0;
+}
+
+.uw-owner-card .slds-card__header .slds-icon_container {
+    background-color: #706e6b;
+}
+
+.uw-owner-card .slds-card__header .slds-icon {
+    fill: #ffffff;
+}
+
+.uw-owner-card .slds-card__body {
+    padding: 1rem;
+}
+
+/* Make pencil icon always visible for users with UW Admin Access */
+.uw-owner-card .slds-button_icon-bare .slds-icon {
+    fill: #706e6b;
+    opacity: 1;
+    visibility: visible;
+}
+
+.uw-owner-card .slds-button_icon-bare:hover .slds-icon {
+    fill: #0176d3;
+}
+
+/* Dropdown styling */
+.uw-owner-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    background-color: white;
+    border: 1px solid #dddbda;
+    box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.16);
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 2px;
+    padding: 8px;
+}
+
+.uw-owner-dropdown .slds-listbox__option {
+    cursor: pointer;
+    padding: 8px;
+    border-bottom: 1px solid #f3f3f3;
+}
+
+.uw-owner-dropdown .slds-listbox__option:hover {
+    background-color: #f3f3f3;
+}
+
+.uw-owner-dropdown .slds-listbox__option-text {
+    color: #333;
+    font-size: 14px;
+}
