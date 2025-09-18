@@ -2,7 +2,7 @@
  * @description Helper class for policy short link update
  */
 public with sharing class RI_PolicyShortLinkUpdateHelper {
-    private static final String BASE_URL = Label.Insured_App_Base_URL;
+    private static final String BASE_URL = Label.Insured_App_Base_URL + 'auth/';
     private static final String DOMAIN = 'rngds.info';
     private static final String TAG = 'RenewalSummary';
 
