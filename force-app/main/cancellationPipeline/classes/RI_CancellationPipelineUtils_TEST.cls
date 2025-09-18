@@ -2,8 +2,8 @@
  * @description       : Test class for Cancellation Pipeline Utils
  * @author            : Sankalpa KC
  * @group             : Cancellation Pipeline
- * @last modified on  : 08-05-2025
- * @last modified by  : Sumee
+ * @last modified on  : 09-17-2025
+ * @last modified by  : Ranjan Koirala
  **/
 @isTest
 private class RI_CancellationPipelineUtils_TEST {
@@ -352,5 +352,346 @@ private class RI_CancellationPipelineUtils_TEST {
             searchResults[0].VRNA__Account__c,
             'Policy should belong to the searched account'
         );
+    }
+
+    /**
+     * @description Test buildDateFilterConditions with null date filters
+     */
+    @isTest
+    static void testBuildDateFilterConditionsWithNullParams() {
+        // Setup - Create DTO with null date filters
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.cancellationDateFromFilter = null;
+        params.cancellationDateToFilter = null;
+
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildDateFilterConditions(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, result, 'Should return a string');
+        System.assert(result.contains('Cancellation_Tag__c'), 'Should contain default filter when no date filters');
+    }
+
+    /**
+     * @description Test buildDateFilterConditions with empty date filters
+     */
+    @isTest
+    static void testBuildDateFilterConditionsWithEmptyDateFilters() {
+        // Setup
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.cancellationDateFromFilter = '';
+        params.cancellationDateToFilter = '';
+        params.expirationDateFromFilter = '';
+        params.expirationDateToFilter = '';
+
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildDateFilterConditions(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, result, 'Should return a string');
+        System.assert(result.contains('Cancellation_Tag__c'), 'Should contain default condition');
+    }
+
+    /**
+     * @description Test buildDateFilterConditions with only from date
+     */
+    @isTest
+    static void testBuildDateFilterConditionsWithOnlyFromDate() {
+        // Setup
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.cancellationDateFromFilter = String.valueOf(Date.today());
+        params.cancellationDateToFilter = '';
+
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildDateFilterConditions(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, result, 'Should return a string');
+        System.assert(result.contains('VRNA__Cancellation_Date__c'), 'Should contain cancellation date condition');
+    }
+
+    /**
+     * @description Test buildDateFilterConditions with only to date
+     */
+    @isTest
+    static void testBuildDateFilterConditionsWithOnlyToDate() {
+        // Setup
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.cancellationDateFromFilter = '';
+        params.cancellationDateToFilter = String.valueOf(Date.today().addDays(30));
+
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildDateFilterConditions(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, result, 'Should return a string');
+        System.assert(result.contains('VRNA__Cancellation_Date__c'), 'Should contain cancellation date condition');
+    }
+
+    /**
+     * @description Test buildDateFilterConditions with invalid date formats
+     */
+    @isTest
+    static void testBuildDateFilterConditionsWithInvalidDates() {
+        // Setup
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.cancellationDateFromFilter = 'invalid-date';
+        params.cancellationDateToFilter = 'invalid-date';
+
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildDateFilterConditions(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, result, 'Should return a string even with invalid dates');
+    }
+
+    /**
+     * @description Test buildLobFilterConditions with empty set
+     */
+    @isTest
+    static void testBuildLobFilterConditionsWithEmptySet() {
+        // Setup
+        Set<String> lobs = new Set<String>();
+
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildLobFilterConditions(lobs);
+        Test.stopTest();
+
+        // Assert
+        System.assertEquals('', result, 'Should return empty string for empty set');
+    }
+
+    /**
+     * @description Test buildLobFilterConditions with valid lobs
+     */
+    @isTest
+    static void testBuildLobFilterConditionsWithValidLobs() {
+        // Setup
+        Set<String> lobs = new Set<String>{ 'Personal', 'Commercial' };
+
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildLobFilterConditions(lobs);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals('', result, 'Should return non-empty string');
+        System.assert(result.contains('VRNA__Department__c'), 'Should contain department field');
+    }
+
+    /**
+     * @description Test buildPremiumFilterConditions with null inputs
+     */
+    @isTest
+    static void testBuildPremiumFilterConditionsWithNullInputs() {
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildPremiumFilterConditions(null, null);
+        Test.stopTest();
+
+        // Assert
+        System.assertEquals('', result, 'Should return empty string for null inputs');
+    }
+
+    /**
+     * @description Test buildPremiumFilterConditions with valid values
+     */
+    @isTest
+    static void testBuildPremiumFilterConditionsWithValidValues() {
+        // Setup
+        String minPremium = '500';
+        String maxPremium = '2500';
+
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildPremiumFilterConditions(minPremium, maxPremium);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals('', result, 'Should return non-empty string');
+        System.assert(result.contains('VRNA__Initial_Premium_Amount__c'), 'Should contain premium field');
+    }
+
+    /**
+     * @description Test buildSearchConditions with null input
+     */
+    @isTest
+    static void testBuildSearchConditionsWithNull() {
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildSearchConditions(null);
+        Test.stopTest();
+
+        // Assert
+        System.assertEquals('', result, 'Should return empty string for null input');
+    }
+
+    /**
+     * @description Test buildSearchConditions with empty string
+     */
+    @isTest
+    static void testBuildSearchConditionsWithEmptyString() {
+        // Setup
+        String searchTerm = '';
+
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildSearchConditions(searchTerm);
+        Test.stopTest();
+
+        // Assert
+        System.assertEquals('', result, 'Should return empty string for empty input');
+    }
+
+    /**
+     * @description Test buildSearchConditions with whitespace only
+     */
+    @isTest
+    static void testBuildSearchConditionsWithWhitespace() {
+        // Setup
+        String searchTerm = '   ';
+
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildSearchConditions(searchTerm);
+        Test.stopTest();
+
+        // Assert
+        System.assertEquals('', result, 'Should return empty string for whitespace input');
+    }
+
+    /**
+     * @description Test buildSearchConditions with special characters
+     */
+    @isTest
+    static void testBuildSearchConditionsWithSpecialCharacters() {
+        // Setup
+        String searchTerm = 'Test\'s Policy "Special"';
+
+        // Act
+        Test.startTest();
+        String result = RI_CancellationPipelineUtils.buildSearchConditions(searchTerm);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals('', result, 'Should return non-empty string');
+        System.assert(result.contains('Name'), 'Should contain Name field');
+        System.assert(result.contains('VRNA__Account__r.Name'), 'Should contain Account Name field');
+    }
+
+    /**
+     * @description Test getFilteredValues with null input values
+     */
+    @isTest
+    static void testGetFilteredValuesWithNullInputValues() {
+        // Setup
+        String[] inputValues = null;
+        List<String> validValues = new List<String>{ 'Value1', 'Value2' };
+
+        // Act
+        Test.startTest();
+        Set<String> result = RI_CancellationPipelineUtils.getFilteredValues(inputValues, validValues);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, result, 'Should return a set');
+        System.assertEquals(2, result.size(), 'Should return all valid values when input is null');
+    }
+
+    /**
+     * @description Test getFilteredValues with valid input values
+     */
+    @isTest
+    static void testGetFilteredValuesWithValidInputValues() {
+        // Setup
+        String[] inputValues = new List<String>{ 'Value1', 'Value2', 'Value3' };
+        List<String> validValues = new List<String>{ 'Value1', 'Value2' };
+
+        // Act
+        Test.startTest();
+        Set<String> result = RI_CancellationPipelineUtils.getFilteredValues(inputValues, validValues);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, result, 'Should return a set');
+        System.assertEquals(2, result.size(), 'Should return set with 2 values');
+        System.assert(result.contains('Value1'), 'Should contain Value1');
+        System.assert(result.contains('Value2'), 'Should contain Value2');
+    }
+
+    /**
+     * @description Test isFiltered with null input
+     */
+    @isTest
+    static void testIsFilteredWithNull() {
+        // Act
+        Test.startTest();
+        Boolean result = RI_CancellationPipelineUtils.isFiltered(null);
+        Test.stopTest();
+
+        // Assert
+        System.assertEquals(false, result, 'Should return false for null input');
+    }
+
+    /**
+     * @description Test isFiltered with empty array
+     */
+    @isTest
+    static void testIsFilteredWithEmptyList() {
+        // Setup
+        String[] values = new List<String>{};
+
+        // Act
+        Test.startTest();
+        Boolean result = RI_CancellationPipelineUtils.isFiltered(values);
+        Test.stopTest();
+
+        // Assert
+        System.assertEquals(false, result, 'Should return false for empty array');
+    }
+
+    /**
+     * @description Test isFiltered with array containing empty strings
+     */
+    @isTest
+    static void testIsFilteredWithEmptyStrings() {
+        // Setup
+        String[] values = new List<String>{ '', '   ', null };
+
+        // Act
+        Test.startTest();
+        Boolean result = RI_CancellationPipelineUtils.isFiltered(values);
+        Test.stopTest();
+
+        // Assert
+        System.assertEquals(true, result, 'Should return true for non-empty array even with empty strings');
+    }
+
+    /**
+     * @description Test isFiltered with valid values
+     */
+    @isTest
+    static void testIsFilteredWithValidValues() {
+        // Setup
+        List<String> values = new List<String>{ 'Value1', 'Value2' };
+
+        // Act
+        Test.startTest();
+        Boolean result = RI_CancellationPipelineUtils.isFiltered(values);
+        Test.stopTest();
+
+        // Assert
+        System.assertEquals(true, result, 'Should return true for valid values');
     }
 }

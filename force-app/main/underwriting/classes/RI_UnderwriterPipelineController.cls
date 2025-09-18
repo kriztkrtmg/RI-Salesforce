@@ -148,7 +148,10 @@ public with sharing class RI_UnderwriterPipelineController {
             List<PermissionSetAssignment> assignments = [
                 SELECT Id
                 FROM PermissionSetAssignment
-                WHERE AssigneeId = :UserInfo.getUserId() AND PermissionSet.Name = 'UW_Admin_Access' AND IsActive = TRUE
+                WHERE
+                    AssigneeId = :UserInfo.getUserId()
+                    AND PermissionSet.Name = 'RNG_UW_Admin_Access'
+                    AND IsActive = TRUE
                 LIMIT 1
             ];
             return !assignments.isEmpty();
