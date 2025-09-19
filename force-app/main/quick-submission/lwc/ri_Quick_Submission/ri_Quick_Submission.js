@@ -1,6 +1,7 @@
 import { LightningElement, track, api } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { NavigationMixin } from 'lightning/navigation';
+import hasPermission from '@salesforce/customPermission/RNG_Beta_User_Visibility';
 
 export default class Ri_Quick_Submission extends NavigationMixin(LightningElement) {
     @api recordId;
@@ -19,6 +20,9 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             'Manage Documents',
             'Summary'
         ];
+    }
+    get hasBetaPermission() {
+        return hasPermission;
     }
 
     get totalSteps() {

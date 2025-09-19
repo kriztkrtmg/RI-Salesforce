@@ -2,9 +2,10 @@
  * @description Service class for handling underwriter submission ownership changes and notifications
  * @author Sumee
  * @group Underwriting
- * @last modified on 09-09-2025
+ * @last modified on 09-15-2025
  * @last modified by Sumee
  */
+@SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_UnderwritingOwnershipService {
     /**
      * @description Validates that only UW Admins can change ownership of submissions
@@ -95,7 +96,7 @@ public with sharing class RI_UnderwritingOwnershipService {
             OwnershipNotificationData notifData = getOwnershipNotificationData(newSubmission, oldSubmission);
 
             // Get notification type
-            CustomNotificationType notifType = getNotificationType();
+            CustomNotificationType notifType = RI_UWNotificationHelper.getNotificationType();
             if (notifType == null) {
                 return;
             }
@@ -133,83 +134,15 @@ public with sharing class RI_UnderwritingOwnershipService {
         OwnershipNotificationData data = new OwnershipNotificationData();
 
         // Get policy name
-        data.policyName = getPolicyName(newSubmission.Policy__c);
+        data.policyName = RI_UWNotificationHelper.getPolicyName(newSubmission.Policy__c);
 
-        // Get user data
+        // Use OwnerId values since UW_Owner__c field is disabled
         data.newOwnerId = newSubmission.OwnerId;
         data.oldOwnerId = oldSubmission.OwnerId;
-        data.newOwnerName = getUserName(newSubmission.OwnerId);
-        data.oldOwnerName = getUserName(oldSubmission.OwnerId);
+        data.newOwnerName = RI_UWNotificationHelper.getUserName(data.newOwnerId);
+        data.oldOwnerName = RI_UWNotificationHelper.getUserName(data.oldOwnerId);
 
         return data;
-    }
-
-    /**
-     * @description Gets the policy name for the given policy ID
-     * @param policyId The policy ID
-     * @return The policy name or empty string
-     */
-    private static String getPolicyName(Id policyId) {
-        if (policyId == null || !Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            return '';
-        }
-
-        try {
-            VRNA__Policy__c policy = [SELECT Name FROM VRNA__Policy__c WHERE Id = :policyId LIMIT 1];
-            return policy != null ? policy.Name : '';
-        } catch (Exception e) {
-            Logger.error('Failed to get policy name: ' + e.getMessage());
-            return '';
-        }
-    }
-
-    /**
-     * @description Gets the user name for the given user ID
-     * @param userId The user ID
-     * @return The user name or empty string
-     */
-    private static String getUserName(Id userId) {
-        if (userId == null || !Schema.sObjectType.User.isAccessible()) {
-            return '';
-        }
-
-        try {
-            User user = [SELECT Name FROM User WHERE Id = :userId LIMIT 1];
-            return user != null ? user.Name : '';
-        } catch (Exception e) {
-            Logger.error('Failed to get user name: ' + e.getMessage());
-            return '';
-        }
-    }
-
-    /**
-     * @description Gets the custom notification type for underwriter submissions
-     * @return CustomNotificationType or null if not found
-     */
-    private static CustomNotificationType getNotificationType() {
-        if (!Schema.sObjectType.CustomNotificationType.isAccessible()) {
-            Logger.error('CustomNotificationType is not accessible');
-            return null;
-        }
-
-        try {
-            List<CustomNotificationType> notifTypes = [
-                SELECT Id
-                FROM CustomNotificationType
-                WHERE DeveloperName = 'UnderwritingSubmissionUpdate'
-                LIMIT 1
-            ];
-
-            if (notifTypes.isEmpty()) {
-                Logger.error('CustomNotificationType not found: UnderwritingSubmissionUpdate');
-                return null;
-            }
-
-            return notifTypes[0];
-        } catch (Exception e) {
-            Logger.error('Failed to get notification type: ' + e.getMessage());
-            return null;
-        }
     }
 
     /**
@@ -223,38 +156,39 @@ public with sharing class RI_UnderwritingOwnershipService {
         CustomNotificationType notifType,
         Id submissionId
     ) {
-        Set<String> recipients = new Set<String>();
+        Set<String> recipients = RI_UWNotificationHelper.buildRecipientsList(data.newOwnerId, data.oldOwnerId);
 
-        // Add new owner to recipients
-        if (data.newOwnerId != null) {
-            recipients.add(data.newOwnerId);
-            Logger.debug('Preparing to send ownership assignment notification to: ' + data.newOwnerId);
-        }
-
-        // Add old owner to recipients (if different from new owner)
-        if (data.oldOwnerId != null && data.oldOwnerId != data.newOwnerId) {
-            recipients.add(data.oldOwnerId);
-            Logger.debug('Preparing to send ownership removal notification to: ' + data.oldOwnerId);
-        }
-
-        // Send combined notification
         if (!recipients.isEmpty()) {
-            Messaging.CustomNotification notif = new Messaging.CustomNotification();
-            notif.setTitle('Underwriting Submission Ownership Changed');
-            notif.setBody(
-                'Ownership of the underwriter submission for policy \'' +
-                    data.policyName +
-                    '\' has been changed from ' +
-                    data.oldOwnerName +
-                    ' to ' +
-                    data.newOwnerName +
-                    '.'
+            String notificationBody = RI_UWNotificationHelper.buildNotificationBody(
+                data.policyName,
+                data.oldOwnerName,
+                data.newOwnerName
             );
-            notif.setNotificationTypeId(notifType.Id);
-            notif.setTargetId(submissionId);
 
-            notif.send(recipients);
-            Logger.debug('Ownership change notifications sent to: ' + recipients);
+            sendNotification(notifType, submissionId, notificationBody, recipients);
         }
+    }
+
+    /**
+     * @description Sends the notification to recipients
+     * @param notifType The notification type
+     * @param submissionId The submission ID
+     * @param notificationBody The notification body text
+     * @param recipients The set of recipient IDs
+     */
+    private static void sendNotification(
+        CustomNotificationType notifType,
+        Id submissionId,
+        String notificationBody,
+        Set<String> recipients
+    ) {
+        Messaging.CustomNotification notif = new Messaging.CustomNotification();
+        notif.setTitle('Underwriting Submission Ownership Changed');
+        notif.setBody(notificationBody);
+        notif.setNotificationTypeId(notifType.Id);
+        notif.setTargetId(submissionId);
+
+        notif.send(recipients);
+        Logger.debug('Ownership change notifications sent to: ' + recipients);
     }
 }
