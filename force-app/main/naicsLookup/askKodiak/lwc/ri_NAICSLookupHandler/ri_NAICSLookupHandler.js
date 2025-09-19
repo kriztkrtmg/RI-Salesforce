@@ -33,18 +33,18 @@ export default class RINaicsLookupHandler extends LightningElement {
 
     handleSearchKeyChange(event) {
         this.searchKey = event.target.value;
-        
+
         // Reset selection when search changes
-        if (this.selectedResult && 
+        if (this.selectedResult &&
             !this.searchKey.includes(this.selectedResult.code)) {
             this.selectedResult = null;
         }
-        
+
         // Clear previous timeout
         if (this.searchTimeout) {
             clearTimeout(this.searchTimeout);
         }
-        
+
         // If empty search, clear results
         if (!this.searchKey) {
             this.results = [];
@@ -52,19 +52,19 @@ export default class RINaicsLookupHandler extends LightningElement {
             this.showDropdown = false;
             return;
         }
-        
+
         // Debounce search to avoid too many API calls
         this.searchTimeout = setTimeout(() => {
             this.performSearch();
         }, 300);
     }
-    
+
     performSearch() {
         if (!this.askKodiakLoaded) {
             this.showToast('Error', 'NAICS lookup service is not loaded yet', 'error');
             return;
         }
-        
+
         this.loading = true;
         this.askKodiak.suggestNaicsCodes(this.searchKey, {}, (data) => {
             this.loading = false;
@@ -92,16 +92,16 @@ export default class RINaicsLookupHandler extends LightningElement {
     handleOptionClick(event) {
         event.preventDefault();
         event.stopPropagation();
-        
+
         const code = event.currentTarget.dataset.code;
         const description = event.currentTarget.dataset.description;
         const sic = event.currentTarget.dataset.sic || null;
         const industry = event.currentTarget.dataset.industry || null;
-        
+
         this.selectedResult = { code, description, sic , industry};
         this.searchKey = `${code}: ${description}`;
         this.showDropdown = false;
-        
+
         // Prevent blur from hiding the dropdown too early
         if (this.blurTimeout) {
             clearTimeout(this.blurTimeout);
@@ -110,7 +110,7 @@ export default class RINaicsLookupHandler extends LightningElement {
 
     handleApply() {
         if (!this.selectedResult) return;
-        
+
         this.loading = true;
         const request = {
             recordId: this.recordId,
@@ -123,10 +123,10 @@ export default class RINaicsLookupHandler extends LightningElement {
             .then(() => {
                 this.loading = false;
                 this.showToast('Success', `NAICS code updated to ${this.selectedResult.code}`, 'success');
-                
+
                 // Dispatch success event
-                this.dispatchEvent(new CustomEvent('success', { 
-                    detail: { 
+                this.dispatchEvent(new CustomEvent('success', {
+                    detail: {
                         code: this.selectedResult.code,
                         description: this.selectedResult.description,
                         industry: this.selectedResult.industry
@@ -136,7 +136,7 @@ export default class RINaicsLookupHandler extends LightningElement {
             })
             .catch(error => {
                 this.loading = false;
-                this.showToast('Error', 'Failed to update NAICS code: ' + error.message, 'error');
+                this.showToast('Error', 'Failed to update NAICS code: ' + error?.body?.message, 'error');
                 this.dispatchEvent(new CustomEvent('error', { detail: error }));
             });
     }
@@ -146,7 +146,7 @@ export default class RINaicsLookupHandler extends LightningElement {
         if (this.searchKey && this.results && this.results.length > 0) {
             this.showDropdown = true;
         }
-        
+
         // Cancel any pending blur timeout
         if (this.blurTimeout) {
             clearTimeout(this.blurTimeout);
@@ -171,7 +171,7 @@ export default class RINaicsLookupHandler extends LightningElement {
     get isApplyDisabled() {
         return !this.selectedResult;
     }
-    
+
     showToast(title, message, variant) {
         this.dispatchEvent(
             new ShowToastEvent({

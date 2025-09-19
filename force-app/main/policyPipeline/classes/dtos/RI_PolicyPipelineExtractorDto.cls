@@ -120,18 +120,10 @@ public class RI_PolicyPipelineExtractorDto {
     public String sortDirection { get; set; }
 
     /**
-     * @description Flag to indicate if sorting was initiated by user interaction
-     * @type Boolean
-     */
-    @AuraEnabled
-    public Boolean isUserInitiatedSort { get; set; }
-
-    /**
      * @description Constructor to initialize default values
      */
     public RI_PolicyPipelineExtractorDto() {
         this.sortBy = 'Tag_Priority__c'; // Default sort field
         this.sortDirection = 'ASC'; // Default sort direction
-        this.isUserInitiatedSort = false; // Default to false (initial load)
     }
 }

@@ -49,8 +49,8 @@ private class RI_UnderwriterPipelineController_TEST {
         // Create PermissionSet with unique name to avoid DUPLICATE_MASTER_LABEL errors
         String uniqueId = String.valueOf(System.currentTimeMillis()).right(8);
         PermissionSet uwAdminPermissionSet = new PermissionSet(
-            Name = 'UW_Admin_Access_' + uniqueId,
-            Label = 'UW Admin Access ' + uniqueId
+            Name = 'RNG_UW_Admin_Access_' + uniqueId,
+            Label = 'RNG UW Admin Access ' + uniqueId
         );
         insert uwAdminPermissionSet;
 

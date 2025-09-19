@@ -284,11 +284,11 @@
                 <field>Detailed_Lost_Reason__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Required</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Agency_Business_Type__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Required</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Carrier_Business_Type__c</field>
             </layoutItems>
             <layoutItems>

@@ -31,7 +31,12 @@
                             </span>
                         </div>
                         <div class="slds-media__body">
-                            <span class="carrier-title slds-text-heading_medium slds-m-left_small">{selectedCarrierName}</span>
+                            <div class="carrier-header-row slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                <span class="carrier-title slds-text-heading_medium slds-m-left_small">{selectedCarrierName}</span>
+                                <a href={externalLinkHref} target="_blank" class="external-link" class:disabled={isExternalLinkDisabled} onclick={handleExternalLinkClick}>
+                                    <lightning-icon icon-name="utility:new_window" size="x-small"></lightning-icon>
+                                </a>
+                            </div>
                             <span class={loginStatusClass}>{loginStatusText}</span>
                         </div>
                     </div>

@@ -2,8 +2,8 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-20-2025
- * @last modified by  : Sumee
+ * @last modified on  : 09-16-2025
+ * @last modified by  : Sankalpa KC
 **/
 import { LightningElement, api } from 'lwc';
 
@@ -31,6 +31,10 @@ export default class RiActivities extends LightningElement {
         return this.objectApiName === 'Contact';
     }
 
+    get isPartner() {
+        return this.objectApiName === 'Partner__c';
+    }
+
     get activeDocumentSections() {
         return this.isAccount || this.isTask ? ['uploadDocuments'] : [];
     }
@@ -55,11 +59,11 @@ export default class RiActivities extends LightningElement {
     }
 
     get showEmailTab() {
-        return this.isAccount || this.isPolicy;
+        return this.isAccount || this.isPolicy || this.isPartner;
     }
 
     get showNotesTab() {
-        return true;
+        return !this.isPartner;
     }
 
     get showESignRequest() {
@@ -72,5 +76,8 @@ export default class RiActivities extends LightningElement {
 
     get showDocumentRequest() {
         return this.isPolicy || this.isAccount || this.isUnderwritingSubmission;
+    }
+    get showEventTab() {
+        return this.isPartner;
     }
 }

@@ -2,8 +2,8 @@
  * @description       : Utility class for building filter conditions for Cancellation Pipeline queries
  * @author            : Kishan
  * @group             : Cancellation Pipeline
- * @last modified on  : 08-05-2025
- * @last modified by  : Kishan
+ * @last modified on  : 09-17-2025
+ * @last modified by  : Ranjan Koirala
  **/
 public class RI_CancellationPipelineFilterBuilder {
     /**
@@ -28,6 +28,18 @@ public class RI_CancellationPipelineFilterBuilder {
 
         // Add LOB filter
         addLobCondition(params.lobFilter, conditions);
+
+        // Add branch filter
+        addBranchCondition(params.branchFilter, conditions);
+
+        // Add department filter
+        addDepartmentCondition(params.departmentFilter, conditions);
+
+        // Add CSR filter
+        addCSRCondition(params.csrFilter, conditions);
+
+        // Add cancellation date range filter
+        addCancellationDateRangeCondition(params, conditions);
 
         return conditions;
     }
@@ -111,6 +123,99 @@ public class RI_CancellationPipelineFilterBuilder {
                 quotedLobs.add('\'' + escapedLob + '\'');
             }
             conditions.add('VRNA__Policy_Type__c IN (' + String.join(quotedLobs, ',') + ')');
+        }
+    }
+
+    /**
+     * @description Adds branch filter condition
+     * @param branches List of selected branches
+     * @param conditions List to add the condition to
+     */
+    private static void addBranchCondition(
+        List<RI_CancellationPipelineExtractorDto.BranchFilter> branches,
+        List<String> conditions
+    ) {
+        if (branches != null && !branches.isEmpty()) {
+            List<String> quotedBranches = new List<String>();
+            for (RI_CancellationPipelineExtractorDto.BranchFilter branch : branches) {
+                // Escape single quotes using backslash for SOQL
+                String escapedBranch = branch.value.replace('\'', '\\\'');
+                quotedBranches.add('\'' + escapedBranch + '\'');
+            }
+            conditions.add('VRNA__Branch__c IN (' + String.join(quotedBranches, ',') + ')');
+        }
+    }
+
+    /**
+     * @description Adds department filter condition
+     * @param departments List of selected departments
+     * @param conditions List to add the condition to
+     */
+    private static void addDepartmentCondition(
+        List<RI_CancellationPipelineExtractorDto.DepartmentFilter> departments,
+        List<String> conditions
+    ) {
+        if (departments != null && !departments.isEmpty()) {
+            List<String> quotedDepartments = new List<String>();
+            for (RI_CancellationPipelineExtractorDto.DepartmentFilter department : departments) {
+                // Escape single quotes using backslash for SOQL
+                String escapedDepartment = department.value.replace('\'', '\\\'');
+                quotedDepartments.add('\'' + escapedDepartment + '\'');
+            }
+            conditions.add('VRNA__Department__c IN (' + String.join(quotedDepartments, ',') + ')');
+        }
+    }
+
+    /**
+     * @description Adds CSR filter condition
+     * @param csrs List of selected CSRs
+     * @param conditions List to add the condition to
+     */
+    private static void addCSRCondition(
+        List<RI_CancellationPipelineExtractorDto.CSRFilter> csrs,
+        List<String> conditions
+    ) {
+        if (csrs != null && !csrs.isEmpty()) {
+            List<String> quotedIds = new List<String>();
+            for (RI_CancellationPipelineExtractorDto.CSRFilter csr : csrs) {
+                quotedIds.add('\'' + csr.id + '\'');
+            }
+            conditions.add('Customer_Service_Representative__c IN (' + String.join(quotedIds, ',') + ')');
+        }
+    }
+
+    /**
+     * @description Adds cancellation date range filter condition
+     * @param params RI_CancellationPipelineExtractorDto containing date filter parameters
+     * @param conditions List to add the condition to
+     */
+    private static void addCancellationDateRangeCondition(
+        RI_CancellationPipelineExtractorDto params,
+        List<String> conditions
+    ) {
+        if (
+            String.isNotBlank(params.cancellationDateFromFilter) || String.isNotBlank(params.cancellationDateToFilter)
+        ) {
+            if (String.isNotBlank(params.cancellationDateFromFilter)) {
+                try {
+                    Date cancellationDateFrom = Date.valueOf(params.cancellationDateFromFilter);
+                    conditions.add('VRNA__Cancellation_Date__c >= ' + String.valueOf(cancellationDateFrom));
+                } catch (TypeException e) {
+                    // Skip invalid date format - log error but don't break the query
+                    Logger.error('Invalid cancellation date from filter: ' + params.cancellationDateFromFilter);
+                    Logger.saveLog();
+                }
+            }
+            if (String.isNotBlank(params.cancellationDateToFilter)) {
+                try {
+                    Date cancellationDateTo = Date.valueOf(params.cancellationDateToFilter);
+                    conditions.add('VRNA__Cancellation_Date__c <= ' + String.valueOf(cancellationDateTo));
+                } catch (TypeException e) {
+                    // Skip invalid date format - log error but don't break the query
+                    Logger.error('Invalid cancellation date to filter: ' + params.cancellationDateToFilter);
+                    Logger.saveLog();
+                }
+            }
         }
     }
 }
