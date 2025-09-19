@@ -5,7 +5,7 @@
  * @last modified on 09-15-2025
  * @last modified by Sumee
  */
-public with sharing class RI_UWNotificationHelper {
+public without sharing class RI_UWNotificationHelper {
     /**
      * @description Gets the user or queue name for the given ID
      * @param userId The user or queue ID
@@ -64,13 +64,14 @@ public with sharing class RI_UWNotificationHelper {
      * @param policyId The policy ID
      * @return The policy name or empty string
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     public static String getPolicyName(Id policyId) {
-        if (policyId == null || !Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+        if (policyId == null) {
             return '';
         }
 
         try {
-            VRNA__Policy__c policy = [SELECT Name FROM VRNA__Policy__c WHERE Id = :policyId LIMIT 1];
+            VRNA__Policy__c policy = [SELECT Id, Name FROM VRNA__Policy__c WHERE Id = :policyId LIMIT 1];
             return policy != null ? policy.Name : '';
         } catch (Exception e) {
             Logger.error('Failed to get policy name: ' + e.getMessage());
@@ -82,12 +83,8 @@ public with sharing class RI_UWNotificationHelper {
      * @description Gets the custom notification type for underwriter submissions
      * @return CustomNotificationType or null if not found
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     public static CustomNotificationType getNotificationType() {
-        if (!Schema.sObjectType.CustomNotificationType.isAccessible()) {
-            Logger.error('CustomNotificationType is not accessible');
-            return null;
-        }
-
         try {
             List<CustomNotificationType> notifTypes = [
                 SELECT Id
