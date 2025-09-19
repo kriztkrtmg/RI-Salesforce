@@ -516,7 +516,7 @@ export default class RiEmail extends LightningElement {
         this.isAIComposerOpen = true;
     }
 
-    handleAIComposerClose(event) {
+    handleAIComposerClose() {
         this.isAIComposerOpen = false;
         this.isImproveMode = false;
     }
