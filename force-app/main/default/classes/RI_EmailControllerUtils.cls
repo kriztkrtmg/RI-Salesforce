@@ -171,7 +171,7 @@ public with sharing class RI_EmailControllerUtils {
      * @param recordId The Id of the policy change endorsement record.
      * @return List of contacts.
      */
-    private static List<Contact> getContactsForPolicyChangeEndorsement(Id recordId) {
+    public static List<Contact> getContactsForPolicyChangeEndorsement(Id recordId) {
         if (
             !Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible() ||
             !Schema.sObjectType.Contact.isAccessible()
