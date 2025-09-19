@@ -127,4 +127,24 @@ public with sharing class RI_CommAutomationAnalyzer {
 
         return false;
     }
+
+    /**
+     * @description Analyzes if email templates are needed for email automations
+     * @param automation The automation configuration
+     * @return Boolean indicating if email templates are needed
+     */
+    public static Boolean analyzeNeedsEmailTemplates(Communication_Automation__c automation) {
+        if (automation.Email_Automations__r == null || automation.Email_Automations__r.isEmpty()) {
+            return false;
+        }
+
+        // Check if any email automation has a template ID
+        for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
+            if (emailAuto.Email_Template__c != null) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

@@ -58,13 +58,13 @@ public with sharing class RI_CommAutomationProcessingHelper {
     // }
 
     /**
-     * @description Processes a single target record for the automation
+     * @description Prepares email message for a single target record (without sending)
      * @param targetRecord The target record to process
      * @param automation The automation configuration
      * @param bulkData Map containing pre-queried data
-     * @return Boolean True if processing was successful, false otherwise
+     * @return Messaging.SingleEmailMessage The prepared email message, or null if no email automation or preparation failed
      */
-    public static Boolean processTargetRecord(
+    public static Messaging.SingleEmailMessage prepareEmailMessageForRecord(
         sObject targetRecord,
         Communication_Automation__c automation,
         Map<String, Object> bulkData
@@ -78,20 +78,65 @@ public with sharing class RI_CommAutomationProcessingHelper {
                 Map<Id, User> accountManagerUserMap = (Map<Id, User>) bulkData.get('accountManagerUserMap');
                 Map<Id, List<Contact>> accountContactsMap = (Map<Id, List<Contact>>) bulkData.get('accountContactsMap');
 
-                Boolean emailSuccess = RI_CommAutomationEmailHelper.processEmailAutomation(
+                // Prepare email message using dual merge process
+                return RI_CommAutomationEmailHelper.prepareEmailMessageWithDualMerge(
                     targetRecord,
                     automation,
                     orgWideEmailMap,
                     producerUserMap,
                     accountManagerUserMap,
-                    accountContactsMap
+                    accountContactsMap,
+                    bulkData
                 );
-
-                if (!emailSuccess) {
-                    // Email automation failed
-                    return false;
-                }
             }
+
+            return null; // No email automation configured
+        } catch (Exception e) {
+            Logger.Error('Error in prepareEmailMessageForRecord: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @description Prepares tasks for a single target record (without inserting)
+     * @param targetRecord The target record to process
+     * @param automation The automation configuration
+     * @param bulkData Map containing pre-queried data
+     * @return List of Task objects to be inserted later
+     */
+    public static List<Task> prepareTasksForRecord(
+        sObject targetRecord,
+        Communication_Automation__c automation,
+        Map<String, Object> bulkData
+    ) {
+        try {
+            // Process task automation if configured
+            if (automation.Task_Automations__r != null && !automation.Task_Automations__r.isEmpty()) {
+                return RI_CommAutomationTaskHelper.prepareTasksForRecord(targetRecord, automation, bulkData);
+            }
+
+            return new List<Task>(); // No task automation configured
+        } catch (Exception e) {
+            Logger.Error('Error in prepareTasksForRecord: ' + e.getMessage());
+            return new List<Task>();
+        }
+    }
+
+    /**
+     * @description Processes a single target record for the automation (excluding email and task processing)
+     * @param targetRecord The target record to process
+     * @param automation The automation configuration
+     * @param bulkData Map containing pre-queried data
+     * @return Boolean True if processing was successful, false otherwise
+     */
+    public static Boolean processTargetRecord(
+        sObject targetRecord,
+        Communication_Automation__c automation,
+        Map<String, Object> bulkData
+    ) {
+        try {
+            // Note: Email and task processing are now handled separately for bulk operations
+            // This method only processes non-bulk automations (SMS, etc.)
 
             // Process SMS automation if configured
             // if (!automation.SMS_Automations__r.isEmpty()) {
@@ -102,18 +147,8 @@ public with sharing class RI_CommAutomationProcessingHelper {
             //     }
             // }
 
-            // Process task automation if configured
-            if (automation.Task_Automations__r != null && !automation.Task_Automations__r.isEmpty()) {
-                Boolean taskSuccess = RI_CommAutomationTaskHelper.processTaskAutomation(
-                    targetRecord,
-                    automation,
-                    bulkData
-                );
-                if (!taskSuccess) {
-                    // Task automation failed
-                    return false;
-                }
-            }
+            // Note: Task automation is now handled separately for bulk insertion
+            // Tasks are prepared and collected, then inserted in bulk after processing all records
 
             return true;
         } catch (Exception e) {

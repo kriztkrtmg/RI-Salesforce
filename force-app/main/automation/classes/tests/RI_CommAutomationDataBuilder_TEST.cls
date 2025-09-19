@@ -333,13 +333,15 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> accountManagerIds = new Set<Id>();
         Set<Id> accountIds = new Set<Id>();
         Set<Id> csrIds = new Set<Id>();
+        Set<Id> emailTemplateIds = new Set<Id>();
 
         Test.startTest();
         RI_CommAutomationDataBuilder.BulkDataIds result = new RI_CommAutomationDataBuilder.BulkDataIds(
             producerIds,
             accountManagerIds,
             accountIds,
-            csrIds
+            csrIds,
+            emailTemplateIds
         );
         Test.stopTest();
 

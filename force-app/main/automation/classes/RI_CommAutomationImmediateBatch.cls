@@ -185,43 +185,74 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
         Logger.info('Collecting bulk data for ' + scope.size() + ' records');
         Map<String, Object> bulkData = RI_CommAutomationSchedulerHelper.collectBulkData(scope, this.automation);
 
+        // Collect email messages and tasks for bulk operations
+        List<Messaging.SingleEmailMessage> emailMessages = new List<Messaging.SingleEmailMessage>();
+        List<Task> tasksToInsert = new List<Task>();
+
         // Process each target record with pre-collected data
         Logger.info('Starting to process ' + scope.size() + ' records');
 
         for (sObject targetRecord : scope) {
-            String recordId = processSingleRecord(targetRecord, bulkData);
-            if (String.isNotBlank(recordId)) {
-                successfullyProcessedRecordIds.add(recordId);
-            }
-        }
-        return successfullyProcessedRecordIds;
-    }
-
-    private String processSingleRecord(sObject targetRecord, Map<String, Object> bulkData) {
-        try {
             String recordId = (String) targetRecord.get('Id');
             Logger.info('Processing record: ' + recordId);
 
-            Boolean success = RI_CommAutomationProcessingHelper.processTargetRecord(
+            // Prepare email message if email automation is configured
+            Messaging.SingleEmailMessage emailMessage = RI_CommAutomationProcessingHelper.prepareEmailMessageForRecord(
                 targetRecord,
                 this.automation,
                 bulkData
             );
-            if (success) {
-                this.recordsProcessed++;
-                Logger.info('Successfully processed record: ' + recordId);
-                return recordId;
-            } else {
-                this.recordsFailed++;
-                Logger.error('Failed to process record: ' + recordId);
-                return null;
+
+            if (emailMessage != null) {
+                emailMessages.add(emailMessage);
             }
-        } catch (Exception e) {
-            String recordId = (String) targetRecord.get('Id');
-            this.recordsFailed++;
-            Logger.error('Exception processing record ' + recordId + ': ' + e.getMessage(), e);
-            return null;
+
+            // Prepare tasks if task automation is configured
+            List<Task> recordTasks = RI_CommAutomationProcessingHelper.prepareTasksForRecord(
+                targetRecord,
+                this.automation,
+                bulkData
+            );
+
+            if (!recordTasks.isEmpty()) {
+                tasksToInsert.addAll(recordTasks);
+            }
+
+            // Add record to successfully processed list
+            successfullyProcessedRecordIds.add(recordId);
         }
+
+        // Send all emails in bulk
+        if (!emailMessages.isEmpty()) {
+            try {
+                Logger.info('Sending ' + emailMessages.size() + ' emails in bulk');
+                Boolean emailSuccess = RI_CommAutomationEmailHelper.sendBulkEmails(emailMessages);
+                if (emailSuccess) {
+                    Logger.info('Successfully sent ' + emailMessages.size() + ' emails in bulk');
+                } else {
+                    Logger.error('Failed to send bulk emails');
+                }
+            } catch (Exception e) {
+                Logger.error('Exception sending bulk emails: ' + e.getMessage(), e);
+            }
+        }
+
+        // Insert all tasks in bulk
+        if (!tasksToInsert.isEmpty()) {
+            try {
+                Logger.info('Inserting ' + tasksToInsert.size() + ' tasks in bulk');
+                Boolean taskSuccess = RI_CommAutomationTaskHelper.insertBulkTasks(tasksToInsert);
+                if (taskSuccess) {
+                    Logger.info('Successfully inserted ' + tasksToInsert.size() + ' tasks in bulk');
+                } else {
+                    Logger.error('Failed to insert bulk tasks');
+                }
+            } catch (Exception e) {
+                Logger.error('Exception inserting bulk tasks: ' + e.getMessage(), e);
+            }
+        }
+
+        return successfullyProcessedRecordIds;
     }
 
     private void createSkippedAutomationRecords(Set<String> successfullyProcessedRecordIds) {

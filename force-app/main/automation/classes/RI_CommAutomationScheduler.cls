@@ -115,12 +115,39 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
                 this.automation
             );
 
+            // Collect email messages and tasks for bulk operations
+            List<Messaging.SingleEmailMessage> emailMessages = new List<Messaging.SingleEmailMessage>();
+            List<Task> tasksToInsert = new List<Task>();
+
             // Process each target record with pre-collected data
             for (sObject targetRecord : recordsToProcess) {
                 try {
                     String recordId = (String) targetRecord.get('Id');
                     Logger.info('Processing record: ' + recordId);
 
+                    // Prepare email message if email automation is configured
+                    Messaging.SingleEmailMessage emailMessage = RI_CommAutomationProcessingHelper.prepareEmailMessageForRecord(
+                        targetRecord,
+                        this.automation,
+                        bulkData
+                    );
+
+                    if (emailMessage != null) {
+                        emailMessages.add(emailMessage);
+                    }
+
+                    // Prepare tasks if task automation is configured
+                    List<Task> recordTasks = RI_CommAutomationProcessingHelper.prepareTasksForRecord(
+                        targetRecord,
+                        this.automation,
+                        bulkData
+                    );
+
+                    if (!recordTasks.isEmpty()) {
+                        tasksToInsert.addAll(recordTasks);
+                    }
+
+                    // Process other automations (SMS, etc.)
                     Boolean success = RI_CommAutomationProcessingHelper.processTargetRecord(
                         targetRecord,
                         this.automation,
@@ -137,6 +164,40 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
                     String recordId = (String) targetRecord.get('Id');
                     this.recordsFailed++;
                     Logger.error('Exception processing record ' + recordId + ': ' + e.getMessage(), e);
+                }
+            }
+
+            // Send all emails in bulk
+            if (!emailMessages.isEmpty()) {
+                try {
+                    Logger.info('Sending ' + emailMessages.size() + ' emails in bulk');
+                    Boolean emailSuccess = RI_CommAutomationEmailHelper.sendBulkEmails(emailMessages);
+                    if (emailSuccess) {
+                        Logger.info('Successfully sent ' + emailMessages.size() + ' emails in bulk');
+                    } else {
+                        Logger.error('Failed to send bulk emails');
+                        this.recordsFailed += emailMessages.size();
+                    }
+                } catch (Exception e) {
+                    Logger.error('Exception sending bulk emails: ' + e.getMessage(), e);
+                    this.recordsFailed += emailMessages.size();
+                }
+            }
+
+            // Insert all tasks in bulk
+            if (!tasksToInsert.isEmpty()) {
+                try {
+                    Logger.info('Inserting ' + tasksToInsert.size() + ' tasks in bulk');
+                    Boolean taskSuccess = RI_CommAutomationTaskHelper.insertBulkTasks(tasksToInsert);
+                    if (taskSuccess) {
+                        Logger.info('Successfully inserted ' + tasksToInsert.size() + ' tasks in bulk');
+                    } else {
+                        Logger.error('Failed to insert bulk tasks');
+                        this.recordsFailed += tasksToInsert.size();
+                    }
+                } catch (Exception e) {
+                    Logger.error('Exception inserting bulk tasks: ' + e.getMessage(), e);
+                    this.recordsFailed += tasksToInsert.size();
                 }
             }
 

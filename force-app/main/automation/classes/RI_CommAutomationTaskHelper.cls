@@ -6,13 +6,13 @@
  */
 public with sharing class RI_CommAutomationTaskHelper {
     /**
-     * @description Process task automation for a target record
+     * @description Prepares tasks for a target record without inserting them
      * @param targetRecord The target record (Policy, Account, etc.)
      * @param automation The communication automation record
      * @param bulkData Pre-queried data to avoid queries in loops
-     * @return Boolean indicating success/failure
+     * @return List of Task objects to be inserted later
      */
-    public static Boolean processTaskAutomation(
+    public static List<Task> prepareTasksForRecord(
         sObject targetRecord,
         Communication_Automation__c automation,
         Map<String, Object> bulkData
@@ -20,7 +20,7 @@ public with sharing class RI_CommAutomationTaskHelper {
         try {
             // Check if task automation is configured
             if (automation.Task_Automations__r == null || automation.Task_Automations__r.isEmpty()) {
-                return true; // No task automation, consider it successful
+                return new List<Task>(); // No task automation, return empty list
             }
 
             // Collect all tasks to be created
@@ -33,6 +33,29 @@ public with sharing class RI_CommAutomationTaskHelper {
                 }
             }
 
+            return tasksToInsert;
+        } catch (Exception e) {
+            Logger.error('Error preparing tasks for record: ' + e.getMessage());
+            return new List<Task>();
+        }
+    }
+
+    /**
+     * @description Process task automation for a target record
+     * @param targetRecord The target record (Policy, Account, etc.)
+     * @param automation The communication automation record
+     * @param bulkData Pre-queried data to avoid queries in loops
+     * @return Boolean indicating success/failure
+     */
+    public static Boolean processTaskAutomation(
+        sObject targetRecord,
+        Communication_Automation__c automation,
+        Map<String, Object> bulkData
+    ) {
+        try {
+            // Prepare tasks for this record
+            List<Task> tasksToInsert = prepareTasksForRecord(targetRecord, automation, bulkData);
+
             // Bulk insert all tasks
             if (!tasksToInsert.isEmpty() && Schema.sObjectType.Task.isCreateable()) {
                 insert tasksToInsert;
@@ -42,6 +65,32 @@ public with sharing class RI_CommAutomationTaskHelper {
             return true;
         } catch (Exception e) {
             Logger.error('Error processing task automation: ' + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * @description Inserts a list of tasks in bulk
+     * @param tasksToInsert List of Task objects to insert
+     * @return Boolean indicating success/failure
+     */
+    public static Boolean insertBulkTasks(List<Task> tasksToInsert) {
+        try {
+            if (tasksToInsert == null || tasksToInsert.isEmpty()) {
+                return true; // No tasks to insert, consider it successful
+            }
+
+            if (!Schema.sObjectType.Task.isCreateable()) {
+                Logger.error('Insufficient permissions to create tasks');
+                return false;
+            }
+
+            // Bulk insert all tasks
+            insert tasksToInsert;
+            Logger.info('Successfully created ' + tasksToInsert.size() + ' tasks in bulk');
+            return true;
+        } catch (Exception e) {
+            Logger.error('Error inserting bulk tasks: ' + e.getMessage());
             return false;
         }
     }

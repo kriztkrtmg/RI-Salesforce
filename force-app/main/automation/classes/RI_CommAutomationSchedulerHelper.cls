@@ -160,8 +160,9 @@ public with sharing class RI_CommAutomationSchedulerHelper {
         Set<String> requiredUserTypes = RI_CommAutomationAnalyzer.analyzeRequiredUserTypes(automation);
         boolean needsAccountContacts = RI_CommAutomationAnalyzer.analyzeNeedsAccountContacts(automation);
         boolean needsOrgWideEmails = RI_CommAutomationAnalyzer.analyzeNeedsOrgWideEmails(automation);
+        boolean needsEmailTemplates = RI_CommAutomationAnalyzer.analyzeNeedsEmailTemplates(automation);
 
-        if (requiredUserTypes.isEmpty() && !needsAccountContacts && !needsOrgWideEmails) {
+        if (requiredUserTypes.isEmpty() && !needsAccountContacts && !needsOrgWideEmails && !needsEmailTemplates) {
             return bulkData;
         }
 
@@ -195,6 +196,11 @@ public with sharing class RI_CommAutomationSchedulerHelper {
         // Org-wide emails are needed for DoNotReply sender type
         if (needsOrgWideEmails && Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
             bulkData.put('orgWideEmailMap', RI_CommAutomationDataBuilder.buildOrgWideEmailMap());
+        }
+
+        // Email templates are needed for email automations
+        if (needsEmailTemplates) {
+            bulkData.put('emailTemplateMap', RI_CommAutomationDataBuilder.buildEmailTemplateMap(ids.emailTemplateIds));
         }
 
         return bulkData;

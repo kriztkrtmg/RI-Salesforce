@@ -16,6 +16,16 @@ public with sharing class RI_CommAutomationDataBuilder {
         Set<Id> accountManagerIds = new Set<Id>();
         Set<Id> accountIds = new Set<Id>();
         Set<Id> csrIds = new Set<Id>();
+        Set<Id> emailTemplateIds = new Set<Id>();
+
+        // Collect email template IDs from automation
+        if (automation.Email_Automations__r != null) {
+            for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
+                if (emailAuto.Email_Template__c != null) {
+                    emailTemplateIds.add(emailAuto.Email_Template__c);
+                }
+            }
+        }
 
         for (sObject targetRecord : scope) {
             switch on automation.Target_Object__c {
@@ -28,7 +38,7 @@ public with sharing class RI_CommAutomationDataBuilder {
             }
         }
 
-        return new BulkDataIds(producerIds, accountManagerIds, accountIds, csrIds);
+        return new BulkDataIds(producerIds, accountManagerIds, accountIds, csrIds, emailTemplateIds);
     }
 
     /**
@@ -201,6 +211,28 @@ public with sharing class RI_CommAutomationDataBuilder {
     }
 
     /**
+     * @description Builds email template map
+     * @param emailTemplateIds Set of email template IDs
+     * @return Map<Id, EmailTemplate> Map of email template IDs to EmailTemplate records
+     */
+    public static Map<Id, EmailTemplate> buildEmailTemplateMap(Set<Id> emailTemplateIds) {
+        Map<Id, EmailTemplate> emailTemplateMap = new Map<Id, EmailTemplate>();
+
+        if (emailTemplateIds.isEmpty() || !Schema.sObjectType.EmailTemplate.isAccessible()) {
+            return emailTemplateMap;
+        }
+
+        List<EmailTemplate> emailTemplates = [
+            SELECT Id, Subject, HtmlValue, Body, Name, Markup, TemplateType
+            FROM EmailTemplate
+            WHERE Id IN :emailTemplateIds
+            WITH SECURITY_ENFORCED
+        ];
+
+        return new Map<Id, EmailTemplate>(emailTemplates);
+    }
+
+    /**
      * @description Inner class to hold bulk data IDs
      * @author Binod Mishra
      */
@@ -213,6 +245,8 @@ public with sharing class RI_CommAutomationDataBuilder {
         public Set<Id> accountIds;
         /** @description Set of CSR IDs */
         public Set<Id> csrIds;
+        /** @description Set of email template IDs */
+        public Set<Id> emailTemplateIds;
 
         /**
          * @description Constructor for BulkDataIds
@@ -220,12 +254,20 @@ public with sharing class RI_CommAutomationDataBuilder {
          * @param accountManagerIds Set of account manager IDs
          * @param accountIds Set of account IDs
          * @param csrIds Set of CSR IDs
+         * @param emailTemplateIds Set of email template IDs
          */
-        public BulkDataIds(Set<Id> producerIds, Set<Id> accountManagerIds, Set<Id> accountIds, Set<Id> csrIds) {
+        public BulkDataIds(
+            Set<Id> producerIds,
+            Set<Id> accountManagerIds,
+            Set<Id> accountIds,
+            Set<Id> csrIds,
+            Set<Id> emailTemplateIds
+        ) {
             this.producerIds = producerIds;
             this.accountManagerIds = accountManagerIds;
             this.accountIds = accountIds;
             this.csrIds = csrIds;
+            this.emailTemplateIds = emailTemplateIds;
         }
     }
 }
