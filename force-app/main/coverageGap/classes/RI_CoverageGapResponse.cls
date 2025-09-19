@@ -1,5 +1,5 @@
 /**
- * Response wrapper for Coverage Gap Analysis API.
+ * @description Response wrapper for Coverage Gap Analysis API.
  */
 @SuppressWarnings('PMD.FieldNamingConventions,  PMD.VariableNamingConventions')
 public class RI_CoverageGapResponse {
@@ -8,6 +8,9 @@ public class RI_CoverageGapResponse {
     public String timestamp;
     public Data data;
 
+    /**
+     * @description Inner class to hold the 'data' object from Coverage Gap Analysis API response
+     */
     public class Data {
         public String policy_id;
         public String analysis_id;
@@ -18,6 +21,9 @@ public class RI_CoverageGapResponse {
         public String analysis_summary;
     }
     
+    /**
+     * @description Inner class to hold each violation object from Coverage Gap Analysis API response
+     */
     public class Violation {
         public String rule_category;
         public String issue;
@@ -26,6 +32,9 @@ public class RI_CoverageGapResponse {
         public String source;
     }
     
+    /**
+     * @description Inner class to hold each non_violation object from Coverage Gap Analysis API response
+     */
     public class NonViolation {
         public String rule_category;
         public String issue;
@@ -34,6 +43,9 @@ public class RI_CoverageGapResponse {
         public String source;
     }
     
+    /**
+     * @description Inner class to hold each coverage flag object from Coverage Gap Analysis API response
+     */
     public class CoverageFlag {
         public String coverage_area;
         public String your_coverage;
