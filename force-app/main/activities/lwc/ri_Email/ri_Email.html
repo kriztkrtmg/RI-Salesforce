@@ -99,6 +99,11 @@
                                 onchange={handleContactChange}
                                 placeholder="Select a Recipient">
                             </lightning-combobox>
+                            <template if:true={contactValidationError}>
+                                <div class="slds-form-element__help" style="color: red; font-size: 0.75rem; margin-top: 0.25rem;">
+                                    {contactValidationError}
+                                </div>
+                            </template>
                         </div>
                     </div>
 
@@ -250,7 +255,7 @@
                 <footer class="slds-modal__footer">
                     <lightning-button label="Cancel" onclick={closeModal} style="margin-right: 10px;"></lightning-button>
                     <lightning-button label="Clear" onclick={clearForm} style="margin-right: 10px;"></lightning-button>
-                    <lightning-button label="Send" icon-name="utility:send" variant="brand" onclick={_sendEmail}></lightning-button>
+                    <lightning-button label="Send" icon-name="utility:send" variant="brand" onclick={_sendEmail} disabled={isSendDisabled}></lightning-button>
                 </footer>
 
             </div>

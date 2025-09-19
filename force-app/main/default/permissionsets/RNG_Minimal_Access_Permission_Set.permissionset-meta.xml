@@ -429,6 +429,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_EventController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_FetchEmailSenderDetailsController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -5074,6 +5078,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Contact.OtherPhone</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Contact.Partner_ID__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
