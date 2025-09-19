@@ -1,7 +1,7 @@
 /**
  * @description Response wrapper for Coverage Gap Analysis API.
  */
-@SuppressWarnings('PMD.FieldNamingConventions,  PMD.VariableNamingConventions')
+@SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions, PMD.ExcessivePublicCount')
 public class RI_CoverageGapResponse {
     public Integer status;
     public String message;
