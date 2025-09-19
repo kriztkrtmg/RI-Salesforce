@@ -24,12 +24,6 @@
             </value>
         </inputParameters>
         <inputParameters>
-            <name>useEmailTemplate</name>
-            <value>
-                <stringValue>True</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
             <name>emailTemplateId</name>
             <value>
                 <elementReference>Get_Email_Template.Id</elementReference>
@@ -102,6 +96,31 @@
             </conditions>
             <connector>
                 <targetReference>Get_Related_contact_from_Employee_Record</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Has_contact_found</name>
+        <label>Has contact found?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Create_Late_Submission_Exempt_Note</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_contact_found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Related_contact_from_Employee_Record</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Late_Submission_Email</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -272,7 +291,7 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Send_Late_Submission_Email</targetReference>
+            <targetReference>Has_contact_found</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -282,8 +301,17 @@
                 <elementReference>Get_Employee_Record.Id</elementReference>
             </value>
         </filters>
+        <filters>
+            <field>Email</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Contact</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
@@ -300,7 +328,8 @@
   {!$Record.Owner:User.LastName} &lt;&gt; &quot;Account&quot;,
   NOT({!$Record.VRNA__House__c}),
   ISCHANGED({!$Record.Commission_Status__c}),
-  TEXT({!$Record.Commission_Status__c}) = &quot;Exempt&quot;
+  TEXT({!$Record.Commission_Status__c}) = &quot;Exempt&quot;,
+   {!$Record.Days_Between_Bind_Submit__c} &gt; 5
 )</filterFormula>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Update</recordTriggerType>

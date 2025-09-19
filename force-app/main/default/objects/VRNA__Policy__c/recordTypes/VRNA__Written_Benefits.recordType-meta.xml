@@ -70,6 +70,10 @@
             <fullName>PolicyQuickAdd</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Quick_Submission</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Rate_Increase_Reason__c</picklist>
@@ -666,6 +670,14 @@
     </picklistValues>
     <picklistValues>
         <picklist>Lost_Reason__c</picklist>
+        <values>
+            <fullName>Amount of Claims Submitted</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured Refused to Complete UW Requirements</fullName>
+            <default>false</default>
+        </values>
         <values>
             <fullName>Agent Not Providing Docs</fullName>
             <default>false</default>

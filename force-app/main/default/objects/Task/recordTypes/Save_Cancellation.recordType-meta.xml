@@ -21,6 +21,14 @@
     <picklistValues>
         <picklist>Save_Cancelation_Task_Closure_Reason__c</picklist>
         <values>
+            <fullName>Amount of Claims Submitted</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured Refused to Complete UW Requirements</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Agent Not Providing Docs</fullName>
             <default>false</default>
         </values>

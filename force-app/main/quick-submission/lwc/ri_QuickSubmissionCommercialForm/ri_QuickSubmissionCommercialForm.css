@@ -1,0 +1,146 @@
+.form-container {
+    display: flex;
+    row-gap: 12px;
+    flex-direction: column;
+}
+
+.form-header {
+    font-weight: var(--lwc-fontWeightBold, 700);
+    font-size: 16px;
+    color: var(--lwc-colorTextLabel, #16325c);
+}
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    background: var(--lwc-colorBackgroundAlt, #fff);
+    border: var(--lwc-borderWidthThin, 1px) solid #d1d6e5;
+    border-radius: var(--lwc-borderRadiusLarge, 8px);
+    padding: 24px 32px;
+}
+
+.form-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+}
+
+.field-full-width {
+    grid-column: span 2;
+}
+
+/* Duplicate Account Alert Styles */
+.duplicate-account-alert {
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    float: right;
+    width: 45%;
+    margin-left: 20px;
+}
+
+.alert-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.warning-icon {
+    color: #f39c12;
+    margin-right: 0.5rem;
+}
+
+.alert-title {
+    color: #d68910;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.alert-message {
+    color: #856404;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+
+.existing-account-details {
+    background-color: white;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    padding: 1rem;
+}
+
+.details-title {
+    color: #495057;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    margin-top: 0;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    margin-bottom: 0.25rem;
+}
+
+.detail-value {
+    font-size: 0.875rem;
+    color: #495057;
+    font-weight: 500;
+}
+
+.policies-section {
+    border-top: 1px solid #e9ecef;
+    padding-top: 1rem;
+}
+
+.policies-title {
+    color: #495057;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    margin-top: 0;
+}
+
+.policy-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+    
+    .duplicate-account-alert {
+        padding: 1rem;
+    }
+    
+    .existing-account-details {
+        padding: 0.75rem;
+    }
+}

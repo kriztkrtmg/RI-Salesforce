@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Action Required: Documents needed for your policy" recipientType="Contact" relatedToType="Document_Request__c">
+<messaging:emailTemplate subject="Action Required: Documents needed for your policy" recipientType="User" relatedToType="Document_Request__c">
     <messaging:htmlEmailBody >
         <html>
 
@@ -107,7 +107,9 @@
                                             <tr>
                                                     <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                                                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            Please upload the following documents in the next 48-hours:
+                                                            Please upload the following documents for the policy&nbsp;
+                                                            <apex:outputLink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)}/lightning/r/VRNA__Policy__c/{!relatedTo.Policy__c}/view" style="color:#007bff;text-decoration:underline;">{!relatedTo.Policy__r.Name}</apex:outputLink> 
+                                                            in the next 48-hours:
                                                             <p>
                                                             <apex:outputText value="{!relatedTo.Document_Types_for_Email_Template__c}" escape="false"/>
                                                             </p>

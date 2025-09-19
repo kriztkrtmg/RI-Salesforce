@@ -1012,6 +1012,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.NAIC_Group_Code__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.NIPR_Date_of_Birth__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2982,6 +2987,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Call_Log__c.SIP_Call_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Call_Log__c.SMS_Body__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3403,6 +3413,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Document_Mapper__c.Applicable_sObject_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Mapper__c.Corresponding_Field_API_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5093,6 +5108,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Proposed_Carrier__c.Carrier_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Proposed_Carrier__c.Billing_Company__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

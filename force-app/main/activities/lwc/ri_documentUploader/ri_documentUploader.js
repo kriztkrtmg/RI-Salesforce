@@ -83,6 +83,10 @@ export default class RiDocumentUploader extends LightningElement {
 		}
 	}
 
+    get documentName() {
+        return this.documentTypeOptions.find(option => option.value === this.documentType)?.label;
+    }
+
     handleDocumentTypeChange(event) {
         this.documentType = event.detail.value;
         // Clear error when document type is selected
@@ -163,6 +167,8 @@ export default class RiDocumentUploader extends LightningElement {
             if (result && result.length > 0) {
                 this.dispatchEvent(new CustomEvent('uploadsuccess', {
                     detail: {
+                        documentId: result[0].docId,
+                        documentName: this.documentName,
                         documentType: this.documentType,
                         fileName: result[0].fileName,
                         complianceData: {
@@ -313,6 +319,8 @@ export default class RiDocumentUploader extends LightningElement {
             // Dispatch event for successful upload
             this.dispatchEvent(new CustomEvent('uploadsuccess', {
                 detail: {
+                    documentId: result.docId,
+                    documentName: this.documentName,
                     documentType: fileData.documentType, // Use the documentType from the fileData
                     fileName: fileData.name,
                     complianceData: {

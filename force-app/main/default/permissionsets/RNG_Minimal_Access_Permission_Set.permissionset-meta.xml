@@ -417,6 +417,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_EnvironmentUtils</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_ErrorResponse</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -769,6 +773,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_PipelineCacheController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_PLDriverSelector</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -958,6 +966,14 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_QuoteAssistController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuickSubmissionCAOPayload</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuickSubmissionService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -1309,6 +1325,14 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_UWOwnerController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_UWOwnerHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_VDocAPIDescriptionController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1611,10 +1635,6 @@
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
         <name>Question_Display_Screen__mdt</name>
-    </customMetadataTypeAccesses>
-    <customMetadataTypeAccesses>
-        <enabled>true</enabled>
-        <name>QuoteRush_Carrier_Mapper__mdt</name>
     </customMetadataTypeAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
@@ -2032,6 +2052,16 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Certificial_ID__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Certificial_Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.Citizenship__c</field>
         <readable>true</readable>
@@ -2359,6 +2389,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Motor_Truck_Cargo_Limit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.NAIC_Group_Code__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -4623,6 +4658,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Call_Log__c.SIP_Call_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Call_Log__c.Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5114,6 +5154,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Document_Request__c.All_Requested_Documents__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Mapper__c.Customer_Facing__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Mapper__c.Esign_Requested__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -6753,6 +6803,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Proposed_Carrier__c.Billing_Company__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Proposed_Carrier__c.Competitive_Quote_Flag__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7919,6 +7974,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Underwriting_Submission__c.Quote_added_to_Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Underwriting_Submission__c.UW_Owner__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -13353,6 +13413,10 @@
     </tabSettings>
     <tabSettings>
         <tab>Consolidated_Policy_Pipeline</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>Quick_Submission</tab>
         <visibility>Visible</visibility>
     </tabSettings>
 </PermissionSet>

@@ -1,0 +1,176 @@
+<!--
+  @description       : 
+  @author            : Sumee
+  @group             : 
+  @last modified on  : 09-15-2025
+  @last modified by  : Sumee
+-->
+<template>
+    <div class="slds-card uw-owner-card">
+        <div class="slds-card__header slds-grid">
+            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                <div class="slds-media__figure">
+                    <span class="slds-icon_container slds-icon-utility-people slds-icon_container_circle">
+                        <svg class="slds-icon slds-icon_small" aria-hidden="true">
+                            <use xlink:href="/apexpages/slds/latest/assets/icons/utility-sprite/svg/symbols.svg#people"></use>
+                        </svg>
+                    </span>
+                </div>
+                <div class="slds-media__body">
+                    <h2 class="slds-card__header-title">
+                        <span class="slds-text-heading_small">{label}</span>
+                    </h2>
+                </div>
+            </header>
+        </div>
+        <div class="slds-card__body slds-card__body_inner">
+            <div class="slds-form-element__control">
+            <!-- Display Mode (when not editing) -->
+            <template if:false={isEditing}>
+                <div class="slds-input slds-input_readonly" id="uw-owner-display">
+                    <div class="slds-media slds-media_center">
+                        <span class="slds-media__body">
+                            <span class="slds-truncate" title={displayValue}>{displayValue}</span>
+                        </span>
+                        <span class="slds-media__figure" if:true={hasPermission}>
+                            <button class="slds-button slds-button_icon slds-button_icon-bare" 
+                                    onclick={handleEdit} 
+                                    title="Edit UW Owner">
+                                <svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+                                    <use xlink:href="/apexpages/slds/latest/assets/icons/utility-sprite/svg/symbols.svg#edit"></use>
+                                </svg>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </template>
+            
+            <!-- Edit Mode (when editing) -->
+            <template if:true={isEditing}>
+                <div class="slds-combobox_container">
+                    <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click" 
+                         aria-expanded="true" 
+                         aria-haspopup="listbox" 
+                         role="combobox">
+                        
+                        <!-- Input field -->
+                        <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none">
+                            <input type="text" 
+                                   class={inputClass}
+                                   placeholder="Search for underwriter..."
+                                   value={searchTerm}
+                                   oninput={handleSearchChange}
+                                   onfocus={handleFocus}
+                                   onblur={handleBlur}
+                                   id="uw-owner-edit"
+                                   autocomplete="off" />
+                            
+                            <!-- Search icon -->
+                            <span class="slds-icon_container slds-icon-utility-search slds-input__icon slds-input__icon_right">
+                                <svg class="slds-icon slds-icon_x-small slds-icon-text-default" aria-hidden="true">
+                                    <use xlink:href="/apexpages/slds/latest/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+                                </svg>
+                            </span>
+                            
+                            <!-- Clear button -->
+                            <button if:true={hasSelectedUser}
+                                    class="slds-button slds-button_icon slds-input__icon slds-input__icon_right slds-button_icon-bare"
+                                    onclick={handleClear}
+                                    title="Clear selection">
+                                <svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+                                    <use xlink:href="/apexpages/slds/latest/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <!-- Dropdown with search results -->
+                        <div if:true={hasSearchResults} 
+                             class="uw-owner-dropdown" 
+                             role="listbox">
+                            <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                <!-- Simple test item -->
+                                <li class="slds-listbox__item" role="presentation">
+                                    <div class="slds-media slds-listbox__option" role="option">
+                                        <span class="slds-media__body">
+                                            <span class="slds-listbox__option-text">
+                                                {searchResults.length} result(s) found
+                                            </span>
+                                        </span>
+                                    </div>
+                                </li>
+                                
+                                <template for:each={searchResults} for:item="user">
+                                    <li key={user.Id} 
+                                        class="slds-listbox__item" 
+                                        role="presentation">
+                                        <div class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" 
+                                             role="option"
+                                             data-user-id={user.Id}
+                                             onclick={handleUserSelect}>
+                                            <span class="slds-media__figure slds-listbox__option-icon">
+                                                <span class="slds-icon_container slds-icon-utility-user slds-icon_container_circle">
+                                                    <svg class="slds-icon slds-icon_small" aria-hidden="true">
+                                                        <use xlink:href="/apexpages/slds/latest/assets/icons/utility-sprite/svg/symbols.svg#user"></use>
+                                                    </svg>
+                                                </span>
+                                            </span>
+                                            <span class="slds-media__body">
+                                                <span class="slds-listbox__option-text slds-listbox__option-text_entity">
+                                                    {user.Name}
+                                                </span>
+                                                <span class="slds-listbox__option-meta slds-listbox__option-meta_entity">
+                                                    {user.Email}
+                                                </span>
+                                            </span>
+                                        </div>
+                                    </li>
+                                </template>
+                                
+                                <!-- No results message -->
+                                <li if:false={hasSearchResults} class="slds-listbox__item">
+                                    <div class="slds-media slds-listbox__option">
+                                        <span class="slds-media__body">
+                                            <span class="slds-listbox__option-text">
+                                                No underwriters found
+                                            </span>
+                                        </span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action buttons -->
+                <div class="slds-m-top_x-small slds-grid slds-gutters">
+                    <div class="slds-col slds-grow">
+                        <button class="slds-button slds-button_neutral slds-button_small" 
+                                onclick={handleCancel}>
+                            Cancel
+                        </button>
+                    </div>
+                    <div class="slds-col" if:true={hasSelectedUser}>
+                        <button class="slds-button slds-button_brand slds-button_small" 
+                                onclick={handleReassign}
+                                disabled={isUpdating}>
+                            <span if:true={isUpdating} class="slds-spinner slds-spinner_x-small slds-spinner_inline slds-m-right_x-small"></span>
+                            Reassign
+                        </button>
+                    </div>
+                </div>
+            </template>
+            
+            <!-- Loading spinner -->
+            <template if:true={isLoading}>
+                <div class="slds-spinner_container">
+                    <div class="slds-spinner slds-spinner_small" role="status">
+                        <span class="slds-assistive-text">Loading</span>
+                        <div class="slds-spinner__dot-a"></div>
+                        <div class="slds-spinner__dot-b"></div>
+                    </div>
+                </div>
+            </template>
+            </div>
+        </div>
+    </div>
+</template>

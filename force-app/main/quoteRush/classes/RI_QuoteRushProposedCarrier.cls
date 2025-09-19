@@ -32,7 +32,7 @@ public with sharing class RI_QuoteRushProposedCarrier {
                 return;
             }
             Set<String> carrierNames = getCarrierNames(filteredQuotes);
-            Map<String, String> carrierAccounts = getCarrierAccounts(carrierNames, params.state);
+            Map<String, Map<String, Object>> carrierAccounts = getCarrierAccounts(carrierNames, params.state);
             if (carrierAccounts.isEmpty()) {
                 return;
             }
@@ -90,13 +90,15 @@ public with sharing class RI_QuoteRushProposedCarrier {
      * @param state State code to filter carrier mappings
      * @return Map<String, String> Map of carrier names to their corresponding Account IDs
      */
-    private static Map<String, String> getCarrierAccounts(Set<String> carrierNames, String state) {
-        Map<String, String> carrierAccounts = new Map<String, String>();
+    private static Map<String, Map<String, Object>> getCarrierAccounts(Set<String> carrierNames, String state) {
+        Map<String, Map<String, Object>> carrierAccounts = new Map<String, Map<String, Object>>();
         Map<String, String> quoteRushToNaic = RI_QuoteRushHelper.getQuoteRushCarrierMappers(carrierNames, state);
         if (quoteRushToNaic.isEmpty()) {
             return carrierAccounts;
         }
-        Map<String, Id> naicToAccountMap = getNaicToAccountMap(new Set<String>(quoteRushToNaic.values()));
+        Map<String, Map<String, Object>> naicToAccountMap = getNaicToAccountMap(
+            new Set<String>(quoteRushToNaic.values())
+        );
         if (naicToAccountMap.isEmpty()) {
             return carrierAccounts;
         }
@@ -114,20 +116,41 @@ public with sharing class RI_QuoteRushProposedCarrier {
      * @param naicSet Set of NAIC codes to lookup
      * @return Map<String, Id> Map of NAIC codes to their corresponding Account IDs
      */
-    private static Map<String, Id> getNaicToAccountMap(Set<String> naicSet) {
-        Map<String, Id> naicToAccountMap = new Map<String, Id>();
+    private static Map<String, Map<String, Object>> getNaicToAccountMap(Set<String> naicSet) {
+        Map<String, Map<String, Object>> accountMap = new Map<String, Map<String, Object>>();
         if (!Schema.sObjectType.Account.isAccessible()) {
             throw new SecurityException('Insufficient permissions to access Account records');
         }
         for (Account account : [
-            SELECT Id, Name, VRNA__NAIC__c
+            SELECT
+                Id,
+                Name,
+                VRNA__NAIC__c,
+                NAIC_Group_Code__c,
+                VRNA__Issuing_Carrier__c,
+                VRNA__Billing_Company__c,
+                VRNA__MGA_Broker_Checkbox__c
             FROM Account
-            WHERE VRNA__NAIC__c IN :naicSet AND RecordTypeId = :CARRIER_ACCOUNT_RT_ID
+            WHERE
+                (VRNA__NAIC__c IN :naicSet
+                OR NAIC_Group_Code__c IN :naicSet)
+                AND RecordTypeId = :CARRIER_ACCOUNT_RT_ID
             ORDER BY CreatedDate
         ]) {
-            naicToAccountMap.put(account.VRNA__NAIC__c, account.Id);
+            String naicOrGroupCode = String.isNotBlank(account.VRNA__NAIC__c)
+                ? account.VRNA__NAIC__c
+                : account.NAIC_Group_Code__c;
+            accountMap.put(
+                naicOrGroupCode,
+                new Map<String, Object>{
+                    'accountId' => account.Id,
+                    'issuingCarrier' => account.VRNA__Issuing_Carrier__c,
+                    'billingCompany' => account.VRNA__Billing_Company__c,
+                    'mgaBroker' => account.VRNA__MGA_Broker_Checkbox__c
+                }
+            );
         }
-        return naicToAccountMap;
+        return accountMap;
     }
 
     /**
@@ -142,14 +165,21 @@ public with sharing class RI_QuoteRushProposedCarrier {
      */
     private static List<RI_SFObjectDTO.ProposedCarrierDTO> buildProposedCarriers(
         List<RI_QuoteRushDTO.QuoteDTO> quotes,
-        Map<String, String> carrierAccounts,
+        Map<String, Map<String, Object>> carrierAccounts,
         RI_QuoteRushDTO.LeadInfoWrapper params
     ) {
         List<RI_SFObjectDTO.ProposedCarrierDTO> proposedCarriers = new List<RI_SFObjectDTO.ProposedCarrierDTO>();
         for (RI_QuoteRushDTO.QuoteDTO quote : quotes) {
             if (carrierAccounts.containsKey(quote.SiteName)) {
                 RI_SFObjectDTO.ProposedCarrierDTO proposedCarrier = new RI_SFObjectDTO.ProposedCarrierDTO();
-                proposedCarrier.carrierAccountId = carrierAccounts.get(quote.SiteName);
+                proposedCarrier.carrierAccountId = populateCarrier(
+                    carrierAccounts.get(quote.SiteName),
+                    'issuingCarrier'
+                );
+                proposedCarrier.billingCompanyId = populateCarrier(
+                    carrierAccounts.get(quote.SiteName),
+                    'billingCompany'
+                );
                 proposedCarrier.policyId = params.policyId;
                 proposedCarrier.premium = quote.Premium.setScale(2, RoundingMode.HALF_UP);
                 proposedCarrier.source = 'QuoteRush';
@@ -158,6 +188,28 @@ public with sharing class RI_QuoteRushProposedCarrier {
             }
         }
         return proposedCarriers;
+    }
+
+    /**
+     * @description Populates the carrier for the proposed carrier
+     * @param accountInfo The account information containing the carrier
+     * @param type The type of carrier to populate
+     * @return String The carrier
+     */
+    private static String populateCarrier(Map<String, Object> accountInfo, String carrierType) {
+        Boolean shouldPopulate = false;
+        switch on carrierType {
+            when 'issuingCarrier' {
+                shouldPopulate = (Boolean) accountInfo.get('issuingCarrier');
+            }
+            when 'billingCompany' {
+                shouldPopulate = (Boolean) accountInfo.get('billingCompany') || (Boolean) accountInfo.get('mgaBroker');
+            }
+            when else {
+                shouldPopulate = false;
+            }
+        }
+        return shouldPopulate ? (String) accountInfo.get('accountId') : null;
     }
 
     /**
@@ -187,9 +239,11 @@ public with sharing class RI_QuoteRushProposedCarrier {
      */
     private static String getPolicyTerm(RI_QuoteRushDTO.LeadInfoDTO leadInfo, String policyType) {
         if (policyType == 'Personal Auto') {
-            return leadInfo.AutoPolicy.CurrentPolicyTerm;
+            return leadInfo.AutoPolicy?.CurrentPolicyTerm != null
+                ? leadInfo.AutoPolicy.CurrentPolicyTerm.split(' ')[0]
+                : null;
         }
-        return '12 Month';
+        return '12';
     }
 
     /**

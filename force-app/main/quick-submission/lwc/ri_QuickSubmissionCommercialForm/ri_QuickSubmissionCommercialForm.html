@@ -1,0 +1,188 @@
+<template>
+    <div class="form-container">
+        <div class="form-section">
+            <h3 class="form-header">Source Information</h3>
+
+            <div class="form-fields">
+                <lightning-combobox
+                    data-id="leadSource"
+                    label="Lead Source"
+                    name="leadSource"
+                    value={accountData.leadSource}
+                    options={leadSourceOptions}
+                    onchange={handleAccountFieldChange}
+                    required
+                    placeholder="Select a lead source..."
+                    message-when-value-missing="Lead Source is required"
+                ></lightning-combobox>
+                <template if:true={isSelectedPartner}>
+                    <lightning-record-picker
+                        label="Referral Partner:"
+                        placeholder="Search Referral Partner.."
+                        object-api-name="Partner__c"
+                        onchange={handlePartnerSelectChange}
+                        value={accountData.selectedPartnerId}
+                        filter={partnerFilterCriteria}
+                        required
+                        message-when-value-missing="Referral Partner is required"
+                    ></lightning-record-picker>
+                </template>
+                <template if:true={isSelectedCustomer}>
+                    <lightning-record-picker
+                        label="Customer Name:"
+                        placeholder="Search Customer Name.."
+                        object-api-name="Account"
+                        onchange={handleCustomerSelectChange}
+                        value={accountData.selectedCustomerId}
+                        filter={customerFilterCriteria}
+                        required
+                        message-when-value-missing="Customer Name is required"
+                    ></lightning-record-picker>
+                </template>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="form-header">Business Information</h3>
+            <div class="form-fields">
+                <lightning-input
+                    data-id="companyName"
+                    label="Company Name"
+                    name="companyName"
+                    value={accountData.companyName}
+                    onchange={handleAccountFieldChange}
+                    required
+                    message-when-value-missing="Company Name is required"
+                ></lightning-input>
+
+                <lightning-input
+                    data-id="dbaName"
+                    label="DBA Name"
+                    name="dbaName"
+                    value={accountData.dbaName}
+                    onchange={handleAccountFieldChange}
+                    placeholder="Enter DBA Name"
+                ></lightning-input>
+
+                <lightning-input
+                    data-id="dateBusinessStarted"
+                    label="Date Business Started"
+                    name="dateBusinessStarted"
+                    value={accountData.dateBusinessStarted}
+                    onchange={handleAccountFieldChange}
+                    type="date"
+                    placeholder="Select a date"
+                    max={today}
+                    message-when-value-missing="Date Business Started is required"
+                ></lightning-input>
+
+                <lightning-input
+                    data-id="businessPhone"
+                    label="Business Phone"
+                    name="businessPhone"
+                    value={accountData.businessPhone}
+                    onchange={handleAccountFieldChange}
+                    type="tel"
+                    required
+                    pattern="[0-9]{10}"
+                    maxlength="10"
+                    placeholder="Enter 10-digit phone number"
+                    message-when-value-missing="Business Phone is required"
+                ></lightning-input>
+
+                <div class="field-full-width">
+                    <c-ri-_-naics-input
+                        name="naics"
+                        label="NAICS Code"
+                        placeholder="Search NAICS Code or Description"
+                        show-result
+                        onnaicsselected={handleNaicsSelected}
+                        onclearsearch={handleClearNaics}
+                        required
+                    ></c-ri-_-naics-input>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="form-section">
+            <h3 class="form-header">Contact Information</h3>
+
+            <div class="form-fields">
+                <lightning-input
+                    data-id="firstName"
+                    label="First Name"
+                    name="firstName"
+                    value={accountData.firstName}
+                    onchange={handleAccountFieldChange}
+                    required
+                    message-when-value-missing="First Name is required"
+                ></lightning-input>
+
+                <lightning-input
+                    data-id="lastName"
+                    label="Last Name"
+                    name="lastName"
+                    value={accountData.lastName}
+                    onchange={handleAccountFieldChange}
+                    required
+                    message-when-value-missing="Last Name is required"
+                ></lightning-input>
+
+                <lightning-input
+                    data-id="mobilePhone"
+                    label="Mobile Phone"
+                    name="mobilePhone"
+                    value={accountData.mobilePhone}
+                    onchange={handleAccountFieldChange}
+                    type="tel"
+                    pattern="[0-9]{10}"
+                    maxlength="10"
+                    placeholder="Enter 10-digit phone number"
+                ></lightning-input>
+
+                <lightning-input
+                    data-id="email"
+                    label="Email"
+                    name="email"
+                    value={accountData.email}
+                    onchange={handleAccountFieldChange}
+                    type="email"
+                    required
+                    placeholder="Enter your email address..."
+                    message-when-value-missing="Email is required"
+                ></lightning-input>
+
+                <div class="field-full-width">
+                    <lightning-input-address
+                        label="Address"
+                        name="address"
+                        address-label="Address"
+                        street-label="Street"
+                        city-label="City"
+                        province-label="State/Province"
+                        country-label="Country"
+                        postal-code-label="ZIP Code"
+                        street={accountData.address.street}
+                        city={accountData.address.city}
+                        state={accountData.address.state}
+                        province={accountData.address.state}
+                        country={accountData.address.country}
+                        postal-code={accountData.address.postalCode}
+                        onchange={handleAddressChange}
+                        required
+                        show-address-lookup
+                        message-when-value-missing="Address is required"
+                    ></lightning-input-address>
+                </div>
+            </div>
+        </div>
+
+        <c-ri-_-quick-submission-policy-form
+            data-id="policyForm"
+            department="Commercial"
+            selected-policy-data={selectedPolicy}
+        ></c-ri-_-quick-submission-policy-form>
+    </div>
+</template>

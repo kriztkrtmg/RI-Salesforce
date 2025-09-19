@@ -1,10 +1,51 @@
 <template>
     <div class="slds-grid slds-wrap slds-grid_pull-padded">
         <div class="slds-col slds-size_1-of-1 slds-p-around_small">
-            <c-carrier-search-bar onsearch={handleSearch}></c-carrier-search-bar>
+            <div class="filter-container">
+                <div class="search-section">
+                    <div class="search-row slds-grid slds-grid_vertical-align-center">
+                        <div class="search-wrapper slds-no-flex">
+                            <c-carrier-search-bar onsearch={handleSearch}></c-carrier-search-bar>
+                        </div>
+                        <div class="filter-toggle slds-no-flex slds-grid slds-grid_vertical-align-center slds-m-left_small" onclick={handleToggleFilters} role="button" tabindex="0" aria-pressed={showFilters}>
+                            <lightning-button-icon icon-name="utility:filterList" variant="bare" alternative-text="Toggle Filters" title="Toggle Filters" aria-expanded={showFilters}></lightning-button-icon>
+                            <span class="filters-label slds-text-color_default slds-m-left_x-small">{filtersLabel}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="filters-section">
+                    <template if:true={showFilters}>
+                        <div class="filters-inline slds-m-top_x-small">
+                            <div class="filter-dropdown">
+                                <lightning-combobox
+                                    label="Select LOB"
+                                    name="lobFilter"
+                                    placeholder="All LOBs"
+                                    value={selectedLob}
+                                    options={lobOptions}
+                                    onchange={handleLobChange}
+                                ></lightning-combobox>
+                            </div>
+                            <div class="filter-dropdown">
+                                <lightning-combobox
+                                    label="Select State"
+                                    name="stateFilter"
+                                    placeholder="All States"
+                                    value={selectedState}
+                                    options={stateOptions}
+                                    onchange={handleStateChange}
+                                ></lightning-combobox>
+                            </div>
+                            <div class="filters-clear">
+                                <lightning-button-icon icon-name="utility:close" alternative-text="Clear Filters" title="Clear Filters" onclick={handleClearFilters}></lightning-button-icon>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
         </div>
         <template for:each={filteredCarriers} for:item="carrier">
-            <div key={carrier.id} class="slds-col slds-p-around_small slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+            <div key={carrier.id} class="slds-col slds-p-around_small slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-show">
                 <c-carrier-card
                     logo-url={carrier.carrierLogoUrl}
                     carrier-name={carrier.carrierName}
