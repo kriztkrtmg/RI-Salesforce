@@ -47,36 +47,35 @@
                     <div class="slds-grid slds-gutters">
                         <div class="slds-col slds-size_1-of-2">
                             <div class="template-selection-container">
-                                <div class="template-field-row">
-                                    <lightning-combobox
-                                        label="Email Template"
-                                        value={emailTemplateId}
-                                        options={emailTemplateOptions}
-                                        onchange={handleEmailTemplateChange}
-                                        required={enableEmail}
-                                        class="template-combobox"
-                                        message-when-value-missing={emailTemplateError}
-                                    ></lightning-combobox>
-                                    <div class="template-action-buttons">
-                                        <template if:true={isTemplateSelected}>
-                                            <lightning-button-icon
-                                                icon-name="utility:preview"
-                                                variant="bare"
-                                                onclick={handlePreviewTemplate}
-                                                class="preview-icon-button"
-                                                alternative-text="Preview Template"
-                                            ></lightning-button-icon>
-                                        </template>
-                                        <lightning-button-icon
-                                            icon-name="utility:add"
-                                            variant="bare"
-                                            onclick={handleCreateTemplate}
-                                            class="create-template-button"
-                                            alternative-text="Create New Template"
-                                            title="Create New Template"
-                                        ></lightning-button-icon>
-                                    </div>
+                                <lightning-combobox
+                                    label="Email Template"
+                                    value={emailTemplateId}
+                                    options={emailTemplateOptions}
+                                    onchange={handleEmailTemplateChange}
+                                    required={enableEmail}
+                                    class="template-combobox"
+                                    message-when-value-missing={emailTemplateError}
+                                ></lightning-combobox>
+                                
+                                <div class="template-action-buttons">
+                                    <template if:true={isTemplateSelected}>
+                                        <lightning-button
+                                            label="Preview"
+                                            icon-name="utility:preview"
+                                            variant="neutral"
+                                            onclick={handlePreviewTemplate}
+                                            class="preview-button"
+                                        ></lightning-button>
+                                    </template>
+                                    <lightning-button
+                                        label="Create New Template"
+                                        icon-name="utility:add"
+                                        variant="brand"
+                                        onclick={handleCreateTemplate}
+                                        class="create-template-button"
+                                    ></lightning-button>
                                 </div>
+                                
                                 <template if:true={emailTemplateError}>
                                     <div class="slds-m-top_x-small">
                                         <div class="slds-text-body_small slds-text-color_error">
