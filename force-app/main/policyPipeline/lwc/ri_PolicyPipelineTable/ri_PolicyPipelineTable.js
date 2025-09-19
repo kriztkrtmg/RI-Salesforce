@@ -1,6 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import { logInteraction } from 'c/ri_PolicyPipelineUtils';
+import { logInteraction, formatPolicyLabel } from 'c/ri_PolicyPipelineUtils';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 
 export default class Ri_PolicyPipelineTable extends LightningElement {
@@ -92,13 +92,22 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 }
             },
             {
+                label: 'Account',
+                fieldName: 'accountLink',
+                type: 'url',
+                initialWidth: 200,
+                wrapText: true,
+                sortable: true,
+                typeAttributes: { label: { fieldName: 'accountName' }, target: '_self' }
+            },
+            {
                 label: 'Policy',
                 fieldName: 'policyLink',
                 type: 'url',
                 initialWidth: 320,
                 wrapText: true,
                 sortable: true,
-                typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
+                typeAttributes: { label: { fieldName: 'formattedPolicyLabel' }, target: '_self' }
             },
             { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', sortable: true },
             { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', sortable: true },
@@ -138,7 +147,9 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
         const processed = this.policies.map(policy => ({
             ...policy,
-            nextBestActions: this.getNextBestActions(policy.VRNA__Status__c)
+            nextBestActions: this.getNextBestActions(policy.VRNA__Status__c),
+            // Format policy label with Account Name and Coverage Type (consistent with Renewals pipeline)
+            formattedPolicyLabel: formatPolicyLabel(policy.accountName, policy.VRNA__Policy_Type__c)
         }));
 
         return processed;
@@ -162,7 +173,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             try {
                 datatable.selectedRows = [];
             } catch (error) {
-                console.error('Error resetting datatable selection:', error);
+                // Error resetting datatable selection - silently continue
             }
         }
 
@@ -183,7 +194,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
         this.dispatchEvent(new CustomEvent('rowselected', {
             detail: {
-                dispatchedRows: this._selectedRows,
+                dispatchedRows: this._selectedRows
             }
         }));
 
@@ -351,17 +362,18 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
      */
     handleSort(event) {
         const { fieldName, sortDirection } = event.detail;
-        
+
         // Map field names to actual database field names for server-side sorting
         const fieldMapping = {
             'policyLink': 'Name',
+            'accountLink': 'VRNA__Account__r.Name'
         };
-        
+
         const mappedField = fieldMapping[fieldName] || fieldName;
-        
+
         this.sortBy = fieldName;
         this.sortDirection = sortDirection;
-        
+
         // Dispatch sort event to parent component
         const sortEvent = new CustomEvent('sortchange', {
             detail: {
