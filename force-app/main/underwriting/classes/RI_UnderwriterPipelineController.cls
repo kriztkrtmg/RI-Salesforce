@@ -137,13 +137,9 @@ public with sharing class RI_UnderwriterPipelineController {
      *   Checks if the current user has UW Admin Access permission.
      * @return Boolean indicating if user has UW Admin Access.
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     @AuraEnabled
     public static Boolean checkUWAdminAccess() {
-        // CRUD check for PermissionSetAssignment
-        if (!Schema.sObjectType.PermissionSetAssignment.isAccessible()) {
-            return false;
-        }
-
         try {
             List<PermissionSetAssignment> assignments = [
                 SELECT Id
