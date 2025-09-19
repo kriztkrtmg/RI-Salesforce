@@ -42,7 +42,7 @@ export default class RiDocumentUploader extends LightningElement {
     @track fileError = '';
     @track fileNotes = '';
     @track documentTypeOptions = [];
-    @track shareDocumentWithAgent = false;
+    @api shareDocumentWithAgent = false;
     
     // Detect if we're in UW context
     get isUnderwritingSubmission() {
@@ -65,8 +65,6 @@ export default class RiDocumentUploader extends LightningElement {
         }
 
     }
-
-
 
     @wire(getDocumentTypeOptions)
 	wiredDocumentTypeOptions(result) {
@@ -279,10 +277,12 @@ export default class RiDocumentUploader extends LightningElement {
                 recordId: this.recordId,
                 documentType: fileData.documentType, // Use the documentType from the fileData
                 notes: fileData.notes || this.comments, // Use file-specific notes or fallback to comments
-                customDocumentTypeName: this.customDocumentTypeName
+                customDocumentTypeName: this.customDocumentTypeName,
+                shareWithAgent: this.shareDocumentWithAgent
             };
 
             const uploadFileRequestMeta = await prepareUploadRequest({documentUploadRequest});
+            console.log('uploadFileRequestMeta: ', uploadFileRequestMeta);
 
             const [token, url] = await Promise.all([
                 getSynergyToken(),

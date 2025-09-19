@@ -322,7 +322,7 @@ export default class RI_Notes extends LightningElement {
                         if (hasFiles) {
                             // Pass the sharing preference to the document uploader
                             // This will be used by the document uploader to set sharing metadata
-                            documentUploader.shareWithAgent = this.shareWithAgent;
+                            documentUploader.shareDocumentWithAgent = this.shareWithAgent;
                             console.log('Notes component - Setting shareWithAgent on document uploader:', this.shareWithAgent);
                             await documentUploader.uploadAllFiles();
                         }

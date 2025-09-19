@@ -14,6 +14,7 @@ public without sharing class RI_IncomingDocumentUploadRequest {
     public String documentTypeCode;
     public String documentTypeLabel;
     public String notes;
+    public Boolean shareWithAgent;
 
     /**
      * @description Constructor for RI_IncomingDocumentUploadRequest

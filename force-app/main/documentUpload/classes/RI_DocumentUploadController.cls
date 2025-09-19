@@ -81,7 +81,7 @@ public without sharing class RI_DocumentUploadController {
      * @return String The upload URL.
      * @throws AuraHandledException if the upload URL is not found.
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static String getUploadUrl() {
         try {
             Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();

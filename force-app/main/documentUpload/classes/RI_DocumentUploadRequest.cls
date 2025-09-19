@@ -63,4 +63,10 @@ public class RI_DocumentUploadRequest {
      */
     @AuraEnabled
     public String fileType { get; set; }
+
+    /**
+     * @description Whether to share with agent (for underwriting submissions).
+     */
+    @AuraEnabled
+    public Boolean shareWithAgent { get; set; }
 }
