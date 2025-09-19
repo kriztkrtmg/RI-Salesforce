@@ -19,6 +19,7 @@ import { convertToParagraphBasedHtml } from 'c/ri_SendEmailUtils';
 
 export default class RiEmail extends LightningElement {
     @api recordId;
+    @api objectApiName;
     @track toAddress = '';
     fromAddress = '';
     bccAddress = '';
@@ -43,6 +44,7 @@ export default class RiEmail extends LightningElement {
     @track selectedFolderLabel;
     @track recentEmails = [];
     @track isEmailLoaded = false;
+    @track contactValidationError = '';
 
     // AI Composer variables
     @track isAIComposerOpen = false; // Flag to control AI popup modal
@@ -227,7 +229,6 @@ export default class RiEmail extends LightningElement {
                 console.error('Error fetching current user email:', error);
             });
 
-        this.fetchContacts();
         this.fetchEmailFolders();
         this.emailBodyHtml = 'No preview available.';
         this.renderEmailBodyPreview();
@@ -242,12 +243,18 @@ export default class RiEmail extends LightningElement {
                     value: contact.Id
                 }));
 
-                if (this.contacts.length === 1) {
-                    this.selectedContactId = this.contacts[0].value;
+                if (this.contacts.length === 0) {
+                    this.contactValidationError = this.getContactValidationErrorMessage();
+                } else {
+                    this.contactValidationError = '';
+                    if (this.contacts.length === 1) {
+                        this.selectedContactId = this.contacts[0].value;
+                    }
                 }
             })
             .catch(error => {
                 console.error('Error fetching contacts:', error);
+                this.contactValidationError = this.getContactValidationErrorMessage();
             });
     }
 
@@ -258,12 +265,19 @@ export default class RiEmail extends LightningElement {
                     label: `${contact.Name} - ${contact.Email}`,
                     value: contact.Id
                 }));
-                if (this.contacts.length === 1) {
-                    this.selectedContactId = this.contacts[0].value;
+                
+                if (this.contacts.length === 0) {
+                    this.contactValidationError = this.getContactValidationErrorMessage();
+                } else {
+                    this.contactValidationError = '';
+                    if (this.contacts.length === 1) {
+                        this.selectedContactId = this.contacts[0].value;
+                    }
                 }
             })
             .catch(error => {
                 console.error('Error fetching contacts:', error);
+                this.contactValidationError = this.getContactValidationErrorMessage();
             });
     }
 
@@ -428,6 +442,7 @@ export default class RiEmail extends LightningElement {
         this.renderEmailBodyPreview();
         this.selectedFolderId = '';
         this.emailTemplateAlert = '';
+        this.contactValidationError = '';
 
         // Reset AI-related properties
         this.showAIContent = false;
@@ -446,8 +461,11 @@ export default class RiEmail extends LightningElement {
     }
 
     // Open modal
+    // And then fetch contacts 
+    // This is such that in recordpage if email is changed, then contact is fetched again
     openModal() {
         this.isModalOpen = true;
+        this.fetchContacts();
     }
 
     // Close modal
@@ -465,6 +483,16 @@ export default class RiEmail extends LightningElement {
 
     get hasRecentEmails() {
         return this.isEmailLoaded && this.recentEmails.length > 0;
+    }
+
+    get isSendDisabled() {
+        return this.contacts.length === 0 || this.contactValidationError !== '';
+    }
+
+    getContactValidationErrorMessage() {
+        return this.objectApiName === 'Partner__c' 
+            ? 'Please enter email in partner details to send email.'
+            : 'Please enter email in contact to send email.';
     }
 
     refreshActivities() {

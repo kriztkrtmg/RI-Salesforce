@@ -114,7 +114,7 @@ public with sharing class RI_EmailController {
      * @param recordId The Id of the record (e.g., Policy) to fetch contacts for.
      * @return List<Contact> - List of contacts associated with the record.
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static List<Contact> getContactsForRecord(Id recordId) {
         if (recordId == null) {
             return new List<Contact>();
@@ -154,7 +154,7 @@ public with sharing class RI_EmailController {
                 return [SELECT Id, Name, Email FROM Contact WHERE Partner_ID__c = :recordId AND Email != NULL];
             }
             when 'VRNA__Change_Request_Endorsement__c' {
-                return getContactsForPolicyChangeEndorsement(recordId);
+                return RI_EmailControllerUtils.getContactsForPolicyChangeEndorsement(recordId);
             }
             when 'Task' {
                 List<Task> tasks = [SELECT WhatId FROM Task WHERE Id = :recordId AND WhatId != NULL LIMIT 1];
@@ -165,14 +165,21 @@ public with sharing class RI_EmailController {
         }
         return new List<Contact>();
     }
-
     /**
      * @description : Fetches mortgage contacts.
      * @return List<Contact> - List of mortgage contacts.
      */
     @AuraEnabled
     public static List<Contact> getMortgageContacts() {
-        return RI_EmailControllerUtils.getMortgageContacts();
+        if (!Schema.sObjectType.Contact.isAccessible() || !Schema.sObjectType.Account.isAccessible()) {
+            throw new AuraHandledException('You do not have access to Contact or Account records');
+        }
+        return [
+            SELECT Id, Name, Email
+            FROM Contact
+            WHERE Email != NULL AND Account.VRNA__Vendor_Type__c = 'Mortgage Company'
+            ORDER BY Name
+        ];
     }
 
     /**
@@ -271,15 +278,5 @@ public with sharing class RI_EmailController {
     @AuraEnabled(cacheable=true)
     public static List<EmailMessage> getRecentEmailsForRecord(Id recordId) {
         return RI_EmailControllerUtils.getRecentEmailsForRecord(recordId);
-    }
-
-    /**
-     * @description : Helper method to fetch contacts associated with a policy change endorsement.
-     * @param recordId The Id of the policy change endorsement record.
-     * @return List<Contact> - List of contacts associated with the policy change endorsement's account.
-     * @throws AuraHandledException if the user does not have access to required records.
-     */
-    private static List<Contact> getContactsForPolicyChangeEndorsement(Id recordId) {
-        return RI_EmailControllerUtils.getContactsForPolicyChangeEndorsement(recordId);
     }
 }
