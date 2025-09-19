@@ -1,3 +1,10 @@
+/**
+ * @description Data Transfer Object (DTO) for holding aggregated policy details
+ * including vehicles, schedules, coverages, properties, and related policy types.
+ * Used for building coverage gap analysis requests.
+ * @author Davleen Kaur
+ * @date 2025-09-18
+ */
 public with sharing class RI_PolicyDetailsResponse {
 	public List<VRNA__PL_Vehicle__c> vehicles;
 	public VRNA__Policy__c policy;

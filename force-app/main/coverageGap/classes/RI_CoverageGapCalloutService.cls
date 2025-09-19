@@ -1,6 +1,9 @@
 /**
- * Service class responsible for making callouts to the Coverage Gap Analysis API
+ * @description Service class responsible for making callouts to the Coverage Gap Analysis API
  * to submit policy coverage data and handle the structured response.
+ * @author Davleen Kaur
+ * @date 2025-09-18
+ * @group Coverage Gap
  */
 @SuppressWarnings('PMD.ApexSuggestUsingNamedCred')
 public with sharing class RI_CoverageGapCalloutService {
@@ -12,8 +15,17 @@ public with sharing class RI_CoverageGapCalloutService {
      * @param settings Custom settings containing API credentials and endpoint.
      * @return List<RI_CoverageGapResponse.Data> List of coverage analysis responses.
      */
+    /**
+     * @description URI endpoint for the Coverage Gap Analysis API
+     */
     public static final String COVERAGE_ANALYSIS_URI = 'api/v1/policy/coverage_analysis';
 
+    /**
+     * @description Sends coverage analysis request for each policy and parses the response to extract useful information.
+     * @param coverageRequestBodies Map of policy Ids to their structured data (as JSON).
+     * @param settings Custom settings containing API credentials and endpoint.
+     * @return List<RI_CoverageGapResponse.Data> List of coverage analysis responses.
+     */
     public static List<RI_CoverageGapResponse.Data> callOut(
         Map<Id, String> coverageRequestBodies,
         RI_Kaleidoscope_Creds__c settings
