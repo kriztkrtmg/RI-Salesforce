@@ -213,4 +213,47 @@ public class RI_EmailTemplateBuilderController_TEST {
 
         Test.stopTest();
     }
+
+    @IsTest
+    static void testCreateEmailTemplateWithUserFolder() {
+        Test.startTest();
+
+        // Create email template - this should use available folder
+        String templateId = RI_EmailTemplateBuilderController.createEmailTemplate(
+            'User Folder Test Template',
+            'Test Description',
+            '<p>Test email content</p>',
+            'Test Subject',
+            'User',
+            'Policy'
+        );
+
+        Test.stopTest();
+
+        Assert.isNotNull(templateId, 'Template ID should not be null');
+
+        // Verify template was created
+        List<EmailTemplate> templates = [
+            SELECT Id, Name, FolderId, Folder.Name
+            FROM EmailTemplate
+            WHERE Id = :templateId
+        ];
+
+        Assert.areEqual(1, templates.size(), 'Template should be created');
+        Assert.areEqual('User Folder Test Template', templates[0].Name, 'Template name should match');
+
+        // Verify the template is in a folder
+        String folderName = templates[0].Folder.Name;
+        Assert.isNotNull(folderName, 'Template should be in a folder');
+
+        // Verify the folder exists
+        List<Folder> folders = [
+            SELECT Id, Name, Type
+            FROM Folder
+            WHERE Id = :templates[0].FolderId
+        ];
+
+        Assert.areEqual(1, folders.size(), 'Folder should exist');
+        Assert.areEqual('Email', folders[0].Type, 'Folder should be Email type');
+    }
 }

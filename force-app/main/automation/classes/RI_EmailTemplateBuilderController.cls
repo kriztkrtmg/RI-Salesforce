@@ -108,31 +108,14 @@ public with sharing class RI_EmailTemplateBuilderController {
             String developerName = templateName.trim().replaceAll('[^a-zA-Z0-9_]', '_');
             developerName = developerName.substring(0, Math.min(developerName.length(), 80));
 
-            // Get the Renegade Automation Templates folder
-            List<Folder> automationFolders = [
-                SELECT Id
-                FROM Folder
-                WHERE Name = 'Renegade Automation Templates' AND Type = 'Email'
-                WITH SECURITY_ENFORCED
-                LIMIT 1
-            ];
+            // Get or create user-specific folder
+            Id folderId = RI_UserFolderUtility.getOrCreateUserEmailTemplateFolder();
 
-            Id folderId;
-            if (automationFolders.isEmpty()) {
-                // If folder doesn't exist, try to find the default email templates folder
-                List<Folder> defaultFolders = [
-                    SELECT Id
-                    FROM Folder
-                    WHERE Type = 'Email'
-                    WITH SECURITY_ENFORCED
-                    LIMIT 1
-                ];
-                if (defaultFolders.isEmpty()) {
-                    throw new AuraHandledException('No email template folders found');
-                }
-                folderId = defaultFolders[0].Id;
-            } else {
-                folderId = automationFolders[0].Id;
+            // If no folder is available, throw an error
+            if (folderId == null) {
+                throw new AuraHandledException(
+                    'No email template folders are available. Please contact your administrator to set up email template folders.'
+                );
             }
 
             // Save the template HTML as-is without merging fields
