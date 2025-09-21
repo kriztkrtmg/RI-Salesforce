@@ -3,7 +3,7 @@
                        including Notes, Emails, Calls, Docs, Document tabs.
   @author            : Binod Mishra
   @group             : Activities Management
-  @last modified on  : 09-16-2025
+  @last modified on  : 09-18-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -19,7 +19,7 @@
                 <template if:true={showEmailTab}>
                     <lightning-tab icon-name="standard:email_chatter" label="Email">
                         <div class="tab-content-wrapper">
-                            <c-ri-_-email record-id={recordId}></c-ri-_-email>
+                            <c-ri-_-email record-id={recordId} object-api-name={objectApiName}></c-ri-_-email>
                         </div>
                     </lightning-tab>
                 </template>

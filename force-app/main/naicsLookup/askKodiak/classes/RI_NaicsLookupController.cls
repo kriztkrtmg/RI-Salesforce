@@ -2,7 +2,7 @@
  * @description       : Controller for handling NAICS code lookup and update for Account records.
  *                      Ensures CRUD permissions before performing SOQL/DML operations.
  * @author            : Arijeet
- * @last modified on  : 05-30-2025
+ * @last modified on  : 09-19-2025
  */
 public with sharing class RI_NaicsLookupController {
     /**
@@ -50,6 +50,10 @@ public with sharing class RI_NaicsLookupController {
             Account acc = RI_NaicsLookupHelper.getAccount(accountId);
             Business_NAICS_Code__c naicsCode = RI_NaicsLookupHelper.getOrCreateNaicsCode(request);
             RI_NaicsLookupHelper.updateAccountWithNaics(acc, naicsCode.Id, request);
+        } catch (DmlException dmlEx) {
+            Logger.error('DML error in updateAccountNaics', dmlEx);
+            String userMessage = RI_ExceptionUtils.extractUserFriendlyMessage(dmlEx);
+            throw new AuraHandledException(userMessage);
         } catch (Exception ex) {
             Logger.error('Unexpected error in updateAccountNaics', ex);
             throw new AuraHandledException('Unexpected error while updating NAICS');
@@ -70,9 +74,9 @@ public with sharing class RI_NaicsLookupController {
                 throw new AuraHandledException('Insufficient access to AskKodiak credentials');
             }
 
-            RI_AskKodiak_Creds__c creds = [SELECT API_Key__c, API_Secret__c 
-                                          FROM RI_AskKodiak_Creds__c 
-                                          WITH SECURITY_ENFORCED 
+            RI_AskKodiak_Creds__c creds = [SELECT API_Key__c, API_Secret__c
+                                          FROM RI_AskKodiak_Creds__c
+                                          WITH SECURITY_ENFORCED
                                           LIMIT 1];
 
             if (String.isBlank(creds.API_Key__c) || String.isBlank(creds.API_Secret__c)) {
@@ -90,4 +94,4 @@ public with sharing class RI_NaicsLookupController {
             Logger.saveLog();
         }
     }
-} 
+}

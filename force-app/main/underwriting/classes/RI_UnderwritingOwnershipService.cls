@@ -27,7 +27,7 @@ public with sharing class RI_UnderwritingOwnershipService {
 
         if (!hasUWAdminAccess) {
             newSubmission.addError(
-                'Looks like you don\'t have access to change the owner of this underwriter submission.'
+                'Looks like you don\'t have access to change the owner of this underwriting submission.'
             );
             Logger.error('Non-UW Admin user attempted to change ownership of submission: ' + newSubmission.Id);
             Logger.saveLog();
