@@ -313,11 +313,7 @@ public with sharing class RI_CustomObjectUploadFactory {
         // Always use the underwriting submission ID as the record ID
 
         return new RI_VDocUploadFileRequest.Builder()
-            .withAccountId(
-                requestBody.shareWithAgent != null && requestBody.shareWithAgent
-                    ? underwritingSubmission.Account__c
-                    : null
-            )
+            .withAccountId(underwritingSubmission.Account__c)
             .withAccountName(underwritingSubmission.Account__r.Name)
             .withPolicyId(
                 requestBody.shareWithAgent != null && requestBody.shareWithAgent
