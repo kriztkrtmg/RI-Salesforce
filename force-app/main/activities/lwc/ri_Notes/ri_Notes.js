@@ -54,14 +54,9 @@ export default class RI_Notes extends LightningElement {
         // Fallback: Check if the recordId is from an Underwriting_Submission__c object
         // This is more reliable than hardcoded prefixes
         if (this.recordId) {
-            try {
-                // We'll need to get this from the parent component or use a different approach
-                // For now, we'll rely on the parent component passing objectApiName
-                return false;
-            } catch (error) {
-                console.warn('Could not determine object type, defaulting to false');
-                return false;
-            }
+            // We'll need to get this from the parent component or use a different approach
+            // For now, we'll rely on the parent component passing objectApiName
+            return false;
         }
         return false;
     }
@@ -69,6 +64,14 @@ export default class RI_Notes extends LightningElement {
     // Detect if we're on a policy page
     get isPolicyPage() {
         return this.objectApiName === 'VRNA__Policy__c';
+    }
+
+    get cleanedNoteContent() {
+        if (!this.newNoteContent) {
+            return '';
+        }
+        // Strip HTML tags for document uploader comments
+        return this.newNoteContent.replace(/<[^>]*>/g, '').trim();
     }
     
     columns = [

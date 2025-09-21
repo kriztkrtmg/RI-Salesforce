@@ -286,56 +286,7 @@ public with sharing class RI_CustomObjectUploadFactory {
         RI_IncomingDocumentUploadRequest requestBody,
         User user
     ) {
-        System.debug('requestBody: ' + requestBody);
-        if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
-            throw new AuraHandledException(
-                'You do not have permission to access the Underwriting_Submission__c object'
-            );
-        }
-
-        Underwriting_Submission__c underwritingSubmission = [
-            SELECT Id, Name, Account__c, Account__r.Name, Policy__c, Policy__r.Name
-            FROM Underwriting_Submission__c
-            WHERE Id = :requestBody.parentId
-            LIMIT 1
-        ];
-
-        if (underwritingSubmission == null) {
-            setErrorResponse('Underwriting Submission not found with ID: ' + requestBody.parentId);
-            return null;
-        }
-
-        String finalNotes = String.isEmpty(requestBody.notes)
-            ? 'Document Name: ' +
-              (String.isEmpty(requestBody.attachmentLabel) ? 'Untitled Document' : requestBody.attachmentLabel)
-            : requestBody.notes;
-
-        // Always use the underwriting submission ID as the record ID
-
-        return new RI_VDocUploadFileRequest.Builder()
-            .withAccountId(underwritingSubmission.Account__c)
-            .withAccountName(underwritingSubmission.Account__r.Name)
-            .withPolicyId(
-                requestBody.shareWithAgent != null && requestBody.shareWithAgent
-                    ? underwritingSubmission.Policy__c
-                    : null
-            ) // Use underwriting submission ID
-            .withPolicyName(
-                requestBody.shareWithAgent != null && requestBody.shareWithAgent
-                    ? underwritingSubmission.Policy__r.Name
-                    : null
-            )
-            .withUserId(user.Id)
-            .withAddWho((user.FirstName + ' ' + user.LastName).trim())
-            .withFileType(requestBody.attachmentType)
-            .withFileDesc(underwritingSubmission.Name + ' - ' + requestBody.documentTypeLabel)
-            .withFileCode(requestBody.documentTypeCode)
-            .withFileName(requestBody.attachmentLabel)
-            .withFile(requestBody.attachmentBlob)
-            .withNotes(finalNotes)
-            .withCabinetId('Policy')
-            .withUnderwritingSubmissionId(requestBody.parentId) // Add data13 with the underwriting submission ID
-            .build();
+        return RI_UnderwritingUploadService.createUnderwritingSubmissionUploadRequest(requestBody, user);
     }
 
     /**

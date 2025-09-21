@@ -707,13 +707,7 @@ private class RI_NotesController_TEST {
     static void testPopulateNoteFieldsPreservesSharing() {
         Account acc = [SELECT Id FROM Account LIMIT 1];
 
-        // Create note with Share_with_Agent__c already set
-        RI_Notes__c note = new RI_Notes__c(
-            Name = 'Preserved Sharing Note',
-            Content__c = 'This note should preserve sharing setting',
-            Share_with_Agent__c = true,
-            Show_In_Highlight__c = true
-        );
+        // Test note creation with Share_with_Agent__c already set
 
         Test.startTest();
         Map<String, Object> params = new Map<String, Object>{

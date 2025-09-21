@@ -9,6 +9,10 @@ public with sharing class RI_SynergyHttpService {
     public static final String APPLICATION_JSON_TYPE = 'application/json';
     public static final String ERROR_MESSAGE = 'Token could not be generated';
 
+    /**
+     * @description Generates authentication token for Synergy API
+     * @return String The access token for API authentication
+     */
     public static String getToken() {
         RI_Synergy_Creds__c settings = RI_Synergy_Creds__c.getOrgDefaults();
         if (null == settings) {
@@ -47,6 +51,15 @@ public with sharing class RI_SynergyHttpService {
         throw new AuraHandledException(ERROR_MESSAGE);
     }
 
+    /**
+     * @description Sends HTTP request to specified endpoint
+     * @param method HTTP method (GET, POST, etc.)
+     * @param url The endpoint URL
+     * @param token Bearer token for authentication
+     * @param body Request body content
+     * @param contentType Content type header value
+     * @return HttpResponse The response from the HTTP request
+     */
     @SuppressWarnings('PMD.ApexSuggestUsingNamedCred')
     public static HttpResponse sendHttpRequest(
         String method,
@@ -74,11 +87,18 @@ public with sharing class RI_SynergyHttpService {
         return http.send(httpRequest);
     }
 
+    /**
+     * @description Response wrapper for Synergy authentication
+     */
     public class SynergyAuthResponse {
         public String accessToken;
         public String accessUrl;
     }
 
+    /**
+     * @description Gets the base URL for Synergy VDocs API
+     * @return String The base URL for Synergy VDocs file operations
+     */
     @AuraEnabled
     public static String getSynergyVDocsBaseUrl() {
         try {
@@ -88,7 +108,7 @@ public with sharing class RI_SynergyHttpService {
             }
             throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
         } catch (Exception e) {
-            System.debug('Error Creating Synergy Upload URL: ' + e.getMessage());
+            Logger.error('Error Creating Synergy Upload URL: ' + e.getMessage());
             throw e;
         }
     }
