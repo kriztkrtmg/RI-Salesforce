@@ -37,6 +37,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     
     // Due date modal
     @track showDueDateModal = false;
+    @track isPreviewLoading = false;
     
     // Options for comboboxes
     @api emailTemplateOptions = [];
@@ -68,6 +69,14 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     
     get taskButtonClass() {
         return this.enableTask ? 'communication-type-button active' : 'communication-type-button';
+    }
+
+    get previewButtonLabel() {
+        return this.isPreviewLoading ? 'Loading' : 'Preview';
+    }
+
+    get previewButtonIcon() {
+        return this.isPreviewLoading ? 'utility:spinner' : 'utility:preview';
     }
 
     get showDynamicDays() {
@@ -294,7 +303,15 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     }
     
     handlePreviewTemplate() {
-        this.dispatchEvent(new CustomEvent('previewtemplate'));
+        this.isPreviewLoading = true;
+        this.dispatchEvent(new CustomEvent('previewtemplate', {
+            detail: { isLoading: true }
+        }));
+    }
+
+    @api
+    clearPreviewLoading() {
+        this.isPreviewLoading = false;
     }
     
     handleCreateTemplate() {

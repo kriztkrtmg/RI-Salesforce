@@ -175,7 +175,7 @@ public with sharing class RI_CommAutomationEmailHelper {
 
             // Step 5: Create final email message
 
-            finalEmail.setSaveAsActivity(false);
+            finalEmail.setSaveAsActivity(true);
             finalEmail.setWhatId(targetRecord.Id);
             finalEmail.setTargetObjectId(recipientId);
 

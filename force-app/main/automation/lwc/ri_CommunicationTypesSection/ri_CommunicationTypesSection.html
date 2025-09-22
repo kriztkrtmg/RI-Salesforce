@@ -60,11 +60,12 @@
                                 <div class="template-action-buttons">
                                     <template if:true={isTemplateSelected}>
                                         <lightning-button
-                                            label="Preview"
-                                            icon-name="utility:preview"
+                                            label={previewButtonLabel}
+                                            icon-name={previewButtonIcon}
                                             variant="neutral"
                                             onclick={handlePreviewTemplate}
                                             class="preview-button"
+                                            disabled={isPreviewLoading}
                                         ></lightning-button>
                                     </template>
                                     <lightning-button

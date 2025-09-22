@@ -120,6 +120,11 @@ public class RI_FieldMerger {
             mergedHtml = mergedHtml.replace(mergeField, displayValue);
         }
 
+        // Handle relationship fields for Policy object
+        if (objectName == 'VRNA__Policy__c') {
+            mergedHtml = mergePolicyRelationshipFields(mergedHtml, record);
+        }
+
         return mergedHtml;
     }
 
@@ -205,6 +210,11 @@ public class RI_FieldMerger {
                 fieldInfo.put('icon', getFieldIcon(objectName));
                 mergeFields.add(fieldInfo);
             }
+
+            // Add relationship fields for Policy object
+            if (objectName == 'VRNA__Policy__c') {
+                mergeFields.addAll(getPolicyRelationshipFields());
+            }
         } catch (Exception e) {
             // If schema access fails, return empty list
             System.debug('Error getting merge fields for ' + objectName + ': ' + e.getMessage());
@@ -269,6 +279,170 @@ public class RI_FieldMerger {
         }
 
         return systemFields;
+    }
+
+    /**
+     * @description Merges Policy relationship fields
+     * @param htmlTemplate The HTML template
+     * @param policyRecord The Policy record
+     * @return String The merged HTML
+     */
+    private static String mergePolicyRelationshipFields(String htmlTemplate, SObject policyRecord) {
+        String mergedHtml = htmlTemplate;
+
+        try {
+            // Primary Producer relationship fields
+            SObject primaryProducer = policyRecord.getSObject('VRNA__Primary_Producer__r');
+            if (primaryProducer != null) {
+                mergedHtml = mergeRelationshipFields(
+                    mergedHtml,
+                    'VRNA__Policy__c.VRNA__Primary_Producer__r',
+                    primaryProducer
+                );
+            }
+
+            // Account Manager relationship fields
+            SObject accountManager = policyRecord.getSObject('VRNA__Account_Manager__r');
+            if (accountManager != null) {
+                mergedHtml = mergeRelationshipFields(
+                    mergedHtml,
+                    'VRNA__Policy__c.VRNA__Account_Manager__r',
+                    accountManager
+                );
+            }
+
+            // Customer Service Representative relationship fields
+            SObject csr = policyRecord.getSObject('Customer_Service_Representative__r');
+            if (csr != null) {
+                mergedHtml = mergeRelationshipFields(
+                    mergedHtml,
+                    'VRNA__Policy__c.Customer_Service_Representative__r',
+                    csr
+                );
+            }
+        } catch (Exception e) {
+            Logger.warn('Error merging policy relationship fields: ' + e.getMessage());
+        }
+
+        return mergedHtml;
+    }
+
+    /**
+     * @description Merges relationship fields from a related SObject
+     * @param htmlTemplate The HTML template
+     * @param relationshipPath The relationship path (e.g., 'VRNA__Policy__c.VRNA__Primary_Producer__r')
+     * @param relatedRecord The related SObject record
+     * @return String The merged HTML
+     */
+    private static String mergeRelationshipFields(String htmlTemplate, String relationshipPath, SObject relatedRecord) {
+        String mergedHtml = htmlTemplate;
+
+        if (relatedRecord == null) {
+            return mergedHtml;
+        }
+
+        Map<String, Object> fieldMap = relatedRecord.getPopulatedFieldsAsMap();
+
+        for (String fieldName : fieldMap.keySet()) {
+            Object fieldValue = fieldMap.get(fieldName);
+            String mergeField = '{!' + relationshipPath + '.' + fieldName + '}';
+            String displayValue = formatFieldValue(fieldValue);
+            mergedHtml = mergedHtml.replace(mergeField, displayValue);
+        }
+
+        return mergedHtml;
+    }
+
+    /**
+     * @description Gets Policy relationship fields (Primary Producer, Account Manager, CSR)
+     * @return List<Map<String, Object>> List of relationship merge fields
+     */
+    private static List<Map<String, Object>> getPolicyRelationshipFields() {
+        List<Map<String, Object>> relationshipFields = new List<Map<String, Object>>();
+
+        // Primary Producer fields
+        relationshipFields.add(
+            createRelationshipField('VRNA__Primary_Producer__c', 'Primary Producer', 'utility:user')
+        );
+        relationshipFields.add(
+            createRelationshipField('VRNA__Primary_Producer__r.Name', 'Primary Producer Name', 'utility:user')
+        );
+        relationshipFields.add(
+            createRelationshipField('VRNA__Primary_Producer__r.Email', 'Primary Producer Email', 'utility:user')
+        );
+        relationshipFields.add(
+            createRelationshipField('VRNA__Primary_Producer__r.Phone', 'Primary Producer Phone', 'utility:user')
+        );
+        relationshipFields.add(
+            createRelationshipField(
+                'VRNA__Primary_Producer__r.FirstName',
+                'Primary Producer First Name',
+                'utility:user'
+            )
+        );
+        relationshipFields.add(
+            createRelationshipField('VRNA__Primary_Producer__r.LastName', 'Primary Producer Last Name', 'utility:user')
+        );
+
+        // Account Manager fields
+        relationshipFields.add(createRelationshipField('VRNA__Account_Manager__c', 'Account Manager', 'utility:user'));
+        relationshipFields.add(
+            createRelationshipField('VRNA__Account_Manager__r.Name', 'Account Manager Name', 'utility:user')
+        );
+        relationshipFields.add(
+            createRelationshipField('VRNA__Account_Manager__r.Email', 'Account Manager Email', 'utility:user')
+        );
+        relationshipFields.add(
+            createRelationshipField('VRNA__Account_Manager__r.Phone', 'Account Manager Phone', 'utility:user')
+        );
+        relationshipFields.add(
+            createRelationshipField('VRNA__Account_Manager__r.FirstName', 'Account Manager First Name', 'utility:user')
+        );
+        relationshipFields.add(
+            createRelationshipField('VRNA__Account_Manager__r.LastName', 'Account Manager Last Name', 'utility:user')
+        );
+
+        // Customer Service Representative (CSR) fields
+        relationshipFields.add(
+            createRelationshipField(
+                'Customer_Service_Representative__c',
+                'Customer Service Representative',
+                'utility:user'
+            )
+        );
+        relationshipFields.add(
+            createRelationshipField('Customer_Service_Representative__r.Name', 'CSR Name', 'utility:user')
+        );
+        relationshipFields.add(
+            createRelationshipField('Customer_Service_Representative__r.Email', 'CSR Email', 'utility:user')
+        );
+        relationshipFields.add(
+            createRelationshipField('Customer_Service_Representative__r.Phone', 'CSR Phone', 'utility:user')
+        );
+        relationshipFields.add(
+            createRelationshipField('Customer_Service_Representative__r.FirstName', 'CSR First Name', 'utility:user')
+        );
+        relationshipFields.add(
+            createRelationshipField('Customer_Service_Representative__r.LastName', 'CSR Last Name', 'utility:user')
+        );
+
+        return relationshipFields;
+    }
+
+    /**
+     * @description Creates a relationship field entry
+     * @param fieldName The field name
+     * @param fieldLabel The field label
+     * @param iconName The icon name
+     * @return Map<String, Object> The field information map
+     */
+    private static Map<String, Object> createRelationshipField(String fieldName, String fieldLabel, String iconName) {
+        Map<String, Object> fieldInfo = new Map<String, Object>();
+        fieldInfo.put('value', '{!VRNA__Policy__c.' + fieldName + '}');
+        fieldInfo.put('label', fieldLabel);
+        fieldInfo.put('type', 'VRNA__Policy__c');
+        fieldInfo.put('icon', iconName);
+        return fieldInfo;
     }
 
     /**

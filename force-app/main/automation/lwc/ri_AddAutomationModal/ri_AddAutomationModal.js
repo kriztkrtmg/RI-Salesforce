@@ -1209,6 +1209,17 @@ export default class RI_AddAutomationModal extends LightningElement {
         } catch (error) {
             console.error('Error loading template preview:', error);
             this.showToast('Error', 'Failed to load template preview', 'error');
+        } finally {
+            // Clear the loading state in the communication types section
+            this.clearPreviewLoadingState();
+        }
+    }
+
+    clearPreviewLoadingState() {
+        // Find the communication types section and clear its loading state
+        const communicationSection = this.template.querySelector('[data-communication-section]');
+        if (communicationSection && communicationSection.clearPreviewLoading) {
+            communicationSection.clearPreviewLoading();
         }
     }
 
