@@ -46,6 +46,14 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         this.accountRecord = null;
         this.policyRecord = null;
         
+        // Dispatch account selected event to parent
+        this.dispatchEvent(new CustomEvent('accountselected', {
+            detail: {
+                selectedAccountId: this.selectedAccountId,
+                selectedAccount: this.selectedAccount
+            }
+        }));
+        
         // Clear duplicate information when account is selected
         this.dispatchEvent(new CustomEvent('duplicatedata', {
             detail: {

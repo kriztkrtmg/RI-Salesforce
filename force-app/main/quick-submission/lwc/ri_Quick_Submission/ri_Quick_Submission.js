@@ -61,6 +61,9 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
 
     // Track if "Use This Account" has been used to permanently hide duplicate check
     @track hasUsedExistingAccount = false;
+    
+    // Track if an account is currently selected in the CAO controller
+    @track isAccountSelectedInCAO = false;
 
     get isStepCAO() {
         return this.currentStepIndex === 0;
@@ -79,7 +82,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     }
 
     get hasSelectedAccount() {
-        return this.preselectedAccountId !== null && this.preselectedAccountId !== undefined;
+        return (this.preselectedAccountId !== null && this.preselectedAccountId !== undefined) || this.isAccountSelectedInCAO;
     }
 
     get shouldShowDuplicateCheck() {
@@ -134,6 +137,8 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
                 this.preselectedPolicyId = null;
                 // Reset the "Use This Account" flag so duplicate check can reappear
                 this.hasUsedExistingAccount = false;
+                // Reset CAO account selection tracking
+                this.isAccountSelectedInCAO = false;
                 // Clear any existing duplicate data when going back
                 this.hasDuplicate = false;
                 this.duplicateAccount = null;
@@ -229,5 +234,13 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
 
         // Reset the "Use This Account" flag so duplicate check can reappear
         this.hasUsedExistingAccount = false;
+        
+        // Reset CAO account selection tracking
+        this.isAccountSelectedInCAO = false;
+    }
+
+    handleAccountSelectedInCAO(event) {
+        // Track when an account is selected in the CAO controller
+        this.isAccountSelectedInCAO = true;
     }
 }
