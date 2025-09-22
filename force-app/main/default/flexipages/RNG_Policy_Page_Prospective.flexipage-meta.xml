@@ -219,6 +219,13 @@
                         </valueListItems>
                         <valueListItems>
                             <value>VRNA__Policy__c.Send_Document_Request</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Package_Type__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Package LOB</rightValue>
+                                </criteria>
+                            </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Application1</value>
@@ -240,6 +247,9 @@
                         </valueListItems>
                         <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRNA__Clone_Schedules</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.Submit_to_UW</value>
                         </valueListItems>
                         <valueListItems>
                             <value>VRNA__Policy__c.Policy_Submission_Request</value>

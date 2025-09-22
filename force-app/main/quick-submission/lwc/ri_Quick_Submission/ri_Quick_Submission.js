@@ -58,6 +58,9 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     @track preselectedAccountId = null;
     @track preselectedAccount = null;
     @track preselectedPolicyId = null;
+    
+    // Store policy form data for navigation persistence
+    @track preservedPolicyFormData = null;
 
     // Track if "Use This Account" has been used to permanently hide duplicate check
     @track hasUsedExistingAccount = false;
@@ -105,12 +108,16 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         // Clear preselected account data after CAO completion
         this.preselectedAccountId = null;
         this.preselectedAccount = null;
+        this.preselectedPolicyId = null;
 
         // Clear duplicate check data when account is selected/completed
         this.hasDuplicate = false;
         this.duplicateAccount = null;
         this.duplicatePolicies = [];
         this.hasUsedExistingAccount = false;
+
+        // Clear preserved policy form data after successful completion
+        this.preservedPolicyFormData = null;
 
         this.currentStepIndex = 1; // Move to Billing step
     }
@@ -158,6 +165,10 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             this.preselectedAccount = this.account;
             this.preselectedPolicyId = this.policy.Id;
         }
+        
+        // Preserve the current policy data for form restoration
+        this.preservedPolicyFormData = this.policy;
+        
         this.currentStepIndex = 0;
     }
 
