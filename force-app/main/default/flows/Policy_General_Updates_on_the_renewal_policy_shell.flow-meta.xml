@@ -113,6 +113,13 @@
             <assignToReference>$Record.Latest_PCH_Type__c</assignToReference>
             <operator>Assign</operator>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Is_Rewrite_Policy__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
         <connector>
             <targetReference>Is_prior_policy_canceled</targetReference>
         </connector>
