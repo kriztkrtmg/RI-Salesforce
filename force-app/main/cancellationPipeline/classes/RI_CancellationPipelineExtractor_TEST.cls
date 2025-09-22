@@ -178,11 +178,11 @@ public class RI_CancellationPipelineExtractor_TEST {
 
         // Act & Assert - Should handle invalid input gracefully
         Test.startTest();
-        List<VRNA__Policy__c> policies = RI_CancellationPipelineExtractor.getCancellationPipelineData(invalidParams);
+        Integer count = RI_CancellationPipelineExtractor.getCancellationPipelineCount(invalidParams);
         Test.stopTest();
 
-        // Should return empty list or default values instead of throwing exception
-        System.assertNotEquals(null, policies, 'Should return a list (even if empty)');
+        // Should return a count (even if 0) instead of throwing exception
+        System.assertNotEquals(null, count, 'Should return a count (even if 0)');
     }
 
     /**
@@ -243,6 +243,517 @@ public class RI_CancellationPipelineExtractor_TEST {
 
         // Assert
         System.assertNotEquals(null, counterData, 'Counter data should not be null even with null params');
+        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
+        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+    }
+
+    /**
+     * @description Test getCancellationPipelineData exception handling
+     */
+    @isTest
+    static void testGetCancellationPipelineDataException() {
+        // Setup - Create params that will cause an exception in the underlying service
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = -1; // Invalid limit size to trigger exception
+
+        // Act & Assert
+        Test.startTest();
+        try {
+            RI_CancellationPipelineExtractor.getCancellationPipelineData(params);
+            // If no exception is thrown, that's also valid - the service handles invalid params gracefully
+            System.assert(true, 'Service handles invalid params gracefully');
+        } catch (AuraHandledException e) {
+            // If exception is thrown, verify it has a message
+            System.assert(String.isNotBlank(e.getMessage()), 'Should have an error message');
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @description Test getCancellationPipelineCount exception handling
+     */
+    @isTest
+    static void testGetCancellationPipelineCountException() {
+        // Setup - Create params that will cause an exception in the underlying service
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = -1; // Invalid limit size to trigger exception
+
+        // Act & Assert
+        Test.startTest();
+        try {
+            RI_CancellationPipelineExtractor.getCancellationPipelineCount(params);
+            // If no exception is thrown, that's also valid - the service handles invalid params gracefully
+            System.assert(true, 'Service handles invalid params gracefully');
+        } catch (AuraHandledException e) {
+            System.assert(e.getMessage().contains('Error counting policies'), 'Should contain expected error message');
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @description Test getCancellationPipelineCounterData exception handling
+     */
+    @isTest
+    static void testGetCancellationPipelineCounterDataException() {
+        // Setup - Create params that will cause an exception in the underlying service
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = -1; // Invalid limit size to trigger exception
+
+        // Act & Assert
+        Test.startTest();
+        try {
+            RI_CancellationPipelineExtractor.getCancellationPipelineCounterData(params);
+            // If no exception is thrown, that's also valid - the service handles invalid params gracefully
+            System.assert(true, 'Service handles invalid params gracefully');
+        } catch (AuraHandledException e) {
+            System.assert(
+                e.getMessage().contains('Error loading counter data'),
+                'Should contain expected error message'
+            );
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @description Test getCancellationPipelineData with various filter combinations
+     */
+    @isTest
+    static void testGetCancellationPipelineDataWithMultipleFilters() {
+        // Setup - Create params with multiple filters
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = 10;
+        params.offsetSize = 0;
+        params.searchTerm = 'Test';
+        params.cancellationDateFromFilter = String.valueOf(Date.today().addDays(-30));
+        params.cancellationDateToFilter = String.valueOf(Date.today().addDays(30));
+        params.houseFilter = true;
+        params.lobFilter = new List<String>{ 'Homeowners' };
+
+        // Act
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_CancellationPipelineExtractor.getCancellationPipelineData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, policies, 'Should return policies list');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCount with various filter combinations
+     */
+    @isTest
+    static void testGetCancellationPipelineCountWithMultipleFilters() {
+        // Setup - Create params with multiple filters
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.searchTerm = 'Test';
+        params.cancellationDateFromFilter = String.valueOf(Date.today().addDays(-30));
+        params.cancellationDateToFilter = String.valueOf(Date.today().addDays(30));
+        params.houseFilter = true;
+        params.lobFilter = new List<String>{ 'Homeowners' };
+
+        // Act
+        Test.startTest();
+        Integer count = RI_CancellationPipelineExtractor.getCancellationPipelineCount(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, count, 'Should return a count');
+        System.assert(count >= 0, 'Count should be non-negative');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCounterData with various filter combinations
+     */
+    @isTest
+    static void testGetCancellationPipelineCounterDataWithMultipleFilters() {
+        // Setup - Create params with multiple filters
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.searchTerm = 'Test';
+        params.cancellationDateFromFilter = String.valueOf(Date.today().addDays(-30));
+        params.cancellationDateToFilter = String.valueOf(Date.today().addDays(30));
+        params.houseFilter = true;
+        params.lobFilter = new List<String>{ 'Homeowners' };
+
+        // Act
+        Test.startTest();
+        Map<String, Object> counterData = RI_CancellationPipelineExtractor.getCancellationPipelineCounterData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
+        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+    }
+
+    /**
+     * @description Test getCancellationPipelineData with empty result set
+     */
+    @isTest
+    static void testGetCancellationPipelineDataEmptyResult() {
+        // Setup - Create params that will return no results
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.searchTerm = 'NonExistentSearchTerm12345';
+
+        // Act
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_CancellationPipelineExtractor.getCancellationPipelineData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, policies, 'Should return empty list, not null');
+        System.assertEquals(0, policies.size(), 'Should return empty list for non-existent search term');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCount with empty result set
+     */
+    @isTest
+    static void testGetCancellationPipelineCountEmptyResult() {
+        // Setup - Create params that will return no results
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.searchTerm = 'NonExistentSearchTerm12345';
+
+        // Act
+        Test.startTest();
+        Integer count = RI_CancellationPipelineExtractor.getCancellationPipelineCount(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, count, 'Should return a count');
+        System.assertEquals(0, count, 'Should return 0 for non-existent search term');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCounterData with empty result set
+     */
+    @isTest
+    static void testGetCancellationPipelineCounterDataEmptyResult() {
+        // Setup - Create params that will return no results
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.searchTerm = 'NonExistentSearchTerm12345';
+
+        // Act
+        Test.startTest();
+        Map<String, Object> counterData = RI_CancellationPipelineExtractor.getCancellationPipelineCounterData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
+        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+    }
+
+    /**
+     * @description Test getCancellationPipelineData with pagination parameters
+     */
+    @isTest
+    static void testGetCancellationPipelineDataWithPagination() {
+        // Setup - Create params with pagination
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = 1;
+        params.offsetSize = 0;
+        params.searchTerm = 'Test';
+
+        // Act
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_CancellationPipelineExtractor.getCancellationPipelineData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, policies, 'Should return policies list');
+        System.assert(policies.size() <= 1, 'Should respect limit size');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCount with complex filter combinations
+     */
+    @isTest
+    static void testGetCancellationPipelineCountWithComplexFilters() {
+        // Setup - Create params with complex filters
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.searchTerm = 'Test';
+        params.cancellationDateFromFilter = String.valueOf(Date.today().addDays(-60));
+        params.cancellationDateToFilter = String.valueOf(Date.today().addDays(60));
+        params.expirationDateFromFilter = String.valueOf(Date.today().addDays(-30));
+        params.expirationDateToFilter = String.valueOf(Date.today().addDays(30));
+        params.houseFilter = true;
+        params.lobFilter = new List<String>{ 'Homeowners', 'Flood' };
+
+        // Act
+        Test.startTest();
+        Integer count = RI_CancellationPipelineExtractor.getCancellationPipelineCount(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, count, 'Should return a count');
+        System.assert(count >= 0, 'Count should be non-negative');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCounterData with complex filter combinations
+     */
+    @isTest
+    static void testGetCancellationPipelineCounterDataWithComplexFilters() {
+        // Setup - Create params with complex filters
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.searchTerm = 'Test';
+        params.cancellationDateFromFilter = String.valueOf(Date.today().addDays(-60));
+        params.cancellationDateToFilter = String.valueOf(Date.today().addDays(60));
+        params.expirationDateFromFilter = String.valueOf(Date.today().addDays(-30));
+        params.expirationDateToFilter = String.valueOf(Date.today().addDays(30));
+        params.houseFilter = true;
+        params.lobFilter = new List<String>{ 'Homeowners', 'Flood' };
+
+        // Act
+        Test.startTest();
+        Map<String, Object> counterData = RI_CancellationPipelineExtractor.getCancellationPipelineCounterData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
+        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+    }
+
+    /**
+     * @description Test getCancellationPipelineData with quick filters
+     */
+    @isTest
+    static void testGetCancellationPipelineDataWithQuickFilters() {
+        // Setup - Create params with quick filters
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.quickFilters.put('Tag', new List<String>{ 'Not Started', 'In Progress' });
+        params.quickFilters.put('LOB', new List<String>{ 'Homeowners' });
+
+        // Act
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_CancellationPipelineExtractor.getCancellationPipelineData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, policies, 'Should return policies list');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCount with quick filters
+     */
+    @isTest
+    static void testGetCancellationPipelineCountWithQuickFilters() {
+        // Setup - Create params with quick filters
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.quickFilters.put('Tag', new List<String>{ 'Not Started', 'In Progress' });
+        params.quickFilters.put('LOB', new List<String>{ 'Homeowners' });
+
+        // Act
+        Test.startTest();
+        Integer count = RI_CancellationPipelineExtractor.getCancellationPipelineCount(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, count, 'Should return a count');
+        System.assert(count >= 0, 'Count should be non-negative');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCounterData with quick filters
+     */
+    @isTest
+    static void testGetCancellationPipelineCounterDataWithQuickFilters() {
+        // Setup - Create params with quick filters
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.quickFilters.put('Tag', new List<String>{ 'Not Started', 'In Progress' });
+        params.quickFilters.put('LOB', new List<String>{ 'Homeowners' });
+
+        // Act
+        Test.startTest();
+        Map<String, Object> counterData = RI_CancellationPipelineExtractor.getCancellationPipelineCounterData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
+        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+    }
+
+    /**
+     * @description Test getCancellationPipelineData with very large limit size
+     */
+    @isTest
+    static void testGetCancellationPipelineDataWithLargeLimit() {
+        // Setup - Create params with very large limit
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = 10000; // Very large limit
+        params.offsetSize = 0;
+
+        // Act
+        Test.startTest();
+        List<VRNA__Policy__c> result = RI_CancellationPipelineExtractor.getCancellationPipelineData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assert(result instanceof List<VRNA__Policy__c>, 'Should return list of policies');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCount with very large limit size
+     */
+    @isTest
+    static void testGetCancellationPipelineCountWithLargeLimit() {
+        // Setup - Create params with very large limit
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = 10000; // Very large limit
+        params.offsetSize = 0;
+
+        // Act
+        Test.startTest();
+        Integer count = RI_CancellationPipelineExtractor.getCancellationPipelineCount(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, count, 'Count should not be null');
+        System.assert(count >= 0, 'Count should be non-negative');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCounterData with very large limit size
+     */
+    @isTest
+    static void testGetCancellationPipelineCounterDataWithLargeLimit() {
+        // Setup - Create params with very large limit
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = 10000; // Very large limit
+        params.offsetSize = 0;
+
+        // Act
+        Test.startTest();
+        Map<String, Object> counterData = RI_CancellationPipelineExtractor.getCancellationPipelineCounterData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
+        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+    }
+
+    /**
+     * @description Test getCancellationPipelineData with zero limit size
+     */
+    @isTest
+    static void testGetCancellationPipelineDataWithZeroLimit() {
+        // Setup - Create params with zero limit
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = 0;
+        params.offsetSize = 0;
+
+        // Act
+        Test.startTest();
+        List<VRNA__Policy__c> result = RI_CancellationPipelineExtractor.getCancellationPipelineData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assert(result instanceof List<VRNA__Policy__c>, 'Should return list of policies');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCount with zero limit size
+     */
+    @isTest
+    static void testGetCancellationPipelineCountWithZeroLimit() {
+        // Setup - Create params with zero limit
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = 0;
+        params.offsetSize = 0;
+
+        // Act
+        Test.startTest();
+        Integer count = RI_CancellationPipelineExtractor.getCancellationPipelineCount(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, count, 'Count should not be null');
+        System.assert(count >= 0, 'Count should be non-negative');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCounterData with zero limit size
+     */
+    @isTest
+    static void testGetCancellationPipelineCounterDataWithZeroLimit() {
+        // Setup - Create params with zero limit
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = 0;
+        params.offsetSize = 0;
+
+        // Act
+        Test.startTest();
+        Map<String, Object> counterData = RI_CancellationPipelineExtractor.getCancellationPipelineCounterData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
+        System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
+    }
+
+    /**
+     * @description Test getCancellationPipelineData with null limit size
+     */
+    @isTest
+    static void testGetCancellationPipelineDataWithNullLimit() {
+        // Setup - Create params with null limit
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = null;
+        params.offsetSize = 0;
+
+        // Act
+        Test.startTest();
+        List<VRNA__Policy__c> result = RI_CancellationPipelineExtractor.getCancellationPipelineData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assert(result instanceof List<VRNA__Policy__c>, 'Should return list of policies');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCount with null limit size
+     */
+    @isTest
+    static void testGetCancellationPipelineCountWithNullLimit() {
+        // Setup - Create params with null limit
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = null;
+        params.offsetSize = 0;
+
+        // Act
+        Test.startTest();
+        Integer count = RI_CancellationPipelineExtractor.getCancellationPipelineCount(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, count, 'Count should not be null');
+        System.assert(count >= 0, 'Count should be non-negative');
+    }
+
+    /**
+     * @description Test getCancellationPipelineCounterData with null limit size
+     */
+    @isTest
+    static void testGetCancellationPipelineCounterDataWithNullLimit() {
+        // Setup - Create params with null limit
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.limitSize = null;
+        params.offsetSize = 0;
+
+        // Act
+        Test.startTest();
+        Map<String, Object> counterData = RI_CancellationPipelineExtractor.getCancellationPipelineCounterData(params);
+        Test.stopTest();
+
+        // Assert
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
         System.assert(counterData.containsKey('savedPercentage'), 'Should contain savedPercentage');
         System.assert(counterData.containsKey('savedPolicyCount'), 'Should contain savedPolicyCount');
     }

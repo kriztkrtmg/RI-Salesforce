@@ -6,6 +6,7 @@ import docusealScript from '@salesforce/resourceUrl/DocusealTemplateBuilder';
 import createSubmission from '@salesforce/apex/RI_DocuSealService.createSubmissions';
 import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
 import getSynergyUrlforUpload from "@salesforce/apex/RI_DocuSealTemplatePDFController.getSynergyUrlforUpload";
+import getEnvironmentName from "@salesforce/apex/RI_EnvironmentUtils.getEnvironmentName";
 
 // User fields
 import Id from '@salesforce/user/Id';
@@ -33,6 +34,7 @@ export default class RiComplianceDocumentsESign extends LightningElement {
     // Current user details
     @track currentUserEmail = '';
     @track currentUserName = '';
+    @track customerPortalUrl;
 
 
     // Handle file selection
@@ -113,6 +115,27 @@ export default class RiComplianceDocumentsESign extends LightningElement {
         if (!phoneNumber) return '';
         const cleanNumber = phoneNumber.replace(/\D/g, '');
         return cleanNumber.startsWith('+1') ? cleanNumber : '+1' + cleanNumber;
+    }
+
+    getCustomerPortalUrl(envName) {
+        switch(envName){
+            case 'production':
+                return 'https://customer.renegadeinsurance.com';
+            case 'qa':
+                return 'https://qa-customer.renegadeinsurance.com';
+            default:
+                return 'https://qa-customer.renegadeinsurance.com';
+        }
+    }
+
+    @wire(getEnvironmentName)
+    wiredEnvironmentName({ error, data }) {
+        if (data) {
+            this.customerPortalUrl = this.getCustomerPortalUrl(data);
+        } else if (error) {
+            console.error('Error loading environment name:', error);
+            this.customerPortalUrl = 'https://customer.renegadeinsurance.com';
+        }
     }
 
     // Upload file to Synergy API
@@ -282,8 +305,8 @@ export default class RiComplianceDocumentsESign extends LightningElement {
     getEmailBody() {
         try {
             return `Hi {{submitter.first_name}},\n\n` +
-                   `You have been invited to sign the ${this.documentType} by ${this.currentUserName.split(' ')[0]}, your insurance agent.\n` +
-                   `Please review and sign [here]({{submitter.link}}).\n` +
+                   `You have been invited to sign the ${this.documentType} by ${this.currentUserName.split(' ')[0]}, your insurance agent at {{account.name}}.\n` +
+                   `Please review and sign [here](${this.customerPortalUrl}/app/action-page/submission/{submitter.slug}).\n` +
                    `Feel free to contact us by replying to this email if you have any questions.\n\n` +
                    `Thanks,\n` +
                    `${this.currentUserName}`;

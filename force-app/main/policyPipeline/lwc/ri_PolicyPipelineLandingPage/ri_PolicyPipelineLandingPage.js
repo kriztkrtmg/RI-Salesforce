@@ -58,8 +58,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         effectiveDateToFilter: '',
         initialPremiumMinimumFilter: '',
         initialPremiumMaximumFilter: '',
-        sortBy: 'Tag_Priority__c',
-        sortDirection: 'ASC'
+        sortBy: 'CreatedDate',
+        sortDirection: 'DESC'
     };
     @track isQuickFiltersCollapsed = false;
     timeoutId;
@@ -317,8 +317,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 initialPremiumMaximumFilter:
                     this.filters.initialPremiumMaximumFilter,
                 // Add sorting parameters
-                sortBy: this.filters.sortBy || 'Tag_Priority__c',
-                sortDirection: this.filters.sortDirection || 'ASC',
+                sortBy: this.filters.sortBy || 'CreatedDate',
+                sortDirection: this.filters.sortDirection || 'DESC',
             };
             const data = await getPolicyPipelineData({ params: params });
             const formattedData = data.map((policy) => {
@@ -680,7 +680,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             ...this.filters,
             sortBy: event.detail.sortBy,
             sortDirection: event.detail.sortDirection,
-            isUserInitiatedSort: true // Mark as user-initiated sorting
         };
         
         // Reset to first page when sorting changes

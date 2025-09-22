@@ -51,6 +51,7 @@ export default class LoginEntry extends LightningElement {
     @track selectedState = '';
     @track username = '';
     @track password = '';
+    @track confirmPassword = '';
     @track subcode = '';
     @track isEditMode = false; // Track if we're in edit mode
     @track hasDefaultCredentialResult = false; // Track if default credential exists
@@ -254,6 +255,7 @@ export default class LoginEntry extends LightningElement {
             this.isEditMode = true;
             this.username = '';
             this.password = '';
+            this.confirmPassword = '';
             this.subcode = '';
             this.selectedState = '';
             this.selectedLob = '';
@@ -311,6 +313,7 @@ export default class LoginEntry extends LightningElement {
         // Clear basic form fields
         this.username = '';
         this.password = '';
+        this.confirmPassword = '';
         this.subcode = '';
         this.isEditMode = false;
         this.hasDefaultCredentialResult = true;
@@ -455,9 +458,38 @@ export default class LoginEntry extends LightningElement {
     handlePasswordChange(event) {
         try {
             this.password = (event && event.detail && event.detail.value) || '';
+            
+            // Re-validate confirm password when main password changes
+            if (this.confirmPassword) {
+                this.validateConfirmPassword();
+            }
         } catch (error) {
             console.error('Error in handlePasswordChange:', error);
             this.password = '';
+        }
+    }
+
+    handleConfirmPasswordChange(event) {
+        try {
+            this.confirmPassword = (event && event.detail && event.detail.value) || '';
+            
+            // Real-time validation for confirm password
+            this.validateConfirmPassword();
+        } catch (error) {
+            console.error('Error in handleConfirmPasswordChange:', error);
+            this.confirmPassword = '';
+        }
+    }
+
+    validateConfirmPassword() {
+        // Clear any existing error first
+        this.clearFieldValidationError('confirmPassword');
+        
+        // Only validate if both fields have values
+        if (this.password && this.confirmPassword) {
+            if (this.password !== this.confirmPassword) {
+                this.showValidationError('confirmPassword', 'Passwords do not match');
+            }
         }
     }
 
@@ -519,6 +551,15 @@ export default class LoginEntry extends LightningElement {
 
         if (!this.password || this.password.trim() === '') {
             this.showValidationError('password', 'Password is required');
+            hasErrors = true;
+        }
+
+        // Validate confirm password
+        if (!this.confirmPassword || this.confirmPassword.trim() === '') {
+            this.showValidationError('confirmPassword', 'Confirm password is required');
+            hasErrors = true;
+        } else if (this.password !== this.confirmPassword) {
+            this.showValidationError('confirmPassword', 'Passwords do not match');
             hasErrors = true;
         }
 
@@ -725,6 +766,35 @@ export default class LoginEntry extends LightningElement {
     showGeneralError(message) {
         this.hasGeneralError = true;
         this.generalErrorMessage = message;
+    }
+
+    clearFieldValidationError(fieldName) {
+        try {
+            setTimeout(() => {
+                // Hide error message for specific field
+                const errorElement = this.template.querySelector(`[data-error="${fieldName}"]`);
+                if (errorElement) {
+                    errorElement.classList.add('slds-hide');
+                }
+
+                // Remove error styling from form element
+                const formElement = this.template.querySelector(`[data-field="${fieldName}"]`);
+                if (formElement) {
+                    formElement.classList.remove('slds-has-error');
+                }
+
+                // Remove error styling from lightning-input components
+                const inputElements = this.template.querySelectorAll('lightning-input');
+                inputElements.forEach(input => {
+                    const parentFormElement = input.closest('[data-field]');
+                    if (parentFormElement && parentFormElement.getAttribute('data-field') === fieldName) {
+                        input.classList.remove('slds-has-error');
+                    }
+                });
+            }, 0);
+        } catch (error) {
+            console.error(`Error clearing validation error for ${fieldName}:`, error);
+        }
     }
 
     clearValidationErrors() {

@@ -237,5 +237,11 @@ public class RI_QuickSubmissionCAOPayload {
          */
         @AuraEnabled
         public String premium { get; set; }
+
+        /**
+         * @description House policy indicator
+         */
+        @AuraEnabled
+        public Boolean house { get; set; }
     }
 }

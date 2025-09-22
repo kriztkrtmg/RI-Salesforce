@@ -2,8 +2,8 @@
  * @description       : Cancellation Pipeline Table
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-07-2025
- * @last modified by  : Sumee
+ * @last modified on  : 09-16-2025
+ * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -71,18 +71,6 @@ const COLUMNS = [
         type: 'url',
         initialWidth: 70,
         typeAttributes: { label: 'View', target: '_blank' } },
-    {
-        label: 'Remarket Billing',
-        fieldName: 'remarketCarrierDisplay',
-        type: 'carrierLink',
-        typeAttributes: {
-            carrierPortalUrl: { fieldName: 'remarketCarrierPortalUrl' },
-            carrierDisplay: { fieldName: 'remarketCarrierDisplay' },
-            policyNumber: { fieldName: 'remarketPolicyNumber' },
-        },
-        wrapText: true,
-        initialWidth: 180
-    },
     { label: 'Remarket Status', fieldName: 'supersededByStatus' },
     {
         label: 'Quick Action',

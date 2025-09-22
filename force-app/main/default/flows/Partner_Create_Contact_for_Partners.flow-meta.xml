@@ -192,7 +192,7 @@
         <dataType>String</dataType>
         <expression>IF(CONTAINS(TRIM({!$Record.Name}), &quot; &quot;),
     LEFT(TRIM({!$Record.Name}), FIND(&quot; &quot;, TRIM({!$Record.Name})) - 1),
-    &quot;&quot;
+    TRIM({!$Record.Name})
 )</expression>
     </formulas>
     <formulas>
@@ -284,6 +284,12 @@
             <field>Phone</field>
             <value>
                 <elementReference>phoneNumber</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Partner_ID__c</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>

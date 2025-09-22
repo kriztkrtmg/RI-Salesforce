@@ -2,8 +2,8 @@
  * @description       : Test class for RI_CancellationPipelineQueryService
  * @author            : Sankalpa KC
  * @group             : Cancellation Pipeline
- * @last modified on  : 08-05-2025
- * @last modified by  : Sumee
+ * @last modified on  : 09-17-2025
+ * @last modified by  : Ranjan Koirala
  **/
 @isTest
 private class RI_CancellationPipelineQueryService_TEST {
@@ -816,5 +816,126 @@ private class RI_CancellationPipelineQueryService_TEST {
         // Verify premium totals are present
         System.assert(counterData.containsKey('savedPremiumTotal'), 'Should contain savedPremiumTotal');
         System.assert(counterData.containsKey('lostPremiumTotal'), 'Should contain lostPremiumTotal');
+    }
+
+    /**
+     * @description Test queryPolicies with house filter
+     */
+    @isTest
+    static void testQueryPoliciesWithHouseFilter() {
+        // Setup
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.houseFilter = true;
+
+        // Execute
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_CancellationPipelineQueryService.queryPolicies(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, policies, 'Should return policies list');
+    }
+
+    /**
+     * @description Test queryPolicies with department filter
+     */
+    @isTest
+    static void testQueryPoliciesWithDepartmentFilter() {
+        // Setup
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        RI_CancellationPipelineExtractorDto.DepartmentFilter deptFilter = new RI_CancellationPipelineExtractorDto.DepartmentFilter();
+        deptFilter.value = 'Personal';
+        deptFilter.label = 'Personal';
+        params.departmentFilter = new List<RI_CancellationPipelineExtractorDto.DepartmentFilter>{ deptFilter };
+
+        // Execute
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_CancellationPipelineQueryService.queryPolicies(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, policies, 'Should return policies list');
+    }
+
+    /**
+     * @description Test queryPolicies with branch filter
+     */
+    @isTest
+    static void testQueryPoliciesWithBranchFilter() {
+        // Setup
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        RI_CancellationPipelineExtractorDto.BranchFilter branchFilter = new RI_CancellationPipelineExtractorDto.BranchFilter();
+        branchFilter.value = 'Platform';
+        branchFilter.label = 'Platform';
+        params.branchFilter = new List<RI_CancellationPipelineExtractorDto.BranchFilter>{ branchFilter };
+
+        // Execute
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_CancellationPipelineQueryService.queryPolicies(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, policies, 'Should return policies list');
+    }
+
+    /**
+     * @description Test queryPolicies with invalid date formats
+     */
+    @isTest
+    static void testQueryPoliciesWithInvalidDates() {
+        // Setup
+        RI_CancellationPipelineExtractorDto params = new RI_CancellationPipelineExtractorDto();
+        params.cancellationDateFromFilter = 'invalid-date';
+        params.cancellationDateToFilter = 'invalid-date';
+        params.expirationDateFromFilter = 'invalid-date';
+        params.expirationDateToFilter = 'invalid-date';
+
+        // Execute
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_CancellationPipelineQueryService.queryPolicies(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, policies, 'Should return policies list even with invalid dates');
+    }
+
+    /**
+     * @description Test queryPolicies with null and empty collections
+     */
+    @isTest
+    static void testQueryPoliciesWithNullAndEmptyCollections() {
+        // Setup - Test with null collections
+        RI_CancellationPipelineExtractorDto paramsNull = new RI_CancellationPipelineExtractorDto();
+        paramsNull.lobFilter = null;
+        paramsNull.branchFilter = null;
+        paramsNull.departmentFilter = null;
+        paramsNull.csrFilter = null;
+        paramsNull.billingCompanyFilter = null;
+        paramsNull.primaryProducerFilter = null;
+        paramsNull.accountManagerFilter = null;
+
+        // Execute
+        Test.startTest();
+        List<VRNA__Policy__c> policiesNull = RI_CancellationPipelineQueryService.queryPolicies(paramsNull);
+        Test.stopTest();
+
+        // Verify null collections
+        System.assertNotEquals(null, policiesNull, 'Should return policies list even with null collections');
+
+        // Setup - Test with empty collections
+        RI_CancellationPipelineExtractorDto paramsEmpty = new RI_CancellationPipelineExtractorDto();
+        paramsEmpty.lobFilter = new List<String>();
+        paramsEmpty.branchFilter = new List<RI_CancellationPipelineExtractorDto.BranchFilter>();
+        paramsEmpty.departmentFilter = new List<RI_CancellationPipelineExtractorDto.DepartmentFilter>();
+        paramsEmpty.csrFilter = new List<RI_CancellationPipelineExtractorDto.CSRFilter>();
+        paramsEmpty.billingCompanyFilter = new List<RI_CancellationPipelineExtractorDto.BillingCompanyFilter>();
+        paramsEmpty.primaryProducerFilter = new List<RI_CancellationPipelineExtractorDto.PrimaryProducerFilter>();
+        paramsEmpty.accountManagerFilter = new List<RI_CancellationPipelineExtractorDto.AccountManagerFilter>();
+
+        // Execute
+        List<VRNA__Policy__c> policiesEmpty = RI_CancellationPipelineQueryService.queryPolicies(paramsEmpty);
+
+        // Verify empty collections
+        System.assertNotEquals(null, policiesEmpty, 'Should return policies list even with empty collections');
     }
 }
