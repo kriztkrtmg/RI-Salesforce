@@ -185,11 +185,9 @@ export default class RiOnboardingSequence extends LightningElement {
             .then(() => {
                 this.showToast('Success', `Automation ${isEnabled ? 'enabled' : 'disabled'} successfully`, 'success');
 
-                // Update the local automation data
+                // Update only the specific automation locally (no full reload)
                 this.updateAutomationStatus(automationId, isEnabled);
                 this.loading = false;
-                // Immediately reload automations to refresh counts/timing
-                this.loadAutomations();
             })
             .catch(error => {
                 this.showToast('Error', error.body?.message || 'Error updating automation', 'error');
@@ -245,6 +243,16 @@ export default class RiOnboardingSequence extends LightningElement {
 
         updateArray(this.allAutomations);
         updateArray(this.automations);
+    }
+
+    // Simply turn off the toggle UI without changing data
+    turnOffToggle(automationId) {
+        setTimeout(() => {
+            const toggleElement = this.template.querySelector(`[data-id="${automationId}"]`);
+            if (toggleElement) {
+                toggleElement.checked = false;
+            }
+        }, 0);
     }
 
     handlePreview(event) {
@@ -463,8 +471,13 @@ export default class RiOnboardingSequence extends LightningElement {
 
             console.log('Reschedule result:', result);
             this.showToast('Success', 'Automation rescheduled successfully', 'success');
+            
+            // Store automation ID before closing modal
+            const automationId = this.selectedAutomationForReschedule.id;
             this.handleCloseRescheduleModal();
-            this.loadAutomations(); // Reload to show updated data
+            
+            // Turn OFF the toggle after rescheduling
+            this.turnOffToggle(automationId);
         } catch (error) {
             console.error('Error rescheduling automation:', error);
             console.error('Error details:', {
@@ -500,8 +513,13 @@ export default class RiOnboardingSequence extends LightningElement {
         })
             .then(() => {
                 this.showToast('Success', 'Automation triggered successfully', 'success');
+                
+                // Store automation ID before closing modal
+                const automationId = this.selectedAutomationForTrigger.id;
                 this.handleCloseTriggerModal();
-                this.loadAutomations();
+                
+                // Turn OFF the toggle after immediate trigger
+                this.turnOffToggle(automationId);
             })
             .catch(error => {
                 console.error('Error triggering automation:', error);
@@ -520,7 +538,9 @@ export default class RiOnboardingSequence extends LightningElement {
                 recordId: this.recordId
             });
             this.showToast('Success', 'Automation triggered successfully!', 'success');
-            this.loadAutomations(); // Reload to show updated data
+            
+            // Turn OFF the toggle after immediate trigger
+            this.turnOffToggle(automation.id);
         } catch (error) {
             console.error('Error triggering automation:', error);
             this.showToast('Error', error.body?.message || 'Failed to trigger automation', 'error');
