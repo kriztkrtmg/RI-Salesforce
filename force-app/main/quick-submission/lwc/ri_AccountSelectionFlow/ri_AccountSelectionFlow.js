@@ -68,6 +68,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     
     // Preselected policy support
     @api preselectedPolicyId;
+    @api preservedPolicyFormData;
     @track selectedPolicy = null;
     
     // Selected policy message tracking
@@ -156,6 +157,18 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                     this.prefillPolicyForm();
                 }
             }
+            
+            // Auto-select newly created policy if it exists in the list
+            if (this.selectedPolicyId && this.selectedPolicy && !this.policies.find(policy => policy.Id === this.selectedPolicyId)) {
+                // The selected policy is not in the current list, so it was just created
+                // Add it to the list and mark it as selected
+                const newPolicy = {
+                    ...this.selectedPolicy,
+                    policyListItemClass: 'policy-list-item selected',
+                    selectedIcon: 'utility:check'
+                };
+                this.policies = [newPolicy, ...this.policies];
+            }
         } else if (error) {
             this.policies = [];
         } else if (!this.selectedAccountId) {
@@ -174,6 +187,16 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             this.selectedAccountId = this.preselectedAccountId;
             console.log('Preselected account loaded:', this.preselectedAccountId);
             console.log('Account selection flow - selectedAccountId set to:', this.selectedAccountId);
+        }
+    }
+
+    renderedCallback() {
+        // Check if we need to restore preserved policy form data
+        if (this.preservedPolicyFormData && this.preselectedPolicyId && this.policies.length > 0) {
+            // Use setTimeout to ensure the component is fully rendered
+            setTimeout(() => {
+                this.restorePreservedPolicyFormData();
+            }, 0);
         }
     }
 
@@ -334,6 +357,45 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         }
     }
 
+    // Method to restore preserved policy form data
+    restorePreservedPolicyFormData() {
+        if (this.preservedPolicyFormData && this.preservedPolicyFormData.Id === this.preselectedPolicyId) {
+            // Use the preserved policy data as the selected policy
+            this.selectedPolicy = this.preservedPolicyFormData;
+            this.selectedPolicyId = this.preservedPolicyFormData.Id;
+            
+            // Show selected policy message
+            this.showSelectedPolicyMessage = true;
+            
+            // Check if the policy exists in the current list
+            const existingPolicy = this.policies.find(policy => policy.Id === this.selectedPolicyId);
+            if (existingPolicy) {
+                // Update the policies array to reflect the selection
+                this.policies = this.policies.map(policy => ({
+                    ...policy,
+                    policyListItemClass: policy.Id === this.selectedPolicyId ? 'policy-list-item selected' : 'policy-list-item',
+                    selectedIcon: policy.Id === this.selectedPolicyId ? 'utility:check' : 'utility:chevronright'
+                }));
+            } else {
+                // Policy doesn't exist in the list (newly created), add it to the list
+                const newPolicy = {
+                    ...this.preservedPolicyFormData,
+                    policyListItemClass: 'policy-list-item selected',
+                    selectedIcon: 'utility:check'
+                };
+                this.policies = [newPolicy, ...this.policies];
+            }
+
+            // Force re-render of policy form with preserved data
+            this.policyFormKey++;
+            
+            // Clear the preserved data after restoration to prevent re-restoration
+            this.preservedPolicyFormData = null;
+            
+            console.log('Restored preserved policy form data:', this.selectedPolicy);
+        }
+    }
+
 
 
     deselectPolicy() {
@@ -425,6 +487,21 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                     this.showToast('Warning', 'Policy created but NAICS update failed: ' + (naicsError.body?.message || naicsError.message), 'warning');
                     // Continue with the flow even if NAICS update fails
                 }
+            }
+
+            // If a new policy was created (not updating existing), refresh the policy list
+            if (!this.selectedPolicy && result.policy) {
+                // Force refresh of the policy list by temporarily clearing and resetting selectedAccountId
+                const currentAccountId = this.selectedAccountId;
+                this.selectedAccountId = null;
+                // Use setTimeout to ensure the wire method processes the change
+                setTimeout(() => {
+                    this.selectedAccountId = currentAccountId;
+                    // Auto-select the newly created policy
+                    this.selectedPolicyId = result.policy.Id;
+                    this.selectedPolicy = result.policy;
+                    this.showSelectedPolicyMessage = true;
+                }, 100);
             }
 
             // Dispatch the event with the result
