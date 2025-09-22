@@ -55,6 +55,9 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     // User timezone
     @track userTimezone = '';
 
+    // Preview modal state
+    @track showPreviewModal = false;
+
     // Computed property to determine if current automation targets VRNA__Policy__c
     get isPolicyObject() {
         if (!this.recordsList || this.recordsList.length === 0) {
@@ -706,5 +709,25 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             message,
             variant
         }));
+    }
+
+    // Preview automation handler
+    handlePreviewAutomation(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+
+        this.selectedAutomation = automation;
+        this.showPreviewModal = true;
+    }
+
+    // Close preview modal handler
+    handleClosePreview() {
+        this.showPreviewModal = false;
+        this.selectedAutomation = null;
     }
 }

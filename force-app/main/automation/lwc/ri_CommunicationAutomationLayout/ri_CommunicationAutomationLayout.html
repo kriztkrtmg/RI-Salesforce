@@ -253,6 +253,16 @@
                                                             class="clone-button"
                                                         ></lightning-button-icon>
                                                         
+                                                        <!-- Preview Button - Always visible -->
+                                                        <lightning-button-icon
+                                                            icon-name="utility:preview"
+                                                            variant="bare"
+                                                            alternative-text="Preview Automation"
+                                                            onclick={handlePreviewAutomation}
+                                                            data-id={automation.Id}
+                                                            class="preview-button"
+                                                        ></lightning-button-icon>
+                                                        
                                                         <!-- Delete Button - Only for Inactive Automations -->
                                                         <template if:false={automation.Is_Active__c}>
                                                             <lightning-button-icon
@@ -742,4 +752,12 @@
             </div>
         </div>
     </template>
+
+    <!-- Automation Preview Component -->
+    <c-ri_-automation-preview
+        show-modal={showPreviewModal}
+        automation={selectedAutomation}
+        record-id={recordId}
+        onclose={handleClosePreview}
+    ></c-ri_-automation-preview>
 </template>

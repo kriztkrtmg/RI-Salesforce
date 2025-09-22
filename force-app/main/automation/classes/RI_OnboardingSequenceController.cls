@@ -180,6 +180,12 @@ public with sharing class RI_OnboardingSequenceController {
         public String taskAssigneeType;
         @AuraEnabled
         public String taskAssigneeQueue;
+        @AuraEnabled
+        public Date taskDueDateValue;
+        @AuraEnabled
+        public String taskDueDateLiteral;
+        @AuraEnabled
+        public Integer taskDynamicDays;
 
         // Automation types flags
         @AuraEnabled
