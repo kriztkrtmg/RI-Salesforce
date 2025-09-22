@@ -143,17 +143,10 @@ public with sharing class RI_CommunicationAutomationDataHelper {
             List<SObject> allRecords = Database.query(recordsQuery);
 
             // Filter out records that should be skipped using pre-fetched skipped record IDs
-            List<SObject> filteredRecords = new List<SObject>();
-            if (skippedRecordIds != null && !skippedRecordIds.isEmpty()) {
-                for (SObject record : allRecords) {
-                    String recordId = (String) record.get('Id');
-                    if (!skippedRecordIds.contains(recordId)) {
-                        filteredRecords.add(record);
-                    }
-                }
-            } else {
-                filteredRecords = allRecords;
-            }
+            List<SObject> filteredRecords = RI_SkippedAutomationHandler.filterSkippedRecordsOptimized(
+                allRecords,
+                skippedRecordIds
+            );
 
             Integer recordCount = filteredRecords.size();
 

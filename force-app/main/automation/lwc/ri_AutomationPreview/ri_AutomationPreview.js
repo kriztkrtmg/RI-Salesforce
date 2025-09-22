@@ -172,7 +172,7 @@ export default class RI_AutomationPreview extends LightningElement {
         try {
             const result = await getEmailTemplatePreview({
                 templateId: this.emailAutomation.Email_Template__c,
-                recordId: this.recordId || '001000000000000', // Use a dummy record ID if none available
+                recordId: null, // Use a dummy record ID if none available
                 recipientType: this.emailAutomation.Recipient_Type__c || 'Primary Contact'
             });
 
