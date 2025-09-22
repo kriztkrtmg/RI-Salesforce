@@ -26,7 +26,29 @@ public with sharing class RI_CommAutomationEmailHelper {
         Map<String, Object> bulkData
     ) {
         try {
+            Logger.info('Starting prepareEmailMessageWithDualMerge for target record: ' + targetRecord.Id);
+            Logger.info(
+                'Automation has Email_Automations__r: ' +
+                (automation.Email_Automations__r != null
+                    ? 'Yes, ' + automation.Email_Automations__r.size() + ' items'
+                    : 'No')
+            );
+            Logger.info('Bulk data keys: ' + bulkData.keySet());
+
+            // Check if email automation is configured
+            if (automation.Email_Automations__r == null || automation.Email_Automations__r.isEmpty()) {
+                Logger.info('No email automations configured');
+                return null;
+            }
+
             // Determine recipient based on automation configuration
+            Logger.info(
+                'Getting email recipient for automation with ' +
+                    automation.Email_Automations__r.size() +
+                    ' email automations'
+            );
+            Logger.info('First email automation: ' + automation.Email_Automations__r[0]);
+
             Id recipientId = RI_CommAutomationEmailHelperUtils.getEmailRecipient(
                 targetRecord,
                 automation.Email_Automations__r[0],
@@ -34,7 +56,10 @@ public with sharing class RI_CommAutomationEmailHelper {
                 accountContactsMap
             );
 
+            Logger.info('Recipient ID determined: ' + recipientId);
+
             if (recipientId == null) {
+                Logger.info('No recipient found for email automation');
                 return null;
             }
 
@@ -42,34 +67,81 @@ public with sharing class RI_CommAutomationEmailHelper {
             Map<Id, EmailTemplate> emailTemplateMap = (Map<Id, EmailTemplate>) bulkData.get('emailTemplateMap');
             EmailTemplate emailTemplate = null;
 
-            if (
-                emailTemplateMap != null &&
-                emailTemplateMap.containsKey(automation.Email_Automations__r[0].Email_Template__c)
-            ) {
-                emailTemplate = emailTemplateMap.get(automation.Email_Automations__r[0].Email_Template__c);
-            }
-
-            // Create a temporary email message for Salesforce's merge process
-            Messaging.SingleEmailMessage tempEmail = new Messaging.SingleEmailMessage();
-            tempEmail.setTemplateId(emailTemplate.Id);
-            tempEmail.setTargetObjectId(recipientId);
-            tempEmail.setWhatId(targetRecord.Id);
-            tempEmail.setSaveAsActivity(false); // Don't save the temp email
-
-            // Step 2: Use Salesforce's renderStoredEmailTemplate to get merged content
-            Messaging.SingleEmailMessage mergedEmail = Messaging.renderStoredEmailTemplate(
-                emailTemplate.Id,
-                recipientId,
-                targetRecord.Id
+            Logger.info('Looking for email template ID: ' + automation.Email_Automations__r[0].Email_Template__c);
+            Logger.info(
+                'Email template map from bulk data: ' +
+                (emailTemplateMap != null ? 'Found with ' + emailTemplateMap.size() + ' templates' : 'null')
             );
 
-            // Step 3: Check if we need to apply custom field merger based on template type
-            String finalHtmlBody = mergedEmail.getHtmlBody();
-            String finalPlainBody = mergedEmail.getPlainTextBody();
-            String finalSubject = mergedEmail.getSubject();
+            if (emailTemplateMap != null) {
+                Logger.info('Available template IDs in bulk data: ' + emailTemplateMap.keySet());
+                if (emailTemplateMap.containsKey(automation.Email_Automations__r[0].Email_Template__c)) {
+                    emailTemplate = emailTemplateMap.get(automation.Email_Automations__r[0].Email_Template__c);
+                    Logger.info(
+                        'Found email template in bulk data: ' +
+                            emailTemplate.Name +
+                            ' (Type: ' +
+                            emailTemplate.TemplateType +
+                            ')'
+                    );
+                } else {
+                    Logger.warn('Email template ID not found in bulk data map');
+                }
+            } else {
+                Logger.warn('Email template map is null in bulk data');
+            }
+
+            // Check if email template was found
+            if (emailTemplate == null) {
+                Logger.error(
+                    'Email template not found in bulk data for template ID: ' +
+                    automation.Email_Automations__r[0].Email_Template__c
+                );
+                return null;
+            }
+            Messaging.SingleEmailMessage finalEmail = new Messaging.SingleEmailMessage();
 
             // Only apply custom field merger for Custom templates, skip for Visualforce
             if (emailTemplate.TemplateType == 'Custom') {
+                // Create a temporary email message for Salesforce's merge process
+                Messaging.SingleEmailMessage tempEmail = new Messaging.SingleEmailMessage();
+                tempEmail.setTemplateId(emailTemplate.Id);
+                tempEmail.setTargetObjectId(recipientId);
+                tempEmail.setWhatId(targetRecord.Id);
+                tempEmail.setSaveAsActivity(false); // Don't save the temp email
+
+                // Step 2: Use Salesforce's renderStoredEmailTemplate to get merged content
+                Logger.info(
+                    'Rendering email template with ID: ' +
+                        emailTemplate.Id +
+                        ', recipientId: ' +
+                        recipientId +
+                        ', targetRecordId: ' +
+                        targetRecord.Id
+                );
+                Messaging.SingleEmailMessage mergedEmail = Messaging.renderStoredEmailTemplate(
+                    emailTemplate.Id,
+                    recipientId,
+                    targetRecord.Id
+                );
+
+                // Check if merged email was created successfully
+                if (mergedEmail == null) {
+                    Logger.error('Failed to render email template: ' + emailTemplate.Id);
+                    return null;
+                }
+
+                Logger.info('Successfully rendered email template. To addresses: ' + mergedEmail.getToAddresses());
+                Logger.info('Subject: ' + mergedEmail.getSubject());
+                Logger.info('Has HTML body: ' + (mergedEmail.getHtmlBody() != null));
+                Logger.info('Has plain text body: ' + (mergedEmail.getPlainTextBody() != null));
+
+                // Step 3: Check if we need to apply custom field merger based on template type
+                String finalHtmlBody = mergedEmail.getHtmlBody();
+                String finalPlainBody = mergedEmail.getPlainTextBody();
+                String finalSubject = mergedEmail.getSubject();
+                Logger.info('Applying custom field merger for Custom template type');
+
                 // Prepare SObject data for custom merge
                 Map<String, SObject> objectRecords = prepareSObjectDataForMerge(
                     targetRecord,
@@ -82,19 +154,30 @@ public with sharing class RI_CommAutomationEmailHelper {
                 );
 
                 // Step 4: Apply custom field merger to the already-merged content
+                Logger.info('Merging HTML body with custom field merger');
                 finalHtmlBody = RI_FieldMerger.mergeTemplate(mergedEmail.getHtmlBody(), objectRecords);
+
+                Logger.info('Merging plain text body with custom field merger');
                 finalPlainBody = RI_FieldMerger.mergeTemplate(mergedEmail.getPlainTextBody(), objectRecords);
+
+                Logger.info('Merging subject with custom field merger');
                 finalSubject = RI_FieldMerger.mergeTemplate(mergedEmail.getSubject(), objectRecords);
+
+                Logger.info('Custom field merger completed successfully');
+
+                finalEmail.setHtmlBody(finalHtmlBody);
+                finalEmail.setPlainTextBody(finalPlainBody);
+                finalEmail.setSubject(finalSubject);
+            } else {
+                finalEmail.setTemplateId(emailTemplate.Id);
+                Logger.info('Skipping custom field merger for template type: ' + emailTemplate.TemplateType);
             }
 
             // Step 5: Create final email message
-            Messaging.SingleEmailMessage finalEmail = new Messaging.SingleEmailMessage();
-            finalEmail.setToAddresses(new List<String>{ mergedEmail.getToAddresses()[0] });
-            finalEmail.setSubject(finalSubject);
-            finalEmail.setHtmlBody(finalHtmlBody);
-            finalEmail.setPlainTextBody(finalPlainBody);
+
             finalEmail.setSaveAsActivity(true);
             finalEmail.setWhatId(targetRecord.Id);
+            finalEmail.setTargetObjectId(recipientId);
 
             // Set sender based on automation configuration
             Id orgWideEmailId = RI_CommAutomationEmailHelperUtils.setEmailSender(
@@ -219,6 +302,9 @@ public with sharing class RI_CommAutomationEmailHelper {
     ) {
         Map<String, SObject> objectRecords = new Map<String, SObject>();
 
+        Logger.info('prepareSObjectDataForMerge called with recipientId: ' + recipientId);
+        Logger.info('Bulk data keys: ' + bulkData.keySet());
+
         // Add target and recipient records
         addTargetRecord(objectRecords, targetRecord);
         addRecipientRecord(objectRecords, recipientId, bulkData);
@@ -228,6 +314,13 @@ public with sharing class RI_CommAutomationEmailHelper {
 
         // Add user records based on recipient type
         addUserRecordsByRecipientType(objectRecords, targetRecord, producerUserMap, accountManagerUserMap, automation);
+
+        Logger.info('Object records map keys: ' + objectRecords.keySet());
+        for (String key : objectRecords.keySet()) {
+            Logger.info(
+                'Object record key: "' + key + '" (null: ' + (key == null) + '), value: ' + objectRecords.get(key)
+            );
+        }
 
         return objectRecords;
     }
@@ -256,16 +349,29 @@ public with sharing class RI_CommAutomationEmailHelper {
         Id recipientId,
         Map<String, Object> bulkData
     ) {
+        Logger.info('addRecipientRecord called with recipientId: ' + recipientId);
+        Logger.info('RecipientId SObjectType: ' + recipientId.getSObjectType());
+
         if (recipientId.getSObjectType() == Contact.sObjectType) {
             Contact recipientContact = (Contact) bulkData.get('recipientContact');
+            Logger.info('Looking for recipientContact in bulk data: ' + recipientContact);
             if (recipientContact != null) {
                 objectRecords.put('Contact', recipientContact);
+                Logger.info('Added Contact to object records');
+            } else {
+                Logger.warn('recipientContact not found in bulk data');
             }
         } else if (recipientId.getSObjectType() == User.sObjectType) {
             User recipientUser = (User) bulkData.get('recipientUser');
+            Logger.info('Looking for recipientUser in bulk data: ' + recipientUser);
             if (recipientUser != null) {
                 objectRecords.put('User', recipientUser);
+                Logger.info('Added User to object records');
+            } else {
+                Logger.warn('recipientUser not found in bulk data');
             }
+        } else {
+            Logger.warn('Unknown recipient type: ' + recipientId.getSObjectType());
         }
     }
 

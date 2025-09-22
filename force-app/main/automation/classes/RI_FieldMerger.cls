@@ -99,6 +99,17 @@ public class RI_FieldMerger {
     private static String mergeSObjectFields(String htmlTemplate, String objectName, SObject record) {
         String mergedHtml = htmlTemplate;
 
+        // Check for null parameters
+        if (String.isBlank(objectName) || record == null) {
+            Logger.warn(
+                'mergeSObjectFields called with null objectName or record - objectName: ' +
+                    objectName +
+                    ', record: ' +
+                    record
+            );
+            return mergedHtml;
+        }
+
         // Get all field values from the record
         Map<String, Object> fieldMap = record.getPopulatedFieldsAsMap();
 

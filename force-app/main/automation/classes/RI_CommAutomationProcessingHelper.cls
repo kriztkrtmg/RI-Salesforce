@@ -70,8 +70,16 @@ public with sharing class RI_CommAutomationProcessingHelper {
         Map<String, Object> bulkData
     ) {
         try {
+            Logger.info('prepareEmailMessageForRecord called for record: ' + targetRecord.Id);
+            Logger.info(
+                'Automation Email_Automations__r: ' +
+                (automation.Email_Automations__r != null
+                    ? 'Found ' + automation.Email_Automations__r.size() + ' items'
+                    : 'null')
+            );
+
             // Process email automation if configured
-            if (!automation.Email_Automations__r.isEmpty()) {
+            if (automation.Email_Automations__r != null && !automation.Email_Automations__r.isEmpty()) {
                 // Get pre-queried email data from bulkData
                 Map<String, Id> orgWideEmailMap = (Map<String, Id>) bulkData.get('orgWideEmailMap');
                 Map<Id, User> producerUserMap = (Map<Id, User>) bulkData.get('producerUserMap');
@@ -90,6 +98,7 @@ public with sharing class RI_CommAutomationProcessingHelper {
                 );
             }
 
+            Logger.info('No email automation configured, returning null');
             return null; // No email automation configured
         } catch (Exception e) {
             Logger.Error('Error in prepareEmailMessageForRecord: ' + e.getMessage());

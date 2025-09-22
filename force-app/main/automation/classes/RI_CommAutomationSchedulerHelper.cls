@@ -78,6 +78,30 @@ public with sharing class RI_CommAutomationSchedulerHelper {
                         automation.Is_Active__c +
                         ')'
                 );
+                Logger.info(
+                    'Automation Email_Automations__r: ' +
+                    (automation.Email_Automations__r != null
+                        ? 'Found ' + automation.Email_Automations__r.size() + ' items'
+                        : 'null')
+                );
+                if (automation.Email_Automations__r != null && !automation.Email_Automations__r.isEmpty()) {
+                    for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
+                        Logger.info(
+                            'Email Automation - ID: ' +
+                                emailAuto.Id +
+                                ', Template: ' +
+                                emailAuto.Email_Template__c +
+                                ', Recipient: ' +
+                                emailAuto.Recipient_Type__c
+                        );
+                    }
+                }
+                Logger.info(
+                    'Automation Task_Automations__r: ' +
+                    (automation.Task_Automations__r != null
+                        ? 'Found ' + automation.Task_Automations__r.size() + ' items'
+                        : 'null')
+                );
                 return automation;
             } else {
                 Logger.warn('No automation found for ID: ' + automationId);
@@ -114,30 +138,9 @@ public with sharing class RI_CommAutomationSchedulerHelper {
             Logger.info('Processed Where Clause: ' + whereClause);
         }
 
-        // Build the base query with common fields
-        String baseQuery = 'SELECT Id, Name';
-
-        // Add object-specific fields based on target object
-        switch on targetObject {
-            when 'Account' {
-                baseQuery += ', Phone, BillingEmail__c, OwnerId';
-            }
-            when 'Contact' {
-                baseQuery += ', Email, Phone, AccountId, Account.Name, Account.Phone, Account.OwnerId';
-            }
-            when 'VRNA__Policy__c' {
-                baseQuery += ', VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, Customer_Service_Representative__c, VRNA__Agency__c, OwnerId';
-            }
-            when 'Task' {
-                baseQuery += ', Subject, Description, WhatId, WhoId, Status, Priority, OwnerId';
-            }
-            when 'Call_Log__c' {
-                baseQuery += ', Call_Type__c, Call_Outcome__c, Account__c, Account__r.Name, Account__r.OwnerId';
-            }
-            when 'Quote__c' {
-                baseQuery += ', Quote_Number__c, Account__c, Account__r.Name, Account__r.OwnerId';
-            }
-        }
+        // Build the base query with dynamic fields
+        String fieldList = RI_CommAutomationDataBuilder.buildDynamicFieldList(targetObject);
+        String baseQuery = 'SELECT ' + String.escapeSingleQuotes(fieldList);
 
         // Append communication flags to WHERE clause for relevant objects
         String finalWhereClause = appendCommunicationFlags(whereClause, targetObject);
@@ -200,7 +203,36 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
         // Email templates are needed for email automations
         if (needsEmailTemplates) {
-            bulkData.put('emailTemplateMap', RI_CommAutomationDataBuilder.buildEmailTemplateMap(ids.emailTemplateIds));
+            Logger.info(
+                'Building email template map for bulk data with ' + ids.emailTemplateIds.size() + ' template IDs'
+            );
+            Map<Id, EmailTemplate> emailTemplateMap = RI_CommAutomationDataBuilder.buildEmailTemplateMap(
+                ids.emailTemplateIds
+            );
+            bulkData.put('emailTemplateMap', emailTemplateMap);
+            Logger.info('Added email template map to bulk data with ' + emailTemplateMap.size() + ' templates');
+        } else {
+            Logger.info('Email templates not needed for this automation');
+        }
+
+        // Recipient records are needed for email automations (for field merging)
+        if (needsEmailTemplates) {
+            Logger.info('Building recipient records map for bulk data');
+            Map<String, Object> recipientRecordsMap = RI_CommAutomationDataBuilder.buildRecipientRecordsMap(
+                scope,
+                automation,
+                (Map<Id, List<Contact>>) bulkData.get('accountContactsMap')
+            );
+
+            // Add recipient records to bulk data
+            if (recipientRecordsMap.containsKey('recipientContact')) {
+                bulkData.put('recipientContact', recipientRecordsMap.get('recipientContact'));
+                Logger.info('Added recipient contact to bulk data');
+            }
+            if (recipientRecordsMap.containsKey('recipientUser')) {
+                bulkData.put('recipientUser', recipientRecordsMap.get('recipientUser'));
+                Logger.info('Added recipient user to bulk data');
+            }
         }
 
         return bulkData;

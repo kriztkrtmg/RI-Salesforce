@@ -134,17 +134,28 @@ public with sharing class RI_CommAutomationAnalyzer {
      * @return Boolean indicating if email templates are needed
      */
     public static Boolean analyzeNeedsEmailTemplates(Communication_Automation__c automation) {
+        Logger.info('Analyzing if email templates are needed for automation');
+
         if (automation.Email_Automations__r == null || automation.Email_Automations__r.isEmpty()) {
+            Logger.info('No email automations found, email templates not needed');
             return false;
         }
+
+        Logger.info('Found ' + automation.Email_Automations__r.size() + ' email automations');
 
         // Check if any email automation has a template ID
         for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
             if (emailAuto.Email_Template__c != null) {
+                Logger.info(
+                    'Email automation has template ID: ' + emailAuto.Email_Template__c + ', email templates needed'
+                );
                 return true;
+            } else {
+                Logger.warn('Email automation has null template ID');
             }
         }
 
+        Logger.info('No email automations have template IDs, email templates not needed');
         return false;
     }
 }
