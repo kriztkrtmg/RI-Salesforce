@@ -94,8 +94,12 @@
                                         size="small"
                                         class="slds-m-right_x-small"
                                     ></lightning-icon>
-                                    Existing Policies
+                                    Pipeline Policies
                                 </h2>
+                                <div class="pipeline-policy-message">
+                                    <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                    <span>Select a pipeline policy to start submission or create a new policy</span>
+                                </div>
                             </div>
                             <div class="slds-card__body slds-card__body_inner">
                                 <template if:true={isLoadingPolicies}>
@@ -181,6 +185,26 @@
                                                 </div>
                                             </template>
                                         </div>
+                                        <!-- Create Policy Button - Show when policies exist -->
+                                        <div class="create-policy-section">
+                                            <button type="button" class="create-policy-button" onclick={handleCreatePolicyClick}>
+                                                <lightning-icon icon-name="utility:add" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                                New
+                                            </button>
+                                        </div>
+                                    </template>
+                                    <template if:false={policies.length}>
+                                        <!-- Show message and Create Policy button when no policies exist -->
+                                        <div class="no-policies-message">
+                                            <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                            <span>No pipeline policies found. Create a new policy to start submission</span>
+                                        </div>
+                                        <div class="create-policy-section">
+                                            <button type="button" class="create-policy-button" onclick={handleCreatePolicyClick}>
+                                                <lightning-icon icon-name="utility:add" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                                Create Policy
+                                            </button>
+                                        </div>
                                     </template>
                                 </template>
                             </div>
@@ -190,12 +214,14 @@
             </div>
             <div>
                 <template if:true={accountDetails}>
-                    <c-ri-_-quick-submission-policy-form
-                        data-id="policyForm"
-                        department={department}
-                        selected-policy-data={selectedPolicy}
-                        key={policyFormKey}
-                    ></c-ri-_-quick-submission-policy-form>
+                    <template if:true={shouldShowPolicyForm}>
+                        <c-ri-_-quick-submission-policy-form
+                            data-id="policyForm"
+                            department={department}
+                            selected-policy-data={selectedPolicy}
+                            key={policyFormKey}
+                        ></c-ri-_-quick-submission-policy-form>
+                    </template>
                 </template>
             </div>
 
