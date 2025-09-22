@@ -14,7 +14,8 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         effectiveDate: '',
         expirationDate: '',
         policyBoundDate: '',
-        premium: ''
+        premium: '',
+        house: false
     };
 
     @api
@@ -108,15 +109,26 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
                 return date.toISOString().split('T')[0];
             };
 
+            const carrierValue = this.selectedPolicyData.VRNA__Issuing_Carrier__c || '';
+
             this.policyData = {
                 policyCoverageType: this.selectedPolicyData.VRNA__Policy_Type__c || '',
-                carrier: this.selectedPolicyData.VRNA__Issuing_Carrier__c || '',
+                carrier: carrierValue,
                 effectiveDate: formatDate(this.selectedPolicyData.VRNA__Effective_Date__c),
                 expirationDate: formatDate(this.selectedPolicyData.VRNA__Expiration_Date__c),
                 policyBoundDate: formatDate(this.selectedPolicyData.Date_Bound__c),
                 policyNumber: this.selectedPolicyData.VRNA__Policy_Number__c || '',
-                premium: this.selectedPolicyData.VRNA__Initial_Premium_Amount__c || ''
+                premium: this.selectedPolicyData.VRNA__Initial_Premium_Amount__c || '',
+                house: this.selectedPolicyData.VRNA__House__c || false
             };
+
+            // If the selected policy doesn't have a carrier value, explicitly clear the carrier field
+            if (!carrierValue) {
+                // Use setTimeout to ensure the DOM is updated before clearing the field
+                setTimeout(() => {
+                    this.clearCarrierField();
+                }, 0);
+            }
         } else {
             // Clear all fields when no policy is selected
             this.policyData = {
@@ -126,22 +138,23 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
                 expirationDate: '',
                 policyBoundDate: '',
                 policyNumber: '',
-                premium: ''
+                premium: '',
+                house: false
             };
             
             this.forceResetCarrierField();
-
         }
     }
 
     clearCarrierField() {
-        const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrier']");
-		if (recordPicker) {
-			recordPicker.clearSelection();
-		}
-        // Also clear the data value
         this.policyData.carrier = '';
         this.clearFieldError('carrier');
+        
+        // Clear the visual state of the record picker
+        const recordPicker = this.template.querySelector("lightning-record-picker[data-id='carrier']");
+        if (recordPicker) {
+            recordPicker.clearSelection();
+        }
         
         // Force a re-render by updating the value
         this.policyData = { ...this.policyData };
