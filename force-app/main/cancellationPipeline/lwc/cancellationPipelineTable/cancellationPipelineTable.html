@@ -19,8 +19,12 @@
                 data={processedPolicies}
                 columns={columns}
                 show-row-number-column
+                hide-checkbox-column
                 onrowaction={handleRowAction}
                 onactionevent={handleActionEvent}
+                sorted-by={sortBy}
+                sorted-direction={sortDirection}
+                onsort={handleSort}
                 class="slds-p-around_medium"
             ></c-cancellation-pipeline-datatable>
         </div>

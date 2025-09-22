@@ -2,8 +2,8 @@
  * @description       :
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 08-05-2025
- * @last modified by  : Sumee
+ * @last modified on  : 09-17-2025
+ * @last modified by  : Ranjan Koirala
  **/
 public class RI_CancellationPipelineUtils {
     /**
@@ -94,12 +94,24 @@ public class RI_CancellationPipelineUtils {
             String.isNotBlank(params.cancellationDateFromFilter) || String.isNotBlank(params.cancellationDateToFilter)
         ) {
             if (String.isNotBlank(params.cancellationDateFromFilter)) {
-                Date cancellationDateFrom = Date.valueOf(params.cancellationDateFromFilter);
-                conditions += ' AND VRNA__Cancellation_Date__c >= ' + formatDateLiteral(cancellationDateFrom);
+                try {
+                    Date cancellationDateFrom = Date.valueOf(params.cancellationDateFromFilter);
+                    conditions += ' AND VRNA__Cancellation_Date__c >= ' + formatDateLiteral(cancellationDateFrom);
+                } catch (TypeException e) {
+                    // Skip invalid date format - log error but don't break the query
+                    Logger.error('Invalid cancellation date from filter: ' + params.cancellationDateFromFilter);
+                    Logger.saveLog();
+                }
             }
             if (String.isNotBlank(params.cancellationDateToFilter)) {
-                Date cancellationDateTo = Date.valueOf(params.cancellationDateToFilter);
-                conditions += ' AND VRNA__Cancellation_Date__c <= ' + formatDateLiteral(cancellationDateTo);
+                try {
+                    Date cancellationDateTo = Date.valueOf(params.cancellationDateToFilter);
+                    conditions += ' AND VRNA__Cancellation_Date__c <= ' + formatDateLiteral(cancellationDateTo);
+                } catch (TypeException e) {
+                    // Skip invalid date format - log error but don't break the query
+                    Logger.error('Invalid cancellation date to filter: ' + params.cancellationDateToFilter);
+                    Logger.saveLog();
+                }
             }
         } else {
             conditions += ' AND (Cancellation_Tag__c != \'Not Started\' OR (VRNA__Cancellation_Date__c >= TODAY AND VRNA__Cancellation_Date__c <= NEXT_N_DAYS:30)) ';

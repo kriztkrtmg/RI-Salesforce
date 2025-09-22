@@ -225,7 +225,7 @@
                                                             We’d love to reconnect and ensure you’re getting the right coverage while taking advantage of all eligible discounts. As an independent agency with access to over 100 carriers, we’re also here to help you switch to a different policy if it’s in your best interest.
                                                             <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Superseded_By__r.Outreach_URL__c))}">
                                                                 <div align="center" style="margin-top: 20px;">
-                                                                    <a href="{!$Label.Insured_App_Base_URL}login?redirect_url=/app/renewal-preparation/{!relatedTo.Id}" target="_blank"
+                                                                    <a href="{!$Label.Insured_App_Base_URL}auth/login?redirect_url=/app/renewal-preparation/{!relatedTo.Id}" target="_blank"
                                                                        style="display: inline-block;
                                                                               padding: 12px 24px;
                                                                               background-color: #2b6cb0;

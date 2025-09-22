@@ -2,7 +2,7 @@
  * @description       : Controller class for managing document mapping functionality.
  *                      This class provides methods to fetch document types and their mappings based on various criteria.
  * @author            : Ranjan
- * @last modified on  : 08-19-2025
+ * @last modified on  : 09-04-2025
  **/
 
 public with sharing class RI_DocumentMapperController {
@@ -32,6 +32,11 @@ public with sharing class RI_DocumentMapperController {
         public Boolean esignRequested { get; set; }
 
         /**
+         * @description Whether the document should be requested from the customer
+         */
+        public Boolean isCustomerFacing { get; set; }
+
+        /**
          * @description Constructor to initialize the DTO with a `Document_Mapper__c` record.
          *
          * @param record Document_Mapper__c record to map data from.
@@ -41,6 +46,7 @@ public with sharing class RI_DocumentMapperController {
             this.gencode = record.VDocs_GenCode__c;
             this.description = record.Description__c;
             this.esignRequested = record.Esign_Requested__c;
+            this.isCustomerFacing = record.Customer_Facing__c;
         }
     }
 

@@ -1,37 +1,55 @@
+<!--
+  @description       : LWC for Account and Policy Selection in Quick Submission Flow
+  @author            : Naabin Shrestha
+  @group             : Quick Submission
+  @last modified on  : 09-11-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <div class="cao-controller-container">
         <!-- Account Selection Section - Always visible -->
         <div class="account-selection-card">
             <div class="slds-card__header">
                 <h2 class="slds-card__header-title slds-text-heading_small">
-                    <lightning-icon 
-                        icon-name="utility:search" 
-                        size="small" 
+                    <lightning-icon
+                        icon-name="utility:search"
+                        size="small"
                         class="slds-m-right_x-small"
                     ></lightning-icon>
-                    Start with Account Search
+                    Start with an existing Account
                 </h2>
             </div>
             <div class="slds-card__body slds-card__body_inner">
                 <c-ri-_-account-selection-flow
                     preselected-account-id={selectedAccountId}
                     preselected-account={selectedAccount}
+                    preselected-policy-id={preselectedPolicyId}
                     onaccountselectioncomplete={handleAccountSelectionComplete}
                     onaccountselected={handleAccountSelected}
                     onaccountdeselected={handleAccountDeselected}
                     onclearduplicateinfo={handleClearDuplicateInfo}
+                    onbackclick={handleBackClick}
                 ></c-ri-_-account-selection-flow>
             </div>
         </div>
+
+        <!-- OR Divider -->
+        <template if:false={hasSelectedAccount}>
+            <div class="or-divider">
+                <div class="or-divider-line"></div>
+                <div class="or-divider-text">OR</div>
+                <div class="or-divider-line"></div>
+            </div>
+        </template>
 
         <!-- Manual Entry Form - Show when no account is selected -->
         <template if:false={hasSelectedAccount}>
             <div class="slds-card slds-m-bottom_medium">
                 <div class="slds-card__header">
                     <h2 class="slds-card__header-title slds-text-heading_small">
-                        <lightning-icon 
-                            icon-name="utility:add" 
-                            size="small" 
+                        <lightning-icon
+                            icon-name="utility:add"
+                            size="small"
                             class="slds-m-right_x-small"
                         ></lightning-icon>
                         Create New Account & Submit

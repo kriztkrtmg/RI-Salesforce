@@ -23,14 +23,14 @@
 .summary-grid {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: .5rem;
 }
 
 .info-section {
     background: #fff;
-    border-radius: 4px;
-    padding: 1rem;
+    padding: 1.5rem;
     border: 1px solid #e9ecef;
+    border-radius: var(--lwc-borderRadiusLarge, 8px);
 }
 
 .section-title {
@@ -74,11 +74,11 @@
         grid-template-columns: 1fr;
         gap: 1rem;
     }
-    
+
     .info-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .card-content {
         padding: 1rem;
     }

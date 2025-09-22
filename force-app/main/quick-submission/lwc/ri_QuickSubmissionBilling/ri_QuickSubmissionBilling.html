@@ -1,7 +1,13 @@
+<!--
+  @description       : LWC for Billing Details in Submission Flow
+  @author            : Nabin Shrestha
+  @group             : Quick Submission
+  @last modified on  : 09-05-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <form onsubmit={handleSaveAndContinue}>
         <div class="form-container">
-            <h3 class="form-title">Billing Details</h3>
             <div class="form-content">
                 <div class="left-content">
                     <div class="form-section" style="margin-bottom: 0.5rem">
@@ -269,12 +275,21 @@
         </div>
 
         <div class="bottom-navigation">
-            <template if:false={isLoading}>
-                <button class="next-button" type="submit">Continue</button>
-            </template>
-            <template if:true={isLoading}>
-                <button class="next-button" disabled>Saving...</button>
-            </template>
+            <div class="navigation-buttons">
+                <button
+                    type="button"
+                    onclick={handleBackClick}
+                    class="back-button"
+                >
+                    <span class="back-icon">◄</span> Back
+                </button>
+                <template if:false={isLoading}>
+                    <button class="next-button" type="submit">Continue</button>
+                </template>
+                <template if:true={isLoading}>
+                    <button class="next-button" disabled>Saving...</button>
+                </template>
+            </div>
         </div>
     </form>
 </template>

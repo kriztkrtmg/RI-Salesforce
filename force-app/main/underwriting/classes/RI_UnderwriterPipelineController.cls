@@ -5,18 +5,11 @@
  *   and supports filtering, pagination, and secure query construction.
  *   VRNA-7374: Enhanced ownership filtering logic - "In My Queue" shows only user's claimed submissions
  *   (excluding "Submitted" status), "Unclaimed" shows only unclaimed submissions with "Submitted" status.
+ *   Added "All" ownership filter for UW Admins to view all submissions regardless of ownership.
  */
 
 @SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_UnderwriterPipelineController {
-    // Status constants for easier maintenance
-    private static final List<String> STATUS_UNDER_REVIEW = new List<String>{ 'Reviewing' };
-    private static final List<String> STATUS_PRESENTED = new List<String>{ 'Presented' };
-    private static final List<String> STATUS_NEEDS_INFO = new List<String>{ 'Needs Info' };
-    private static final List<String> STATUS_QUOTING = new List<String>{ 'Quoting' };
-    private static final String STATUS_WON = 'Won';
-    private static final String STATUS_LOST = 'Lost';
-
     /**
      * @description
      *   Query parameter wrapper for pipeline data retrieval. Used for passing filter and pagination options from LWC.
@@ -26,7 +19,7 @@ public with sharing class RI_UnderwriterPipelineController {
         /** @description Search term to filter records by name or policy name */
         @AuraEnabled
         public String searchTerm { get; set; }
-        /** @description Ownership filter (e.g., 'myQueue', 'unclaimed') */
+        /** @description Ownership filter (e.g., 'all', 'myQueue', 'unclaimed') */
         @AuraEnabled
         public String ownership { get; set; }
         /** @description List of status values to filter records */
@@ -62,103 +55,14 @@ public with sharing class RI_UnderwriterPipelineController {
             ? (params.pageNumber - 1) * limitVal
             : 0);
 
-        List<Underwriting_Submission__c> records = runPipelineQuery(params, limitVal, offsetVal);
+        List<Underwriting_Submission__c> records = RI_UnderwriterQueryService.runPipelineQuery(
+            params,
+            limitVal,
+            offsetVal
+        );
         List<Map<String, Object>> mappedResults = RI_UnderwriterPipelineUtil.mapResults(records);
 
         return mappedResults;
-    }
-
-    /**
-     * @description
-     *   Runs the main pipeline query using either SOSL (if search term is present) or SOQL.
-     *   Handles pagination and uses secure query construction.
-     * @param params Query parameters.
-     * @param limitVal Page size limit.
-     * @param offsetVal Offset for pagination.
-     * @return List of Underwriting_Submission__c records matching the filters.
-     */
-    private static List<Underwriting_Submission__c> runPipelineQuery(
-        UnderwriterPipelineQueryParams params,
-        Integer limitVal,
-        Integer offsetVal
-    ) {
-        // Build where clauses for both search and non-search scenarios
-        RI_UnderwriterPipelineUtil.WhereClauseResult whereResult = buildWhereClauses(
-            params.searchTerm,
-            params.ownership,
-            params.statuses
-        );
-
-        // Construct the base query with all required fields
-        String baseQuery =
-            'SELECT Id, Name,' +
-            ' Policy__c, Policy__r.Name, Policy__r.VRNA__Target_Premium__c, Policy__r.VRNA__Expiration_Date__c,' +
-            ' Policy__r.VRNA__Policy_Type__c, Policy__r.VRNA__Policy_Issuing_State_picklist__c,' +
-            ' Status__c, Reason_for_Submitting_to_Underwriter__c, Policy__r.VRNA__Effective_Date__c,' +
-            ' Submitted_By__c, Submitted_By__r.Name, OwnerId, Owner.Name,' +
-            ' Policy__r.VRNA__Account__c, Policy__r.VRNA__Account__r.Name, Policy__r.VRNA__Account__r.Business_NAICS_Code__c, Policy__r.VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c' +
-            ' FROM Underwriting_Submission__c';
-
-        if (!whereResult.clauses.isEmpty()) {
-            baseQuery += ' WHERE ' + String.join(whereResult.clauses, ' AND ');
-        }
-
-        baseQuery += ' ORDER BY CreatedDate DESC LIMIT ' + limitVal + ' OFFSET ' + offsetVal;
-
-        List<Underwriting_Submission__c> result = Database.query(baseQuery);
-        return result;
-    }
-
-    /**
-     * @description
-     *   Builds the WHERE clause for dynamic SOQL based on search term, ownership, and statuses.
-     *   VRNA-7374: Enhanced ownership logic - "In My Queue" shows only user's claimed submissions
-     *   (excluding "Submitted" status), "Unclaimed" shows only unclaimed submissions with "Submitted" status.
-     *   Escapes user input to prevent SOQL injection.
-     * @param searchTerm The search string to filter by name or policy name.
-     * @param ownership The ownership filter (e.g., 'myQueue', 'unclaimed').
-     * @param statuses List of statuses to filter.
-     * @return WhereClauseResult containing the clause and bind variables.
-     */
-    private static RI_UnderwriterPipelineUtil.WhereClauseResult buildWhereClauses(
-        String searchTerm,
-        String ownership,
-        List<String> statuses
-    ) {
-        List<String> whereClauses = new List<String>();
-        Id userId = UserInfo.getUserId();
-
-        // Handle ownership-based filtering
-        if (String.isNotBlank(ownership)) {
-            if (ownership == 'myQueue') {
-                // "In My Queue" - only show user's claimed submissions (excluding "Unclaimed" status)
-                whereClauses.add('OwnerId = \'' + userId + '\'');
-                whereClauses.add('Status__c != \'Unclaimed\'');
-            } else if (ownership == 'unclaimed') {
-                // "Unclaimed" - only show unclaimed submissions with "Unclaimed" status
-                whereClauses.add('Claimed__c = false');
-                whereClauses.add('Status__c = \'Unclaimed\'');
-            }
-        } else {
-            // Default to "myQueue" when no ownership filter is selected - only show user's claimed submissions
-            whereClauses.add('(OwnerId = \'' + userId + '\' OR Status__c = \'Unclaimed\')');
-        }
-
-        // Handle status filtering
-        if (statuses != null && !statuses.isEmpty()) {
-            List<String> quotedStatuses = RI_UnderwriterPipelineUtil.quoteStatuses(statuses);
-            whereClauses.add('Status__c IN (' + String.join(quotedStatuses, ',') + ')');
-        }
-
-        // Handle search term
-        if (String.isNotBlank(searchTerm)) {
-            String safeSearchPattern = '%' + String.escapeSingleQuotes(searchTerm) + '%';
-            whereClauses.add(
-                '(Name LIKE \'' + safeSearchPattern + '\' OR Policy__r.Name LIKE \'' + safeSearchPattern + '\')'
-            );
-        }
-
-        return new RI_UnderwriterPipelineUtil.WhereClauseResult(whereClauses, new Map<String, Object>());
     }
 
     /**
@@ -189,104 +93,69 @@ public with sharing class RI_UnderwriterPipelineController {
             'needsInfo' => 0
         };
 
-        Id underwritersQueueId = getUnderwritersQueueId();
+        // Check if user has UW Admin Access
+        Boolean hasUWAdminAccess = checkUWAdminAccess();
 
-        Integer total = aggregateStatusCounts(userId, counts, underwritersQueueId);
-        counts.put('total', total);
+        if (hasUWAdminAccess) {
+            // UW Admins see counts for ALL submissions
+            Integer total = RI_UnderwriterStatusService.aggregateStatusCountsForAll(counts);
+            counts.put('total', total);
 
-        // Query for "In My Queue" - submissions owned by current user (excluding Unclaimed)
-        counts.put(
-            'myQueue',
-            [SELECT COUNT() FROM Underwriting_Submission__c WHERE OwnerId = :userId AND Status__c != 'Unclaimed']
-        );
+            // For UW Admins, "myQueue" represents ALL claimed submissions (not just current user's)
+            // This ensures the "All" count remains consistent when ownership changes
+            counts.put('myQueue', [SELECT COUNT() FROM Underwriting_Submission__c WHERE Status__c != 'Unclaimed']);
 
-        // Query for "Unclaimed" - submissions with status "Unclaimed" and Claimed__c = false
-        counts.put(
-            'openForClaim',
-            [SELECT COUNT() FROM Underwriting_Submission__c WHERE Status__c = 'Unclaimed' AND Claimed__c = FALSE]
-        );
+            // Query for "Unclaimed" - submissions with status "Unclaimed" and Claimed__c = false
+            counts.put(
+                'openForClaim',
+                [SELECT COUNT() FROM Underwriting_Submission__c WHERE Status__c = 'Unclaimed' AND Claimed__c = FALSE]
+            );
+        } else {
+            // Regular users see only their submissions + unclaimed
+            Id underwritersQueueId = RI_UnderwriterStatusService.getUnderwritersQueueId();
+            Integer total = RI_UnderwriterStatusService.aggregateStatusCounts(userId, counts, underwritersQueueId);
+            counts.put('total', total);
+
+            // Query for "In My Queue" - submissions owned by current user (excluding Unclaimed)
+            counts.put(
+                'myQueue',
+                [SELECT COUNT() FROM Underwriting_Submission__c WHERE OwnerId = :userId AND Status__c != 'Unclaimed']
+            );
+
+            // Query for "Unclaimed" - submissions with status "Unclaimed" and Claimed__c = false
+            counts.put(
+                'openForClaim',
+                [SELECT COUNT() FROM Underwriting_Submission__c WHERE Status__c = 'Unclaimed' AND Claimed__c = FALSE]
+            );
+        }
 
         return counts;
     }
 
     /**
      * @description
-     *   Gets the ID of the RNG_Underwriters_Queue group.
-     *   @return The ID of the RNG_Underwriters_Queue group.
+     *   Checks if the current user has UW Admin Access permission.
+     * @return Boolean indicating if user has UW Admin Access.
      */
-    private static Id getUnderwritersQueueId() {
-        if (!Schema.sObjectType.Group.isAccessible()) {
-            return null;
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    @AuraEnabled
+    public static Boolean checkUWAdminAccess() {
+        try {
+            List<PermissionSetAssignment> assignments = [
+                SELECT Id
+                FROM PermissionSetAssignment
+                WHERE
+                    AssigneeId = :UserInfo.getUserId()
+                    AND PermissionSet.Name = 'RNG_UW_Admin_Access'
+                    AND IsActive = TRUE
+                LIMIT 1
+            ];
+            return !assignments.isEmpty();
+        } catch (Exception e) {
+            // Log error for troubleshooting but avoid debug statements for performance
+            // Error details: ' + e.getMessage()
+            return false;
         }
-        List<Group> underwritersQueue = [
-            SELECT Id
-            FROM Group
-            WHERE Name = 'RNG_Underwriters_Queue' AND Type = 'Queue'
-            LIMIT 1
-        ];
-        if (!underwritersQueue.isEmpty()) {
-            return underwritersQueue[0].Id;
-        }
-        // If queue not found, return null (this will cause the query to fail gracefully)
-        return null;
-    }
-
-    /**
-     * @description
-     *   Aggregates status counts for the current user's pipeline.
-     *   Counts submissions owned by the user and unclaimed submissions in the queue.
-     * @param userId The current user's Id.
-     * @param counts The map to update with status counts.
-     * @param underwritersQueueId The ID of the underwriters queue.
-     * @return The total count of records.
-     */
-    private static Integer aggregateStatusCounts(Id userId, Map<String, Integer> counts, Id underwritersQueueId) {
-        // CRUD check for query
-        if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
-            RI_ExceptionUtils.throwAuraHandledException(
-                'You do not have permission to access Underwriting Submissions.'
-            );
-        }
-
-        // Query for submissions owned by current user (claimed) OR unclaimed submissions in queue
-        AggregateResult[] allResults = [
-            SELECT Status__c, COUNT(Id) cnt
-            FROM Underwriting_Submission__c
-            WHERE
-                (OwnerId = :userId
-                AND Status__c != 'Unclaimed')
-                OR (OwnerId = :underwritersQueueId
-                AND Status__c = 'Unclaimed')
-            GROUP BY Status__c
-        ];
-
-        Integer total = 0;
-        for (AggregateResult ar : allResults) {
-            String status = (String) ar.get('Status__c');
-            Integer cnt = (Integer) ar.get('cnt');
-            total += cnt;
-
-            // Status-based counts are independent of ownership
-            if (STATUS_UNDER_REVIEW.contains(status)) {
-                counts.put('underReview', counts.get('underReview') + cnt);
-            }
-            if (STATUS_QUOTING.contains(status)) {
-                counts.put('quoting', counts.get('quoting') + cnt);
-            }
-            if (status == STATUS_WON) {
-                counts.put('won', counts.get('won') + cnt);
-            }
-            if (status == STATUS_LOST) {
-                counts.put('lost', counts.get('lost') + cnt);
-            }
-            if (STATUS_PRESENTED.contains(status)) {
-                counts.put('presented', counts.get('presented') + cnt);
-            }
-            if (STATUS_NEEDS_INFO.contains(status)) {
-                counts.put('needsInfo', counts.get('needsInfo') + cnt);
-            }
-        }
-        return total;
     }
 
     /**
@@ -301,6 +170,13 @@ public with sharing class RI_UnderwriterPipelineController {
         RI_UnderwriterPipelineUtil.checkFLS();
         RI_UnderwriterPipelineUtil.checkUpdateFLS();
         try {
+            // CRUD check for query
+            if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
+                RI_ExceptionUtils.throwAuraHandledException(
+                    'You do not have permission to access Underwriting Submissions.'
+                );
+            }
+
             Underwriting_Submission__c rec = [
                 SELECT OwnerId, Owner.Name, Claimed__c, Status__c
                 FROM Underwriting_Submission__c
@@ -309,6 +185,10 @@ public with sharing class RI_UnderwriterPipelineController {
             ];
 
             // Get the queue ID
+            if (!Schema.sObjectType.Group.isAccessible()) {
+                RI_ExceptionUtils.throwAuraHandledException('You do not have permission to access Group records.');
+            }
+
             Id queueId = [
                 SELECT Id
                 FROM Group

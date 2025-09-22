@@ -1,3 +1,14 @@
+.login-status-badge {
+  display: block;
+  width: 160px;
+  margin: 6px 0 0 12px;
+  text-align: center;
+  border-radius: 16px;
+}
+
+.carrier-header-row .external-link {
+  margin-left: 8px;
+}
 .custom-card {
     background: #fff;
     border-radius: 16px;

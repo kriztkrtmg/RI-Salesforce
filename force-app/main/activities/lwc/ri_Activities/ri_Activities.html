@@ -3,8 +3,8 @@
                        including Notes, Emails, Calls, Docs, Document tabs.
   @author            : Binod Mishra
   @group             : Activities Management
-  @last modified on  : 07-08-2025
-  @last modified by  : Arijeet
+  @last modified on  : 09-18-2025
+  @last modified by  : Sankalpa KC
 -->
 <template>
     <lightning-card>
@@ -19,7 +19,7 @@
                 <template if:true={showEmailTab}>
                     <lightning-tab icon-name="standard:email_chatter" label="Email">
                         <div class="tab-content-wrapper">
-                            <c-ri-_-email record-id={recordId}></c-ri-_-email>
+                            <c-ri-_-email record-id={recordId} object-api-name={objectApiName}></c-ri-_-email>
                         </div>
                     </lightning-tab>
                 </template>
@@ -114,6 +114,16 @@
                                 record-id={recordId}
                                 object-api-name={objectApiName}
                             ></c-ri-_-task>
+                        </div>
+                    </lightning-tab>
+                </template>
+                <template if:true={showEventTab}>
+                    <lightning-tab icon-name="standard:event" label="Events">
+                        <div class="tab-content-wrapper">
+                            <c-ri-_-event
+                                record-id={recordId}
+                                object-api-name={objectApiName}
+                            ></c-ri-_-event>
                         </div>
                     </lightning-tab>
                 </template>
