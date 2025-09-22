@@ -14,7 +14,8 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         effectiveDate: '',
         expirationDate: '',
         policyBoundDate: '',
-        premium: ''
+        premium: '',
+        house: false
     };
 
     @api
@@ -117,7 +118,8 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
                 expirationDate: formatDate(this.selectedPolicyData.VRNA__Expiration_Date__c),
                 policyBoundDate: formatDate(this.selectedPolicyData.Date_Bound__c),
                 policyNumber: this.selectedPolicyData.VRNA__Policy_Number__c || '',
-                premium: this.selectedPolicyData.VRNA__Initial_Premium_Amount__c || ''
+                premium: this.selectedPolicyData.VRNA__Initial_Premium_Amount__c || '',
+                house: this.selectedPolicyData.VRNA__House__c || false
             };
 
             // If the selected policy doesn't have a carrier value, explicitly clear the carrier field
@@ -136,7 +138,8 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
                 expirationDate: '',
                 policyBoundDate: '',
                 policyNumber: '',
-                premium: ''
+                premium: '',
+                house: false
             };
             
             this.forceResetCarrierField();
