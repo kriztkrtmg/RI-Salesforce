@@ -319,8 +319,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 this.showToast('Success', 'Automation stopped successfully!', 'success');
             }
             
-            // Refresh the automation list and counts
-            await this.loadAllAutomations(false);
+            // Update only this specific automation
+            this.updateSingleAutomationStatus(automationId, newState);
         } catch (error) {
             // Revert the toggle state on error
             event.target.checked = !newState;
@@ -328,6 +328,61 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.showToast('Error', error.body?.message || error.message || 'Failed to toggle automation', 'error');
         } finally {
             this.loadingAutomationId = null;
+        }
+    }
+
+    // Update single automation status and record count
+    updateSingleAutomationStatus(automationId, newState) {
+        // Update the automation status in both arrays
+        this.updateAutomationInArray(this.allAutomations, automationId, newState);
+        this.updateAutomationInArray(this.filteredAutomations, automationId, newState);
+        
+        // Load record count ONLY when toggled ON (activated)
+        if (newState) {
+            this.loadSingleAutomationRecordCount(automationId);
+        } else {
+            // When toggled OFF (deactivated), just set count to 0 without API call
+            this.updateAutomationRecordCount(automationId, 0, true);
+        }
+    }
+
+    // Update automation in array
+    updateAutomationInArray(automations, automationId, newState) {
+        const automation = automations.find(automation => automation.Id === automationId);
+        if (automation) {
+            automation.Is_Active__c = newState;
+        }
+    }
+
+    // Load record count for single automation
+    async loadSingleAutomationRecordCount(automationId) {
+        try {
+            const automationIds = [automationId];
+            const result = await getAutomationRecordCountsForSection({ automationIds });
+            if (result && result.length > 0) {
+                const recordCount = result[0].recordCount;
+                this.updateAutomationRecordCount(automationId, recordCount, true);
+            }
+        } catch (error) {
+            console.error('Error loading single automation record count:', error);
+            this.updateAutomationRecordCount(automationId, 0, true);
+        }
+    }
+
+    // Update automation record count
+    updateAutomationRecordCount(automationId, recordCount, recordCountLoaded = true) {
+        // Update in allAutomations array
+        const allAutomation = this.allAutomations.find(automation => automation.Id === automationId);
+        if (allAutomation) {
+            allAutomation.recordCount = recordCount;
+            allAutomation.recordCountLoaded = recordCountLoaded;
+        }
+
+        // Update in filteredAutomations array
+        const filteredAutomation = this.filteredAutomations.find(automation => automation.Id === automationId);
+        if (filteredAutomation) {
+            filteredAutomation.recordCount = recordCount;
+            filteredAutomation.recordCountLoaded = recordCountLoaded;
         }
     }
 
@@ -453,7 +508,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         try {
             await startAutomation({ automationId });
             this.showToast('Success', 'Automation started successfully!', 'success');
-            await this.loadAllAutomations(false);
+            this.updateSingleAutomationStatus(automationId, true);
         } catch (error) {
             this.showToast('Error', error.body?.message || 'Failed to start automation', 'error');
         } finally {
@@ -474,7 +529,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         try {
             await stopAutomation({ automationId });
             this.showToast('Success', 'Automation stopped successfully!', 'success');
-            await this.loadAllAutomations(false);
         } catch (error) {
             this.showToast('Error', error.body?.message || 'Failed to stop automation', 'error');
         } finally {
