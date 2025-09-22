@@ -29,6 +29,7 @@ export default class RiDocumentUploader extends LightningElement {
 
     @api showUploadedDocuments = false;
     @api showErrorAndOmmissionToggle = false;
+    @api showShareWithAgentToggle = false;
     @api isMultiple = false;
     @api isUploadRequired = false;
     @api isErrorAndOmissionChecked = false;
@@ -47,6 +48,11 @@ export default class RiDocumentUploader extends LightningElement {
     // Detect if we're in UW context
     get isUnderwritingSubmission() {
         return this.objectApiName === 'Underwriting_Submission__c';
+    }
+
+    // Dynamic upload button label
+    get uploadButtonLabel() {
+        return this.isUploading ? 'Uploading...' : 'Upload';
     }
 
     // Get the unified sharing setting from parent component
@@ -90,8 +96,6 @@ export default class RiDocumentUploader extends LightningElement {
         // Clear error when document type is selected
         if (this.documentType && this.documentType !== '') {
             this.fileError = '';
-            // Update document type for all selected files
-            this.updateDocumentTypeForFiles();
         }
     }
 
@@ -136,6 +140,7 @@ export default class RiDocumentUploader extends LightningElement {
             this.selectedFiles = [];
             this.documentType = ''; // Clear the main document type field
             this.fileNotes = ''; // Clear the file notes field
+            this.shareDocumentWithAgent = false; // Reset the Share with Agent toggle
             await this.loadExistingDocuments();
             return Promise.resolve();
         } catch (error) {
@@ -363,6 +368,10 @@ export default class RiDocumentUploader extends LightningElement {
         this.isErrorAndOmissionChecked = event.target.checked;
     }
 
+    handleShareWithAgentToggle(event) {
+        this.shareDocumentWithAgent = event.target.checked;
+    }
+
     handleCreateEvent(fileName, documentId) {
 		const eventData = {
 			whatId: this.recordId,
@@ -423,15 +432,5 @@ export default class RiDocumentUploader extends LightningElement {
     @api
     checkIfHasFiles() {
         return this.selectedFiles && this.selectedFiles.length > 0;
-    }
-
-    updateDocumentTypeForFiles() {
-        if (this.selectedFiles && this.selectedFiles.length > 0) {
-            this.selectedFiles = this.selectedFiles.map(file => ({
-                ...file,
-                documentType: this.documentType || '',
-                documentTypeLabel: this.getDocumentTypeLabel(this.documentType)
-            }));
-        }
     }
 }
