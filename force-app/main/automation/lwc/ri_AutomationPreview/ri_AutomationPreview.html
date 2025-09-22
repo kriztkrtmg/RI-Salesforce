@@ -74,12 +74,7 @@
                                     </div>
                                     <div class="task-info-item">
                                         <strong>Due Date:</strong>
-                                        <template if:true={taskDueDateValue}>
-                                            <span>{taskDueDateValue}</span>
-                                        </template>
-                                        <template if:false={taskDueDateValue}>
-                                            <span>{taskDueDateLiteral}</span>
-                                        </template>
+                                        <span>{computedTaskDueDate}</span>
                                     </div>
                                 </div>
                                 <template if:true={taskDescription}>

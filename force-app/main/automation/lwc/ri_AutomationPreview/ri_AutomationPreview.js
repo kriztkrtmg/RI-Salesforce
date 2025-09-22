@@ -126,6 +126,36 @@ export default class RI_AutomationPreview extends LightningElement {
         return this.taskAutomation ? this.taskAutomation.Due_Date_Literal__c : '';
     }
 
+    get taskDynamicDays() {
+        return this.taskAutomation ? this.taskAutomation.Dynamic_Days__c : null;
+    }
+
+    get computedTaskDueDate() {
+        // If there's a specific due date value, show it
+        if (this.taskDueDateValue) {
+            return this.taskDueDateValue;
+        }
+        
+        // If there's no due date value, show literal + dynamic days
+        if (this.taskDueDateLiteral) {
+            let displayText = this.taskDueDateLiteral;
+            
+            // Add dynamic days if available
+            if (this.taskDynamicDays !== null && this.taskDynamicDays !== undefined) {
+                const dynamicDays = this.taskDynamicDays;
+                if (dynamicDays > 0) {
+                    displayText += ` + ${dynamicDays} days`;
+                } else if (dynamicDays < 0) {
+                    displayText += ` ${dynamicDays} days`; // Negative already has the minus sign
+                }
+            }
+            
+            return displayText;
+        }
+        
+        return 'No due date set';
+    }
+
     // SMS properties
     get smsTemplateName() {
         return this.smsAutomation ? this.smsAutomation.SMS_Template__c : '';
