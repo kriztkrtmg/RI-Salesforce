@@ -32,7 +32,7 @@ public class RI_UnderwriterPipelineUtil {
             'Name',
             'Policy__c',
             'Status__c',
-            'Reason_for_Submitting_to_Underwriter__c',
+            'Submission_Reason__c',
             'Submitted_By__c',
             'OwnerId'
         };

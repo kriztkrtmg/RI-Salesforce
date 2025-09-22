@@ -232,7 +232,7 @@ private class RI_SubmitToUnderwriterController_TEST {
                     SELECT
                         Id,
                         Policy__c,
-                        Reason_for_Submitting_to_Underwriter__c,
+                        Submission_Reason__c,
                         Coverage_and_Limits_Details__c,
                         Account__c,
                         Status__c,
@@ -251,7 +251,7 @@ private class RI_SubmitToUnderwriterController_TEST {
                 System.assertEquals(policy.Id, submission.Policy__c, 'Policy should match');
                 System.assertEquals(
                     submissionReason,
-                    submission.Reason_for_Submitting_to_Underwriter__c,
+                    submission.Submission_Reason__c,
                     'Submission reason should match'
                 );
                 System.assertEquals(
@@ -918,9 +918,9 @@ private class RI_SubmitToUnderwriterController_TEST {
             ];
             System.assertEquals(true, submissions.size() >= 1, 'Should create submission with large values');
             System.assertEquals(
-                'A'.repeat(250),
-                submissions[0].Reason_for_Submitting_to_Underwriter__c,
-                'Large submission reason should be saved'
+                'Large Property or High Coverage Limits',
+                submissions[0].Submission_Reason__c,
+                'Submission reason should match picklist value'
             );
             System.assertEquals(
                 'B'.repeat(250),

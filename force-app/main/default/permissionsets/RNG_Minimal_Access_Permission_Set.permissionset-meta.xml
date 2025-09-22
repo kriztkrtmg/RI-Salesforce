@@ -1747,6 +1747,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Underwriting_Submission__c.Submission_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Underwriting_Submission__c.Rejected_Missing_Information_At__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8043,6 +8048,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Underwriting_Submission__c.Reason_for_Submitting_to_Underwriter__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Underwriting_Submission__c.Submission_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

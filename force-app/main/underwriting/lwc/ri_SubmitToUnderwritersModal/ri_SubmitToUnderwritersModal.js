@@ -57,7 +57,21 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   federalTaxID = '';
   dateBusinessStarted = '';
   submissionId = null;
-  @wire(CurrentPageReference) pageRef; // what’s in the URL/state
+  @wire(CurrentPageReference) pageRef; // what's in the URL/state
+
+  // Picklist options for submission reason
+  submissionReasonOptions = [
+    { label: 'High Risk Business Type', value: 'High Risk Business Type' },
+    { label: 'Large Property or High Coverage Limits', value: 'Large Property or High Coverage Limits' },
+    { label: 'Loss History Concerns', value: 'Loss History Concerns' },
+    { label: 'New Business / New Venture', value: 'New Business / New Venture' },
+    { label: 'Special Coverage Needed', value: 'Special Coverage Needed' },
+    { label: 'Location Concerns', value: 'Location Concerns' },
+    { label: 'Unusual Operations', value: 'Unusual Operations' },
+    { label: 'Pricing / Terms Negotiation', value: 'Pricing / Terms Negotiation' },
+    { label: 'Agent Needs Guidance', value: 'Agent Needs Guidance' },
+    { label: 'Others', value: 'Others' }
+  ];
 
   get computedRecordId() {
     // The Quick Action injection, or fallback to URL param

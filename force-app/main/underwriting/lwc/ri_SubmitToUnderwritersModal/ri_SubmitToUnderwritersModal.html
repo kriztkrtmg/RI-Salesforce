@@ -293,16 +293,18 @@
             <lightning-accordion-section name="additional" label="Additional Information">
                 <div class="slds-grid slds-wrap slds-gutters">
                     <div class="slds-col slds-size_1-of-2">
-                        <lightning-textarea
+                        <lightning-combobox
                             name="submissionReason"
                             label="Underwriter Submission Reason"
                             value={submissionReason}
+                            placeholder="Select a submission reason"
+                            options={submissionReasonOptions}
                             required
                             onchange={handleFieldChange}
-                            field-level-help="Please provide a detailed reason for submitting to underwriters"
+                            field-level-help="Please select the reason for submitting to underwriters"
                             message-when-value-missing={submissionReasonError}
                             variant={submissionReasonHasError}
-                        ></lightning-textarea>
+                        ></lightning-combobox>
                         <template if:true={submissionReasonHasError}>
                             <div
                                 class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"

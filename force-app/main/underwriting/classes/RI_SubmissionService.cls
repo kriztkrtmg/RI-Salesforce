@@ -83,7 +83,7 @@ public with sharing class RI_SubmissionService {
     private static Id createSubmissionRecord(SubmissionData submissionData) {
         Underwriting_Submission__c underwriterSubmission = new Underwriting_Submission__c(
             Policy__c = submissionData.policyId,
-            Reason_for_Submitting_to_Underwriter__c = submissionData.submissionReason,
+            Submission_Reason__c = submissionData.submissionReason,
             Coverage_and_Limits_Details__c = submissionData.coverageLimits,
             Account__c = submissionData.accountId,
             Status__c = 'Unclaimed',

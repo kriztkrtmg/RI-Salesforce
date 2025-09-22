@@ -25,7 +25,7 @@ public with sharing class RI_UnderwritingTestUtility {
         submission.Policy__c = policyId;
         submission.Claimed__c = true; // Set claimed to true to avoid validation rule
         submission.Status__c = 'Reviewing'; // Set status to avoid validation issues
-        submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
+        submission.Submission_Reason__c = 'Agent Needs Guidance';
         submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
 
         if (String.isNotBlank(email)) {
@@ -94,7 +94,7 @@ public with sharing class RI_UnderwritingTestUtility {
         submission.Status__c = status;
         submission.OwnerId = ownerId;
         submission.Claimed__c = claimed;
-        submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
+        submission.Submission_Reason__c = 'Agent Needs Guidance';
         submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
         return submission;
     }
@@ -111,7 +111,7 @@ public with sharing class RI_UnderwritingTestUtility {
         submission.Policy__c = policyId;
         submission.Status__c = status;
         submission.Claimed__c = true; // Default to claimed to avoid validation issues
-        submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
+        submission.Submission_Reason__c = 'Agent Needs Guidance';
         submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
         return submission;
     }
