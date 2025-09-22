@@ -224,14 +224,6 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Reason_for_Submitting_to_Underwriter__c</fieldItem>
-                <identifier>RecordReason_for_Submitting_to_Underwriter_cField</identifier>
-            </fieldInstance>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Submission_Reason__c</fieldItem>
                 <identifier>RecordSubmission_Reason_cField</identifier>
             </fieldInstance>
