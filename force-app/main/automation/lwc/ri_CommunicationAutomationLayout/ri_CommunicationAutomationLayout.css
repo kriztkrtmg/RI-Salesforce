@@ -5,6 +5,17 @@
     overflow-x: hidden;
 }
 
+/* Clickable record count styling */
+.record-count-clickable {
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.record-count-clickable:hover {
+    color: #0176d3 !important;
+    text-decoration: underline;
+}
+
 /* Custom scrollbar styling */
 .scrollable-column::-webkit-scrollbar {
     width: 8px;

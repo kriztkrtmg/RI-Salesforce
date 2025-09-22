@@ -12,7 +12,7 @@ import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleControl
 
 // Dashboard operations
 import getAutomationRecords from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecords';
-import getAutomationRecordCounts from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCounts';
+import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
 import getAutomationSummaryCounts from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationSummaryCounts';
 
 // Import field reference
@@ -36,6 +36,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     @track searchTerm = '';
     @track selectedFilters = [];
     @track automationRecordCounts = new Map();
+    @track loadedSections = new Set(); // Track which lifecycle sections have been loaded
+    @track loadingSections = new Set(); // Track which sections are currently loading
     
     // Records modal state
     @track showRecordsModal = false;
@@ -94,6 +96,22 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         this.recordsModalAutomationName = '';
         this.recordsList = [];
     }
+
+    // Handle lifecycle section expansion to load record counts
+    handleSectionToggle(event) {
+        // The event.detail contains openSections array
+        if (event.detail && event.detail.openSections) {
+            const openSections = event.detail.openSections;
+            
+            // Check each open section
+            openSections.forEach(sectionName => {
+                if (sectionName && !this.loadedSections.has(sectionName)) {
+                    this.loadRecordCountsForSection(sectionName);
+                }
+            });
+        }
+    }
+
 
     get automationStatusClass() {
         return this.selectedAutomation?.Is_Active__c ? 'status-active' : 'status-inactive';
@@ -589,29 +607,114 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         }
     }
 
-    // Load record counts
+    // Load record counts (summary only - lazy load section counts)
     async loadRecordCounts() {
         try {
             const summaryCounts = await getAutomationSummaryCounts();
             this.automationRecordCounts = new Map(Object.entries(summaryCounts));
             
-            // Also load individual automation record counts
-            const individualCounts = await getAutomationRecordCounts();
-            if (Array.isArray(individualCounts)) {
-                // Update the automations with their record counts
-                this.allAutomations = this.allAutomations.map(automation => {
-                    const countData = individualCounts.find(count => count.automationId === automation.Id);
-                    return {
-                        ...automation,
-                        recordCount: countData ? countData.recordCount : 0
-                    };
-                });
-                this.filterAutomations();
-            }
+            // Initialize automations with placeholder record counts (will be loaded when section expands)
+            this.allAutomations = this.allAutomations.map(automation => ({
+                ...automation,
+                recordCount: '-', // Placeholder text
+                recordCountLoaded: false // Track if count has been loaded
+            }));
+            this.filterAutomations();
         } catch (error) {
             console.error('Error loading record counts:', error);
             this.automationRecordCounts = new Map();
         }
+    }
+
+    // Load record counts for a specific lifecycle section
+    async loadRecordCountsForSection(sectionName) {
+        try {            
+            // Check if already loading or loaded
+            if (this.loadingSections.has(sectionName) || this.loadedSections.has(sectionName)) {
+                return;
+            }
+
+            // Mark as loading
+            this.loadingSections.add(sectionName);
+            
+            // Get automation IDs for this section
+            const automationIds = this.getAutomationIdsForSection(sectionName);
+            
+            if (automationIds.length === 0) {
+                this.loadingSections.delete(sectionName);
+                return;
+            }
+
+            // Update UI to show loading state for this section
+            this.updateSectionRecordCounts(automationIds, 'Loading...');
+
+            // Load record counts for this section
+            const sectionCounts = await getAutomationRecordCountsForSection({ automationIds });
+            
+            // Update the automations with their record counts
+            sectionCounts.forEach(countWrapper => {
+                this.updateAutomationRecordCount(countWrapper.automationId, countWrapper.recordCount, true);
+            });
+            
+            // Mark section as loaded
+            this.loadedSections.add(sectionName);
+            this.loadingSections.delete(sectionName);
+        } catch (error) {
+            console.error('Error loading record counts for section:', error);
+            // Update section to show error state
+            const automationIds = this.getAutomationIdsForSection(sectionName);
+            this.updateSectionRecordCounts(automationIds, 'Error');
+            this.loadingSections.delete(sectionName);
+        }
+    }
+
+    // Get automation IDs for a specific lifecycle section
+    getAutomationIdsForSection(sectionName) {
+        
+        const filteredAutomations = this.allAutomations.filter(automation => {
+            const automationSection = this.getAutomationSection(automation);
+            console.log('Automation:', automation.Name, 'Section:', automationSection, 'Matches:', automationSection === sectionName);
+            return automationSection === sectionName;
+        });
+        
+        const automationIds = filteredAutomations.map(automation => automation.Id);
+        return automationIds;
+    }
+
+    // Determine which section an automation belongs to based on lifecycle stage
+    getAutomationSection(automation) {
+        // Use the same logic as groupedAutomations getter
+        return automation.Lifecycle_Stage__c || 'Other';
+    }
+
+    // Update record counts for all automations in a section
+    updateSectionRecordCounts(automationIds, count) {
+        this.allAutomations = this.allAutomations.map(automation => {
+            if (automationIds.includes(automation.Id)) {
+                return {
+                    ...automation,
+                    recordCount: count,
+                    recordCountLoaded: count !== 'Loading...'
+                };
+            }
+            return automation;
+        });
+        this.filterAutomations();
+    }
+
+    // Helper method to update automation record count in the UI
+    updateAutomationRecordCount(automationId, count, isLoaded = false) {
+        this.allAutomations = this.allAutomations.map(automation => {
+            if (automation.Id === automationId) {
+                return {
+                    ...automation,
+                    recordCount: count,
+                    recordCountLoaded: isLoaded
+                };
+            }
+            return automation;
+        });
+        this.filterAutomations();
     }
 
     // Refresh record counts

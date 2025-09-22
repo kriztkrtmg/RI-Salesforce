@@ -69,66 +69,6 @@ public with sharing class RI_CommAutomationDashboardHelper {
     }
 
     /**
-     * @description Gets record counts for all automations based on their where clauses
-     * @return List<RI_CommAutomationWrapperHelper.RecordCountWrapper> List of automation record counts
-     */
-    public static List<RI_CommAutomationWrapperHelper.RecordCountWrapper> getAutomationRecordCounts() {
-        try {
-            List<RI_CommAutomationWrapperHelper.RecordCountWrapper> automationCounts = new List<RI_CommAutomationWrapperHelper.RecordCountWrapper>();
-
-            // Get all active automations with their where clauses and agent/agency filters
-            List<Communication_Automation__c> automations = [
-                SELECT Id, Name, Target_Object__c, Where_Clause__c, Is_Active__c
-                FROM Communication_Automation__c
-                WHERE Is_Active__c = TRUE
-            ];
-
-            // Pre-fetch all skipped automation records to avoid individual queries
-            Map<String, Set<String>> skippedRecordsByAutomation = getBulkSkippedAutomationRecords(automations);
-
-            for (Communication_Automation__c automation : automations) {
-                try {
-                    Integer recordCount = RI_CommunicationAutomationDataHelper.getRecordCountForAutomationOptimized(
-                        automation,
-                        skippedRecordsByAutomation.get(automation.Id)
-                    );
-                    automationCounts.add(
-                        new RI_CommAutomationWrapperHelper.RecordCountWrapper(automation.Id, recordCount)
-                    );
-                } catch (Exception e) {
-                    Logger.error(
-                        'Error getting count for automation ' + automation.Name + ' (optimized): ' + e.getMessage(),
-                        e
-                    );
-                    // Fallback to original method if optimized version fails
-                    try {
-                        Integer recordCount = RI_CommunicationAutomationDataHelper.getRecordCountForAutomation(
-                            automation
-                        );
-                        automationCounts.add(
-                            new RI_CommAutomationWrapperHelper.RecordCountWrapper(automation.Id, recordCount)
-                        );
-                    } catch (Exception fallbackError) {
-                        Logger.error(
-                            'Error getting count for automation ' +
-                                automation.Name +
-                                ' (fallback): ' +
-                                fallbackError.getMessage(),
-                            fallbackError
-                        );
-                        automationCounts.add(new RI_CommAutomationWrapperHelper.RecordCountWrapper(automation.Id, -1)); // -1 indicates error
-                    }
-                }
-            }
-
-            return automationCounts;
-        } catch (Exception e) {
-            Logger.error('Error getting automation record counts: ' + e.getMessage(), e);
-            throw new AuraHandledException('Error getting record counts: ' + e.getMessage());
-        }
-    }
-
-    /**
      * @description Gets all skipped automation records for multiple automations in a single query
      * @param automations List of automations to get skipped records for
      * @return Map<String, Set<String>> Map of automation ID to set of skipped record IDs
@@ -169,5 +109,72 @@ public with sharing class RI_CommAutomationDashboardHelper {
         }
 
         return skippedRecordsByAutomation;
+    }
+
+    /**
+     * @description Gets record counts for specific automations (for section-based lazy loading)
+     * @param automationIds List of automation IDs to get record counts for
+     * @return List<RI_CommAutomationWrapperHelper.RecordCountWrapper> List of automation record counts
+     */
+    public static List<RI_CommAutomationWrapperHelper.RecordCountWrapper> getAutomationRecordCountsForSection(
+        List<String> automationIds
+    ) {
+        try {
+            List<RI_CommAutomationWrapperHelper.RecordCountWrapper> automationCounts = new List<RI_CommAutomationWrapperHelper.RecordCountWrapper>();
+
+            if (automationIds == null || automationIds.isEmpty()) {
+                return automationCounts;
+            }
+
+            // Get automations for the specified IDs
+            List<Communication_Automation__c> automations = [
+                SELECT Id, Name, Target_Object__c, Where_Clause__c, Is_Active__c
+                FROM Communication_Automation__c
+                WHERE Id IN :automationIds
+            ];
+
+            // Pre-fetch all skipped automation records to avoid individual queries
+            Map<String, Set<String>> skippedRecordsByAutomation = getBulkSkippedAutomationRecords(automations);
+
+            for (Communication_Automation__c automation : automations) {
+                try {
+                    Integer recordCount = RI_CommunicationAutomationDataHelper.getRecordCountForAutomationOptimized(
+                        automation,
+                        skippedRecordsByAutomation.get(automation.Id)
+                    );
+                    automationCounts.add(
+                        new RI_CommAutomationWrapperHelper.RecordCountWrapper(automation.Id, recordCount)
+                    );
+                } catch (Exception e) {
+                    Logger.error(
+                        'Error getting count for automation ' + automation.Name + ' (section): ' + e.getMessage(),
+                        e
+                    );
+                    // Fallback to original method if optimized version fails
+                    try {
+                        Integer recordCount = RI_CommunicationAutomationDataHelper.getRecordCountForAutomation(
+                            automation
+                        );
+                        automationCounts.add(
+                            new RI_CommAutomationWrapperHelper.RecordCountWrapper(automation.Id, recordCount)
+                        );
+                    } catch (Exception fallbackError) {
+                        Logger.error(
+                            'Error getting count for automation ' +
+                                automation.Name +
+                                ' (section fallback): ' +
+                                fallbackError.getMessage(),
+                            fallbackError
+                        );
+                        automationCounts.add(new RI_CommAutomationWrapperHelper.RecordCountWrapper(automation.Id, -1)); // -1 indicates error
+                    }
+                }
+            }
+
+            return automationCounts;
+        } catch (Exception e) {
+            Logger.error('Error getting automation record counts for section: ' + e.getMessage(), e);
+            throw new AuraHandledException('Error getting record counts for section: ' + e.getMessage());
+        }
     }
 }

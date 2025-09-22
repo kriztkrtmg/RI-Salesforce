@@ -59,14 +59,20 @@ private class RI_CommAutomationDashboard_TEST {
     }
 
     @IsTest
-    static void testGetAutomationRecordCounts() {
+    static void testGetAutomationRecordCountsForSection() {
+        // Get the test automation ID
+        Communication_Automation__c testAutomation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+
         Test.startTest();
 
-        List<RI_CommAutomationWrapperHelper.RecordCountWrapper> result = RI_CommAutomationDashboardController.getAutomationRecordCounts();
+        List<RI_CommAutomationWrapperHelper.RecordCountWrapper> result = RI_CommAutomationDashboardController.getAutomationRecordCountsForSection(
+            new List<String>{ testAutomation.Id }
+        );
 
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return record count wrapper list');
+        System.assertEquals(1, result.size(), 'Should return one record count for the test automation');
     }
 
     @IsTest
