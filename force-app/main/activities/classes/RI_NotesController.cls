@@ -392,20 +392,29 @@ public with sharing class RI_NotesController {
             }
 
             Underwriting_Submission__c submission = [
-                SELECT Id, Policy__c
+                SELECT Id, Policy__c, Policy__r.VRNA__Account__c
                 FROM Underwriting_Submission__c
                 WHERE Id = :parentId
                 LIMIT 1
             ];
 
-            if (submission == null || submission.Policy__c == null) {
+            if (submission == null) {
                 return new Map<String, Object>{ 'Underwriting_Submission__c' => parentId };
             }
 
-            return new Map<String, Object>{
-                'Underwriting_Submission__c' => parentId,
-                'Policy__c' => submission.Policy__c
-            };
+            Map<String, Object> noteData = new Map<String, Object>{ 'Underwriting_Submission__c' => parentId };
+
+            // Add Policy relationship if available
+            if (submission.Policy__c != null) {
+                noteData.put('Policy__c', submission.Policy__c);
+            }
+
+            // Add Account relationship if available (CRITICAL for document retrieval)
+            if (submission.Policy__r != null && submission.Policy__r.VRNA__Account__c != null) {
+                noteData.put('Account__c', submission.Policy__r.VRNA__Account__c);
+            }
+
+            return noteData;
         }
     }
 

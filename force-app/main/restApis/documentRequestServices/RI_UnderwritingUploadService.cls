@@ -1,8 +1,9 @@
 /**
- * @description Service class for handling underwriting submission document upload operations
- * @author Binod
+ * @description Service class for handling underwriting submission document upload operations for RI_CustomObjectUploadFactory.cls  
+
+ * @author Sumee
  * @group Document Upload Services
- * @last modified on 06-12-2025
+ * @last modified on 22-09-2025
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_UnderwritingUploadService {
@@ -115,6 +116,11 @@ public with sharing class RI_UnderwritingUploadService {
             .withNotes(finalNotes)
             .withCabinetId('Policy')
             .withUnderwritingSubmissionId(requestBody.parentId);
+
+        // If noteId is provided, also link the document to the note
+        if (String.isNotBlank(requestBody.noteId)) {
+            builder.withNoteId(requestBody.noteId);
+        }
 
         if (shouldShareWithAgent) {
             builder.withPolicyId(underwritingSubmission.Policy__c)

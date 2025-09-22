@@ -33,6 +33,7 @@ export default class RiDocumentUploader extends LightningElement {
     @api isMultiple = false;
     @api isUploadRequired = false;
     @api isErrorAndOmissionChecked = false;
+    @api noteId; // For linking documents to notes when uploading from UW submissions
 
     @track selectedFiles = [];
     @track isLoading = false;
@@ -283,7 +284,8 @@ export default class RiDocumentUploader extends LightningElement {
                 documentType: fileData.documentType, // Use the documentType from the fileData
                 notes: fileData.notes || this.comments, // Use file-specific notes or fallback to comments
                 customDocumentTypeName: this.customDocumentTypeName,
-                shareWithAgent: this.shareDocumentWithAgent
+                shareWithAgent: this.shareDocumentWithAgent,
+                noteId: this.noteId // Include note ID for linking documents to notes
             };
 
             const uploadFileRequestMeta = await prepareUploadRequest({documentUploadRequest});

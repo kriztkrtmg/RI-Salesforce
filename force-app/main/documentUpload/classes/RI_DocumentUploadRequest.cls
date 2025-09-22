@@ -69,4 +69,10 @@ public class RI_DocumentUploadRequest {
      */
     @AuraEnabled
     public Boolean shareWithAgent { get; set; }
+
+    /**
+     * @description Note ID for linking documents to notes when uploading from UW submissions.
+     */
+    @AuraEnabled
+    public String noteId { get; set; }
 }

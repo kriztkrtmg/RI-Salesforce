@@ -327,7 +327,23 @@ export default class RI_Notes extends LightningElement {
                             // This will be used by the document uploader to set sharing metadata
                             documentUploader.shareDocumentWithAgent = this.shareWithAgent;
                             console.log('Notes component - Setting shareWithAgent on document uploader:', this.shareWithAgent);
-                            await documentUploader.uploadAllFiles();
+                            
+                            // For UW submissions
+                            if (this.isUnderwritingSubmission) {
+                                // Pass the note ID as additional metadata for document linking
+                                documentUploader.noteId = this.noteId;
+                                documentUploader.recordId = this.recordId;
+                                documentUploader.objectApiName = this.objectApiName;
+                                documentUploader.isErrorAndOmissionChecked = true;
+                                await documentUploader.uploadAllFiles();
+            
+                            } else {
+                                // For Policy pages, upload to the note record (Notes tab)
+                                documentUploader.recordId = this.noteId;
+                                documentUploader.objectApiName = this.objectApiName;
+                                documentUploader.isErrorAndOmissionChecked = true;
+                                await documentUploader.uploadAllFiles();
+                            }
                         }
                     } catch (uploadError) {
                         console.error('Error uploading documents:', uploadError);

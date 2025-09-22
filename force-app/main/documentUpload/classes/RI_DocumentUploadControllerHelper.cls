@@ -69,6 +69,7 @@ public with sharing class RI_DocumentUploadControllerHelper {
         requestBody.documentTypeLabel = request.customDocumentTypeName;
         requestBody.notes = request.notes;
         requestBody.shareWithAgent = request.shareWithAgent;
+        requestBody.noteId = request.noteId;
         return requestBody;
     }
 
