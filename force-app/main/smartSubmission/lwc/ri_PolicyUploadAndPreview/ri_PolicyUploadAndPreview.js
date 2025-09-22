@@ -155,7 +155,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         // Store file info
         this.selectedFile = file;
         this.hasFile = true;
-        this.isProcessed = false;
+        this.isProcessed = true; // Set to true immediately for iframe rendering
         
         // Create blob URL for preview
         this.fileBlobUrl = URL.createObjectURL(file);
@@ -210,6 +210,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         
         try {
             const token = await getBearerToken();
+            console.log('Token:', token);
 
             // Convert file to base64
             const base64 = await this.fileToBase64(this.selectedFile);
@@ -230,8 +231,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             formData.append('doc_type', 'POLICY_DOC');
             formData.append('user', token);
 
-
-
             // Call analyze endpoint
             const response = await fetch(this.constructApiUrl('api/v1/docuparser/analyze'), {
                 method: 'POST',
@@ -240,6 +239,8 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                 },
                 body: formData
             });
+
+            console.log('ANALYSIS Response:', JSON.stringify(response));
 
             if (!response.ok) {
                 const errorText = await response.text();
@@ -259,6 +260,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                 },
                 body: JSON.stringify(resultRequestBody)
             });
+            console.log('RESULT Response:', JSON.stringify(response2));
 
             if (!response2.ok) {
                 const errorText2 = await response2.text();
@@ -267,7 +269,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
 
             const resultResponse = await response2.json();
 
-            
             // Map the JSON response to form fields using selected LOB
             let gptResponse = resultResponse?.data?.results?.[0]?.gpt_response;
             let mappedData = {};
@@ -283,7 +284,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             this.isProcessed = true;
             
         } catch (error) {
-            console.error('Document processing error:', error);
+            console.error('Document processing error:', JSON.stringify(error));
             this.showToast('Error', 'An error occurred while processing the document. Please try again.', 'error');
         } finally {
             this.isProcessing = false;

@@ -1,3 +1,10 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 09-22-2025
+  @last modified by  : Sankalpa KC
+-->
 <template>
     <!-- Upload Area -->
     <template if:false={fileSrc}>
@@ -51,39 +58,67 @@
     <template if:true={fileSrc}>
         <template if:true={isSupported}>
             <div class="pdf-preview-container">
+                <!-- Uploading State -->
+                <template if:true={isUploading}>
+                    <div class="pdf-loading-container">
+                        <div class="pdf-loading">
+                            <lightning-spinner
+                                alternative-text="Uploading document..."
+                                size="medium"
+                                class="loading-spinner"
+                            ></lightning-spinner>
+                            <p class="loading-text">Uploading document to Salesforce...</p>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Loading State -->
+                <template if:true={isLoading}>
+                    <div class="pdf-loading-container">
+                        <div class="pdf-loading">
+                            <lightning-spinner
+                                alternative-text="Loading document..."
+                                size="medium"
+                                class="loading-spinner"
+                            ></lightning-spinner>
+                            <p class="loading-text">Loading document preview...</p>
+                        </div>
+                    </div>
+                </template>
+
                 <!-- File Preview with iframe -->
                 <template if:true={canShowFilePreview}>
                     <div class="pdf-iframe-container">
                         <iframe
-                            src={contentVersionUrl}
+                            src="/apex/PDFPreviewPage"
                             width="100%"
-                            height="600px"
+                            height="300px"
                             frameborder="0"
-                            title="PDF Preview"
                             class="pdf-iframe"
                         ></iframe>
-                                            <!-- PDF Controls -->
-                    <div class="pdf-controls">
-                        <div class="pdf-info">
-                            <span class="pdf-name">{fileMeta.name}</span>
-                            <span class="pdf-size">{formattedFileSize}</span>
+                        
+                        <!-- PDF Controls -->
+                        <div class="pdf-controls">
+                            <div class="pdf-info">
+                                <span class="pdf-name">{fileMeta.name}</span>
+                                <span class="pdf-size">{formattedFileSize}</span>
+                            </div>
+                            <div class="pdf-actions">
+                                <lightning-button
+                                    variant="neutral"
+                                    label="Reupload"
+                                    onclick={handleBackToUpload}
+                                    class="back-button"
+                                ></lightning-button>
+                                <lightning-button
+                                    variant="brand"
+                                    label={prefillButtonText}
+                                    onclick={handlePrefill}
+                                    disabled={isPrefillDisabled}
+                                    class="prefill-button"
+                                ></lightning-button>
+                            </div>
                         </div>
-                        <div class="pdf-actions">
-                            <lightning-button
-                                variant="neutral"
-                                label="Reupload"
-                                onclick={handleBackToUpload}
-                                class="back-button"
-                            ></lightning-button>
-                            <lightning-button
-                                variant="brand"
-                                label={prefillButtonText}
-                                onclick={handlePrefill}
-                                disabled={isPrefillDisabled}
-                                class="prefill-button"
-                            ></lightning-button>
-                        </div>
-                    </div>
                     </div>
                 </template>
 

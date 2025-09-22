@@ -24,6 +24,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
     set fileMeta(value) {
         this._fileMeta = value;
     }
+
     
     @api jsonPayload;
     @api accountMatches = [];
@@ -227,6 +228,36 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         if (this.fileSrc && this.isSupported && !this.contentVersionUrl && !this.isUploading && !this.uploadError) {
             this.uploadFileToContentVersion();
         }
+        
+        // Set up iframe message listener (like Briza)
+        this.setupIframeMessageListener();
+    }
+    
+    /**
+     * Set up iframe message listener for communication with PDFPreviewPage
+     */
+    setupIframeMessageListener() {
+        if (this._messageListenerSetup) return;
+        
+        window.addEventListener('message', (event) => {
+            // Only accept messages from the same origin (like Briza does)
+            if (!event.origin.startsWith('https://renegadeinsurancellc')) {
+                return;
+            }
+            
+            if (event.data && event.data.type === 'pdf-preview-ready') {
+                // Iframe is ready, send the preview URL
+                const iframe = this.template.querySelector('.pdf-iframe');
+                if (iframe && this.contentVersionUrl) {
+                    iframe.contentWindow.postMessage({
+                        type: 'load-document',
+                        payload: { previewUrl: this.contentVersionUrl }
+                    }, '*');
+                }
+            }
+        });
+        
+        this._messageListenerSetup = true;
     }
     
     /**
@@ -287,6 +318,11 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             
             // Set the preview URL immediately to show the document
             this.contentVersionUrl = previewUrl;
+            
+            // Send the URL via event like Briza does
+            this.dispatchEvent(new CustomEvent('previewurlready', {
+                detail: { previewUrl: previewUrl }
+            }));
             
             // Notify parent that preview is ready
             this.dispatchEvent(new CustomEvent('previewready'));
