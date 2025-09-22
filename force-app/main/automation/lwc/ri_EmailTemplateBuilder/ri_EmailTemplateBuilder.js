@@ -42,6 +42,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     @track collapsedCategories = new Set(); // Track which categories are collapsed
     @track isDraggingMergeField = false; // Track if we're currently dragging a merge field
     @track searchTerm = ''; // Track search term for merge fields
+    dropPosition = null; // Store the drop position for merge field insertion
+    lastCursorPosition = null; // Store the last cursor position in the editor
     
     // Rich text editor state
     @track editorState = {
@@ -385,11 +387,36 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         event.currentTarget.classList.add('drag-over');
     }
 
+    handleEditorClick(event) {
+        // Store the current cursor position when user clicks in the editor
+        const selection = window.getSelection();
+        if (selection.rangeCount > 0) {
+            this.lastCursorPosition = selection.getRangeAt(0).cloneRange();
+        }
+    }
+
+    handleEditorKeyUp(event) {
+        // Store the current cursor position when user types in the editor
+        const selection = window.getSelection();
+        if (selection.rangeCount > 0) {
+            this.lastCursorPosition = selection.getRangeAt(0).cloneRange();
+        }
+    }
+
     handleDrop(event) {
         event.preventDefault();
         event.currentTarget.classList.remove('drag-over');
         
         const fieldData = JSON.parse(event.dataTransfer.getData('text/plain'));
+        
+        // Try to capture the drop position, but fall back to last cursor position
+        this.captureDropPosition(event);
+        
+        // If we couldn't capture the drop position, use the last cursor position
+        if (!this.dropPosition && this.lastCursorPosition) {
+            this.dropPosition = this.lastCursorPosition.cloneRange();
+        }
+        
         this.insertMergeField(fieldData);
         
         // Remove dragging class from all merge field items
@@ -474,17 +501,144 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         }
     }
 
+    captureDropPosition(event) {
+        const editor = this.template.querySelector('.rich-text-editor');
+        if (!editor) return;
+
+        // Get the drop coordinates
+        const x = event.clientX;
+        const y = event.clientY;
+
+        // Try multiple methods to get the cursor position
+        let range = null;
+
+        // Method 1: Use caretRangeFromPoint (WebKit browsers)
+        if (document.caretRangeFromPoint) {
+            try {
+                range = document.caretRangeFromPoint(x, y);
+                if (range && !editor.contains(range.commonAncestorContainer)) {
+                    range = null;
+                }
+            } catch (e) {
+                range = null;
+            }
+        }
+
+        // Method 2: Use caretPositionFromPoint (Firefox)
+        if (!range && document.caretPositionFromPoint) {
+            try {
+                const caretPos = document.caretPositionFromPoint(x, y);
+                if (caretPos && caretPos.offsetNode) {
+                    range = document.createRange();
+                    range.setStart(caretPos.offsetNode, caretPos.offset);
+                    range.collapse(true);
+                    if (!editor.contains(range.commonAncestorContainer)) {
+                        range = null;
+                    }
+                }
+            } catch (e) {
+                range = null;
+            }
+        }
+
+        // Method 3: Manual calculation using elementFromPoint
+        if (!range) {
+            const elementAtPoint = document.elementFromPoint(x, y);
+            if (elementAtPoint && editor.contains(elementAtPoint)) {
+                // Find the text node at the drop position
+                const textNode = this.findTextNodeAtPoint(editor, x, y);
+                if (textNode) {
+                    range = document.createRange();
+                    range.setStart(textNode.node, textNode.offset);
+                    range.collapse(true);
+                }
+            }
+        }
+
+        // Store the range if we found a valid position
+        if (range) {
+            console.log('Captured drop position successfully');
+            this.dropPosition = range;
+        } else {
+            console.log('Could not capture drop position');
+        }
+    }
+
+    findTextNodeAtPoint(element, x, y) {
+        const walker = document.createTreeWalker(
+            element,
+            NodeFilter.SHOW_TEXT,
+            null,
+            false
+        );
+
+        let closestNode = null;
+        let closestDistance = Infinity;
+        let closestOffset = 0;
+
+        let node;
+        while (node = walker.nextNode()) {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const rect = range.getBoundingClientRect();
+            
+            // Check if the point is within this text node's bounds
+            if (y >= rect.top && y <= rect.bottom && x >= rect.left && x <= rect.right) {
+                // Calculate the character offset within the text node
+                const text = node.textContent;
+                if (text.length > 0) {
+                    const charWidth = rect.width / text.length;
+                    const offset = Math.round((x - rect.left) / charWidth);
+                    return { node, offset: Math.min(Math.max(offset, 0), text.length) };
+                }
+            }
+            
+            // If not within bounds, calculate distance to find the closest node
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const distance = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2));
+            
+            if (distance < closestDistance) {
+                closestDistance = distance;
+                closestNode = node;
+                // Calculate offset based on which side of the node the point is on
+                if (x < rect.left) {
+                    closestOffset = 0;
+                } else if (x > rect.right) {
+                    closestOffset = node.textContent.length;
+                } else {
+                    const charWidth = rect.width / node.textContent.length;
+                    closestOffset = Math.round((x - rect.left) / charWidth);
+                }
+            }
+        }
+
+        if (closestNode) {
+            return { node: closestNode, offset: Math.min(Math.max(closestOffset, 0), closestNode.textContent.length) };
+        }
+        
+        return null;
+    }
+
     insertMergeField(fieldData) {
         const editor = this.template.querySelector('.rich-text-editor');
         if (!editor) return;
 
-        // Ensure the editor is focused and has a proper selection
+        // Ensure the editor is focused
         editor.focus();
 
         const selection = window.getSelection();
         let range;
         
-        if (selection.rangeCount > 0) {
+        // Use the captured drop position if available
+        if (this.dropPosition) {
+            console.log('Using drop position for merge field insertion');
+            range = this.dropPosition;
+            selection.removeAllRanges();
+            selection.addRange(range);
+            this.dropPosition = null; // Clear after use
+        } else if (selection.rangeCount > 0) {
+            console.log('Using current selection for merge field insertion');
             range = selection.getRangeAt(0);
             // Check if the selection is actually in the editor
             if (!editor.contains(range.commonAncestorContainer)) {
