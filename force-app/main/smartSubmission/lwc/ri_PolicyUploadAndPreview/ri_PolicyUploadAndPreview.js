@@ -240,7 +240,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                 body: formData
             });
 
-            console.log('ANALYSIS Response:', JSON.stringify(response));
+            console.log('analyze api response:', JSON.stringify(response));
 
             if (!response.ok) {
                 const errorText = await response.text();
@@ -260,7 +260,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                 },
                 body: JSON.stringify(resultRequestBody)
             });
-            console.log('RESULT Response:', JSON.stringify(response2));
+            console.log('result api response:', JSON.stringify(response2));
 
             if (!response2.ok) {
                 const errorText2 = await response2.text();

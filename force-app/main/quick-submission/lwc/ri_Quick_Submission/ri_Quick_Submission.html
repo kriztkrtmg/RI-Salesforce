@@ -46,18 +46,20 @@
                     <div class="form-container">
 
                         <div class="form-left">
-                            <template if:false={shouldShowDuplicateCheck}>
-                                <!-- <div class="docuparser-upload-container"> -->
-                                <c-ri-_-policy-upload-and-preview onprefill={handlePrefill}
-                                    onaccountselect={handleAccountSelect}></c-ri-_-policy-upload-and-preview>
-                                <!-- </div> -->
-                            </template>
-                            <template if:true={shouldShowDuplicateCheck}>
-                                <c-ri-_-duplicate-account-check has-duplicate={hasDuplicate}
-                                    duplicate-account={duplicateAccount} duplicate-policies={duplicatePolicies}
-                                    has-used-existing-account={hasUsedExistingAccount}
-                                    onopenaccountselection={handleOpenAccountSelection}></c-ri-_-duplicate-account-check>
-                            </template>
+                                <template if:true={shouldShowUploadComponents}>
+                                    <template if:false={shouldShowDuplicateCheck}>
+                                        <div class="docuparser-upload-container">
+                                            <c-ri-_-policy-upload-and-preview onprefill={handlePrefill}
+                                                onaccountselect={handleAccountSelect}></c-ri-_-policy-upload-and-preview>
+                                        </div>
+                                    </template>
+                                    <template if:true={shouldShowDuplicateCheck}>
+                                        <c-ri-_-duplicate-account-check has-duplicate={hasDuplicate}
+                                            duplicate-account={duplicateAccount} duplicate-policies={duplicatePolicies}
+                                            has-used-existing-account={hasUsedExistingAccount}
+                                            onopenaccountselection={handleOpenAccountSelection}></c-ri-_-duplicate-account-check>
+                                    </template>
+                                </template>
                         </div>
 
                         <template if:true={isStepCAO}>

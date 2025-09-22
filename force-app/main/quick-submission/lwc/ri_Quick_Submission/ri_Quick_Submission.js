@@ -90,6 +90,11 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         return this.hasDuplicate && !this.hasSelectedAccount && !this.hasUsedExistingAccount;
     }
 
+    get shouldShowUploadComponents() {
+        // Hide both policy upload and duplicate account check when an account is selected
+        return !this.hasSelectedAccount;
+    }
+
     handleCAOComplete(event) {
         this.account = event.detail.account;
         this.policy = event.detail.policy;

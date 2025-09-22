@@ -239,4 +239,6 @@
 .docuparser-upload-container {
     margin: 1rem;
     position: fixed;
+    min-width: 35%;
+    left:10%;
 }
