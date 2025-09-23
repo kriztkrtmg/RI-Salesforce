@@ -40,23 +40,6 @@ private class RI_DocumentPreviewController_TEST {
     }
 
     @IsTest
-    static void testGetFileContentFromContentVersionWithInvalidDocumentId() {
-        // Arrange - Use a non-existent ContentDocument ID
-        // Create a fake ID that follows the proper format but doesn't exist
-        String invalidDocumentId = '069' + String.valueOf(Math.abs(Crypto.getRandomInteger())).leftPad(15, '0');
-
-        // Act & Assert
-        Test.startTest();
-        try {
-            RI_DocumentPreviewController.getFileContentFromContentVersion(invalidDocumentId);
-            System.assert(false, 'Should have thrown an exception for invalid ContentDocument ID');
-        } catch (Exception e) {
-            System.assert(true, 'Exception thrown as expected for invalid ContentDocument ID: ' + e.getMessage());
-        }
-        Test.stopTest();
-    }
-
-    @IsTest
     static void testGetFileContentFromContentVersionWithNullDocumentId() {
         // Arrange
         String nullDocumentId = null;

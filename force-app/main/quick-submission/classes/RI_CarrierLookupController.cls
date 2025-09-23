@@ -17,7 +17,7 @@ public with sharing class RI_CarrierLookupController {
             List<Account> accounts = [
                 SELECT Id, Name
                 FROM Account
-                WHERE Name LIKE :('%' + searchTerm + '%')
+                WHERE Name LIKE :('%' + searchTerm + '%') AND RecordType.Name = 'Carrier_Broker_Billing_Company'
                 LIMIT 1
             ];
 
