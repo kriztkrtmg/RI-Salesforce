@@ -523,7 +523,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false,
 				carrierDisplay,
 				carrierPortalUrl,
-				policyNumber
+				policyNumber,
+				payMode: policy?.Pay_Mode__c || ""
 			};
 		});
 	}

@@ -116,9 +116,7 @@ export default class RenewalPipelineTable extends LightningElement {
             { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
             { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
             {
-                label: 'Expiring Premium', fieldName: 'priorExpiredPolicyPremium', type: 'currency', sortable: true, cellAttributes: {
-                    alignment: 'left'
-                }
+                label: 'Paymode', fieldName: 'payMode', type: 'text', sortable: true
             },
             {
                 label: 'Renewal Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, cellAttributes: {

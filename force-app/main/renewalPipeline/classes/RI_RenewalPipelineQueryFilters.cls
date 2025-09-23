@@ -174,6 +174,19 @@ public class RI_RenewalPipelineQueryFilters {
     }
 
     /**
+     * @description Adds paymode filter conditions to the SOQL query conditions list
+     * @param paymodeFilters List of selected paymode filter values
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addPaymodeFilters(List<String> paymodeFilters, List<String> conditions) {
+        if (isEmpty(paymodeFilters)) {
+            return;
+        }
+
+        addConditionIfNotEmpty(conditions, 'Pay_Mode__c', paymodeFilters);
+    }
+
+    /**
      * @description Helper method to check if a list is null or empty
      * @param values List to check
      * @return Boolean true if list is null or empty
