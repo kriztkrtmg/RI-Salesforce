@@ -2,11 +2,13 @@ import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getBearerToken from '@salesforce/apex/RI_SmartProposalTokenService.getBearerToken';
 import getBaseUrl from '@salesforce/apex/RI_SmartProposalTokenService.getBaseUrl';
+import getFileContentFromContentVersion from '@salesforce/apex/RI_DocumentPreviewController.getFileContentFromContentVersion';
 import { mapJsonToData } from './policyDataMapper';
 
 export default class RiPolicyUploadAndPreview extends LightningElement {
     @api maxFileSize = 15 * 1024 * 1024; // 15MB default
     @api selectedLob = 'Personal'; // Default to Personal, can be 'Personal' or 'Commercial'
+    @api recordId; // Record ID for file association
     
     @track hasFile = false;
     @track isProcessing = false;
@@ -18,6 +20,8 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
     @track jsonPayload = null;
     @track base64Data = null;
     @track baseUrl = null;
+    @track _previewInitialized = false; // Flag to track if preview has been initialized
+    @track analysisCountdown = 0; // Countdown timer for analysis
     
     /**
      * Initialize component when connected to DOM
@@ -30,6 +34,20 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             this.showToast('Error', 'Failed to initialize API configuration.', 'error');
         }
     }
+    
+    /**
+     * Lifecycle hook to initialize preview when file is uploaded
+     */
+    renderedCallback() {
+        if (this.isProcessed && this.fileMeta && this.fileMeta.documentId && !this._previewInitialized) {
+            const childComponent = this.template.querySelector('c-ri-_-document-preview');
+            if (childComponent && typeof childComponent.initializePreview === 'function') {
+                this._previewInitialized = true; // Prevent multiple calls
+                childComponent.initializePreview();
+            }
+        }
+    }
+    
     
     /**
      * Helper method to construct API URLs properly
@@ -49,12 +67,10 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         return `${cleanBaseUrl}/${cleanEndpoint}`;
     }
     
-    // Accepted file types
-    get acceptedTypes() {
-        return [
-            'application/pdf',
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-        ];
+    
+    // Get accepted formats for lightning-file-upload
+    get acceptedFormats() {
+        return ['.pdf', '.docx'];
     }
     
     // Get file icon based on file type
@@ -75,126 +91,78 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
     }
     
     /**
-     * Handle file selection via click
+     * Handle upload finished event from lightning-file-upload
      */
-    handleUploadClick(event) {
-        event.preventDefault();
-        event.stopPropagation();
-        this.template.querySelector('[data-lwc-file-input="true"]').click();
-    }
-    
-    /**
-     * Handle dropzone click
-     */
-    handleDropzoneClick(event) {
-        // Only trigger if clicking on the dropzone itself, not child elements
-        if (event.target === event.currentTarget || event.target.classList.contains('dropzone')) {
-            this.template.querySelector('[data-lwc-file-input="true"]').click();
+    handleUploadFinished(event) {
+        const uploadedFiles = event.detail.files;
+        
+        if (uploadedFiles && uploadedFiles.length > 0) {
+            const uploadedFile = uploadedFiles[0];
+            
+            // Create file metadata from uploaded file
+            this.fileMeta = {
+                name: uploadedFile.name,
+                type: this.getMimeTypeFromFileName(uploadedFile.name),
+                size: 0, // Size not available from lightning-file-upload
+                documentId: uploadedFile.documentId
+            };
+            
+            // Set file source to indicate file is ready for preview
+            this.fileBlobUrl = 'uploaded';
+            this.hasFile = true;
+            this.isProcessed = true;
+            this._previewInitialized = false; // Reset flag for new upload
+            
+            // Try to initialize preview immediately
+            this.initializeChildPreview();
+            
+            // Don't start processing yet - wait for preview to be ready
+            // The processFile() will be called from handlePreviewReady()
         }
     }
     
     /**
-     * Handle file input change
+     * Initialize child preview component
      */
-    handleFileSelect(event) {
-        const files = event.target.files;
-        if (files && files.length > 0) {
-            this.processSelectedFile(files[0]);
-        }
+    initializeChildPreview() {
+        // Use requestAnimationFrame to ensure DOM is updated
+        requestAnimationFrame(() => {
+            const childComponent = this.template.querySelector('c-ri-_-document-preview');
+            if (childComponent && typeof childComponent.initializePreview === 'function') {
+                childComponent.initializePreview();
+            } else {
+                // Try again after a short delay
+                setTimeout(() => {
+                    const retryChildComponent = this.template.querySelector('c-ri-_-document-preview');
+                    if (retryChildComponent && typeof retryChildComponent.initializePreview === 'function') {
+                        retryChildComponent.initializePreview();
+                    }
+                }, 500);
+            }
+        });
     }
     
     /**
-     * Handle drag and drop
+     * Get MIME type from file name
      */
-    handleDrop(event) {
-        event.preventDefault();
-        event.stopPropagation();
+    getMimeTypeFromFileName(fileName) {
+        const extension = fileName.split('.').pop()?.toLowerCase();
         
-        const files = event.dataTransfer.files;
-        if (files && files.length > 0) {
-            // Only process the first file
-            this.processSelectedFile(files[0]);
+        switch (extension) {
+            case 'pdf': return 'application/pdf';
+            case 'docx': return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+            case 'doc': return 'application/msword';
+            default: return 'application/octet-stream';
         }
     }
     
-    /**
-     * Handle drag over
-     */
-    handleDragOver(event) {
-        event.preventDefault();
-        event.stopPropagation();
-        event.currentTarget.classList.add('drag-over');
-    }
-    
-    /**
-     * Handle drag leave
-     */
-    handleDragLeave(event) {
-        event.preventDefault();
-        event.stopPropagation();
-        event.currentTarget.classList.remove('drag-over');
-    }
-    
-    /**
-     * Process the selected file
-     */
-    async processSelectedFile(file) {
-        // Validate file type
-        if (!this.isValidFileType(file)) {
-            this.showToast('Error', 'Please select a valid PDF or DOCX file.', 'error');
-            return;
-        }
-        
-        // Validate file size
-        if (file.size > this.maxFileSize) {
-            this.showToast('Error', `File size must be less than ${this.maxFileSize / (1024 * 1024)}MB.`, 'error');
-            return;
-        }
-        
-        // Store file info
-        this.selectedFile = file;
-        this.hasFile = true;
-        this.isProcessed = true; // Set to true immediately for iframe rendering
-        
-        // Create blob URL for preview
-        this.fileBlobUrl = URL.createObjectURL(file);
-        
-        // Store file metadata
-        this.fileMeta = {
-            name: file.name,
-            type: file.type,
-            size: file.size
-        };
-        
-        // Reset previous processing results
-        this.jsonPayload = null;
-        
-        // Automatically start processing the file
-        await this.processFile();
-    }
-    
-    /**
-     * Validate file type
-     */
-    isValidFileType(file) {
-        const fileName = file.name.toLowerCase();
-        const fileType = file.type.toLowerCase();
-        
-        // Check MIME type
-        if (this.acceptedTypes.includes(fileType)) {
-            return true;
-        }
-        
-        // Check file extension as fallback
-        return this.acceptedExtensions.some(ext => fileName.endsWith(ext));
-    }
     
     /**
      * Process the file (extracted from handleSubmit)
      */
     async processFile() {
-        if (!this.selectedFile) {
-            this.showToast('Error', 'Please select a file first.', 'error');
+        if (!this.fileMeta || !this.fileMeta.documentId) {
+            this.showToast('Error', 'No file uploaded.', 'error');
             return;
         }
         
@@ -209,20 +177,20 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             const token = await getBearerToken();
             console.log('Token:', token);
 
-            // Convert file to base64
-            const base64 = await this.fileToBase64(this.selectedFile);
-            this.base64Data = base64; // Store base64 data for preview component
+            // Get the file content from ContentVersion
+            const fileContent = await getFileContentFromContentVersion({ contentDocumentId: this.fileMeta.documentId });
+            this.base64Data = fileContent; // Store base64 data for preview component
             
             const formData = new FormData();
 
-            const byteCharacters = atob(base64);
+            const byteCharacters = atob(fileContent);
             const byteArrays = [];
             for (let i = 0; i < byteCharacters.length; i++) {
                 byteArrays.push(byteCharacters.charCodeAt(i));
             }
 
-            const blob = new Blob([new Uint8Array(byteArrays)], { type: 'application/pdf' });
-            const nativeFile = new File([blob], this.selectedFile.name, { type: 'application/pdf' });
+            const blob = new Blob([new Uint8Array(byteArrays)], { type: this.fileMeta.type });
+            const nativeFile = new File([blob], this.fileMeta.name, { type: this.fileMeta.type });
 
             formData.append('files', nativeFile);
             formData.append('doc_type', 'POLICY_DOC');
@@ -254,11 +222,41 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             
             const resultPayload = result.data[0].result_id;
 
-            // Wait 10 seconds before calling the result endpoint
+            // Set parsing state and wait 10 seconds before calling the result endpoint
             this.isParsing = true;
-            await new Promise(resolve => setTimeout(resolve, 10000));
+            this.isProcessing = true;
+            
+            // Start countdown to show progress
+            this.startAnalysisCountdown();
+            
+            // Use setTimeout instead of await to avoid blocking the UI
+            setTimeout(async () => {
+                try {
+                    await this.callResultEndpoint(resultPayload, token);
+                } catch (error) {
+                    console.error('Error in result endpoint call:', error);
+                    this.showToast('Error', 'Failed to get analysis results: ' + error.message, 'error');
+                    this.isProcessing = false;
+                    this.isParsing = false;
+                }
+            }, 10000);
+            
+            // Return early to avoid blocking the UI
+            return;
 
-            // Call result endpoint
+        } catch (error) {
+            console.error('Document processing error:', JSON.stringify(error));
+            this.showToast('Error', 'An error occurred while processing the document. Please try again.', 'error');
+            this.isProcessing = false;
+            this.isParsing = false;
+        }
+    }
+
+    /**
+     * Call the result endpoint to get analysis results
+     */
+    async callResultEndpoint(resultPayload, token) {
+        try {
             const resultRequestBody = { result_ids: [resultPayload] };
             
             const response2 = await fetch(this.constructApiUrl('api/v1/docuparser/result'), {
@@ -269,12 +267,14 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                 },
                 body: JSON.stringify(resultRequestBody)
             });
+            
             if (!response2.ok) {
                 const errorText2 = await response2.text();
                 throw new Error(`Result fetch failed: ${response2.status} - ${errorText2}`);
             }
 
             const resultResponse = await response2.json();
+            console.log('result api response:', JSON.stringify(resultResponse));
 
             // Map the JSON response to form fields using selected LOB
             let gptResponse = resultResponse?.data?.results?.[0]?.gpt_response;
@@ -286,39 +286,36 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             // Store the full result object (contains both gpt_response and normalized_json)
             this.jsonPayload = resultResponse?.data?.results?.[0];
             
-            // Set processed state - preview will show loading until ContentVersion is ready
-            this.isProcessed = true;
-            
+            // Dispatch event with the parsed data
+            this.dispatchEvent(new CustomEvent('prefilldata', {
+                detail: { data: this.jsonPayload }
+            }));
+
         } catch (error) {
-            console.error('Document processing error:', JSON.stringify(error));
-            this.showToast('Error', 'An error occurred while processing the document. Please try again.', 'error');
+            console.error('Error in result endpoint call:', error);
+            this.showToast('Error', 'Failed to get analysis results: ' + error.message, 'error');
         } finally {
             this.isProcessing = false;
             this.isParsing = false;
         }
     }
-    
+
     /**
-     * Handle submit button click (kept for backward compatibility)
+     * Start countdown timer for analysis progress
      */
-    async handleSubmit() {
-        await this.processFile();
+    startAnalysisCountdown() {
+        this.analysisCountdown = 10; // Start with 10 seconds
+        
+        const countdownInterval = setInterval(() => {
+            this.analysisCountdown--;
+            
+            if (this.analysisCountdown <= 0) {
+                clearInterval(countdownInterval);
+                this.analysisCountdown = 0;
+            }
+        }, 1000);
     }
     
-    /**
-     * Convert file to base64
-     */
-    fileToBase64(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = () => {
-                const base64 = reader.result.split(',')[1]; // Remove data URL prefix
-                resolve(base64);
-            };
-            reader.onerror = error => reject(error);
-        });
-    }
     
     
     
@@ -326,8 +323,11 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
      * Handle preview ready event from child component
      */
     handlePreviewReady(event) {
-        // Show success toast only when preview is actually ready
-        this.showToast('Success', 'Document processed and preview ready!', 'success');
+        // Show success toast when preview is ready
+        this.showToast('Success', 'Document uploaded and preview ready!', 'success');
+        
+        // Now start the API processing flow
+        this.processFile();
     }
     
     /**
@@ -381,6 +381,8 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         this.hasFile = false;
         this.selectedFile = null;
         this.jsonPayload = null;
+        this._previewInitialized = false; // Reset preview initialization flag
+        this.analysisCountdown = 0; // Reset countdown
         
         // Clean up blob URL
         if (this.fileBlobUrl) {
@@ -390,12 +392,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         
         // Reset file metadata
         this.fileMeta = null;
-        
-        // Reset file input
-        const fileInput = this.template.querySelector('[data-lwc-file-input="true"]');
-        if (fileInput) {
-            fileInput.value = '';
-        }
     }
     
     /**
@@ -406,6 +402,8 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         this.selectedFile = null;
         this.hasFile = false;
         this.isProcessed = false;
+        this._previewInitialized = false; // Reset preview initialization flag
+        this.analysisCountdown = 0; // Reset countdown
         
         // Clean up blob URL
         if (this.fileBlobUrl) {
@@ -418,48 +416,9 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         
         // Reset processing results
         this.jsonPayload = null;
-        this.accountMatches = [];
-        this.selectedAccountId = null;
-        
-        // Reset file input
-        const fileInput = this.template.querySelector('[data-lwc-file-input="true"]');
-        if (fileInput) {
-            fileInput.value = '';
-        }
     }
     
     
-    /**
-     * Handle processing result from parent component
-     * @param {Object} result - Processing result with success, payload, and accountMatches
-     */
-    @api
-    handleProcessingResult(result) {
-        this.isProcessing = false;
-        
-        if (result.success) {
-            // Store results
-            this.jsonPayload = result.payload;
-            this.accountMatches = result.accountMatches || [];
-            
-            // Set processed state
-            this.isProcessed = true;
-            
-            this.showToast('Success', 'Document processed successfully!', 'success');
-        } else {
-            this.showToast('Error', result.message || 'Failed to process document.', 'error');
-        }
-    }
-    
-    /**
-     * Handle processing error from parent component
-     * @param {String} errorMessage - Error message to display
-     */
-    @api
-    handleProcessingError(errorMessage) {
-        this.isProcessing = false;
-        this.showToast('Error', errorMessage || 'An error occurred while processing the document. Please try again.', 'error');
-    }
     
     /**
      * Show toast notification

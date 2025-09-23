@@ -5,7 +5,7 @@
     margin: 0 auto;
 }
 
-.dropzone {
+.upload-area {
     border: 2px dashed #CFE3FF;
     border-radius: 16px;
     background-color: #F7FBFF;
@@ -13,27 +13,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
 }
 
-.dropzone:hover {
+.upload-area:hover {
     border-color: #005FB2;
     background-color: #F0F8FF;
 }
 
-.dropzone.drag-over {
-    border-color: #005FB2;
-    background-color: #E6F3FF;
-    transform: scale(1.02);
-}
-
-.dropzone-content {
+.upload-content {
     text-align: center;
     padding: 2rem;
-    pointer-events: none;
 }
 
 .upload-icon {
@@ -41,7 +33,7 @@
     --sds-c-icon-color-foreground-default: #64748B;
 }
 
-.dropzone-title {
+.upload-title {
     color: #1C2731;
     font-size: 1.5rem;
     font-weight: 600;
@@ -49,11 +41,33 @@
     line-height: 1.3;
 }
 
-.dropzone-subtitle {
+.upload-subtitle {
     color: #64748B;
     font-size: 1rem;
     margin: 0 0 1.5rem 0;
     line-height: 1.4;
+}
+
+/* Lightning File Upload Styling */
+.upload-content lightning-file-upload {
+    margin-top: 1rem;
+}
+
+.upload-content lightning-file-upload::part(upload-button) {
+    background-color: #005FB2;
+    border-color: #005FB2;
+    color: white;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.upload-content lightning-file-upload::part(upload-button):hover {
+    background-color: #004A8F;
+    border-color: #004A8F;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 95, 178, 0.3);
 }
 
 .upload-button {
@@ -153,22 +167,30 @@
     line-height: 1.4;
 }
 
+.countdown-message {
+    color: #64748B;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin: 0.5rem 0 0 0;
+    line-height: 1.4;
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
-    .dropzone {
+    .upload-area {
         min-height: 220px;
         margin: 0 1rem;
     }
     
-    .dropzone-content {
+    .upload-content {
         padding: 1.5rem;
     }
     
-    .dropzone-title {
+    .upload-title {
         font-size: 1.25rem;
     }
     
-    .dropzone-subtitle {
+    .upload-subtitle {
         font-size: 0.9rem;
     }
     
@@ -183,20 +205,20 @@
 }
 
 @media (max-width: 480px) {
-    .dropzone {
+    .upload-area {
         min-height: 200px;
         margin: 0 0.5rem;
     }
     
-    .dropzone-content {
+    .upload-content {
         padding: 1rem;
     }
     
-    .dropzone-title {
+    .upload-title {
         font-size: 1.1rem;
     }
     
-    .dropzone-subtitle {
+    .upload-subtitle {
         font-size: 0.85rem;
     }
 } 

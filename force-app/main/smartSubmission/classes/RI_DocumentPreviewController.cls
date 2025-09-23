@@ -1,70 +1,44 @@
 public with sharing class RI_DocumentPreviewController {
     /**
-     * Upload file to ContentVersion and return the ContentVersion ID
-     * @param fileName The name of the file
-     * @param base64Data The base64 encoded file data
-     * @param contentType The MIME type of the file
-     * @return String The ContentVersion ID
+     * Get file content from ContentVersion as base64
+     * @param contentDocumentId The ContentDocument ID
+     * @return String The base64 encoded file content
      */
     @AuraEnabled
-    public static String uploadFileToContentVersion(String fileName, String base64Data, String contentType) {
+    public static String getFileContentFromContentVersion(String contentDocumentId) {
         try {
-            // Validate inputs
-            if (String.isBlank(fileName)) {
-                throw new AuraHandledException('File name is required');
-            }
-            if (!Schema.sObjectType.ContentVersion.isCreateable()) {
-                throw new AuraHandledException('Insufficient permissions to create ContentVersion records');
-            }
-            if (String.isBlank(base64Data)) {
-                throw new AuraHandledException('File data is required');
+            // Check if user has read access to ContentVersion
+            if (!Schema.sObjectType.ContentVersion.isAccessible()) {
+                throw new AuraHandledException('Insufficient permissions to access files');
             }
 
-            // Check file size (Salesforce limit is 2GB for ContentVersion)
-            Integer fileSizeBytes = EncodingUtil.base64Decode(base64Data).size();
-            if (fileSizeBytes > 2000000000) {
-                // 2GB limit
-                throw new AuraHandledException('File size exceeds the 2GB limit');
+            // Get the latest ContentVersion for the ContentDocument
+            ContentVersion cv = [
+                SELECT Id, VersionData, Title, FileExtension
+                FROM ContentVersion
+                WHERE ContentDocumentId = :contentDocumentId AND IsLatest = TRUE
+                LIMIT 1
+            ];
+
+            if (cv == null) {
+                throw new AuraHandledException('File not found');
             }
 
-            // Create ContentVersion record
-            ContentVersion cv = new ContentVersion();
-            cv.Title = fileName;
-            cv.PathOnClient = fileName;
-            cv.VersionData = EncodingUtil.base64Decode(base64Data);
-            cv.ContentLocation = 'S'; // Salesforce
-
-            // Note: NetworkId is not a valid field on ContentVersion
-            // ContentVersion records are automatically associated with the current user's context
-
-            // Insert the ContentVersion
-            insert cv;
-
-            // Return the ContentVersion ID
-            return cv.Id;
+            // Convert VersionData to base64
+            String base64Content = EncodingUtil.base64Encode(cv.VersionData);
+            return base64Content;
         } catch (Exception e) {
-            throw new AuraHandledException('Failed to upload file: ' + e.getMessage());
+            throw new AuraHandledException('Failed to get file content: ' + e.getMessage());
         }
     }
 
-    /**
-     * Get the preview URL for a ContentVersion
-     * @param contentVersionId The ContentVersion ID
-     * @return String The preview URL
-     */
-    @AuraEnabled
-    public static String getPreviewUrl(String contentVersionId) {
+    @AuraEnabled(cacheable=true)
+    public static String getOrgDomain() {
         try {
-            // Get the ContentVersion record
-            ContentVersion cv = [SELECT Id, ContentDocumentId FROM ContentVersion WHERE Id = :contentVersionId];
-
-            // Use Visualforce page URL for hybrid environment compatibility
             String orgDomain = URL.getSalesforceBaseUrl().toExternalForm();
-            String previewUrl = orgDomain + '/apex/PDFPreviewPage?contentDocumentId=' + cv.ContentDocumentId;
-
-            return previewUrl;
+            return orgDomain;
         } catch (Exception e) {
-            throw new AuraHandledException('Failed to get preview URL: ' + e.getMessage());
+            throw new AuraHandledException('Failed to get org domain: ' + e.getMessage());
         }
     }
 }

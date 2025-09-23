@@ -1,7 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
-import uploadFileToContentVersion from '@salesforce/apex/RI_DocumentPreviewController.uploadFileToContentVersion';
-import getPreviewUrl from '@salesforce/apex/RI_DocumentPreviewController.getPreviewUrl';
+import getOrgDomain from '@salesforce/apex/RI_DocumentPreviewController.getOrgDomain';
 
 export default class Ri_DocumentPreview extends NavigationMixin(LightningElement) {
     // Private backing fields for @api properties
@@ -25,13 +24,20 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         this._fileMeta = value;
     }
 
-    
+    @api recordId; // Record ID for file association
     @api jsonPayload;
     @api base64Data; // Add base64 data property
     @api isParsing = false; // Add parsing state property
     @track contentVersionUrl = null;
     @track isUploading = false;
     @track uploadError = null;
+    
+    /**
+     * Get accepted file formats for lightning-file-upload
+     */
+    get acceptedFormats() {
+        return ['.pdf', '.docx', '.doc', '.xlsx', '.xls', '.pptx', '.ppt', '.txt', '.png', '.jpg', '.jpeg', '.gif', '.bmp', '.tiff', '.webp'];
+    }
     
     /**
      * Check if the document is a PDF
@@ -44,7 +50,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Check if the document is an image
      */
     get isImage() {
-        return this.fileMeta && this.fileMeta.type.startsWith('image/');
+        return this.fileMeta && this.fileMeta.type && this.fileMeta.type.startsWith('image/');
     }
     
     /**
@@ -168,7 +174,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Check if we should show loading state
      */
     get isLoading() {
-        return this.isPdf && this.fileSrc && !this.contentVersionUrl && !this.uploadError;
+        return this.isSupported && this.fileSrc && !this.contentVersionUrl && !this.uploadError;
     }
     
     /**
@@ -196,15 +202,9 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
     }
     
     /**
-     * Lifecycle hook to process account matches and upload file
+     * Lifecycle hook to set up iframe message listener
      */
     renderedCallback() {
-        
-        // Upload file if it's supported and we haven't uploaded yet
-        if (this.fileSrc && this.isSupported && !this.contentVersionUrl && !this.isUploading && !this.uploadError) {
-            this.uploadFileToContentVersion();
-        }
-        
         // Set up iframe message listener (like Briza)
         this.setupIframeMessageListener();
     }
@@ -236,92 +236,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         this._messageListenerSetup = true;
     }
     
-    /**
-     * Upload file to ContentVersion and get preview URL
-     */
-    async uploadFileToContentVersion() {
-        if (!this.fileSrc || !this.isSupported || this.isUploading) {
-            return;
-        }
-        
-        this.isUploading = true;
-        this.uploadError = null;
-        
-
-        
-        try {
-            // Check file size before uploading (2GB limit)
-            if (this.fileMeta && this.fileMeta.size > 2000000000) {
-                throw new Error('File size exceeds the 2GB limit');
-            }
-            
-            let base64Data;
-            
-            // Use base64 data if provided, otherwise fetch from blob URL
-            if (this.base64Data) {
-                base64Data = this.base64Data;
-            } else {
-                // Fetch the file data
-                const response = await fetch(this.fileSrc);
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                
-                const blob = await response.blob();
-                
-                // Double-check blob size
-                if (blob.size > 2000000000) {
-                    throw new Error('File size exceeds the 2GB limit');
-                }
-                
-                // Convert blob to base64
-                base64Data = await this.blobToBase64(blob);
-            }
-
-            
-            // Upload to ContentVersion
-            const contentVersionId = await uploadFileToContentVersion({
-                fileName: this.fileMeta.name,
-                base64Data: base64Data,
-                contentType: this.fileMeta.type
-            });
-            
-
-            
-            // Get the preview URL
-            const previewUrl = await getPreviewUrl({ contentVersionId: contentVersionId });
-
-            
-            // Set the preview URL immediately to show the document
-            this.contentVersionUrl = previewUrl;
-            
-            // Send the URL via event like Briza does
-            this.dispatchEvent(new CustomEvent('previewurlready', {
-                detail: { previewUrl: previewUrl }
-            }));
-            
-            // Notify parent that preview is ready
-            this.dispatchEvent(new CustomEvent('previewready'));
-            
-            // Parsing is handled by the parent component, no need to duplicate here
-            
-        } catch (error) {
-            
-            // Extract more detailed error information
-            let errorMessage = 'Failed to upload file';
-            if (error.body && error.body.message) {
-                errorMessage = error.body.message;
-            } else if (error.message) {
-                errorMessage = error.message;
-            } else if (error.detail && error.detail.body && error.detail.body.message) {
-                errorMessage = error.detail.body.message;
-            }
-            
-            this.uploadError = errorMessage;
-        } finally {
-            this.isUploading = false;
-        }
-    }
     
     /**
      * Convert blob to base64
@@ -502,83 +416,65 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
 
     
     
+    
     /**
-     * Handle file selection via button click
+     * Initialize preview for uploaded file (called by parent component)
      */
-    handleFileSelect() {
-        const fileInput = this.template.querySelector('[data-file-input="true"]');
-        if (fileInput) {
-            fileInput.click();
+    @api
+    initializePreview() {
+        if (this.fileMeta && this.fileMeta.documentId) {
+            this.getPreviewUrlForDocument(this.fileMeta.documentId);
         }
     }
     
     /**
-     * Handle file change event
+     * Get MIME type from file name
      */
-    handleFileChange(event) {
-        const file = event.target.files[0];
-        if (file) {
-            this.processFile(file);
+    getMimeTypeFromFileName(fileName) {
+        const extension = fileName.split('.').pop()?.toLowerCase();
+        switch (extension) {
+            case 'pdf': return 'application/pdf';
+            case 'docx': return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+            case 'doc': return 'application/msword';
+            case 'xlsx': return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+            case 'xls': return 'application/vnd.ms-excel';
+            case 'pptx': return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+            case 'ppt': return 'application/vnd.ms-powerpoint';
+            case 'txt': return 'text/plain';
+            case 'png': return 'image/png';
+            case 'jpg':
+            case 'jpeg': return 'image/jpeg';
+            case 'gif': return 'image/gif';
+            case 'bmp': return 'image/bmp';
+            case 'tiff': return 'image/tiff';
+            case 'webp': return 'image/webp';
+            default: return 'application/octet-stream';
         }
     }
     
     /**
-     * Handle drag over event
+     * Get preview URL for uploaded document
      */
-    handleDragOver(event) {
-        event.preventDefault();
-        event.stopPropagation();
-        const uploadArea = this.template.querySelector('[data-upload-area="true"]');
-        if (uploadArea) {
-            uploadArea.classList.add('drag-over');
+    async getPreviewUrlForDocument(documentId) {
+        try {
+            this.uploadError = null;
+            
+            const orgDomain = await getOrgDomain();
+            const previewUrl = orgDomain + '/apex/PDFPreviewPage?contentDocumentId=' + documentId;
+            
+            this.contentVersionUrl = previewUrl;
+            
+            // Send the URL via event
+            this.dispatchEvent(new CustomEvent('previewurlready', {
+                detail: { previewUrl: previewUrl }
+            }));
+            
+            // Notify parent that preview is ready
+            this.dispatchEvent(new CustomEvent('previewready'));
+            
+        } catch (error) {
+            this.uploadError = 'Failed to get preview URL: ' + (error.message || 'Unknown error');
         }
-    }
-    
-    /**
-     * Handle drag leave event
-     */
-    handleDragLeave(event) {
-        event.preventDefault();
-        event.stopPropagation();
-        const uploadArea = this.template.querySelector('[data-upload-area="true"]');
-        if (uploadArea) {
-            uploadArea.classList.remove('drag-over');
-        }
-    }
-    
-    /**
-     * Handle drop event
-     */
-    handleDrop(event) {
-        event.preventDefault();
-        event.stopPropagation();
-        
-        const uploadArea = this.template.querySelector('[data-upload-area="true"]');
-        if (uploadArea) {
-            uploadArea.classList.remove('drag-over');
-        }
-        
-        const files = event.dataTransfer.files;
-        if (files && files.length > 0) {
-            this.processFile(files[0]);
-        }
-    }
-    
-    /**
-     * Process the selected file
-     */
-    processFile(file) {
-        // Create file metadata
-        this.fileMeta = {
-            name: file.name,
-            type: file.type,
-            size: file.size
-        };
-        
-        // Create blob URL for the file
-        this.fileSrc = URL.createObjectURL(file);
-        
-
     }
     
 

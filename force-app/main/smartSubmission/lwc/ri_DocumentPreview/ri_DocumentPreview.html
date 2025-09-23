@@ -13,43 +13,16 @@
                 <h2>Upload your policy document to parse the information.</h2>
             </div>
 
-            <div
-                class="upload-area"
-                ondrop={handleDrop}
-                ondragover={handleDragOver}
-                ondragleave={handleDragLeave}
-                data-upload-area="true"
-            >
-                <div class="upload-content">
-                    <lightning-icon
-                        icon-name="utility:upload"
-                        size="large"
-                        variant="inverse"
-                        class="upload-icon"
-                    ></lightning-icon>
-
-                    <h3 class="upload-title">Upload Your Quote/Policy Document</h3>
-
-                    <p class="upload-instructions">
-                        Drag and drop your files (.pdf, .docx, .xlsx, .pptx, .txt, .png, .jpg) here
-                        or
-                    </p>
-
-                    <lightning-button
-                        variant="brand"
-                        label="Upload Document"
-                        onclick={handleFileSelect}
-                        class="upload-button"
-                    ></lightning-button>
-
-                    <input
-                        type="file"
-                        accept=".pdf,.docx,.doc,.xlsx,.xls,.pptx,.ppt,.txt,.png,.jpg,.jpeg,.gif,.bmp,.tiff,.webp"
-                        onchange={handleFileChange}
-                        class="file-input"
-                        data-file-input="true"
-                    />
-                </div>
+            <div class="upload-content">
+                <lightning-file-upload
+                    label="Upload Your Quote/Policy Document"
+                    name="fileUploader"
+                    accept={acceptedFormats}
+                    record-id={recordId}
+                    onuploadfinished={handleUploadFinished}
+                    multiple="false"
+                >
+                </lightning-file-upload>
             </div>
         </div>
     </template>
@@ -90,7 +63,7 @@
                 <template if:true={canShowFilePreview}>
                     <div class="pdf-iframe-container">
                         <iframe
-                            src="/apex/PDFPreviewPage"
+                            src={contentVersionUrl}
                             width="100%"
                             height="300px"
                             frameborder="0"

@@ -2,32 +2,28 @@
     <div class="upload-container">
         <!-- Upload Section (hidden when processed) -->
         <template if:false={isProcessed}>
-            <!-- Upload Dropzone -->
-            <div class="dropzone" 
-                 data-lwc-droppable="true"
-                 ondrop={handleDrop}
-                 ondragover={handleDragOver}
-                 ondragleave={handleDragLeave}
-                 onclick={handleDropzoneClick}>
-                
-                <div class="dropzone-content">
+            <!-- Upload Area -->
+            <div class="upload-area">
+                <div class="upload-content">
                     <lightning-icon 
                         icon-name="utility:upload" 
                         size="large" 
                         class="upload-icon">
                     </lightning-icon>
                     
-                    <h2 class="dropzone-title">Upload Your Quote/Policy Document</h2>
-                    <p class="dropzone-subtitle">Drag and drop your file (.pdf, .docx) here or click anywhere in this area</p>
+                    <h2 class="upload-title">Upload Your Quote/Policy Document</h2>
+                    <p class="upload-subtitle">Select your file (.pdf, .docx) using the button below</p>
+                    
+                    <!-- Lightning File Upload -->
+                    <lightning-file-upload
+                        label="Upload Your Quote/Policy Document"
+                        name="fileUploader"
+                        accept={acceptedFormats}
+                        record-id={recordId}
+                        onuploadfinished={handleUploadFinished}
+                        multiple="false">
+                    </lightning-file-upload>
                 </div>
-                
-                <!-- Hidden file input -->
-                <input 
-                    type="file" 
-                    accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                    onchange={handleFileSelect}
-                    class="hidden-file-input"
-                    data-lwc-file-input="true">
             </div>
             
             
@@ -35,7 +31,9 @@
             <div class="processing-overlay" if:true={isProcessing}>
                 <div class="overlay-content">
                     <lightning-spinner alternative-text="Processing" size="medium"></lightning-spinner>
-                    <p class="processing-message">Processing your documents!</p>
+                    <p class="processing-message" if:false={isParsing}>Uploading and analyzing your document...</p>
+                    <p class="processing-message" if:true={isParsing}>Analyzing document content, please wait...</p>
+                    <p class="countdown-message" if:true={isParsing}>Estimated time remaining: {analysisCountdown} seconds</p>
                 </div>
             </div>
         </template>
@@ -48,6 +46,7 @@
             json-payload={jsonPayload}
             base64-data={base64Data}
             is-parsing={isParsing}
+            record-id={recordId}
             onprefilldata={handlePrefilldata}
             onbacktoupload={handleBackToUpload}
             onpreviewready={handlePreviewReady}>

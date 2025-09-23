@@ -7,169 +7,12 @@
 @IsTest
 private class RI_DocumentPreviewController_TEST {
     @IsTest
-    static void testUploadFileToContentVersionSuccess() {
-        // Arrange
-        String fileName = 'test-document.pdf';
-        String base64Data = EncodingUtil.base64Encode(Blob.valueOf('Test PDF content'));
-        String contentType = 'application/pdf';
-
-        // Act
-        Test.startTest();
-        String contentVersionId = RI_DocumentPreviewController.uploadFileToContentVersion(
-            fileName,
-            base64Data,
-            contentType
-        );
-        Test.stopTest();
-
-        // Assert
-        System.assertNotEquals(null, contentVersionId, 'Should return a valid ContentVersion ID');
-        System.assert(contentVersionId.length() > 0, 'ContentVersion ID should not be empty');
-
-        // Verify the ContentVersion was created
-        ContentVersion cv = [
-            SELECT Id, Title, PathOnClient, ContentLocation
-            FROM ContentVersion
-            WHERE Id = :contentVersionId
-        ];
-        System.assertEquals(fileName, cv.Title, 'Title should match the provided fileName');
-        System.assertEquals(fileName, cv.PathOnClient, 'PathOnClient should match the provided fileName');
-        System.assertEquals('S', cv.ContentLocation, 'ContentLocation should be Salesforce');
-    }
-
-    @IsTest
-    static void testUploadFileToContentVersionWithImage() {
-        // Arrange
-        String fileName = 'test-image.jpg';
-        String base64Data = EncodingUtil.base64Encode(Blob.valueOf('Test image content'));
-        String contentType = 'image/jpeg';
-
-        // Act
-        Test.startTest();
-        String contentVersionId = RI_DocumentPreviewController.uploadFileToContentVersion(
-            fileName,
-            base64Data,
-            contentType
-        );
-        Test.stopTest();
-
-        // Assert
-        System.assertNotEquals(null, contentVersionId, 'Should return a valid ContentVersion ID');
-
-        // Verify the ContentVersion was created
-        ContentVersion cv = [SELECT Id, Title, PathOnClient FROM ContentVersion WHERE Id = :contentVersionId];
-        System.assertEquals(fileName, cv.Title, 'Title should match the provided fileName');
-        System.assertEquals(fileName, cv.PathOnClient, 'PathOnClient should match the provided fileName');
-    }
-
-    @IsTest
-    static void testUploadFileToContentVersionWithTextFile() {
-        // Arrange
-        String fileName = 'test-document.txt';
-        String base64Data = EncodingUtil.base64Encode(Blob.valueOf('This is a test text file content'));
-        String contentType = 'text/plain';
-
-        // Act
-        Test.startTest();
-        String contentVersionId = RI_DocumentPreviewController.uploadFileToContentVersion(
-            fileName,
-            base64Data,
-            contentType
-        );
-        Test.stopTest();
-
-        // Assert
-        System.assertNotEquals(null, contentVersionId, 'Should return a valid ContentVersion ID');
-
-        // Verify the ContentVersion was created
-        ContentVersion cv = [SELECT Id, Title, PathOnClient FROM ContentVersion WHERE Id = :contentVersionId];
-        System.assertEquals(fileName, cv.Title, 'Title should match the provided fileName');
-        System.assertEquals(fileName, cv.PathOnClient, 'PathOnClient should match the provided fileName');
-    }
-
-    @IsTest
-    static void testUploadFileToContentVersionMissingFileName() {
-        // Arrange
-        String fileName = '';
-        String base64Data = EncodingUtil.base64Encode(Blob.valueOf('Test content'));
-        String contentType = 'application/pdf';
-
-        // Act & Assert
-        Test.startTest();
-        try {
-            RI_DocumentPreviewController.uploadFileToContentVersion(fileName, base64Data, contentType);
-            System.assert(false, 'Should have thrown an exception for missing fileName');
-        } catch (Exception e) {
-            // Any exception is acceptable for missing fileName
-            System.assert(true, 'Exception thrown as expected for missing fileName');
-        }
-        Test.stopTest();
-    }
-
-    @IsTest
-    static void testUploadFileToContentVersionNullFileName() {
-        // Arrange
-        String fileName = null;
-        String base64Data = EncodingUtil.base64Encode(Blob.valueOf('Test content'));
-        String contentType = 'application/pdf';
-
-        // Act & Assert
-        Test.startTest();
-        try {
-            RI_DocumentPreviewController.uploadFileToContentVersion(fileName, base64Data, contentType);
-            System.assert(false, 'Should have thrown an exception for null fileName');
-        } catch (Exception e) {
-            // Any exception is acceptable for null fileName
-            System.assert(true, 'Exception thrown as expected for null fileName');
-        }
-        Test.stopTest();
-    }
-
-    @IsTest
-    static void testUploadFileToContentVersionMissingBase64Data() {
-        // Arrange
-        String fileName = 'test-document.pdf';
-        String base64Data = '';
-        String contentType = 'application/pdf';
-
-        // Act & Assert
-        Test.startTest();
-        try {
-            RI_DocumentPreviewController.uploadFileToContentVersion(fileName, base64Data, contentType);
-            System.assert(false, 'Should have thrown an exception for missing base64Data');
-        } catch (Exception e) {
-            // Any exception is acceptable for missing base64Data
-            System.assert(true, 'Exception thrown as expected for missing base64Data');
-        }
-        Test.stopTest();
-    }
-
-    @IsTest
-    static void testUploadFileToContentVersionNullBase64Data() {
-        // Arrange
-        String fileName = 'test-document.pdf';
-        String base64Data = null;
-        String contentType = 'application/pdf';
-
-        // Act & Assert
-        Test.startTest();
-        try {
-            RI_DocumentPreviewController.uploadFileToContentVersion(fileName, base64Data, contentType);
-            System.assert(false, 'Should have thrown an exception for null base64Data');
-        } catch (Exception e) {
-            // Any exception is acceptable for null base64Data
-            System.assert(true, 'Exception thrown as expected for null base64Data');
-        }
-        Test.stopTest();
-    }
-
-    @IsTest
-    static void testGetPreviewUrlSuccess() {
+    static void testGetFileContentFromContentVersionSuccess() {
         // Arrange - Create a test ContentVersion
         ContentVersion cv = new ContentVersion();
         cv.Title = 'Test Document';
         cv.PathOnClient = 'test-document.pdf';
-        cv.VersionData = Blob.valueOf('Test content');
+        cv.VersionData = Blob.valueOf('Test PDF content');
         cv.ContentLocation = 'S';
         insert cv;
 
@@ -178,104 +21,104 @@ private class RI_DocumentPreviewController_TEST {
 
         // Act
         Test.startTest();
-        String previewUrl = RI_DocumentPreviewController.getPreviewUrl(cvWithDocId.Id);
+        String base64Content = RI_DocumentPreviewController.getFileContentFromContentVersion(
+            cvWithDocId.ContentDocumentId
+        );
         Test.stopTest();
 
         // Assert
-        System.assertNotEquals(null, previewUrl, 'Should return a valid preview URL');
-        System.assert(previewUrl.contains('/apex/PDFPreviewPage'), 'URL should contain the PDFPreviewPage path');
-        System.assert(previewUrl.contains('contentDocumentId='), 'URL should contain contentDocumentId parameter');
-        System.assert(
-            previewUrl.contains(cvWithDocId.ContentDocumentId),
-            'URL should contain the correct ContentDocumentId'
-        );
+        System.assertNotEquals(null, base64Content, 'Should return base64 content');
+        System.assert(base64Content.length() > 0, 'Base64 content should not be empty');
+
+        // Verify the content is valid base64
+        try {
+            Blob decodedBlob = EncodingUtil.base64Decode(base64Content);
+            System.assertEquals('Test PDF content', decodedBlob.toString(), 'Decoded content should match original');
+        } catch (Exception e) {
+            System.assert(false, 'Base64 content should be valid: ' + e.getMessage());
+        }
     }
 
     @IsTest
-    static void testGetPreviewUrlWithInvalidContentVersionId() {
-        // Arrange
-        String invalidContentVersionId = RI_TestUtility.getFakeId(ContentVersion.SObjectType);
+    static void testGetFileContentFromContentVersionWithInvalidDocumentId() {
+        // Arrange - Use a non-existent ContentDocument ID
+        // Create a fake ID that follows the proper format but doesn't exist
+        String invalidDocumentId = '069' + String.valueOf(Math.abs(Crypto.getRandomInteger())).leftPad(15, '0');
 
         // Act & Assert
         Test.startTest();
         try {
-            RI_DocumentPreviewController.getPreviewUrl(invalidContentVersionId);
-            System.assert(false, 'Should have thrown an exception for invalid ContentVersion ID');
+            RI_DocumentPreviewController.getFileContentFromContentVersion(invalidDocumentId);
+            System.assert(false, 'Should have thrown an exception for invalid ContentDocument ID');
         } catch (Exception e) {
-            // Any exception is acceptable for invalid ContentVersion ID
-            System.assert(true, 'Exception thrown as expected for invalid ContentVersion ID');
+            System.assert(true, 'Exception thrown as expected for invalid ContentDocument ID: ' + e.getMessage());
         }
         Test.stopTest();
     }
 
     @IsTest
-    static void testGetPreviewUrlWithNullContentVersionId() {
+    static void testGetFileContentFromContentVersionWithNullDocumentId() {
         // Arrange
-        String nullContentVersionId = null;
+        String nullDocumentId = null;
 
         // Act & Assert
         Test.startTest();
         try {
-            RI_DocumentPreviewController.getPreviewUrl(nullContentVersionId);
-            System.assert(false, 'Should have thrown an exception for null ContentVersion ID');
+            RI_DocumentPreviewController.getFileContentFromContentVersion(nullDocumentId);
+            System.assert(false, 'Should have thrown an exception for null ContentDocument ID');
         } catch (Exception e) {
-            // Any exception is acceptable for null ContentVersion ID
-            System.assert(true, 'Exception thrown as expected for null ContentVersion ID');
+            System.assert(true, 'Exception thrown as expected for null ContentDocument ID: ' + e.getMessage());
         }
         Test.stopTest();
     }
 
     @IsTest
-    static void testUploadFileToContentVersionWithSpecialCharacters() {
-        // Arrange
-        String fileName = 'test-document (1).pdf';
-        String base64Data = EncodingUtil.base64Encode(Blob.valueOf('Test content with special chars'));
-        String contentType = 'application/pdf';
-
+    static void testGetOrgDomainSuccess() {
         // Act
         Test.startTest();
-        String contentVersionId = RI_DocumentPreviewController.uploadFileToContentVersion(
-            fileName,
-            base64Data,
-            contentType
-        );
+        String orgDomain = RI_DocumentPreviewController.getOrgDomain();
         Test.stopTest();
 
         // Assert
-        System.assertNotEquals(null, contentVersionId, 'Should return a valid ContentVersion ID');
-
-        // Verify the ContentVersion was created
-        ContentVersion cv = [SELECT Id, Title, PathOnClient FROM ContentVersion WHERE Id = :contentVersionId];
-        System.assertEquals(fileName, cv.Title, 'Title should match the provided fileName with special characters');
-        System.assertEquals(
-            fileName,
-            cv.PathOnClient,
-            'PathOnClient should match the provided fileName with special characters'
-        );
+        System.assertNotEquals(null, orgDomain, 'Should return org domain');
+        System.assert(orgDomain.length() > 0, 'Org domain should not be empty');
+        System.assert(orgDomain.contains('salesforce.com'), 'Org domain should contain salesforce.com');
     }
 
     @IsTest
-    static void testUploadFileToContentVersionWithLongFileName() {
-        // Arrange
-        String fileName = 'very-long-file-name-that-exceeds-normal-length-limits-and-tests-the-system-behavior.pdf';
-        String base64Data = EncodingUtil.base64Encode(Blob.valueOf('Test content for long filename'));
-        String contentType = 'application/pdf';
+    static void testGetFileContentFromContentVersionWithImage() {
+        // Arrange - Create a test ContentVersion with image data
+        ContentVersion cv = new ContentVersion();
+        cv.Title = 'Test Image';
+        cv.PathOnClient = 'test-image.jpg';
+        cv.VersionData = Blob.valueOf('Test image content');
+        cv.ContentLocation = 'S';
+        insert cv;
+
+        // Query to get the ContentDocumentId
+        ContentVersion cvWithDocId = [SELECT Id, ContentDocumentId FROM ContentVersion WHERE Id = :cv.Id];
 
         // Act
         Test.startTest();
-        String contentVersionId = RI_DocumentPreviewController.uploadFileToContentVersion(
-            fileName,
-            base64Data,
-            contentType
+        String base64Content = RI_DocumentPreviewController.getFileContentFromContentVersion(
+            cvWithDocId.ContentDocumentId
         );
         Test.stopTest();
 
         // Assert
-        System.assertNotEquals(null, contentVersionId, 'Should return a valid ContentVersion ID');
+        System.assertNotEquals(null, base64Content, 'Should return base64 content for image');
+        System.assert(base64Content.length() > 0, 'Base64 content should not be empty');
 
-        // Verify the ContentVersion was created
-        ContentVersion cv = [SELECT Id, Title, PathOnClient FROM ContentVersion WHERE Id = :contentVersionId];
-        System.assertEquals(fileName, cv.Title, 'Title should match the provided long fileName');
-        System.assertEquals(fileName, cv.PathOnClient, 'PathOnClient should match the provided long fileName');
+        // Verify the content is valid base64
+        try {
+            Blob decodedBlob = EncodingUtil.base64Decode(base64Content);
+            System.assertEquals(
+                'Test image content',
+                decodedBlob.toString(),
+                'Decoded image content should match original'
+            );
+        } catch (Exception e) {
+            System.assert(false, 'Base64 content should be valid: ' + e.getMessage());
+        }
     }
 }
