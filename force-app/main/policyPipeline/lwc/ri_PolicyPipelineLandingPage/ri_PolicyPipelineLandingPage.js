@@ -133,7 +133,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         return this.isQuickFiltersCollapsed ? 'utility:chevronright' : 'utility:chevrondown';
     }
     get quickFiltersToggleLabel() {
-        return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+        return 'Quick Filters';
     }
     
     get quickFiltersStyle() {

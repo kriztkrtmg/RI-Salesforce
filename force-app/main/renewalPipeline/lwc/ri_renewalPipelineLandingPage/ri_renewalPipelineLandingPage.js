@@ -2,8 +2,8 @@
  * @description       : Landing page for the Renewal Pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 07-22-2025
- * @last modified by  : Sumee
+ * @last modified on  : 09-23-2025
+ * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, track } from "lwc";
 import getRenewalPipelineData from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineData";
@@ -101,7 +101,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	get quickFiltersToggleLabel() {
-		return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+		return 'Quick Filters';
 	}
 
 	get quickFiltersStyle() {

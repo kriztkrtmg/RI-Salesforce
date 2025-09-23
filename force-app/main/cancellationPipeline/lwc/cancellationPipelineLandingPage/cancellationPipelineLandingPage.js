@@ -82,7 +82,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     }
 
     get quickFiltersToggleLabel() {
-        return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+        return 'Quick Filters';
     }
 
     get quickFiltersStyle() {
