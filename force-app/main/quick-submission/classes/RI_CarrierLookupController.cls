@@ -24,7 +24,9 @@ public with sharing class RI_CarrierLookupController {
             List<Account> accounts = [
                 SELECT Id, Name
                 FROM Account
-                WHERE Name LIKE :('%' + searchTerm + '%') AND RecordType.Name = 'Carrier_Broker_Billing_Company'
+                WHERE
+                    Name LIKE :('%' + searchTerm + '%')
+                    AND RecordType.DeveloperName = 'Carrier_Broker_Billing_Company'
                 LIMIT 1
             ];
 
@@ -34,7 +36,7 @@ public with sharing class RI_CarrierLookupController {
 
             return null;
         } catch (Exception e) {
-            Logger.log('Error in lookupCarrierAccount: ' + e.getMessage());
+            Logger.info('Error in lookupCarrierAccount: ' + e.getMessage());
             Logger.saveLog();
             return null;
         }

@@ -140,6 +140,11 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         if (data) {
             // Filter policies to only show Prospective and Remarket record types
             const filteredPolicies = data.filter(policy => {
+                // Add null check for policy object
+                if (!policy || !policy.RecordType) {
+                    console.warn('Invalid policy object found:', policy);
+                    return false;
+                }
                 const recordTypeName = policy.RecordType?.Name || '';
                 const ccvPolicy = policy.CCV_Policy__c || false;
                 return (recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket')) && !recordTypeName.includes('LOB')
@@ -148,8 +153,8 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             
             // Sort policies alphabetically by name
             const sortedPolicies = filteredPolicies.sort((a, b) => {
-                const nameA = (a.Name || '').toLowerCase();
-                const nameB = (b.Name || '').toLowerCase();
+                const nameA = (a?.Name || '').toLowerCase();
+                const nameB = (b?.Name || '').toLowerCase();
                 return nameA.localeCompare(nameB);
             });
             
@@ -160,8 +165,8 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             }));
             
             // Auto-select preselected policy if provided
-            if (this.preselectedPolicyId && !this.selectedPolicyId) {
-                const preselectedPolicy = this.policies.find(policy => policy.Id === this.preselectedPolicyId);
+            if (this.preselectedPolicyId && this.preselectedPolicyId !== null && this.preselectedPolicyId !== undefined && !this.selectedPolicyId) {
+                const preselectedPolicy = this.policies.find(policy => policy && policy.Id === this.preselectedPolicyId);
                 if (preselectedPolicy) {
                     this.selectedPolicyId = this.preselectedPolicyId;
                     this.prefillPolicyForm();
@@ -169,7 +174,8 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             }
             
             // Auto-select newly created policy if it exists in the list
-            if (this.selectedPolicyId && this.selectedPolicy && !this.policies.find(policy => policy.Id === this.selectedPolicyId)) {
+            if (this.selectedPolicyId && this.selectedPolicy && this.selectedPolicy !== null && this.selectedPolicy !== undefined && 
+                !this.policies.find(policy => policy && policy.Id === this.selectedPolicyId)) {
                 // The selected policy is not in the current list, so it was just created
                 // Add it to the list and mark it as selected
                 const newPolicy = {
@@ -191,14 +197,15 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
     connectedCallback() {
         // If a preselected account is provided, automatically select it
-        if (this.preselectedAccountId) {
+        if (this.preselectedAccountId && this.preselectedAccountId !== null && this.preselectedAccountId !== undefined) {
             this.selectedAccountId = this.preselectedAccountId;
         }
     }
 
     renderedCallback() {
         // Check if we need to restore preserved policy form data
-        if (this.preservedPolicyFormData && this.preselectedPolicyId) {
+        if (this.preservedPolicyFormData && this.preservedPolicyFormData !== null && this.preservedPolicyFormData !== undefined &&
+            this.preselectedPolicyId && this.preselectedPolicyId !== null && this.preselectedPolicyId !== undefined) {
             // Use setTimeout to ensure the component is fully rendered
             setTimeout(() => {
                 this.restorePreservedPolicyFormData();
@@ -360,9 +367,9 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     prefillPolicyForm() {
         try {
             // Find the selected policy from the policies array
-            const selectedPolicy = this.policies.find(policy => policy.Id === this.selectedPolicyId);
+            const selectedPolicy = this.policies.find(policy => policy && policy.Id === this.selectedPolicyId);
 
-            if (!selectedPolicy) {
+            if (!selectedPolicy || selectedPolicy === null || selectedPolicy === undefined) {
                 this.showToast('Error', 'Selected policy not found.', 'error');
                 return;
             }
@@ -373,20 +380,21 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             this.showPolicyForm = true;
 
             // Set existing NAICS data if available
-            if (this.department === 'Commercial' && selectedPolicy.VRNA__Account__r?.Business_NAICS_Code__r) {
+            if (this.department === 'Commercial' && selectedPolicy && selectedPolicy.VRNA__Account__r && 
+                selectedPolicy.VRNA__Account__r.Business_NAICS_Code__r) {
                 const account = selectedPolicy.VRNA__Account__r;
                 this.selectedNaicsData = {
-                    naicsCode: account.Business_NAICS_Code__r.NAICS_Code__c,
-                    description: account.Business_NAICS_Code__r.NAICS_Description__c,
-                    sicCode: account.Business_NAICS_Code__r.NAICS_SIC__c,
-                    nationalIndustryTitle: account.Business_NAICS_Code__r.Industry_Title__c
+                    naicsCode: account.Business_NAICS_Code__r.NAICS_Code__c || '',
+                    description: account.Business_NAICS_Code__r.NAICS_Description__c || '',
+                    sicCode: account.Business_NAICS_Code__r.NAICS_SIC__c || '',
+                    nationalIndustryTitle: account.Business_NAICS_Code__r.Industry_Title__c || ''
                 };
             } else {
                 this.selectedNaicsData = null;
             }
 
             // Move selected policy to the top and update the policies array
-            const selectedPolicyIndex = this.policies.findIndex(policy => policy.Id === this.selectedPolicyId);
+            const selectedPolicyIndex = this.policies.findIndex(policy => policy && policy.Id === this.selectedPolicyId);
             if (selectedPolicyIndex > -1) {
                 // Remove selected policy from its current position
                 const selectedPolicy = this.policies.splice(selectedPolicyIndex, 1)[0];
@@ -415,7 +423,9 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
     // Method to restore preserved policy form data
     restorePreservedPolicyFormData() {
-        if (this.preservedPolicyFormData && this.preservedPolicyFormData.Id === this.preselectedPolicyId) {
+        if (this.preservedPolicyFormData && this.preservedPolicyFormData !== null && this.preservedPolicyFormData !== undefined &&
+            this.preservedPolicyFormData.Id && this.preselectedPolicyId && 
+            this.preservedPolicyFormData.Id === this.preselectedPolicyId) {
             // Use the preserved policy data as the selected policy
             this.selectedPolicy = this.preservedPolicyFormData;
             this.selectedPolicyId = this.preservedPolicyFormData.Id;
@@ -434,12 +444,14 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                 }));
             } else {
                 // Policy doesn't exist in the list (newly created), add it to the list
-                const newPolicy = {
-                    ...this.preservedPolicyFormData,
-                    policyListItemClass: 'policy-list-item selected',
-                    selectedIcon: 'utility:check'
-                };
-                this.policies = [newPolicy, ...this.policies];
+                if (this.preservedPolicyFormData && this.preservedPolicyFormData !== null && this.preservedPolicyFormData !== undefined) {
+                    const newPolicy = {
+                        ...this.preservedPolicyFormData,
+                        policyListItemClass: 'policy-list-item selected',
+                        selectedIcon: 'utility:check'
+                    };
+                    this.policies = [newPolicy, ...this.policies];
+                }
             }
 
             // Force re-render of policy form with preserved data
@@ -473,8 +485,8 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             
             // Sort policies back to alphabetical order
             this.policies.sort((a, b) => {
-                const nameA = (a.Name || '').toLowerCase();
-                const nameB = (b.Name || '').toLowerCase();
+                const nameA = (a?.Name || '').toLowerCase();
+                const nameB = (b?.Name || '').toLowerCase();
                 return nameA.localeCompare(nameB);
             });
 

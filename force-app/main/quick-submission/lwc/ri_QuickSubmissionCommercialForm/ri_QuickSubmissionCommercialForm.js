@@ -665,6 +665,14 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         this.accountData = { ...this.accountData };
         this.accountData.address = { ...this.accountData.address };
         
+        // Trigger duplicate check after prefill is complete
+        // Use setTimeout to ensure the re-render is complete
+        setTimeout(() => {
+            if (this.shouldCheckDuplicate()) {
+                this.checkForDuplicateAccount();
+            }
+        }, 50);
+        
     }
 
     // Method to clear policy fields when policy is deselected

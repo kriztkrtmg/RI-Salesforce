@@ -16,7 +16,7 @@ private class RI_CarrierLookupController_TEST {
         List<RecordType> carrierRecordTypes = [
             SELECT Id
             FROM RecordType
-            WHERE SObjectType = 'Account' AND Name = 'Carrier_Broker_Billing_Company'
+            WHERE SObjectType = 'Account' AND DeveloperName = 'Carrier_Broker_Billing_Company'
             LIMIT 1
         ];
 
