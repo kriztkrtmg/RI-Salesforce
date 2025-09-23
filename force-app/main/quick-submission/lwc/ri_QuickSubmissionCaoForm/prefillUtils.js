@@ -65,7 +65,7 @@ export function parseAddress(addressString) {
             const cityPart = parts[1];
             
             // Check if city field contains state/province and postal code (like "ON L322A6")
-            const cityStateZipMatch = cityPart.match(/^([A-Z]{2})\s+([A-Z]\d[A-Z]\d[A-Z]\d)$/);
+            const cityStateZipMatch = cityPart.match(/^([A-Z]{2})\s+([A-Z]\d{2}[A-Z]\d)$/);
             if (cityStateZipMatch) {
                 // This is actually state + postal code, not city
                 state = cityStateZipMatch[1];
@@ -86,15 +86,15 @@ export function parseAddress(addressString) {
                 state = stateZipMatch[1];
                 postalCode = stateZipMatch[2];
             } else {
-                // Pattern 2: "ON L322A6" (Canadian format - province + postal code)
-                stateZipMatch = stateZipPart.match(/^([A-Z]{2})\s+([A-Z]\d[A-Z]\d[A-Z]\d)$/);
+                    // Pattern 2: "ON L322A6" (Canadian format - province + postal code)
+                    stateZipMatch = stateZipPart.match(/^([A-Z]{2})\s+([A-Z]\d{2}[A-Z]\d)$/);
                 if (stateZipMatch) {
                     state = stateZipMatch[1];
                     postalCode = stateZipMatch[2];
                     country = 'Canada';
                 } else {
                     // Pattern 3: "L322A6" (just postal code, might be in city field)
-                    const postalCodeMatch = stateZipPart.match(/^([A-Z]\d[A-Z]\d[A-Z]\d)$/);
+                    const postalCodeMatch = stateZipPart.match(/^([A-Z]\d{2}[A-Z]\d)$/);
                     if (postalCodeMatch) {
                         postalCode = postalCodeMatch[1];
                         country = 'Canada';
@@ -118,11 +118,12 @@ export function parseAddress(addressString) {
         }
         
         // If we have a Canadian postal code, set country to Canada
-        if (postalCode && /^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(postalCode)) {
+        if (postalCode && /^[A-Z]\d{2}[A-Z]\d$/.test(postalCode)) {
             country = 'Canada';
         }
         
-        return { street, city, state, postalCode, country };
+        const result = { street, city, state, postalCode, country };
+        return result;
         
     } catch (error) {
         console.error('Error parsing address:', error);
