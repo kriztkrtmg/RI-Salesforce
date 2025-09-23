@@ -1133,13 +1133,13 @@
                             <value>Discounts__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Additional_Qualifier__c</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>Rater_Available__c</value>
                         </valueListItems>
                         <valueListItems>
                             <value>Renegade_Appointment__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Agency_Height_Appointment__c</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
