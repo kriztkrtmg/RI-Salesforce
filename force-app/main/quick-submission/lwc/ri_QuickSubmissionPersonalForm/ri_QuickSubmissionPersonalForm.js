@@ -632,7 +632,6 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     // Method to clear contact fields
     @api
     clearContactFields() {
-        console.log('Clearing contact fields in Personal form');
         
         // Clear duplicate account ID
         this.duplicateAccountId = null;

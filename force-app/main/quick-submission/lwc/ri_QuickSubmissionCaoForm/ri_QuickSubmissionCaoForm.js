@@ -148,13 +148,6 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         this.duplicatePolicies = event.detail.duplicatePolicies || [];
         this.selectedPolicyId = null;
         this.selectedPolicy = null;
-        
-        // Log for debugging
-        console.log('Duplicate check received:', {
-            hasDuplicate: this.hasDuplicate,
-            duplicateAccount: this.duplicateAccount,
-            duplicatePolicies: this.duplicatePolicies
-        });
 
         // Pass duplicate data to parent component
         this.dispatchEvent(new CustomEvent('duplicatedata', {
@@ -168,7 +161,6 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
 
 
     handleOpenAccountSelection(event) {
-        console.log('Redirecting to account selection with preselected account:', event.detail);
         
         // Set the preselected account data
         this.preselectedAccountId = event.detail.preselectedAccountId;

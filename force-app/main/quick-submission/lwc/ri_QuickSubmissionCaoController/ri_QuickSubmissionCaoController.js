@@ -61,7 +61,6 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
     }
 
     handleAccountSelected(event) {
-        console.log('Account selected:', event.detail);
         this.selectedAccountId = event.detail.selectedAccountId;
         this.selectedAccount = event.detail.account;
         
@@ -91,7 +90,6 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
     }
 
     handleAccountDeselected(event) {
-        console.log('Account deselected:', event.detail);
         this.selectedAccountId = null;
         this.selectedAccount = null;
         

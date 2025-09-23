@@ -185,7 +185,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
     async processFileAsync() {
         try {
             const token = await getBearerToken();
-            console.log('Token:', token);
             
             // Yield control to browser
             await new Promise(resolve => setTimeout(resolve, 0));
@@ -228,7 +227,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             await new Promise(resolve => setTimeout(resolve, 0));
             
             const response = await analyzePromise;
-            console.log('analyze api response:', JSON.stringify(response));
 
             if (!response.ok) {
                 const errorText = await response.text();
@@ -262,7 +260,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                     this.isProcessing = false;
                     this.isParsing = false;
                 }
-            }, 10000);
+            }, 5000);
             
             // Return early to avoid blocking the UI
             return;
