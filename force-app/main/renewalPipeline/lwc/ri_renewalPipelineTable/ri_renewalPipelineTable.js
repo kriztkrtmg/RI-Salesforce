@@ -379,6 +379,7 @@ export default class RenewalPipelineTable extends LightningElement {
         const fieldMapping = {
             'tagValue': 'Renewal_Stage__c',
             'policyLink': 'Name',
+            'accountLink': 'VRNA__Account__r.Name',
             'priorExpiredPolicyExpirationDate': 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
             'priorExpiredPolicyPremium': 'VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c',
             'carrierDisplay': 'VRNA__Billing_Company__r.Name',

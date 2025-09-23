@@ -542,6 +542,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         const fieldMapping = {
             'tag': 'Cancellation_Tag__c',
             'policyLink': 'Name',
+            'accountLink': 'VRNA__Account__r.Name',
             'carrierDisplay': 'VRNA__Billing_Company__r.Name',    // Relationship field sorting
         };
         

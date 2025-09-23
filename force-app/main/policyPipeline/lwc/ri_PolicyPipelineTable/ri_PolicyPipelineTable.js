@@ -85,7 +85,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 label: 'Status',
                 fieldName: 'VRNA__Status__c',
                 type: 'customStatus',
-                initialWidth: 180,
+                initialWidth: 200,
                 sortable: true,
                 typeAttributes: {
                     statusValue: { fieldName: 'VRNA__Status__c' }
