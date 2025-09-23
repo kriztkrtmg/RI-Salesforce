@@ -76,6 +76,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     @track policyFormKey = 0;
     @track selectedNaicsData = null;
     @track existingNaicsData = null; // Store existing NAICS data
+    @track showPolicyForm = false; // Track whether to show the policy form
 
     @track accountDetails = null;
     @track account = null;
@@ -192,7 +193,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
     renderedCallback() {
         // Check if we need to restore preserved policy form data
-        if (this.preservedPolicyFormData && this.preselectedPolicyId && this.policies.length > 0) {
+        if (this.preservedPolicyFormData && this.preselectedPolicyId) {
             // Use setTimeout to ensure the component is fully rendered
             setTimeout(() => {
                 this.restorePreservedPolicyFormData();
@@ -275,6 +276,8 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             this.policies = [];
             this.department = null;
             this.existingNaicsData = null;
+            this.showPolicyForm = false; // Reset form visibility flag
+            this.showSelectedPolicyMessage = false; // Reset policy message
             this.policyFormKey++;
             
             // Dispatch event to parent when account is deselected
@@ -316,6 +319,29 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         }
     }
 
+    handleCreatePolicyClick() {
+        // Clear any selected policy to show empty form for new policy creation
+        this.selectedPolicyId = '';
+        this.selectedPolicy = null;
+        this.showSelectedPolicyMessage = false;
+        
+        // Set flag to show the policy form
+        this.showPolicyForm = true;
+        
+        // Update the policies array to remove any selection
+        this.policies = this.policies.map(policy => ({
+            ...policy,
+            policyListItemClass: 'policy-list-item',
+            selectedIcon: 'utility:chevronright'
+        }));
+        
+        // Force re-render of policy form to show empty form
+        this.policyFormKey++;
+        
+        // Scroll to the policy form
+        this.scrollToPolicyForm();
+    }
+
     prefillPolicyForm() {
         try {
             // Find the selected policy from the policies array
@@ -327,6 +353,9 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             }
 
             this.selectedPolicy = selectedPolicy;
+            
+            // Set flag to show the policy form when a policy is selected
+            this.showPolicyForm = true;
 
             // Set existing NAICS data if available
             if (this.department === 'Commercial' && selectedPolicy.VRNA__Account__r?.Business_NAICS_Code__r) {
@@ -341,7 +370,16 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                 this.selectedNaicsData = null;
             }
 
-            // Update the policies array to reflect the selection
+            // Move selected policy to the top and update the policies array
+            const selectedPolicyIndex = this.policies.findIndex(policy => policy.Id === this.selectedPolicyId);
+            if (selectedPolicyIndex > -1) {
+                // Remove selected policy from its current position
+                const selectedPolicy = this.policies.splice(selectedPolicyIndex, 1)[0];
+                // Add it to the beginning of the array
+                this.policies.unshift(selectedPolicy);
+            }
+            
+            // Update the policies array to reflect the selection styling
             this.policies = this.policies.map(policy => ({
                 ...policy,
                 policyListItemClass: policy.Id === this.selectedPolicyId ? 'policy-list-item selected' : 'policy-list-item',
@@ -350,6 +388,9 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
             // Force re-render of policy form
             this.policyFormKey++;
+            
+            // Scroll to the policy form
+            this.scrollToPolicyForm();
 
         } catch (error) {
             console.error('Error pre-filling policy form:', error);
@@ -405,13 +446,23 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             this.selectedPolicy = null;
             this.selectedNaicsData = null;
             this.showSelectedPolicyMessage = false;
+            
+            // Hide the policy form when deselecting (only show if no policies exist)
+            this.showPolicyForm = this.policies.length === 0;
 
-            // Update the policies array to remove selection
+            // Restore original alphabetical order and remove selection styling
             this.policies = this.policies.map(policy => ({
                 ...policy,
                 policyListItemClass: 'policy-list-item',
                 selectedIcon: 'utility:chevronright'
             }));
+            
+            // Sort policies back to alphabetical order
+            this.policies.sort((a, b) => {
+                const nameA = (a.Name || '').toLowerCase();
+                const nameB = (b.Name || '').toLowerCase();
+                return nameA.localeCompare(nameB);
+            });
 
             // Force re-render of policy form
             this.policyFormKey++;
@@ -490,18 +541,24 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             }
 
             // If a new policy was created (not updating existing), refresh the policy list
-            if (!this.selectedPolicy && result.policy) {
-                // Force refresh of the policy list by temporarily clearing and resetting selectedAccountId
-                const currentAccountId = this.selectedAccountId;
-                this.selectedAccountId = null;
-                // Use setTimeout to ensure the wire method processes the change
-                setTimeout(() => {
-                    this.selectedAccountId = currentAccountId;
-                    // Auto-select the newly created policy
-                    this.selectedPolicyId = result.policy.Id;
-                    this.selectedPolicy = result.policy;
-                    this.showSelectedPolicyMessage = true;
-                }, 100);
+            if (!this.selectedPolicyId && result.policy) {
+                // Auto-select the newly created policy
+                this.selectedPolicyId = result.policy.Id;
+                this.selectedPolicy = result.policy;
+                this.showSelectedPolicyMessage = true;
+                // Reset the showPolicyForm flag since we now have a selected policy
+                this.showPolicyForm = false;
+                
+                // Add the newly created policy to the policies list
+                const newPolicy = {
+                    ...result.policy,
+                    policyListItemClass: 'policy-list-item selected',
+                    selectedIcon: 'utility:check'
+                };
+                this.policies = [newPolicy, ...this.policies];
+                
+                // Force re-render of policy form
+                this.policyFormKey++;
             }
 
             // Dispatch the event with the result
@@ -538,6 +595,10 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
     get isCommercialAccount() {
         return this.department === 'Commercial';
+    }
+
+    get shouldShowPolicyForm() {
+        return (this.selectedPolicy && this.selectedPolicyId) || this.showPolicyForm || this.policies.length === 0;
     }
 
     setExistingNaicsData(accountRecord) {
@@ -624,6 +685,20 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         this.dispatchEvent(event);
     }
 
+    scrollToPolicyForm() {
+        // Use setTimeout to ensure the DOM is updated before scrolling
+        setTimeout(() => {
+            const policyFormElement = this.template.querySelector('c-ri-_-quick-submission-policy-form');
+            if (policyFormElement) {
+                policyFormElement.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start',
+                    inline: 'nearest'
+                });
+            }
+        }, 100);
+    }
+
     // NAICS Input Event Handlers
     handleNaicsSelected(event) {
         const { detail } = event;
@@ -706,6 +781,8 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         this.policies = [];
         this.department = null;
         this.existingNaicsData = null;
+        this.showPolicyForm = false; // Reset form visibility flag
+        this.showSelectedPolicyMessage = false; // Reset policy message
         this.policyFormKey++;
         
         // Clear the record picker selection
