@@ -81,7 +81,6 @@ export default class RiDuplicateAccountCheck extends LightningElement {
 
     deselectAccount() {
         this.isAccountSelected = false;
-        console.log('Account deselected');
         
         // Dispatch event to parent component to clear all fields
         this.dispatchEvent(new CustomEvent('accountdeselected'));

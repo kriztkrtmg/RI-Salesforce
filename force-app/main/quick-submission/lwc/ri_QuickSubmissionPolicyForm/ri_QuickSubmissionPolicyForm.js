@@ -72,7 +72,6 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
                 label: item.label,
                 value: item.value
             }));
-            console.log('Policy Coverage Type Options:', this.policyCoverageTypeOptions);
         } else if (error) {
             console.error('Error fetching policy coverage type options:', error);
             this.policyCoverageTypeOptions = [];

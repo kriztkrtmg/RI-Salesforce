@@ -105,7 +105,6 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     @wire(getRecord, { recordId: "$selectedAccountId", fields: COMMON_ACCOUNT_FIELDS })
     wiredAccount({ data, error }) {
         if (data) {
-            console.log('Account data loaded:', data);
             this.account = data; // Store the full account record
             
             // Check if data has the expected structure before processing
@@ -191,13 +190,9 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     }
 
     connectedCallback() {
-        console.log('Account selection flow connectedCallback called');
-        console.log('Preselected account ID in connectedCallback:', this.preselectedAccountId);
         // If a preselected account is provided, automatically select it
         if (this.preselectedAccountId) {
             this.selectedAccountId = this.preselectedAccountId;
-            console.log('Preselected account loaded:', this.preselectedAccountId);
-            console.log('Account selection flow - selectedAccountId set to:', this.selectedAccountId);
         }
     }
 
@@ -453,7 +448,6 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             // Clear the preserved data after restoration to prevent re-restoration
             this.preservedPolicyFormData = null;
             
-            console.log('Restored preserved policy form data:', this.selectedPolicy);
         }
     }
 
@@ -629,14 +623,11 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         try {
             if (this.department === 'Commercial' && accountRecord) {
                 const account = accountRecord;
-                console.log('Setting existing NAICS data from account:', JSON.stringify(account.fields));
 
                 // Access NAICS data from the correct nested path
                 const naicsCodeId = account.fields?.Business_NAICS_Code__c?.value;
                 const naicsFields = account.fields?.Business_NAICS_Code__r?.value?.fields;
 
-                console.log('NAICS Code ID:', naicsCodeId);
-                console.log('NAICS Fields:', naicsFields);
 
                 if (naicsFields) {
                     const naicsCode = naicsFields.NAICS_Code__c?.value;
@@ -644,8 +635,6 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                     const naicsSic = naicsFields.NAICS_SIC__c?.value;
                     const naicsIndustryTitle = naicsFields.Industry_Title__c?.value;
 
-                    console.log('NAICS Code:', naicsCode);
-                    console.log('NAICS Description:', naicsDescription);
 
                     if (naicsCode || naicsDescription) {
                         this.existingNaicsData = {
@@ -654,14 +643,12 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                             sicCode: naicsSic || '',
                             nationalIndustryTitle: naicsIndustryTitle || ''
                         };
-                        console.log('Stored existing NAICS data:', this.existingNaicsData);
                         return;
                     }
                 }
             }
 
             this.existingNaicsData = null;
-            console.log('No existing NAICS data found, set to null');
         } catch (error) {
             console.error('Error setting existing NAICS data:', error);
             this.existingNaicsData = null;
@@ -733,7 +720,6 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             sicCode: detail.sicCode || null,
             nationalIndustryTitle: detail.nationalIndustryTitle || null
         };
-        console.log('NAICS selected:', this.selectedNaicsData);
     }
 
     handleNaicsCleared(event) {

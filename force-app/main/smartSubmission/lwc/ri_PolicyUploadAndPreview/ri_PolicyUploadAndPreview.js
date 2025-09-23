@@ -258,7 +258,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                     this.isProcessing = false;
                     this.isParsing = false;
                 }
-            }, 10000);
+            }, 5000);
             
             // Return early to avoid blocking the UI
             return;
