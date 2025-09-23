@@ -182,6 +182,7 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                         expirationDate: formData.policyDetails.expirationDate,
                         policyBoundDate: formData.policyDetails.policyBoundDate,
                         premium: formData.policyDetails.premium,
+                        house: formData.policyDetails.house,
                         // Add policy ID for updates if duplicate is selected
                         policyId: this.selectedDuplicatePolicyId || null
                     },

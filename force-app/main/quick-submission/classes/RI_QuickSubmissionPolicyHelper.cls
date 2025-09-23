@@ -164,7 +164,7 @@ public with sharing class RI_QuickSubmissionPolicyHelper {
         if (String.isNotBlank(account.Customer_Service_Rep__c)) {
             policy.Customer_Service_Representative__c = account.Customer_Service_Rep__c;
         }
-        if (String.isNotBlank(account.VRNA__Primary_Producer__c)) {
+        if (String.isNotBlank(account.VRNA__Primary_Producer__c) && !policyData.house) {
             policy.VRNA__Primary_Producer__c = account.VRNA__Primary_Producer__c;
         }
         if (String.isNotBlank(account.ShippingStateCode)) {
