@@ -354,6 +354,12 @@
                 <identifier>RecordPolicy_rRisk_Address_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_RiskLocationsDisplay</componentName>
+                <identifier>c_ri_RiskLocationsDisplay</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-0a7efda6-c38d-4335-8527-1c9b117afea3</name>
         <type>Facet</type>
     </flexiPageRegions>

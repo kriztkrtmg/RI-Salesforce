@@ -267,6 +267,73 @@
                         ></lightning-input>
                     </div>
                 </div>
+                
+                <!-- Multiple Risk Locations Section -->
+                <div class="slds-m-top_medium">
+                    <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+                        <h3 class="slds-text-heading_small">Additional Risk Locations</h3>
+                        <lightning-button
+                            label="Add Risk Location"
+                            variant="neutral"
+                            onclick={addRiskLocation}
+                            icon-name="utility:add"
+                            size="small"
+                        ></lightning-button>
+                    </div>
+                    
+                    <template if:true={hasRiskLocations}>
+                        <div class="risk-locations-container">
+                            <template for:each={riskLocations} for:item="location" for:index="index">
+                                <div key={location.id} class="slds-box slds-m-bottom_small risk-location-item">
+                                    <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+                                        <h4 class="slds-text-heading_x-small">Risk Location {location.locationNumber}</h4>
+                                        <lightning-button
+                                            label="Remove"
+                                            variant="destructive-text"
+                                            onclick={removeRiskLocation}
+                                            data-index={index}
+                                            icon-name="utility:delete"
+                                            size="small"
+                                        ></lightning-button>
+                                    </div>
+                                    
+                                    <div class="slds-grid slds-wrap slds-gutters">
+                                        <div class="slds-col slds-size_1-of-1">
+                                            <lightning-input-address
+                                                label="Full Address"
+                                                name="riskLocationAddress"
+                                                address-label="Address"
+                                                street-label="Street"
+                                                city-label="City"
+                                                province-label="State/Province"
+                                                country-label="Country"
+                                                postal-code-label="ZIP Code"
+                                                street={location.street}
+                                                city={location.city}
+                                                state={location.state}
+                                                province={location.state}
+                                                country={location.country}
+                                                postal-code={location.postalCode}
+                                                onchange={handleRiskLocationChange}
+                                                data-index={index}
+                                                show-address-lookup
+                                                required
+                                                message-when-value-missing="Address is required"
+                                            ></lightning-input-address>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    
+                    <template if:false={hasRiskLocations}>
+                        <div class="slds-text-align_center slds-p-around_medium">
+                            <p class="slds-text-color_weak">No additional risk locations added yet.</p>
+                            <p class="slds-text-color_weak slds-text-body_small">Click "Add Risk Location" to add multiple risk locations.</p>
+                        </div>
+                    </template>
+                </div>
             </lightning-accordion-section>
 
             <!-- PRIOR CARRIER INFO -->

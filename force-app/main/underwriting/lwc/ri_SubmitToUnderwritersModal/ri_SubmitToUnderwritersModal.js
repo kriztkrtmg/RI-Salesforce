@@ -59,6 +59,10 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   submissionId = null;
   @wire(CurrentPageReference) pageRef; // what's in the URL/state
 
+  // Risk locations management
+  @track riskLocations = [];
+  riskLocationCounter = 0;
+
   // Picklist options for submission reason
   submissionReasonOptions = [
     { label: 'High Risk Business Type', value: 'High Risk Business Type' },
@@ -85,6 +89,10 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   get documentUploaderRecordId() {
     // Use submission ID if available, otherwise use policy ID
     return this.submissionId || this.computedRecordId;
+  }
+
+  get hasRiskLocations() {
+    return this.riskLocations && this.riskLocations.length > 0;
   }
 
   yearsOfExperienceOptions = [
@@ -193,6 +201,53 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     }
   }
 
+  // Risk Location Management Methods
+  addRiskLocation() {
+    this.riskLocationCounter++;
+    const newLocation = {
+      id: `risk-location-${this.riskLocationCounter}`,
+      locationNumber: this.riskLocations.length + 1,
+      street: '',
+      city: '',
+      state: '',
+      country: 'United States',
+      postalCode: ''
+    };
+    this.riskLocations = [...this.riskLocations, newLocation];
+  }
+
+  removeRiskLocation(event) {
+    const index = parseInt(event.target.dataset.index);
+    this.riskLocations = this.riskLocations.filter((_, i) => i !== index);
+    // Update location numbers
+    this.riskLocations = this.riskLocations.map((location, i) => ({
+      ...location,
+      locationNumber: i + 1
+    }));
+  }
+
+  handleRiskLocationChange(event) {
+    const index = parseInt(event.target.dataset.index);
+    
+    // For lightning-input-address, we need to get all the address fields
+    const addressData = event.detail;
+    
+    this.riskLocations = this.riskLocations.map((location, i) => {
+      if (i === index) {
+        const updatedLocation = {
+          ...location,
+          street: addressData.street || '',
+          city: addressData.city || '',
+          state: addressData.province || addressData.state || '',
+          country: addressData.country === 'US' ? 'United States' : (addressData.country || 'United States'),
+          postalCode: addressData.postalCode || ''
+        };
+        return updatedLocation;
+      }
+      return location;
+    });
+  }
+
   async submitForm() {
     if (!this.validateForm()) {
       return;
@@ -212,6 +267,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       dba              : this.dba,
       federalTaxID     : this.federalTaxID,
       dateBusinessStarted: this.dateBusinessStarted || null,
+      riskLocations    : this.riskLocations
     };
 
     try {
@@ -420,7 +476,6 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
 
   get accountId() {
-    console.log('accountId', this.policy?.VRNA__Account__c);
     return this.policy?.VRNA__Account__c ?? '';
   }
   // Field error getters
