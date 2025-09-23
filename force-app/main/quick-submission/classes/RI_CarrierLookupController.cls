@@ -4,18 +4,20 @@ public with sharing class RI_CarrierLookupController {
      * @param carrierName The name of the carrier to search for
      * @return The first matching Account ID, or null if not found
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static String lookupCarrierAccount(String carrierName) {
         try {
             if (String.isBlank(carrierName) || !Schema.sObjectType.Account.isAccessible()) {
                 return null;
             }
 
+            // Use first 10 characters for more flexible matching
+            String searchTerm = carrierName.length() > 10 ? carrierName.substring(0, 10) : carrierName;
             // Query for Account with matching name (using LIKE for partial matches)
             List<Account> accounts = [
                 SELECT Id, Name
                 FROM Account
-                WHERE Name LIKE :('%' + carrierName + '%')
+                WHERE Name LIKE :('%' + searchTerm + '%')
                 LIMIT 1
             ];
 
