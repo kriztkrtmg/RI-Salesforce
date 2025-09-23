@@ -7,6 +7,7 @@
 @IsTest
 private class RI_CarrierLookupController_TEST {
     /**
+     * @description Test carrier account lookup with correct RecordType (Carrier_Broker_Billing_Company)
      * Test carrier account lookup with correct RecordType (Carrier_Broker_Billing_Company)
      */
     @IsTest
@@ -20,8 +21,6 @@ private class RI_CarrierLookupController_TEST {
         ];
 
         if (carrierRecordTypes.isEmpty()) {
-            // If RecordType doesn't exist, skip this test
-            System.debug('Carrier_Broker_Billing_Company RecordType not found, skipping test');
             return;
         }
 
@@ -43,6 +42,7 @@ private class RI_CarrierLookupController_TEST {
     }
 
     /**
+     * @description Test carrier account lookup with incorrect RecordType (should not find account)
      * Test carrier account lookup with incorrect RecordType (should not find account)
      */
     @IsTest

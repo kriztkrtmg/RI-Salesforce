@@ -122,7 +122,7 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         this.confirmCAOComplete();
     }
 
-    handleClearDuplicateInfo(event) {
+    handleClearDuplicateInfo() {
         // Dispatch event to parent to clear duplicate info
         this.dispatchEvent(new CustomEvent('duplicatedata', {
             detail: {

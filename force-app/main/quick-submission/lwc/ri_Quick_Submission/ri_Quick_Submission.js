@@ -241,7 +241,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
 
     }
 
-    handleAccountDeselected(event) {
+    handleAccountDeselected() {
         // Clear preselected account data when account is deselected
         this.preselectedAccountId = null;
         this.preselectedAccount = null;
@@ -253,7 +253,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         this.isAccountSelectedInCAO = false;
     }
 
-    handleAccountSelectedInCAO(event) {
+    handleAccountSelectedInCAO() {
         // Track when an account is selected in the CAO controller
         this.isAccountSelectedInCAO = true;
     }
@@ -264,7 +264,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     handlePrefill(event) {
         try {
             const eventDetail = event.detail || {};
-            const { payload, prefillData, error } = eventDetail;
+            const { prefillData, error } = eventDetail;
             
             if (error) {
                 console.error('Prefill error received:', error);

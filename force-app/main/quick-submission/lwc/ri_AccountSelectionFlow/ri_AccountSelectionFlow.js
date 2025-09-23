@@ -1,5 +1,5 @@
 import { LightningElement, track, wire, api } from 'lwc';
-import { getRecord, updateRecord } from "lightning/uiRecordApi";
+import { getRecord } from "lightning/uiRecordApi";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import submitPolicyDetails from '@salesforce/apex/RI_QuickSubmissionService.submitPolicyDetails';
@@ -625,7 +625,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                 const account = accountRecord;
 
                 // Access NAICS data from the correct nested path
-                const naicsCodeId = account.fields?.Business_NAICS_Code__c?.value;
+                // const naicsCodeId = account.fields?.Business_NAICS_Code__c?.value;
                 const naicsFields = account.fields?.Business_NAICS_Code__r?.value?.fields;
 
 

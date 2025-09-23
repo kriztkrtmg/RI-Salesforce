@@ -1,6 +1,13 @@
+/**
+ * @description       :
+ * @author            : Sankalpa KC
+ * @group             :
+ * @last modified on  : 09-23-2025
+ * @last modified by  : Sankalpa KC
+ **/
 public with sharing class RI_CarrierLookupController {
     /**
-     * Look up carrier Account by name using LIKE query
+     * @description Look up carrier Account by name using LIKE query
      * @param carrierName The name of the carrier to search for
      * @return The first matching Account ID, or null if not found
      */
@@ -27,7 +34,8 @@ public with sharing class RI_CarrierLookupController {
 
             return null;
         } catch (Exception e) {
-            System.debug('Error in lookupCarrierAccount: ' + e.getMessage());
+            Logger.log('Error in lookupCarrierAccount: ' + e.getMessage());
+            Logger.saveLog();
             return null;
         }
     }

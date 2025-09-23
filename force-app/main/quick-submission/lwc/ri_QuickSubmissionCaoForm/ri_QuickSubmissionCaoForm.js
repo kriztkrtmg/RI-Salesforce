@@ -1,7 +1,7 @@
 import { LightningElement, api, track } from 'lwc';
 import submitCAODetails from '@salesforce/apex/RI_QuickSubmissionService.submitCAODetails';
 import lookupCarrierAccount from '@salesforce/apex/RI_CarrierLookupController.lookupCarrierAccount';
-import { mapAccountData, mapPolicyData, parseAddress, lookupCarrierAccount as lookupCarrierUtil } from './prefillUtils.js';
+import { mapAccountData, mapPolicyData } from './prefillUtils.js';
 
 export default class RiQuickSubmissionCAOForm extends LightningElement {
     @track selectedLOB = 'Personal';
@@ -20,15 +20,10 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
     @track preselectedAccount = null;
 
     get lobOptions() {
-        try {
             return [
                 { label: 'Personal', value: 'Personal' },
                 { label: 'Commercial', value: 'Commercial' }
             ];
-        } catch (error) {
-            console.error('Error in lobOptions getter:', error);
-            return [];
-        }
     }
 
     get isPersonal() {
@@ -208,16 +203,16 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                 const payload = {
                     accountDetails: {
                         ...formData.accountDetails,
-                        accountId: formData.accountDetails.accountId || null,
+                        // Add account ID for updates if duplicate is selected
+                        accountId: formData.accountDetails.accountId || this.selectedDuplicateAccountId || null,
                         companyName: formData.accountDetails.companyName || null,
                         dateBusinessStarted: formData.accountDetails.dateBusinessStarted || null,
                         businessPhone: formData.accountDetails.businessPhone || null,
                         naics: formData.accountDetails.naics || null,
-                        // Add account ID for updates if duplicate is selected
-                        accountId: this.selectedDuplicateAccountId || null
                     },
                     policyDetails: {
-                        policyId: formData.policyDetails.policyId || null,
+                        // Add policy ID for updates if duplicate is selected
+                        policyId: formData.policyDetails.policyId || this.selectedDuplicatePolicyId || null,
                         policyCoverageType: formData.policyDetails.policyCoverageType,
                         policyNumber: formData.policyDetails.policyNumber,
                         carrier: formData.policyDetails.carrier,
@@ -227,8 +222,6 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                         premium: formData.policyDetails.premium,
                         house: formData.policyDetails.house,
                         agencyCode: formData.policyDetails.agencyCode,
-                        // Add policy ID for updates if duplicate is selected
-                        policyId: this.selectedDuplicatePolicyId || null
                     },
                     lob: this.selectedLOB,
                     department: this.selectedLOB
