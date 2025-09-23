@@ -1,6 +1,7 @@
 import { LightningElement, api, track } from 'lwc';
 import submitCAODetails from '@salesforce/apex/RI_QuickSubmissionService.submitCAODetails';
 import lookupCarrierAccount from '@salesforce/apex/RI_CarrierLookupController.lookupCarrierAccount';
+import { mapAccountData, mapPolicyData, parseAddress, lookupCarrierAccount as lookupCarrierUtil } from './prefillUtils.js';
 
 export default class RiQuickSubmissionCAOForm extends LightningElement {
     @track selectedLOB = 'Personal';
@@ -78,7 +79,7 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         if (prefillData.account) {
             
             // Map the extracted account data to the expected format
-            const mappedAccountData = this.mapAccountData(prefillData.account);
+            const mappedAccountData = mapAccountData(prefillData.account);
             
             if (typeof formComponent.prefillContactFields === 'function') {
                 formComponent.prefillContactFields(mappedAccountData);
@@ -91,171 +92,19 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         if (prefillData.policy) {
             
             // Map the extracted policy data to the expected format (async)
-            const mappedPolicyData = await this.mapPolicyData(prefillData.policy);
+            const mappedPolicyData = await mapPolicyData(prefillData.policy, lookupCarrierAccount);
             
             if (typeof formComponent.prefillPolicyFields === 'function') {
                 formComponent.prefillPolicyFields(mappedPolicyData);
             } else {
                 console.warn('prefillPolicyFields method not available on form component');
             }
+        } else {
+            console.log('🔍 DEBUG: No policy data in prefillData:', prefillData);
         }
         
     }
 
-    /**
-     * Map extracted account data to Salesforce account format
-     */
-    mapAccountData(extractedAccount) {
-        try {
-            
-            // Parse the name field to extract first and last name
-            const fullName = extractedAccount.name || '';
-            const nameParts = fullName.split(' ').filter(part => part.trim() !== '');
-            const firstName = nameParts[0] || '';
-            const lastName = nameParts.slice(1).join(' ') || '';
-            
-            // Parse the mailing address into components
-            const mailingAddress = extractedAccount.mailingAddress || '';
-            const addressComponents = this.parseAddress(mailingAddress);
-            
-            // Map to Salesforce account format
-            const mappedData = {
-                VRNA__First_Name__c: firstName,
-                VRNA__Last_Name__c: lastName,
-                Phone: extractedAccount.phone || '',
-                VRNA__Email__c: extractedAccount.email || '',
-                ShippingStreet: addressComponents.street,
-                ShippingCity: addressComponents.city,
-                ShippingStateCode: addressComponents.state,
-                ShippingPostalCode: addressComponents.postalCode,
-                ShippingCountry: addressComponents.country || 'United States',
-                // Add other fields as needed
-                Name: fullName
-            };
-            
-            
-            return mappedData;
-            
-        } catch (error) {
-            console.error('Error mapping account data:', error);
-            return extractedAccount; // Return original data if mapping fails
-        }
-    }
-
-    /**
-     * Parse comma-separated address into components
-     */
-    parseAddress(addressString) {
-        try {
-            if (!addressString) {
-                return { street: '', city: '', state: '', postalCode: '', country: 'United States' };
-            }
-            
-            // Split by comma and clean up
-            const parts = addressString.split(',').map(part => part.trim());
-            
-            let street = '';
-            let city = '';
-            let state = '';
-            let postalCode = '';
-            let country = 'United States';
-            
-            if (parts.length >= 1) {
-                street = parts[0]; // "2817 24th ST W"
-            }
-            if (parts.length >= 2) {
-                city = parts[1]; // "Lehigh Acres"
-            }
-            if (parts.length >= 3) {
-                // "FL 33971-5575" - need to split state and postal code
-                const stateZip = parts[2].trim();
-                const stateZipMatch = stateZip.match(/^([A-Z]{2})\s+(.+)$/);
-                if (stateZipMatch) {
-                    state = stateZipMatch[1]; // "FL"
-                    postalCode = stateZipMatch[2]; // "33971-5575"
-                } else {
-                    state = stateZip; // fallback
-                }
-            }
-            
-            return { street, city, state, postalCode, country };
-            
-        } catch (error) {
-            console.error('Error parsing address:', error);
-            return { street: addressString, city: '', state: '', postalCode: '', country: 'United States' };
-        }
-    }
-
-    /**
-     * Map extracted policy data to Salesforce policy format
-     */
-    async mapPolicyData(extractedPolicy) {
-        try {
-            
-            // Format dates for Salesforce (remove time portion)
-            const formatDate = (dateString) => {
-                if (!dateString) return '';
-                // Remove time portion if present (e.g., "5/28/2025 12:01am" -> "5/28/2025")
-                return dateString.split(' ')[0];
-            };
-            
-            // Clean premium amount (remove $ and commas)
-            const cleanPremium = (premiumString) => {
-                if (!premiumString) return '';
-                return premiumString.replace(/[$,]/g, '');
-            };
-            
-            // Look up carrier Account ID
-            let carrierAccountId = '';
-            if (extractedPolicy.carrierName) {
-                carrierAccountId = await this.lookupCarrierAccount(extractedPolicy.carrierName);
-            }
-            
-            // Extract Agency Code from extracted policy data
-            const agencyCode = extractedPolicy.agencyCode || '';
-            
-            // Map to Salesforce policy format
-            const mappedData = {
-                VRNA__Policy_Type__c: extractedPolicy.policyType || '',
-                VRNA__Policy_Number__c: extractedPolicy.policyNumber || '',
-                VRNA__Issuing_Carrier__c: carrierAccountId, // Use Account ID instead of name
-                VRNA__Effective_Date__c: formatDate(extractedPolicy.policyStartDate),
-                VRNA__Expiration_Date__c: formatDate(extractedPolicy.policyExpirationDate),
-                Date_Bound__c: formatDate(extractedPolicy.policyStartDate), // Policy bound date is the same as start date
-                VRNA__Initial_Premium_Amount__c: cleanPremium(extractedPolicy.totalPremium),
-                VRNA__Agency_Code__c: agencyCode, // Add Agency Code field
-                // Add other fields as needed
-                Name: extractedPolicy.policyNumber || ''
-            };
-            
-            return mappedData;
-            
-        } catch (error) {
-            console.error('Error mapping policy data:', error);
-            return extractedPolicy; // Return original data if mapping fails
-        }
-    }
-
-    /**
-     * Look up carrier Account by name
-     */
-    async lookupCarrierAccount(carrierName) {
-        try {
-            
-            if (!carrierName) {
-                return '';
-            }
-            
-            // Call Apex method to lookup carrier Account
-            const accountId = await lookupCarrierAccount({ carrierName: carrierName });
-            
-            return accountId || '';
-            
-        } catch (error) {
-            console.error('Error in lookupCarrierAccount:', error);
-            return '';
-        }
-    }
 
     handleLOBSelected(event) {
         try {
@@ -339,10 +188,6 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
             }
         }));
     }
-
-
-
-
 
     async handleSubmit(event) {
         event.preventDefault();
