@@ -10,14 +10,21 @@ public with sharing class RI_SubmissionService {
      * @return The ID of the created submission record.
      */
     public static Id createSubmission(SubmissionRequest request) {
+        if (request == null || request.policy == null || request.data == null) {
+            throw new RI_SubmitToUnderwriterException('Invalid request: policy and data are required');
+        }
+
         validateCreateAccess();
 
         try {
             User user = fetchCurrentUser();
             Id queueId = fetchUnderwritersQueueId();
 
-            updateAccount(request.data, request.policy.VRNA__Account__c);
+            if (request.policy.VRNA__Account__c != null) {
+                updateAccount(request.data, request.policy.VRNA__Account__c);
+            }
             updatePolicy(request.policy, request.data);
+            createRiskLocationRecords(request.policy, request.data);
 
             SubmissionData submissionData = createSubmissionData(request.policy, request.data, user, queueId);
             return createSubmissionRecord(submissionData);
@@ -35,7 +42,9 @@ public with sharing class RI_SubmissionService {
             !Schema.sObjectType.Group.isAccessible() ||
             !Schema.sObjectType.Account.isUpdateable() ||
             !Schema.sObjectType.User.isAccessible() ||
-            !Schema.sObjectType.VRNA__Policy__c.isUpdateable()
+            !Schema.sObjectType.VRNA__Policy__c.isUpdateable() ||
+            !Schema.sObjectType.Property__c.isCreateable() ||
+            !Schema.sObjectType.VRNA__PL_Schedule__c.isCreateable()
         ) {
             throw new RI_SubmitToUnderwriterException('Insufficient access to create Underwriting Submission');
         }
@@ -178,6 +187,105 @@ public with sharing class RI_SubmissionService {
         } finally {
             TF_TriggerHandlerBase.clearBypass('TF_AccountTriggerHandler');
         }
+    }
+
+    /**
+     * @description Creates Property and PL_Schedule records for risk locations.
+     * @param policy The policy record.
+     * @param data The data map containing risk locations.
+     */
+    private static void createRiskLocationRecords(VRNA__Policy__c policy, Map<String, Object> data) {
+        if (policy == null || data == null) {
+            return;
+        }
+
+        Object riskLocationsObj = data.get('riskLocations');
+
+        if (riskLocationsObj == null) {
+            return;
+        }
+
+        // Check permissions
+        if (!Schema.sObjectType.VRNA__Schedule__c.isCreateable()) {
+            throw new RI_SubmitToUnderwriterException('Insufficient access to create Schedule records');
+        }
+        List<VRNA__Schedule__c> schedulesToInsert = new List<VRNA__Schedule__c>();
+
+        // Get the Premises record type ID
+        Map<String, Schema.RecordTypeInfo> recordTypeMap = Schema.sObjectType.VRNA__Schedule__c.getRecordTypeInfosByName();
+        if (!recordTypeMap.containsKey('Premises')) {
+            throw new RI_SubmitToUnderwriterException('Premises record type not found for VRNA__Schedule__c');
+        }
+        Id premisesRecordTypeId = recordTypeMap.get('Premises').getRecordTypeId();
+
+        // Handle the risk locations data properly
+        List<Object> riskLocations = new List<Object>();
+        if (riskLocationsObj instanceof List<Object>) {
+            riskLocations = (List<Object>) riskLocationsObj;
+        } else {
+            // If it's not a list, try to convert it
+            riskLocations.add(riskLocationsObj);
+        }
+
+        if (riskLocations.isEmpty()) {
+            return;
+        }
+
+        for (Object locationObj : riskLocations) {
+            // Safely convert the location object to a map
+            Map<String, Object> location = new Map<String, Object>();
+            if (locationObj instanceof Map<String, Object>) {
+                location = (Map<String, Object>) locationObj;
+            } else if (locationObj instanceof Map<Object, Object>) {
+                Map<Object, Object> tempMap = (Map<Object, Object>) locationObj;
+                for (Object key : tempMap.keySet()) {
+                    location.put(String.valueOf(key), tempMap.get(key));
+                }
+            }
+
+            // Create Schedule record directly (no need for Property records)
+            VRNA__Schedule__c schedule = new VRNA__Schedule__c();
+            schedule.RecordTypeId = premisesRecordTypeId;
+            schedule.VRNA__Policy__c = policy.Id;
+            schedule.VRNA__Account__c = policy.VRNA__Account__c; // Set the Account from the Policy
+            schedule.VRNA__Address_Line_1__c = getStringValue(location.get('street'));
+            schedule.VRNA__City__c = getStringValue(location.get('city'));
+            schedule.VRNA__State__c = getStringValue(location.get('state'));
+            schedule.VRNA__Country__c = getStringValue(location.get('country'));
+            schedule.VRNA__Postal_Code__c = getStringValue(location.get('postalCode'));
+            // No need to set PL_Property_Assets__c since we're not creating Property records
+
+            // Set the Full Name field which is required for display
+            String fullAddress =
+                getStringValue(location.get('street')) +
+                ', ' +
+                getStringValue(location.get('city')) +
+                ', ' +
+                getStringValue(location.get('state')) +
+                ' ' +
+                getStringValue(location.get('postalCode')) +
+                ', ' +
+                getStringValue(location.get('country'));
+            schedule.VRNA__Full_Name__c = fullAddress;
+
+            schedulesToInsert.add(schedule);
+        }
+
+        if (!schedulesToInsert.isEmpty()) {
+            insert schedulesToInsert;
+        }
+    }
+
+    /**
+     * @description Helper method to safely convert Object to String
+     * @param obj The object to convert
+     * @return String value or empty string if null
+     */
+    private static String getStringValue(Object obj) {
+        if (obj == null) {
+            return '';
+        }
+        return String.valueOf(obj);
     }
 
     /**

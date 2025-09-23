@@ -379,43 +379,40 @@ public with sharing class RI_SubmitToUnderwriterController {
                 return new List<Map<String, Object>>();
             }
 
-            // Get the Locations record type ID
-            Id locationRecordTypeId = Schema.sObjectType.VRNA__PL_Schedule__c.getRecordTypeInfosByName()
-                .get('Locations')
-                .getRecordTypeId();
+            // Get the Premises record type ID
+            Map<String, Schema.RecordTypeInfo> recordTypeMap = Schema.sObjectType.VRNA__Schedule__c.getRecordTypeInfosByName();
+            if (!recordTypeMap.containsKey('Premises')) {
+                throw new RI_SubmitToUnderwriterException('Premises record type not found for VRNA__Schedule__c');
+            }
+            Id premisesRecordTypeId = recordTypeMap.get('Premises').getRecordTypeId();
 
-            List<VRNA__PL_Schedule__c> schedules = [
+            List<VRNA__Schedule__c> schedules = [
                 SELECT
                     Id,
                     VRNA__Full_Name__c,
-                    VRNA__Location_PhysicalAddress_LineOne__c,
-                    VRNA__Location_PhysicalAddress_CityName__c,
-                    VRNA__Location_PhysicalAddress_StateOrProvince__c,
+                    VRNA__Address_Line_1__c,
+                    VRNA__City__c,
+                    VRNA__State__c,
                     VRNA__Country__c,
-                    VRNA__Location_PhysicalAddress_PostalCode__c,
-                    PL_Property_Assets__c,
-                    PL_Property_Assets__r.Lookup_Source__c
-                FROM VRNA__PL_Schedule__c
-                WHERE
-                    VRNA__Policy__c = :submission.Policy__c
-                    AND RecordTypeId = :locationRecordTypeId
-                    AND PL_Property_Assets__r.Lookup_Source__c = 'UnderwritingSubmission'
+                    VRNA__Postal_Code__c
+                FROM VRNA__Schedule__c
+                WHERE VRNA__Policy__c = :submission.Policy__c AND RecordTypeId = :premisesRecordTypeId
                 ORDER BY CreatedDate ASC
             ];
 
             // Convert to the format expected by the component
             List<Map<String, Object>> riskLocations = new List<Map<String, Object>>();
             for (Integer i = 0; i < schedules.size(); i++) {
-                VRNA__PL_Schedule__c schedule = schedules[i];
+                VRNA__Schedule__c schedule = schedules[i];
                 Map<String, Object> location = new Map<String, Object>();
                 location.put('id', schedule.Id);
                 location.put('locationNumber', i + 1);
                 location.put('fullAddress', schedule.VRNA__Full_Name__c);
-                location.put('street', schedule.VRNA__Location_PhysicalAddress_LineOne__c);
-                location.put('city', schedule.VRNA__Location_PhysicalAddress_CityName__c);
-                location.put('state', schedule.VRNA__Location_PhysicalAddress_StateOrProvince__c);
+                location.put('street', schedule.VRNA__Address_Line_1__c);
+                location.put('city', schedule.VRNA__City__c);
+                location.put('state', schedule.VRNA__State__c);
                 location.put('country', schedule.VRNA__Country__c);
-                location.put('postalCode', schedule.VRNA__Location_PhysicalAddress_PostalCode__c);
+                location.put('postalCode', schedule.VRNA__Postal_Code__c);
                 riskLocations.add(location);
             }
             return riskLocations;
