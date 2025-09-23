@@ -97,6 +97,7 @@ public with sharing class RI_QuickSubmissionPolicyHelper {
         policy.VRNA__Policy_Type__c = policyData.policyCoverageType;
         policy.VRNA__Policy_Number__c = policyData.policyNumber;
         policy.VRNA__Issuing_Carrier__c = policyData.carrier;
+        policy.VRNA__Agency_Code__c = policyData.agencyCode;
         if (String.isNotBlank(policyData.policyId)) {
             policy.Id = policyData.policyId;
         }

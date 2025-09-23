@@ -27,12 +27,37 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
     @api preservedPolicyFormData;
     @api hasUsedExistingAccount = false;
     
+    // Prefill data property
+    @api prefillData = null;
+    
     // Private property for preselected account ID
     _preselectedAccountId;
 
     get hasSelectedAccount() {
         const hasSelected = this.selectedAccountId !== null && this.selectedAccountId !== undefined;
         return hasSelected;
+    }
+
+    /**
+     * Handle prefill data from parent
+     */
+    @api
+    handlePrefillData(prefillData) {        
+        if (!prefillData) {
+            console.error('No prefill data provided');
+            return;
+        }
+        
+        // Store the prefill data
+        this.prefillData = prefillData;
+        
+        // Pass the prefill data to the CAO form
+        const caoForm = this.template.querySelector('c-ri-_-quick-submission-cao-form');
+        if (caoForm && typeof caoForm.handlePrefillData === 'function') {
+            caoForm.handlePrefillData(prefillData);
+        } else {
+            console.error('CAO form not found or handlePrefillData method not available');
+        }
     }
 
     handleAccountSelected(event) {

@@ -11,12 +11,11 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
     @track hasFile = false;
     @track isProcessing = false;
     @track isProcessed = false;
+    @track isParsing = false;
     @track selectedFile = null;
     @track fileBlobUrl = null;
     @track fileMeta = null;
     @track jsonPayload = null;
-    @track accountMatches = [];
-    @track selectedAccountId = null;
     @track base64Data = null;
     @track baseUrl = null;
     
@@ -169,8 +168,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         
         // Reset previous processing results
         this.jsonPayload = null;
-        this.accountMatches = [];
-        this.selectedAccountId = null;
         
         // Automatically start processing the file
         await this.processFile();
@@ -248,10 +245,22 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             }
 
             const result = await response.json();
+            
+            // Check if result has the expected structure
+            if (!result || !result.data || !result.data[0] || !result.data[0].result_id) {
+                console.error('Invalid response structure from analyze API:', result);
+                throw new Error('Invalid response from analyze API - missing result_id');
+            }
+            
             const resultPayload = result.data[0].result_id;
 
+            // Wait 10 seconds before calling the result endpoint
+            this.isParsing = true;
+            await new Promise(resolve => setTimeout(resolve, 10000));
+
             // Call result endpoint
-            const resultRequestBody = { result_ids: [resultPayload] };           
+            const resultRequestBody = { result_ids: [resultPayload] };
+            
             const response2 = await fetch(this.constructApiUrl('api/v1/docuparser/result'), {
                 method: 'POST',
                 headers: {
@@ -260,8 +269,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                 },
                 body: JSON.stringify(resultRequestBody)
             });
-            console.log('result api response:', JSON.stringify(response2));
-
             if (!response2.ok) {
                 const errorText2 = await response2.text();
                 throw new Error(`Result fetch failed: ${response2.status} - ${errorText2}`);
@@ -276,9 +283,8 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                 mappedData = mapJsonToData(gptResponse, this.selectedLob);
             }
             
-            // Store the mapped data
-            this.jsonPayload = gptResponse;
-            this.accountMatches = this.extractAccountMatches(mappedData);
+            // Store the full result object (contains both gpt_response and normalized_json)
+            this.jsonPayload = resultResponse?.data?.results?.[0];
             
             // Set processed state - preview will show loading until ContentVersion is ready
             this.isProcessed = true;
@@ -288,6 +294,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             this.showToast('Error', 'An error occurred while processing the document. Please try again.', 'error');
         } finally {
             this.isProcessing = false;
+            this.isParsing = false;
         }
     }
     
@@ -313,27 +320,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         });
     }
     
-    /**
-     * Handle prefill event from child component
-     */
-    handlePrefill(event) {
-        const { payload, selectedAccountId } = event.detail;
-        
-        // Emit prefill event to parent
-        this.dispatchEvent(new CustomEvent('prefill', {
-            detail: {
-                payload: payload,
-                selectedAccountId: selectedAccountId
-            }
-        }));
-    }
     
-    /**
-     * Handle account selection from child component
-     */
-    handleAccountSelect(event) {
-        this.selectedAccountId = event.detail.accountId;
-    }
     
     /**
      * Handle preview ready event from child component
@@ -344,6 +331,48 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
     }
     
     /**
+     * Handle prefill event from child component
+     */
+    handlePrefilldata(event) {
+        try {
+    
+            if (!event || !event.detail) {
+                this.showToast('Error', 'No event data received.', 'error');
+                return;
+            }
+    
+            const { payload, prefillData, error } = event.detail;
+    
+            if (error) {
+                console.error('Prefill error from child component:', error);
+                this.showToast('Error', 'Failed to extract prefill data: ' + error, 'error');
+                return;
+            }
+    
+            if (!prefillData || typeof prefillData !== 'object' || Array.isArray(prefillData)) {
+                console.error('Invalid prefill data structure:', prefillData);
+                this.showToast('Error', 'Invalid prefill data structure.', 'error');
+                return;
+            }
+    
+            const safeEventDetail = {
+                payload: payload || {},
+                prefillData: {
+                    account: prefillData.account || {},
+                    policy: prefillData.policy || {}
+                }
+            };
+    
+            this.dispatchEvent(new CustomEvent('prefill', { detail: safeEventDetail }));
+    
+        } catch (err) {
+            console.error('Error in handlePrefilldata:', err);
+            this.showToast('Error', 'An error occurred while processing prefill data.', 'error');
+        }
+    }
+    
+    
+    /**
      * Handle back to upload from child component
      */
     handleBackToUpload() {
@@ -352,8 +381,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         this.hasFile = false;
         this.selectedFile = null;
         this.jsonPayload = null;
-        this.accountMatches = [];
-        this.selectedAccountId = null;
         
         // Clean up blob URL
         if (this.fileBlobUrl) {
@@ -401,31 +428,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         }
     }
     
-    /**
-     * Extract account matches from mapped data
-     * This is a placeholder - you can implement actual account lookup logic here
-     */
-    extractAccountMatches(mappedData) {
-        const accountMatches = [];
-        
-        // If we have company name (Commercial) or person name (Personal), create a mock account match
-        if (mappedData.companyName) {
-            accountMatches.push({
-                id: 'mock-commercial-id',
-                name: mappedData.companyName
-            });
-        } else if (mappedData.firstName || mappedData.lastName) {
-            const fullName = `${mappedData.firstName || ''} ${mappedData.lastName || ''}`.trim();
-            if (fullName) {
-                accountMatches.push({
-                    id: 'mock-personal-id',
-                    name: fullName
-                });
-            }
-        }
-        
-        return accountMatches;
-    }
     
     /**
      * Handle processing result from parent component

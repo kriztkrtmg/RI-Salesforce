@@ -295,7 +295,6 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     prefillPolicyFields(policy) {
         if (!policy) return;
         
-        console.log('Prefilling policy fields with policy:', policy);
         
         // Format dates for input fields
         const formatDate = (dateString) => {
@@ -313,19 +312,18 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
             effectiveDate: formatDate(policy.VRNA__Effective_Date__c) || this.policyData.effectiveDate,
             expirationDate: formatDate(policy.VRNA__Expiration_Date__c) || this.policyData.expirationDate,
             policyBoundDate: formatDate(policy.Date_Bound__c) || this.policyData.policyBoundDate,
-            premium: policy.VRNA__Initial_Premium_Amount__c ? policy.VRNA__Initial_Premium_Amount__c.toString() : this.policyData.premium
+            premium: policy.VRNA__Initial_Premium_Amount__c ? policy.VRNA__Initial_Premium_Amount__c.toString() : this.policyData.premium,
+            agencyCode: policy.VRNA__Agency_Code__c || this.policyData.agencyCode
         };
         
         // Force re-render
         this.policyData = { ...this.policyData };
         
-        console.log('Policy fields prefilled:', this.policyData);
     }
 
     // Method to clear policy fields when policy is deselected
     @api
     clearPolicyFields() {
-        console.log('Clearing policy fields');
         
         // Clear all policy fields
         this.policyData = {
@@ -345,6 +343,5 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         // Force re-render
         this.policyData = { ...this.policyData };
         
-        console.log('Policy fields cleared');
     }
 }

@@ -1,0 +1,32 @@
+public with sharing class RI_CarrierLookupController {
+    /**
+     * Look up carrier Account by name using LIKE query
+     * @param carrierName The name of the carrier to search for
+     * @return The first matching Account ID, or null if not found
+     */
+    @AuraEnabled(cacheable=true)
+    public static String lookupCarrierAccount(String carrierName) {
+        try {
+            if (String.isBlank(carrierName) || !Schema.sObjectType.Account.isAccessible()) {
+                return null;
+            }
+
+            // Query for Account with matching name (using LIKE for partial matches)
+            List<Account> accounts = [
+                SELECT Id, Name
+                FROM Account
+                WHERE Name LIKE :('%' + carrierName + '%')
+                LIMIT 1
+            ];
+
+            if (!accounts.isEmpty()) {
+                return accounts[0].Id;
+            }
+
+            return null;
+        } catch (Exception e) {
+            System.debug('Error in lookupCarrierAccount: ' + e.getMessage());
+            return null;
+        }
+    }
+}

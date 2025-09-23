@@ -243,5 +243,11 @@ public class RI_QuickSubmissionCAOPayload {
          */
         @AuraEnabled
         public Boolean house { get; set; }
+
+        /**
+         * @description Agency Code
+         */
+        @AuraEnabled
+        public String agencyCode { get; set; }
     }
 }

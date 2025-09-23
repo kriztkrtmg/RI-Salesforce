@@ -67,6 +67,9 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     
     // Track if an account is currently selected in the CAO controller
     @track isAccountSelectedInCAO = false;
+    
+    // Store pending prefill data when form is not available yet
+    @track pendingPrefillData = null;
 
     get isStepCAO() {
         return this.currentStepIndex === 0;
@@ -254,4 +257,81 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         // Track when an account is selected in the CAO controller
         this.isAccountSelectedInCAO = true;
     }
+
+    /**
+     * Handle prefill event from ri_PolicyUploadAndPreview component
+     */
+    handlePrefill(event) {
+        try {
+            const eventDetail = event.detail || {};
+            const { payload, prefillData, error } = eventDetail;
+            
+            if (error) {
+                console.error('Prefill error received:', error);
+                this.showToast('Error', 'Failed to prefill data: ' + error, 'error');
+                return;
+            }
+            
+            if (!prefillData) {
+                console.error('No prefill data received');
+                this.showToast('Error', 'No prefill data available.', 'error');
+                return;
+            }
+            
+            // Get the current form component based on the step
+            if (this.isStepCAO) {
+                // Prefill the CAO (Account & Policy Details) form
+                this.prefillCAOForm(prefillData);
+            } else {
+                this.showToast('Error', 'Please navigate to the Account & Policy Details step to prefill the form.', 'error');
+            }
+            
+        } catch (error) {
+            console.error('Error in handlePrefill:', error);
+            this.showToast('Error', 'An error occurred while processing prefill data.', 'error');
+        }
+    }
+
+    /**
+     * Prefill the CAO form with extracted data
+     */
+    prefillCAOForm(prefillData) {
+        try {            
+            // Prefill the form fields directly
+            this.prefillFormFields(prefillData);
+            
+        } catch (error) {
+            console.error('Error prefilling CAO form:', error);
+            this.showToast('Error', 'Failed to prefill form.', 'error');
+        }
+    }
+
+    /**
+     * Prefill form fields directly
+     */
+    prefillFormFields(prefillData) {
+        try {
+            // Get the CAO controller to access the form
+            const caoController = this.template.querySelector('c-ri-_-quick-submission-cao-controller');
+
+            if (!caoController) {
+                console.error('CAO controller not found');
+                return;
+            }
+            
+            // Pass the prefill data to the CAO controller
+            if (typeof caoController.handlePrefillData === 'function') {
+                caoController.handlePrefillData(prefillData);
+                this.showToast('Success', 'Form prefilled successfully!', 'success');
+            } else {
+                console.error('handlePrefillData method not available on CAO controller');
+                this.showToast('Error', 'Prefill method not available.', 'error');
+            }
+            
+        } catch (error) {
+            console.error('Error prefilling form fields:', error);
+            this.showToast('Error', 'Failed to prefill form fields.', 'error');
+        }
+    }
+
 }

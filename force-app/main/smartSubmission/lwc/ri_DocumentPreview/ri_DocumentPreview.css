@@ -278,30 +278,6 @@
     margin: 0;
 }
 
-/* Account Pills Container */
-.account-pills-container {
-    display: flex;
-    justify-content: center;
-    padding: 1rem;
-    background: #f8f9fa;
-    border: 1px solid #e1e5e9;
-    border-radius: 8px;
-    margin-top: 1rem;
-}
-
-/* Account Pills */
-.account-pills {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    align-items: center;
-}
-
-/* Selected Pill Styling */
-.selected-pill {
-    background-color: #0070d2 !important;
-    color: white !important;
-}
 
 /* Button Styling */
 .back-button {

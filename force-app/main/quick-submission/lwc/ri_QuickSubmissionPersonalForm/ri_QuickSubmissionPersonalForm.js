@@ -537,7 +537,6 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     prefillContactFields(account) {
         if (!account) return;
         
-        console.log('Prefilling contact fields with account:', account);
         
         // Store the duplicate account ID for updates
         this.duplicateAccountId = account.Id;
@@ -602,14 +601,11 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         this.accountData = { ...this.accountData };
         this.accountData.address = { ...this.accountData.address };
         
-        console.log('Contact fields prefilled:', this.accountData);
-        console.log('Duplicate account ID set:', this.duplicateAccountId);
     }
 
     // Method to clear policy fields when policy is deselected
     @api
     clearPolicyFields() {
-        console.log('Clearing policy fields in Personal form');
         
         // Get the policy form component and clear policy fields
         const policyForm = this.template.querySelector('c-ri-_-quick-submission-policy-form');
@@ -623,7 +619,6 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     prefillPolicyFields(policy) {
         if (!policy) return;
         
-        console.log('Prefilling policy fields in Personal form with policy:', policy);
         
         // Get the policy form component and prefill policy fields
         const policyForm = this.template.querySelector('c-ri-_-quick-submission-policy-form');

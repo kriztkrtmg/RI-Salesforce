@@ -34,15 +34,8 @@ public with sharing class RI_DocumentPreviewController {
             cv.VersionData = EncodingUtil.base64Decode(base64Data);
             cv.ContentLocation = 'S'; // Salesforce
 
-            // Set NetworkId only if we're in a community context
-            try {
-                String networkId = Network.getNetworkId();
-                if (networkId != null) {
-                    cv.NetworkId = networkId;
-                }
-            } catch (Exception networkEx) {
-                return null;
-            }
+            // Note: NetworkId is not a valid field on ContentVersion
+            // ContentVersion records are automatically associated with the current user's context
 
             // Insert the ContentVersion
             insert cv;

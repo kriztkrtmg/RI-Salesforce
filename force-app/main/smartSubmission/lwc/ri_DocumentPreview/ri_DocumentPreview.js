@@ -27,11 +27,8 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
 
     
     @api jsonPayload;
-    @api accountMatches = [];
     @api base64Data; // Add base64 data property
-    
-    // Tracked properties for component state
-    @track selectedAccountId = null;
+    @api isParsing = false; // Add parsing state property
     @track contentVersionUrl = null;
     @track isUploading = false;
     @track uploadError = null;
@@ -134,18 +131,12 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         }
     }
     
-    /**
-     * Check if there are account matches
-     */
-    get hasAccountMatches() {
-        return this.accountMatches && this.accountMatches.length > 0;
-    }
     
     /**
      * Check if prefill button should be disabled
      */
     get isPrefillDisabled() {
-        return !this.jsonPayload || this.isAnalyzing;
+        return !this.jsonPayload || this.isAnalyzing || this.isParsing;
     }
     
     /**
@@ -165,17 +156,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
         return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
     }
     
-    /**
-     * Get processed account matches with pill styling
-     */
-    get processedAccountMatches() {
-        if (!this.accountMatches) return [];
-        
-        return this.accountMatches.map(account => ({
-            ...account,
-            pillClass: account.id === this.selectedAccountId ? 'selected-pill' : ''
-        }));
-    }
     
     /**
      * Check if we can show file preview (success state)
@@ -202,7 +182,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Get prefill button text
      */
     get prefillButtonText() {
-        if (this.isAnalyzing) {
+        if (this.isAnalyzing || this.isParsing) {
             return 'Parsing...';
         }
         return 'Prefill';
@@ -219,10 +199,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Lifecycle hook to process account matches and upload file
      */
     renderedCallback() {
-        // Update pill styling when account matches change
-        if (this.hasAccountMatches) {
-            this.updatePillStyling();
-        }
         
         // Upload file if it's supported and we haven't uploaded yet
         if (this.fileSrc && this.isSupported && !this.contentVersionUrl && !this.isUploading && !this.uploadError) {
@@ -387,30 +363,128 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Handle prefill button click
      */
     handlePrefill() {
-        this.dispatchEvent(new CustomEvent('prefill', {
-            detail: {
-                payload: this.jsonPayload,
-                selectedAccountId: this.selectedAccountId
+        try {            
+            // Extract prefill data
+            const prefillData = this.extractPrefillData();
+            
+            if (!prefillData) {
+                console.error('No prefill data available');
+                this.dispatchEvent(new CustomEvent('prefilldata', {
+                    detail: { error: 'No prefill data available' }
+                }));
+                return;
             }
-        }));
+            
+            // Create minimal safe payload
+            const safePayload = {
+                doc_id: this.jsonPayload?.doc_id || null,
+                hasData: true
+            };
+            
+            // Create clean data structure
+            const cleanData = {
+                account: {
+                    name: prefillData.account?.name || '',
+                    mailingAddress: prefillData.account?.mailingAddress || '',
+                    phone: prefillData.account?.phone || '',
+                    email: prefillData.account?.email || ''
+                },
+                policy: {
+                    carrierName: prefillData.policy?.carrierName || '',
+                    policyNumber: prefillData.policy?.policyNumber || '',
+                    policyType: prefillData.policy?.policyType || '',
+                    policyStartDate: prefillData.policy?.policyStartDate || '',
+                    policyExpirationDate: prefillData.policy?.policyExpirationDate || '',
+                    totalPremium: prefillData.policy?.totalPremium || '',
+                    drivers: prefillData.policy?.drivers || [],
+                    vehicles: prefillData.policy?.vehicles || [],
+                    coverages: prefillData.policy?.coverages || {},
+                    endorsements: prefillData.policy?.endorsements || []
+                }
+            };
+
+            this.dispatchEvent(new CustomEvent('prefilldata', {
+                detail: {
+                    payload: safePayload,
+                    prefillData: cleanData
+                }
+            }));
+                        
+        } catch (error) {
+            console.error('Error in handlePrefill:', error);
+            this.dispatchEvent(new CustomEvent('prefilldata', {
+                detail: { error: 'Failed to process prefill: ' + (error.message || 'Unknown error') }
+            }));
+        }
     }
     
     /**
-     * Handle account pill selection
+     * Extract account and policy data from parsed response
      */
-    handleAccountSelect(event) {
-        const accountId = event.currentTarget.dataset.accountId;
-        
-        this.selectedAccountId = accountId;
-        
-        // Dispatch account selection event
-        this.dispatchEvent(new CustomEvent('accountselect', {
-            detail: { accountId }
-        }));
-        
-        // Update pill styling
-        this.updatePillStyling();
+    extractPrefillData() {
+        try {
+            if (!this.jsonPayload || !this.jsonPayload.normalized_json) {
+                return null;
+            }
+            
+            const normalizedData = this.jsonPayload.normalized_json;
+            
+            
+            // Extract account information with safe fallbacks
+            const accountData = {
+                name: (normalizedData && normalizedData.namedInsured) ? String(normalizedData.namedInsured) : '',
+                mailingAddress: (normalizedData && normalizedData.mailingAddress) ? String(normalizedData.mailingAddress) : '',
+                phone: this.normalizePhoneNumber(
+                    (normalizedData && normalizedData.phone) ? String(normalizedData.phone) : 
+                    (this.jsonPayload.gpt_response && this.jsonPayload.gpt_response.Phone) ? String(this.jsonPayload.gpt_response.Phone) : ''
+                ),
+                email: (normalizedData && normalizedData.email) ? String(normalizedData.email) : 
+                       (this.jsonPayload.gpt_response && this.jsonPayload.gpt_response.Email) ? String(this.jsonPayload.gpt_response.Email) : ''
+            };
+            
+            
+            // Extract policy information with safe fallbacks
+            const policyData = {
+                carrierName: (normalizedData && normalizedData.carrierName) ? String(normalizedData.carrierName) : '',
+                policyNumber: (normalizedData && normalizedData.policyNumber) ? String(normalizedData.policyNumber) : '',
+                policyType: (normalizedData && normalizedData.policyType) ? String(normalizedData.policyType) : '',
+                policyStartDate: (normalizedData && normalizedData.policyStartDate) ? String(normalizedData.policyStartDate) : '',
+                policyExpirationDate: (normalizedData && normalizedData.policyExpirationDate) ? String(normalizedData.policyExpirationDate) : '',
+                totalPremium: (normalizedData && normalizedData.premiums && (normalizedData.premiums['Total Premium'] || normalizedData.premiums.totalPremium)) ? String(normalizedData.premiums['Total Premium'] || normalizedData.premiums.totalPremium) : '',
+                agencyCode: (this.jsonPayload.gpt_response && this.jsonPayload.gpt_response['Agency Code']) ? String(this.jsonPayload.gpt_response['Agency Code']) : '',
+                drivers: Array.isArray(normalizedData?.drivers) ? normalizedData.drivers : [],
+                vehicles: Array.isArray(normalizedData?.vehicles) ? normalizedData.vehicles : [],
+                coverages: (normalizedData && typeof normalizedData.coverages === 'object') ? normalizedData.coverages : {},
+                endorsements: Array.isArray(normalizedData?.endorsements) ? normalizedData.endorsements : []
+            };
+            
+            
+            const prefillData = {
+                account: accountData,
+                policy: policyData
+            };
+            
+        return prefillData;
+    } catch (error) {
+        console.error('Error extracting prefill data:', error);
+        return null;
     }
+}
+
+    /**
+     * Normalize phone number by removing all non-numeric characters
+     */
+    normalizePhoneNumber(phoneString) {
+        if (!phoneString) {
+            return '';
+        }
+        
+        // Remove all non-numeric characters
+        const normalizedPhone = phoneString.replace(/\D/g, '');
+        
+        return normalizedPhone;
+    }
+    
     
     /**
      * Handle preview in new tab
@@ -427,20 +501,6 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
     
 
     
-    /**
-     * Update pill styling based on selection
-     */
-    updatePillStyling() {
-        const pills = this.template.querySelectorAll('lightning-pill');
-        pills.forEach(pill => {
-            const accountId = pill.dataset.accountId;
-            if (accountId === this.selectedAccountId) {
-                pill.classList.add('selected-pill');
-            } else {
-                pill.classList.remove('selected-pill');
-            }
-        });
-    }
     
     /**
      * Handle file selection via button click
