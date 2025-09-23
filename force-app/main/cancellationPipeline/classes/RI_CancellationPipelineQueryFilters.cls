@@ -16,6 +16,7 @@ public class RI_CancellationPipelineQueryFilters {
     private static final String FIELD_CANCELLATION_DATE = 'VRNA__Cancellation_Date__c';
     private static final String FIELD_AGENCY_BUSINESS_TYPE = 'VRNA__Agency_Business_Type__c';
     private static final String FIELD_DAYS_BETWEEN = 'Days_Between_Effective_and_Cancellation__c';
+    private static final String FIELD_PAYMODE = 'Pay_Mode__c';
 
     /**
      * @description Adds type filter conditions to the SOQL query conditions list
@@ -162,6 +163,19 @@ public class RI_CancellationPipelineQueryFilters {
                 );
             }
         }
+    }
+
+    /**
+     * @description Adds paymode filter conditions to the SOQL query conditions list
+     * @param paymodeFilters List of selected paymode filter values
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addPaymodeFilters(List<String> paymodeFilters, List<String> conditions) {
+        if (isEmpty(paymodeFilters)) {
+            return;
+        }
+
+        addConditionIfNotEmpty(conditions, FIELD_PAYMODE, paymodeFilters);
     }
 
     /**

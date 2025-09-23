@@ -97,6 +97,11 @@ public class RI_CancellationPipelineConstants {
     };
 
     /**
+     * @description List of valid paymode filters for cancellation pipeline
+     */
+    public static final List<String> VALID_PAYMODE_FILTERS = new List<String>{ 'Manual', 'Autopay' };
+
+    /**
      * @description Query fields for cancellation pipeline
      */
     public static final String POLICY_QUERY_FIELDS =
