@@ -642,7 +642,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             const date = new Date(account.VRNA__Date_Business_Started__c);
             this.accountData.dateBusinessStarted = date.toISOString().split('T')[0];
         }
-        if (account.Business_NAICS_Code__r.NAICS_Code__c || account.Business_NAICS_Code__r.NAICS_Description__c) {
+        if (account.Business_NAICS_Code__r && (account.Business_NAICS_Code__r.NAICS_Code__c || account.Business_NAICS_Code__r.NAICS_Description__c)) {
             // Set NAICS data for the NAICS input component
             this.accountData.naics = {
                 naicsCode: account.Business_NAICS_Code__r.NAICS_Code__c || '',

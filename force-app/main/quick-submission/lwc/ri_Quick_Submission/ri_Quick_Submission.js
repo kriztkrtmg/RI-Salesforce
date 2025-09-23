@@ -100,8 +100,8 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     }
 
     get shouldShowUploadComponents() {
-        // Hide both policy upload and duplicate account check when an account is selected
-        return !this.hasSelectedAccount;
+        // Only show upload components on the first step (Account & Policy Details) and when no account is selected
+        return this.currentStepIndex === 0 && !this.hasSelectedAccount;
     }
 
     handleCAOComplete(event) {
