@@ -173,13 +173,29 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         
         this.isProcessing = true;
         
+        // Make the API calls non-blocking by deferring execution
+        setTimeout(() => {
+            this.processFileAsync();
+        }, 0);
+    }
+
+    /**
+     * Process file asynchronously to avoid blocking UI
+     */
+    async processFileAsync() {
         try {
             const token = await getBearerToken();
             console.log('Token:', token);
+            
+            // Yield control to browser
+            await new Promise(resolve => setTimeout(resolve, 0));
 
             // Get the file content from ContentVersion
             const fileContent = await getFileContentFromContentVersion({ contentDocumentId: this.fileMeta.documentId });
             this.base64Data = fileContent; // Store base64 data for preview component
+            
+            // Yield control to browser again
+            await new Promise(resolve => setTimeout(resolve, 0));
             
             const formData = new FormData();
 
@@ -196,8 +212,11 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             formData.append('doc_type', 'POLICY_DOC');
             formData.append('user', token);
 
-            // Call analyze endpoint
-            const response = await fetch(this.constructApiUrl('api/v1/docuparser/analyze'), {
+            // Yield control to browser before making the API call
+            await new Promise(resolve => setTimeout(resolve, 0));
+
+            // Call analyze endpoint using Promise to avoid blocking
+            const analyzePromise = fetch(this.constructApiUrl('api/v1/docuparser/analyze'), {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`
@@ -205,6 +224,10 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                 body: formData
             });
 
+            // Use setTimeout to yield control back to the browser
+            await new Promise(resolve => setTimeout(resolve, 0));
+            
+            const response = await analyzePromise;
             console.log('analyze api response:', JSON.stringify(response));
 
             if (!response.ok) {
@@ -274,7 +297,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             }
 
             const resultResponse = await response2.json();
-            console.log('result api response:', JSON.stringify(resultResponse));
 
             // Map the JSON response to form fields using selected LOB
             let gptResponse = resultResponse?.data?.results?.[0]?.gpt_response;
@@ -416,6 +438,16 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         
         // Reset processing results
         this.jsonPayload = null;
+    }
+
+    /**
+     * Handle cancel processing button click
+     */
+    handleCancelProcessing() {
+        this.isProcessing = false;
+        this.isParsing = false;
+        this.analysisCountdown = 0;
+        this.showToast('Info', 'Document processing cancelled.', 'info');
     }
     
     

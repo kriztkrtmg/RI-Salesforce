@@ -27,13 +27,20 @@
             </div>
             
             
-            <!-- Processing Overlay -->
-            <div class="processing-overlay" if:true={isProcessing}>
-                <div class="overlay-content">
-                    <lightning-spinner alternative-text="Processing" size="medium"></lightning-spinner>
-                    <p class="processing-message" if:false={isParsing}>Uploading and analyzing your document...</p>
-                    <p class="processing-message" if:true={isParsing}>Analyzing document content, please wait...</p>
-                    <p class="countdown-message" if:true={isParsing}>Estimated time remaining: {analysisCountdown} seconds</p>
+            <!-- Processing Status Bar (non-blocking) -->
+            <div class="processing-status" if:true={isProcessing}>
+                <div class="status-content">
+                    <lightning-spinner alternative-text="Processing" size="small"></lightning-spinner>
+                    <span class="status-message" if:false={isParsing}>Uploading and analyzing your document...</span>
+                    <span class="status-message" if:true={isParsing}>Analyzing document content, please wait...</span>
+                    <span class="countdown-message" if:true={isParsing}>({analysisCountdown}s remaining)</span>
+                    <lightning-button 
+                        variant="neutral" 
+                        size="small" 
+                        label="Cancel" 
+                        onclick={handleCancelProcessing}
+                        class="cancel-button">
+                    </lightning-button>
                 </div>
             </div>
         </template>
