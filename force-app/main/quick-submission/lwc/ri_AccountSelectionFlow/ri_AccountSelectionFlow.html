@@ -87,16 +87,25 @@
                 <template if:true={accountDetails}>
                     <template if:true={policies.length}>
                         <div class="slds-card slds-m-bottom_medium">
-                            <div class="slds-card__header">
-                                <h2 class="slds-card__header-title slds-text-heading_small">
-                                    <lightning-icon
-                                        icon-name="standard:policy"
-                                        size="small"
-                                        class="slds-m-right_x-small"
-                                    ></lightning-icon>
-                                    Pipeline Policies
-                                </h2>
-                                <div class="pipeline-policy-message">
+                            <div class="slds-card__header slds-p-top_none">
+                                <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-horizontal_none slds-m-top_none">
+                                    <h2 class="slds-card__header-title slds-text-heading_small slds-m-right_medium slds-m-top_none">
+                                        <lightning-icon
+                                            icon-name="standard:policy"
+                                            size="small"
+                                            class="slds-m-right_x-small"
+                                        ></lightning-icon>
+                                        Pipeline Policies
+                                    </h2>
+                                    <!-- Create Policy Button - Pushed to right border -->
+                                    <div class="create-policy-section slds-m-left_auto slds-m-top_none">
+                                        <button type="button" class="create-policy-button" onclick={handleCreatePolicyClick}>
+                                            <lightning-icon icon-name="utility:add" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                            New
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="pipeline-policy-message slds-m-top_small">
                                     <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
                                     <span>Select a pipeline policy to start submission or create a new policy</span>
                                 </div>
@@ -184,13 +193,6 @@
                                                     </template>
                                                 </div>
                                             </template>
-                                        </div>
-                                        <!-- Create Policy Button - Show when policies exist -->
-                                        <div class="create-policy-section">
-                                            <button type="button" class="create-policy-button" onclick={handleCreatePolicyClick}>
-                                                <lightning-icon icon-name="utility:add" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                                New
-                                            </button>
                                         </div>
                                     </template>
                                     <template if:false={policies.length}>
