@@ -1,6 +1,13 @@
+/**
+ * @description Controller for the RI_DocumentPreview component
+ * @author Binod Mishra
+ * @last modified on 2025-09-23
+ * @last modified by Sankalpa KC
+ * @since 2025-09-23
+ */
 public with sharing class RI_DocumentPreviewController {
     /**
-     * Get file content from ContentVersion as base64
+     * @description Get file content from ContentVersion as base64
      * @param contentDocumentId The ContentDocument ID
      * @return String The base64 encoded file content
      */
@@ -32,6 +39,10 @@ public with sharing class RI_DocumentPreviewController {
         }
     }
 
+    /**
+     * @description Get the organization domain
+     * @return String The organization domain
+     */
     @AuraEnabled(cacheable=true)
     public static String getOrgDomain() {
         try {

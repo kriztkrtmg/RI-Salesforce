@@ -7,14 +7,19 @@
  * @since
  */
 public with sharing class RI_PDFPreviewPageController {
+    /**
+     * @description The contentDocumentId
+     */
     public String contentDocumentId { get; set; }
+
+    /**
+     * @description The isImage
+     */
     public Boolean isImage { get; set; }
 
     /**
      * @description
      * Constructor for the RI_PDFPreviewPageController.
-     *
-     * @return void
      */
     public RI_PDFPreviewPageController() {
         // Get the contentDocumentId from URL parameter

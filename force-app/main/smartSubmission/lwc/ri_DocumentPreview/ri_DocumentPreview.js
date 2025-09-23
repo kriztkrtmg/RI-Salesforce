@@ -482,7 +482,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
     /**
      * Map JSON response to form data (simplified version)
      */
-    mapJsonToData(gptResponse, selectedLob) {
+    mapJsonToData(gptResponse) {
         try {
             // Parse the GPT response if it's a string
             const parsedData = typeof gptResponse === 'string' ? JSON.parse(gptResponse) : gptResponse;
@@ -493,15 +493,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
             return {};
         }
     }
-    
-    /**
-     * Extract account matches from mapped data
-     */
-    extractAccountMatches(mappedData) {
-        // This is a placeholder - you can implement your account matching logic here
-        return [];
-    }
-    
+
     /**
      * Reset component state (called when component is reused)
      */

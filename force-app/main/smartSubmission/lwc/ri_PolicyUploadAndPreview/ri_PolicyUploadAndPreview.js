@@ -3,8 +3,6 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getBearerToken from '@salesforce/apex/RI_SmartProposalTokenService.getBearerToken';
 import getBaseUrl from '@salesforce/apex/RI_SmartProposalTokenService.getBaseUrl';
 import getFileContentFromContentVersion from '@salesforce/apex/RI_DocumentPreviewController.getFileContentFromContentVersion';
-import { mapJsonToData } from './policyDataMapper';
-
 export default class RiPolicyUploadAndPreview extends LightningElement {
     @api maxFileSize = 15 * 1024 * 1024; // 15MB default
     @api selectedLob = 'Personal'; // Default to Personal, can be 'Personal' or 'Commercial'
@@ -185,7 +183,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
     async processFileAsync() {
         try {
             const token = await getBearerToken();
-            console.log('Token:', token);
             
             // Yield control to browser
             await new Promise(resolve => setTimeout(resolve, 0));
@@ -228,7 +225,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             await new Promise(resolve => setTimeout(resolve, 0));
             
             const response = await analyzePromise;
-            console.log('analyze api response:', JSON.stringify(response));
 
             if (!response.ok) {
                 const errorText = await response.text();
@@ -296,15 +292,8 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                 throw new Error(`Result fetch failed: ${response2.status} - ${errorText2}`);
             }
 
-            const resultResponse = await response2.json();
+            const resultResponse = await response2.json();          
 
-            // Map the JSON response to form fields using selected LOB
-            let gptResponse = resultResponse?.data?.results?.[0]?.gpt_response;
-            let mappedData = {};
-            if (gptResponse) {
-                mappedData = mapJsonToData(gptResponse, this.selectedLob);
-            }
-            
             // Store the full result object (contains both gpt_response and normalized_json)
             this.jsonPayload = resultResponse?.data?.results?.[0];
             
@@ -344,7 +333,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
     /**
      * Handle preview ready event from child component
      */
-    handlePreviewReady(event) {
+    handlePreviewReady() {
         // Show success toast when preview is ready
         this.showToast('Success', 'Document uploaded and preview ready!', 'success');
         

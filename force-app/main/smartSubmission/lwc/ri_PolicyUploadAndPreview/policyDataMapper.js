@@ -88,38 +88,6 @@ function joinArray(arr) {
   return '';
 }
 
-function extractPhone(str) {
-  if (!str) {
-    return '';
-  }
-  const match = str.match(/(\d{3}[-.\s]?\d{3}[-.\s]?\d{4})/);
-  const result = match ? match[1].replace(/[^\d]/g, '') : '';
-  return result;
-}
-
-function parseCompanyInfo(str) {
-  if (!str) {
-    return { companyName: '', businessStartDate: '' };
-  }
-  const dateMatch = str.match(/(\d{2}\/\d{2}\/\d{4})/);
-  let businessStartDate = dateMatch ? dateMatch[1] : '';
-  let companyName = str;
-  if (businessStartDate) {
-    companyName = str.split(businessStartDate)[0].trim();
-  }
-  const result = { companyName, businessStartDate };
-  return result;
-}
-
-function extractNaics(str) {
-  if (!str) {
-    return '';
-  }
-  const match = str.match(/\b(\d{5,6})\b/);
-  const result = match ? match[1] : '';
-  return result;
-}
-
 export function mapJsonToData(data, lob) {
   if (!data || (lob !== 'Personal' && lob !== 'Commercial')) {
     return {};
