@@ -2,7 +2,7 @@
  * @description       : Cancellation Pipeline Table
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 09-16-2025
+ * @last modified on  : 09-23-2025
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -65,6 +65,8 @@ const COLUMNS = [
         wrapText: true,
         initialWidth: 180
     },
+    { label: 'Paymode', fieldName: 'Pay_Mode__c', type: 'text', sortable: true, initialWidth: 120 },
+    { label: 'Initial Premium Amount', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' }, initialWidth: 160 },
     { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text', sortable: true },
     { label: 'Remarket Policy',
         fieldName: 'Superseded_By_Deep_Link__c',

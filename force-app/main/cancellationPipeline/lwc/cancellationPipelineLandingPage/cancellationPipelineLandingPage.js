@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 09-16-2025
+ * @last modified on  : 09-23-2025
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, track } from 'lwc';
@@ -431,7 +431,10 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                     remarketBillingCompany: policy?.VRNA__Superseded_By__r &&
                         !policy.VRNA__Superseded_By__r.CCV_Policy__c
                         ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || ""
-                        : ""
+                        : "",
+                    // Ensure Pay_Mode__c and VRNA__Initial_Premium_Amount__c are properly included
+                    Pay_Mode__c: policy?.Pay_Mode__c || '',
+                    VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || '0'
                 };
             });
         } catch (err) {
