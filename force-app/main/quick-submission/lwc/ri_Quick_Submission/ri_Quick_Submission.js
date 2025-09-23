@@ -70,6 +70,9 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     
     // Store pending prefill data when form is not available yet
     @track pendingPrefillData = null;
+    
+    // Store document data from prefill event for VDoc upload
+    @track documentData = null;
 
     get isStepCAO() {
         return this.currentStepIndex === 0;
@@ -104,7 +107,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         return this.currentStepIndex === 0 && !this.hasSelectedAccount;
     }
 
-    handleCAOComplete(event) {
+    async handleCAOComplete(event) {
         this.account = event.detail.account;
         this.policy = event.detail.policy;
 
@@ -121,6 +124,12 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
 
         // Clear preserved policy form data after successful completion
         this.preservedPolicyFormData = null;
+
+        // Upload document to VDoc in the background if document data is available
+        if (this.documentData && this.policy && this.policy.Id) {
+            // Start upload in background without blocking the UI
+            this.uploadDocumentToVDocInBackground();
+        }
 
         this.currentStepIndex = 1; // Move to Billing step
     }
@@ -264,7 +273,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     handlePrefill(event) {
         try {
             const eventDetail = event.detail || {};
-            const { prefillData, error } = eventDetail;
+            const { prefillData, documentData, error } = eventDetail;
             
             if (error) {
                 console.error('Prefill error received:', error);
@@ -276,6 +285,11 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
                 console.error('No prefill data received');
                 this.showToast('Error', 'No prefill data available.', 'error');
                 return;
+            }
+            
+            // Store document data for VDoc upload after CAO completion
+            if (documentData) {
+                this.documentData = documentData;
             }
             
             // Get the current form component based on the step
@@ -332,6 +346,50 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
             console.error('Error prefilling form fields:', error);
             this.showToast('Error', 'Failed to prefill form fields.', 'error');
         }
+    }
+
+    /**
+     * Upload document to VDoc in the background without blocking the UI
+     */
+    uploadDocumentToVDocInBackground() {        
+        // Use Promise.resolve().then() to run upload in background without blocking UI
+        Promise.resolve().then(async () => {
+            try {
+
+                if (!this.documentData || !this.policy || !this.policy.Id) {
+                    console.warn('Missing document data or policy ID for VDoc upload');
+                    return;
+                }
+
+                // Get the document upload component
+                const uploadComponent = this.template.querySelector('c-ri-_-policy-upload-and-preview');
+                if (!uploadComponent) {
+                    console.warn('Document upload component not found');
+                    return;
+                }
+
+                // Call the VDoc upload method on the upload component
+                const uploadResult = await uploadComponent.uploadDocumentToVDocAfterPolicyCreation(
+                    this.policy.Id,
+                    this.documentData
+                );
+
+                if (uploadResult && uploadResult.success) {
+                    // Clear document data after successful upload
+                    this.documentData = null;
+                } else {
+                    const errorMessage = uploadResult?.error || 'Unknown error';
+                    console.error('Background VDoc upload failed:', errorMessage);
+                }
+
+            } catch (error) {
+                console.error('Error in background uploadDocumentToVDoc:', error);
+                // Show error toast but don't block the user
+                this.showToast('Warning', 'Document upload to VDoc failed: ' + error.message, 'warning');
+            }
+        }).catch(error => {
+            console.error('Promise error in background upload:', error);
+        });
     }
 
 }

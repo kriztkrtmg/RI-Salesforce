@@ -3,6 +3,9 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getBearerToken from '@salesforce/apex/RI_SmartProposalTokenService.getBearerToken';
 import getBaseUrl from '@salesforce/apex/RI_SmartProposalTokenService.getBaseUrl';
 import getFileContentFromContentVersion from '@salesforce/apex/RI_DocumentPreviewController.getFileContentFromContentVersion';
+import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
+import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
+import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
 export default class RiPolicyUploadAndPreview extends LightningElement {
     @api maxFileSize = 15 * 1024 * 1024; // 15MB default
     @api selectedLob = 'Personal'; // Default to Personal, can be 'Personal' or 'Commercial'
@@ -297,9 +300,18 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             // Store the full result object (contains both gpt_response and normalized_json)
             this.jsonPayload = resultResponse?.data?.results?.[0];
             
-            // Dispatch event with the parsed data
+            // Dispatch event with the parsed data and document metadata
             this.dispatchEvent(new CustomEvent('prefilldata', {
-                detail: { data: this.jsonPayload }
+                detail: { 
+                    data: this.jsonPayload,
+                    documentData: {
+                        fileMeta: this.fileMeta,
+                        base64Data: this.base64Data,
+                        fileName: this.fileMeta.name,
+                        fileType: this.fileMeta.type,
+                        documentId: this.fileMeta.documentId
+                    }
+                }
             }));
 
         } catch (error) {
@@ -371,6 +383,13 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                 prefillData: {
                     account: prefillData.account || {},
                     policy: prefillData.policy || {}
+                },
+                documentData: {
+                    fileMeta: this.fileMeta,
+                    base64Data: this.base64Data,
+                    fileName: this.fileMeta?.name,
+                    fileType: this.fileMeta?.type,
+                    documentId: this.fileMeta?.documentId
                 }
             };
     
@@ -452,6 +471,98 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         }));
     }
     
+    /**
+     * Public method to upload document to VDoc after policy creation
+     * This should be called by the parent component after account and policy are created
+     * @param {string} policyId - The created policy ID
+     * @param {Object} documentData - Document data from the prefill event
+     */
+    @api
+    async uploadDocumentToVDocAfterPolicyCreation(policyId, documentData) {
+        if (!policyId) {
+            console.warn('Policy ID is required for VDoc upload');
+            return { success: false, error: 'Policy ID is required' };
+        }
+
+        if (!documentData) {
+            console.warn('Document data is required for VDoc upload');
+            return { success: false, error: 'Document data is required' };
+        }
+
+        try {
+            // Get the file content from the document data
+            const fileContent = await getFileContentFromContentVersion({ 
+                contentDocumentId: documentData.documentId 
+            });
+
+            // Convert base64 to blob (same as ri_documentUploader)
+            const byteCharacters = atob(fileContent);
+            const byteArrays = [];
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteArrays.push(byteCharacters.charCodeAt(i));
+            }
+            const blob = new Blob([new Uint8Array(byteArrays)], { type: documentData.fileType });
+            const file = new File([blob], documentData.fileName, { type: documentData.fileType });
+
+            // Prepare the upload request (same structure as ri_documentUploader)
+            const documentUploadRequest = {
+                fileName: documentData.fileName,
+                fileExtension: documentData.fileName.split('.').pop(),
+                recordId: policyId,
+                documentType: 'OTH', // Default document type for policy documents
+                notes: 'Uploaded from Smart Submission document parser',
+                customDocumentTypeName: 'Custom'
+            };
+
+            const uploadFileRequestMeta = await prepareUploadRequest({ documentUploadRequest });
+
+            // Get upload URL and token (same as ri_documentUploader)
+            const [token, url] = await Promise.all([
+                getSynergyToken(),
+                getUploadUrl()
+            ]);
+
+            // Create headers and FormData (same as ri_documentUploader)
+            const headers = new Headers();
+            headers.append('Authorization', `Bearer ${token}`);
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('uploadFileRequestMeta', uploadFileRequestMeta);
+
+            // Upload the file to VDoc (same as ri_documentUploader)
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: headers,
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error(`Upload failed: ${response.status}`);
+            }
+
+            const result = await response.json();
+            if (!Object.values(result).includes('Successfully linked file')) {
+                throw new Error('Upload failed: Invalid response');
+            }
+            
+            return {
+                success: true,
+                docId: result.docId,
+                fileName: documentData.fileName,
+                documentType: 'POLICY_DOC'
+            };
+
+        } catch (error) {
+            console.error('Error uploading document to VDoc:', error);
+            return {
+                success: false,
+                error: error.message,
+                fileName: documentData.fileName
+            };
+        }
+    }
+
     /**
      * Cleanup blob URL when component is destroyed
      */
