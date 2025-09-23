@@ -76,7 +76,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 label: 'Tag',
                 fieldName: 'tag',
                 type: 'customTag',
-                initialWidth: 120,
+                initialWidth: 130,
                 typeAttributes: {
                     tagValue: { fieldName: 'tag' }
                 }
@@ -85,7 +85,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 label: 'Status',
                 fieldName: 'VRNA__Status__c',
                 type: 'customStatus',
-                initialWidth: 170,
+                initialWidth: 180,
                 sortable: true,
                 typeAttributes: {
                     statusValue: { fieldName: 'VRNA__Status__c' }
@@ -95,7 +95,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 label: 'Account',
                 fieldName: 'accountLink',
                 type: 'url',
-                initialWidth: 200,
+                initialWidth: 250,
                 wrapText: true,
                 sortable: true,
                 typeAttributes: { label: { fieldName: 'accountName' }, target: '_self' }
@@ -104,25 +104,25 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 label: 'Policy',
                 fieldName: 'policyLink',
                 type: 'url',
-                initialWidth: 320,
+                initialWidth: 350,
                 wrapText: true,
                 sortable: true,
                 typeAttributes: { label: { fieldName: 'formattedPolicyLabel' }, target: '_self' }
             },
-            { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', sortable: true },
-            { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', sortable: true },
-            { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, cellAttributes: { alignment: 'left' } },
+            { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', sortable: true, initialWidth: 120 },
+            { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', sortable: true, initialWidth: 130 },
+            { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, cellAttributes: { alignment: 'left' }, initialWidth: 120 },
             {
                 label: 'Source',
                 fieldName: 'ReferralSource',
                 type: 'text',
-                initialWidth: 160,
+                initialWidth: 180,
                 wrapText: true
             },
             {
                 label: 'Activities',
                 type: 'communicationButton',
-                initialWidth: 102,
+                initialWidth: 110,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' }
@@ -132,7 +132,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 label: "Next Actions",
                 type: "customAction",
                 wrapText: true,
-                initialWidth: 200,
+                initialWidth: 220,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' },
