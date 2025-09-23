@@ -26,7 +26,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     policies = [];
     error;
     loading = true;
-    @track isAppending = false;
     pageSize = 25;
     pageNumber = 1;
     totalRecords = 0;
@@ -119,11 +118,13 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     get isActionButtonDisabled() {
         return this.selectedPoliciesLength < 1;
     }
-    get isLoadMoreDisabled() {
-        return this.policies.length >= this.totalRecords || this.isAppending;
+
+    get isPreviousPageDisabled() {
+        return this.pageNumber <= 1 || this.loading;
     }
-    get loadMoreLabel() {
-        return this.isAppending ? 'Loading...' : 'Load More';
+
+    get isNextPageDisabled() {
+        return this.pageNumber >= this.totalPages || this.loading;
     }
 
     get selectedQuickFilters() {
@@ -399,12 +400,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 };
             });
 
-            if (this.pageNumber === 1) {
-                this.policies = formattedData;
-            } else {
-                this.policies = [...this.policies, ...formattedData];
-               
-            }
+            this.policies = formattedData;
         } catch (err) {
             console.error('Error loading data:', err);
             throw err;
@@ -497,6 +493,40 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         
         this.pageNumber = 1; // Reset to first page when search changes
         await this.init(); // Reload data with new filter
+    }
+
+    /**
+     * @description Navigates to the previous page
+     */
+    async handlePreviousPage() {
+        if (this.isPreviousPageDisabled) return;
+        await this.navigateToPage(this.pageNumber - 1);
+    }
+
+    /**
+     * @description Navigates to the next page
+     */
+    async handleNextPage() {
+        if (this.isNextPageDisabled) return;
+        await this.navigateToPage(this.pageNumber + 1);
+    }
+
+    /**
+     * @description Navigates to a specific page
+     * @param {number} pageNumber - The page number to navigate to
+     */
+    async navigateToPage(pageNumber) {
+        this.loading = true;
+        this.error = null;
+        try {
+            this.pageNumber = pageNumber;
+            await this.loadData();
+        } catch (err) {
+            this.error = err;
+            this.policies = [];
+        } finally {
+            this.loading = false;
+        }
     }
 
     handleOpenFilterModal() {
@@ -662,24 +692,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
 
     handleRowSelection(event) {
         this.selectedRows = event.detail.dispatchedRows;
-    }
-    /**
-     * @description Handles loading more data when the user clicks on the load more button
-     */
-    async handleLoadMore(event) {
-        event.stopPropagation();
-        if (!this.isLoadMoreDisabled && !this.isAppending) {
-            this.error = null;
-            this.isAppending = true;
-            try {
-                this.pageNumber++;
-                await this.loadData();
-            } catch (err) {
-                this.error = err;
-            } finally {
-                this.isAppending = false;
-            }
-        }
     }
 
     /**

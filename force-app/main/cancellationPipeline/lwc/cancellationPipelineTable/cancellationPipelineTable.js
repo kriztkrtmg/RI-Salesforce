@@ -40,6 +40,15 @@ const COLUMNS = [
         }
     },
     {
+        label: 'Account',
+        fieldName: 'accountLink',
+        type: 'url',
+        initialWidth: 200,
+        wrapText: true,
+        sortable: true,
+        typeAttributes: { label: { fieldName: 'accountName' }, target: '_self' }
+    },
+    {
         label: 'Policy',
         fieldName: 'policyLink',
         type: 'url',
