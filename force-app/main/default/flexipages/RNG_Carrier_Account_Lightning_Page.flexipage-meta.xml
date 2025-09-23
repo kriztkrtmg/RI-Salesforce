@@ -401,6 +401,16 @@
                 <identifier>RecordDemotech_Rating_cField</identifier>
             </fieldInstance>
         </itemInstances>
+                <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Is_test_Carrier__c</fieldItem>
+                <identifier>RecordIs_test_Carrier_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-6qi5jprz3qr</name>
         <type>Facet</type>
     </flexiPageRegions>
