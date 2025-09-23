@@ -104,14 +104,24 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
     @wire(getRecord, { recordId: "$selectedAccountId", fields: COMMON_ACCOUNT_FIELDS })
     wiredAccount({ data, error }) {
-        console.log('Account wire method triggered with selectedAccountId:', this.selectedAccountId);
-        console.log('Wire method data:', data);
-        console.log('Wire method error:', error);
         if (data) {
             console.log('Account data loaded:', data);
             this.account = data; // Store the full account record
-            this.accountDetails = this.processAccountData(data);
-            this.setExistingNaicsData(data); // Set existing NAICS data
+            
+            // Check if data has the expected structure before processing
+            if (data.fields && data.id) {
+                this.accountDetails = this.processAccountData(data);
+                try {
+                    this.setExistingNaicsData(data); // Set existing NAICS data
+                } catch (naicsError) {
+                    console.error('Error setting NAICS data:', naicsError);
+                    this.existingNaicsData = null;
+                }
+            } else {
+                console.warn('Account data does not have expected structure:', data);
+                this.accountDetails = null;
+                this.existingNaicsData = null;
+            }
         } else if (error) {
             console.error('Error fetching account:', error);
             this.account = null;
@@ -203,6 +213,12 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
     processAccountData(accountRecord) {
         try {
+            // Add null/undefined checks
+            if (!accountRecord) {
+                console.warn('processAccountData: accountRecord is null or undefined');
+                return null;
+            }
+
             const fields = accountRecord.fields || {};
             const recordTypeInfo = accountRecord.recordTypeInfo || {};
 
@@ -240,6 +256,10 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
 
     getFieldValue(fields, fieldName) {
         try {
+            if (!fields || !fieldName) {
+                console.warn(`getFieldValue: fields or fieldName is null/undefined. fields:`, fields, 'fieldName:', fieldName);
+                return '';
+            }
             return fields[fieldName]?.value || '';
         } catch (error) {
             console.error(`Error getting field value for ${fieldName}:`, error);
@@ -520,8 +540,12 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                             nationalIndustryTitle: this.selectedNaicsData.nationalIndustryTitle || null
                         };
 
-                        await updateAccountNaics({ request: naicsRequest });
-                        console.log('Account updated with NAICS lookup successfully');
+                        try {
+                            await updateAccountNaics({ request: naicsRequest });
+                        } catch (updateError) {
+                            console.error('Error updating account with NAICS:', updateError);
+                            throw updateError; // Re-throw to be caught by outer try-catch
+                        }
                         
                         // Update the existing NAICS data to reflect the change
                         this.existingNaicsData = {
