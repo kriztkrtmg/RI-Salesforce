@@ -25,7 +25,28 @@ export const logInteraction = ({ actionName, policyId = null, sObjectType = 'VRN
 		description: description,
 		policyId: policyId,
 		numberOfRecords: numberOfRecords,
-		status: 'Success',
+		status: 'Success'
 	};
 	createLog({ loggerDto });
+}
+
+/**
+ * @description Formats policy label with Account Name and Coverage Type
+ * @param {string} accountName - The account name
+ * @param {string} coverageType - The coverage type (Policy Type)
+ * @returns {string} Formatted label in format "Account Name - Coverage Type"
+ * @example formatPolicyLabel("John Doe", "Auto") returns "John Doe - Auto"
+ */
+export const formatPolicyLabel = (accountName, coverageType) => {
+	// Handle null/undefined values gracefully
+	const account = accountName || '';
+	const coverage = coverageType || '';
+
+	// If both values exist, join with " - "
+	if (account && coverage) {
+		return `${account} - ${coverage}`;
+	}
+
+	// If only one value exists, return just that value
+	return account || coverage;
 }

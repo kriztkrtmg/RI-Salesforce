@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_DocusealWebhookTriggerHandler_TEST
  * @author            : Arijeet
- * @last modified on  : 08-06-2025
+ * @last modified on  : 09-21-2025
 **/
 @isTest
 private class RI_DocusealWebhookTriggerHandler_TEST {
@@ -355,6 +355,76 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
             for (ESign_Submission__c submission : updatedSubmissions) {
                 System.assertEquals('Cancelled', submission.Status__c, 'Status should be updated to Cancelled');
             }
+        }
+    }
+
+    /**
+     * @description Test document completion updates policy field for Signed Application
+     */
+    @isTest
+    static void testDocumentCompletionUpdatesPolicyField() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            // Create test Account and Policy
+            Account testAccount = new Account(Name = 'Test Account', Phone = '1234567890');
+            insert testAccount;
+
+            VRNA__Policy__c testPolicy = new VRNA__Policy__c(
+                Name = 'Test Policy',
+                VRNA__Account__c = testAccount.Id
+            );
+            insert testPolicy;
+
+            // Create test submission linked to policy
+            ESign_Submission__c testSubmission = new ESign_Submission__c(
+                Submission_ID__c = 'TEST-SUBMISSION-001',
+                Recipient_Email__c = 'test@example.com',
+                Role__c = 'Recipient',
+                Submission_URL__c = 'https://example.com',
+                Template_Name__c = 'Test Template',
+                Document_Type__c = 'Signed Application',
+                Status__c = 'sent',
+                Linked_Policy__c = testPolicy.Id
+            );
+            insert testSubmission;
+
+            // Create webhook entry for form.completed event
+            Docuseal_Webhook_Entry__c webhookEntry = new Docuseal_Webhook_Entry__c(
+                Submission_ID__c = 'TEST-SUBMISSION-001',
+                Event_Type__c = 'form.completed',
+                Event_At__c = Datetime.now(),
+                Status__c = 'Completed',
+                Recipient_Email__c = 'test@example.com',
+                Document_Type__c = 'Signed Application',
+                Combined_Document_URL__c = 'https://example.com/completed-doc.pdf',
+                Completed_Form_URL__c = 'https://example.com/completed-form.pdf',
+                External_Id__c = testPolicy.Id
+            );
+
+            Test.startTest();
+            insert webhookEntry;
+            Test.stopTest();
+
+            // Verify submission was updated
+            ESign_Submission__c updatedSubmission = [
+                SELECT Status__c, Completed_At__c, Completed_Document_URL__c, Completed_Form_URL__c, Linked_Policy__c
+                FROM ESign_Submission__c
+                WHERE Submission_ID__c = 'TEST-SUBMISSION-001'
+            ];
+
+            System.assertEquals('Completed', updatedSubmission.Status__c, 'Submission status should be updated');
+            System.assertNotEquals(null, updatedSubmission.Completed_At__c, 'Completed_At should be set');
+            System.assertEquals('https://example.com/completed-doc.pdf', updatedSubmission.Completed_Document_URL__c, 'Document URL should be set');
+            System.assertEquals('https://example.com/completed-form.pdf', updatedSubmission.Completed_Form_URL__c, 'Form URL should be set');
+
+            // Verify policy field was updated
+            VRNA__Policy__c updatedPolicy = [
+                SELECT Signed_Application_provided__c
+                FROM VRNA__Policy__c
+                WHERE Id = :testPolicy.Id
+            ];
+
+            System.assertEquals('Yes', updatedPolicy.Signed_Application_provided__c, 'Policy field should be updated to Yes for Signed Application');
         }
     }
 }
