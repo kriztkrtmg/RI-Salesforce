@@ -1,5 +1,7 @@
 import { LightningElement, api, track } from 'lwc';
 import submitCAODetails from '@salesforce/apex/RI_QuickSubmissionService.submitCAODetails';
+import lookupCarrierAccount from '@salesforce/apex/RI_CarrierLookupController.lookupCarrierAccount';
+import { mapAccountData, mapPolicyData } from './prefillUtils.js';
 
 export default class RiQuickSubmissionCAOForm extends LightningElement {
     @track selectedLOB = 'Personal';
@@ -18,15 +20,10 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
     @track preselectedAccount = null;
 
     get lobOptions() {
-        try {
             return [
                 { label: 'Personal', value: 'Personal' },
                 { label: 'Commercial', value: 'Commercial' }
             ];
-        } catch (error) {
-            console.error('Error in lobOptions getter:', error);
-            return [];
-        }
     }
 
     get isPersonal() {
@@ -50,6 +47,59 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         // Show duplicate alert when there's a duplicate but "Use This Account" hasn't been used
         return this.hasDuplicate && !this.hasUsedExistingAccount;
     }
+
+    /**
+     * Handle prefill data from CAO Controller
+     */
+    @api
+    async handlePrefillData(prefillData) {
+        
+        if (!prefillData) {
+            console.error('No prefill data provided to CAO form');
+            return;
+        }
+        
+        // Get the current form component (Personal or Commercial)
+        const personalForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
+        const commercialForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
+        const formComponent = personalForm || commercialForm;
+        
+        if (!formComponent) {
+            console.error('Personal or Commercial form component not found in CAO form');
+            return;
+        }
+        
+        
+        // Prefill account data
+        if (prefillData.account) {
+            
+            // Map the extracted account data to the expected format
+            const mappedAccountData = mapAccountData(prefillData.account);
+            
+            if (typeof formComponent.prefillContactFields === 'function') {
+                formComponent.prefillContactFields(mappedAccountData);
+            } else {
+                console.warn('prefillContactFields method not available on form component');
+            }
+        }
+        
+        // Prefill policy data
+        if (prefillData.policy) {
+            
+            // Map the extracted policy data to the expected format (async)
+            const mappedPolicyData = await mapPolicyData(prefillData.policy, lookupCarrierAccount);
+            
+            if (typeof formComponent.prefillPolicyFields === 'function') {
+                formComponent.prefillPolicyFields(mappedPolicyData);
+            } else {
+                console.warn('prefillPolicyFields method not available on form component');
+            }
+        } else {
+            console.log('🔍 DEBUG: No policy data in prefillData:', prefillData);
+        }
+        
+    }
+
 
     handleLOBSelected(event) {
         try {
@@ -93,13 +143,6 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         this.duplicatePolicies = event.detail.duplicatePolicies || [];
         this.selectedPolicyId = null;
         this.selectedPolicy = null;
-        
-        // Log for debugging
-        console.log('Duplicate check received:', {
-            hasDuplicate: this.hasDuplicate,
-            duplicateAccount: this.duplicateAccount,
-            duplicatePolicies: this.duplicatePolicies
-        });
 
         // Pass duplicate data to parent component
         this.dispatchEvent(new CustomEvent('duplicatedata', {
@@ -113,7 +156,6 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
 
 
     handleOpenAccountSelection(event) {
-        console.log('Redirecting to account selection with preselected account:', event.detail);
         
         // Set the preselected account data
         this.preselectedAccountId = event.detail.preselectedAccountId;
@@ -133,10 +175,6 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
             }
         }));
     }
-
-
-
-
 
     async handleSubmit(event) {
         event.preventDefault();
@@ -165,16 +203,16 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                 const payload = {
                     accountDetails: {
                         ...formData.accountDetails,
-                        accountId: formData.accountDetails.accountId || null,
+                        // Add account ID for updates if duplicate is selected
+                        accountId: formData.accountDetails.accountId || this.selectedDuplicateAccountId || null,
                         companyName: formData.accountDetails.companyName || null,
                         dateBusinessStarted: formData.accountDetails.dateBusinessStarted || null,
                         businessPhone: formData.accountDetails.businessPhone || null,
                         naics: formData.accountDetails.naics || null,
-                        // Add account ID for updates if duplicate is selected
-                        accountId: this.selectedDuplicateAccountId || null
                     },
                     policyDetails: {
-                        policyId: formData.policyDetails.policyId || null,
+                        // Add policy ID for updates if duplicate is selected
+                        policyId: formData.policyDetails.policyId || this.selectedDuplicatePolicyId || null,
                         policyCoverageType: formData.policyDetails.policyCoverageType,
                         policyNumber: formData.policyDetails.policyNumber,
                         carrier: formData.policyDetails.carrier,
@@ -183,8 +221,7 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                         policyBoundDate: formData.policyDetails.policyBoundDate,
                         premium: formData.policyDetails.premium,
                         house: formData.policyDetails.house,
-                        // Add policy ID for updates if duplicate is selected
-                        policyId: this.selectedDuplicatePolicyId || null
+                        agencyCode: formData.policyDetails.agencyCode,
                     },
                     lob: this.selectedLOB,
                     department: this.selectedLOB
