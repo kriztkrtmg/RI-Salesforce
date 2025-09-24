@@ -231,14 +231,14 @@
     background: rgba(255, 255, 255, 0.8);
 }
 
-.form-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 100px;
-}
 .docuparser-upload-container {
     margin: 1rem;
     position: fixed;
     min-width: 35%;
-    left:10%;
+    right:5%;
+}
+.form-container {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 2rem;
 }
