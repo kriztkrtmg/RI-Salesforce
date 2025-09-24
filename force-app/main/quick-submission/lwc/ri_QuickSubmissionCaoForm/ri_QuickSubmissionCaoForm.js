@@ -113,6 +113,12 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         }
     }
 
+    @api
+    resetLOBSelection() {
+        this.selectedLOB = '';
+        console.log('CAO Form - LOB Reset');
+    }
+
     clearDuplicateInfo() {
         this.hasDuplicate = false;
         this.duplicateAccount = null;
