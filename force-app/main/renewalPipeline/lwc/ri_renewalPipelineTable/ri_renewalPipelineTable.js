@@ -24,6 +24,7 @@ export default class RenewalPipelineTable extends LightningElement {
     };
     @track actionRow;
     @track selectedPolicies = [];
+    @track selectedRows = [];
 
     @track sortBy;
     @track sortDirection;
@@ -397,5 +398,43 @@ export default class RenewalPipelineTable extends LightningElement {
             }
         });
         this.dispatchEvent(sortEvent);
+    }
+
+    /**
+     * @description Handles row selection events from the Lightning Data Table
+     * @param {Event} event - The row selection event from the data table
+     */
+    handleRowSelection(event) {
+        try {
+            if (event.detail && event.detail.selectedRows) {
+                this.selectedRows = event.detail.selectedRows.map(row => row.Id);
+                this.selectedPolicies = event.detail.selectedRows.map(row => ({
+                    Id: row.Id,
+                }));
+                this.dispatchEvent(new CustomEvent('rowselected', {
+                    detail: { dispatchedRows: this.selectedPolicies }
+                }));
+            } else {
+                console.error('Invalid row selection event structure:', event.detail);
+            }
+        } catch (error) {
+            console.error('Error in handleRowSelection:', error);
+        }
+    }
+
+    /**
+     * @description Clears the table selection
+     */
+    @api
+    clearSelection() {
+        try {
+            this.selectedRows = [];
+            this.selectedPolicies = [];
+            this.dispatchEvent(new CustomEvent('rowselected', {
+                detail: { dispatchedRows: [] }
+            }));
+        } catch (error) {
+            console.error('Error clearing table selection:', error);
+        }
     }
 }
