@@ -2,14 +2,28 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 09-16-2025
+ * @last modified on  : 09-24-2025
  * @last modified by  : Sankalpa KC
 **/
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, wire, track } from 'lwc';
+import { getRecord } from 'lightning/uiRecordApi';
 
 export default class RiActivities extends LightningElement {
     @api recordId;
     @api objectApiName;
+    @track isPackagePolicy = false;
+    
+	@wire(getRecord, { recordId: "$policyRecordId", fields: ['VRNA__Policy__c.VRNA__Package_Type__c'] })
+    wiredPolicyPackageRecord(result) {
+		const { data } = result;
+		if (data) {
+			this.isPackagePolicy = data.fields.VRNA__Package_Type__c.value === 'Package LOB';
+		}
+    }
+
+	get policyRecordId() {
+		return this.isPolicy ? this.recordId : null;
+	}
 
     get isAccount() {
         return this.objectApiName === 'Account';
@@ -75,8 +89,9 @@ export default class RiActivities extends LightningElement {
     }
 
     get showDocumentRequest() {
-        return this.isPolicy || this.isAccount || this.isUnderwritingSubmission;
+        return (this.isPolicy || this.isAccount || this.isUnderwritingSubmission) && !this.isPackagePolicy;
     }
+
     get showEventTab() {
         return this.isPartner;
     }
