@@ -70,6 +70,36 @@
             </label>
         </div>
     </template>
+    
+    <!-- Share with Agent Toggle - Only show in Documents tab context -->
+    <template if:true={showShareWithAgentToggle}>
+        <div class="slds-form-element slds-m-bottom_xx-small">
+            <label class="slds-checkbox_toggle slds-grid">
+                <span
+                    class="slds-form-element__label slds-m-bottom_none slds-m-right_small"
+                >
+                    Share with Agent?
+                </span>
+                <input
+                    type="checkbox"
+                    name="checkbox-toggle-share"
+                    value="checkbox-toggle-share"
+                    aria-describedby="checkbox-toggle-share"
+                    data-id="shareToggle"
+                    onchange={handleShareWithAgentToggle}
+                    checked={shareDocumentWithAgent}
+                />
+                <span
+                    id="checkbox-toggle-share"
+                    class="slds-checkbox_faux_container"
+                    aria-live="assertive"
+                >
+                    <span class="slds-checkbox_faux"></span>
+                </span>
+            </label>
+        </div>
+    </template>
+    
     <!-- Display current files if exists -->
     <template if:true={selectedFiles.length}>
         <div class="slds-text slds-p-bottom_x-small">Selected Files</div>
@@ -112,7 +142,7 @@
             <template if:true={showUploadButton}>
                 <div class="slds-grid slds-grid_align-end slds-m-top_small">
                     <lightning-button
-                        label="Upload"
+                        label={uploadButtonLabel}
                         variant="brand"
                         onclick={handleUploadAll}
                         disabled={isUploading}

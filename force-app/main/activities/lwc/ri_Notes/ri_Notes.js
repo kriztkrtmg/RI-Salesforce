@@ -1,13 +1,23 @@
+/**
+ * @description       : 
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 09-02-2025
+ * @last modified by  : Sumee
+**/
 import { LightningElement, api, track, wire } from 'lwc';
 import getNotes from '@salesforce/apex/RI_NotesController.getNotes';
 import saveNoteRecord from '@salesforce/apex/RI_NotesController.saveNoteRecord';
 import getRecentNotes from '@salesforce/apex/RI_NotesController.getRecentNotes';
+import getRecentNotesForPolicy from '@salesforce/apex/RI_NotesController.getRecentNotesForPolicy';
+import getNotesForPolicy from '@salesforce/apex/RI_NotesController.getNotesForPolicy';
 import getAllNotes from '@salesforce/apex/RI_NotesController.getNotes';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { refreshApex } from '@salesforce/apex';
 
 export default class RI_Notes extends LightningElement {
     @api recordId;
+    @api objectApiName;
     @track notes = [];
     @track showAddForm = false;
     newNoteTitle = '';
@@ -31,6 +41,39 @@ export default class RI_Notes extends LightningElement {
     @track priorityError = '';
     @track isUploadRequired = false;
     @track isHighlightChecked = false;
+    @track shareWithAgent = false;
+    @track showSharingControl = false;
+    
+    // Detect if we're in UW context
+    get isUnderwritingSubmission() {
+        // Check if we have an objectApiName property passed from parent
+        if (this.objectApiName) {
+            return this.objectApiName === 'Underwriting_Submission__c';
+        }
+        
+        // Fallback: Check if the recordId is from an Underwriting_Submission__c object
+        // This is more reliable than hardcoded prefixes
+        if (this.recordId) {
+            // We'll need to get this from the parent component or use a different approach
+            // For now, we'll rely on the parent component passing objectApiName
+            return false;
+        }
+        return false;
+    }
+
+    // Detect if we're on a policy page
+    get isPolicyPage() {
+        return this.objectApiName === 'VRNA__Policy__c';
+    }
+
+    get cleanedNoteContent() {
+        if (!this.newNoteContent) {
+            return '';
+        }
+        // Strip HTML tags for document uploader comments
+        return this.newNoteContent.replace(/<[^>]*>/g, '').trim();
+    }
+    
     columns = [
         {
             label: 'Title',
@@ -60,9 +103,15 @@ export default class RI_Notes extends LightningElement {
         this.wiredRecentNotesResult = result;
         const { data, error } = result;
         if (data) {
-            this.isNotesLoaded = data.length > 0;
-            this.recentNotes = data.map(this.mapNote);
-            this.loadNotes();
+            // For policy pages, use sharing-aware method instead of wire data
+            if (this.isPolicyPage) {
+                this.loadNotesWithSharing();
+            } else {
+                // For non-policy pages, use wire data
+                this.isNotesLoaded = data.length > 0;
+                this.recentNotes = data.map(this.mapNote);
+                this.loadNotes();
+            }
         } else if (error) {
             console.error('Error loading notes:', error);
         }
@@ -90,6 +139,34 @@ export default class RI_Notes extends LightningElement {
         };
     }
 
+    // Load notes with sharing control for policy pages
+    async loadNotesWithSharing() {
+        if (this.isPolicyPage) {
+            try {
+                // For policy pages, use the sharing-aware method
+                // This will show:
+                // 1. Notes created on policy page (always visible)
+                // 2. Notes created on UW page that are explicitly shared
+                const result = await getRecentNotesForPolicy({ 
+                    policyId: this.recordId, 
+                    isAgentView: true, 
+                    limitCount: 5 
+                });
+                
+                this.isNotesLoaded = result.length > 0;
+                this.recentNotes = result.map(this.mapNote);
+                
+            } catch (error) {
+                console.error('Error loading notes with sharing:', error);
+                // Fallback to regular method
+                this.loadNotes();
+            }
+        } else {
+            // For non-policy pages, use regular method
+            this.loadNotes();
+        }
+    }
+
 
     getDateLabel(date) {
         const today = new Date();
@@ -108,7 +185,12 @@ export default class RI_Notes extends LightningElement {
         this.loading = true;
         this.loadingMessage = 'Loading notes...';
 
-        getNotes({ recordId: this.recordId })
+        // For policy pages, use sharing-aware method
+        if (this.isPolicyPage) {
+            getNotesForPolicy({ 
+                policyId: this.recordId, 
+                isAgentView: true 
+            })
             .then(result => {
                 this.notes = result.map(note => ({
                     ...note,
@@ -120,12 +202,33 @@ export default class RI_Notes extends LightningElement {
                 this.hasMoreNotes = result.length > 5;
             })
             .catch(error => {
-                console.error('Error loading notes', error);
+                console.error('Error loading notes with sharing:', error);
                 this.showToast('Error', 'Error loading notes', 'error');
             })
             .finally(() => {
                 this.loading = false;
             });
+        } else {
+            // For non-policy pages, use regular method
+            getNotes({ recordId: this.recordId })
+                .then(result => {
+                    this.notes = result.map(note => ({
+                        ...note,
+                        CreatedByName: note.CreatedBy?.Name,
+                        linkName: `/lightning/r/${note.Id}/view`,
+                        priority: note.Priority__c
+                    }));
+                    this.totalNotes = result.length;
+                    this.hasMoreNotes = result.length > 5;
+                })
+                .catch(error => {
+                    console.error('Error loading notes', error);
+                    this.showToast('Error', 'Error loading notes', 'error');
+                })
+                .finally(() => {
+                    this.loading = false;
+                });
+        }
     }
 
     handleRowAction(event) {
@@ -157,6 +260,10 @@ export default class RI_Notes extends LightningElement {
 
     handleHighlightToggle(event) {
         this.isHighlightChecked = event.target.checked;
+    }
+
+    handleShareWithAgentChange(event) {
+        this.shareWithAgent = event.target.checked;
     }
 
     handleKeyPress(event) {
@@ -202,22 +309,57 @@ export default class RI_Notes extends LightningElement {
                 title: this.newNoteTitle,
                 content: this.newNoteContent,
                 priority: this.newNotePriority,
-                isHighlight: this.isHighlightChecked
+                isHighlight: this.isHighlightChecked,
+                shareWithAgent: this.shareWithAgent
             };
             // Save the note record
             const result = await saveNoteRecord({ params: noteData });
             if (result) {
                 this.noteId = result.Id;
-                // Upload documents using the child component
+                // Upload documents using the child component with unified sharing control
                 const documentUploader = this.template.querySelector('c-ri_document-uploader');
                 if (documentUploader) {
-                    documentUploader.recordId = this.noteId;
-                    documentUploader.isErrorAndOmissionChecked = true;
-                    await documentUploader.uploadAllFiles();
+                    try {
+                        // Check if there are files to upload
+                        const hasFiles = await documentUploader.checkIfHasFiles();
+                        if (hasFiles) {
+                            // Pass the sharing preference to the document uploader
+                            // This will be used by the document uploader to set sharing metadata
+                            documentUploader.shareDocumentWithAgent = this.shareWithAgent;
+                            console.log('Notes component - Setting shareWithAgent on document uploader:', this.shareWithAgent);
+                            
+                            // For UW submissions
+                            if (this.isUnderwritingSubmission) {
+                                // Pass the note ID as additional metadata for document linking
+                                documentUploader.noteId = this.noteId;
+                                documentUploader.recordId = this.recordId;
+                                documentUploader.objectApiName = this.objectApiName;
+                                documentUploader.isErrorAndOmissionChecked = true;
+                                await documentUploader.uploadAllFiles();
+            
+                            } else {
+                                // For Policy pages, upload to the note record (Notes tab)
+                                documentUploader.recordId = this.noteId;
+                                documentUploader.objectApiName = this.objectApiName;
+                                documentUploader.isErrorAndOmissionChecked = true;
+                                await documentUploader.uploadAllFiles();
+                            }
+                        }
+                    } catch (uploadError) {
+                        console.error('Error uploading documents:', uploadError);
+                        this.showToast('Warning', 'Note saved but document upload failed: ' + uploadError.message, 'warning');
+                    }
                 }
     
                 // Refresh the notes list
-                await refreshApex(this.wiredRecentNotesResult);
+                if (this.isPolicyPage) {
+                    // For policy pages, manually refresh with sharing
+                    await this.loadNotesWithSharing();
+                } else {
+                    // For non-policy pages, use wire refresh
+                    await refreshApex(this.wiredRecentNotesResult);
+                }
+                
                 // Reset form and show success message
                 this.resetForm();
                 this.showToast('Success', 'Note saved successfully', 'success');
@@ -237,7 +379,12 @@ export default class RI_Notes extends LightningElement {
 
     handleViewAll(event) {
         event.preventDefault();
-        getAllNotes({ recordId: this.recordId })
+        // For policy pages, use sharing-aware method
+        if (this.isPolicyPage) {
+            getNotesForPolicy({ 
+                policyId: this.recordId, 
+                isAgentView: true 
+            })
             .then(result => {
                 this.allNotes = result.map(note => ({
                     ...note,
@@ -252,8 +399,28 @@ export default class RI_Notes extends LightningElement {
                 this.showModal = true;
             })
             .catch(error => {
-                console.error('Error loading all notes', error);
+                console.error('Error loading all notes with sharing:', error);
             });
+        } else {
+            // For non-policy pages, use regular method
+            getAllNotes({ recordId: this.recordId })
+                .then(result => {
+                    this.allNotes = result.map(note => ({
+                        ...note,
+                        CreatedByName: note.CreatedBy?.Name,
+                        createdDateFormatted: new Date(note.CreatedDate).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric'
+                        }),
+                        linkName: '/' + note.Id
+                    }));
+                    this.showModal = true;
+                })
+                .catch(error => {
+                    console.error('Error loading all notes', error);
+                });
+        }
     }
 
     handleCloseModal() {
@@ -275,6 +442,7 @@ export default class RI_Notes extends LightningElement {
         this.newNotePriority = '';
         this.titleError = '';
         this.contentError = '';
+        this.shareWithAgent = false;
         this.priorityError = '';
         this.showAddForm = false;
     }
@@ -287,5 +455,15 @@ export default class RI_Notes extends LightningElement {
             recordId: this.recordId,
             timestamp: Date.now()
         }, '*');
+    }
+
+    // Method to refresh notes when component is refreshed
+    @api
+    refreshNotes() {
+        if (this.isPolicyPage) {
+            this.loadNotesWithSharing();
+        } else {
+            refreshApex(this.wiredRecentNotesResult);
+        }
     }
 }

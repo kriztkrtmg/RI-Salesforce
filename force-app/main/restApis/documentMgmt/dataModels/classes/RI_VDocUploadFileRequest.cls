@@ -2,7 +2,7 @@
  * @description       : Data Model for VDoc Upload File Request using Builder Pattern
  * @author            : ArijeetC
  * @group             :
- * @last modified on  : 06-11-2025
+ * @last modified on  : 09-05-2025
  **/
 @SuppressWarnings('PMD.EmptyStatementBlock, PMD.ExcessivePublicCount')
 public without sharing class RI_VDocUploadFileRequest {
@@ -102,6 +102,10 @@ public without sharing class RI_VDocUploadFileRequest {
      */
     public String genCode { get; set; }
     /**
+     * @description Data 13
+     */
+    public String underwritingSubmissionId { get; set; }
+    /**
      * @description Constructor for RI_VDocUploadFileRequest
      */
     public RI_VDocUploadFileRequest() {
@@ -110,6 +114,7 @@ public without sharing class RI_VDocUploadFileRequest {
     /**
      * @description Builder class for RI_VDocUploadFileRequest
      */
+    @SuppressWarnings('PMD.ExcessivePublicCount')
     public class Builder {
         /**
          * @description Instance of RI_VDocUploadFileRequest
@@ -357,6 +362,16 @@ public without sharing class RI_VDocUploadFileRequest {
          */
         public Builder withGenCode(String genCode) {
             instance.genCode = genCode;
+            return this;
+        }
+
+        /**
+         * @description With Underwriting Submission ID
+         * @param underwritingSubmissionId The underwriting submission ID
+         * @return The builder
+         */
+        public Builder withUnderwritingSubmissionId(String underwritingSubmissionId) {
+            instance.underwritingSubmissionId = underwritingSubmissionId;
             return this;
         }
     }

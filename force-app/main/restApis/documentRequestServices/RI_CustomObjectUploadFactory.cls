@@ -277,6 +277,19 @@ public with sharing class RI_CustomObjectUploadFactory {
     }
 
     /**
+     * @description Creates an upload request for the underwriting submission.
+     * @param requestBody The request body.
+     * @param user The user.
+     * @return The upload request.
+     */
+    public static RI_VDocUploadFileRequest createUnderwritingSubmissionUploadRequest(
+        RI_IncomingDocumentUploadRequest requestBody,
+        User user
+    ) {
+        return RI_UnderwritingUploadService.createUnderwritingSubmissionUploadRequest(requestBody, user);
+    }
+
+    /**
      * @description Sets the error response.
      * @param errorMessage The error message.
      */

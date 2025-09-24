@@ -1175,12 +1175,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_ActivityTimeline</componentName>
-                <identifier>c_ri_ActivityTimeline</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>Partner__c.Id</value>

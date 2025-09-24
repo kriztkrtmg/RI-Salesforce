@@ -46,6 +46,8 @@ public with sharing class RI_InboundDocumentUploadService {
             return RI_CustomObjectUploadFactory.createAgencyUploadRequest(requestBody, currentUser);
         } else if (sObjectType.equals(RI_Notes__c.SObjectType)) {
             return RI_CustomObjectUploadFactory.createNoteUploadRequest(requestBody, currentUser);
+        } else if (sObjectType.equals(Underwriting_Submission__c.SObjectType)) {
+            return RI_CustomObjectUploadFactory.createUnderwritingSubmissionUploadRequest(requestBody, currentUser);
         }
         return null;
     }
