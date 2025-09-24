@@ -62,6 +62,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         houseFilter: false,
         branchFilter: [],
         departmentFilter: [],
+        lobFilter: [],
         sortBy: 'CreatedDate',
         sortDirection: 'DESC'
     };
@@ -352,6 +353,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 houseFilter: this.filters.houseFilter,
                 branchFilter: this.filters.branchFilter,
                 departmentFilter: this.filters.departmentFilter,
+                lobFilter: this.filters.lobFilter,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',

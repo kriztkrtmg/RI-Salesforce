@@ -5,6 +5,7 @@ import USER_NAME_FIELD from '@salesforce/schema/User.Name';
 import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 import BRANCH_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Branch__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
+import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 export default class Ri_PolicyPipelineFilters extends LightningElement {
@@ -19,8 +20,10 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
     @track pendingUserQueue = []; // Queue for pending user requests
     @track branchOptions = [];
     @track departmentOptions = [];
+    @track lobOptions = [];
     allBranchOptions = [];
     allDepartmentOptions = [];
+    allLobOptions = [];
 
     static MASTER_RECORD_TYPE_ID = '012000000000000AAA';
 
@@ -53,6 +56,17 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
                 .sort((a, b) => a.label.localeCompare(b.label));
         } else if (error) {
             console.error('Error getting picklist values for VRNA__Department__c:', error);
+        }
+    }
+
+    @wire(getPicklistValues, { recordTypeId: Ri_PolicyPipelineFilters.MASTER_RECORD_TYPE_ID, fieldApiName: POLICY_TYPE_FIELD })
+    wiredLobPicklistValues({ error, data }) {
+        if (data) {
+            this.allLobOptions = this.lobOptions = data.values
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error getting picklist values for VRNA__Policy_Type__c:', error);
         }
     }
 
@@ -204,7 +218,8 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
                 csrFilter: this.filters.csrFilter || [],
                 houseFilter: this.filters.houseFilter || false,
                 branchFilter: this.filters.branchFilter || [],
-                departmentFilter: this.filters.departmentFilter || []
+                departmentFilter: this.filters.departmentFilter || [],
+                lobFilter: this.filters.lobFilter || []
             };
 
             // Initialize selected producers if they exist
@@ -260,12 +275,12 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
         let fieldValue = event.detail?.value || event.target.value;
 
         // Handle dual listboxes
-        if (['branchFilter', 'departmentFilter'].includes(fieldName)) {
+        if (['branchFilter', 'departmentFilter', 'lobFilter'].includes(fieldName)) {
             fieldValue = [...fieldValue]; // ensure it's an array
 
             // For branch and department filters, store as strings for dual listbox functionality
             // The conversion to objects will happen in handleApplyFilters
-            if (fieldName === 'branchFilter' || fieldName === 'departmentFilter') {
+            if (fieldName === 'branchFilter' || fieldName === 'departmentFilter' || fieldName === 'lobFilter') {
                 // Keep as strings for dual listbox, but ensure they're strings
                 fieldValue = fieldValue.map(item => {
                     if (typeof item === 'object' && item !== null) {
@@ -365,6 +380,9 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
             // If it's already an object array, leave it as is
         }
 
+        // LOB filter is already in the correct format (List<String>)
+        // No conversion needed as it's handled as a simple string array
+
         this.dispatchEvent(new CustomEvent('filterchange', {
             detail: this.localFilters
         }));
@@ -390,12 +408,22 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
             csrFilter: [],
             houseFilter: false,
             branchFilter: [],
-            departmentFilter: []
+            departmentFilter: [],
+            lobFilter: []
         };
         this.selectedProducers = [];
         this.selectedAccountManagers = [];
         this.selectedCSRs = [];
         this.handleApplyFilters();
+    }
+
+    handleLobSearch(event) {
+        const searchTerm = (event.target.value || '').toLowerCase();
+        const selectedValues = new Set(this.localFilters.lobFilter || []);
+
+        this.lobOptions = this.allLobOptions.filter(option => 
+            option.label.toLowerCase().includes(searchTerm) || selectedValues.has(option.value)
+        );
     }
 
     handlePrimaryProducerChange(event) {

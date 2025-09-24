@@ -12,30 +12,6 @@
                        onsectiontoggle={handleSectionToggle}
                        active-section-name={activeFilterSections}>
 
-    <!-- Added Date (Created Date) Filter -->
-    <lightning-accordion-section name="addedDate" label="Added Date">
-      <div class="slds-grid slds-gutters">
-        <div class="slds-col">
-          <lightning-input 
-            type="date" 
-            name="addedDateFromFilter"
-            label="From" 
-            value={localFilters.addedDateFromFilter}
-            onchange={handleFilterChange}>
-          </lightning-input>
-        </div>
-        <div class="slds-col">
-          <lightning-input 
-            type="date" 
-            name="addedDateToFilter" 
-            label="To" 
-            value={localFilters.addedDateToFilter}
-            onchange={handleFilterChange}>
-          </lightning-input>
-        </div>
-      </div>
-    </lightning-accordion-section>
-
     <!-- Effective Date Filter -->
     <lightning-accordion-section name="effectiveDate" label="Effective Date">
       <div class="slds-grid slds-gutters">
@@ -84,6 +60,29 @@
       </div>
     </lightning-accordion-section>
 
+    <!-- Added Date (Created Date) Filter -->
+    <lightning-accordion-section name="addedDate" label="Added Date">
+      <div class="slds-grid slds-gutters">
+        <div class="slds-col">
+          <lightning-input 
+            type="date" 
+            name="addedDateFromFilter"
+            label="From" 
+            value={localFilters.addedDateFromFilter}
+            onchange={handleFilterChange}>
+          </lightning-input>
+        </div>
+        <div class="slds-col">
+          <lightning-input 
+            type="date" 
+            name="addedDateToFilter" 
+            label="To" 
+            value={localFilters.addedDateToFilter}
+            onchange={handleFilterChange}>
+          </lightning-input>
+        </div>
+      </div>
+    </lightning-accordion-section>
 
     <!-- Premium Range Filter -->
     <lightning-accordion-section name="premium" label="Premium">
@@ -111,28 +110,62 @@
       </div>
     </lightning-accordion-section>
 
-    <!-- Primary Producer Filter -->
-    <lightning-accordion-section name="primaryProducer" label="Primary Producer">
+    <!-- Branch Filter -->
+    <lightning-accordion-section name="branch" label="Branch">
+      <lightning-dual-listbox
+        name="branchFilter"
+        label="Select Branch"
+        source-label="Available"
+        selected-label="Selected"
+        options={branchOptions}
+        value={localFilters.branchFilter}
+        onchange={handleFilterChange}>
+      </lightning-dual-listbox>
+    </lightning-accordion-section>
+
+    <!-- Department Filter -->
+    <lightning-accordion-section name="department" label="Department">
+      <lightning-dual-listbox
+        name="departmentFilter"
+        label="Select Department"
+        source-label="Available"
+        selected-label="Selected"
+        options={departmentOptions}
+        value={localFilters.departmentFilter}
+        onchange={handleFilterChange}>
+      </lightning-dual-listbox>
+    </lightning-accordion-section>
+
+    <!-- LOB Filter -->
+    <lightning-accordion-section name="lob" label="Line of Business">
       <div class="slds-form-element">
-        <lightning-record-picker
-          class="primary-producer-picker"
-          name="primaryProducerFilter"
-          label="Select Primary Producers"
-          placeholder="Search Primary Producers..."
-          object-api-name="User"
-          onchange={handlePrimaryProducerChange}
-          filter={primaryProducerFilter}
-          multiple>
-        </lightning-record-picker>
+        <lightning-input 
+          type="search" 
+          label="Search LOB" 
+          placeholder="Search LOB..."
+          onchange={handleLobSearch}>
+        </lightning-input>
+        <lightning-dual-listbox
+          name="lobFilter"
+          label="Select Lines of Business"
+          source-label="Available"
+          selected-label="Selected"
+          options={lobOptions}
+          value={localFilters.lobFilter}
+          onchange={handleFilterChange}>
+        </lightning-dual-listbox>
       </div>
-      <!-- Selected Producers Pills -->
-      <template if:true={selectedProducers.length}>
-        <lightning-pill-container
-          items={selectedProducers}
-          onitemremove={handleRemoveProducer}
-          class="slds-m-top_small">
-        </lightning-pill-container>
-      </template>
+    </lightning-accordion-section>
+
+    <!-- House Filter -->
+    <lightning-accordion-section name="house" label="House">
+      <lightning-input 
+        type="checkbox" 
+        name="houseFilter" 
+        label="House" 
+        checked={localFilters.houseFilter}
+        onchange={handleFilterChange}>
+      </lightning-input>
     </lightning-accordion-section>
 
     <!-- Account Manager Filter -->
@@ -154,6 +187,30 @@
         <lightning-pill-container
           items={selectedAccountManagers}
           onitemremove={handleRemoveAccountManager}
+          class="slds-m-top_small">
+        </lightning-pill-container>
+      </template>
+    </lightning-accordion-section>
+
+    <!-- Primary Producer Filter -->
+    <lightning-accordion-section name="primaryProducer" label="Primary Producer">
+      <div class="slds-form-element">
+        <lightning-record-picker
+          class="primary-producer-picker"
+          name="primaryProducerFilter"
+          label="Select Primary Producers"
+          placeholder="Search Primary Producers..."
+          object-api-name="User"
+          onchange={handlePrimaryProducerChange}
+          filter={primaryProducerFilter}
+          multiple>
+        </lightning-record-picker>
+      </div>
+      <!-- Selected Producers Pills -->
+      <template if:true={selectedProducers.length}>
+        <lightning-pill-container
+          items={selectedProducers}
+          onitemremove={handleRemoveProducer}
           class="slds-m-top_small">
         </lightning-pill-container>
       </template>
@@ -183,42 +240,6 @@
       </template>
     </lightning-accordion-section>
 
-    <!-- House Filter -->
-    <lightning-accordion-section name="house" label="House">
-      <lightning-input 
-        type="checkbox" 
-        name="houseFilter" 
-        label="House" 
-        checked={localFilters.houseFilter}
-        onchange={handleFilterChange}>
-      </lightning-input>
-    </lightning-accordion-section>
-
-    <!-- Branch Filter -->
-    <lightning-accordion-section name="branch" label="Branch">
-      <lightning-dual-listbox
-        name="branchFilter"
-        label="Select Branch"
-        source-label="Available"
-        selected-label="Selected"
-        options={branchOptions}
-        value={localFilters.branchFilter}
-        onchange={handleFilterChange}>
-      </lightning-dual-listbox>
-    </lightning-accordion-section>
-
-    <!-- Department Filter -->
-    <lightning-accordion-section name="department" label="Department">
-      <lightning-dual-listbox
-        name="departmentFilter"
-        label="Select Department"
-        source-label="Available"
-        selected-label="Selected"
-        options={departmentOptions}
-        value={localFilters.departmentFilter}
-        onchange={handleFilterChange}>
-      </lightning-dual-listbox>
-    </lightning-accordion-section>
   </lightning-accordion>
   <!-- Filter Action Buttons -->
   <div class="filter-button-container slds-m-top_medium">

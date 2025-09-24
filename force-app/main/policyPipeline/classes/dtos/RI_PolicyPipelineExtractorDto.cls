@@ -155,6 +155,12 @@ public class RI_PolicyPipelineExtractorDto {
     public List<CSRFilter> csrFilter { get; set; }
 
     /**
+     * @description List of selected lines of business for filtering
+     */
+    @AuraEnabled
+    public List<String> lobFilter { get; set; }
+
+    /**
      * @description Inner class to represent billing company filter data
      */
     public class BillingCompanyFilter {
@@ -268,5 +274,6 @@ public class RI_PolicyPipelineExtractorDto {
         this.branchFilter = new List<BranchFilter>();
         this.departmentFilter = new List<DepartmentFilter>();
         this.csrFilter = new List<CSRFilter>();
+        this.lobFilter = new List<String>();
     }
 }

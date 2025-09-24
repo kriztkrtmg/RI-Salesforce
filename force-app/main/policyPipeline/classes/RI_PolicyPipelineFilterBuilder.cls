@@ -32,6 +32,9 @@ public class RI_PolicyPipelineFilterBuilder {
         // Add CSR filter
         addCSRCondition(params.csrFilter, conditions);
 
+        // Add LOB filter
+        addLobCondition(params.lobFilter, conditions);
+
         return conditions;
     }
 
@@ -130,6 +133,23 @@ public class RI_PolicyPipelineFilterBuilder {
                 csrIds.add('\'' + csr.id + '\'');
             }
             conditions.add('Customer_Service_Representative__c IN (' + String.join(csrIds, ', ') + ')');
+        }
+    }
+
+    /**
+     * @description Adds LOB filter condition
+     * @param lobs List of selected lines of business
+     * @param conditions List to add the condition to
+     */
+    private static void addLobCondition(List<String> lobs, List<String> conditions) {
+        if (lobs != null && !lobs.isEmpty()) {
+            List<String> quotedLobs = new List<String>();
+            for (String lob : lobs) {
+                // Escape single quotes using backslash for SOQL
+                String escapedLob = lob.replace('\'', '\\\'');
+                quotedLobs.add('\'' + escapedLob + '\'');
+            }
+            conditions.add('VRNA__Policy_Type__c IN (' + String.join(quotedLobs, ',') + ')');
         }
     }
 }
