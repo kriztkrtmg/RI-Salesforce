@@ -183,4 +183,29 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
             detail: {}
         }));
     }
+
+    /**
+     * Clear all form data when reupload is clicked
+     */
+    @api
+    clearAllFormData() {
+        // Get the current form component (Personal or Commercial)
+        const personalForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
+        const commercialForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
+        const formComponent = personalForm || commercialForm;
+        
+        if (formComponent) {
+            // Clear contact fields
+            if (typeof formComponent.clearContactFields === 'function') {
+                formComponent.clearContactFields();
+            }
+            
+            // Clear policy fields
+            if (typeof formComponent.clearPolicyFields === 'function') {
+                formComponent.clearPolicyFields();
+            }
+        }
+        
+        console.log('All form data cleared');
+    }
 } 

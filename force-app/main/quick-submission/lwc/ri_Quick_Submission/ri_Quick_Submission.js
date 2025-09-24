@@ -349,6 +349,32 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     }
 
     /**
+     * Handle clear form data when reupload is clicked
+     */
+    handleClearFormData() {
+        try {
+            // Get the CAO controller to access the form
+            const caoController = this.template.querySelector('c-ri-_-quick-submission-cao-controller');
+
+            if (!caoController) {
+                console.error('CAO controller not found');
+                return;
+            }
+            
+            // Clear all form data
+            if (typeof caoController.clearAllFormData === 'function') {
+                caoController.clearAllFormData();
+                console.log('Form data cleared successfully');
+            } else {
+                console.error('clearAllFormData method not available on CAO controller');
+            }
+            
+        } catch (error) {
+            console.error('Error clearing form data:', error);
+        }
+    }
+
+    /**
      * Upload document to VDoc in the background without blocking the UI
      */
     uploadDocumentToVDocInBackground() {        

@@ -20,6 +20,7 @@
                     required
                     message-when-value-missing="Lead Source is required"
                     placeholder="Select a lead source..."
+                    class={leadSourceClass}
                 ></lightning-combobox>
                 <template if:true={isSelectedPartner}>
                     <lightning-record-picker
@@ -61,6 +62,7 @@
                     onchange={handleAccountFieldChange}
                     required
                     message-when-value-missing="First Name is required"
+                    class={firstNameClass}
                 ></lightning-input>
 
                 <lightning-input
@@ -71,6 +73,7 @@
                     onchange={handleAccountFieldChange}
                     required
                     message-when-value-missing="Last Name is required"
+                    class={lastNameClass}
                 ></lightning-input>
 
                 <lightning-input
@@ -85,6 +88,7 @@
                     maxlength="10"
                     placeholder="Enter 10-digit phone number"
                     message-when-value-missing="Phone is required"
+                    class={homePhoneClass}
                 ></lightning-input>
 
                 <lightning-input
@@ -97,6 +101,7 @@
                     pattern="[0-9]{10}"
                     maxlength="10"
                     placeholder="Enter 10-digit phone number"
+                    class={mobilePhoneClass}
                 ></lightning-input>
 
 
@@ -110,6 +115,7 @@
                     required
                     message-when-value-missing="Email is required"
                     placeholder="Enter your email address..."
+                    class={emailClass}
                 ></lightning-input>
 
                 <div class="field-full-width">
@@ -132,6 +138,7 @@
                         show-address-lookup
                         required
                         message-when-value-missing="Address is required"
+                        class={addressClass}
                     ></lightning-input-address>
                 </div>
             </div>
