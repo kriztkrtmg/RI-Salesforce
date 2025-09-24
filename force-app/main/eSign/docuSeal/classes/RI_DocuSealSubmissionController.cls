@@ -2,7 +2,7 @@
  * @description       : Controller for the users to submit e-Sign requests
  * @author            : Arijeet
  * @group             : eSign
- * @last modified on  : 06-19-2025
+ * @last modified on  : 09-20-2025
  * @last modified by  : Arijeet
  **/
 @SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity')
@@ -216,10 +216,8 @@ public with sharing class RI_DocuSealSubmissionController {
      * @param parentId The parent ID
      * @return List<ESign_Submission__c> The submissions
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static List<ESign_Submission__c> getSubmissionsInternal(String parentId) {
-        if (!Schema.sObjectType.ESign_Submission__c.isAccessible()) {
-            throw new AuraHandledException('You do not have access to ESign Submission records');
-        }
         List<ESign_Submission__c> result = null;
         Logger.debug('@@getSubmissions for ' + parentId);
         try {
@@ -283,11 +281,9 @@ public with sharing class RI_DocuSealSubmissionController {
      * @param submissionId The submission ID
      * @return List<Map<String, String>> The document URLs
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     @AuraEnabled
     public static List<Map<String, String>> getDocumentUrls(String submissionId) {
-        if (!Schema.sObjectType.Docuseal_Webhook_Entry__c.isAccessible()) {
-            throw new AuraHandledException('You do not have access to Docuseal Webhook Entry records');
-        }
         Map<String, String> documentUrlsMap = new Map<String, String>();
         List<Map<String, String>> documents = new List<Map<String, String>>();
 
@@ -295,6 +291,7 @@ public with sharing class RI_DocuSealSubmissionController {
             SELECT Document_URL__c, Document_Type__c
             FROM Docuseal_Webhook_Entry__c
             WHERE Submission_ID__c = :submissionId AND Event_Type__c = 'form.completed' AND Document_URL__c != NULL
+            ORDER BY CreatedDate ASC
         ];
 
         for (Docuseal_Webhook_Entry__c entry : webhookEntries) {
@@ -303,5 +300,39 @@ public with sharing class RI_DocuSealSubmissionController {
         }
 
         return documents;
+    }
+
+    /**
+     * @description Recalls a submission by calling the DocuSeal API and updating status
+     * @param submissionId The submission ID to recall
+     * @throws AuraHandledException if the API call fails
+     */
+    @AuraEnabled
+    public static void recallSubmission(String submissionId) {
+        try {
+            Logger.debug('@@Recalling submission: ' + submissionId);
+
+            // Prepare the API request to recall the submission
+            String endpoint = RI_DocuSealHelper.SUBMISSIONS_ENDPOINT + '/' + submissionId;
+            HttpRequest req = RI_DocuSealHelper.prepareApiRequest(endpoint, 'DELETE');
+
+            // Execute the API call
+            RI_DocuSealHelper.executeApiRequest(req);
+
+            // Update the submission status to Cancelled
+            RI_DocuSealService.updateSubmissionStatus(submissionId, 'Cancelled');
+
+            Logger.debug('@@Submission recalled successfully: ' + submissionId);
+        } catch (DmlException dmlEx) {
+            Logger.error('@@DML error recalling submission: ' + dmlEx.getMessage());
+            String userMessage = RI_ExceptionUtils.extractUserFriendlyMessage(dmlEx);
+            throw new AuraHandledException('Failed to recall submission: ' + userMessage);
+        } catch (Exception e) {
+            Logger.error('@@Error recalling submission: ' + e.getMessage());
+            Logger.saveLog();
+            throw new AuraHandledException('Failed to recall submission: ' + e.getMessage());
+        } finally {
+            Logger.saveLog();
+        }
     }
 }
