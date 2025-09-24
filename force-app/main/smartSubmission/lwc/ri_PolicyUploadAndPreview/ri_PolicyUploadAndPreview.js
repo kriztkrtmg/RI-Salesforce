@@ -23,6 +23,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
     @track baseUrl = null;
     @track _previewInitialized = false; // Flag to track if preview has been initialized
     @track analysisCountdown = 0; // Countdown timer for analysis
+    @track parsingError = null; // Track parsing errors
     
     /**
      * Initialize component when connected to DOM
@@ -113,6 +114,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             this.hasFile = true;
             this.isProcessed = true;
             this._previewInitialized = false; // Reset flag for new upload
+            this.parsingError = null; // Clear any previous parsing errors
             
             // Try to initialize preview immediately
             this.initializeChildPreview();
@@ -185,6 +187,9 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
      */
     async processFileAsync() {
         try {
+            // Set parsing state and wait 10 seconds before calling the result endpoint
+            this.isParsing = true;
+            this.isProcessing = true;
             const token = await getBearerToken();
             
             // Yield control to browser
@@ -243,10 +248,6 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             }
             
             const resultPayload = result.data[0].result_id;
-
-            // Set parsing state and wait 10 seconds before calling the result endpoint
-            this.isParsing = true;
-            this.isProcessing = true;
             
             // Start countdown to show progress
             this.startAnalysisCountdown();
@@ -260,6 +261,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                     this.showToast('Error', 'Failed to get analysis results: ' + error.message, 'error');
                     this.isProcessing = false;
                     this.isParsing = false;
+                    this.parsingError = 'Failed to get analysis results: ' + error.message;
                 }
             }, 5000);
             
@@ -271,6 +273,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             this.showToast('Error', 'An error occurred while processing the document. Please try again.', 'error');
             this.isProcessing = false;
             this.isParsing = false;
+            this.parsingError = 'An error occurred while processing the document. Please try again.';
         }
     }
 
