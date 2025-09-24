@@ -425,6 +425,9 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         
         // Reset file metadata
         this.fileMeta = null;
+        
+        // Clear any prefilled form data by dispatching a clear event
+        this.dispatchEvent(new CustomEvent('clearformdata'));
     }
     
     /**

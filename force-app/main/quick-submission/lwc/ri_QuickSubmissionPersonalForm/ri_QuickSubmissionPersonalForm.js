@@ -35,6 +35,9 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     @track isLoading = false;
     @track leadSourceOptions = [];
     
+    // Track which fields are prefilled for highlighting
+    @track prefilledFields = new Set();
+    
     // Duplicate account tracking properties
     @track duplicateAccount = null;
     @track duplicatePolicies = [];
@@ -143,6 +146,9 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         const { name, value } = event.target;
         this.accountData[name] = value;
 
+        // Remove field from prefilled tracking when user manually changes it
+        this.prefilledFields.delete(name);
+
         if (name === 'leadSource') {
             if (value === "Referral Partner") {
                 this.isSelectedPartner = true;
@@ -176,6 +182,9 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     handlePartnerSelectChange(event) {
         const partnerId = event.detail.recordId;
 
+        // Remove field from prefilled tracking when user manually changes it
+        this.prefilledFields.delete('selectedPartnerId');
+
         if (partnerId && partnerId !== null && partnerId !== '') {
             this.accountData.selectedPartnerId = partnerId;
             this.clearFieldError('selectedPartnerId');
@@ -201,6 +210,9 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     handleCustomerSelectChange(event) {
         const customerId = event.detail.recordId;
 
+        // Remove field from prefilled tracking when user manually changes it
+        this.prefilledFields.delete('selectedCustomerId');
+
         if (customerId && customerId !== null && customerId !== '') {
             this.accountData.selectedCustomerId = customerId;
             this.clearFieldError('selectedCustomerId');
@@ -225,6 +237,14 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
 
     handleAddressChange(event) {
         const { street, city, province, country, postalCode } = event.detail;
+        
+        // Remove address fields from prefilled tracking when user manually changes them
+        this.prefilledFields.delete('street');
+        this.prefilledFields.delete('city');
+        this.prefilledFields.delete('state');
+        this.prefilledFields.delete('postalCode');
+        this.prefilledFields.delete('country');
+        
         this.accountData.address = {
             street: street || '',
             city: city || '',
@@ -538,11 +558,49 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         }));
     }
 
+    // Method to check if a field is prefilled
+    isFieldPrefilled(fieldName) {
+        return this.prefilledFields.has(fieldName);
+    }
+
+
+    // Getter methods for CSS classes
+    get firstNameClass() {
+        return this.isFieldPrefilled('firstName') ? 'prefilled-field' : '';
+    }
+
+    get lastNameClass() {
+        return this.isFieldPrefilled('lastName') ? 'prefilled-field' : '';
+    }
+
+    get emailClass() {
+        return this.isFieldPrefilled('email') ? 'prefilled-field' : '';
+    }
+
+    get homePhoneClass() {
+        return this.isFieldPrefilled('homePhone') ? 'prefilled-field' : '';
+    }
+
+    get mobilePhoneClass() {
+        return this.isFieldPrefilled('mobilePhone') ? 'prefilled-field' : '';
+    }
+
+    get leadSourceClass() {
+        return this.isFieldPrefilled('leadSource') ? 'prefilled-field' : '';
+    }
+
+    get addressClass() {
+        return this.isFieldPrefilled('street') || this.isFieldPrefilled('city') || 
+               this.isFieldPrefilled('state') || this.isFieldPrefilled('postalCode') ? 'prefilled-field' : '';
+    }
+
     // Method to prefill contact fields from selected policy's account
     @api
     prefillContactFields(account) {
         if (!account) return;
         
+        // Clear previous prefilled fields
+        this.prefilledFields.clear();
         
         // Store the duplicate account ID for updates
         this.duplicateAccountId = account.Id;
@@ -550,31 +608,39 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         // Prefill contact information fields
         if (account.VRNA__First_Name__c) {
             this.accountData.firstName = account.VRNA__First_Name__c;
+            this.prefilledFields.add('firstName');
         }
         if (account.VRNA__Last_Name__c) {
             this.accountData.lastName = account.VRNA__Last_Name__c;
+            this.prefilledFields.add('lastName');
         }
         if (account.VRNA__Email__c) {
             this.accountData.email = account.VRNA__Email__c;
+            this.prefilledFields.add('email');
         }
         if (account.Phone) {
             this.accountData.homePhone = account.Phone;
+            this.prefilledFields.add('homePhone');
         }
         if (account.VRNA__Cell_Phone__c) {
             this.accountData.mobilePhone = account.VRNA__Cell_Phone__c;
+            this.prefilledFields.add('mobilePhone');
         }
         
         // Prefill lead source if available
         if (account.VRNA__Referral_Source__c) {
             this.accountData.leadSource = account.VRNA__Referral_Source__c;
+            this.prefilledFields.add('leadSource');
             
             // Handle referral partner and customer referral logic
             if (account.VRNA__Referral_Source__c === 'Referral Partner' && account.Partner__c) {
                 this.accountData.selectedPartnerId = account.Partner__c;
+                this.prefilledFields.add('selectedPartnerId');
                 this.isSelectedPartner = true;
                 this.isSelectedCustomer = false;
             } else if (account.VRNA__Referral_Source__c === 'Customer Referral' && account.Customer_Name__c) {
                 this.accountData.selectedCustomerId = account.Customer_Name__c;
+                this.prefilledFields.add('selectedCustomerId');
                 this.isSelectedCustomer = true;
                 this.isSelectedPartner = false;
             } else {
@@ -589,23 +655,31 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         // Prefill address fields
         if (account.ShippingStreet) {
             this.accountData.address.street = account.ShippingStreet;
+            this.prefilledFields.add('street');
         }
         if (account.ShippingCity) {
             this.accountData.address.city = account.ShippingCity;
+            this.prefilledFields.add('city');
         }
         if (account.ShippingStateCode) {
             this.accountData.address.state = account.ShippingStateCode;
+            this.prefilledFields.add('state');
         }
         if (account.ShippingPostalCode) {
             this.accountData.address.postalCode = account.ShippingPostalCode;
+            this.prefilledFields.add('postalCode');
         }
         if (account.ShippingCountry) {
             this.accountData.address.country = account.ShippingCountry;
+            this.prefilledFields.add('country');
         }
         
         // Force re-render
         this.accountData = { ...this.accountData };
         this.accountData.address = { ...this.accountData.address };
+        
+        
+        // Prefilled fields will be highlighted via CSS classes
         
         // Trigger duplicate check after prefill is complete
         // Use setTimeout to ensure the re-render is complete
@@ -649,6 +723,9 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         
         // Clear duplicate account ID
         this.duplicateAccountId = null;
+        
+        // Clear prefilled fields tracking to remove highlighting
+        this.prefilledFields.clear();
         
         // Reset account data to empty values
         this.accountData = {

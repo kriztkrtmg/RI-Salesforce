@@ -32,6 +32,9 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     @track policyRecordTypeId;
     @track policyCoverageTypeOptions = [];
     @track error;
+    
+    // Track which fields are prefilled for highlighting
+    @track prefilledFields = new Set();
 
     @track carrierFilter = {
         criteria: [
@@ -169,6 +172,9 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         // lightning-record-picker returns recordId in event.detail.recordId
         const carrierId = event.detail.recordId;
         
+        // Remove field from prefilled tracking when user manually changes it
+        this.prefilledFields.delete('carrier');
+        
         if (carrierId && carrierId !== null && carrierId !== '') {
             this.policyData.carrier = carrierId;
             this.clearFieldError('carrier');
@@ -214,6 +220,9 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     handleFieldChange(event) {
         const { name, value } = event.target;
         this.policyData[name] = value;
+        
+        // Remove field from prefilled tracking when user manually changes it
+        this.prefilledFields.delete(name);
     }
 
     validateFields() {
@@ -295,11 +304,48 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         }
     }
 
+    // Method to check if a field is prefilled
+    isFieldPrefilled(fieldName) {
+        return this.prefilledFields.has(fieldName);
+    }
+
+
+    // Getter methods for CSS classes
+    get policyCoverageTypeClass() {
+        return this.isFieldPrefilled('policyCoverageType') ? 'prefilled-field' : '';
+    }
+
+    get policyNumberClass() {
+        return this.isFieldPrefilled('policyNumber') ? 'prefilled-field' : '';
+    }
+
+    get carrierClass() {
+        return this.isFieldPrefilled('carrier') ? 'prefilled-field' : '';
+    }
+
+    get effectiveDateClass() {
+        return this.isFieldPrefilled('effectiveDate') ? 'prefilled-field' : '';
+    }
+
+    get expirationDateClass() {
+        return this.isFieldPrefilled('expirationDate') ? 'prefilled-field' : '';
+    }
+
+    get policyBoundDateClass() {
+        return this.isFieldPrefilled('policyBoundDate') ? 'prefilled-field' : '';
+    }
+
+    get premiumClass() {
+        return this.isFieldPrefilled('premium') ? 'prefilled-field' : '';
+    }
+
     // Method to prefill policy fields from selected policy
     @api
     prefillPolicyFields(policy) {
         if (!policy) return;
         
+        // Clear previous prefilled fields
+        this.prefilledFields.clear();
         
         // Format dates for input fields
         const formatDate = (dateString) => {
@@ -321,14 +367,29 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
             agencyCode: policy.VRNA__Agency_Code__c || this.policyData.agencyCode
         };
         
+        // Track which fields were prefilled
+        if (policy.VRNA__Policy_Type__c) this.prefilledFields.add('policyCoverageType');
+        if (policy.VRNA__Policy_Number__c) this.prefilledFields.add('policyNumber');
+        if (policy.VRNA__Issuing_Carrier__c) this.prefilledFields.add('carrier');
+        if (policy.VRNA__Effective_Date__c) this.prefilledFields.add('effectiveDate');
+        if (policy.VRNA__Expiration_Date__c) this.prefilledFields.add('expirationDate');
+        if (policy.Date_Bound__c) this.prefilledFields.add('policyBoundDate');
+        if (policy.VRNA__Initial_Premium_Amount__c) this.prefilledFields.add('premium');
+        
         // Force re-render
         this.policyData = { ...this.policyData };
+        
+        
+        // Prefilled fields will be highlighted via CSS classes
         
     }
 
     // Method to clear policy fields when policy is deselected
     @api
     clearPolicyFields() {
+        
+        // Clear prefilled fields tracking to remove highlighting
+        this.prefilledFields.clear();
         
         // Clear all policy fields
         this.policyData = {
