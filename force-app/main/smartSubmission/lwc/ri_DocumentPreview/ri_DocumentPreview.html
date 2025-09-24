@@ -21,53 +21,34 @@
                     record-id={recordId}
                     onuploadfinished={handleUploadFinished}
                     multiple="false"
-                >
-                </lightning-file-upload>
+                ></lightning-file-upload>
             </div>
         </div>
     </template>
 
     <!-- File Preview -->
     <template if:true={fileSrc}>
-        <!-- Parsing Header -->
-        <template if:true={isParsing}>
-            <div class="parsing-header">
-                <div class="parsing-message">
-                    <lightning-icon icon-name="utility:scissors" size="x-small" class="parsing-icon"></lightning-icon>
-                    <span class="parsing-text">Parsing the information...</span>
-                </div>
+        <!-- Header with Actions -->
+        <div class="parsing-header">
+            <!-- Header Actions (always shown) -->
+            <div class="header-actions">
                 <lightning-button
                     variant="neutral"
                     label="Reupload"
                     onclick={handleBackToUpload}
                     class="reupload-button"
+                    disabled={isParsing}
+                ></lightning-button>
+                <lightning-button
+                    variant="brand"
+                    label={prefillButtonText}
+                    onclick={handlePrefill}
+                    disabled={isPrefillDisabled}
+                    class="prefill-button"
                 ></lightning-button>
             </div>
-        </template>
-        
-        <!-- Completed Header -->
-        <template if:false={isParsing}>
-            <template if:true={fileSrc}>
-                <div class="parsing-header">
-                    <div class="header-actions">
-                        <lightning-button
-                            variant="neutral"
-                            label="Reupload"
-                            onclick={handleBackToUpload}
-                            class="reupload-button"
-                        ></lightning-button>
-                        <lightning-button
-                            variant="brand"
-                            label={prefillButtonText}
-                            onclick={handlePrefill}
-                            disabled={isPrefillDisabled}
-                            class="prefill-button"
-                        ></lightning-button>
-                    </div>
-                </div>
-            </template>
-        </template>
-        
+        </div>
+
         <template if:true={isSupported}>
             <div class="pdf-preview-container">
                 <!-- Uploading State -->
@@ -98,9 +79,18 @@
                     </div>
                 </template>
 
-                <!-- File Preview with iframe -->
+                <!-- File Preview with iframe or Scanning Animation -->
                 <template if:true={canShowFilePreview}>
                     <div class="pdf-iframe-container">
+                        <!-- Scanning Animation Overlay -->
+                        <template if:true={isParsing}>
+                            <div class="scanning-overlay">
+                                <div class="scanner">
+                                    <div class="scanning-text">Scanning Document...</div>
+                                </div>
+                            </div>
+                        </template>
+
                         <iframe
                             src={contentVersionUrl}
                             width="100%"
@@ -108,6 +98,49 @@
                             frameborder="0"
                             class="pdf-iframe"
                         ></iframe>
+
+                        <!-- PDF Controls -->
+                        <div class="pdf-controls">
+                            <div class="pdf-info">
+                                <span class="pdf-name">{fileMeta.name}</span>
+                                <span class="pdf-size">{formattedFileSize}</span>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Scanning Animation when no file preview available -->
+                <template if:false={canShowFilePreview}>
+                    <template if:true={isParsing}>
+                        <div class="pdf-iframe-container">
+                            <div class="scanning-overlay">
+                                <div class="scanner">
+                                    <div class="scanning-text">Scanning Document...</div>
+                                </div>
+                            </div>
+                            
+                            <!-- PDF Controls -->
+                            <div class="pdf-controls">
+                                <div class="pdf-info">
+                                    <span class="pdf-name">{fileMeta.name}</span>
+                                    <span class="pdf-size">{formattedFileSize}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </template>
+                
+                <!-- Parsing Error Display -->
+                <template if:true={parsingError}>
+                    <div class="pdf-iframe-container">
+                        <div class="parsing-error-overlay">
+                            <div class="error-content">
+                                <lightning-icon icon-name="utility:error" size="large" class="error-icon-large"></lightning-icon>
+                                <h3 class="error-title">Failed to analyze document</h3>
+                                <p class="error-message">{parsingError}</p>
+                                <p class="error-suggestion">Please try uploading a different document or contact support if the issue persists.</p>
+                            </div>
+                        </div>
                         
                         <!-- PDF Controls -->
                         <div class="pdf-controls">
@@ -158,7 +191,6 @@
                                 <p class="pdf-message">Upload failed: {uploadError}</p>
                             </div>
                         </div>
-
                     </div>
                 </template>
 
@@ -184,7 +216,6 @@
                                             </p>
                                         </div>
                                     </div>
-
                                 </div>
                             </template>
                         </template>
@@ -208,9 +239,7 @@
                         <p class="file-size">{formattedFileSize}</p>
                     </div>
                 </div>
-
             </div>
         </template>
-
     </template>
 </template>

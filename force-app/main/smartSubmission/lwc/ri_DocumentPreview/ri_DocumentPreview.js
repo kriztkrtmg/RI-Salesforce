@@ -28,6 +28,7 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
     @api jsonPayload;
     @api base64Data; // Add base64 data property
     @api isParsing = false; // Add parsing state property
+    @api parsingError = null; // Add parsing error property from parent
     @track contentVersionUrl = null;
     @track isUploading = false;
     @track uploadError = null;
@@ -142,7 +143,11 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Check if prefill button should be disabled
      */
     get isPrefillDisabled() {
-        return !this.jsonPayload || this.isAnalyzing || this.isParsing;
+        return !this.jsonPayload || this.isAnalyzing || this.isParsing || this.parsingError;
+    }
+    
+    get isReuploadDisabled() {
+        return this.isParsing;
     }
     
     /**
@@ -188,6 +193,9 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      * Get prefill button text
      */
     get prefillButtonText() {
+        if (this.parsingError) {
+            return 'Prefill';
+        }
         if (this.isAnalyzing || this.isParsing) {
             return 'Parsing...';
         }
@@ -271,6 +279,21 @@ export default class Ri_DocumentPreview extends NavigationMixin(LightningElement
      */
     handleBackToUpload() {
         this.dispatchEvent(new CustomEvent('backtoupload'));
+    }
+    
+    /**
+     * Handle parsing error
+     */
+    handleParsingError(errorMessage) {
+        this.parsingError = errorMessage;
+        this.isParsing = false;
+    }
+    
+    /**
+     * Clear parsing error
+     */
+    clearParsingError() {
+        this.parsingError = null;
     }
     
     /**
