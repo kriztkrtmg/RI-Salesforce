@@ -1,6 +1,30 @@
 @IsTest
 public class RI_PolicyTestCarrierValidation_TEST {
     
+    @TestSetup
+    static void setupData() {
+
+        // Base account
+        Account acct = RI_TestUtility.createAccount('Test Account');
+
+        // Test carrier
+        Account testCarrier = RI_TestUtility.createCarrierAccount('Test Carrier');
+        testCarrier.Is_test_Carrier__c = true;
+
+        // Real carrier
+        Account realCarrier = RI_TestUtility.createCarrierAccount('Real Carrier');
+        realCarrier.Is_test_Carrier__c = false;
+        
+        List<Account> accountsToInsert = new List<Account>{ acct, testCarrier, realCarrier};
+        insert accountsToInsert;
+
+        // Now create a policy linked to acct
+        VRNA__Policy__c oldPolicy = RI_TestUtility.createPolicy(acct.Id, 'Quoted', false);
+        oldPolicy.VRNA__Policy_Number__c = 'P1';
+
+        insert oldPolicy;
+    }
+
     /**
      * Utility to run validation directly (bypassing need for trigger)
      */
@@ -16,21 +40,9 @@ public class RI_PolicyTestCarrierValidation_TEST {
 
     @IsTest
     static void testBasicValidationScenarios() {
-        // Setup test data
-        Account acct = RI_TestUtility.createAccount('Test Account');
-        insert acct;
-
-        Account testCarrier = RI_TestUtility.createCarrierAccount('Test Carrier');
-        testCarrier.Is_test_Carrier__c = true;
-            insert testCarrier;
-
-        Account realCarrier = RI_TestUtility.createCarrierAccount('Real Carrier');
-        realCarrier.Is_test_Carrier__c = false;
-            insert realCarrier;
-
-        VRNA__Policy__c oldPolicy = RI_TestUtility.createPolicy(acct.Id, 'Quoted', false);
-        oldPolicy.VRNA__Policy_Number__c = 'P1';
-        insert oldPolicy;
+        Account testCarrier = [SELECT Id FROM Account WHERE Is_test_Carrier__c = true LIMIT 1];
+        Account realCarrier = [SELECT Id FROM Account WHERE Is_test_Carrier__c = false LIMIT 1];
+        VRNA__Policy__c oldPolicy = [SELECT Id, VRNA__Status__c FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
         
@@ -60,15 +72,7 @@ public class RI_PolicyTestCarrierValidation_TEST {
 
     @IsTest
     static void testEdgeCasesAndNullInputs() {
-        Account acct = RI_TestUtility.createAccount('Test Account');
-        insert acct;
-
-        Account testCarrier = RI_TestUtility.createCarrierAccount('Test Carrier');
-        testCarrier.Is_test_Carrier__c = true;
-            insert testCarrier;
-
-        VRNA__Policy__c oldPolicy = RI_TestUtility.createPolicy(acct.Id, 'Quoted', false);
-        insert oldPolicy;
+        VRNA__Policy__c oldPolicy = [SELECT Id, VRNA__Status__c FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
         
@@ -91,22 +95,11 @@ public class RI_PolicyTestCarrierValidation_TEST {
         System.assertEquals(0, unchangedPolicy.getErrors().size(), 'Should not validate if status did not change');
     }
 
-
     @IsTest
     static void testCarrierFieldScenarios() {
-        Account acct = RI_TestUtility.createAccount('Test Account');
-        insert acct;
-
-        Account testCarrier = RI_TestUtility.createCarrierAccount('Test Carrier');
-        testCarrier.Is_test_Carrier__c = true;
-            insert testCarrier;
-
-        Account realCarrier = RI_TestUtility.createCarrierAccount('Real Carrier');
-        realCarrier.Is_test_Carrier__c = false;
-            insert realCarrier;
-
-        VRNA__Policy__c oldPolicy = RI_TestUtility.createPolicy(acct.Id, 'Quoted', false);
-        insert oldPolicy;
+        Account testCarrier = [SELECT Id FROM Account WHERE Is_test_Carrier__c = true LIMIT 1];
+        Account realCarrier = [SELECT Id FROM Account WHERE Is_test_Carrier__c = false LIMIT 1];
+        VRNA__Policy__c oldPolicy = [SELECT Id, VRNA__Status__c,VRNA__Billing_Company__c,VRNA__Issuing_Carrier__c  FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
         
@@ -144,6 +137,4 @@ public class RI_PolicyTestCarrierValidation_TEST {
         System.assertEquals(true, mixedPolicy.getErrors().size() > 0, 'Should add error when any carrier is test');
         System.assertEquals(RI_PolicyTestCarrierValidation.ERROR_MESSAGE, mixedPolicy.getErrors()[0].getMessage(), 'Error message should match expected message');
     }
-
-
 }

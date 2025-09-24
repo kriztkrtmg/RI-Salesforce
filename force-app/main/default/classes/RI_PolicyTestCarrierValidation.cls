@@ -158,7 +158,7 @@ public with sharing class RI_PolicyTestCarrierValidation {
      */
     private static Set<Id> getTestCarrierIds(Set<Id> carrierIds) {
         // Early exit if no carriers to check or Account object is not accessible
-        if (carrierIds.isEmpty() || !Schema.sObjectType.Account.isAccessible()) {
+        if (!Schema.sObjectType.Account.isAccessible()) {
             return new Set<Id>();
         }
         
