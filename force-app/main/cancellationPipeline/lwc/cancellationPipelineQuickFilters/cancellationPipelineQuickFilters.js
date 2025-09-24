@@ -168,6 +168,21 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
             category: 'Term',
             color: filterColors.term['Renewal - First 90 days'].bg,
             textColor: filterColors.term['Renewal - First 90 days'].text
+        },
+        // Paymode Filters
+        {
+            label: 'Manual',
+            value: 'Manual',
+            category: 'Paymode',
+            color: filterColors.paymode['Manual'].bg,
+            textColor: filterColors.paymode['Manual'].text
+        },
+        {
+            label: 'Autopay',
+            value: 'Autopay',
+            category: 'Paymode',
+            color: filterColors.paymode['Autopay'].bg,
+            textColor: filterColors.paymode['Autopay'].text
         }
     ];
 

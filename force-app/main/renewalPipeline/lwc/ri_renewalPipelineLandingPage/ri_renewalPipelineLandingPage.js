@@ -2,8 +2,8 @@
  * @description       : Landing page for the Renewal Pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 07-22-2025
- * @last modified by  : Sumee
+ * @last modified on  : 09-23-2025
+ * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, track } from "lwc";
 import getRenewalPipelineData from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineData";
@@ -101,7 +101,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	get quickFiltersToggleLabel() {
-		return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+		return 'Quick Filters';
 	}
 
 	get quickFiltersStyle() {
@@ -383,6 +383,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			expirationDateFromFilter: filters?.expirationDateFromFilter || '',
 			expirationDateToFilter: filters?.expirationDateToFilter || '',
 			lobFilter: filters?.lobFilter || [],
+			branchFilter: filters?.branchFilter || [],
+			departmentFilter: filters?.departmentFilter || [],
+			csrFilter: filters?.csrFilter || [],
 			// Add sorting parameters
 			sortBy: filters?.sortBy || 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
 			sortDirection: filters?.sortDirection || 'ASC',
@@ -508,6 +511,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				email,
 				phone,
 				name,
+				accountLink: policy?.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '',
+				accountName: policy?.VRNA__Account__r?.Name || '',
 				policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
 				priorExpiredPolicyExpirationDate: this.formatDate(policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c),
 				priorExpiredPolicyPremium: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c,
@@ -521,7 +526,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false,
 				carrierDisplay,
 				carrierPortalUrl,
-				policyNumber
+				policyNumber,
+				payMode: policy?.Pay_Mode__c || ""
 			};
 		});
 	}

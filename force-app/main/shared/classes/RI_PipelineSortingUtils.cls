@@ -53,6 +53,7 @@ public class RI_PipelineSortingUtils {
             'VRNA__Expiration_Date__c',
             'VRNA__Initial_Premium_Amount__c',
             'VRNA__Billing_Company__r.Name',
+            'VRNA__Account__r.Name',
             'CreatedDate'
         };
 

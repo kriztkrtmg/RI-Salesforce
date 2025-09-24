@@ -2,8 +2,8 @@
  * @description       : Table component for the Renewal Pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 07-23-2025
- * @last modified by  : Sumee
+ * @last modified on  : 09-24-2025
+ * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
@@ -77,7 +77,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 label: 'Tag',
                 fieldName: 'tagValue',
                 type: 'customTag',
-                initialWidth: 160,
+                initialWidth: 170,
                 sortable: true,
                 typeAttributes: {
                     tagValue: { fieldName: 'tagValue' }
@@ -88,7 +88,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 label: 'Status',
                 fieldName: 'VRNA__Status__c',
                 type: 'customStage',
-                initialWidth: 160,
+                initialWidth: 170,
                 sortable: true,
                 typeAttributes: {
                     stageValue: { fieldName: 'VRNA__Status__c' }
@@ -96,25 +96,32 @@ export default class RenewalPipelineTable extends LightningElement {
                 hideDefaultActions: true
             },
             {
+                label: 'Account',
+                fieldName: 'accountLink',
+                type: 'url',
+                initialWidth: 250,
+                wrapText: true,
+                sortable: true,
+                typeAttributes: { label: { fieldName: 'accountName' }, target: '_self' }
+            },
+            {
                 label: 'Policy',
                 fieldName: 'policyLink',
                 type: 'url',
                 wrapText: true,
-                initialWidth: 200,
+                initialWidth: 250,
                 sortable: true,
-                typeAttributes: { label: { fieldName: 'name' }, target: '_self' }
+                typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
             },
-            { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
-            { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
+            { label: 'Producer', fieldName: 'primaryProducer', type: 'text', initialWidth: 150 },
+            { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true, initialWidth: 120 },
             {
-                label: 'Expiring Premium', fieldName: 'priorExpiredPolicyPremium', type: 'currency', sortable: true, cellAttributes: {
-                    alignment: 'left'
-                }
+                label: 'Paymode', fieldName: 'payMode', type: 'text', sortable: true, initialWidth: 100
             },
             {
                 label: 'Renewal Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, cellAttributes: {
                     alignment: 'left'
-                }
+                }, initialWidth: 140
             },
             {
                 label: 'Premium Increase',
@@ -126,14 +133,15 @@ export default class RenewalPipelineTable extends LightningElement {
                 typeAttributes: {
                     minimumFractionDigits: 0, // Optional: set to 0, 1, 2, etc.
                     maximumFractionDigits: 0  // Optional
-                }
+                },
+                initialWidth: 130
             },
             {
                 label: 'Risk Flags',
                 fieldName: 'priorRiskFlags',
                 type: 'text',
                 wrapText: true,
-                initialWidth: 250
+                initialWidth: 280
             },
             {
                 label: 'Carrier',
@@ -146,7 +154,7 @@ export default class RenewalPipelineTable extends LightningElement {
                     policyNumber: { fieldName: 'policyNumber' } // Pass policy number
                 },
                 wrapText: true,
-                initialWidth: 180
+                initialWidth: 200
             },
             {
                 label: 'Summary',
@@ -154,6 +162,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 type: 'policySummaryCell',
                 hideDefaultActions: true,
                 wrapText: true,
+                initialWidth: 300,
                 typeAttributes: {
                     policySummary: { fieldName: 'policySummary' },
                     renewalSummary: { fieldName: 'comparisonSummary' },
@@ -164,7 +173,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 label: 'Quick Action',
                 fieldName: 'quickAction',
                 type: 'quickActionCell',
-                initialWidth: 160,
+                initialWidth: 170,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' }
@@ -175,7 +184,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 fieldName: "nextBestActions",
                 type: "nextActionCell",
                 wrapText: true,
-                initialWidth: 200,
+                initialWidth: 220,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' },
@@ -370,6 +379,7 @@ export default class RenewalPipelineTable extends LightningElement {
         const fieldMapping = {
             'tagValue': 'Renewal_Stage__c',
             'policyLink': 'Name',
+            'accountLink': 'VRNA__Account__r.Name',
             'priorExpiredPolicyExpirationDate': 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
             'priorExpiredPolicyPremium': 'VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c',
             'carrierDisplay': 'VRNA__Billing_Company__r.Name',

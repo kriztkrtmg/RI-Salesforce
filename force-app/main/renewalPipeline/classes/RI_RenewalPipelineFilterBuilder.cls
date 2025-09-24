@@ -32,6 +32,15 @@ public class RI_RenewalPipelineFilterBuilder {
         // Add LOB filter
         addLobCondition(params.lobFilter, conditions);
 
+        // Add branch filter
+        addBranchCondition(params.branchFilter, conditions);
+
+        // Add department filter
+        addDepartmentCondition(params.departmentFilter, conditions);
+
+        // Add CSR filter
+        addCSRCondition(params.csrFilter, conditions);
+
         return conditions;
     }
 
@@ -133,6 +142,59 @@ public class RI_RenewalPipelineFilterBuilder {
                 quotedLobs.add('\'' + escapedLob + '\'');
             }
             conditions.add('VRNA__Policy_Type__c IN (' + String.join(quotedLobs, ',') + ')');
+        }
+    }
+
+    /**
+     * @description Adds branch filter condition
+     * @param branches List of selected branches
+     * @param conditions List to add the condition to
+     */
+    private static void addBranchCondition(
+        List<RI_RenewalPipelineExtractorDto.BranchFilter> branches,
+        List<String> conditions
+    ) {
+        if (branches != null && !branches.isEmpty()) {
+            List<String> quotedBranches = new List<String>();
+            for (RI_RenewalPipelineExtractorDto.BranchFilter branch : branches) {
+                String escapedBranch = branch.value.replace('\'', '\\\'');
+                quotedBranches.add('\'' + escapedBranch + '\'');
+            }
+            conditions.add('VRNA__Branch__c IN (' + String.join(quotedBranches, ',') + ')');
+        }
+    }
+
+    /**
+     * @description Adds department filter condition
+     * @param departments List of selected departments
+     * @param conditions List to add the condition to
+     */
+    private static void addDepartmentCondition(
+        List<RI_RenewalPipelineExtractorDto.DepartmentFilter> departments,
+        List<String> conditions
+    ) {
+        if (departments != null && !departments.isEmpty()) {
+            List<String> quotedDepartments = new List<String>();
+            for (RI_RenewalPipelineExtractorDto.DepartmentFilter department : departments) {
+                String escapedDepartment = department.value.replace('\'', '\\\'');
+                quotedDepartments.add('\'' + escapedDepartment + '\'');
+            }
+            conditions.add('VRNA__Department__c IN (' + String.join(quotedDepartments, ',') + ')');
+        }
+    }
+
+    /**
+     * @description Adds CSR filter condition
+     * @param csrs List of selected CSRs
+     * @param conditions List to add the condition to
+     */
+    private static void addCSRCondition(List<RI_RenewalPipelineExtractorDto.CSRFilter> csrs, List<String> conditions) {
+        if (csrs != null && !csrs.isEmpty()) {
+            List<String> quotedIds = new List<String>();
+            for (RI_RenewalPipelineExtractorDto.CSRFilter csr : csrs) {
+                quotedIds.add('\'' + csr.id + '\'');
+            }
+            conditions.add('Customer_Service_Representative__c IN (' + String.join(quotedIds, ',') + ')');
         }
     }
 }
