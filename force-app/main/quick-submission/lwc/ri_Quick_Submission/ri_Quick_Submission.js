@@ -11,6 +11,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     @track account = null;
     @track policy = null;
     @track documents = null;
+    @track selectedLOB = '';
 
     // Step configuration
     get stepNames() {
@@ -103,8 +104,13 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     }
 
     get shouldShowUploadComponents() {
-        // Only show upload components on the first step (Account & Policy Details) and when no account is selected
-        return this.currentStepIndex === 0 && !this.hasSelectedAccount;
+        // Only show upload components on the first step (Account & Policy Details) and when LOB is selected
+        const shouldShow = this.currentStepIndex === 0 && this.selectedLOB && this.selectedLOB !== '';
+        return shouldShow;
+    }
+
+    handleLOBSelected(event) {
+        this.selectedLOB = event.detail;
     }
 
     async handleCAOComplete(event) {

@@ -4,7 +4,7 @@ import lookupCarrierAccount from '@salesforce/apex/RI_CarrierLookupController.lo
 import { mapAccountData, mapPolicyData } from './prefillUtils.js';
 
 export default class RiQuickSubmissionCAOForm extends LightningElement {
-    @track selectedLOB = 'Personal';
+    @track selectedLOB = '';
     @track isLoading = false;
     @track hasDuplicate = false;
     
@@ -35,7 +35,7 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
     }
 
     get hasLOBSelection() {
-        return this.selectedLOB;
+        return this.selectedLOB && this.selectedLOB !== '';
     }
 
     get isSaveButtonDisabled() {
@@ -103,8 +103,11 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
 
     handleLOBSelected(event) {
         try {
-            this.selectedLOB = event.detail;
-            this.clearDuplicateInfo();
+            this.selectedLOB = event.detail;            
+            // Dispatch event to parent component
+            this.dispatchEvent(new CustomEvent('lobselected', {
+                detail: this.selectedLOB
+            }));
         } catch (error) {
             console.error('Error in handleLOBSelected:', error);
         }
