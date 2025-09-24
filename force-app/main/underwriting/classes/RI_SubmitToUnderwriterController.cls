@@ -205,56 +205,7 @@ public with sharing class RI_SubmitToUnderwriterController {
      */
     @AuraEnabled
     public static void submitRequiredInformation(Id policyId, Id submissionId, String response) {
-        if (policyId == null) {
-            throw new RI_SubmitToUnderwriterException('Policy ID is required.');
-        }
-
-        if (submissionId == null) {
-            throw new RI_SubmitToUnderwriterException('Submission ID is required.');
-        }
-
-        if (String.isBlank(response)) {
-            throw new RI_SubmitToUnderwriterException('Response is required.');
-        }
-
-        try {
-            // Update the policy status
-            VRNA__Policy__c policy = [
-                SELECT Id, VRNA__Status__c
-                FROM VRNA__Policy__c
-                WHERE Id = :policyId
-                LIMIT 1
-            ];
-
-            policy.VRNA__Status__c = 'Submission to Underwriters';
-            update policy;
-
-            // Update the underwriting submission status and add the response
-            Underwriting_Submission__c submission = [
-                SELECT Id, Status__c, Required_Information__c
-                FROM Underwriting_Submission__c
-                WHERE Id = :submissionId
-                LIMIT 1
-            ];
-
-            submission.Status__c = 'Reviewing';
-            // Append the response to existing required information if any
-            if (String.isNotBlank(submission.Required_Information__c)) {
-                submission.Required_Information__c += '\n\n--- Response ---\n' + response;
-            } else {
-                submission.Required_Information__c = response;
-            }
-
-            update submission;
-        } catch (QueryException e) {
-            throw new RI_SubmitToUnderwriterException('Record not found or you do not have access to it.');
-        } catch (DmlException e) {
-            throw new RI_SubmitToUnderwriterException('Failed to update records: ' + e.getMessage());
-        } catch (Exception e) {
-            throw new RI_SubmitToUnderwriterException(
-                'An error occurred while submitting required information: ' + e.getMessage()
-            );
-        }
+        RI_SubmitToUnderwriterHelper.submitRequiredInformation(policyId, submissionId, response);
     }
 
     /**
@@ -267,48 +218,7 @@ public with sharing class RI_SubmitToUnderwriterController {
      */
     @AuraEnabled
     public static void updateRequiredInformationResponse(Id submissionId, String response) {
-        if (submissionId == null) {
-            throw new RI_SubmitToUnderwriterException('Submission ID is required.');
-        }
-
-        if (String.isBlank(response)) {
-            throw new RI_SubmitToUnderwriterException('Response is required.');
-        }
-
-        try {
-            // Get the underwriting submission record
-            Underwriting_Submission__c submission = [
-                SELECT Id, Name, Status__c, Required_Information__c, OwnerId, Policy__c
-                FROM Underwriting_Submission__c
-                WHERE Id = :submissionId
-                LIMIT 1
-            ];
-            // Update submission status to Reviewing
-            submission.Status__c = 'Reviewing';
-            update submission;
-
-            // Create a new RI_Notes__c record with the response
-            RI_Notes__c responseNote = new RI_Notes__c();
-            responseNote.Name = 'Required Information Response - ' + submission.Name;
-            responseNote.Content__c = response;
-            responseNote.Underwriting_Submission__c = submission.Id;
-            responseNote.Policy__c = submission.Policy__c;
-            responseNote.OwnerId = submission.OwnerId; // Assign to the same owner as the submission
-            responseNote.Priority__c = 'High'; // Set priority to High for required information responses
-
-            insert responseNote;
-
-            // Send notification to the owner of the submission
-            sendNotificationToOwner(submission.Name, submission.OwnerId, submission.Id);
-        } catch (QueryException e) {
-            throw new RI_SubmitToUnderwriterException('Record not found or you do not have access to it.');
-        } catch (DmlException e) {
-            throw new RI_SubmitToUnderwriterException('Failed to update submission record: ' + e.getMessage());
-        } catch (Exception e) {
-            throw new RI_SubmitToUnderwriterException(
-                'An error occurred while updating required information response: ' + e.getMessage()
-            );
-        }
+        RI_SubmitToUnderwriterHelper.updateRequiredInformationResponse(submissionId, response);
     }
 
     /**
@@ -362,74 +272,17 @@ public with sharing class RI_SubmitToUnderwriterController {
      */
     @AuraEnabled(cacheable=true)
     public static List<Map<String, Object>> getRiskLocations(Id submissionId) {
-        if (submissionId == null) {
-            throw new RI_SubmitToUnderwriterException('Submission ID is required.');
-        }
-
-        try {
-            // Get the policy ID from the submission
-            Underwriting_Submission__c submission = [
-                SELECT Id, Policy__c
-                FROM Underwriting_Submission__c
-                WHERE Id = :submissionId
-                LIMIT 1
-            ];
-
-            if (submission.Policy__c == null) {
-                return new List<Map<String, Object>>();
-            }
-
-            // Get the Premises record type ID
-            Map<String, Schema.RecordTypeInfo> recordTypeMap = Schema.sObjectType.VRNA__Schedule__c.getRecordTypeInfosByName();
-            if (!recordTypeMap.containsKey('Premises')) {
-                throw new RI_SubmitToUnderwriterException('Premises record type not found for VRNA__Schedule__c');
-            }
-            Id premisesRecordTypeId = recordTypeMap.get('Premises').getRecordTypeId();
-
-            List<VRNA__Schedule__c> schedules = [
-                SELECT
-                    Id,
-                    VRNA__Full_Name__c,
-                    VRNA__Address_Line_1__c,
-                    VRNA__City__c,
-                    VRNA__State__c,
-                    VRNA__Country__c,
-                    VRNA__Postal_Code__c
-                FROM VRNA__Schedule__c
-                WHERE VRNA__Policy__c = :submission.Policy__c AND RecordTypeId = :premisesRecordTypeId
-                ORDER BY CreatedDate ASC
-            ];
-
-            // Convert to the format expected by the component
-            List<Map<String, Object>> riskLocations = new List<Map<String, Object>>();
-            for (Integer i = 0; i < schedules.size(); i++) {
-                VRNA__Schedule__c schedule = schedules[i];
-                Map<String, Object> location = new Map<String, Object>();
-                location.put('id', schedule.Id);
-                location.put('locationNumber', i + 1);
-                location.put('fullAddress', schedule.VRNA__Full_Name__c);
-                location.put('street', schedule.VRNA__Address_Line_1__c);
-                location.put('city', schedule.VRNA__City__c);
-                location.put('state', schedule.VRNA__State__c);
-                location.put('country', schedule.VRNA__Country__c);
-                location.put('postalCode', schedule.VRNA__Postal_Code__c);
-                riskLocations.add(location);
-            }
-            return riskLocations;
-        } catch (QueryException e) {
-            Logger.debug('QueryException caught: ' + e.getMessage());
-            throw new RI_SubmitToUnderwriterException('Record not found or you do not have access to it.');
-        } catch (Exception e) {
-            Logger.debug('Exception caught: ' + e.getMessage());
-            throw new RI_SubmitToUnderwriterException(
-                'An error occurred while retrieving risk locations: ' + e.getMessage()
-            );
-        }
+        return RI_SubmitToUnderwriterHelper.getRiskLocations(submissionId);
     }
 
     /**
-     * @description Exception class for Submit to Underwriter
+     * @description Gets risk locations for a policy (for modal display)
+     * @param policyId The policy ID
+     * @return List of risk location data
+     * @throws RI_SubmitToUnderwriterException if policy is not found or user lacks access
      */
-    public class RI_SubmitToUnderwriterException extends Exception {
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, Object>> getRiskLocationsByPolicy(Id policyId) {
+        return RI_SubmitToUnderwriterHelper.getRiskLocationsByPolicy(policyId);
     }
 }

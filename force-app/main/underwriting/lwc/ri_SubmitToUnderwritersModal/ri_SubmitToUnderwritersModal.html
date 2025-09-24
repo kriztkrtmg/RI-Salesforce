@@ -281,6 +281,25 @@
                         ></lightning-button>
                     </div>
                     
+                    <!-- Existing Risk Locations -->
+                    <template if:true={hasExistingRiskLocations}>
+                        <div class="slds-m-bottom_medium">
+                            <h4 class="slds-text-heading_x-small slds-m-bottom_small">Existing Risk Locations:</h4>
+                            <div class="slds-box slds-theme_shade">
+                                <template for:each={existingRiskLocations} for:item="existingLocation">
+                                    <div key={existingLocation.id} class="slds-m-bottom_x-small">
+                                        <div class="slds-text-body_small slds-text-color_weak">
+                                            Risk Location {existingLocation.locationNumber}:
+                                        </div>
+                                        <div class="slds-text-body_regular slds-m-top_xx-small">
+                                            {existingLocation.fullAddress}
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                    
                     <template if:true={hasRiskLocations}>
                         <div class="risk-locations-container">
                             <template for:each={riskLocations} for:item="location" for:index="index">
@@ -329,8 +348,14 @@
                     
                     <template if:false={hasRiskLocations}>
                         <div class="slds-text-align_center slds-p-around_medium">
-                            <p class="slds-text-color_weak">No additional risk locations added yet.</p>
-                            <p class="slds-text-color_weak slds-text-body_small">Click "Add Risk Location" to add multiple risk locations.</p>
+                            <template if:true={hasExistingRiskLocations}>
+                                <p class="slds-text-color_weak">No new risk locations added in this session.</p>
+                                <p class="slds-text-color_weak slds-text-body_small">Click "Add Risk Location" to add additional risk locations.</p>
+                            </template>
+                            <template if:false={hasExistingRiskLocations}>
+                                <p class="slds-text-color_weak">No additional risk locations added yet.</p>
+                                <p class="slds-text-color_weak slds-text-body_small">Click "Add Risk Location" to add multiple risk locations.</p>
+                            </template>
                         </div>
                     </template>
                 </div>

@@ -8,6 +8,7 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import getPolicyData       from '@salesforce/apex/RI_SubmitToUnderwriterController.getPolicyData';
 import saveUnderwriterInfo from '@salesforce/apex/RI_SubmitToUnderwriterController.saveUnderwriterInfo';
+import getRiskLocationsByPolicy from '@salesforce/apex/RI_SubmitToUnderwriterController.getRiskLocationsByPolicy';
 import { ShowToastEvent }  from 'lightning/platformShowToastEvent';
 import { CurrentPageReference }      from 'lightning/navigation';
 import { CloseActionScreenEvent } from 'lightning/actions';
@@ -61,6 +62,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
 
   // Risk locations management
   @track riskLocations = [];
+  @track existingRiskLocations = [];
   riskLocationCounter = 0;
 
   // Picklist options for submission reason
@@ -95,6 +97,27 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     return this.riskLocations && this.riskLocations.length > 0;
   }
 
+  get hasExistingRiskLocations() {
+    return this.existingRiskLocations && this.existingRiskLocations.length > 0;
+  }
+
+  get nextLocationNumber() {
+    if (!this.existingRiskLocations || this.existingRiskLocations.length === 0) {
+      return 1;
+    }
+    
+    // Find the highest location number from existing locations
+    let maxNumber = 0;
+    this.existingRiskLocations.forEach(location => {
+      const locationNum = parseInt(location.locationNumber) || 0;
+      if (locationNum > maxNumber) {
+        maxNumber = locationNum;
+      }
+    });
+    
+    return maxNumber + 1;
+  }
+
   yearsOfExperienceOptions = [
     { label: '1', value: '1' },
     { label: '2', value: '2' },
@@ -118,6 +141,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
 
   connectedCallback() {
    this.loadPolicy(this.computedRecordId);
+   this.loadExistingRiskLocations();
   }
 
   // Helper method to format date for HTML date input
@@ -157,6 +181,22 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       }).finally(() => {
         this.isLoading = false;
       });
+  }
+
+  async loadExistingRiskLocations() {
+    if (!this.computedRecordId) {
+      return;
+    }
+    
+    try {
+      // Load risk locations directly from the policy
+      const riskLocations = await getRiskLocationsByPolicy({ policyId: this.computedRecordId });
+      this.existingRiskLocations = riskLocations || [];
+      console.log('Loaded existing risk locations:', this.existingRiskLocations);
+    } catch (error) {
+      console.log('No existing risk locations found or error loading:', error);
+      this.existingRiskLocations = [];
+    }
   }
 
   closeModal() {
@@ -206,7 +246,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     this.riskLocationCounter++;
     const newLocation = {
       id: `risk-location-${this.riskLocationCounter}`,
-      locationNumber: this.riskLocations.length + 1,
+      locationNumber: this.nextLocationNumber + this.riskLocations.length,
       street: '',
       city: '',
       state: '',
@@ -219,10 +259,10 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   removeRiskLocation(event) {
     const index = parseInt(event.target.dataset.index);
     this.riskLocations = this.riskLocations.filter((_, i) => i !== index);
-    // Update location numbers
+    // Update location numbers with smart numbering
     this.riskLocations = this.riskLocations.map((location, i) => ({
       ...location,
-      locationNumber: i + 1
+      locationNumber: this.nextLocationNumber + i
     }));
   }
 

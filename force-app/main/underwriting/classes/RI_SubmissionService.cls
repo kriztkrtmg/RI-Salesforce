@@ -190,7 +190,7 @@ public with sharing class RI_SubmissionService {
     }
 
     /**
-     * @description Creates Property and PL_Schedule records for risk locations.
+     * @description Creates Schedule records for risk locations.
      * @param policy The policy record.
      * @param data The data map containing risk locations.
      */
@@ -200,80 +200,135 @@ public with sharing class RI_SubmissionService {
         }
 
         Object riskLocationsObj = data.get('riskLocations');
-
         if (riskLocationsObj == null) {
             return;
         }
 
-        // Check permissions
-        if (!Schema.sObjectType.VRNA__Schedule__c.isCreateable()) {
-            throw new RI_SubmitToUnderwriterException('Insufficient access to create Schedule records');
-        }
-        List<VRNA__Schedule__c> schedulesToInsert = new List<VRNA__Schedule__c>();
-
-        // Get the Premises record type ID
-        Map<String, Schema.RecordTypeInfo> recordTypeMap = Schema.sObjectType.VRNA__Schedule__c.getRecordTypeInfosByName();
-        if (!recordTypeMap.containsKey('Premises')) {
-            throw new RI_SubmitToUnderwriterException('Premises record type not found for VRNA__Schedule__c');
-        }
-        Id premisesRecordTypeId = recordTypeMap.get('Premises').getRecordTypeId();
-
-        // Handle the risk locations data properly
-        List<Object> riskLocations = new List<Object>();
-        if (riskLocationsObj instanceof List<Object>) {
-            riskLocations = (List<Object>) riskLocationsObj;
-        } else {
-            // If it's not a list, try to convert it
-            riskLocations.add(riskLocationsObj);
-        }
-
+        List<Object> riskLocations = getRiskLocationsList(riskLocationsObj);
         if (riskLocations.isEmpty()) {
             return;
         }
 
-        for (Object locationObj : riskLocations) {
-            // Safely convert the location object to a map
-            Map<String, Object> location = new Map<String, Object>();
-            if (locationObj instanceof Map<String, Object>) {
-                location = (Map<String, Object>) locationObj;
-            } else if (locationObj instanceof Map<Object, Object>) {
-                Map<Object, Object> tempMap = (Map<Object, Object>) locationObj;
-                for (Object key : tempMap.keySet()) {
-                    location.put(String.valueOf(key), tempMap.get(key));
-                }
-            }
-
-            // Create Schedule record directly (no need for Property records)
-            VRNA__Schedule__c schedule = new VRNA__Schedule__c();
-            schedule.RecordTypeId = premisesRecordTypeId;
-            schedule.VRNA__Policy__c = policy.Id;
-            schedule.VRNA__Account__c = policy.VRNA__Account__c; // Set the Account from the Policy
-            schedule.VRNA__Address_Line_1__c = getStringValue(location.get('street'));
-            schedule.VRNA__City__c = getStringValue(location.get('city'));
-            schedule.VRNA__State__c = getStringValue(location.get('state'));
-            schedule.VRNA__Country__c = getStringValue(location.get('country'));
-            schedule.VRNA__Postal_Code__c = getStringValue(location.get('postalCode'));
-            // No need to set PL_Property_Assets__c since we're not creating Property records
-
-            // Set the Full Name field which is required for display
-            String fullAddress =
-                getStringValue(location.get('street')) +
-                ', ' +
-                getStringValue(location.get('city')) +
-                ', ' +
-                getStringValue(location.get('state')) +
-                ' ' +
-                getStringValue(location.get('postalCode')) +
-                ', ' +
-                getStringValue(location.get('country'));
-            schedule.VRNA__Full_Name__c = fullAddress;
-
-            schedulesToInsert.add(schedule);
-        }
+        Id premisesRecordTypeId = getPremisesRecordTypeId();
+        List<VRNA__Schedule__c> schedulesToInsert = createScheduleRecords(riskLocations, policy, premisesRecordTypeId);
 
         if (!schedulesToInsert.isEmpty()) {
             insert schedulesToInsert;
         }
+    }
+
+    /**
+     * @description Gets the list of risk locations from the data object.
+     * @param riskLocationsObj The risk locations object.
+     * @return List of risk location objects.
+     */
+    private static List<Object> getRiskLocationsList(Object riskLocationsObj) {
+        List<Object> riskLocations = new List<Object>();
+        if (riskLocationsObj instanceof List<Object>) {
+            riskLocations = (List<Object>) riskLocationsObj;
+        } else {
+            riskLocations.add(riskLocationsObj);
+        }
+        return riskLocations;
+    }
+
+    /**
+     * @description Gets the Premises record type ID.
+     * @return The Premises record type ID.
+     */
+    private static Id getPremisesRecordTypeId() {
+        if (!Schema.sObjectType.VRNA__Schedule__c.isCreateable()) {
+            throw new RI_SubmitToUnderwriterException('Insufficient access to create Schedule records');
+        }
+
+        Map<String, Schema.RecordTypeInfo> recordTypeMap = Schema.sObjectType.VRNA__Schedule__c.getRecordTypeInfosByName();
+        if (!recordTypeMap.containsKey('Premises')) {
+            throw new RI_SubmitToUnderwriterException('Premises record type not found for VRNA__Schedule__c');
+        }
+        return recordTypeMap.get('Premises').getRecordTypeId();
+    }
+
+    /**
+     * @description Creates Schedule records from risk location data.
+     * @param riskLocations List of risk location objects.
+     * @param policy The policy record.
+     * @param premisesRecordTypeId The Premises record type ID.
+     * @return List of Schedule records to insert.
+     */
+    private static List<VRNA__Schedule__c> createScheduleRecords(
+        List<Object> riskLocations,
+        VRNA__Policy__c policy,
+        Id premisesRecordTypeId
+    ) {
+        List<VRNA__Schedule__c> schedulesToInsert = new List<VRNA__Schedule__c>();
+
+        for (Object locationObj : riskLocations) {
+            Map<String, Object> location = convertLocationToMap(locationObj);
+            VRNA__Schedule__c schedule = createScheduleRecord(location, policy, premisesRecordTypeId);
+            schedulesToInsert.add(schedule);
+        }
+
+        return schedulesToInsert;
+    }
+
+    /**
+     * @description Converts a location object to a map.
+     * @param locationObj The location object to convert.
+     * @return Map of location data.
+     */
+    private static Map<String, Object> convertLocationToMap(Object locationObj) {
+        Map<String, Object> location = new Map<String, Object>();
+        if (locationObj instanceof Map<String, Object>) {
+            location = (Map<String, Object>) locationObj;
+        } else if (locationObj instanceof Map<Object, Object>) {
+            Map<Object, Object> tempMap = (Map<Object, Object>) locationObj;
+            for (Object key : tempMap.keySet()) {
+                location.put(String.valueOf(key), tempMap.get(key));
+            }
+        }
+        return location;
+    }
+
+    /**
+     * @description Creates a Schedule record from location data.
+     * @param location Map of location data.
+     * @param policy The policy record.
+     * @param premisesRecordTypeId The Premises record type ID.
+     * @return Schedule record.
+     */
+    private static VRNA__Schedule__c createScheduleRecord(
+        Map<String, Object> location,
+        VRNA__Policy__c policy,
+        Id premisesRecordTypeId
+    ) {
+        VRNA__Schedule__c schedule = new VRNA__Schedule__c();
+        schedule.RecordTypeId = premisesRecordTypeId;
+        schedule.VRNA__Policy__c = policy.Id;
+        schedule.VRNA__Account__c = policy.VRNA__Account__c;
+        schedule.VRNA__Address_Line_1__c = getStringValue(location.get('street'));
+        schedule.VRNA__City__c = getStringValue(location.get('city'));
+        schedule.VRNA__State__c = getStringValue(location.get('state'));
+        schedule.VRNA__Country__c = getStringValue(location.get('country'));
+        schedule.VRNA__Postal_Code__c = getStringValue(location.get('postalCode'));
+        schedule.VRNA__Full_Name__c = buildFullAddress(location);
+        return schedule;
+    }
+
+    /**
+     * @description Builds the full address string from location data.
+     * @param location Map of location data.
+     * @return Full address string.
+     */
+    private static String buildFullAddress(Map<String, Object> location) {
+        return getStringValue(location.get('street')) +
+            ', ' +
+            getStringValue(location.get('city')) +
+            ', ' +
+            getStringValue(location.get('state')) +
+            ' ' +
+            getStringValue(location.get('postalCode')) +
+            ', ' +
+            getStringValue(location.get('country'));
     }
 
     /**
