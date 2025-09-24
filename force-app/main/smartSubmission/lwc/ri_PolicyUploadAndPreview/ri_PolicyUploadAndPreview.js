@@ -258,7 +258,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                     await this.callResultEndpoint(resultPayload, token);
                 } catch (error) {
                     console.error('Error in result endpoint call:', error);
-                    this.showToast('Error', 'Failed to get analysis results: ' + error.message, 'error');
+                    this.showToast('Error', 'Parsing document is currently unavailable. Please try again later or try manual entry.', 'error');
                     this.isProcessing = false;
                     this.isParsing = false;
                     this.parsingError = 'Failed to get analysis results: ' + error.message;
@@ -270,10 +270,10 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
 
         } catch (error) {
             console.error('Document processing error:', JSON.stringify(error));
-            this.showToast('Error', 'An error occurred while processing the document. Please try again.', 'error');
+            this.showToast('Error', 'An error occurred while processing the document. Please try again later or try manual entry.', 'error');
             this.isProcessing = false;
             this.isParsing = false;
-            this.parsingError = 'An error occurred while processing the document. Please try again.';
+            this.parsingError = 'An error occurred while processing the document. Please try again later or try manual entry.';
         }
     }
 
@@ -319,7 +319,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
 
         } catch (error) {
             console.error('Error in result endpoint call:', error);
-            this.showToast('Error', 'Failed to get analysis results: ' + error.message, 'error');
+            this.showToast('Error', 'Parsing document is currently unavailable. Please try again later or try manual entry.');
         } finally {
             this.isProcessing = false;
             this.isParsing = false;

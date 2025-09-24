@@ -104,6 +104,9 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         this._preselectedAccountId = null;
         this.preselectedAccount = null;
         
+        // Reset LOB selection in CAO form
+        this.resetCAOFormLOB();
+        
         // Dispatch event to parent to clear preselected account data
         this.dispatchEvent(new CustomEvent('accountdeselected', {
             detail: event.detail
@@ -173,6 +176,14 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         this.dispatchEvent(new CustomEvent('lobselected', {
             detail: event.detail
         }));
+    }
+
+    resetCAOFormLOB() {
+        // Reset LOB selection in the CAO form
+        const caoForm = this.template.querySelector('c-ri-_-quick-submission-cao-form');
+        if (caoForm && typeof caoForm.resetLOBSelection === 'function') {
+            caoForm.resetLOBSelection();
+        }
     }
 
     handleBackClick() {

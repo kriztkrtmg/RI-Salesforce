@@ -266,6 +266,9 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         
         // Reset CAO account selection tracking
         this.isAccountSelectedInCAO = false;
+        
+        // Reset LOB selection to hide upload section
+        this.selectedLOB = '';
     }
 
     handleAccountSelectedInCAO() {
