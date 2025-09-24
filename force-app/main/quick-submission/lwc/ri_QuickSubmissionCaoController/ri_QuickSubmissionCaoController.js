@@ -168,6 +168,13 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         this.policyRecord = null;
     }
 
+    handleLOBSelected(event) {
+        // Pass through LOB selection to parent component
+        this.dispatchEvent(new CustomEvent('lobselected', {
+            detail: event.detail
+        }));
+    }
+
     handleBackClick() {
         // Clear all data when going back
         this.selectedAccountId = null;
