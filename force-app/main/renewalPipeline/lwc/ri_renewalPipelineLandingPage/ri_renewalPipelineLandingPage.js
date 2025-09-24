@@ -383,6 +383,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			expirationDateFromFilter: filters?.expirationDateFromFilter || '',
 			expirationDateToFilter: filters?.expirationDateToFilter || '',
 			lobFilter: filters?.lobFilter || [],
+			branchFilter: filters?.branchFilter || [],
+			departmentFilter: filters?.departmentFilter || [],
+			csrFilter: filters?.csrFilter || [],
 			// Add sorting parameters
 			sortBy: filters?.sortBy || 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
 			sortDirection: filters?.sortDirection || 'ASC',

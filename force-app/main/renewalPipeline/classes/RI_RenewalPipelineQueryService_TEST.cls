@@ -99,6 +99,16 @@ private class RI_RenewalPipelineQueryService_TEST {
         }
 
         /**
+         * @description Sets department filter for the DTO
+         * @param departments List of selected departments
+         * @return ParamsBuilder for chaining
+         */
+        public ParamsBuilder withDepartmentFilter(List<RI_RenewalPipelineExtractorDto.DepartmentFilter> departments) {
+            params.departmentFilter = departments;
+            return this;
+        }
+
+        /**
          * @description Returns the built RI_RenewalPipelineExtractorDto instance
          * @return RI_RenewalPipelineExtractorDto
          */
@@ -498,6 +508,33 @@ private class RI_RenewalPipelineQueryService_TEST {
         // Verify
         System.assertNotEquals(null, counterData, 'Counter data should not be null');
         System.assertEquals(1, counterData.get('totalPolicies'), 'Should count total policies with LOB filter');
+    }
+
+    @isTest
+    static void testGetRenewalPipelineCounterDataWithDepartmentFilter() {
+        // Setup
+        RI_RenewalPipelineExtractorDto.DepartmentFilter departmentFilter = new RI_RenewalPipelineExtractorDto.DepartmentFilter();
+        departmentFilter.value = 'Personal';
+        departmentFilter.label = 'Personal';
+
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder()
+            .withDepartmentFilter(new List<RI_RenewalPipelineExtractorDto.DepartmentFilter>{ departmentFilter })
+            .build();
+
+        // Execute
+        Test.startTest();
+        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assertEquals(1, counterData.get('totalPolicies'), 'Should count total policies with department filter');
+        System.assertEquals(1, counterData.get('expiringLobs'), 'Should count expiring LOBs with department filter');
+        System.assertEquals(
+            1000.0,
+            counterData.get('expiringPremium'),
+            'Should calculate expiring premium with department filter'
+        );
     }
 
     @isTest
