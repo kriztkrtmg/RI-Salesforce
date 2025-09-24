@@ -29,6 +29,45 @@
 
     <!-- File Preview -->
     <template if:true={fileSrc}>
+        <!-- Parsing Header -->
+        <template if:true={isParsing}>
+            <div class="parsing-header">
+                <div class="parsing-message">
+                    <lightning-icon icon-name="utility:scissors" size="x-small" class="parsing-icon"></lightning-icon>
+                    <span class="parsing-text">Parsing the information...</span>
+                </div>
+                <lightning-button
+                    variant="neutral"
+                    label="Reupload"
+                    onclick={handleBackToUpload}
+                    class="reupload-button"
+                ></lightning-button>
+            </div>
+        </template>
+        
+        <!-- Completed Header -->
+        <template if:false={isParsing}>
+            <template if:true={fileSrc}>
+                <div class="parsing-header">
+                    <div class="header-actions">
+                        <lightning-button
+                            variant="neutral"
+                            label="Reupload"
+                            onclick={handleBackToUpload}
+                            class="reupload-button"
+                        ></lightning-button>
+                        <lightning-button
+                            variant="brand"
+                            label={prefillButtonText}
+                            onclick={handlePrefill}
+                            disabled={isPrefillDisabled}
+                            class="prefill-button"
+                        ></lightning-button>
+                    </div>
+                </div>
+            </template>
+        </template>
+        
         <template if:true={isSupported}>
             <div class="pdf-preview-container">
                 <!-- Uploading State -->
@@ -75,21 +114,6 @@
                             <div class="pdf-info">
                                 <span class="pdf-name">{fileMeta.name}</span>
                                 <span class="pdf-size">{formattedFileSize}</span>
-                            </div>
-                            <div class="pdf-actions">
-                                <lightning-button
-                                    variant="neutral"
-                                    label="Reupload"
-                                    onclick={handleBackToUpload}
-                                    class="back-button"
-                                ></lightning-button>
-                                <lightning-button
-                                    variant="brand"
-                                    label={prefillButtonText}
-                                    onclick={handlePrefill}
-                                    disabled={isPrefillDisabled}
-                                    class="prefill-button"
-                                ></lightning-button>
                             </div>
                         </div>
                     </div>
