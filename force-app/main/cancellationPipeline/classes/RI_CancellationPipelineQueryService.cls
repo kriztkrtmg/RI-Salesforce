@@ -503,6 +503,9 @@ public with sharing class RI_CancellationPipelineQueryService {
                         when 'term' {
                             RI_CancellationPipelineQueryFilters.addTermFilters(filterValues, conditions);
                         }
+                        when 'paymode' {
+                            RI_CancellationPipelineQueryFilters.addPaymodeFilters(filterValues, conditions);
+                        }
                     }
                 }
             }

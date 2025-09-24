@@ -2,7 +2,7 @@
  * @description       : Cancellation Pipeline Table
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 09-16-2025
+ * @last modified on  : 09-23-2025
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -23,7 +23,7 @@ const COLUMNS = [
         label: 'Tag',
         fieldName: 'tag',
         type: 'customTag',
-        initialWidth: 160,
+        initialWidth: 170,
         sortable: true,
         typeAttributes: {
             tagValue: { fieldName: 'tag' }
@@ -33,11 +33,20 @@ const COLUMNS = [
         label: 'Status', 
         fieldName: 'VRNA__Status__c', 
         type: 'customStatus',
-        initialWidth: 200,
+        initialWidth: 220,
         sortable: true,
         typeAttributes: {
             statusValue: { fieldName: 'VRNA__Status__c' }
         }
+    },
+    {
+        label: 'Account',
+        fieldName: 'accountLink',
+        type: 'url',
+        initialWidth: 250,
+        wrapText: true,
+        sortable: true,
+        typeAttributes: { label: { fieldName: 'accountName' }, target: '_self' }
     },
     {
         label: 'Policy',
@@ -45,13 +54,14 @@ const COLUMNS = [
         type: 'url',
         wrapText: true,
         sortable: true,
+        initialWidth: 250,
         typeAttributes: {
             label: { fieldName: 'Name' },
             target: '_self',
         }
     },   
-    { label: 'Cancellation Type', fieldName: 'Latest_Cancellation_Reason__c', wrapText: true, sortable: true },
-    { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
+    { label: 'Cancellation Type', fieldName: 'Latest_Cancellation_Reason__c', wrapText: true, sortable: true, initialWidth: 180 },
+    { label: 'Producer', fieldName: 'primaryProducer', type: 'text', initialWidth: 150 },
     {
         label: 'Billing Company',
         fieldName: 'carrierDisplay',
@@ -63,20 +73,22 @@ const COLUMNS = [
             policyNumber: { fieldName: 'policyNumber' },
         },
         wrapText: true,
-        initialWidth: 180
+        initialWidth: 200
     },
-    { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text', sortable: true },
+    { label: 'Paymode', fieldName: 'Pay_Mode__c', type: 'text', sortable: true, initialWidth: 130 },
+    { label: 'Initial Premium Amount', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' }, initialWidth: 170 },
+    { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text', sortable: true, initialWidth: 150 },
     { label: 'Remarket Policy',
         fieldName: 'Superseded_By_Deep_Link__c',
         type: 'url',
-        initialWidth: 70,
+        initialWidth: 120,
         typeAttributes: { label: 'View', target: '_blank' } },
-    { label: 'Remarket Status', fieldName: 'supersededByStatus' },
+    { label: 'Remarket Status', fieldName: 'supersededByStatus', initialWidth: 150 },
     {
         label: 'Quick Action',
         fieldName: 'quickAction',
         type: 'quickActionCell',
-        initialWidth: 160,
+        initialWidth: 170,
         hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' }
@@ -86,7 +98,7 @@ const COLUMNS = [
         label: "Next Actions",
         type: "customAction",
         wrapText: true,
-        initialWidth: 200,
+        initialWidth: 220,
         hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
@@ -530,6 +542,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         const fieldMapping = {
             'tag': 'Cancellation_Tag__c',
             'policyLink': 'Name',
+            'accountLink': 'VRNA__Account__r.Name',
             'carrierDisplay': 'VRNA__Billing_Company__r.Name',    // Relationship field sorting
         };
         
