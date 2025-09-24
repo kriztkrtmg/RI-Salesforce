@@ -5,7 +5,7 @@
         <name>Did_we_find_the_prior_policy</name>
         <label>Did we find the prior policy?</label>
         <locationX>380</locationX>
-        <locationY>539</locationY>
+        <locationY>431</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_we_found_prior_policy</name>
@@ -27,7 +27,7 @@
         <name>Has_the_issuing_carrier_changed</name>
         <label>Has the issuing carrier changed?</label>
         <locationX>182</locationX>
-        <locationY>647</locationY>
+        <locationY>539</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_the_issuing_carrier_changed</name>
@@ -41,35 +41,6 @@
             </conditions>
             <connector>
                 <targetReference>Update_record_status_to_Rewritten</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Is_the_policy_remarket</name>
-        <label>Is the policy remarket?</label>
-        <locationX>611</locationX>
-        <locationY>323</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes</name>
-            <conditionLogic>or</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Remarket_PL</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Remarket_P_C</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_prior_policy</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -102,7 +73,7 @@
         <name>Get_prior_policy</name>
         <label>Get prior policy</label>
         <locationX>380</locationX>
-        <locationY>431</locationY>
+        <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_the_prior_policy</targetReference>
@@ -123,7 +94,7 @@
         <name>Update_record_status_to_Rewritten</name>
         <label>Update record status to Rewritten</label>
         <locationX>50</locationX>
-        <locationY>755</locationY>
+        <locationY>647</locationY>
         <inputAssignments>
             <field>Approval_Status__c</field>
             <value>
@@ -145,10 +116,10 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>485</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Is_the_policy_remarket</targetReference>
+            <targetReference>Get_prior_policy</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
