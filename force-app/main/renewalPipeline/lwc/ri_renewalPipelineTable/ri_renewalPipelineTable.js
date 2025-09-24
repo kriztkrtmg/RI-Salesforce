@@ -2,7 +2,7 @@
  * @description       : Table component for the Renewal Pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 09-23-2025
+ * @last modified on  : 09-24-2025
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, api, track } from 'lwc';
@@ -111,7 +111,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 wrapText: true,
                 initialWidth: 250,
                 sortable: true,
-                typeAttributes: { label: { fieldName: 'name' }, target: '_self' }
+                typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
             },
             { label: 'Producer', fieldName: 'primaryProducer', type: 'text', initialWidth: 150 },
             { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true, initialWidth: 120 },

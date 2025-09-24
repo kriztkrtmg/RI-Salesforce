@@ -107,7 +107,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 initialWidth: 350,
                 wrapText: true,
                 sortable: true,
-                typeAttributes: { label: { fieldName: 'formattedPolicyLabel' }, target: '_self' }
+                typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
             },
             { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', sortable: true, initialWidth: 120 },
             { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', sortable: true, initialWidth: 130 },
