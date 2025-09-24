@@ -10,14 +10,22 @@ public with sharing class RI_SubmissionValidator {
      * @param response The response text.
      */
     public static void validateSubmitParameters(Id policyId, Id submissionId, String response) {
-        if (policyId == null) {
-            throw new RI_SubmitToUnderwriterException('Policy ID is required.');
-        }
-        if (submissionId == null) {
-            throw new RI_SubmitToUnderwriterException('Submission ID is required.');
-        }
-        if (String.isBlank(response)) {
-            throw new RI_SubmitToUnderwriterException('Response is required.');
+        if (policyId == null || submissionId == null || String.isBlank(response)) {
+            String errorMessage = 'Required parameters missing: ';
+            List<String> missingParams = new List<String>();
+
+            if (policyId == null) {
+                missingParams.add('Policy ID');
+            }
+            if (submissionId == null) {
+                missingParams.add('Submission ID');
+            }
+            if (String.isBlank(response)) {
+                missingParams.add('Response');
+            }
+
+            errorMessage += String.join(missingParams, ', ');
+            throw new RI_SubmitToUnderwriterException(errorMessage);
         }
     }
 
@@ -27,11 +35,19 @@ public with sharing class RI_SubmissionValidator {
      * @param response The response text.
      */
     public static void validateUpdateParameters(Id submissionId, String response) {
-        if (submissionId == null) {
-            throw new RI_SubmitToUnderwriterException('Submission ID is required.');
-        }
-        if (String.isBlank(response)) {
-            throw new RI_SubmitToUnderwriterException('Response is required.');
+        if (submissionId == null || String.isBlank(response)) {
+            String errorMessage = 'Required parameters missing: ';
+            List<String> missingParams = new List<String>();
+
+            if (submissionId == null) {
+                missingParams.add('Submission ID');
+            }
+            if (String.isBlank(response)) {
+                missingParams.add('Response');
+            }
+
+            errorMessage += String.join(missingParams, ', ');
+            throw new RI_SubmitToUnderwriterException(errorMessage);
         }
     }
 
