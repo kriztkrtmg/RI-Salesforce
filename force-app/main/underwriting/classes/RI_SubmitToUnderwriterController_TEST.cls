@@ -149,7 +149,7 @@ private class RI_SubmitToUnderwriterController_TEST {
             try {
                 RI_SubmitToUnderwriterController.getPolicyData(null);
                 System.assert(false, 'Should have thrown an exception');
-            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+            } catch (RI_SubmitToUnderwriterException e) {
                 System.assert(
                     e.getMessage().contains('Policy Id must be provided') ||
                     e.getMessage().contains('Script-thrown exception'),
@@ -283,46 +283,28 @@ private class RI_SubmitToUnderwriterController_TEST {
                 System.assertEquals(policy.VRNA__Account__c, submission.Account__c, 'Account should match');
                 System.assertEquals('Unclaimed', submission.Status__c, 'Status should be Unclaimed');
 
-                // Verify Property records were created
-                List<Property__c> properties = [
-                    SELECT
-                        Id,
-                        Account__c,
-                        Property_Street__c,
-                        Property_City__c,
-                        Property_State__c,
-                        Property_Country__c,
-                        Property_Postal_Code__c,
-                        Lookup_Source__c
-                    FROM Property__c
-                    WHERE Account__c = :policy.VRNA__Account__c AND Lookup_Source__c = 'UnderwritingSubmission'
-                ];
-                System.assertEquals(2, properties.size(), 'Two Property records should be created');
-
-                // Verify PL_Schedule records were created
-                List<VRNA__PL_Schedule__c> schedules = [
+                // Verify Schedule records were created (VRNA__Schedule__c)
+                List<VRNA__Schedule__c> schedules = [
                     SELECT
                         Id,
                         VRNA__Policy__c,
                         RecordType.Name,
-                        VRNA__Location_PhysicalAddress_LineOne__c,
-                        VRNA__Location_PhysicalAddress_CityName__c,
-                        VRNA__Location_PhysicalAddress_StateOrProvince__c,
+                        VRNA__Address_Line_1__c,
+                        VRNA__City__c,
+                        VRNA__State__c,
                         VRNA__Country__c,
-                        VRNA__Location_PhysicalAddress_PostalCode__c,
-                        PL_Property_Assets__c
-                    FROM VRNA__PL_Schedule__c
-                    WHERE VRNA__Policy__c = :policy.Id AND RecordType.Name = 'Locations'
+                        VRNA__Postal_Code__c,
+                        VRNA__Account__c,
+                        VRNA__Full_Name__c
+                    FROM VRNA__Schedule__c
+                    WHERE VRNA__Policy__c = :policy.Id AND RecordType.Name = 'Premises'
                 ];
-                System.assertEquals(2, schedules.size(), 'Two PL_Schedule records should be created');
+                System.assertEquals(2, schedules.size(), 'Two Schedule records should be created');
 
-                // Verify the relationship between Property and PL_Schedule
-                for (VRNA__PL_Schedule__c schedule : schedules) {
-                    System.assertNotEquals(
-                        null,
-                        schedule.PL_Property_Assets__c,
-                        'PL_Schedule should be linked to Property'
-                    );
+                // Verify the schedule records have correct data
+                for (VRNA__Schedule__c schedule : schedules) {
+                    System.assertNotEquals(null, schedule.VRNA__Account__c, 'Schedule should be linked to Account');
+                    System.assertNotEquals(null, schedule.VRNA__Full_Name__c, 'Schedule should have full address');
                 }
             }
         }
@@ -345,7 +327,7 @@ private class RI_SubmitToUnderwriterController_TEST {
                 data.put('targetPremium', 0);
                 RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
                 System.assert(false, 'Should have thrown an exception');
-            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+            } catch (RI_SubmitToUnderwriterException e) {
                 System.assertEquals(
                     'Insufficient access to update Policy',
                     e.getMessage(),
@@ -379,7 +361,7 @@ private class RI_SubmitToUnderwriterController_TEST {
             try {
                 RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
                 System.assert(false, 'Should have thrown an exception');
-            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+            } catch (RI_SubmitToUnderwriterException e) {
                 System.assertEquals(
                     'Policy is already submitted to underwriters',
                     e.getMessage(),
@@ -410,7 +392,7 @@ private class RI_SubmitToUnderwriterController_TEST {
             try {
                 RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
                 System.assert(false, 'Should have thrown an exception');
-            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+            } catch (RI_SubmitToUnderwriterException e) {
                 System.assertEquals(
                     'List has no rows for assignment to SObject',
                     e.getMessage(),
@@ -707,55 +689,36 @@ private class RI_SubmitToUnderwriterController_TEST {
             VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c LIMIT 1];
             Underwriting_Submission__c submission = [SELECT Id FROM Underwriting_Submission__c LIMIT 1];
 
-            // Create Property records
-            Property__c property1 = new Property__c();
-            property1.Account__c = policy.VRNA__Account__c;
-            property1.Property_Street__c = '123 Test Street';
-            property1.Property_City__c = 'Test City';
-            property1.Property_State__c = 'GA';
-            property1.Property_Country__c = 'US';
-            property1.Property_Postal_Code__c = '30309';
-            property1.Lookup_Source__c = 'UnderwritingSubmission';
+            // Note: Property records are no longer created - only VRNA__Schedule__c records
 
-            Property__c property2 = new Property__c();
-            property2.Account__c = policy.VRNA__Account__c;
-            property2.Property_Street__c = '456 Another Street';
-            property2.Property_City__c = 'Another City';
-            property2.Property_State__c = 'FL';
-            property2.Property_Country__c = 'US';
-            property2.Property_Postal_Code__c = '33101';
-            property2.Lookup_Source__c = 'UnderwritingSubmission';
-
-            insert new List<Property__c>{ property1, property2 };
-
-            // Create PL_Schedule records
-            Id locationRecordTypeId = Schema.sObjectType.VRNA__PL_Schedule__c.getRecordTypeInfosByName()
-                .get('Locations')
+            // Create Schedule records (VRNA__Schedule__c)
+            Id premisesRecordTypeId = Schema.sObjectType.VRNA__Schedule__c.getRecordTypeInfosByName()
+                .get('Premises')
                 .getRecordTypeId();
 
-            VRNA__PL_Schedule__c schedule1 = new VRNA__PL_Schedule__c();
-            schedule1.RecordTypeId = locationRecordTypeId;
+            VRNA__Schedule__c schedule1 = new VRNA__Schedule__c();
+            schedule1.RecordTypeId = premisesRecordTypeId;
             schedule1.VRNA__Policy__c = policy.Id;
-            schedule1.VRNA__Location_PhysicalAddress_LineOne__c = '123 Test Street';
-            schedule1.VRNA__Location_PhysicalAddress_CityName__c = 'Test City';
-            schedule1.VRNA__Location_PhysicalAddress_StateOrProvince__c = 'GA';
+            schedule1.VRNA__Address_Line_1__c = '123 Test Street';
+            schedule1.VRNA__City__c = 'Test City';
+            schedule1.VRNA__State__c = 'GA';
             schedule1.VRNA__Country__c = 'US';
-            schedule1.VRNA__Location_PhysicalAddress_PostalCode__c = '30309';
-            schedule1.PL_Property_Assets__c = property1.Id;
+            schedule1.VRNA__Postal_Code__c = '30309';
+            schedule1.VRNA__Account__c = policy.VRNA__Account__c;
             schedule1.VRNA__Full_Name__c = '123 Test Street, Test City, GA 30309';
 
-            VRNA__PL_Schedule__c schedule2 = new VRNA__PL_Schedule__c();
-            schedule2.RecordTypeId = locationRecordTypeId;
+            VRNA__Schedule__c schedule2 = new VRNA__Schedule__c();
+            schedule2.RecordTypeId = premisesRecordTypeId;
             schedule2.VRNA__Policy__c = policy.Id;
-            schedule2.VRNA__Location_PhysicalAddress_LineOne__c = '456 Another Street';
-            schedule2.VRNA__Location_PhysicalAddress_CityName__c = 'Another City';
-            schedule2.VRNA__Location_PhysicalAddress_StateOrProvince__c = 'FL';
+            schedule2.VRNA__Address_Line_1__c = '456 Another Street';
+            schedule2.VRNA__City__c = 'Another City';
+            schedule2.VRNA__State__c = 'FL';
             schedule2.VRNA__Country__c = 'US';
-            schedule2.VRNA__Location_PhysicalAddress_PostalCode__c = '33101';
-            schedule2.PL_Property_Assets__c = property2.Id;
+            schedule2.VRNA__Postal_Code__c = '33101';
+            schedule2.VRNA__Account__c = policy.VRNA__Account__c;
             schedule2.VRNA__Full_Name__c = '456 Another Street, Another City, FL 33101';
 
-            insert new List<VRNA__PL_Schedule__c>{ schedule1, schedule2 };
+            insert new List<VRNA__Schedule__c>{ schedule1, schedule2 };
 
             // When
             Test.startTest();

@@ -222,49 +222,6 @@ public with sharing class RI_SubmitToUnderwriterController {
     }
 
     /**
-     * @description
-     *   Sends a custom notification to the owner of the underwriting submission
-     *   when required information has been submitted.
-     * @param requestName The name of the underwriting submission request.
-     * @param ownerId The Id of the owner to send the notification to.
-     * @param submissionId The Id of the underwriting submission record.
-     */
-    private static void sendNotificationToOwner(String requestName, Id ownerId, Id submissionId) {
-        try {
-            // Get the custom notification type
-            List<CustomNotificationType> notifTypes = [
-                SELECT Id
-                FROM CustomNotificationType
-                WHERE DeveloperName = 'UnderwritingResubmissionUpdate'
-                LIMIT 1
-            ];
-
-            if (notifTypes.isEmpty()) {
-                Logger.debug('ERROR: CustomNotificationType not found: UnderwritingResubmissionUpdate');
-                return;
-            }
-
-            CustomNotificationType notifType = notifTypes[0];
-
-            // Create and send the notification
-            Messaging.CustomNotification notif = new Messaging.CustomNotification();
-            notif.setTitle('Required Information Submitted');
-            notif.setBody(
-                requestName +
-                '\n\nThe agent has submitted the requested information. Please review and proceed with the next steps.'
-            );
-            notif.setNotificationTypeId(notifType.Id);
-            notif.setTargetId(submissionId); // Set the target record to open when notification is clicked
-
-            // Send to the owner
-            notif.send(new Set<String>{ ownerId });
-        } catch (Exception e) {
-            Logger.debug('ERROR sending notification: ' + e.getMessage());
-        }
-        Logger.saveLog();
-    }
-
-    /**
      * @description Retrieves risk locations for a given underwriting submission
      * @param submissionId The Id of the Underwriting_Submission__c record
      * @return List of risk location data
