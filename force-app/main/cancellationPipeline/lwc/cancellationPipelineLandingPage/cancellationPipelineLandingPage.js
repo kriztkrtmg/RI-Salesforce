@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 09-16-2025
+ * @last modified on  : 09-23-2025
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, track } from 'lwc';
@@ -82,7 +82,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     }
 
     get quickFiltersToggleLabel() {
-        return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+        return 'Quick Filters';
     }
 
     get quickFiltersStyle() {
@@ -396,6 +396,8 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                 return {
                     ...policy,
                     policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : '',
+                    accountLink: policy?.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '',
+                    accountName: policy?.VRNA__Account__r?.Name || '',
                     Superseded_By_Deep_Link__c: policy?.VRNA__Superseded_By__r &&
                         !policy?.VRNA__Superseded_By__r?.CCV_Policy__c ?
                         `/lightning/r/VRNA__Policy__c/${policy.VRNA__Superseded_By__r.Id}/view` :
@@ -431,7 +433,10 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                     remarketBillingCompany: policy?.VRNA__Superseded_By__r &&
                         !policy.VRNA__Superseded_By__r.CCV_Policy__c
                         ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || ""
-                        : ""
+                        : "",
+                    // Ensure Pay_Mode__c and VRNA__Initial_Premium_Amount__c are properly included
+                    Pay_Mode__c: policy?.Pay_Mode__c || '',
+                    VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || '0'
                 };
             });
         } catch (err) {

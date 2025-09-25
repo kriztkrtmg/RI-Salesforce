@@ -47,8 +47,14 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
                 fieldPath: 'VRNA__Issuing_Carrier__c',
                 operator: 'eq',
                 value: true
+            },
+            {
+                fieldPath: 'Is_test_Carrier__c',
+                operator: 'eq',
+                value: false
             }
-        ]
+        ],
+        filterLogic: '1 AND 2 AND 3'
     };
 
     // Wire service to get policy record type ID based on department

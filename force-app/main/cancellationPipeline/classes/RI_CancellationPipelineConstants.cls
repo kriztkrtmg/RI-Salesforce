@@ -97,6 +97,11 @@ public class RI_CancellationPipelineConstants {
     };
 
     /**
+     * @description List of valid paymode filters for cancellation pipeline
+     */
+    public static final List<String> VALID_PAYMODE_FILTERS = new List<String>{ 'Manual', 'Autopay' };
+
+    /**
      * @description Query fields for cancellation pipeline
      */
     public static final String POLICY_QUERY_FIELDS =
@@ -109,7 +114,7 @@ public class RI_CancellationPipelineConstants {
         'Cancellation_Tag__c, Superseded_By_Deep_Link__c, VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.CCV_Policy__c, ' +
         'VRNA__Billing_Type__c, VRNA__Account_Manager__c, VRNA__Superseded_By__r.Id, VRNA__Policy_Issuing_State_picklist__c, ' +
         'VRNA__Agency_Business_Type__c, Days_Between_Effective_and_Cancellation__c, VRNA__Expiration_Date__c, VRNA__Department__c, ' +
-        'VRNA__Policy_Number__c, VRNA__Branch__c, Customer_Service_Representative__c, Customer_Service_Representative__r.Name';
+        'VRNA__Policy_Number__c, VRNA__Branch__c, Customer_Service_Representative__c, Customer_Service_Representative__r.Name, Pay_Mode__c';
 
     /**
      * @description Mapping from UI Type filters to actual Latest_Cancellation_Reason__c values

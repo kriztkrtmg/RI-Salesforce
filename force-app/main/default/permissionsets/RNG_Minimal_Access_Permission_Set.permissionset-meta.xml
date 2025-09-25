@@ -841,6 +841,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_PolicyTestCarrierValidation</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_PolicyPipelineConstants</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1799,6 +1803,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.AccountNumber</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Is_test_Carrier__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -116,9 +116,14 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                     fieldPath: "VRNA__Issuing_Carrier__c",
                     operator: "eq",
                     value: true
+                },
+                {
+                    fieldPath: "Is_test_Carrier__c",
+                    operator: "eq",
+                    value: false
                 }
             ],
-            filterLogic: "1 AND 2"
+            filterLogic: "1 AND 2 AND 3"
         }
     };
 
@@ -134,9 +139,14 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                     fieldPath: "VRNA__Billing_Company__c",
                     operator: "eq",
                     value: true
+                },
+                {
+                    fieldPath: "Is_test_Carrier__c",
+                    operator: "eq",
+                    value: false
                 }
             ],
-            filterLogic: "1 AND 2"
+            filterLogic: "1 AND 2 AND 3"
         };
     }
 
