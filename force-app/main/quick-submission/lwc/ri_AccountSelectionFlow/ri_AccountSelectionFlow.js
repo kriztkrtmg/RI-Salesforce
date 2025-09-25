@@ -138,7 +138,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
     wiredPolicies({ data, error }) {
         this.isLoadingPolicies = false;
         if (data) {
-            // Filter policies to only show Prospective and Remarket record types
+            // Filter policies to only show Prospective and Remarket record types, excluding Not Written (Not Sold) status
             const filteredPolicies = data.filter(policy => {
                 // Add null check for policy object
                 if (!policy || !policy.RecordType) {
@@ -147,8 +147,12 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
                 }
                 const recordTypeName = policy.RecordType?.Name || '';
                 const ccvPolicy = policy.CCV_Policy__c || false;
-                return (recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket')) && !recordTypeName.includes('LOB')
-                       && ccvPolicy !== true;
+                const policyStatus = policy.VRNA__Status__c || '';
+                
+                return (recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket')) 
+                       && !recordTypeName.includes('LOB')
+                       && ccvPolicy !== true
+                       && policyStatus !== 'Not Written (Not Sold)';
             });
             
             // Sort policies alphabetically by name
@@ -762,6 +766,16 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         if (!this.selectedAccountId) {
             this.showToast('Error', 'Please select an account', 'error');
             return false;
+        }
+
+        // Check if account form is valid (for new account creation)
+        const caoController = this.template.querySelector('c-ri-_-quick-submission-cao-controller');
+        if (caoController && typeof caoController.validateAccountForm === 'function') {
+            const isAccountFormValid = caoController.validateAccountForm();
+            if (!isAccountFormValid) {
+                // Error messages are already shown by the form validation
+                return false;
+            }
         }
 
         // Check if policy form is valid

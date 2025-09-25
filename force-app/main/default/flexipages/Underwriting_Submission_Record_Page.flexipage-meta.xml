@@ -224,8 +224,8 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Reason_for_Submitting_to_Underwriter__c</fieldItem>
-                <identifier>RecordReason_for_Submitting_to_Underwriter_cField</identifier>
+                <fieldItem>Record.Submission_Reason__c</fieldItem>
+                <identifier>RecordSubmission_Reason_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-07fdb150-32e5-4662-84bb-89d445259f4a</name>
@@ -680,6 +680,12 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_RiskLocationsDisplay</componentName>
+                <identifier>c_ri_RiskLocationsDisplay</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

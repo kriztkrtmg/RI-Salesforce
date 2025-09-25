@@ -99,6 +99,13 @@
     padding: 0;
     border: 3px dashed #e1e5e9;
     border-radius: 8px;
+    min-height: 300px;
+}
+
+/* PDF Iframe Container with Parsing Header */
+.parsing-header + .pdf-preview-container .pdf-iframe-container {
+    border-radius: 0 0 8px 8px;
+    border-top: none;
 }
 
 /* PDF Iframe */
@@ -230,8 +237,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 1rem;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
+    background: #ffffff;
     border-top: 1px solid #e1e5e9;
     z-index: 10;
 }
@@ -278,6 +284,193 @@
     margin: 0;
 }
 
+
+/* Parsing Header */
+.parsing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: #ffffff;
+    border: 3px dashed #e1e5e9;
+    border-bottom: 1px solid #ffffff;
+    border-radius: 8px 8px 0 0;
+    margin-bottom: 0;
+    min-height: 3rem;
+}
+
+.parsing-message {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.parsing-icon {
+    --slds-c-icon-color-foreground: #64748b;
+}
+
+.parsing-text {
+    color: #64748b;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* Parsing Error */
+.parsing-error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #d32f2f;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.error-icon {
+    --slds-c-icon-color-foreground: #d32f2f;
+}
+
+.error-text {
+    color: #d32f2f;
+}
+
+.reupload-button {
+    --slds-c-button-neutral-color-background: #ffffff;
+    --slds-c-button-neutral-color-border: #e1e5e9;
+    --slds-c-button-neutral-color-text: #64748b;
+    --slds-c-button-neutral-color-background-hover: #f8f9fa;
+    --slds-c-button-neutral-color-border-hover: #d1d5db;
+    font-size: 0.875rem;
+    padding: 0.375rem 0.75rem;
+    height: auto;
+    min-height: 2rem;
+}
+
+.header-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    width: 100%;
+    justify-content: flex-end;
+}
+
+.parsing-header .prefill-button {
+    --slds-c-button-brand-color-background: #0070d2;
+    --slds-c-button-brand-color-border: #0070d2;
+    --slds-c-button-brand-color-text: white;
+    --slds-c-button-brand-color-background-hover: #005fb2;
+    --slds-c-button-brand-color-border-hover: #005fb2;
+    font-size: 0.875rem;
+    padding: 0.375rem 0.75rem;
+    height: auto;
+    min-height: 2rem;
+}
+
+/* Scanning Animation Overlay */
+.scanning-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 10;
+    pointer-events: none;
+}
+
+.scanner {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    position: relative;
+    overflow: hidden;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Scanning beam - bidirectional movement with wave trail */
+.scanner .scanner-beam {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(23, 150, 255, 0.3) 20%, 
+        #1796ff 50%, 
+        rgba(23, 150, 255, 0.3) 80%, 
+        transparent 100%
+    );
+    box-shadow: 
+        0 0 20px rgba(23, 150, 255, 0.8),
+        0 0 40px rgba(23, 150, 255, 0.4),
+        0 0 60px rgba(23, 150, 255, 0.2);
+    animation: scanner-bidirectional 3s ease-in infinite;
+    z-index: 1;
+}
+
+.scanning-text {
+    color: #1796ff;
+    font-size: 1.2rem;
+    font-weight: 600;
+    z-index: 1;
+}
+
+@keyframes scanner-bidirectional {
+    0% {
+        top: 0;
+        opacity: 1;
+    }
+    50% {
+        top: 100%;
+        opacity: 1;
+    }
+    100% {
+        top: 0;
+        opacity: 1;
+    }
+}
+
+/* Parsing Error Top Left */
+.parsing-error-top-left {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.error-message-top-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #d32f2f;
+    border-radius: 4px;
+    padding: 8px 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.error-icon-small {
+    --slds-c-icon-color-foreground: #d32f2f;
+    flex-shrink: 0;
+}
+
+.error-text-top-left {
+    color: #d32f2f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin: 0;
+}
 
 /* Button Styling */
 .back-button {

@@ -25,7 +25,7 @@ public with sharing class RI_UnderwritingTestUtility {
         submission.Policy__c = policyId;
         submission.Claimed__c = true; // Set claimed to true to avoid validation rule
         submission.Status__c = 'Reviewing'; // Set status to avoid validation issues
-        submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
+        submission.Submission_Reason__c = 'Agent Needs Guidance';
         submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
 
         if (String.isNotBlank(email)) {
@@ -94,7 +94,7 @@ public with sharing class RI_UnderwritingTestUtility {
         submission.Status__c = status;
         submission.OwnerId = ownerId;
         submission.Claimed__c = claimed;
-        submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
+        submission.Submission_Reason__c = 'Agent Needs Guidance';
         submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
         return submission;
     }
@@ -111,8 +111,46 @@ public with sharing class RI_UnderwritingTestUtility {
         submission.Policy__c = policyId;
         submission.Status__c = status;
         submission.Claimed__c = true; // Default to claimed to avoid validation issues
-        submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
+        submission.Submission_Reason__c = 'Agent Needs Guidance';
         submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
         return submission;
+    }
+
+    /**
+     * @description Creates a VRNA__Schedule__c record for testing
+     * @param policyId The ID of the policy
+     * @param accountId The ID of the account
+     * @param premisesRecordTypeId The record type ID for Premises
+     * @param addressLine1 The address line 1
+     * @param city The city
+     * @param state The state
+     * @param postalCode The postal code
+     * @param country The country
+     * @param fullName The full address name (optional)
+     * @return VRNA__Schedule__c The created schedule record
+     */
+    @TestVisible
+    static VRNA__Schedule__c createSchedule(
+        Id policyId,
+        Id accountId,
+        Id premisesRecordTypeId,
+        String addressLine1,
+        String city,
+        String state,
+        String postalCode,
+        String country,
+        String fullName
+    ) {
+        VRNA__Schedule__c schedule = new VRNA__Schedule__c();
+        schedule.VRNA__Policy__c = policyId;
+        schedule.RecordTypeId = premisesRecordTypeId;
+        schedule.VRNA__Address_Line_1__c = addressLine1;
+        schedule.VRNA__City__c = city;
+        schedule.VRNA__State__c = state;
+        schedule.VRNA__Postal_Code__c = postalCode;
+        schedule.VRNA__Country__c = country;
+        schedule.VRNA__Account__c = accountId;
+        schedule.VRNA__Full_Name__c = fullName;
+        return schedule;
     }
 }

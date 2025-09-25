@@ -25,7 +25,7 @@ public class RI_DocumentRequestHandler_TEST {
         // Create underwriting submission
         Underwriting_Submission__c submission = new Underwriting_Submission__c();
         submission.Policy__c = policy.Id;
-        submission.Reason_for_Submitting_to_Underwriter__c = 'Test submission';
+        submission.Submission_Reason__c = 'Agent Needs Guidance';
         submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
         submission.Email__c = 'test@example.com';
         submission.Claimed__c = true; // Set claimed to true to avoid validation rule
