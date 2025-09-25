@@ -42,6 +42,5 @@
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
-    <errorDisplayField>Date_Bound__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Date Bound.</errorMessage>
+    <errorMessage>Values for all the required fields are not provided.</errorMessage>
 </ValidationRule>
