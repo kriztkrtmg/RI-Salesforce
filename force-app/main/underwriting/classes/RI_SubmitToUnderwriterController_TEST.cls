@@ -696,7 +696,8 @@ private class RI_SubmitToUnderwriterController_TEST {
                 .get('Premises')
                 .getRecordTypeId();
 
-            VRNA__Schedule__c schedule1 = RI_UnderwritingTestUtility.createScheduleWithAddress(
+            String fullName1 = '123 Test Street, Test City, GA 30309';
+            VRNA__Schedule__c schedule1 = RI_UnderwritingTestUtility.createSchedule(
                 policy.Id,
                 policy.VRNA__Account__c,
                 premisesRecordTypeId,
@@ -704,10 +705,12 @@ private class RI_SubmitToUnderwriterController_TEST {
                 'Test City',
                 'GA',
                 '30309',
-                'US'
+                'US',
+                fullName1
             );
 
-            VRNA__Schedule__c schedule2 = RI_UnderwritingTestUtility.createScheduleWithAddress(
+            String fullName2 = '456 Another Street, Another City, FL 33101';
+            VRNA__Schedule__c schedule2 = RI_UnderwritingTestUtility.createSchedule(
                 policy.Id,
                 policy.VRNA__Account__c,
                 premisesRecordTypeId,
@@ -715,7 +718,8 @@ private class RI_SubmitToUnderwriterController_TEST {
                 'Another City',
                 'FL',
                 '33101',
-                'US'
+                'US',
+                fullName2
             );
 
             insert new List<VRNA__Schedule__c>{ schedule1, schedule2 };

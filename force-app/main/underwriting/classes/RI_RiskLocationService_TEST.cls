@@ -48,7 +48,8 @@ private class RI_RiskLocationService_TEST {
         Id premisesRecordTypeId = RI_RiskLocationService.getPremisesRecordTypeId();
 
         // Create test schedule using utility method
-        VRNA__Schedule__c schedule = RI_UnderwritingTestUtility.createScheduleWithAddress(
+        String fullName = '123 Test Street, Test City, GA 30309';
+        VRNA__Schedule__c schedule = RI_UnderwritingTestUtility.createSchedule(
             policy.Id,
             policy.VRNA__Account__c,
             premisesRecordTypeId,
@@ -56,7 +57,8 @@ private class RI_RiskLocationService_TEST {
             'Test City',
             'GA',
             '30309',
-            'US'
+            'US',
+            fullName
         );
         insert schedule;
 
@@ -80,7 +82,8 @@ private class RI_RiskLocationService_TEST {
         Id premisesRecordTypeId = RI_RiskLocationService.getPremisesRecordTypeId();
 
         // Create test schedule using utility method
-        VRNA__Schedule__c schedule = RI_UnderwritingTestUtility.createScheduleWithAddress(
+        String fullName = '123 Test Street, Test City, GA 30309';
+        VRNA__Schedule__c schedule = RI_UnderwritingTestUtility.createSchedule(
             policy.Id,
             policy.VRNA__Account__c,
             premisesRecordTypeId,
@@ -88,7 +91,8 @@ private class RI_RiskLocationService_TEST {
             'Test City',
             'GA',
             '30309',
-            'US'
+            'US',
+            fullName
         );
         insert schedule;
 
@@ -141,7 +145,7 @@ private class RI_RiskLocationService_TEST {
         Id premisesRecordTypeId = RI_RiskLocationService.getPremisesRecordTypeId();
 
         // Create test schedule without full name using utility method
-        VRNA__Schedule__c schedule = RI_UnderwritingTestUtility.createScheduleWithoutFullName(
+        VRNA__Schedule__c schedule = RI_UnderwritingTestUtility.createSchedule(
             policy.Id,
             policy.VRNA__Account__c,
             premisesRecordTypeId,
@@ -149,7 +153,8 @@ private class RI_RiskLocationService_TEST {
             'Another City',
             'FL',
             '33101',
-            'US'
+            'US',
+            null // Don't set full name
         );
         insert schedule;
 

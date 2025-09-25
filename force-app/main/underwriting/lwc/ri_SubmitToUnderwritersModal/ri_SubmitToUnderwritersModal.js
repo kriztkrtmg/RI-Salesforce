@@ -16,6 +16,8 @@ import { getRecordNotifyChange } from 'lightning/uiRecordApi';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
 import UNDERWRITING_SUBMISSION_OBJECT from '@salesforce/schema/Underwriting_Submission__c';
 import SUBMISSION_REASON_FIELD from '@salesforce/schema/Underwriting_Submission__c.Submission_Reason__c';
+import ACCOUNT_OBJECT from '@salesforce/schema/Account';
+import EXPERIENCE_FIELD from '@salesforce/schema/Account.Experience__c';
 
 export default class RI_SubmitToUnderwritersModal extends LightningElement {
   @api recordId;
@@ -71,6 +73,10 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   // Dynamic picklist options for submission reason
   @track submissionReasonOptions = [];
   defaultRecordTypeId;
+  
+  // Dynamic picklist options for years of experience
+  @track yearsOfExperienceOptions = [];
+  accountDefaultRecordTypeId;
 
   get computedRecordId() {
     // The Quick Action injection, or fallback to URL param
@@ -111,18 +117,6 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     return maxNumber + 1;
   }
 
-  yearsOfExperienceOptions = [
-    { label: '1', value: '1' },
-    { label: '2', value: '2' },
-    { label: '3', value: '3' },
-    { label: '4', value: '4' },
-    { label: '5', value: '5' },
-    { label: '6', value: '6' },
-    { label: '7', value: '7' },
-    { label: '8', value: '8' },
-    { label: '9', value: '9' },
-    { label: '10+', value: '10+'}
-  ];
 
   // Document uploader configuration
   showUploadButton = false;
@@ -160,6 +154,32 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       }));
     } else if (error) {
       console.error('Error fetching picklist values:', error);
+    }
+  }
+
+  // Wire service to get Account object info for default record type
+  @wire(getObjectInfo, { objectApiName: ACCOUNT_OBJECT })
+  accountObjectInfo({ data, error }) {
+    if (data) {
+      this.accountDefaultRecordTypeId = data.defaultRecordTypeId;
+    } else if (error) {
+      console.error('Error fetching Account object info:', error);
+    }
+  }
+
+  // Wire service to get picklist values for years of experience
+  @wire(getPicklistValues, { 
+    recordTypeId: '$accountDefaultRecordTypeId', 
+    fieldApiName: EXPERIENCE_FIELD 
+  })
+  experiencePicklistValues({ data, error }) {
+    if (data) {
+      this.yearsOfExperienceOptions = data.values.map(item => ({
+        label: item.label,
+        value: item.value
+      }));
+    } else if (error) {
+      console.error('Error fetching experience picklist values:', error);
     }
   }
 
