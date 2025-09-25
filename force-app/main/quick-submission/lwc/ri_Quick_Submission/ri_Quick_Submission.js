@@ -176,18 +176,24 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     }
 
     handleBillingBackClick() {
-        // When going back from billing to account selection, preserve the policy data
-        // so it can be preselected in the account selection flow
-        if (this.policy) {
-            this.preselectedAccountId = this.account?.Id;
-            this.preselectedAccount = this.account;
-            this.preselectedPolicyId = this.policy.Id;
+        try {
+            // When going back from billing to account selection, preserve the policy data
+            // so it can be preselected in the account selection flow
+            if (this.policy) {
+                this.preselectedAccountId = this.account?.Id;
+                this.preselectedAccount = this.account;
+                this.preselectedPolicyId = this.policy.Id;
+            }
+            
+            // Preserve the current policy data for form restoration
+            this.preservedPolicyFormData = this.policy;
+            
+            this.currentStepIndex = 0;
+        } catch (error) {
+            console.error('Error in handleBillingBackClick:', error);
+            // Still navigate back even if there's an error
+            this.currentStepIndex = 0;
         }
-        
-        // Preserve the current policy data for form restoration
-        this.preservedPolicyFormData = this.policy;
-        
-        this.currentStepIndex = 0;
     }
 
     handleDocumentsBackClick() {

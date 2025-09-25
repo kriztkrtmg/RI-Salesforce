@@ -93,6 +93,16 @@
                             </div>
                         </template>
 
+                        <!-- Parsing Error Display -->
+                        <template if:true={parsingError}>
+                            <div class="parsing-error-top-left">
+                                <div class="error-message-top-left">
+                                    <lightning-icon icon-name="utility:error" size="small" class="error-icon-small"></lightning-icon>
+                                    <span class="error-text-top-left">{parsingError}</span>
+                                </div>
+                            </div>
+                        </template>
+                        
                         <iframe
                             src={contentVersionUrl}
                             width="100%"
@@ -115,6 +125,16 @@
                 <template if:false={canShowFilePreview}>
                     <template if:true={isParsing}>
                         <div class="pdf-iframe-container">
+                            <!-- Parsing Error Display -->
+                            <template if:true={parsingError}>
+                                <div class="parsing-error-top-left">
+                                    <div class="error-message-top-left">
+                                        <lightning-icon icon-name="utility:error" size="small" class="error-icon-small"></lightning-icon>
+                                        <span class="error-text-top-left">{parsingError}</span>
+                                    </div>
+                                </div>
+                            </template>
+                            
                             <div class="scanning-overlay">
                                 <div class="scanner">
                                     <div class="scanning-text">Scanning Document...</div>
@@ -132,27 +152,6 @@
                     </template>
                 </template>
                 
-                <!-- Parsing Error Display -->
-                <template if:true={parsingError}>
-                    <div class="pdf-iframe-container">
-                        <div class="parsing-error-overlay">
-                            <div class="error-content">
-                                <lightning-icon icon-name="utility:error" size="large" class="error-icon-large"></lightning-icon>
-                                <h3 class="error-title">Failed to analyze document</h3>
-                                <p class="error-message">{parsingError}</p>
-                                <p class="error-suggestion">Please try uploading a different document or contact support if the issue persists.</p>
-                            </div>
-                        </div>
-                        
-                        <!-- PDF Controls -->
-                        <div class="pdf-controls">
-                            <div class="pdf-info">
-                                <span class="pdf-name">{fileMeta.name}</span>
-                                <span class="pdf-size">{formattedFileSize}</span>
-                            </div>
-                        </div>
-                    </div>
-                </template>
 
                 <!-- Uploading state -->
                 <template if:true={isUploadingState}>
@@ -213,8 +212,7 @@
                                             <h3 class="pdf-name">{fileMeta.name}</h3>
                                             <p class="pdf-size">{formattedFileSize}</p>
                                             <p class="pdf-message">
-                                                File preview not available. Use the buttons below to
-                                                view or download the file.
+                                                File preview not available.
                                             </p>
                                         </div>
                                     </div>

@@ -764,6 +764,16 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             return false;
         }
 
+        // Check if account form is valid (for new account creation)
+        const caoController = this.template.querySelector('c-ri-_-quick-submission-cao-controller');
+        if (caoController && typeof caoController.validateAccountForm === 'function') {
+            const isAccountFormValid = caoController.validateAccountForm();
+            if (!isAccountFormValid) {
+                // Error messages are already shown by the form validation
+                return false;
+            }
+        }
+
         // Check if policy form is valid
         const policyFormElement = this.getPolicyFormElement();
         if (!policyFormElement || !policyFormElement.validate()) {

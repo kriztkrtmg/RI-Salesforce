@@ -498,51 +498,36 @@
     }
 }
 
-/* Parsing Error Overlay */
-.parsing-error-overlay {
+/* Parsing Error Top Left */
+.parsing-error-top-left {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: rgba(255, 255, 255, 0.95);
+    top: 10px;
+    left: 10px;
     z-index: 10;
     pointer-events: none;
 }
 
-.error-content {
-    text-align: center;
-    padding: 2rem;
-    max-width: 400px;
+.error-message-top-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #d32f2f;
+    border-radius: 4px;
+    padding: 8px 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.error-icon-large {
+.error-icon-small {
     --slds-c-icon-color-foreground: #d32f2f;
-    margin-bottom: 1rem;
+    flex-shrink: 0;
 }
 
-.error-title {
+.error-text-top-left {
     color: #d32f2f;
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin: 0 0 1rem 0;
-}
-
-.error-message {
-    color: #666;
-    font-size: 1rem;
-    margin: 0 0 1rem 0;
-    font-weight: 500;
-}
-
-.error-suggestion {
-    color: #888;
     font-size: 0.875rem;
+    font-weight: 500;
     margin: 0;
-    line-height: 1.4;
 }
 
 /* Button Styling */
