@@ -114,6 +114,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     @track actionRow = null;
     @track selectedPolicies = [];
     @track isExploreMarketsOpen = false;
+    @track selectedRows = [];
     // @track isCopyable = false;
     @track modals = {
         reinstate: false,
@@ -301,6 +302,46 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     handleRowAction(event) {
         this.actionRow = event.detail.row;
+    }
+
+    handleRowSelection(event) {
+        try {            
+            if (event.detail && event.detail.selectedRows) {
+                // Update selectedRows for the datatable
+                this.selectedRows = event.detail.selectedRows.map(row => row.Id);
+                // Update selectedPolicies for parent communication
+                this.selectedPolicies = event.detail.selectedRows.map(row => ({
+                    Id: row.Id,
+                }));                
+                // Dispatch event to parent component
+                this.dispatchEvent(new CustomEvent('rowselected', {
+                    detail: { dispatchedRows: this.selectedPolicies }
+                }));
+            } else {
+                console.error('Invalid row selection event structure:', event.detail);
+            }
+        } catch (error) {
+            console.error('Error in handleRowSelection:', error);
+        }
+    }
+
+    /**
+     * @description Clears the table selection
+     */
+    @api
+    clearSelection() {
+        try {
+            // Clear both arrays
+            this.selectedRows = [];
+            this.selectedPolicies = [];
+            
+            // Dispatch event to parent to clear selection
+            this.dispatchEvent(new CustomEvent('rowselected', {
+                detail: { dispatchedRows: [] }
+            }));
+        } catch (error) {
+            console.error('Error clearing table selection:', error);
+        }
     }
 
     handleActionEvent(event) {

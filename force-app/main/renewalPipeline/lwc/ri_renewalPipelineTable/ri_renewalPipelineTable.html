@@ -22,13 +22,14 @@
                 data={processedPolicies}
                 columns={columns}
                 show-row-number-column
+                selected-rows={selectedRows}
+                onrowselection={handleRowSelection}
                 onrowaction={handleRowAction}
                 onactionevent={handleActionEvent}
                 sorted-by={sortBy}
                 sorted-direction={sortDirection}
                 onsort={handleSort}
                 class="slds-p-around_medium"
-                hide-checkbox-column="true"
             ></c-ri-_renewal-pipeline-datatable>
 
             <!-- Renew Modal -->
