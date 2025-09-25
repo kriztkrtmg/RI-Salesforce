@@ -287,12 +287,6 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>Partner_ID__c</field>
-            <value>
-                <elementReference>$Record.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>RecordTypeId</field>
             <value>
                 <elementReference>Get_business_contact_recordtype.Id</elementReference>

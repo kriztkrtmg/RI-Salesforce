@@ -3,7 +3,7 @@
  * 						template retrieval, and email sending.
  * @author            : Binod Mishra
  * @group             : Email Management
- * @last modified on  : 09-18-2025
+ * @last modified on  : 09-25-2025
  * @last modified by  : Sankalpa KC
  **/
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
@@ -151,7 +151,7 @@ public with sharing class RI_EmailController {
                 return [SELECT Id, Name, Email FROM Contact WHERE Id = :recordId AND Email != NULL];
             }
             when 'Partner__c' {
-                return [SELECT Id, Name, Email FROM Contact WHERE Partner_ID__c = :recordId AND Email != NULL];
+                return getContactsForPartner(recordId);
             }
             when 'VRNA__Change_Request_Endorsement__c' {
                 return RI_EmailControllerUtils.getContactsForPolicyChangeEndorsement(recordId);
@@ -165,6 +165,30 @@ public with sharing class RI_EmailController {
         }
         return new List<Contact>();
     }
+
+    /**
+     * @description : Fetches contacts for a given partner record.
+     * @param recordId The Id of the partner record.
+     * @return List<Contact> - List of contacts for the partner record.
+     */
+    private static List<Contact> getContactsForPartner(Id recordId) {
+        if (!Schema.sObjectType.Partner__c.isAccessible() || !Schema.sObjectType.Contact.isAccessible()) {
+            throw new AuraHandledException('You do not have access to Partner__c or Contact records');
+        }
+        List<Partner__c> partners = [
+            SELECT Contact__r.Id, Contact__r.Name, Contact__r.Email
+            FROM Partner__c
+            WHERE Id = :recordId AND Contact__c != NULL AND Contact__r.Email != NULL
+        ];
+        List<Contact> contacts = new List<Contact>();
+        for (Partner__c partner : partners) {
+            if (partner.Contact__r != null) {
+                contacts.add(partner.Contact__r);
+            }
+        }
+        return contacts;
+    }
+
     /**
      * @description : Fetches mortgage contacts.
      * @return List<Contact> - List of mortgage contacts.
