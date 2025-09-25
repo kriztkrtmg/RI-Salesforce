@@ -5,42 +5,61 @@
             <!-- Upload Area -->
             <div class="upload-area">
                 <div class="upload-content">
-                    <lightning-icon 
-                        icon-name="utility:upload" 
-                        size="large" 
-                        class="upload-icon">
-                    </lightning-icon>
-                    
-                    <h2 class="upload-title">Upload Your Quote/Policy Document</h2>
-                    <p class="upload-subtitle">Select your file (.pdf, .docx) using the button below</p>
-                    
+                    <lightning-icon
+                        icon-name="utility:upload"
+                        size="large"
+                        class="upload-icon"
+                    ></lightning-icon>
+
+                    <h2 class="upload-title">Upload the Policy or Quote</h2>
+                    <p class="upload-subtitle">
+                        Supported: PDF, DOCX files (up to 10 MB recommended)
+                    </p>
+
                     <!-- Lightning File Upload -->
                     <lightning-file-upload
-                        label="Upload Your Quote/Policy Document"
+                        label="Browse Files or Drop Here"
                         name="fileUploader"
                         accept={acceptedFormats}
                         record-id={recordId}
                         onuploadfinished={handleUploadFinished}
-                        multiple="false">
-                    </lightning-file-upload>
+                        multiple="false"
+                    ></lightning-file-upload>
+                    <div class="upload-instructions">
+                        <div class="upload-main-point"><b>Upload your declarations page</b></div>
+                        <div class="upload-sub-point">
+                            Our AI will automatically extract the details to pre-fill the form.
+                        </div>
+                        <div class="upload-sub-point">
+                            We currently support policy or quote declarations pages only.
+                        </div>
+                    </div>
                 </div>
             </div>
-            
-            
+
             <!-- Processing Status Bar (non-blocking) -->
             <div class="processing-status" if:true={isProcessing}>
                 <div class="status-content">
-                    <lightning-spinner alternative-text="Processing" size="small"></lightning-spinner>
-                    <span class="status-message" if:false={isParsing}>Uploading and analyzing your document...</span>
-                    <span class="status-message" if:true={isParsing}>Analyzing document content, please wait...</span>
-                    <span class="countdown-message" if:true={isParsing}>({analysisCountdown}s remaining)</span>
-                    <lightning-button 
-                        variant="neutral" 
-                        size="small" 
-                        label="Cancel" 
+                    <lightning-spinner
+                        alternative-text="Processing"
+                        size="small"
+                    ></lightning-spinner>
+                    <span class="status-message" if:false={isParsing}>
+                        Uploading and analyzing your document...
+                    </span>
+                    <span class="status-message" if:true={isParsing}>
+                        Analyzing document content, please wait...
+                    </span>
+                    <span class="countdown-message" if:true={isParsing}>
+                        ({analysisCountdown}s remaining)
+                    </span>
+                    <lightning-button
+                        variant="neutral"
+                        size="small"
+                        label="Cancel"
                         onclick={handleCancelProcessing}
-                        class="cancel-button">
-                    </lightning-button>
+                        class="cancel-button"
+                    ></lightning-button>
                 </div>
             </div>
         </template>
@@ -57,7 +76,7 @@
             record-id={recordId}
             onprefilldata={handlePrefilldata}
             onbacktoupload={handleBackToUpload}
-            onpreviewready={handlePreviewReady}>
-        </c-ri-_-document-preview>
+            onpreviewready={handlePreviewReady}
+        ></c-ri-_-document-preview>
     </template>
-</template> 
+</template>
