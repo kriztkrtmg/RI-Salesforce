@@ -614,4 +614,69 @@ private class RI_QuickSubmissionService_TEST {
         insert policy;
         return policy;
     }
+
+    @IsTest
+    static void testCheckDuplicatePolicyDuplicateFound() {
+        // Create test account
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+
+        // Create test carrier
+        Account testCarrier = RI_TestUtility.createCarrierAccount('Test Carrier');
+        insert testCarrier;
+
+        // Create test policy
+        VRNA__Policy__c testPolicy = new VRNA__Policy__c(
+            Name = 'Test Policy',
+            VRNA__Account__c = testAccount.Id,
+            VRNA__Policy_Number__c = 'POL-12345678',
+            VRNA__Issuing_Carrier__c = testCarrier.Id,
+            VRNA__Policy_Type__c = 'Personal Auto',
+            VRNA__Effective_Date__c = Date.today(),
+            VRNA__Expiration_Date__c = Date.today().addDays(365),
+            RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+                .get('Written_PL')
+                .getRecordTypeId()
+        );
+        insert testPolicy;
+
+        // Call the method to populate Duplicate_Identifier__c
+        RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(new List<VRNA__Policy__c>{ testPolicy });
+        update testPolicy;
+
+        Test.startTest();
+        RI_QuickSubmissionService.DuplicatePolicyResult result = RI_QuickSubmissionService.checkDuplicatePolicy(
+            'POL-12345678',
+            String.valueOf(Date.today()),
+            testCarrier.Id,
+            'Personal Auto'
+        );
+        Test.stopTest();
+
+        System.assertEquals(true, result.hasDuplicate, 'Should find duplicate policy');
+        System.assertNotEquals(null, result.duplicatePolicy, 'Duplicate policy should not be null');
+        System.assertEquals(
+            testPolicy.VRNA__Policy_Number__c,
+            result.duplicatePolicy.VRNA__Policy_Number__c,
+            'Policy numbers should match'
+        );
+    }
+
+    @IsTest
+    static void testCheckDuplicatePolicyNoDuplicate() {
+        // Create test carrier
+        Account testCarrier = RI_TestUtility.createCarrierAccount('Test Carrier');
+        insert testCarrier;
+
+        Test.startTest();
+        RI_QuickSubmissionService.DuplicatePolicyResult result = RI_QuickSubmissionService.checkDuplicatePolicy(
+            'POL-NOTEXIST',
+            String.valueOf(Date.today()),
+            testCarrier.Id,
+            'Personal Auto'
+        );
+        Test.stopTest();
+
+        System.assertEquals(false, result.hasDuplicate, 'Should not find duplicate policy');
+        System.assertEquals(null, result.duplicatePolicy, 'Duplicate policy should be null');
+    }
 }

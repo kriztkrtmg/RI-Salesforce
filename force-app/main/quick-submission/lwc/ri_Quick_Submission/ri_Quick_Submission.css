@@ -180,10 +180,9 @@
 
 /* Scrollable Content Container */
 .scrollable-content {
-    max-height: calc(100vh - 120px); /* Reduced constraint to allow more space */
-    overflow-y: auto;
     background: #f8f9fa;
     border-radius: 0.25rem;
+    padding: 0.25rem;
 }
 
 /* Step Content */
@@ -231,14 +230,14 @@
     background: rgba(255, 255, 255, 0.8);
 }
 
-.form-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 100px;
-}
 .docuparser-upload-container {
     margin: 1rem;
     position: fixed;
-    min-width: 35%;
-    left:10%;
+    width: 35%;
+    right:5%;
+}
+.form-container {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 2rem;
 }

@@ -11,6 +11,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     @track account = null;
     @track policy = null;
     @track documents = null;
+    @track selectedLOB = '';
 
     // Step configuration
     get stepNames() {
@@ -103,8 +104,13 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     }
 
     get shouldShowUploadComponents() {
-        // Only show upload components on the first step (Account & Policy Details) and when no account is selected
-        return this.currentStepIndex === 0 && !this.hasSelectedAccount;
+        // Only show upload components on the first step (Account & Policy Details) and when LOB is selected
+        const shouldShow = this.currentStepIndex === 0 && this.selectedLOB && this.selectedLOB !== '';
+        return shouldShow;
+    }
+
+    handleLOBSelected(event) {
+        this.selectedLOB = event.detail;
     }
 
     async handleCAOComplete(event) {
@@ -170,18 +176,24 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     }
 
     handleBillingBackClick() {
-        // When going back from billing to account selection, preserve the policy data
-        // so it can be preselected in the account selection flow
-        if (this.policy) {
-            this.preselectedAccountId = this.account?.Id;
-            this.preselectedAccount = this.account;
-            this.preselectedPolicyId = this.policy.Id;
+        try {
+            // When going back from billing to account selection, preserve the policy data
+            // so it can be preselected in the account selection flow
+            if (this.policy) {
+                this.preselectedAccountId = this.account?.Id;
+                this.preselectedAccount = this.account;
+                this.preselectedPolicyId = this.policy.Id;
+            }
+            
+            // Preserve the current policy data for form restoration
+            this.preservedPolicyFormData = this.policy;
+            
+            this.currentStepIndex = 0;
+        } catch (error) {
+            console.error('Error in handleBillingBackClick:', error);
+            // Still navigate back even if there's an error
+            this.currentStepIndex = 0;
         }
-        
-        // Preserve the current policy data for form restoration
-        this.preservedPolicyFormData = this.policy;
-        
-        this.currentStepIndex = 0;
     }
 
     handleDocumentsBackClick() {
@@ -260,6 +272,9 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         
         // Reset CAO account selection tracking
         this.isAccountSelectedInCAO = false;
+        
+        // Reset LOB selection to hide upload section
+        this.selectedLOB = '';
     }
 
     handleAccountSelectedInCAO() {
@@ -345,6 +360,32 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         } catch (error) {
             console.error('Error prefilling form fields:', error);
             this.showToast('Error', 'Failed to prefill form fields.', 'error');
+        }
+    }
+
+    /**
+     * Handle clear form data when reupload is clicked
+     */
+    handleClearFormData() {
+        try {
+            // Get the CAO controller to access the form
+            const caoController = this.template.querySelector('c-ri-_-quick-submission-cao-controller');
+
+            if (!caoController) {
+                console.error('CAO controller not found');
+                return;
+            }
+            
+            // Clear all form data
+            if (typeof caoController.clearAllFormData === 'function') {
+                caoController.clearAllFormData();
+                console.log('Form data cleared successfully');
+            } else {
+                console.error('clearAllFormData method not available on CAO controller');
+            }
+            
+        } catch (error) {
+            console.error('Error clearing form data:', error);
         }
     }
 
