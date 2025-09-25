@@ -691,32 +691,32 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // Note: Property records are no longer created - only VRNA__Schedule__c records
 
-            // Create Schedule records (VRNA__Schedule__c)
+            // Create Schedule records using utility methods
             Id premisesRecordTypeId = Schema.sObjectType.VRNA__Schedule__c.getRecordTypeInfosByName()
                 .get('Premises')
                 .getRecordTypeId();
 
-            VRNA__Schedule__c schedule1 = new VRNA__Schedule__c();
-            schedule1.RecordTypeId = premisesRecordTypeId;
-            schedule1.VRNA__Policy__c = policy.Id;
-            schedule1.VRNA__Address_Line_1__c = '123 Test Street';
-            schedule1.VRNA__City__c = 'Test City';
-            schedule1.VRNA__State__c = 'GA';
-            schedule1.VRNA__Country__c = 'US';
-            schedule1.VRNA__Postal_Code__c = '30309';
-            schedule1.VRNA__Account__c = policy.VRNA__Account__c;
-            schedule1.VRNA__Full_Name__c = '123 Test Street, Test City, GA 30309';
+            VRNA__Schedule__c schedule1 = RI_UnderwritingTestUtility.createScheduleWithAddress(
+                policy.Id,
+                policy.VRNA__Account__c,
+                premisesRecordTypeId,
+                '123 Test Street',
+                'Test City',
+                'GA',
+                '30309',
+                'US'
+            );
 
-            VRNA__Schedule__c schedule2 = new VRNA__Schedule__c();
-            schedule2.RecordTypeId = premisesRecordTypeId;
-            schedule2.VRNA__Policy__c = policy.Id;
-            schedule2.VRNA__Address_Line_1__c = '456 Another Street';
-            schedule2.VRNA__City__c = 'Another City';
-            schedule2.VRNA__State__c = 'FL';
-            schedule2.VRNA__Country__c = 'US';
-            schedule2.VRNA__Postal_Code__c = '33101';
-            schedule2.VRNA__Account__c = policy.VRNA__Account__c;
-            schedule2.VRNA__Full_Name__c = '456 Another Street, Another City, FL 33101';
+            VRNA__Schedule__c schedule2 = RI_UnderwritingTestUtility.createScheduleWithAddress(
+                policy.Id,
+                policy.VRNA__Account__c,
+                premisesRecordTypeId,
+                '456 Another Street',
+                'Another City',
+                'FL',
+                '33101',
+                'US'
+            );
 
             insert new List<VRNA__Schedule__c>{ schedule1, schedule2 };
 

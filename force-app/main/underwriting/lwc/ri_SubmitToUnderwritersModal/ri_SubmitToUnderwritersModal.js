@@ -13,6 +13,9 @@ import { ShowToastEvent }  from 'lightning/platformShowToastEvent';
 import { CurrentPageReference }      from 'lightning/navigation';
 import { CloseActionScreenEvent } from 'lightning/actions';
 import { getRecordNotifyChange } from 'lightning/uiRecordApi';
+import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
+import UNDERWRITING_SUBMISSION_OBJECT from '@salesforce/schema/Underwriting_Submission__c';
+import SUBMISSION_REASON_FIELD from '@salesforce/schema/Underwriting_Submission__c.Submission_Reason__c';
 
 export default class RI_SubmitToUnderwritersModal extends LightningElement {
   @api recordId;
@@ -65,19 +68,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   @track existingRiskLocations = [];
   riskLocationCounter = 0;
 
-  // Picklist options for submission reason
-  submissionReasonOptions = [
-    { label: 'High Risk Business Type', value: 'High Risk Business Type' },
-    { label: 'Large Property or High Coverage Limits', value: 'Large Property or High Coverage Limits' },
-    { label: 'Loss History Concerns', value: 'Loss History Concerns' },
-    { label: 'New Business / New Venture', value: 'New Business / New Venture' },
-    { label: 'Special Coverage Needed', value: 'Special Coverage Needed' },
-    { label: 'Location Concerns', value: 'Location Concerns' },
-    { label: 'Unusual Operations', value: 'Unusual Operations' },
-    { label: 'Pricing / Terms Negotiation', value: 'Pricing / Terms Negotiation' },
-    { label: 'Agent Needs Guidance', value: 'Agent Needs Guidance' },
-    { label: 'Others', value: 'Others' }
-  ];
+  // Dynamic picklist options for submission reason
+  @track submissionReasonOptions = [];
+  defaultRecordTypeId;
 
   get computedRecordId() {
     // The Quick Action injection, or fallback to URL param
@@ -144,6 +137,32 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
    this.loadExistingRiskLocations();
   }
 
+  // Wire service to get object info for default record type
+  @wire(getObjectInfo, { objectApiName: UNDERWRITING_SUBMISSION_OBJECT })
+  objectInfo({ data, error }) {
+    if (data) {
+      this.defaultRecordTypeId = data.defaultRecordTypeId;
+    } else if (error) {
+      console.error('Error fetching object info:', error);
+    }
+  }
+
+  // Wire service to get picklist values for submission reason
+  @wire(getPicklistValues, { 
+    recordTypeId: '$defaultRecordTypeId', 
+    fieldApiName: SUBMISSION_REASON_FIELD 
+  })
+  picklistValues({ data, error }) {
+    if (data) {
+      this.submissionReasonOptions = data.values.map(item => ({
+        label: item.label,
+        value: item.value
+      }));
+    } else if (error) {
+      console.error('Error fetching picklist values:', error);
+    }
+  }
+
   // Helper method to format date for HTML date input
   formatDateForInput(dateValue) {
     if (!dateValue) return '';
@@ -192,9 +211,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       // Load risk locations directly from the policy
       const riskLocations = await getRiskLocationsByPolicy({ policyId: this.computedRecordId });
       this.existingRiskLocations = riskLocations || [];
-      console.log('Loaded existing risk locations:', this.existingRiskLocations);
     } catch (error) {
-      console.log('No existing risk locations found or error loading:', error);
       this.existingRiskLocations = [];
     }
   }

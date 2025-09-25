@@ -47,17 +47,17 @@ private class RI_RiskLocationService_TEST {
         VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c LIMIT 1];
         Id premisesRecordTypeId = RI_RiskLocationService.getPremisesRecordTypeId();
 
-        // Create test schedule
-        VRNA__Schedule__c schedule = new VRNA__Schedule__c();
-        schedule.VRNA__Policy__c = policy.Id;
-        schedule.RecordTypeId = premisesRecordTypeId;
-        schedule.VRNA__Address_Line_1__c = '123 Test Street';
-        schedule.VRNA__City__c = 'Test City';
-        schedule.VRNA__State__c = 'GA';
-        schedule.VRNA__Postal_Code__c = '30309';
-        schedule.VRNA__Country__c = 'US';
-        schedule.VRNA__Account__c = policy.VRNA__Account__c;
-        schedule.VRNA__Full_Name__c = '123 Test Street, Test City, GA 30309';
+        // Create test schedule using utility method
+        VRNA__Schedule__c schedule = RI_UnderwritingTestUtility.createScheduleWithAddress(
+            policy.Id,
+            policy.VRNA__Account__c,
+            premisesRecordTypeId,
+            '123 Test Street',
+            'Test City',
+            'GA',
+            '30309',
+            'US'
+        );
         insert schedule;
 
         // When
@@ -79,16 +79,17 @@ private class RI_RiskLocationService_TEST {
         VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c LIMIT 1];
         Id premisesRecordTypeId = RI_RiskLocationService.getPremisesRecordTypeId();
 
-        VRNA__Schedule__c schedule = new VRNA__Schedule__c();
-        schedule.VRNA__Policy__c = policy.Id;
-        schedule.RecordTypeId = premisesRecordTypeId;
-        schedule.VRNA__Address_Line_1__c = '123 Test Street';
-        schedule.VRNA__City__c = 'Test City';
-        schedule.VRNA__State__c = 'GA';
-        schedule.VRNA__Postal_Code__c = '30309';
-        schedule.VRNA__Country__c = 'US';
-        schedule.VRNA__Account__c = policy.VRNA__Account__c;
-        schedule.VRNA__Full_Name__c = '123 Test Street, Test City, GA 30309';
+        // Create test schedule using utility method
+        VRNA__Schedule__c schedule = RI_UnderwritingTestUtility.createScheduleWithAddress(
+            policy.Id,
+            policy.VRNA__Account__c,
+            premisesRecordTypeId,
+            '123 Test Street',
+            'Test City',
+            'GA',
+            '30309',
+            'US'
+        );
         insert schedule;
 
         List<VRNA__Schedule__c> schedules = new List<VRNA__Schedule__c>{ schedule };
@@ -139,17 +140,17 @@ private class RI_RiskLocationService_TEST {
         VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c LIMIT 1];
         Id premisesRecordTypeId = RI_RiskLocationService.getPremisesRecordTypeId();
 
-        VRNA__Schedule__c schedule = new VRNA__Schedule__c();
-        schedule.VRNA__Policy__c = policy.Id;
-        schedule.RecordTypeId = premisesRecordTypeId;
-        schedule.VRNA__Address_Line_1__c = '456 Another Street';
-        schedule.VRNA__City__c = 'Another City';
-        schedule.VRNA__State__c = 'FL';
-        schedule.VRNA__Postal_Code__c = '33101';
-        schedule.VRNA__Country__c = 'US';
-        schedule.VRNA__Account__c = policy.VRNA__Account__c;
-        // Don't set VRNA__Full_Name__c to test buildFullAddress method
-        schedule.VRNA__Full_Name__c = null;
+        // Create test schedule without full name using utility method
+        VRNA__Schedule__c schedule = RI_UnderwritingTestUtility.createScheduleWithoutFullName(
+            policy.Id,
+            policy.VRNA__Account__c,
+            premisesRecordTypeId,
+            '456 Another Street',
+            'Another City',
+            'FL',
+            '33101',
+            'US'
+        );
         insert schedule;
 
         List<VRNA__Schedule__c> schedules = new List<VRNA__Schedule__c>{ schedule };
@@ -191,17 +192,18 @@ private class RI_RiskLocationService_TEST {
         VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c LIMIT 1];
         Id premisesRecordTypeId = RI_RiskLocationService.getPremisesRecordTypeId();
 
-        VRNA__Schedule__c schedule = new VRNA__Schedule__c();
-        schedule.VRNA__Policy__c = policy.Id;
-        schedule.RecordTypeId = premisesRecordTypeId;
-        schedule.VRNA__Address_Line_1__c = '789 Partial Street';
-        schedule.VRNA__City__c = 'Partial City';
-        schedule.VRNA__State__c = 'TX';
-        // Leave postal code and country blank
-        schedule.VRNA__Postal_Code__c = null;
-        schedule.VRNA__Country__c = null;
-        schedule.VRNA__Account__c = policy.VRNA__Account__c;
-        schedule.VRNA__Full_Name__c = null; // Don't set full name
+        // Create test schedule with partial data using utility method
+        VRNA__Schedule__c schedule = RI_UnderwritingTestUtility.createSchedule(
+            policy.Id,
+            policy.VRNA__Account__c,
+            premisesRecordTypeId,
+            '789 Partial Street',
+            'Partial City',
+            'TX',
+            null, // Leave postal code blank
+            null, // Leave country blank
+            null // Don't set full name
+        );
         insert schedule;
 
         List<VRNA__Schedule__c> schedules = new List<VRNA__Schedule__c>{ schedule };

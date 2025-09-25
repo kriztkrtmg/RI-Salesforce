@@ -15,8 +15,6 @@ export default class ri_RiskLocationsDisplay extends LightningElement {
     // Get risk locations from the wired data
     get riskLocations() {
         if (this.wiredRiskLocations.data) {
-            console.log('Risk Locations Data:', this.wiredRiskLocations.data);
-            console.log('Number of Risk Locations:', this.wiredRiskLocations.data.length);
             return this.wiredRiskLocations.data;
         }
         return [];

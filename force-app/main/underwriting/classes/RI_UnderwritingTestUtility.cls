@@ -115,4 +115,137 @@ public with sharing class RI_UnderwritingTestUtility {
         submission.Coverage_and_Limits_Details__c = 'Test coverage and limits';
         return submission;
     }
+
+    /**
+     * @description Creates a VRNA__Schedule__c record for testing
+     * @param policyId The ID of the policy
+     * @param accountId The ID of the account
+     * @param premisesRecordTypeId The record type ID for Premises
+     * @param addressLine1 The address line 1
+     * @param city The city
+     * @param state The state
+     * @param postalCode The postal code
+     * @param country The country
+     * @param fullName The full address name (optional)
+     * @return VRNA__Schedule__c The created schedule record
+     */
+    @TestVisible
+    static VRNA__Schedule__c createSchedule(
+        Id policyId,
+        Id accountId,
+        Id premisesRecordTypeId,
+        String addressLine1,
+        String city,
+        String state,
+        String postalCode,
+        String country,
+        String fullName
+    ) {
+        VRNA__Schedule__c schedule = new VRNA__Schedule__c();
+        schedule.VRNA__Policy__c = policyId;
+        schedule.RecordTypeId = premisesRecordTypeId;
+        schedule.VRNA__Address_Line_1__c = addressLine1;
+        schedule.VRNA__City__c = city;
+        schedule.VRNA__State__c = state;
+        schedule.VRNA__Postal_Code__c = postalCode;
+        schedule.VRNA__Country__c = country;
+        schedule.VRNA__Account__c = accountId;
+        schedule.VRNA__Full_Name__c = fullName;
+        return schedule;
+    }
+
+    /**
+     * @description Creates a VRNA__Schedule__c record with minimal required fields
+     * @param policyId The ID of the policy
+     * @param accountId The ID of the account
+     * @param premisesRecordTypeId The record type ID for Premises
+     * @return VRNA__Schedule__c The created schedule record
+     */
+    @TestVisible
+    static VRNA__Schedule__c createSchedule(Id policyId, Id accountId, Id premisesRecordTypeId) {
+        return createSchedule(
+            policyId,
+            accountId,
+            premisesRecordTypeId,
+            'Test Street',
+            'Test City',
+            'GA',
+            '30309',
+            'US',
+            'Test Street, Test City, GA 30309'
+        );
+    }
+
+    /**
+     * @description Creates a VRNA__Schedule__c record with custom address data
+     * @param policyId The ID of the policy
+     * @param accountId The ID of the account
+     * @param premisesRecordTypeId The record type ID for Premises
+     * @param addressLine1 The address line 1
+     * @param city The city
+     * @param state The state
+     * @param postalCode The postal code
+     * @param country The country
+     * @return VRNA__Schedule__c The created schedule record
+     */
+    @TestVisible
+    static VRNA__Schedule__c createScheduleWithAddress(
+        Id policyId,
+        Id accountId,
+        Id premisesRecordTypeId,
+        String addressLine1,
+        String city,
+        String state,
+        String postalCode,
+        String country
+    ) {
+        String fullName = addressLine1 + ', ' + city + ', ' + state + ' ' + postalCode;
+        return createSchedule(
+            policyId,
+            accountId,
+            premisesRecordTypeId,
+            addressLine1,
+            city,
+            state,
+            postalCode,
+            country,
+            fullName
+        );
+    }
+
+    /**
+     * @description Creates a VRNA__Schedule__c record without full name (to test buildFullAddress method)
+     * @param policyId The ID of the policy
+     * @param accountId The ID of the account
+     * @param premisesRecordTypeId The record type ID for Premises
+     * @param addressLine1 The address line 1
+     * @param city The city
+     * @param state The state
+     * @param postalCode The postal code
+     * @param country The country
+     * @return VRNA__Schedule__c The created schedule record
+     */
+    @TestVisible
+    static VRNA__Schedule__c createScheduleWithoutFullName(
+        Id policyId,
+        Id accountId,
+        Id premisesRecordTypeId,
+        String addressLine1,
+        String city,
+        String state,
+        String postalCode,
+        String country
+    ) {
+        return createSchedule(
+            policyId,
+            accountId,
+            premisesRecordTypeId,
+            addressLine1,
+            city,
+            state,
+            postalCode,
+            country,
+            null
+        );
+    }
 }

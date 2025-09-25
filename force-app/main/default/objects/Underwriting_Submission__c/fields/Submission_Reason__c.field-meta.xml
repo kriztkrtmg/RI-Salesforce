@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Submission_Reason__c</fullName>
+    <description>Standardized picklist field to capture the reason for submitting a policy to underwriters. This field helps categorize submissions for better tracking, reporting, and workflow management. Select the most appropriate reason that best describes why this submission requires underwriter review.</description>
     <externalId>false</externalId>
     <label>Submission Reason</label>
     <required>false</required>
@@ -10,7 +11,12 @@
     <valueSet>
         <restricted>true</restricted>
         <valueSetDefinition>
-            <sorted>false</sorted>
+            <sorted>true</sorted>
+            <value>
+                <fullName>Agent Needs Guidance</fullName>
+                <default>false</default>
+                <label>Agent Needs Guidance</label>
+            </value>
             <value>
                 <fullName>High Risk Business Type</fullName>
                 <default>false</default>
@@ -20,6 +26,11 @@
                 <fullName>Large Property or High Coverage Limits</fullName>
                 <default>false</default>
                 <label>Large Property or High Coverage Limits</label>
+            </value>
+            <value>
+                <fullName>Location Concerns</fullName>
+                <default>false</default>
+                <label>Location Concerns</label>
             </value>
             <value>
                 <fullName>Loss History Concerns</fullName>
@@ -32,19 +43,9 @@
                 <label>New Business / New Venture</label>
             </value>
             <value>
-                <fullName>Special Coverage Needed</fullName>
+                <fullName>Others</fullName>
                 <default>false</default>
-                <label>Special Coverage Needed</label>
-            </value>
-            <value>
-                <fullName>Location Concerns</fullName>
-                <default>false</default>
-                <label>Location Concerns</label>
-            </value>
-            <value>
-                <fullName>Unusual Operations</fullName>
-                <default>false</default>
-                <label>Unusual Operations</label>
+                <label>Others</label>
             </value>
             <value>
                 <fullName>Pricing / Terms Negotiation</fullName>
@@ -52,14 +53,14 @@
                 <label>Pricing / Terms Negotiation</label>
             </value>
             <value>
-                <fullName>Agent Needs Guidance</fullName>
+                <fullName>Special Coverage Needed</fullName>
                 <default>false</default>
-                <label>Agent Needs Guidance</label>
+                <label>Special Coverage Needed</label>
             </value>
             <value>
-                <fullName>Others</fullName>
+                <fullName>Unusual Operations</fullName>
                 <default>false</default>
-                <label>Others</label>
+                <label>Unusual Operations</label>
             </value>
         </valueSetDefinition>
     </valueSet>
