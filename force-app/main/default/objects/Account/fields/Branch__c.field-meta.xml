@@ -154,6 +154,11 @@
                 <label>Lawrence Golden Agency</label>
             </value>
             <value>
+                <fullName>Nic Schwarz</fullName>
+                <default>false</default>
+                <label>Nic Schwarz</label>
+            </value>
+            <value>
                 <fullName>Pari Business Group</fullName>
                 <default>false</default>
                 <label>Pari Business Group</label>
@@ -276,6 +281,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Lawrence Golden Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Nic Schwarz</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
