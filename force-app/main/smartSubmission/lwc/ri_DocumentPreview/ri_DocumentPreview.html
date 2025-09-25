@@ -30,6 +30,14 @@
     <template if:true={fileSrc}>
         <!-- Header with Actions -->
         <div class="parsing-header">
+            <lightning-icon icon-name="utility:info" size="small"></lightning-icon>
+            &nbsp;
+            <template if:true={isPrefillDisabled}>
+            <div class="parsing-header-message">It takes about 2 minutes to parse the document. Please wait.</div>
+            </template>
+            <template if:false={isPrefillDisabled}>
+                <div class="parsing-header-message">Parsed fields may not be accurate. Please review and correct.</div>
+            </template>
             <!-- Header Actions (always shown) -->
             <div class="header-actions">
                 <lightning-button

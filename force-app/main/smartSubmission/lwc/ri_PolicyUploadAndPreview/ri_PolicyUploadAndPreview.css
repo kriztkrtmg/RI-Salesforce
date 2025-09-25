@@ -229,19 +229,3 @@
     font-family: 'Salesforce Sans', Arial, sans-serif;
     margin: 16px 0;
 }
-
-.upload-main-point {
-    font-weight: bold;
-    font-size: 1rem;
-    margin-bottom: 8px;
-    color: #64748B;
-}
-
-.upload-sub-point {
-    font-weight: normal;
-    font-size: 1rem;
-    margin-left: 16px;
-    margin-bottom: 4px;
-    color: #64748B;
-    line-height: 1.4;
-}

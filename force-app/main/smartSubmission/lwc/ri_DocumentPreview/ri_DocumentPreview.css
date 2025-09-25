@@ -290,7 +290,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 1rem;
+    padding: 0.5rem;
     background: #ffffff;
     border: 3px dashed #e1e5e9;
     border-bottom: 1px solid #ffffff;
@@ -312,6 +312,12 @@
 .parsing-text {
     color: #64748b;
     font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.parsing-header-message {
+    color: #64748b;
+    font-size: 0.80rem;
     font-weight: 500;
 }
 
@@ -347,7 +353,6 @@
 
 .header-actions {
     display: flex;
-    gap: 0.75rem;
     align-items: center;
     width: 100%;
     justify-content: flex-end;
