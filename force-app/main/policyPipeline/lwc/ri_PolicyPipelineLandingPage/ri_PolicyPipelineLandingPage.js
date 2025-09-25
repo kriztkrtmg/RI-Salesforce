@@ -5,6 +5,7 @@ import getTotalOpportunityData from '@salesforce/apex/RI_PolicyPipelineExtractor
 import imageUrl from '@salesforce/resourceUrl/RI_Stay_Tuned';
 import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import saveDocumentRequest from '@salesforce/apex/RI_DocumentRequestHandler.saveDocumentRequest';
 import { createCacheUtils, getCurrentUserId } from 'c/genericCacheUtils';
@@ -566,6 +567,14 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     }
 
     /**
+     * @description Handles sending portal links to selected policies
+     */
+    handleSendPortalLink() {
+        this.handleCloseBulkActionModal();
+        this.sendPortalLinks();
+    }
+
+    /**
      * @description Creates follow-up tasks for selected policies
      * @param {CustomEvent} event - Event with follow-up form data
      */
@@ -595,7 +604,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 'Follow-up tasks created successfully',
                 'success'
             );
-            this.resetTableSelection();
+            this.clearTableSelection();
             await this.init();
         } catch (error) {
             this.showToast(
@@ -622,7 +631,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 'Policies marked as lost successfully',
                 'success'
             );
-            this.resetTableSelection();
+            this.clearTableSelection();
             await this.init();
         } catch (error) {
             this.showToast(
@@ -739,5 +748,59 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         // Reset to first page when sorting changes
         this.pageNumber = 1;
         await this.init();
+    }
+
+    /**
+     * @description Sends portal links to selected policies
+     */
+    async sendPortalLinks() {
+        try {
+            this.loading = true;
+            
+            // Extract policy IDs from selected policies
+            const policyIds = this.selectedRows.map((policy) => policy.Id);
+            
+            if (policyIds.length === 0) {
+                this.showToast('Warning', 'Please select at least one policy to send portal links.', 'warning');
+                return;
+            }
+
+            // Call the Apex method to send portal links
+            await sendPortalLinks({ policyIds: policyIds });
+            
+            this.showToast(
+                'Success',
+                `Portal links sent successfully.`,
+                'success'
+            );
+            
+            // Clear selection after successful operation
+            this.selectedRows = [];
+            this.clearTableSelection();
+            
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error sending portal links: ' + (error?.body?.message || error?.message || 'Unknown error'),
+                'error'
+            );
+            console.error('Error sending portal links:', error);
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    /**
+     * @description Clears the table selection by calling the table component's clearSelection method
+     */
+    clearTableSelection() {
+        try {
+            const tableComponent = this.template.querySelector('c-ri-_-policy-pipeline-table');
+            if (tableComponent && typeof tableComponent.clearSelection === 'function') {
+                tableComponent.clearSelection();
+            }
+        } catch (error) {
+            console.error('Error clearing policy pipeline table selection:', error);
+        }
     }
 }
