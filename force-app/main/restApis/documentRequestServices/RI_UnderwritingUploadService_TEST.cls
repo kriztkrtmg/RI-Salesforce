@@ -23,6 +23,8 @@ public class RI_UnderwritingUploadService_TEST {
         // Create test user
         Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
         adminUser = RI_TestUtility.createUser('test', 'admin', profileId);
+        adminUser.Id = null;
+        insert adminUser;
 
         // Create test account
         testAccount = RI_TestUtility.createAccount('Test Account');
