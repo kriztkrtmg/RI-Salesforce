@@ -85,6 +85,19 @@ public without sharing class RI_PolicyPipelineExtractor {
     }
 
     /**
+     * @description Sends portal link emails to insured contacts for selected policies
+     * @param policyIds List of policy IDs to send portal links for
+     */
+    @AuraEnabled
+    public static void sendPortalLinks(List<String> policyIds) {
+        try {
+            RI_PolicyPipelineBulkActionService.sendPortalLinks(policyIds);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error sending portal links: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Validates the follow-up task request DTO
      * @param requestDto The DTO containing follow-up task details
      * @throws HandledException if validation fails

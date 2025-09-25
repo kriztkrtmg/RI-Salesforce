@@ -19,7 +19,8 @@
                 data={processedPolicies}
                 columns={columns}
                 show-row-number-column
-                hide-checkbox-column
+                selected-rows={selectedRows}
+                onrowselection={handleRowSelection}
                 onrowaction={handleRowAction}
                 onactionevent={handleActionEvent}
                 sorted-by={sortBy}

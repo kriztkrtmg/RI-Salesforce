@@ -32,6 +32,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     }
 
     _selectedRows = [];
+    @track selectedRows = [];
 
     get tableHeightStyle() {
         return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 420px)'}; position: relative;`;
@@ -185,6 +186,10 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     }
 
     handleRowSelection(event) {
+        // Update selectedRows for the datatable
+        this.selectedRows = event.detail.selectedRows.map(row => row.Id);
+        
+        // Update _selectedRows for parent communication
         this._selectedRows = event.detail.selectedRows.map(row => ({
             Id: row.Id,
             Name: row.Name,
@@ -197,7 +202,26 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 dispatchedRows: this._selectedRows
             }
         }));
+    }
 
+    /**
+     * @description Clears the table selection
+     */
+    @api
+    clearSelection() {
+        try {
+            // Clear both arrays
+            this.selectedRows = [];
+            this._selectedRows = [];
+            
+            // Dispatch event to parent to clear selection
+            this.dispatchEvent(new CustomEvent('rowselected', {
+                detail: { dispatchedRows: [] }
+            }));
+            console.log('Policy pipeline table selection cleared');
+        } catch (error) {
+            console.error('Error clearing policy pipeline table selection:', error);
+        }
     }
 
     handleCloseDocumentRequestModal() {
