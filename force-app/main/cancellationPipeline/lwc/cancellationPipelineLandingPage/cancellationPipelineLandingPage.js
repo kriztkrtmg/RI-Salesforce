@@ -695,7 +695,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
             
             this.showToast(
                 'Success',
-                `Portal links sent successfully to ${policyIds.length} selected policy(ies).`,
+                `Portal links sent successfully.`,
                 'success'
             );
             

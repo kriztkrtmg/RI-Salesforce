@@ -694,7 +694,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			await sendPortalLinks({ policyIds: policyIds });
 			this.showToast(
 				'Success',
-				`Portal links sent successfully to ${policyIds.length} selected policy(ies).`,
+				`Portal links sent successfully.`,
 				'success'
 			);
 			this.selectedRows = [];
