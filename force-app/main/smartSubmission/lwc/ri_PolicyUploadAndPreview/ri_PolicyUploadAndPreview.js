@@ -263,7 +263,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                     this.isParsing = false;
                     this.parsingError = 'Failed to get analysis results: ' + error.message;
                 }
-            }, 5000);
+            }, 45000);
             
             // Return early to avoid blocking the UI
             return;
