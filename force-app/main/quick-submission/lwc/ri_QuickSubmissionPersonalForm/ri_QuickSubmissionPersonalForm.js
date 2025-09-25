@@ -315,6 +315,10 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             invalidFormElementName = 'state';
             missingFields.push("State");
             this.showErrorMessage("state", "State is required");
+        } else if (!this.isValidState(this.accountData.address.state)) {
+            invalidFormElementName = 'state';
+            missingFields.push("State");
+            this.showErrorMessage("state", "State must be exactly 2 letters code");
         }
         if (!this.accountData.address.postalCode) {
             invalidFormElementName = 'postalCode';
@@ -323,7 +327,7 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         }
 
         if (invalidFormElementName) {
-            this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
+            this.showToast("Error", `Please fix the following fields: ${missingFields.join(", ")}`, "error");
             this.scrollToFirstError();
         }
         return !invalidFormElementName;
@@ -332,6 +336,12 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     isValidEmail(email) {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return emailRegex.test(email);
+    }
+
+    isValidState(state) {
+        // State must be exactly 2 letters
+        const stateRegex = /^[A-Za-z]{2}$/;
+        return stateRegex.test(state);
     }
 
     @api

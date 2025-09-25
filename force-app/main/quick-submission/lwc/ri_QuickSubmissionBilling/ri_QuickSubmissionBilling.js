@@ -460,10 +460,14 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     }
 
     handleBackClick() {
-        // Dispatch back click event to parent
-        this.dispatchEvent(new CustomEvent('backclick', {
-            detail: {}
-        }));
+        try {
+            // Dispatch back click event to parent
+            this.dispatchEvent(new CustomEvent('backclick', {
+                detail: {}
+            }));
+        } catch (error) {
+            console.error('Error in handleBackClick:', error);
+        }
     }
 
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })

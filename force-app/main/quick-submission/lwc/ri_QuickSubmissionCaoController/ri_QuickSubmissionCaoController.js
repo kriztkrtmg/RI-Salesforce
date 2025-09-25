@@ -179,10 +179,14 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
     }
 
     resetCAOFormLOB() {
-        // Reset LOB selection in the CAO form
-        const caoForm = this.template.querySelector('c-ri-_-quick-submission-cao-form');
-        if (caoForm && typeof caoForm.resetLOBSelection === 'function') {
-            caoForm.resetLOBSelection();
+        try {
+            // Reset LOB selection in the CAO form
+            const caoForm = this.template.querySelector('c-ri-_-quick-submission-cao-form');
+            if (caoForm && typeof caoForm.resetLOBSelection === 'function') {
+                caoForm.resetLOBSelection();
+            }
+        } catch (error) {
+            console.error('Error resetting CAO form LOB:', error);
         }
     }
 
@@ -207,23 +211,47 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
      */
     @api
     clearAllFormData() {
-        // Get the current form component (Personal or Commercial)
-        const personalForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
-        const commercialForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
-        const formComponent = personalForm || commercialForm;
-        
-        if (formComponent) {
-            // Clear contact fields
-            if (typeof formComponent.clearContactFields === 'function') {
-                formComponent.clearContactFields();
+        try {
+            // Get the current form component (Personal or Commercial)
+            const personalForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
+            const commercialForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
+            const formComponent = personalForm || commercialForm;
+            
+            if (formComponent) {
+                // Clear contact fields
+                if (typeof formComponent.clearContactFields === 'function') {
+                    formComponent.clearContactFields();
+                }
+                
+                // Clear policy fields
+                if (typeof formComponent.clearPolicyFields === 'function') {
+                    formComponent.clearPolicyFields();
+                }
             }
             
-            // Clear policy fields
-            if (typeof formComponent.clearPolicyFields === 'function') {
-                formComponent.clearPolicyFields();
-            }
+            console.log('All form data cleared');
+        } catch (error) {
+            console.error('Error clearing form data:', error);
         }
-        
-        console.log('All form data cleared');
+    }
+
+    @api
+    validateAccountForm() {
+        try {
+            // Get the current form component (Personal or Commercial)
+            const personalForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
+            const commercialForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
+            const formComponent = personalForm || commercialForm;
+            
+            if (formComponent && typeof formComponent.validate === 'function') {
+                return formComponent.validate();
+            }
+            
+            console.log('No account form found or validate method not available');
+            return true; // Default to valid if no form found
+        } catch (error) {
+            console.error('Error validating account form:', error);
+            return false;
+        }
     }
 } 
