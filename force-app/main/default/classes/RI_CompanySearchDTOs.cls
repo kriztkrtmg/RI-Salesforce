@@ -1,0 +1,116 @@
+/**
+ * @description Data Transfer Objects (DTOs) for Company Search API responses.
+ * This class contains all the response wrapper classes used by the RI_CompanySearchAPI.
+ * 
+ * @author Sandeep Sigdel
+ * @Created 2025-09-25
+ * @version 1.0
+ */
+public with sharing class RI_CompanySearchDTOs {
+    
+    /**
+     * @description Filter criteria for company search queries
+     */
+    public class FilterRequest {
+        /** @description Insurance line of business filter (used for LOB selection logic) */
+        public String insuranceLine;
+        
+        /** @description State filter (maps to State__c field) */
+        public String state;
+        
+        /** @description Policy type filter (maps to Appointed_LOBs__c field) */
+        public String policyType;
+        
+        /** @description Text search query for searching across multiple company fields */
+        public String query;
+        
+        /** @description Optional source identifier for tracking request origin */
+        public String source;
+    }
+    
+    /**
+     * @description Response wrapper for company search results
+     */
+    public class CompanySearchResponse {
+        public String companyName;
+        public String companyShortName;
+        public String companyDescription;
+        public String naicCompanyName;
+        public String naicCode;
+        public String naicGroupCode;
+        public String companyUrl;
+        public String companyLogoUrl;
+        public String companyType;
+        public String insuranceLine;
+        public String quoteTat;
+        public String contactDetails;
+        public String commissions;
+        public MailingAddress mailingAddress;
+        public List<CarrierAttribute> carrierAttributes;
+        
+        /**
+         * @description Default constructor for CompanySearchResponse
+         */
+        public CompanySearchResponse() {
+            this.mailingAddress = new MailingAddress();
+            this.carrierAttributes = new List<CarrierAttribute>();
+        }
+    }
+    
+    /**
+     * @description Mailing address for a company
+     */
+    public class MailingAddress {
+        public String street;
+        public String city;
+        public String state;
+        public String zip;
+        public String zip4;
+        public String country;
+        
+    }
+    
+    /**
+     * @description Carrier attribute structure grouped by lobType
+     */
+    public class CarrierAttribute {
+        public String lobType;
+        public List<String> availableStates;
+        public List<String> availableTags;
+        public List<AttributeDetail> details;
+        
+        /**
+         * @description Default constructor for CarrierAttribute
+         */
+        public CarrierAttribute() {
+            this.availableStates = new List<String>();
+            this.availableTags = new List<String>();
+            this.details = new List<AttributeDetail>();
+        }
+    }
+    
+    /**
+     * @description Individual attribute detail for each state/lob combination
+     */
+    public class AttributeDetail {
+        public String state;
+        public String lob;
+        public String subLobs;
+        public Boolean acceptingAppointments;
+        public String additionalQualifier;
+        public Boolean raterAvailable;
+        public String appointmentFees;
+        public String newBusinessAppetite;
+        public List<String> discounts;
+        public String tags;
+        public String commission;
+        public String promotions;
+        
+        /**
+         * @description Default constructor for AttributeDetail
+         */
+        public AttributeDetail() {
+            this.discounts = new List<String>();
+        }
+    }
+}

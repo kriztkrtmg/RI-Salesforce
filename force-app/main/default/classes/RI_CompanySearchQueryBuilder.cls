@@ -1,0 +1,167 @@
+/**
+ * @description Query builder utility for Company Search API.
+ * This class handles all SOQL query construction logic to reduce complexity in the main API class.
+ * 
+ * @author Sandeep Sigdel
+ * @Created 2025-09-25
+ * @version 1.0
+ */
+public with sharing class RI_CompanySearchQueryBuilder {
+    
+    /**
+     * @description Finds matching Carrier Account IDs based on the specific business logic
+     * @param filters The search criteria
+     * @return Set<String> Set of Carrier Account IDs that match the criteria
+     */
+    public static Set<String> findMatchingCarrierAccounts(RI_CompanySearchDTOs.FilterRequest filters) {
+        Set<String> carrierIds = new Set<String>();
+        
+        // Build the WHERE clause based on the specific business logic
+        String whereClause = buildWhereClause(filters);
+        
+        if (String.isBlank(whereClause)) {
+            System.debug(LoggingLevel.DEBUG, 'No filters provided, returning empty result');
+            return carrierIds;
+        }
+
+        // Build the SOQL string to get Carrier IDs (using Set to ensure uniqueness)
+        String soql = 'SELECT Carrier__c FROM Carrier_Attribute__c WHERE ' + whereClause + ' LIMIT 1000';
+        
+        System.debug(LoggingLevel.DEBUG, 'Carrier ID Query: ' + soql);
+        
+        List<Carrier_Attribute__c> matchingAttributes = Database.query(soql);
+        
+        for (Carrier_Attribute__c attr : matchingAttributes) {
+            carrierIds.add(attr.Carrier__c);
+        }
+        
+        return carrierIds;
+    }
+    
+    /**
+     * @description Builds the WHERE clause based on the specific business logic
+     * @param filters The search criteria
+     * @return String The WHERE clause
+     */
+    private static String buildWhereClause(RI_CompanySearchDTOs.FilterRequest filters) {
+        List<String> conditions = new List<String>();
+        
+        // Check if user has selected LOB (Line of Business) filters
+        Boolean hasLobFilters = String.isNotBlank(filters.insuranceLine) || String.isNotBlank(filters.policyType);
+        
+        if (hasLobFilters) {
+            conditions.add(buildLobCondition(filters));
+        }
+        
+        if (String.isNotBlank(filters.query)) {
+            conditions.add(buildQueryCondition(filters));
+        }
+        
+        // If no specific conditions but we have a state, just filter by state
+        if (conditions.isEmpty() && String.isNotBlank(filters.state)) {
+            String state = String.escapeSingleQuotes(filters.state);
+            conditions.add('State__c = \'' + state + '\'');
+        }
+        
+        // Combine conditions with OR as per the business logic
+        return String.join(conditions, ' OR ');
+    }
+    
+    /**
+     * @description Builds LOB filter condition
+     * @param filters The search criteria
+     * @return String The LOB condition
+     */
+    private static String buildLobCondition(RI_CompanySearchDTOs.FilterRequest filters) {
+        List<String> lobConditions = new List<String>();
+        
+        if (String.isNotBlank(filters.policyType)) {
+            String policyType = String.escapeSingleQuotes(filters.policyType);
+            lobConditions.add('Appointed_LOBs__c LIKE \'%' + policyType + '%\'');
+        }
+        
+        if (String.isNotBlank(filters.state)) {
+            String state = String.escapeSingleQuotes(filters.state);
+            lobConditions.add('State__c = \'' + state + '\'');
+        }
+        
+        return lobConditions.isEmpty() ? '' : '(' + String.join(lobConditions, ' AND ') + ')';
+    }
+    
+    /**
+     * @description Builds query search condition
+     * @param filters The search criteria
+     * @return String The query condition
+     */
+    private static String buildQueryCondition(RI_CompanySearchDTOs.FilterRequest filters) {
+        String query = String.escapeSingleQuotes(filters.query);
+        
+        String queryCondition = 
+            '(Carrier__r.Name LIKE \'%' + query + '%\' ' +
+            'OR Carrier__r.Carrier_Short_Name__c LIKE \'%' + query + '%\' ' +
+            'OR Appointed_LOBs__c LIKE \'%' + query + '%\' ' +
+            'OR Sub_LOBs__c LIKE \'%' + query + '%\' ' +
+            'OR Additional_Qualifier__c LIKE \'%' + query + '%\' ' +
+            'OR Additional_Qualifier_c__c LIKE \'%' + query + '%\')';
+        
+        if (String.isNotBlank(filters.state)) {
+            String state = String.escapeSingleQuotes(filters.state);
+            return '(' + queryCondition + ' AND State__c = \'' + state + '\')';
+        } else {
+            return '(' + queryCondition + ')';
+        }
+    }
+    
+    /**
+     * @description Fetches ALL Carrier Attributes for the given carrier account IDs
+     * @param carrierIds Set of Carrier Account IDs
+     * @return List<Carrier_Attribute__c> All carrier attribute records for the carriers
+     */
+    public static List<Carrier_Attribute__c> fetchAllCarrierAttributes(Set<String> carrierIds) {
+        if (carrierIds.isEmpty()) {
+            return new List<Carrier_Attribute__c>();
+        }
+        
+        // Build SOQL for Carrier Attributes - get ALL attributes for the found carriers
+        String carrierIdList = String.join(new List<String>(carrierIds), '\',\'');
+        String whereClause = 'WHERE Carrier__c IN (\'' + carrierIdList + '\')';
+
+        // Build the SOQL string
+        String soql =
+        'SELECT ' +
+            'Id,' +
+            'Carrier__c,' +
+            'Carrier__r.Name,' +
+            'Carrier__r.Carrier_Short_Name__c,' +
+            'Carrier__r.Carrier_Portal_URL__c,' +
+            'Carrier__r.Mailing_Address__c,' +
+            'Carrier__r.Mailing_Address_Overnight__c,' +
+            'Carrier__r.VRNA__NAIC__c,' +
+            'Carrier__r.NAIC_Group_Code__c,' +
+            'Carrier__r.VRNA__Issuing_Carrier__c,' +
+            'Carrier__r.VRNA__Billing_Company__c,' +
+            'Carrier__r.VRNA__MGA_Broker_Checkbox__c,' +
+            'Carrier__r.AMBest_Rating__c,' +
+            'Carrier__r.Demotech_Rating__c,' +
+            'Carrier__r.Internal_Contact_Detail__c,' +
+            'Carrier__r.Commission_Percentage__c,' +
+            'Appointed_LOBs__c,' +
+            'Sub_LOBs__c,' +
+            'State__c,' +
+            'Rating__c,' +
+            'Additional_Qualifier_c__c,' +
+            'Promotions__c,' +
+            'Renegade_Appointment__c,' +
+            'Accepting_Appointments__c,' +
+            'Appointment_Fees__c,' +
+            'Additional_Qualifier__c,' +
+            'Rater_Available__c,' +
+            'Discounts__c,' +
+            'Commission_Percent__c ' +
+        'FROM Carrier_Attribute__c ' + whereClause;
+
+        System.debug(LoggingLevel.DEBUG, 'Carrier Attributes SOQL: ' + soql);
+        
+        return Database.query(soql);
+    }
+}
