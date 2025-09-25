@@ -113,6 +113,27 @@
     height: 32px;
 }
 
+.bulk-action-container{
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 0 0 0.5rem;
+}
+
+.bulk-action-info{
+    font-size: 1rem;
+    color: rgb(182, 182, 182);
+    font-weight: 400;
+    white-space: nowrap;
+    font-style: italic;
+    padding: 2px 0px;
+}
+
+.bulk-action-info > strong{
+    color: #000
+}
+
 .counter-bar-wrapper {
     margin: 16px 0;
     width: 100%;

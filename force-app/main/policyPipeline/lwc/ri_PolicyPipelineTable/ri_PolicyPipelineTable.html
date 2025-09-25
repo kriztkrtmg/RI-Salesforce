@@ -16,7 +16,7 @@
         <!-- This is to ensure that the table header is always visible when the table is scrolled -->
         <div style={tableHeightStyle} class="slds-is-relative">
             <c-ri-_-policy-pipeline-datatable key-field="Id" data={processedPolicies} columns={columns} show-row-number-column
-                enable-infinite-loading onloadmore={handleLoadMore} onrowselection={handleRowSelection}
+                selected-rows={selectedRows} enable-infinite-loading onloadmore={handleLoadMore} onrowselection={handleRowSelection}
                 onactionevent={handleActionEvent} onsort={handleSort} sorted-by={sortBy} sorted-direction={sortDirection}></c-ri-_-policy-pipeline-datatable>
 
             <template if:true={isAppending}>

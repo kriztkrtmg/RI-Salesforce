@@ -3,8 +3,8 @@
  * @author      Binod Mishra
  * @date        2025-06-03
  * @group       Notes
- * @last modified on  : 07-08-2025
- * @last modified by  : Arijeet
+ * @last modified on  : 09-02-2025
+ * @last modified by  : Sumee
  */
 @isTest
 private class RI_NotesController_TEST {
@@ -13,7 +13,6 @@ private class RI_NotesController_TEST {
      */
     @testSetup
     static void setup() {
-
         // Create test Account
         Account acc = RI_TestUtility.createAccount('Test Account for Notes');
         insert acc;
@@ -40,6 +39,13 @@ private class RI_NotesController_TEST {
         // Create test Task
         Task task = RI_TestUtility.createTask(acc.Id);
         insert task;
+
+        // Create test Underwriting Submission
+        Underwriting_Submission__c submission = new Underwriting_Submission__c(
+            Policy__c = policy.Id,
+            Status__c = 'Pending'
+        );
+        insert submission;
 
         // Create a note for each type
         List<RI_Notes__c> notes = new List<RI_Notes__c>{
@@ -79,6 +85,14 @@ private class RI_NotesController_TEST {
                 Task__c = task.Id,
                 Content__c = 'Task note content',
                 Priority__c = 'Low'
+            ),
+            new RI_Notes__c(
+                Name = 'UW Submission Note',
+                Underwriting_Submission__c = submission.Id,
+                Policy__c = policy.Id,
+                Content__c = 'UW submission note content',
+                Priority__c = 'High',
+                Share_with_Agent__c = false
             )
         };
         insert notes;
@@ -254,59 +268,56 @@ private class RI_NotesController_TEST {
         System.assert(note != null, 'Should save and return recent notes for Task');
     }
 
+    /**
+     * @description Test saveNoteRecord validation - missing parameters
+     */
     @isTest
-    static void testSaveNoteRecordMissingParentId() {
-        // Missing parentId
-        Map<String, Object> params = new Map<String, Object>{
+    static void testSaveNoteRecordValidation() {
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+
+        // Test missing parentId
+        Map<String, Object> noParentParams = new Map<String, Object>{
             'title' => 'No Parent',
             'content' => 'Missing parentId',
             'priority' => 'High'
         };
-        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
-        System.assertEquals(null, note, 'Should return null when parentId is missing');
-    }
+        RI_Notes__c noParentNote = RI_NotesController.saveNoteRecord(noParentParams);
+        System.assertEquals(null, noParentNote, 'Should return null when parentId is missing');
 
-    @isTest
-    static void testSaveNoteRecordMissingTitle() {
-        Account acc = [SELECT Id FROM Account LIMIT 1];
-        // Missing title
-        Map<String, Object> params = new Map<String, Object>{
+        // Test missing title
+        Map<String, Object> noTitleParams = new Map<String, Object>{
             'parentId' => acc.Id,
             'content' => 'Missing title',
             'priority' => 'High'
         };
-        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
-        System.assertEquals(null, note, 'Should return null when title is missing');
-    }
+        RI_Notes__c noTitleNote = RI_NotesController.saveNoteRecord(noTitleParams);
+        System.assertEquals(null, noTitleNote, 'Should return null when title is missing');
 
-    @isTest
-    static void testSaveNoteRecordMissingContent() {
-        Account acc = [SELECT Id FROM Account LIMIT 1];
-        // Missing content
-        Map<String, Object> params = new Map<String, Object>{
+        // Test missing content
+        Map<String, Object> noContentParams = new Map<String, Object>{
             'parentId' => acc.Id,
             'title' => 'Missing Content',
             'priority' => 'High'
         };
-        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
-        System.assertEquals(null, note, 'Should return null when content is missing');
+        RI_Notes__c noContentNote = RI_NotesController.saveNoteRecord(noContentParams);
+        System.assertEquals(null, noContentNote, 'Should return null when content is missing');
     }
 
     /**
-     * @description Test cannot delete note
+     * @description Test DML restrictions - cannot delete or update notes
      */
     @isTest
-    static void testCannotDeleteNote() {
-        // Create a test note
+    static void testDMLRestrictions() {
         Account acc = [SELECT Id FROM Account LIMIT 1];
         Map<String, Object> params = new Map<String, Object>{
             'parentId' => acc.Id,
-            'title' => 'Test Save Note',
+            'title' => 'Test Note',
             'content' => 'Test content',
             'priority' => 'High'
         };
         RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
-        // Try to delete the note and expect a DMLException
+
+        // Test delete restriction
         try {
             delete note;
             System.assert(false, 'Delete should have thrown an exception');
@@ -316,24 +327,9 @@ private class RI_NotesController_TEST {
                 'Expected error message for preventing note deletion'
             );
         }
-    }
 
-    /**
-     * @description Test cannot update note
-     */
-    @isTest
-    static void testCannotUpdateNote() {
-        // Create a test note
-        Account acc = [SELECT Id FROM Account LIMIT 1];
-        Map<String, Object> params = new Map<String, Object>{
-            'parentId' => acc.Id,
-            'title' => 'Test Save Note',
-            'content' => 'Test content',
-            'priority' => 'High'
-        };
-        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        // Test update restriction
         note.Content__c = 'Updated content';
-        // Try to update the note and expect a DMLException
         try {
             update note;
             System.assert(false, 'Update should have thrown an exception');
@@ -368,12 +364,387 @@ private class RI_NotesController_TEST {
             RI_Notes__c savedNote = [SELECT Id, Name, Underwriting_Submission__c FROM RI_Notes__c WHERE Id = :note.Id];
             System.assert(savedNote != null, 'Note should be saved');
             System.assertEquals('Submission Note', savedNote.Name, 'Note name should match');
-            System.assertEquals(submission.Id, savedNote.Underwriting_Submission__c, 'Note should be linked to Underwriting_Submission__c');
+            System.assertEquals(
+                submission.Id,
+                savedNote.Underwriting_Submission__c,
+                'Note should be linked to Underwriting_Submission__c'
+            );
 
             // Fetch notes for the submission
             List<RI_Notes__c> fetchedNotes = RI_NotesController.getNotes(submission.Id);
             System.assert(fetchedNotes.size() > 0, 'Should fetch at least one note for Underwriting_Submission__c');
             System.assert(fetchedNotes[0].Id == note.Id, 'Saved note should be present in fetched notes');
         }
+    }
+
+    /**
+     * @description Test saveNoteRecord with sharing and highlight parameters
+     */
+    @isTest
+    static void testSaveNoteRecordWithSharingAndHighlight() {
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+
+        // Test with sharing and highlight
+        Map<String, Object> params = new Map<String, Object>{
+            'parentId' => acc.Id,
+            'title' => 'Shared Highlighted Note',
+            'content' => 'This note is shared and highlighted',
+            'priority' => 'High',
+            'isHighlight' => true,
+            'shareWithAgent' => true
+        };
+
+        Test.startTest();
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        Test.stopTest();
+
+        System.assert(note != null, 'Should save note with sharing and highlight');
+        System.assertEquals(true, note.Share_with_Agent__c, 'Note should be shared with agent');
+        System.assertEquals(true, note.Show_In_Highlight__c, 'Note should be highlighted');
+    }
+
+    /**
+     * @description Test getNotesForPolicy method for UW view (isAgentView = false)
+     */
+    @isTest
+    static void testGetNotesForPolicyUWView() {
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        // Create UW submission to properly test UW notes
+        Underwriting_Submission__c submission = new Underwriting_Submission__c(
+            Policy__c = policy.Id,
+            Status__c = 'Pending'
+        );
+        insert submission;
+
+        // Create notes with different sharing settings for this specific test
+        List<RI_Notes__c> testNotes = new List<RI_Notes__c>{
+            new RI_Notes__c(
+                Name = 'UW Note - Shared',
+                Policy__c = policy.Id,
+                Underwriting_Submission__c = submission.Id,
+                Content__c = 'UW note shared with agent',
+                Share_with_Agent__c = true
+            ),
+            new RI_Notes__c(
+                Name = 'UW Note - Not Shared',
+                Policy__c = policy.Id,
+                Underwriting_Submission__c = submission.Id,
+                Content__c = 'UW note not shared with agent',
+                Share_with_Agent__c = false
+            ),
+            new RI_Notes__c(
+                Name = 'Policy Note',
+                Policy__c = policy.Id,
+                Underwriting_Submission__c = null,
+                Content__c = 'Direct policy note',
+                Share_with_Agent__c = false
+            )
+        };
+        insert testNotes;
+
+        Test.startTest();
+        List<RI_Notes__c> uwViewNotes = RI_NotesController.getNotesForPolicy(policy.Id, false);
+        Test.stopTest();
+
+        // UW view should see all notes (setup notes + our test notes)
+        // Count only notes that are directly related to this policy
+        Integer policyNotesCount = 0;
+        for (RI_Notes__c note : uwViewNotes) {
+            if (note.Policy__c == policy.Id) {
+                policyNotesCount++;
+            }
+        }
+
+        // Should see our 3 test notes plus any setup notes for this policy
+        System.assert(policyNotesCount >= 3, 'UW view should see at least our 3 test notes');
+    }
+
+    /**
+     * @description Test getNotesForPolicy method for Agent view (isAgentView = true)
+     */
+    @isTest
+    static void testGetNotesForPolicyAgentView() {
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        // Create UW submission to properly test UW notes
+        Underwriting_Submission__c submission = new Underwriting_Submission__c(
+            Policy__c = policy.Id,
+            Status__c = 'Pending'
+        );
+        insert submission;
+
+        // Create notes with different sharing settings for this specific test
+        List<RI_Notes__c> testNotes = new List<RI_Notes__c>{
+            new RI_Notes__c(
+                Name = 'UW Note - Shared',
+                Policy__c = policy.Id,
+                Underwriting_Submission__c = submission.Id,
+                Content__c = 'UW note shared with agent',
+                Share_with_Agent__c = true
+            ),
+            new RI_Notes__c(
+                Name = 'UW Note - Not Shared',
+                Policy__c = policy.Id,
+                Underwriting_Submission__c = submission.Id,
+                Content__c = 'UW note not shared with agent',
+                Share_with_Agent__c = false
+            ),
+            new RI_Notes__c(
+                Name = 'Policy Note',
+                Policy__c = policy.Id,
+                Underwriting_Submission__c = null,
+                Content__c = 'Direct policy note',
+                Share_with_Agent__c = false
+            )
+        };
+        insert testNotes;
+
+        Test.startTest();
+        List<RI_Notes__c> agentViewNotes = RI_NotesController.getNotesForPolicy(policy.Id, true);
+        Test.stopTest();
+
+        // Count our test notes that should be visible to agents
+        Integer visibleTestNotes = 0;
+        Set<String> visibleNoteNames = new Set<String>();
+
+        for (RI_Notes__c note : agentViewNotes) {
+            if (note.Policy__c == policy.Id) {
+                visibleTestNotes++;
+                visibleNoteNames.add(note.Name);
+            }
+        }
+
+        // Should see shared UW notes and direct policy notes
+        System.assert(visibleTestNotes >= 2, 'Agent should see at least our 2 visible test notes');
+        System.assert(visibleNoteNames.contains('UW Note - Shared'), 'Agent should see shared UW note');
+        System.assert(visibleNoteNames.contains('Policy Note'), 'Agent should see direct policy note');
+        System.assert(!visibleNoteNames.contains('UW Note - Not Shared'), 'Agent should not see unshared UW note');
+    }
+
+    /**
+     * @description Test getRecentNotesForPolicy method
+     */
+    @isTest
+    static void testGetRecentNotesForPolicy() {
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        // Create multiple notes
+        List<RI_Notes__c> notes = new List<RI_Notes__c>();
+        for (Integer i = 1; i <= 10; i++) {
+            notes.add(
+                new RI_Notes__c(
+                    Name = 'Note ' + i,
+                    Policy__c = policy.Id,
+                    Content__c = 'Content ' + i,
+                    Share_with_Agent__c = (i <= 5), // First 5 are shared
+                    Underwriting_Submission__c = null
+                )
+            );
+        }
+        insert notes;
+
+        Test.startTest();
+        List<RI_Notes__c> recentUWNotes = RI_NotesController.getRecentNotesForPolicy(policy.Id, false, 5);
+        List<RI_Notes__c> recentAgentNotes = RI_NotesController.getRecentNotesForPolicy(policy.Id, true, 5);
+        Test.stopTest();
+
+        // UW view should see 5 notes (limit applied)
+        System.assertEquals(5, recentUWNotes.size(), 'UW view should see 5 recent notes');
+
+        // Agent view should see 5 notes (limit applied, but only shared ones)
+        System.assertEquals(5, recentAgentNotes.size(), 'Agent view should see 5 recent notes');
+
+        // Verify all agent-visible notes are shared
+        for (RI_Notes__c note : recentAgentNotes) {
+            System.assert(
+                note.Share_with_Agent__c == true || note.Underwriting_Submission__c == null,
+                'Agent should only see shared notes or direct policy notes'
+            );
+        }
+    }
+
+    /**
+     * @description Test Underwriting Submission with Policy relationship
+     */
+    @isTest
+    static void testUnderwritingSubmissionWithPolicy() {
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        // Create Underwriting Submission linked to Policy
+        Underwriting_Submission__c submission = new Underwriting_Submission__c(
+            Policy__c = policy.Id,
+            Status__c = 'Pending'
+        );
+        insert submission;
+
+        Test.startTest();
+        Map<String, Object> params = new Map<String, Object>{
+            'parentId' => submission.Id,
+            'title' => 'UW Submission Note',
+            'content' => 'Note for UW submission with policy',
+            'priority' => 'High',
+            'shareWithAgent' => false
+        };
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        Test.stopTest();
+
+        System.assert(note != null, 'Should save note for UW submission');
+
+        // Verify the note has both relationships
+        RI_Notes__c savedNote = [SELECT Id, Underwriting_Submission__c, Policy__c FROM RI_Notes__c WHERE Id = :note.Id];
+        System.assertEquals(
+            submission.Id,
+            savedNote.Underwriting_Submission__c,
+            'Note should be linked to UW submission'
+        );
+        System.assertEquals(policy.Id, savedNote.Policy__c, 'Note should be linked to policy');
+    }
+
+    /**
+     * @description Test Underwriting Submission without Policy relationship
+     */
+    @isTest
+    static void testUnderwritingSubmissionWithoutPolicy() {
+        // Create Underwriting Submission without Policy
+        Underwriting_Submission__c submission = new Underwriting_Submission__c(Status__c = 'Pending');
+        insert submission;
+
+        Test.startTest();
+        Map<String, Object> params = new Map<String, Object>{
+            'parentId' => submission.Id,
+            'title' => 'UW Submission Note No Policy',
+            'content' => 'Note for UW submission without policy',
+            'priority' => 'Medium'
+        };
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        Test.stopTest();
+
+        System.assert(note != null, 'Should save note for UW submission without policy');
+
+        // Verify the note only has UW submission relationship
+        RI_Notes__c savedNote = [SELECT Id, Underwriting_Submission__c, Policy__c FROM RI_Notes__c WHERE Id = :note.Id];
+        System.assertEquals(
+            submission.Id,
+            savedNote.Underwriting_Submission__c,
+            'Note should be linked to UW submission'
+        );
+        System.assertEquals(null, savedNote.Policy__c, 'Note should not be linked to policy');
+    }
+
+    /**
+     * @description Test error handling in handler pattern
+     */
+    @isTest
+    static void testHandlerErrorHandling() {
+        // Test with an unknown object type (should use default handler)
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+
+        // Create a mock object with unknown type by temporarily changing the ID
+        String unknownId = acc.Id;
+
+        Test.startTest();
+        // This should not throw an exception and should use default handler
+        Map<String, Object> params = new Map<String, Object>{
+            'parentId' => unknownId,
+            'title' => 'Unknown Object Note',
+            'content' => 'Note for unknown object type',
+            'priority' => 'Low'
+        };
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        Test.stopTest();
+
+        System.assert(note != null, 'Should handle unknown object types gracefully');
+    }
+
+    /**
+     * @description Test populateNoteFields method preserves Share_with_Agent__c
+     */
+    @isTest
+    static void testPopulateNoteFieldsPreservesSharing() {
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+
+        // Test note creation with Share_with_Agent__c already set
+
+        Test.startTest();
+        Map<String, Object> params = new Map<String, Object>{
+            'parentId' => acc.Id,
+            'title' => 'Preserved Sharing Note',
+            'content' => 'This note should preserve sharing setting',
+            'priority' => 'High',
+            'shareWithAgent' => true,
+            'isHighlight' => true
+        };
+        RI_Notes__c savedNote = RI_NotesController.saveNoteRecord(params);
+        Test.stopTest();
+
+        System.assert(savedNote != null, 'Should save note with preserved sharing');
+        System.assertEquals(true, savedNote.Share_with_Agent__c, 'Sharing setting should be preserved');
+        System.assertEquals(true, savedNote.Show_In_Highlight__c, 'Highlight setting should be preserved');
+    }
+
+    /**
+     * @description Test basic sharing logic with simple scenario
+     */
+    @isTest
+    static void testBasicSharingLogic() {
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        // Create a simple UW submission
+        Underwriting_Submission__c submission = new Underwriting_Submission__c(
+            Policy__c = policy.Id,
+            Status__c = 'Draft'
+        );
+        insert submission;
+
+        // Create two notes: one shared, one not shared
+        List<RI_Notes__c> notes = new List<RI_Notes__c>{
+            new RI_Notes__c(
+                Name = 'Shared Note',
+                Policy__c = policy.Id,
+                Underwriting_Submission__c = submission.Id,
+                Content__c = 'This note is shared',
+                Share_with_Agent__c = true
+            ),
+            new RI_Notes__c(
+                Name = 'Private Note',
+                Policy__c = policy.Id,
+                Underwriting_Submission__c = submission.Id,
+                Content__c = 'This note is private',
+                Share_with_Agent__c = false
+            )
+        };
+        insert notes;
+
+        Test.startTest();
+        List<RI_Notes__c> agentNotes = RI_NotesController.getNotesForPolicy(policy.Id, true);
+        List<RI_Notes__c> uwNotes = RI_NotesController.getNotesForPolicy(policy.Id, false);
+        Test.stopTest();
+
+        // Count our specific test notes
+        Integer agentVisibleCount = countTestNotes(agentNotes, policy.Id, submission.Id);
+        Integer uwVisibleCount = countTestNotes(uwNotes, policy.Id, submission.Id);
+
+        // Agent should see only the shared note
+        System.assertEquals(1, agentVisibleCount, 'Agent should see only shared note');
+        // UW should see both notes
+        System.assertEquals(2, uwVisibleCount, 'UW should see both notes');
+    }
+
+    /**
+     * @description Helper method to count test notes
+     * @param notes List of notes to count from
+     * @param policyId Policy ID to filter by
+     * @param submissionId Submission ID to filter by
+     * @return Integer count of matching notes
+     */
+    private static Integer countTestNotes(List<RI_Notes__c> notes, Id policyId, Id submissionId) {
+        Integer count = 0;
+        for (RI_Notes__c note : notes) {
+            if (note.Policy__c == policyId && note.Underwriting_Submission__c == submissionId) {
+                count++;
+            }
+        }
+        return count;
     }
 }

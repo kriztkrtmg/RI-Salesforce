@@ -116,9 +116,14 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                     fieldPath: "VRNA__Issuing_Carrier__c",
                     operator: "eq",
                     value: true
+                },
+                {
+                    fieldPath: "Is_test_Carrier__c",
+                    operator: "eq",
+                    value: false
                 }
             ],
-            filterLogic: "1 AND 2"
+            filterLogic: "1 AND 2 AND 3"
         }
     };
 
@@ -134,9 +139,14 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                     fieldPath: "VRNA__Billing_Company__c",
                     operator: "eq",
                     value: true
+                },
+                {
+                    fieldPath: "Is_test_Carrier__c",
+                    operator: "eq",
+                    value: false
                 }
             ],
-            filterLogic: "1 AND 2"
+            filterLogic: "1 AND 2 AND 3"
         };
     }
 
@@ -460,10 +470,14 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     }
 
     handleBackClick() {
-        // Dispatch back click event to parent
-        this.dispatchEvent(new CustomEvent('backclick', {
-            detail: {}
-        }));
+        try {
+            // Dispatch back click event to parent
+            this.dispatchEvent(new CustomEvent('backclick', {
+                detail: {}
+            }));
+        } catch (error) {
+            console.error('Error in handleBackClick:', error);
+        }
     }
 
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })

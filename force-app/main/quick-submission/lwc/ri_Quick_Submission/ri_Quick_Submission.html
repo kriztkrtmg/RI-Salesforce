@@ -2,8 +2,8 @@
   @description       : Master LWC for Quick Submission
   @author            : Naabin Shrestha
   @group             : Quick Submission
-  @last modified on  : 09-11-2025
-  @last modified by  : Arijeet
+  @last modified on  : 09-22-2025
+  @last modified by  : Sankalpa KC
 -->
 <template>
     <template if:true={hasBetaPermission}>
@@ -58,6 +58,8 @@
                                 onshowtoast={handleShowToast}
                                 onduplicatedata={handleDuplicateData}
                                 onaccountdeselected={handleAccountDeselected}
+                                onaccountselected={handleAccountSelectedInCAO}
+                                onlobselected={handleLOBSelected}
                                 preselected-account-id={preselectedAccountId}
                                 preselected-account={preselectedAccount}
                                 preselected-policy-id={preselectedPolicyId}
@@ -66,9 +68,17 @@
                                 onbackclick={handleBackClick}
                             ></c-ri-_-quick-submission-cao-controller>
                         </template>
-
-                        <template if:true={shouldShowDuplicateCheck}>
-                            <div class="form-right">
+                        <template if:true={shouldShowUploadComponents}>
+                            <template if:false={shouldShowDuplicateCheck}>
+                                <div class="docuparser-upload-container">
+                                    <c-ri-_-policy-upload-and-preview
+                                        onprefill={handlePrefill}
+                                        onaccountselect={handleAccountSelect}
+                                        onclearformdata={handleClearFormData}
+                                    ></c-ri-_-policy-upload-and-preview>
+                                </div>
+                            </template>
+                            <template if:true={shouldShowDuplicateCheck}>
                                 <c-ri-_-duplicate-account-check
                                     has-duplicate={hasDuplicate}
                                     duplicate-account={duplicateAccount}
@@ -76,7 +86,7 @@
                                     has-used-existing-account={hasUsedExistingAccount}
                                     onopenaccountselection={handleOpenAccountSelection}
                                 ></c-ri-_-duplicate-account-check>
-                            </div>
+                            </template>
                         </template>
                     </div>
                     <!-- Step 2: Billing -->

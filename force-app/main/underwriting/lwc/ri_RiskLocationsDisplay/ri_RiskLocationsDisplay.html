@@ -1,0 +1,128 @@
+<!--
+  @description Component to display risk locations in a tabular format
+  @author Sumee
+-->
+<template>
+    <!-- Loading State -->
+    <template if:true={isLoading}>
+        <div class="slds-card slds-m-top_medium">
+            <div class="slds-card__header slds-grid">
+                <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                    <div class="slds-media__figure">
+                        <lightning-icon icon-name="utility:location" size="small"></lightning-icon>
+                    </div>
+                    <div class="slds-media__body">
+                        <h2 class="slds-card__header-title">
+                            <span>Additional Risk Locations</span>
+                        </h2>
+                    </div>
+                </header>
+            </div>
+            <div class="slds-card__body slds-card__body_inner">
+                <div class="slds-text-align_center slds-p-around_medium">
+                    <lightning-spinner alternative-text="Loading risk locations..." size="small"></lightning-spinner>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Error State -->
+    <template if:true={error}>
+        <div class="slds-card slds-m-top_medium">
+            <div class="slds-card__header slds-grid">
+                <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                    <div class="slds-media__figure">
+                        <lightning-icon icon-name="utility:error" size="small"></lightning-icon>
+                    </div>
+                    <div class="slds-media__body">
+                        <h2 class="slds-card__header-title">
+                            <span>Additional Risk Locations</span>
+                        </h2>
+                    </div>
+                </header>
+            </div>
+            <div class="slds-card__body slds-card__body_inner">
+                <div class="slds-text-align_center slds-p-around_medium">
+                    <p class="slds-text-color_error">Error loading risk locations: {error.body.message}</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Data State - Has Risk Locations -->
+    <template if:true={hasRiskLocations}>
+        <div class="slds-card slds-m-top_medium">
+            <div class="slds-card__header slds-grid">
+                <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                    <div class="slds-media__figure">
+                        <lightning-icon icon-name="utility:location" size="small"></lightning-icon>
+                    </div>
+                    <div class="slds-media__body">
+                        <h2 class="slds-card__header-title">
+                            <span>Additional Risk Locations</span>
+                        </h2>
+                    </div>
+                </header>
+            </div>
+            <div class="slds-card__body slds-card__body_inner">
+                <div class="slds-table_container">
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th class="slds-text-title_caps" scope="col">
+                                    <div class="slds-truncate" title="Risk Location">Risk Location</div>
+                                </th>
+                                <th class="slds-text-title_caps" scope="col">
+                                    <div class="slds-truncate" title="Full Address">Full Address</div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={riskLocations} for:item="location" for:index="index">
+                                <tr key={location.id} class="slds-hint-parent">
+                                    <td data-label="Risk Location">
+                                        <div class="slds-truncate" title="Risk Location {location.locationNumber}">
+                                            Risk Location {location.locationNumber}
+                                        </div>
+                                    </td>
+                                    <td data-label="Full Address">
+                                        <div class="slds-truncate" title={location.fullAddress}>
+                                            {location.fullAddress}
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </template>
+    
+    <!-- Data State - No Risk Locations -->
+    <template if:false={hasRiskLocations}>
+        <template if:false={isLoading}>
+            <template if:false={error}>
+                <div class="slds-card slds-m-top_medium">
+                    <div class="slds-card__header slds-grid">
+                        <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="utility:location" size="small"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <h2 class="slds-card__header-title">
+                                    <span>Additional Risk Locations</span>
+                                </h2>
+                            </div>
+                        </header>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-text-align_center slds-p-around_medium">
+                            <p class="slds-text-color_weak">No additional risk locations found.</p>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </template>
+    </template>
+</template>

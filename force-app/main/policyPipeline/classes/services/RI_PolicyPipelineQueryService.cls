@@ -11,7 +11,6 @@ public with sharing class RI_PolicyPipelineQueryService {
     private static final String USER_PROFILE_NAME = RI_Utils.getUserProfileName();
     private static final List<String> RECORD_TYPES = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
     private static final List<String> VALID_TAG_TYPES = RI_PolicyPipelineConstants.VALID_TAG_TYPES;
-    private static final List<String> VALID_LOBS = RI_PolicyPipelineConstants.VALID_LOBS;
     private static final List<String> VALID_STATUSES = RI_PolicyPipelineConstants.VALID_STATUSES;
     /**
      * @description Builds and executes a query for policy pipeline data
@@ -20,9 +19,8 @@ public with sharing class RI_PolicyPipelineQueryService {
      */
     public static List<VRNA__Policy__c> queryPolicies(RI_PolicyPipelineExtractorDto params) {
         // Set up the parameters
-        // Filter for tags, lobs, and statuses
+        // Filter for tags and statuses
         Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredValues(params.tagFilter, VALID_TAG_TYPES);
-        Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, VALID_LOBS);
         Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
         // Get the limit and offset size
         Integer limitSize = params.limitSize;
@@ -36,8 +34,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :RECORD_TYPES ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
-            'AND Tag__c IN :filteredTags ' +
-            'AND VRNA__Department__c IN :filteredLobs ';
+            'AND Tag__c IN :filteredTags ';
 
         if (!hasAllDataAccess()) {
             queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
@@ -48,6 +45,12 @@ public with sharing class RI_PolicyPipelineQueryService {
             params.initialPremiumMaximumFilter
         );
         queryStr += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
+
+        // Add new filter conditions
+        List<String> additionalConditions = RI_PolicyPipelineFilterBuilder.buildFilterConditions(params);
+        if (!additionalConditions.isEmpty()) {
+            queryStr += ' AND ' + String.join(additionalConditions, ' AND ');
+        }
 
         // Use the shared sorting utility for consistent secondary sorting
         queryStr +=
@@ -74,9 +77,8 @@ public with sharing class RI_PolicyPipelineQueryService {
      */
     public static Integer countPolicies(RI_PolicyPipelineExtractorDto params) {
         // Set up the parameters
-        // Filter for tags, lobs, and statuses
+        // Filter for tags and statuses
         Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredValues(params.tagFilter, VALID_TAG_TYPES);
-        Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, VALID_LOBS);
         Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
 
         String queryStr =
@@ -85,8 +87,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :RECORD_TYPES ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
-            'AND Tag__c IN :filteredTags ' +
-            'AND VRNA__Department__c IN :filteredLobs ';
+            'AND Tag__c IN :filteredTags ';
 
         if (!hasAllDataAccess()) {
             queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
@@ -98,6 +99,12 @@ public with sharing class RI_PolicyPipelineQueryService {
             params.initialPremiumMaximumFilter
         );
         queryStr += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
+
+        // Add new filter conditions
+        List<String> additionalConditions = RI_PolicyPipelineFilterBuilder.buildFilterConditions(params);
+        if (!additionalConditions.isEmpty()) {
+            queryStr += ' AND ' + String.join(additionalConditions, ' AND ');
+        }
 
         // Execute the query
         return Database.countQuery(queryStr);
@@ -112,7 +119,6 @@ public with sharing class RI_PolicyPipelineQueryService {
         String whereClause =
             'RecordType.DeveloperName IN :RECORD_TYPES ' +
             'AND VRNA__Status__c IN :VALID_STATUSES ' +
-            'AND VRNA__Department__c IN :VALID_LOBS ' +
             'AND Tag__c IN :VALID_TAG_TYPES ' +
             'AND CCV_Policy__c = false ';
 
@@ -125,15 +131,21 @@ public with sharing class RI_PolicyPipelineQueryService {
             'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium, Count(Id) totalOpportunities FROM VRNA__Policy__c WHERE ' +
             whereClause;
         AggregateResult totalPremium = Database.query(totalPremiumQuery);
-        Decimal totalPremiumAmount = (Decimal) totalPremium.get('totalPremium') ?? 0;
-        Integer totalOpportunities = (Integer) totalPremium.get('totalOpportunities') ?? 0;
+        Decimal totalPremiumAmount = (Decimal) totalPremium.get('totalPremium');
+        if (totalPremiumAmount == null) {
+            totalPremiumAmount = 0;
+        }
+        Integer totalOpportunities = (Integer) totalPremium.get('totalOpportunities');
+        if (totalOpportunities == null) {
+            totalOpportunities = 0;
+        }
         // Query for tag counts
         String tagCountsQuery = 'SELECT Tag__c FROM VRNA__Policy__c WHERE ' + whereClause;
         List<VRNA__Policy__c> tagResults = Database.query(tagCountsQuery);
         Map<String, Integer> tagCounts = RI_PolicyPipelineUtils.getTagCounts(tagResults, VALID_TAG_TYPES);
 
         return new Map<String, Object>{
-            'totalPremium' => totalPremiumAmount?.setScale(2) ?? 0,
+            'totalPremium' => totalPremiumAmount != null ? totalPremiumAmount.setScale(2) : 0,
             'totalOpportunities' => totalOpportunities,
             'tagCounts' => tagCounts
         };

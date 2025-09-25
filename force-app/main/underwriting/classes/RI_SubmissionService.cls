@@ -10,14 +10,21 @@ public with sharing class RI_SubmissionService {
      * @return The ID of the created submission record.
      */
     public static Id createSubmission(SubmissionRequest request) {
+        if (request == null || request.policy == null || request.data == null) {
+            throw new RI_SubmitToUnderwriterException('Invalid request: policy and data are required');
+        }
+
         validateCreateAccess();
 
         try {
             User user = fetchCurrentUser();
             Id queueId = fetchUnderwritersQueueId();
 
-            updateAccount(request.data, request.policy.VRNA__Account__c);
+            if (request.policy.VRNA__Account__c != null) {
+                updateAccount(request.data, request.policy.VRNA__Account__c);
+            }
             updatePolicy(request.policy, request.data);
+            RI_SubmissionServiceHelper.createRiskLocationRecords(request.policy, request.data);
 
             SubmissionData submissionData = createSubmissionData(request.policy, request.data, user, queueId);
             return createSubmissionRecord(submissionData);
@@ -35,7 +42,9 @@ public with sharing class RI_SubmissionService {
             !Schema.sObjectType.Group.isAccessible() ||
             !Schema.sObjectType.Account.isUpdateable() ||
             !Schema.sObjectType.User.isAccessible() ||
-            !Schema.sObjectType.VRNA__Policy__c.isUpdateable()
+            !Schema.sObjectType.VRNA__Policy__c.isUpdateable() ||
+            !Schema.sObjectType.Property__c.isCreateable() ||
+            !Schema.sObjectType.VRNA__PL_Schedule__c.isCreateable()
         ) {
             throw new RI_SubmitToUnderwriterException('Insufficient access to create Underwriting Submission');
         }
@@ -83,7 +92,7 @@ public with sharing class RI_SubmissionService {
     private static Id createSubmissionRecord(SubmissionData submissionData) {
         Underwriting_Submission__c underwriterSubmission = new Underwriting_Submission__c(
             Policy__c = submissionData.policyId,
-            Reason_for_Submitting_to_Underwriter__c = submissionData.submissionReason,
+            Submission_Reason__c = submissionData.submissionReason,
             Coverage_and_Limits_Details__c = submissionData.coverageLimits,
             Account__c = submissionData.accountId,
             Status__c = 'Unclaimed',

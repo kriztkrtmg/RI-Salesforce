@@ -196,6 +196,21 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             category: 'Tier',
             color: tierColors['Silver'].bg,
             textColor: tierColors['Silver'].text
+        },
+        // Paymode Filters
+        {
+            label: 'Autopay',
+            value: 'Autopay',
+            category: 'Paymode',
+            color: stageColors['Renewal Prep'].bg,
+            textColor: stageColors['Renewal Prep'].text
+        },
+        {
+            label: 'Manual',
+            value: 'Manual',
+            category: 'Paymode',
+            color: stageColors['Policy Review'].bg,
+            textColor: stageColors['Policy Review'].text
         }
     ];
 
