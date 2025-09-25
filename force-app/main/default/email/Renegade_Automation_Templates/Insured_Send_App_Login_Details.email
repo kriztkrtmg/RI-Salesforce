@@ -148,15 +148,13 @@
                                        </tr>
                                        <tr>
                                           <td align="left" style="font-size:0px;padding:10px 25px;padding-top:26px;word-break:break-word;">
-                                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">We're thrilled to introduce you to the <strong>Customer Portal</strong>, your one-stop solution for managing your insurance needs effortlessly. Your account access is ready, and we can't wait for you to explore all the features.</div>
+                                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">We’re excited to introduce you to the <strong>Customer Portal</strong>, your very own online space to view and manage all your insurance in one place. Your account is ready, and you can start using it right away.</div>
                                           </td>
                                        </tr>
                                        <tr>
                                           <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
                                              <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                <strong>Start Here:</strong>
-                                                <br />
-                                                Click the button below to log in and manage your insurance policies:
+                                                <strong>Get Started:</strong>
                                                 <p class="email-text" style="text-align: center;">
                                                    <a href="{!relatedTo.Insured_App_Link__c}" class="email-button"
                                                       style="color: white; background-color: #234d80; text-decoration: none; font-weight: bold;">
@@ -169,13 +167,13 @@
                                        <tr>
                                           <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
                                              <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                <strong>Here's What You Can Do:</strong>
+                                                <strong>Once you log in, you can:</strong>
                                                 <ul style="margin-top: 2px;">
-                                                   <li><strong>View Your Policies: </strong>Stay informed with a quick overview of your active and expired policies right on your dashboard.
+                                                   <li><strong>View Your Coverage:</strong> See details of your active, past, or pending policies all in one place.
                                                    </li>
-                                                   <li><strong>Submit Requests: </strong>Need assistance? Easily submit service requests and let us handle the rest.
+                                                   <li><strong>Request Help:</strong> Need assistance? Send us a request and we’ll take care of it
                                                    </li>
-                                                   <li><strong>Track Your Requests: </strong>Monitor the progress of your requests with real-time updates.
+                                                   <li><strong>Track Progress:</strong> Follow the status of your requests with real-time updates.
                                                    </li>
                                                 </ul>
                                              </div>
