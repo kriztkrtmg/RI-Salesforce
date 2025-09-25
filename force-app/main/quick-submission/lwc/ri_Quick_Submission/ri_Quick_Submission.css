@@ -180,10 +180,9 @@
 
 /* Scrollable Content Container */
 .scrollable-content {
-    max-height: calc(100vh - 120px); /* Reduced constraint to allow more space */
-    /* overflow-y: auto; */
     background: #f8f9fa;
     border-radius: 0.25rem;
+    padding: 0.25rem;
 }
 
 /* Step Content */
