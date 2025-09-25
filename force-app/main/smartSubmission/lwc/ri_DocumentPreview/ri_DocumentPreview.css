@@ -414,27 +414,8 @@
         0 0 20px rgba(23, 150, 255, 0.8),
         0 0 40px rgba(23, 150, 255, 0.4),
         0 0 60px rgba(23, 150, 255, 0.2);
-    animation: scanner-bidirectional 4s ease-in-out infinite;
+    animation: scanner-bidirectional 3s ease-in infinite;
     z-index: 1;
-}
-
-/* Wave trail effect */
-.scanner .scanner-wave {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 15px;
-    background: linear-gradient(90deg, 
-        transparent 0%, 
-        rgba(23, 150, 255, 0.1) 30%, 
-        rgba(23, 150, 255, 0.2) 50%, 
-        rgba(23, 150, 255, 0.1) 70%, 
-        transparent 100%
-    );
-    animation: scanner-wave-trail 4s ease-in-out infinite;
-    z-index: 0;
 }
 
 .scanning-text {
@@ -449,52 +430,13 @@
         top: 0;
         opacity: 1;
     }
-    25% {
-        top: 25%;
-        opacity: 1;
-    }
     50% {
         top: 100%;
-        opacity: 1;
-    }
-    75% {
-        top: 75%;
         opacity: 1;
     }
     100% {
         top: 0;
         opacity: 1;
-    }
-}
-
-@keyframes scanner-wave-trail {
-    0% {
-        top: -20px;
-        opacity: 0;
-    }
-    10% {
-        top: 0;
-        opacity: 0.3;
-    }
-    25% {
-        top: 25%;
-        opacity: 0.2;
-    }
-    50% {
-        top: 100%;
-        opacity: 0.3;
-    }
-    75% {
-        top: 75%;
-        opacity: 0.2;
-    }
-    90% {
-        top: 0;
-        opacity: 0.3;
-    }
-    100% {
-        top: -20px;
-        opacity: 0;
     }
 }
 
