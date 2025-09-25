@@ -74,7 +74,7 @@ export default class QuoteQuestion extends LightningElement {
                 let answer = this._question.answer;
                 this.currentAnswerHasValidationMessageMap.set(answer, true);
             }
-                this._fireEvents({isInitial: true});
+                this._fireEvents();
             }
         }
     }
@@ -300,8 +300,7 @@ export default class QuoteQuestion extends LightningElement {
         }
     }
 
-    _fireEvents(opts){
-        const isInitial = opts && opts.isInitial === true;
+    _fireEvents(){
         if (this._question.hasFollowUp) {
             //This is pretty hacky, but if a question has a ton of choices
             //locker service has to bundle all of that up, so just remove them.
@@ -314,8 +313,7 @@ export default class QuoteQuestion extends LightningElement {
                 new CustomEvent("followup", {
                     detail: {
                         question: this._question,
-                        hasValidationMessage: followUpsForAssociatedAnswerHasValidationMessage,
-                        isInitial: isInitial
+                        hasValidationMessage: followUpsForAssociatedAnswerHasValidationMessage
                     }
                 })
             );
