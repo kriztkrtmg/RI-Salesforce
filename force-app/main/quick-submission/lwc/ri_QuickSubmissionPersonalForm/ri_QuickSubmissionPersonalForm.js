@@ -325,6 +325,7 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             invalidFormElementName = 'state';
             missingFields.push("State");
             this.showErrorMessage("state", "State must be exactly 2 letters code");
+            this.showToast("Error", `State must be exactly 2 letters code`, "error");
         }
         if (!this.accountData.address.postalCode) {
             invalidFormElementName = 'postalCode';
