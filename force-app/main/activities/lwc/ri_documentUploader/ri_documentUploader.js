@@ -372,6 +372,11 @@ export default class RiDocumentUploader extends LightningElement {
 
     handleShareWithAgentToggle(event) {
         this.shareDocumentWithAgent = event.target.checked;
+        
+        // Automatically check E&O when sharing with agent
+        if (this.shareDocumentWithAgent) {
+            this.isErrorAndOmissionChecked = true;
+        }
     }
 
     handleCreateEvent(fileName, documentId) {
