@@ -1,0 +1,38 @@
+.premium-cell {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.premium-amount {
+    font-weight: 500;
+    color: #181818;
+}
+
+.premium-change {
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.premium-change.positive {
+    color: #2e844a; /* Green for positive changes */
+}
+
+.premium-change.negative {
+    color: #ea001e; /* Red for negative changes */
+}
+
+.premium-change.neutral {
+    color: #706e6b; /* Gray for no change */
+}
+
+.premium-change.na {
+    color: #706e6b; /* Gray for N/A values */
+    font-style: italic;
+}
+
+.premium-amount.na {
+    color: #706e6b; /* Gray for N/A values */
+    font-style: italic;
+}

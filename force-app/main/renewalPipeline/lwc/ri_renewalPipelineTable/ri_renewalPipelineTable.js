@@ -79,7 +79,6 @@ export default class RenewalPipelineTable extends LightningElement {
                 label: 'Tag',
                 fieldName: 'tagValue',
                 type: 'customTag',
-                initialWidth: 170,
                 sortable: true,
                 typeAttributes: {
                     tagValue: { fieldName: 'tagValue' }
@@ -90,7 +89,6 @@ export default class RenewalPipelineTable extends LightningElement {
                 label: 'Status',
                 fieldName: 'VRNA__Status__c',
                 type: 'customStage',
-                initialWidth: 170,
                 sortable: true,
                 typeAttributes: {
                     stageValue: { fieldName: 'VRNA__Status__c' }
@@ -102,39 +100,28 @@ export default class RenewalPipelineTable extends LightningElement {
                 fieldName: 'policyLink',
                 type: 'url',
                 wrapText: true,
-                initialWidth: 200,
                 sortable: true,
                 typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
             },
-            { label: 'Producer', fieldName: 'primaryProducer', type: 'text', initialWidth: 150 },
-            { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true, initialWidth: 120 },
+            { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
+            { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
             {
-                label: 'Pay Mode', fieldName: 'payMode', type: 'text', sortable: true, initialWidth: 110
-            },
-            {
-                label: 'Renewal Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, cellAttributes: {
-                    alignment: 'left'
-                }, initialWidth: 140
-            },
-            {
-                label: 'Premium Increase',
-                fieldName: 'premiumIncrease',
-                type: 'percent',
-                cellAttributes: {
-                    alignment: 'left'
-                },
+                label: 'Renewal Premium',
+                fieldName: 'premiumAmount',
+                type: 'premiumCell',
+                sortable: true,
                 typeAttributes: {
-                    minimumFractionDigits: 0, // Optional: set to 0, 1, 2, etc.
-                    maximumFractionDigits: 0  // Optional
-                },
-                initialWidth: 130
+                    premiumAmount: { fieldName: 'premiumAmount' },
+                    premiumChange: { fieldName: 'premiumChange' },
+                    changeClass: { fieldName: 'changeClass' },
+                    premiumAmountClass: { fieldName: 'premiumAmountClass' }
+                }
             },
             {
                 label: 'Risk Flags',
                 fieldName: 'priorRiskFlags',
                 type: 'text',
-                wrapText: true,
-                initialWidth: 90
+                wrapText: true
             },
             {
                 label: 'Carrier',
@@ -146,8 +133,7 @@ export default class RenewalPipelineTable extends LightningElement {
                     carrierDisplay: { fieldName: 'carrierDisplay' },
                     policyNumber: { fieldName: 'policyNumber' } // Pass policy number
                 },
-                wrapText: true,
-                initialWidth: 180
+                wrapText: true
             },
             {
                 label: 'Summary',
@@ -155,7 +141,6 @@ export default class RenewalPipelineTable extends LightningElement {
                 type: 'policySummaryCell',
                 hideDefaultActions: true,
                 wrapText: true,
-                initialWidth: 90,
                 typeAttributes: {
                     policySummary: { fieldName: 'policySummary' },
                     renewalSummary: { fieldName: 'comparisonSummary' },
@@ -166,7 +151,6 @@ export default class RenewalPipelineTable extends LightningElement {
                 label: 'Activities',
                 fieldName: 'communication',
                 type: 'communicationButton',
-                initialWidth: 100,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' }
@@ -177,7 +161,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 fieldName: "nextBestActions",
                 type: "nextActionCell",
                 wrapText: true,
-                initialWidth: 220,
+                initialWidth: 210,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' },
@@ -190,10 +174,65 @@ export default class RenewalPipelineTable extends LightningElement {
     get processedPolicies() {
         if (!this.policies) return [];
 
-        const processed = this.policies.map(policy => ({
-            ...policy,
-            nextBestActions: this.getNextBestActions(policy.VRNA__Status__c)
-        }));
+        const processed = this.policies.map(policy => {
+            // Format premium display
+            const premiumAmount = policy.VRNA__Initial_Premium_Amount__c; // Renewal premium
+            const premiumIncrease = policy.premiumIncrease;
+
+            let formattedPremium = '';
+            let formattedChange = '';
+            let changeClass = 'neutral';
+            let premiumAmountClass = '';
+
+            // Handle renewal premium (new value)
+            if (premiumAmount !== null && premiumAmount !== undefined && premiumAmount !== 0) {
+                formattedPremium = new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(premiumAmount);
+                premiumAmountClass = '';
+
+                // Handle premium increase calculation only if we have a valid premium amount
+                if (premiumIncrease !== null && premiumIncrease !== undefined) {
+                    // Convert string back to number if needed, then to percentage
+                    const changeValue = parseFloat(premiumIncrease) * 100; // Convert to percentage
+                    const sign = changeValue >= 0 ? '+' : '';
+                    formattedChange = `(${sign}${changeValue.toFixed(0)}%)`;
+
+                    if (changeValue > 0) {
+                        changeClass = 'positive';
+                    } else if (changeValue < 0) {
+                        changeClass = 'negative';
+                    } else {
+                        changeClass = 'neutral';
+                    }
+                } else {
+                    // If we can't calculate the increase, show N/A
+                    formattedChange = '(N/A)';
+                    changeClass = 'na';
+                }
+            } else {
+                // If premium amount is missing, show just N/A (no percentage)
+                formattedPremium = 'N/A';
+                premiumAmountClass = 'na';
+                formattedChange = ''; // Empty string instead of (N/A)
+                changeClass = 'na';
+            }
+
+            const result = {
+                ...policy,
+                nextBestActions: this.getNextBestActions(policy.VRNA__Status__c),
+                premiumDisplay: 'premium-cell', // This is required for the custom cell to work
+                premiumAmount: formattedPremium,
+                premiumChange: formattedChange,
+                changeClass: changeClass,
+                premiumAmountClass: premiumAmountClass
+            };
+
+            return result;
+        });
 
         return processed;
     }

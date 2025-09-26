@@ -13,6 +13,7 @@ import nextActionCell from './ri_nextActionCell.html';
 import customStage from './ri_customStage.html';
 import carrierLink from './ri_carrierLink.html';
 import communicationCell from './ri_communicationCell.html';
+import premiumCell from './ri_premiumCell.html';
 
 export default class RI_RenewalPipelineDatatable extends LightningDatatable {
     static get customTypes() {
@@ -60,6 +61,16 @@ export default class RI_RenewalPipelineDatatable extends LightningDatatable {
                     'carrierPortalUrl',
                     'carrierDisplay',
                     'policyNumber'
+                ]
+            },
+            premiumCell: {
+                template: premiumCell,
+                standardCellLayout: true,
+                typeAttributes: [
+                    'premiumAmount',
+                    'premiumChange',
+                    'changeClass',
+                    'premiumAmountClass'
                 ]
             }
         };
