@@ -1,9 +1,9 @@
 /**
  * @description       : Table component for the Renewal Pipeline
  * @author            : Sumee
- * @group             : 
- * @last modified on  : 09-24-2025
- * @last modified by  : Ranjan Koirala
+ * @group             :
+ * @last modified on  : 09-26-2025
+ * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
@@ -20,7 +20,8 @@ export default class RenewalPipelineTable extends LightningElement {
         renew: false,
         markAsLost: false,
         renewalPrep: false,
-        productOfferings: false
+        productOfferings: false,
+        communication: false
     };
     @track actionRow;
     @track selectedPolicies = [];
@@ -28,17 +29,17 @@ export default class RenewalPipelineTable extends LightningElement {
 
     @track sortBy;
     @track sortDirection;
-    
+
     @api
     resetSortState() {
         this.sortBy = '';
         this.sortDirection = 'asc';
     }
-    
+
     get tableHeightStyle() {
         return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 550px)'}; position: relative;`;
     }
-    
+
     get actionMap() {
         return {
             'Renewal Prep': [
@@ -97,27 +98,18 @@ export default class RenewalPipelineTable extends LightningElement {
                 hideDefaultActions: true
             },
             {
-                label: 'Account',
-                fieldName: 'accountLink',
-                type: 'url',
-                initialWidth: 250,
-                wrapText: true,
-                sortable: true,
-                typeAttributes: { label: { fieldName: 'accountName' }, target: '_self' }
-            },
-            {
                 label: 'Policy',
                 fieldName: 'policyLink',
                 type: 'url',
                 wrapText: true,
-                initialWidth: 250,
+                initialWidth: 200,
                 sortable: true,
                 typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
             },
             { label: 'Producer', fieldName: 'primaryProducer', type: 'text', initialWidth: 150 },
             { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true, initialWidth: 120 },
             {
-                label: 'Paymode', fieldName: 'payMode', type: 'text', sortable: true, initialWidth: 100
+                label: 'Pay Mode', fieldName: 'payMode', type: 'text', sortable: true, initialWidth: 110
             },
             {
                 label: 'Renewal Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, cellAttributes: {
@@ -142,7 +134,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 fieldName: 'priorRiskFlags',
                 type: 'text',
                 wrapText: true,
-                initialWidth: 280
+                initialWidth: 90
             },
             {
                 label: 'Carrier',
@@ -155,7 +147,7 @@ export default class RenewalPipelineTable extends LightningElement {
                     policyNumber: { fieldName: 'policyNumber' } // Pass policy number
                 },
                 wrapText: true,
-                initialWidth: 200
+                initialWidth: 180
             },
             {
                 label: 'Summary',
@@ -163,7 +155,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 type: 'policySummaryCell',
                 hideDefaultActions: true,
                 wrapText: true,
-                initialWidth: 300,
+                initialWidth: 90,
                 typeAttributes: {
                     policySummary: { fieldName: 'policySummary' },
                     renewalSummary: { fieldName: 'comparisonSummary' },
@@ -171,10 +163,10 @@ export default class RenewalPipelineTable extends LightningElement {
                 }
             },
             {
-                label: 'Quick Action',
-                fieldName: 'quickAction',
-                type: 'quickActionCell',
-                initialWidth: 170,
+                label: 'Activities',
+                fieldName: 'communication',
+                type: 'communicationButton',
+                initialWidth: 100,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' }
@@ -230,6 +222,9 @@ export default class RenewalPipelineTable extends LightningElement {
                 break;
             case 'markaslost':
                 this.handleOpenMarkAsLostModal();
+                break;
+            case 'communication':
+                this.handleOpenCommunicationModal();
                 break;
         }
     }
@@ -291,6 +286,16 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseRenewalPrepModal() {
         this.modals.renewalPrep = false;
+        this.refreshTable();
+    }
+
+    handleOpenCommunicationModal() {
+        this.modals.communication = true;
+        logInteraction({ actionName: 'Communication Button', apiPath: 'Renewal_Pipeline', description: 'Communication button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseCommunicationModal() {
+        this.modals.communication = false;
         this.refreshTable();
     }
 
@@ -375,7 +380,7 @@ export default class RenewalPipelineTable extends LightningElement {
      */
     handleSort(event) {
         const { fieldName, sortDirection } = event.detail;
-        
+
         // Map field names to actual database field names for server-side sorting
         const fieldMapping = {
             'tagValue': 'Renewal_Stage__c',
@@ -385,9 +390,9 @@ export default class RenewalPipelineTable extends LightningElement {
             'priorExpiredPolicyPremium': 'VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c',
             'carrierDisplay': 'VRNA__Billing_Company__r.Name',
         };
-        
+
         const mappedField = fieldMapping[fieldName] || fieldName;
-        
+
         this.sortBy = fieldName;
         this.sortDirection = sortDirection;
         // Dispatch sort event to parent component
