@@ -4732,7 +4732,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Carrier_Attribute__c.Accepting_Appointments__c</field>
+        <field>Carrier_Attribute__c.Accepting_Appointment__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
