@@ -1,9 +1,9 @@
 /**
  * @description       : Cancellation Pipeline Table
  * @author            : Sumee
- * @group             : 
- * @last modified on  : 09-23-2025
- * @last modified by  : Ranjan Koirala
+ * @group             :
+ * @last modified on  : 09-27-2025
+ * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -23,30 +23,19 @@ const COLUMNS = [
         label: 'Tag',
         fieldName: 'tag',
         type: 'customTag',
-        initialWidth: 170,
         sortable: true,
         typeAttributes: {
             tagValue: { fieldName: 'tag' }
         }
     },
-    { 
-        label: 'Status', 
-        fieldName: 'VRNA__Status__c', 
+    {
+        label: 'Status',
+        fieldName: 'VRNA__Status__c',
         type: 'customStatus',
-        initialWidth: 220,
         sortable: true,
         typeAttributes: {
             statusValue: { fieldName: 'VRNA__Status__c' }
         }
-    },
-    {
-        label: 'Account',
-        fieldName: 'accountLink',
-        type: 'url',
-        initialWidth: 250,
-        wrapText: true,
-        sortable: true,
-        typeAttributes: { label: { fieldName: 'accountName' }, target: '_self' }
     },
     {
         label: 'Policy',
@@ -54,14 +43,13 @@ const COLUMNS = [
         type: 'url',
         wrapText: true,
         sortable: true,
-        initialWidth: 250,
         typeAttributes: {
             label: { fieldName: 'Name' },
             target: '_self',
         }
-    },   
-    { label: 'Cancellation Type', fieldName: 'Latest_Cancellation_Reason__c', wrapText: true, sortable: true, initialWidth: 180 },
-    { label: 'Producer', fieldName: 'primaryProducer', type: 'text', initialWidth: 150 },
+    },
+    { label: 'Cancellation Type', fieldName: 'Latest_Cancellation_Reason__c', wrapText: true, sortable: true },
+    { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
     {
         label: 'Billing Company',
         fieldName: 'carrierDisplay',
@@ -72,23 +60,19 @@ const COLUMNS = [
             carrierDisplay: { fieldName: 'carrierDisplay' },
             policyNumber: { fieldName: 'policyNumber' },
         },
-        wrapText: true,
-        initialWidth: 200
+        wrapText: true
     },
-    { label: 'Paymode', fieldName: 'Pay_Mode__c', type: 'text', sortable: true, initialWidth: 130 },
-    { label: 'Initial Premium Amount', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' }, initialWidth: 170 },
-    { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text', sortable: true, initialWidth: 150 },
+    { label: 'Initial Premium Amount', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' } },
+    { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text', sortable: true },
     { label: 'Remarket Policy',
         fieldName: 'Superseded_By_Deep_Link__c',
         type: 'url',
-        initialWidth: 120,
         typeAttributes: { label: 'View', target: '_blank' } },
-    { label: 'Remarket Status', fieldName: 'supersededByStatus', initialWidth: 150 },
+    { label: 'Remarket Status', fieldName: 'supersededByStatus' },
     {
-        label: 'Quick Action',
+        label: 'Activities',
         fieldName: 'quickAction',
         type: 'quickActionCell',
-        initialWidth: 170,
         hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' }
@@ -98,7 +82,7 @@ const COLUMNS = [
         label: "Next Actions",
         type: "customAction",
         wrapText: true,
-        initialWidth: 220,
+        initialWidth: 210,
         hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
@@ -198,42 +182,42 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     get processedPolicies() {
         if (!this.policies) return [];
-        
+
         return this.policies.map(policy => {
             const processedPolicy = { ...policy };
-            
+
             // Add next best actions based on policy status
             processedPolicy.nextBestActions = this.getNextBestActionsForPolicy(policy);
-            
+
             // Carrier display logic
             const billingCompanyName = policy?.VRNA__Billing_Company__r?.Name || '';
             const policyNumber = policy?.VRNA__Policy_Number__c || '';
             const billingCarrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
-            const remarketBillingCompanyName = policy?.VRNA__Superseded_By__r && 
-                !policy.VRNA__Superseded_By__r.CCV_Policy__c 
-                ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || "" 
+            const remarketBillingCompanyName = policy?.VRNA__Superseded_By__r &&
+                !policy.VRNA__Superseded_By__r.CCV_Policy__c
+                ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || ""
                 : "";
             const remarketCarrierPortalUrl = policy?.VRNA__Superseded_By__r?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
             const remarketPolicyNumber = policy?.VRNA__Superseded_By__r?.VRNA__Policy_Number__c || '';
-            
+
             // Create carrier display with billing company and policy number
             let carrierDisplay = billingCompanyName && policyNumber ? `${billingCompanyName} - ${policyNumber}` : '';
-            
+
             // If no billing company, try remarket billing company
             if (!carrierDisplay && remarketBillingCompanyName && policyNumber) {
                 carrierDisplay = `${remarketBillingCompanyName} - ${policyNumber}`;
             }
-            
+
             // Create remarket carrier display with remarket policy number
             let remarketCarrierDisplay = remarketBillingCompanyName && remarketPolicyNumber ? `${remarketBillingCompanyName} - ${remarketPolicyNumber}` : '';
-            
+
             processedPolicy.carrierDisplay = carrierDisplay;
             processedPolicy.carrierPortalUrl = billingCarrierPortalUrl;
             processedPolicy.remarketCarrierDisplay = remarketCarrierDisplay;
             processedPolicy.remarketCarrierPortalUrl = remarketCarrierPortalUrl;
             processedPolicy.policyNumber = policyNumber;
             processedPolicy.remarketPolicyNumber = remarketPolicyNumber;
-            
+
             return processedPolicy;
         });
     }
@@ -273,25 +257,25 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         const cancellationTag = policy.Cancellation_Tag__c;
         const hasSupersedingShell = policy.VRNA__Superseded_By__r?.Id;
         const isSupersedingCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c;
-    
+
         let actions = this.actionMap[cancellationTag] || this.defaultActions;
-    
+
         // Helper for checking tag eligibility
         const isEligibleTag = cancellationTag === 'In Progress' || cancellationTag === 'Not Started';
-    
+
         // Centralized rules for showing each action
         const actionVisibility = {
             submitrewrite: () => isEligibleTag && hasSupersedingShell && !isSupersedingCCV,
             rewrite:       () => isEligibleTag && !hasSupersedingShell,
             markaslost:    () => isEligibleTag && hasSupersedingShell && !isSupersedingCCV
         };
-    
+
         // Apply filter based on visibility rules
         actions = actions.filter(action => {
             const rule = actionVisibility[action.eventName];
             return rule ? rule() : true; // Default to showing if no rule exists
         });
-    
+
         return actions;
     }
 
@@ -305,14 +289,14 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     }
 
     handleRowSelection(event) {
-        try {            
+        try {
             if (event.detail && event.detail.selectedRows) {
                 // Update selectedRows for the datatable
                 this.selectedRows = event.detail.selectedRows.map(row => row.Id);
                 // Update selectedPolicies for parent communication
                 this.selectedPolicies = event.detail.selectedRows.map(row => ({
                     Id: row.Id,
-                }));                
+                }));
                 // Dispatch event to parent component
                 this.dispatchEvent(new CustomEvent('rowselected', {
                     detail: { dispatchedRows: this.selectedPolicies }
@@ -334,7 +318,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             // Clear both arrays
             this.selectedRows = [];
             this.selectedPolicies = [];
-            
+
             // Dispatch event to parent to clear selection
             this.dispatchEvent(new CustomEvent('rowselected', {
                 detail: { dispatchedRows: [] }
@@ -346,7 +330,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     handleActionEvent(event) {
         console.log('Action event received:', event.detail);
-        
+
         // The action cell component sends eventName, not action
         const eventName = event.detail.eventName;
         const rowId = event.detail.rowId;
@@ -391,22 +375,22 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     handleReinstate() {
         // Find the policy to get the department
         const policy = this.processedPolicies.find(policy => policy.Id === this.rowId);
-        
+
         // Determine record type based on department
-        const recordTypeId = policy?.VRNA__Department__c === 'Personal' 
+        const recordTypeId = policy?.VRNA__Department__c === 'Personal'
             ? this.recordTypeIds.pl  // PL record type
             : this.recordTypeIds.cl; // CL record type
-        
+
         if (!recordTypeId) {
             this.showToast('Error', 'Unable to determine record type. Please try again.', 'error');
             return;
         }
-        
+
         const defaultValues = encodeDefaultFieldValues({
             VRNA__Policy__c: this.rowId,
             VRNA__Type__c: 'Reinstatement'
         });
-        
+
         // Navigate to PCH Page with Type = Reinstatement
         this[NavigationMixin.Navigate]({
             type: 'standard__objectPage',
@@ -427,12 +411,12 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     handleOpenMarkAsLostModal(rowId) {
         // Find the policy from processedPolicies to ensure all fields are available
         const policy = this.processedPolicies.find(policy => policy.Id === rowId);
-        
+
         // "Mark as Lost" is only available when superseding shell exists, so always use superseding shell ID
         // Use the superseding policy data directly from the relationship
         const supersedingPolicy = policy.VRNA__Superseded_By__r;
         console.log('Superseding policy:', supersedingPolicy);
-        
+
         // Since we now have all required fields from the Apex query, we can use the superseding policy directly
         this.selectedPolicies = [supersedingPolicy];
         this.modals.markAsLost = true;
@@ -477,7 +461,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     handleCloseExploreMarketsModal() {
         this.isExploreMarketsOpen = false;
-        
+
         // Refresh the table data in case changes were made in the explore markets modal
         this.refreshTable();
     }
@@ -493,7 +477,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     handleRewrite() {
         this.isCreatingRewriteShell = true;
-        
+
         // Call the Apex method to create the remarketing shell
         createRemarketingShell({ policyId: this.rowId })
             .then(() => {
@@ -514,15 +498,15 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     handleOpenSubmitRewriteModal(rowId) {
         // Find the policy from processedPolicies to ensure all fields are available
         const policy = this.processedPolicies.find(policy => policy.Id === rowId);
-        
+
         // Use the superseding policy data directly from the relationship
         const supersedingPolicy = policy.VRNA__Superseded_By__r;
-        
+
         if (!supersedingPolicy || !supersedingPolicy.Id) {
             this.showToast('Error', 'No superseding shell found for this policy.', 'error');
             return;
         }
-        
+
         this.selectedPolicies = [supersedingPolicy];
         this.modals.submitRewrite = true;
     }
@@ -530,7 +514,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     handleCloseSubmitRewriteModal() {
         this.modals.submitRewrite = false;
         this.selectedPolicies = []; // Clear selected policies
-        
+
         // Refresh the table data in case changes were made in the submit rewrite modal
         this.refreshTable();
     }
@@ -577,7 +561,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
      */
     handleSort(event) {
         const { fieldName, sortDirection } = event.detail;
-        
+
         // Map UI field names to actual database field names for server-side sorting
         // Using relationship fields for efficient database-level sorting
         const fieldMapping = {
@@ -586,12 +570,12 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             'accountLink': 'VRNA__Account__r.Name',
             'carrierDisplay': 'VRNA__Billing_Company__r.Name',    // Relationship field sorting
         };
-        
+
         const mappedField = fieldMapping[fieldName] || fieldName;
-                
+
         this.sortBy = fieldName;
         this.sortDirection = sortDirection;
-        
+
         // Dispatch sort event to parent component for server-side sorting
         const sortEvent = new CustomEvent('sortchange', {
             detail: {
