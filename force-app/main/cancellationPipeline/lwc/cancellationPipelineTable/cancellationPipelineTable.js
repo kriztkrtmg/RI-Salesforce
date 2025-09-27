@@ -10,6 +10,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import { encodeDefaultFieldValues } from "lightning/pageReferenceUtils";
 import { getObjectInfo } from 'lightning/uiObjectInfoApi';
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 // Import the Change Request Endorsement object
 import CHANGE_REQUEST_ENDORSEMENT_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
