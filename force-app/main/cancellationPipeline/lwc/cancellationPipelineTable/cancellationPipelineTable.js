@@ -71,8 +71,8 @@ const COLUMNS = [
     { label: 'Remarket Status', fieldName: 'supersededByStatus' },
     {
         label: 'Activities',
-        fieldName: 'quickAction',
-        type: 'quickActionCell',
+        fieldName: 'communication',
+        type: 'communicationButton',
         hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' }
@@ -104,7 +104,8 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         reinstate: false,
         markAsLost: false,
         rewrite: false,
-        submitRewrite: false
+        submitRewrite: false,
+        communication: false
     };
     @track recordTypeIds = {
         pl: null,
@@ -358,6 +359,9 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             case 'exploremarket':
                 this.handleExploreMarket(rowId);
                 break;
+            case 'communication':
+                this.handleOpenCommunicationModal(rowId);
+                break;
             default:
                 console.warn('Unknown eventName:', eventName);
         }
@@ -516,6 +520,17 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         this.selectedPolicies = []; // Clear selected policies
 
         // Refresh the table data in case changes were made in the submit rewrite modal
+        this.refreshTable();
+    }
+
+    handleOpenCommunicationModal(rowId) {
+        this.rowId = rowId;
+        this.modals.communication = true;
+        logInteraction({ actionName: 'Communication Button', apiPath: 'Cancellation_Pipeline', description: 'Communication button clicked on the cancellation pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseCommunicationModal() {
+        this.modals.communication = false;
         this.refreshTable();
     }
 

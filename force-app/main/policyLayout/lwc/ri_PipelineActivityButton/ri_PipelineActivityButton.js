@@ -1,21 +1,21 @@
 import { LightningElement, api } from 'lwc';
 
-export default class Ri_PolicyPipelineCommunicationCell extends LightningElement {
+export default class Ri_PipelineActivityButton extends LightningElement {
     @api rowId;
-    
+
     connectedCallback() {
     }
 
     handleCommunicationClick() {
         const event = new CustomEvent('actionevent', {
-            detail: { 
+            detail: {
                 rowId: this.rowId,
                 eventName: 'communication'
             },
             bubbles: true,
-            composed: true  
+            composed: true
         });
-        
+
         this.dispatchEvent(event);
     }
 }
