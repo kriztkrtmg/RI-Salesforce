@@ -53,11 +53,6 @@ definitions:
             script:
                 - |
                     set -e
-                    # Debug: Check what files exist
-                    echo "Debug: Current directory contents:"
-                    ls -la
-                    echo "Debug: manifest directory contents:"
-                    ls -la manifest/ || echo "manifest directory does not exist"
                     # Check if deployment is needed
                     if [ -f "manifest/no-deployment-flag.txt" ]; then
                         echo "✅ No Salesforce files changed. Skipping manifest generation as no deployment is needed."

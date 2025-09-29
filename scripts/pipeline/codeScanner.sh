@@ -177,8 +177,6 @@ if [ -z "$CHANGED_FILES" ]; then
     mkdir -p manifest
     echo "NO_DEPLOYMENT_NEEDED" > "manifest/no-deployment-flag.txt"
     chmod 644 "manifest/no-deployment-flag.txt"
-    echo "Debug: Created flag file with permissions:"
-    ls -la "manifest/no-deployment-flag.txt"
     exit 0
 fi
 
