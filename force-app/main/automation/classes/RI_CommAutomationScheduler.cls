@@ -73,137 +73,14 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
      */
     public void execute(Database.BatchableContext context, List<sObject> scope) {
         try {
-            Logger.info(
-                'Execute method called with ' + scope.size() + ' records for automation: ' + this.automation.Name
-            );
-
-            if (scope.isEmpty()) {
-                Logger.info('No records in scope to process');
-                return;
-            }
-
-            // Check if automation is active before processing
-            if (this.automation != null && !this.automation.Is_Active__c) {
-                Logger.info(
-                    'Automation is inactive, skipping processing. Automation: ' +
-                        this.automation.Name +
-                        ', Is_Active__c: ' +
-                        this.automation.Is_Active__c
-                );
-                return;
-            }
-
-            // Check onboarding automation toggle and filter records
-            Date executionDate = Date.today();
-
-            List<sObject> recordsToProcess = RI_SkippedAutomationHandler.processAutomationWithOnboardingCheck(
-                this.automation,
+            RI_CommAutomationSchedulerProcessor.SchedulerProcessingResult result = RI_CommAutomationSchedulerProcessor.processRecords(
                 scope,
-                executionDate
+                this.automation,
+                Date.today()
             );
 
-            Logger.info('After onboarding check: ' + recordsToProcess.size() + ' records remain for processing');
-
-            if (recordsToProcess.isEmpty()) {
-                Logger.info('No records to process after filtering');
-                return;
-            }
-
-            // Pre-collect all IDs and data needed for the entire scope
-            Map<String, Object> bulkData = RI_CommAutomationSchedulerHelper.collectBulkData(
-                recordsToProcess,
-                this.automation
-            );
-
-            // Collect email messages and tasks for bulk operations
-            List<Messaging.SingleEmailMessage> emailMessages = new List<Messaging.SingleEmailMessage>();
-            List<Task> tasksToInsert = new List<Task>();
-
-            // Process each target record with pre-collected data
-            for (sObject targetRecord : recordsToProcess) {
-                try {
-                    String recordId = (String) targetRecord.get('Id');
-                    Logger.info('Processing record: ' + recordId);
-
-                    // Prepare email message if email automation is configured
-                    Messaging.SingleEmailMessage emailMessage = RI_CommAutomationProcessingHelper.prepareEmailMessageForRecord(
-                        targetRecord,
-                        this.automation,
-                        bulkData
-                    );
-
-                    if (emailMessage != null) {
-                        emailMessages.add(emailMessage);
-                    }
-
-                    // Prepare tasks if task automation is configured
-                    List<Task> recordTasks = RI_CommAutomationProcessingHelper.prepareTasksForRecord(
-                        targetRecord,
-                        this.automation,
-                        bulkData
-                    );
-
-                    if (!recordTasks.isEmpty()) {
-                        tasksToInsert.addAll(recordTasks);
-                    }
-
-                    // Process other automations (SMS, etc.)
-                    Boolean success = RI_CommAutomationProcessingHelper.processTargetRecord(
-                        targetRecord,
-                        this.automation,
-                        bulkData
-                    );
-                    if (success) {
-                        this.recordsProcessed++;
-                        Logger.info('Successfully processed record: ' + recordId);
-                    } else {
-                        this.recordsFailed++;
-                        Logger.error('Failed to process record: ' + recordId);
-                    }
-                } catch (Exception e) {
-                    String recordId = (String) targetRecord.get('Id');
-                    this.recordsFailed++;
-                    Logger.error('Exception processing record ' + recordId + ': ' + e.getMessage(), e);
-                }
-            }
-
-            // Send all emails in bulk
-            if (!emailMessages.isEmpty()) {
-                try {
-                    Logger.info('Sending ' + emailMessages.size() + ' emails in bulk');
-                    Boolean emailSuccess = RI_CommAutomationEmailHelper.sendBulkEmails(emailMessages);
-                    if (emailSuccess) {
-                        Logger.info('Successfully sent ' + emailMessages.size() + ' emails in bulk');
-                    } else {
-                        Logger.error('Failed to send bulk emails');
-                        this.recordsFailed += emailMessages.size();
-                    }
-                } catch (Exception e) {
-                    Logger.error('Exception sending bulk emails: ' + e.getMessage(), e);
-                    this.recordsFailed += emailMessages.size();
-                }
-            }
-
-            // Insert all tasks in bulk
-            if (!tasksToInsert.isEmpty()) {
-                try {
-                    Logger.info('Inserting ' + tasksToInsert.size() + ' tasks in bulk');
-                    Boolean taskSuccess = RI_CommAutomationTaskHelper.insertBulkTasks(tasksToInsert);
-                    if (taskSuccess) {
-                        Logger.info('Successfully inserted ' + tasksToInsert.size() + ' tasks in bulk');
-                    } else {
-                        Logger.error('Failed to insert bulk tasks');
-                        this.recordsFailed += tasksToInsert.size();
-                    }
-                } catch (Exception e) {
-                    Logger.error('Exception inserting bulk tasks: ' + e.getMessage(), e);
-                    this.recordsFailed += tasksToInsert.size();
-                }
-            }
-
-            Logger.info(
-                'Execute method completed - Processed: ' + this.recordsProcessed + ', Failed: ' + this.recordsFailed
-            );
+            this.recordsProcessed += result.recordsProcessed;
+            this.recordsFailed += result.recordsFailed;
         } catch (Exception e) {
             Logger.error('Error in execute method: ' + e.getMessage(), e);
             return;
