@@ -79,13 +79,104 @@ fi
 if [ -n "$1" ]; then
     CHANGED_FILES="$1"
 else
-    # Get changed files in the PR
-    git fetch origin $BITBUCKET_PR_DESTINATION_BRANCH > /dev/null 2>&1
-    CHANGED_FILES=$(git diff --name-only origin/$BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
+    # Robust detection of changed files across PRs and same-branch merges
+    git fetch --all > /dev/null 2>&1 || true
+
+    CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+    BASE_BRANCH="$BITBUCKET_PR_DESTINATION_BRANCH"
+
+    # Debug logging
+    echo "Debug: CURRENT_BRANCH=$CURRENT_BRANCH, BITBUCKET_PR_DESTINATION_BRANCH=$BITBUCKET_PR_DESTINATION_BRANCH" >&2
+
+    # Fallback order if PR destination is not available
+    if [ -z "$BASE_BRANCH" ]; then
+        for candidate in develop dev main master qa uat; do
+            if git ls-remote --heads origin "$candidate" > /dev/null 2>&1; then
+                BASE_BRANCH="$candidate"
+                break
+            fi
+        done
+    fi
+
+    # As a last resort, try the current branch's upstream
+    if [ -z "$BASE_BRANCH" ]; then
+        BASE_BRANCH=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null | sed 's#^.*/##')
+    fi
+
+    echo "Debug: Selected BASE_BRANCH=$BASE_BRANCH" >&2
+
+    # Compute a stable base ref
+    BASE_REF=""
+    if [ -n "$BASE_BRANCH" ]; then
+        # Try origin/branch first
+        if git rev-parse --verify "origin/$BASE_BRANCH" > /dev/null 2>&1; then
+            MERGE_BASE=$(git merge-base HEAD "origin/$BASE_BRANCH" 2>/dev/null)
+            if [ -n "$MERGE_BASE" ]; then
+                BASE_REF="$MERGE_BASE"
+                echo "Debug: Using merge-base $MERGE_BASE from origin/$BASE_BRANCH" >&2
+            fi
+        fi
+
+        # If origin/branch doesn't work, try just the branch name
+        if [ -z "$BASE_REF" ] && git rev-parse --verify "$BASE_BRANCH" > /dev/null 2>&1; then
+            MERGE_BASE=$(git merge-base HEAD "$BASE_BRANCH" 2>/dev/null)
+            if [ -n "$MERGE_BASE" ]; then
+                BASE_REF="$MERGE_BASE"
+                echo "Debug: Using merge-base $MERGE_BASE from $BASE_BRANCH" >&2
+            fi
+        fi
+    fi
+
+    # If merge-base not available, fall back to upstream ref
+    if [ -z "$BASE_REF" ]; then
+        UPSTREAM_REF=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null)
+        if [ -n "$UPSTREAM_REF" ]; then
+            BASE_REF="$UPSTREAM_REF"
+            echo "Debug: Using upstream ref $UPSTREAM_REF" >&2
+        fi
+    fi
+
+    echo "Debug: Final BASE_REF=$BASE_REF" >&2
+
+    # Compute changed files using the best available base
+    if [ -n "$BASE_REF" ] && [ "$BASE_REF" != "origin/" ] && [ "$BASE_REF" != "" ]; then
+        echo "Debug: Attempting git diff $BASE_REF...HEAD" >&2
+        ALL_CHANGED_FILES=$(git diff --name-only "$BASE_REF"...HEAD 2>/dev/null | tr '\n' ' ')
+        CHANGED_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
+        if [ -n "$CHANGED_FILES" ]; then
+            echo "Files to scan: $CHANGED_FILES" >&2
+        else
+            if [ -n "$ALL_CHANGED_FILES" ]; then
+                echo "Changed files are non-Salesforce (skipping scan): $ALL_CHANGED_FILES" >&2
+            else
+                echo "No files changed since base." >&2
+            fi
+        fi
+    fi
+
+    # Fallback to last commit if still empty
+    if [ -z "$CHANGED_FILES" ]; then
+        echo "Debug: Falling back to HEAD~1 HEAD diff" >&2
+        ALL_CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | tr '\n' ' ')
+        CHANGED_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
+        if [ -n "$CHANGED_FILES" ]; then
+            echo "Files to scan (HEAD~1..HEAD): $CHANGED_FILES" >&2
+        else
+            if [ -n "$ALL_CHANGED_FILES" ]; then
+                echo "Changed files are non-Salesforce in HEAD~1..HEAD (skipping scan): $ALL_CHANGED_FILES" >&2
+            else
+                echo "No files changed in HEAD~1..HEAD." >&2
+            fi
+        fi
+    fi
 fi
 
 if [ -z "$CHANGED_FILES" ]; then
     echo -e "${GREEN}No Apex or LWC files changed in this PR. Skipping scan.${NC}"
+    # Create flag file to indicate no deployment needed
+    mkdir -p manifest
+    echo "NO_DEPLOYMENT_NEEDED" > "manifest/no-deployment-flag.txt"
+    chmod 644 "manifest/no-deployment-flag.txt"
     exit 0
 fi
 

@@ -46,11 +46,18 @@ definitions:
                     echo "🔍 Running Code Scanner..."
                     chmod +x ./scripts/pipeline/codeScanner.sh
                     ./scripts/pipeline/codeScanner.sh
+            artifacts:
+                - manifest/no-deployment-flag.txt
         - step: &generate-manifest
             name: Generate Manifest
             script:
                 - |
                     set -e
+                    # Check if deployment is needed
+                    if [ -f "manifest/no-deployment-flag.txt" ]; then
+                        echo "✅ No Salesforce files changed. Skipping manifest generation as no deployment is needed."
+                        exit 0
+                    fi
                     echo "📝 Generating manifest..."
                     chmod +x ./scripts/pipeline/generateManifest.sh
                     ./scripts/pipeline/generateManifest.sh
@@ -66,19 +73,25 @@ pipelines:
             - step:
                   name: Validate Pull Request
                   script:
-                    # Ensure the script is executable
-                    - chmod +x validatePullRequest.sh
-                    # Creating text file to preserve the test output
-                    - touch test_output1.txt
-                    - chmod 666 test_output1.txt
-                    # Extract server key
-                    - *extract-server-key
-                    # JWT Authentication to Val org
-                    - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
-                    # Run Unit test in Val org and skip without failing the pipeline
-                    - command_output=$(sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y 2>&1) || true
-                    - echo "$command_output" > test_output1.txt
                     - |
+                      # Check if deployment is needed
+                      if [ -f "manifest/no-deployment-flag.txt" ]; then
+                        echo "✅ No Salesforce files changed. Skipping validation as no deployment is needed."
+                        exit 0
+                      fi
+                      # Ensure the script is executable
+                      chmod +x validatePullRequest.sh
+                      # Creating text file to preserve the test output
+                      touch test_output1.txt
+                      chmod 666 test_output1.txt
+                      # Extract server key
+                      base64 -d <<< $SERVER_KEY > server.key
+                      chmod 600 server.key
+                      # JWT Authentication to Val org
+                      sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
+                      # Run Unit test in Val org and skip without failing the pipeline
+                      command_output=$(sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y 2>&1) || true
+                      echo "$command_output" > test_output1.txt
                       if grep -iq "This test is already in the execution queue." test_output1.txt; then
                         echo "Validation Failed in Org with userName $USERNAME_VAL with failed reason"
                         cat test_output1.txt
@@ -100,49 +113,73 @@ pipelines:
         develop:
             # - step: *pmd-check
             - step: *code-scanner
+            - step: *generate-manifest
             - step:
                   name: Deploy Develop to Dev
                   deployment: Develop
                   script:
-                      # Extract server key
-                      - *extract-server-key
-                      # JWT Authentication to Dev org
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
-                      # Deploy changes in Dev org
-                      - sf project deploy start --target-org DEVORG -d "force-app/main" -c -w 60
+                      - |
+                        # Check if deployment is needed
+                        if [ -f "manifest/no-deployment-flag.txt" ]; then
+                          echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
+                          exit 0
+                        fi
+                        # Extract server key
+                        base64 -d <<< $SERVER_KEY > server.key
+                        chmod 600 server.key
+                        # JWT Authentication to Dev org
+                        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
+                        # Deploy changes in Dev org
+                        sf project deploy start --target-org DEVORG -d "force-app/main" -c -w 60
         qa:
             # - step: *pmd-check
             - step: *code-scanner
+            - step: *generate-manifest
             - step:
                   name: Deploy to QA
                   deployment: QA
                   trigger: manual
                   script:
-                      # Extract server key
-                      - *extract-server-key
-                      # JWT Authentication to QA Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
-                      # Disable
-                      # Run Unit test QA org
-                      # - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60
-                      # Deploy changes in QA org
-                      - sf project deploy start --target-org QA -l RunLocalTests --ignore-conflicts  -d "force-app/main" -w 90
+                      - |
+                        # Check if deployment is needed
+                        if [ -f "manifest/no-deployment-flag.txt" ]; then
+                          echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
+                          exit 0
+                        fi
+                        # Extract server key
+                        base64 -d <<< $SERVER_KEY > server.key
+                        chmod 600 server.key
+                        # JWT Authentication to QA Environment
+                        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
+                        # Disable
+                        # Run Unit test QA org
+                        # - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60
+                        # Deploy changes in QA org
+                        sf project deploy start --target-org QA -l RunLocalTests --ignore-conflicts  -d "force-app/main" -w 90
         uat:
             # - step: *pmd-check
             - step: *code-scanner
+            - step: *generate-manifest
             - step:
                   name: Deploy to UAT
                   deployment: UAT
                   trigger: manual
                   script:
-                      # Extract server key
-                      - *extract-server-key
-                      # JWT Authentication to UAT Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
-                      # Run Unit test UAT org
-                      # - sf apex run test -c -l RunLocalTests --target-org UAT -r human -w 60 -y
-                      # Deploy changes in UAT org
-                      - sf project deploy start --target-org UAT -l RunLocalTests --ignore-conflicts  -d "force-app/main" -w 90
+                      - |
+                        # Check if deployment is needed
+                        if [ -f "manifest/no-deployment-flag.txt" ]; then
+                          echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
+                          exit 0
+                        fi
+                        # Extract server key
+                        base64 -d <<< $SERVER_KEY > server.key
+                        chmod 600 server.key
+                        # JWT Authentication to UAT Environment
+                        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
+                        # Run Unit test UAT org
+                        # - sf apex run test -c -l RunLocalTests --target-org UAT -r human -w 60 -y
+                        # Deploy changes in UAT org
+                        sf project deploy start --target-org UAT -l RunLocalTests --ignore-conflicts  -d "force-app/main" -w 90
 
         master:
             # - step: *pmd-check

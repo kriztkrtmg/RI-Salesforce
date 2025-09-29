@@ -171,38 +171,38 @@ copy_file_to_temp() {
     local source_file="$1"
     local target_file="$2"
     local target_dir="$(dirname "$target_file")"
-         
+
     # Create target directory with verbose output
     if ! mkdir -p "$target_dir"; then
         log_error "Failed to create directory: $target_dir"
         return 1
     fi
-    
+
     # Set directory permissions with verbose output
     if ! chmod -R 755 "$target_dir"; then
         log_error "Failed to set permissions for directory: $target_dir"
         return 1
     fi
-    
+
     if [ -f "$source_file" ]; then
         # Copy file with verbose output
         if ! cp "$source_file" "$target_file"; then
             log_error "Failed to copy file: $source_file to $target_file"
             return 1
         fi
-        
+
         # Set file permissions with verbose output
         if ! chmod 644 "$target_file"; then
             log_error "Failed to set permissions for file: $target_file"
             return 1
         fi
-        
+
         # Verify the copy
         if [ ! -f "$target_file" ]; then
             log_error "Target file not found after copy: $target_file"
             return 1
         fi
-        
+
         return 0
     else
         log_error "Source file does not exist: $source_file"
@@ -248,7 +248,9 @@ if [ "$DEPLOY_ALL" = "true" ]; then
     if [ -z "$(find "$FORCE_APP_PATH" -type f)" ]; then
         log_info "No files found in $FORCE_APP_PATH. Skipping manifest generation."
         log_success "No deployment needed."
-        exit $EXIT_NO_CHANGES
+        # Create a flag file to indicate no deployment needed
+        echo "NO_DEPLOYMENT_NEEDED" > "$MANIFEST_DIR/no-deployment-flag.txt"
+        exit 0
     fi
     log_info "Generating manifest for all files"
     sf project generate manifest --source-dir "$FORCE_APP_PATH" --output-dir "$MANIFEST_DIR" --name changed-components > /dev/null
@@ -298,20 +300,20 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     print_tree "${CHANGED_FILES_ARRAY[@]}"
     file_count=${#CHANGED_FILES_ARRAY[@]}
     log_info "Total files in original delta: $file_count"
-    
+
     # Create temporary directory for changed files
     log_info "Creating temporary directory: $TEMP_DIR"
     if ! mkdir -p "$TEMP_DIR"; then
         log_error "Failed to create temporary directory"
         exit 1
     fi
-    
+
     log_info "Setting temporary directory permissions"
     if ! chmod -R 755 "$TEMP_DIR"; then
         log_error "Failed to set temporary directory permissions"
         exit 1
     fi
-    
+
     # log_info "Starting to copy changed files to temporary directory"
     for file in "${CHANGED_FILES_ARRAY[@]}"; do
         if ! copy_file_to_temp "$file" "$TEMP_DIR/$file"; then
@@ -319,7 +321,7 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
             exit 1
         fi
     done
-    
+
     # Generate manifest from changed files
     log_info "Generating manifest for changed files"
     if ! sf project generate manifest --source-dir "$TEMP_DIR" --output-dir "$MANIFEST_DIR" --name changed-components > /dev/null; then
@@ -345,7 +347,7 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
                 log_success "Manifest updated for changed files with all ApexClasses/Triggers generated."
             else
                 log_error "Manifest file was not created!"
-            fi            
+            fi
         else
             log_error "Failed to add ApexClass/Trigger to manifest."
             exit 1
@@ -353,11 +355,13 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     else
         log_success "No ApexClasses or ApexTriggers found in changed files. Manifest for only the changed files generated."
     fi
-    
+
 else
     log_success "No files changed in $FORCE_APP_PATH directory. Deployment should be skipped."
+    # Create a flag file to indicate no deployment needed
+    echo "NO_DEPLOYMENT_NEEDED" > "$MANIFEST_DIR/no-deployment-flag.txt"
     cleanup # Ensure cleanup even if no changes
-    exit $EXIT_NO_CHANGES
+    exit 0
 fi
 
 # Final cleanup for the case where changes were found
