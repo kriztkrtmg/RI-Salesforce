@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 03-31-2025
+  @last modified on  : 04-29-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -112,7 +112,7 @@
 		</template>
 	</template>
 	<template if:true={isSaved}>
-		<c-ri-_-new-business-flow-landing-page policy-id={policyId}></c-ri-_-new-business-flow-landing-page>
+		<c-ri-_-new-business-flow-landing-page full-account-name={fullAccountName} policy-id={policyId} effective-date={effectiveDate} policy-type={policyType} department={departmentForLobOrAccount}></c-ri-_-new-business-flow-landing-page>
 	</template>
 	<template if:true={showNewBusinessFlow}>
 		<c-ri-_-new-business-flow></c-ri-_-new-business-flow>
@@ -121,6 +121,7 @@
 		<c-ri-_-new-business-flow-outreach-landing-page
 			policy-id={policyId}
 			email={email}
+			email-parameter={emailParameter}
 			policy-type={policyType}
 		></c-ri-_-new-business-flow-outreach-landing-page>
 	</template>

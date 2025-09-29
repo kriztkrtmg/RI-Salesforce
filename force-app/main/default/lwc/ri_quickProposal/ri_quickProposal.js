@@ -5,6 +5,7 @@ import { getRecord } from "lightning/uiRecordApi";
 import { getObjectInfo, getPicklistValues } from "lightning/uiObjectInfoApi";
 import { refreshApex } from "@salesforce/apex";
 import LightningConfirm from "lightning/confirm";
+import USER_ID from '@salesforce/user/Id';  // Get current user's ID
 
 // Apex Controllers
 import createTemplate from "@salesforce/apex/RI_DocuSealTemplateController.createTemplate";
@@ -48,7 +49,7 @@ import PROPOSED_COVERAGE_OBJECT from "@salesforce/schema/Proposed_Coverage__c";
 import PROPOSAL_OBJECT from "@salesforce/schema/Proposed_Carrier__c";
 
 // Custom Permissions
-import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
+//import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 
 export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@api recordId;
@@ -78,6 +79,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@track selectedAccountId = "";
 	selectedPolicyName = "";
 	@track selectedCarrierAccountId = "";
+	@track selectedBillingCompanyAccountId = "";
 	selectedAccountManagerId = "";
 	carrierName = "";
 	@track premiumAmount = "";
@@ -144,6 +146,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@track currentProposal = "";
 	@track selectedCoverageOption = "Coverage";
 	proposalId = "";
+	@track proposalEditCarrier = "";
+	@track proposalEditBillingCompany = "";
 	templateName;
 	proposalHtmlContent;
 	templateResponse = "";
@@ -158,10 +162,13 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	isEditCoveragePreviewModalOpen = false;
 	wiredCoverage;
 	wiredDocumentsResult;
+	@api isNewBusinessFlow = false;
+	@track successMessage;
+	@track errorMessage;
 
-	get hasPermission() {
+	/*get hasPermission() {
 		return true;
-	}
+	}*/
 
 	quoteColumns = [
 		{ label: "Issuing Carrier", fieldName: "carrierName" },
@@ -177,6 +184,15 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			type: "url",
 			typeAttributes: {
 				label: { fieldName: "CarrierName" },
+				target: "_self"
+			}
+		},
+		{
+			label: "Billing Company",
+			fieldName: "BillingCompanyUrl",
+			type: "url",
+			typeAttributes: {
+				label: { fieldName: "BillingCompanyName" },
 				target: "_self"
 			}
 		},
@@ -249,6 +265,27 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		filterLogic: "1 AND 2"
 	};
 
+	billingCompanyAccountFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "RecordType.DeveloperName",
+				operator: "eq",
+				value: "Carrier_Broker_Billing_Company"
+			},
+			{
+				fieldPath: "VRNA__Billing_Company__c",
+				operator: "eq",
+				value: true
+			},
+			{
+				fieldPath: "VRNA__MGA_Broker_Checkbox__c",
+				operator: "eq",
+				value: true
+			}
+		],
+		filterLogic: "1 AND (2 OR 3)"
+	};
+
 	policyFilterCriteria = {
 		criteria: [
 			{
@@ -259,12 +296,12 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			{
 				fieldPath: "VRNA__Status__c",
 				operator: "eq",
-				value: "Pre-Renewal"
+				value: "Renewal Prep"
 			},
 			{
 				fieldPath: "VRNA__Status__c",
 				operator: "eq",
-				value: "Risk Review"
+				value: "Policy Review"
 			},
 			{
 				fieldPath: "VRNA__Status__c",
@@ -289,12 +326,12 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			{
 				fieldPath: "VRNA__Status__c",
 				operator: "eq",
-				value: "Pre-Renewal"
+				value: "Renewal Prep"
 			},
 			{
 				fieldPath: "VRNA__Status__c",
 				operator: "eq",
-				value: "Risk Review"
+				value: "Policy Review"
 			},
 			{
 				fieldPath: "VRNA__Status__c",
@@ -500,8 +537,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					}
 					return {
 						Name: record.Name,
-						IssuingCarrierUrl: `/lightning/r/${record.Carrier_Name__c}/view`,
+						IssuingCarrierUrl: record.Carrier_Name__c ? `/lightning/r/${record.Carrier_Name__c}/view` : null,
 						CarrierName: record.Carrier_Name__r ? record.Carrier_Name__r.Name : "N/A",
+						BillingCompanyUrl: record.Billing_Company__c ? `/lightning/r/${record.Billing_Company__c}/view` : null,
+						BillingCompanyName: record.Billing_Company__r ? record.Billing_Company__r.Name : "N/A",
 						Premium__c: "$" + record.Premium__c,
 						Status__c: record.Status__c,
 						Comments__c: record.Comments__c,
@@ -510,7 +549,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						CarrierShortName:
 							record.Carrier_Name__r && record.Carrier_Name__r.Carrier_Short_Name__c
 								? record.Carrier_Name__r.Carrier_Short_Name__c
-								: record.Carrier_Name__r.Name,
+								: (record.Carrier_Name__r && record.Carrier_Name__r.Name ? record.Carrier_Name__r.Name : "N/A"),
+						Carrier_Name__c: record.Carrier_Name__c,
+						Billing_Company__c: record.Billing_Company__c,
 						selected: false
 					};
 				});
@@ -519,6 +560,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.proposalExists = false;
 				this.proposals = [];
 			} else {
+				if (this.recordId && this.isNewBusinessFlow) {
+                    this.isAddQuote = true;
+                }
 				this.proposalExists = false;
 				this.proposals = [];
 			}
@@ -657,6 +701,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			this.pdfFileName = "";
 			this.slides = [];
 		}
+		this.dispatchStatusChangeEvent();
+
 	}
 	handleProposalRowAction(event) {
 		const actionName = event.detail.action.name;
@@ -684,7 +730,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.proposalEditComments = this.currentProposal.Comments__c;
 		this.proposalEditPolicyTerm = this.currentProposal.Policy_Term__c;
 		this.proposalEditStatus = this.currentProposal.Status__c;
-		this.proposalEditCarrier = this.currentProposal.CarrierName;
+		this.proposalEditCarrier = this.currentProposal.Carrier_Name__c;
+		this.proposalEditBillingCompany = this.currentProposal.Billing_Company__c;
 	}
 	// Close edit modal
 	closeEditModal() {
@@ -861,6 +908,18 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	handlePartnerSelectChange(event) {
 		this.selectedPartnerId = event.detail.recordId;
 	}
+	
+	partnerFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "Claim_Status__c",
+				operator: "eq",
+				value: "Claimed"
+			}
+		],
+		filterLogic: "1"
+	};
+
 
 	handleCustomerSelectChange(event) {
 		this.selectedCustomerId = event.detail.recordId;
@@ -889,6 +948,19 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		} else {
 			this.isQuoteAdded = true;
 		}
+	}
+	handleBillingCompanySelectChange(event) {
+		this.selectedBillingCompanyAccountId = event.detail.recordId;
+	}
+
+	// Handle carrier selection in edit modal
+	handleCarrierEditChange(event) {
+		this.proposalEditCarrier = event.detail.recordId;
+	}
+
+	// Handle billing company selection in edit modal
+	handleBillingCompanyEditChange(event) {
+		this.proposalEditBillingCompany = event.detail.recordId;
 	}
 	handleAddQuotes() {
 		this.resetAll();
@@ -1092,7 +1164,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					];
 				}
 
-				await sendEmailWithFiles({
+				await sendEmailWithFiles({ request: {
 					toAddress: null,
 					fromAddress: "donotreply@renegadeinsurance.com",
 					bccAddress: null,
@@ -1104,9 +1176,27 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					contactId: this.selectedContactId,
 					replyTo: this.replyToEmailAddress,
 					base64Files: this.base64Files
-				})
+				}})
 					.then(() => {
 						this.showToast("Success", "Proposal sent successfully!", "success");
+						//Log the success to the RI_Log__c
+						const logs = this.selectedProposal.map((proposal) => ({
+							action: 'Proposal Sent',
+							description: 'Proposal sent to the customer: ' + JSON.stringify(proposal),
+							sObjectType: 'VRNA__Policy__c',
+							status: 'Success',
+							recordId: this.selectedPolicyId,
+							numberOfRecords: 1,
+							ownerId: USER_ID,
+							user: USER_ID,
+							account: this.selectedAccountId,
+							contact: this.selectedContactId,
+							policy: this.selectedPolicyId,
+							proposedCarrier: proposal.Id
+						}));
+						
+						this.refs.logger.log({ tasks: logs });
+
 					})
 					.catch((error) => {
 						console.error("Error sending email:", error);
@@ -1415,20 +1505,21 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		return isValid;
 	}
 	handleAddMore() {
-		try {
+			try {
 			if (this.validateQuote()) {
 				this.isLoading = true;
 				// Create the new quote detail object
-				const displayQuoteDetail = {
-					carrierName: this.carrierName,
-					premiumAmount: "$" + this.quotePremiumAmount,
-					policyTerm: this.policyTerm,
-					recommendedQuote: this.recommendedQuote,
-					fileName: this.fileName,
-					proposalStatus: this.proposalStatus
-				};
+				// const displayQuoteDetail = {
+				// 	carrierName: this.carrierName,
+				// 	premiumAmount: "$" + this.quotePremiumAmount,
+				// 	policyTerm: this.policyTerm,
+				// 	recommendedQuote: this.recommendedQuote,
+				// 	fileName: this.fileName,
+				// 	proposalStatus: this.proposalStatus
+				// };
 				const createQuoteData = {
 					Carrier_Name__c: this.selectedCarrierAccountId,
+					Billing_Company__c: this.selectedBillingCompanyAccountId,
 					Premium__c: this.quotePremiumAmount,
 					Policy_Term__c: this.policyTerm,
 					Comments__c: this.comments,
@@ -1438,20 +1529,21 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				};
 				createQuote({ quoteData: createQuoteData })
 					.then((result) => {
-						this.quoteDetails = [...this.quoteDetails, displayQuoteDetail];
+						refreshApex(this.wiredProposal);
 						this.handleFileUpload(result);
 						if (this.coverageDetail) {
-							createOrUpdateCoverages({
-								coverages: this.coverageDetail,
-								quoteId: result,
-								action: "insert"
+								createOrUpdateCoverages({
+									coverages: this.coverageDetail,
+									quoteId: result,
+									action: "insert"
 							}).then((coverageResult) => {
 								console.debug("coverageResult:", coverageResult);
 							});
 						}
-						refreshApex(this.wiredProposal);
 						this.showToast("Success", `Quote created for carrier: ${this.carrierName}`, "success");
 						this.resetQuoteDetailsForm(); // Resets the form after processing
+						this.refreshPolicyDetail(this.proposalStatus);
+
 					})
 					.catch((error) => {
 						this.showToast("Error", error.body.message, "error");
@@ -1460,24 +1552,25 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 						this.isLoading = false;
 					});
 			}
-		} catch (error) {
-			console.error("Error in handleAddMore:", error);
-			this.showToast("Error", "An unexpected error occurred.", "error");
-		}
+			} catch (error) {
+				console.error("Error in handleAddMore:", error);
+				this.showToast("Error", "An unexpected error occurred.", "error");
+			}
 	}
 
 	handleFileUpload(id) {
 		if (this.fileData) {
 			const file = this.fileData;
 			this.isLoading = true;
-			prepareUploadRequest({
+			const documentUploadRequest = {
 				fileName: this.fileName,
 				fileExtension: this.fileExtension,
 				recordId: id,
 				documentType: this.documentType,
 				comments: this.comments,
 				customDocumentTypeName: "Custom"
-			})
+			}
+			prepareUploadRequest({documentUploadRequest})
 				.then((uploadFileRequestMeta) => {
 					console.debug("uploadRequest:", uploadFileRequestMeta);
 					this.fileUpload(file, uploadFileRequestMeta);
@@ -1611,6 +1704,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		if (recordPicker) {
 			recordPicker.clearSelection();
 		}
+		const billingCompanyPicker = this.template.querySelector("lightning-record-picker[data-id='billingCompanyPicker']");
+		if (billingCompanyPicker) {
+			billingCompanyPicker.clearSelection();
+		}
 	}
 	resetAll() {
 		this.quoteDetails = [];
@@ -1644,6 +1741,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		if (recordPicker) {
 			recordPicker.clearSelection();
 		}
+		const billingCompanyPicker = this.template.querySelector("lightning-record-picker[data-id='billingCompanyPicker']");
+		if (billingCompanyPicker) {
+			billingCompanyPicker.clearSelection();
+		}
 		this.coverageDetail = [];
 		this.resetCoverageDetail();
 	}
@@ -1676,6 +1777,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		const recordPicker = this.template.querySelector("lightning-record-picker[data-id='accountManagerPicker']");
 		if (recordPicker) {
 			recordPicker.clearSelection();
+		}
+		const billingCompanyPicker = this.template.querySelector("lightning-record-picker[data-id='billingCompanyPicker']");
+		if (billingCompanyPicker) {
+			billingCompanyPicker.clearSelection();
 		}
 	}
 
@@ -1988,6 +2093,24 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					await this.handleGenerateProposalPDF();
 				}
 				if (this.templateResponse) {
+					//Log the success to the RI_Log__c
+					const logs = this.selectedProposal.map((proposal) => ({
+						action: 'Proposal Previewed',
+						description: 'Proposal document previewed: ' + JSON.stringify(proposal),
+						sObjectType: 'VRNA__Policy__c',
+						status: 'Success',
+						recordId: this.selectedPolicyId,
+						numberOfRecords: 1,
+						ownerId: USER_ID,
+						user: USER_ID,
+						account: this.selectedAccountId,
+						contact: this.selectedContactId,
+						policy: this.selectedPolicyId,
+						proposedCarrier: proposal.Id
+					}));
+					
+					this.refs.logger.log({ tasks: logs });
+					
 					window.open(this.templateResponse, "_blank");
 				} else {
 					this.showToast("Error", "Failed generating PDF preview.", "error");
@@ -2056,12 +2179,24 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	}
 
 	showToast(title, message, variant) {
-		const event = new ShowToastEvent({
-			title: title,
-			message: message,
-			variant: variant
-		});
-		this.dispatchEvent(event);
+		// If in new business flow, set internal messages instead of toast
+		if (this.isNewBusinessFlow) {
+			if (variant === 'success') {
+				this.successMessage = message;
+				this.errorMessage = null;
+			} else if (variant === 'error') {
+				this.errorMessage = message;
+				this.successMessage = null;
+			}
+		} else {
+			// Use toast for other contexts
+			const event = new ShowToastEvent({
+				title: title,
+				message: message,
+				variant: variant
+			});
+			this.dispatchEvent(event);
+		}
 	}
 
 	renderEmailBodyPreview() {
@@ -2165,7 +2300,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			Premium__c: this.proposalEditPremium.replace("$", ""),
 			Policy_Term__c: this.proposalEditTerm,
 			Comments__c: this.proposalEditComments,
-			Status__c: this.proposalEditStatus
+			Status__c: this.proposalEditStatus,
+			Carrier_Name__c: this.proposalEditCarrier,
+			Billing_Company__c: this.proposalEditBillingCompany
 		};
 
 		updateProposal({ quoteData: editRecord })
@@ -2177,10 +2314,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				);
 
 				this.showToast("Success", "Proposal updated successfully", "success");
-				this.isLoading = false;
-				this.closeEditModal();
-				this.refreshPolicyDetail(this.proposalEditStatus);
 				refreshApex(this.wiredProposal);
+				this.refreshPolicyDetail(this.proposalEditStatus);
+				this.closeEditModal();
+				this.isLoading = false;
 			})
 			.catch((error) => {
 				this.isLoading = false;
@@ -2213,8 +2350,29 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	 * - Any error encountered during navigation is logged and displayed via a toast notification.
 	 */
 	refreshPolicyDetail(status) {
-		if (this.recordId && status === "Won") {
+		if (this.recordId && (status === "Won" 
+			|| status === "Received from Carrier" 
+			|| status === "Denied by Carrier" 
+			|| status === "Proposed to Insured" 
+			|| status === "Rejected by Insured" 
+			) && !this.isNewBusinessFlow) {
 			window.location.reload();
 		}
+	}
+
+	dispatchStatusChangeEvent() {
+		this.dispatchEvent(new CustomEvent('notify', {
+            detail: this.selectedProposal
+        }));
+	}
+
+	@api
+	getAllQuotes() { // this is used to get all the quotes for the new business flow landing page
+		return this.proposals;
+	}
+
+	clearMessages() {
+		this.successMessage = null;
+		this.errorMessage = null;
 	}
 }

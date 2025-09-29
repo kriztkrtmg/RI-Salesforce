@@ -1,0 +1,243 @@
+.quick-submission-container {
+    padding-left: 40px;
+    padding-right: 40px;
+    padding-top: 10px;
+    margin-bottom: 10px;
+}
+
+/* Header Layout */
+.header-layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    position: relative;
+    gap: 350px;
+}
+
+/* Step Indicator Container */
+.step-indicator-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    width: auto;
+    padding: 0;
+    min-width: 0;
+}
+
+/* Header Card */
+.slds-card {
+    background: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid #e5e5e5;
+    margin-bottom: 1rem;
+}
+
+.step-indicator {
+    display: flex;
+    align-items: flex-start;
+    justify-content: end;
+    gap: 8px;
+    max-width: 100%;
+    width: 100%;
+    position: relative;
+}
+
+.step-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    position: relative;
+    flex: 0 0 auto;
+    z-index: 2;
+    gap: 4px;
+}
+
+.step-circle {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.625rem;
+    position: relative;
+    z-index: 2;
+    background: white;
+    border: 2px solid #dee2e6;
+    flex-shrink: 0;
+}
+
+.step-number {
+    color: #6c757d;
+    font-weight: 600;
+}
+
+.step-checkmark {
+    color: white;
+    background: #28a745;
+    border: 2px solid #28a745;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.625rem;
+    font-weight: bold;
+}
+
+.step-label {
+    margin-top: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #6c757d;
+    text-align: center;
+    line-height: 1.2;
+    max-width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* .step-connector {
+    position: absolute;
+    top: 12px;
+    left: 20px;
+    right: -20px;
+    height: 2px;
+    background: repeating-linear-gradient(
+        to right,
+        #dee2e6 0px,
+        #dee2e6 4px,
+        transparent 4px,
+        transparent 8px
+    );
+    z-index: 1;
+} */
+
+/* Current step styling */
+.step-item[data-current="true"] .step-circle {
+    background: #007bff;
+    border-color: #007bff;
+}
+
+.step-item[data-current="true"] .step-number {
+    color: white;
+}
+
+.step-item[data-current="true"] .step-label {
+    color: #007bff;
+    font-weight: 600;
+}
+
+/* Completed step styling */
+.step-item[data-completed="true"] .step-circle {
+    background: #28a745;
+    border-color: #28a745;
+}
+
+.step-item[data-completed="true"] .step-label {
+    color: #28a745;
+    font-weight: 500;
+}
+
+/* Active but not current step styling */
+.step-item[data-active="true"]:not([data-current="true"]) .step-circle {
+    background: #e9ecef;
+    border-color: #adb5bd;
+}
+
+.step-item[data-active="true"]:not([data-current="true"]) .step-number {
+    color: #6c757d;
+}
+
+/* Inactive step styling */
+.step-item[data-active="false"] .step-circle {
+    background: #f8f9fa;
+    border-color: #dee2e6;
+}
+
+.step-item[data-active="false"] .step-number {
+    color: #adb5bd;
+}
+
+.step-item[data-active="false"] .step-label {
+    color: #adb5bd;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+/* Scrollable Content Container */
+.scrollable-content {
+    background: #f8f9fa;
+    border-radius: 0.25rem;
+    padding: 0.25rem;
+}
+
+/* Step Content */
+.step-content {
+    margin-bottom: 1rem;
+    padding-top: 0;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .slds-card {
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .step-indicator {
+        gap: 6px;
+    }
+
+    .step-label {
+        max-width: 120px;
+        font-size: 0.7rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .header-layout {
+        gap: 15px;
+    }
+
+    .step-indicator {
+        gap: 4px;
+    }
+
+    .step-label {
+        max-width: 100px;
+        font-size: 0.65rem;
+    }
+}
+
+/* Loading State */
+.slds-spinner_container {
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.docuparser-upload-container {
+    margin: 1rem;
+    position: fixed;
+    width: 35%;
+    right:5%;
+}
+.form-container {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 2rem;
+}

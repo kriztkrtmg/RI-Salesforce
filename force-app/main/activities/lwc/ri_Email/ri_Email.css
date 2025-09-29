@@ -1,0 +1,38 @@
+.email-body-preview {
+    max-height: 200px; /* Limit the height to 200px */
+    overflow-y: auto;  /* Add vertical scrolling */
+    padding: 1rem;     /* Optional: add some padding */
+    border: 1px solid #dcdcdc; /* Optional: a subtle border for better visibility */
+    background-color: #f3f3f3; /* Optional: light background color */
+}
+
+.table-border {
+    border: 1px solid #d8dde6;
+    border-radius: 0.25rem;
+    padding: 0.5rem;
+}
+
+/* AI Button Styling */
+.ai-button {
+    background: linear-gradient(to right, #4ff792, #9b17e3);
+    border: none;
+    color: rgba(250, 250, 250, 0.8);
+    padding: 0.6rem 1.2rem;
+    border-radius: 1.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: background 0.3s ease;
+}
+
+.ai-button:hover {
+    background: linear-gradient(to right, #4ff7e9, #c40dce);
+}
+
+.ai-icon {
+    fill: white;
+}

@@ -1,11 +1,17 @@
+/**
+ * @description       :
+ * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+ * @group             :
+ * @last modified on  : 05-22-2025
+ * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+ **/
 @IsTest
 private class RI_QuotingHelper_TEST {
-
     @IsTest
     static void testCreateQuoteSuccess() {
         Account account = RI_TestUtility.createAccount('Account A');
         insert account;
-        
+
         Contact cont = RI_TestUtility.createContact();
         insert cont;
 
@@ -38,8 +44,9 @@ private class RI_QuotingHelper_TEST {
         quoteResultResponse.bindable = true;
         quoteResultResponse.quoteResultStatus = 'Quoting';
         quoteResultResponse.statusText = 'Quoting';
-        RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse flattenedResponse =
-                new RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse(quoteResultResponse);
+        RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse flattenedResponse = new RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse(
+            quoteResultResponse
+        );
 
         Quote__c createdQuote = null;
         Test.startTest();
@@ -48,9 +55,17 @@ private class RI_QuotingHelper_TEST {
 
         System.assertNotEquals(null, createdQuote, 'Created Quote failed to be populated.');
         System.assertEquals(false, String.isBlank(createdQuote.Name), 'Quote name was not created.');
-        System.assertEquals(quoteResultResponse.transactionId, createdQuote.Transaction_Id__c, 'Transaction Id does not match.');
+        System.assertEquals(
+            quoteResultResponse.transactionId,
+            createdQuote.Transaction_Id__c,
+            'Transaction Id does not match.'
+        );
         System.assertEquals(quoteResultResponse.bridgeURL, createdQuote.Bridge_URL__c, 'Bridge URL does not match.');
-        System.assertEquals(quoteResultResponse.amountPremiumTotal, createdQuote.Expected_Premium__c, 'Premium does not match.');
+        System.assertEquals(
+            quoteResultResponse.amountPremiumTotal,
+            createdQuote.Expected_Premium__c,
+            'Premium does not match.'
+        );
         System.assertEquals(quoteResultResponse.policyTerm, createdQuote.Policy_Term__c, 'Policy Term does not match.');
         //System.assertEquals(RI_QuotingHelper.QUOTE_RECORD_TYPE_ID_PERSONAL, createdQuote.RecordTypeId, 'Record Type does not match.');
         //System.assertEquals(opty.Id, createdQuote.OpportunityId, 'OpportunityId does not match.');
@@ -65,7 +80,7 @@ private class RI_QuotingHelper_TEST {
     static void testCreateQuoteLongBridgeURLSuccess() {
         Account account = RI_TestUtility.createAccount('Account A');
         insert account;
-        
+
         Contact cont = RI_TestUtility.createContact();
         cont.Id = null;
         insert cont;
@@ -99,8 +114,9 @@ private class RI_QuotingHelper_TEST {
         quoteResultResponse.bindable = true;
         quoteResultResponse.quoteResultStatus = 'Quoting';
         quoteResultResponse.statusText = 'Quoting';
-        RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse flattenedResponse =
-                new RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse(quoteResultResponse);
+        RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse flattenedResponse = new RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse(
+            quoteResultResponse
+        );
 
         Quote__c createdQuote = null;
         Test.startTest();
@@ -109,9 +125,21 @@ private class RI_QuotingHelper_TEST {
 
         System.assertNotEquals(null, createdQuote, 'Created Quote failed to be populated.');
         System.assertEquals(false, String.isBlank(createdQuote.Name), 'Quote name was not created.');
-        System.assertEquals(quoteResultResponse.transactionId, createdQuote.Transaction_Id__c, 'Transaction Id does not match.');
-        System.assertEquals(quoteResultResponse.bridgeURL, createdQuote.Full_Bridge_URL__c, 'Full Bridge URL does not match.');
-        System.assertEquals(quoteResultResponse.amountPremiumTotal, createdQuote.Expected_Premium__c, 'Premium does not match.');
+        System.assertEquals(
+            quoteResultResponse.transactionId,
+            createdQuote.Transaction_Id__c,
+            'Transaction Id does not match.'
+        );
+        System.assertEquals(
+            quoteResultResponse.bridgeURL,
+            createdQuote.Full_Bridge_URL__c,
+            'Full Bridge URL does not match.'
+        );
+        System.assertEquals(
+            quoteResultResponse.amountPremiumTotal,
+            createdQuote.Expected_Premium__c,
+            'Premium does not match.'
+        );
         System.assertEquals(quoteResultResponse.policyTerm, createdQuote.Policy_Term__c, 'Policy Term does not match.');
         //System.assertEquals(RI_QuotingHelper.QUOTE_RECORD_TYPE_ID_PERSONAL, createdQuote.RecordTypeId, 'Record Type does not match.');
         //System.assertEquals(opty.Id, createdQuote.OpportunityId, 'OpportunityId does not match.');
@@ -194,8 +222,8 @@ private class RI_QuotingHelper_TEST {
         driver.Account__c = account.Id;
         insert driver;
 
-        String driverName = [SELECT Name FROM Driver__c WHERE Id =: driver.Id].Name;
-        
+        String driverName = [SELECT Name FROM Driver__c WHERE Id = :driver.Id].Name;
+
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
         List<RI_QuestionWrapper> questionWrappers = RI_TestUtility.getQuestionWrappers('Driver__c');
         entries.put(driverName, questionWrappers);
@@ -274,14 +302,19 @@ private class RI_QuotingHelper_TEST {
         insert quoteRequest;
 
         Vehicle__c vehicle = new Vehicle__c();
-        vehicle.Unique_Key__c = 'mazda';
-        vehicle.VIN__c  = '5J8TB1H58BA002459';
+        vehicle.VIN__c = '5J8TB1H58BA002459';
         vehicle.Account__c = account.Id;
         insert vehicle;
 
+        List<Vehicle__c> vehicleExisting = [
+            SELECT Id, Unique_Key__c
+            FROM Vehicle__c
+            WHERE VIN__c = '5J8TB1H58BA002459'
+        ];
+
         Map<String, List<RI_QuestionWrapper>> entries = new Map<String, List<RI_QuestionWrapper>>();
         List<RI_QuestionWrapper> questionWrappers = RI_TestUtility.getQuestionWrappers('Vehicle__c');
-        entries.put('mazda', questionWrappers);
+        entries.put(vehicleExisting[0].Unique_Key__c, questionWrappers);
 
         Test.startTest();
         RI_QuotingHelper.saveVehiclesForOpportunity(quoteRequest, entries);
@@ -290,7 +323,6 @@ private class RI_QuotingHelper_TEST {
         List<Vehicle__c> vehicles = [SELECT Id, Unique_Key__c FROM Vehicle__c];
 
         System.assertEquals(1, vehicles.size(), 'New vehicle should not be inserted.');
-
     }
 
     @IsTest
@@ -303,7 +335,7 @@ private class RI_QuotingHelper_TEST {
         returnedObject = RI_QuotingHelper.convertSalesforceFieldByType('date', dateString);
         Test.stopTest();
 
-        System.assert(returnedObject instanceof Date);
+        System.assert(returnedObject instanceof Date, 'Object should be a Date type');
         System.assertEquals(today, returnedObject, 'Object is formatted as a date.');
     }
 
@@ -316,7 +348,7 @@ private class RI_QuotingHelper_TEST {
         returnedObject = RI_QuotingHelper.convertSalesforceFieldByType('currency', answer);
         Test.stopTest();
 
-        System.assert(returnedObject instanceof Decimal);
+        System.assert(returnedObject instanceof Decimal, 'Object should be a Decimal type');
         System.assertEquals(Decimal.valueOf(123), returnedObject, 'Object is formatted as a date.');
     }
 
@@ -329,8 +361,186 @@ private class RI_QuotingHelper_TEST {
         returnedObject = RI_QuotingHelper.convertSalesforceFieldByType('boolean', answer);
         Test.stopTest();
 
-        System.assert(returnedObject instanceof Boolean);
+        System.assert(returnedObject instanceof Boolean, 'Object should be a Boolean type');
         System.assertEquals(false, returnedObject, 'Object is formatted as a date.');
     }
 
+    @IsTest
+    static void testSetCoveragePrefilledToTrue() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        // Test
+        Test.startTest();
+        RI_QuotingHelper.setCoveragePrefilledToTrue(quoteRequest);
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [
+            SELECT Id, Is_coverage_prefilled__c
+            FROM Quote_Request__c
+            WHERE Id = :quoteRequest.Id
+        ];
+        System.assertEquals(
+            true,
+            updatedQuoteRequest.Is_coverage_prefilled__c,
+            'Coverage prefilled flag should be set to true'
+        );
+    }
+
+    @IsTest
+    static void testSetCoveragePrefilledToTrueNoUpdatePermission() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        // Create a user without update permissions
+        Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User'];
+        User u = new User(
+            Username = 'testCoveragePrefilledToTrueNoUpdate@testorg.com',
+            Email = 'testuser@testorg.com',
+            LastName = 'Testing',
+            Alias = 'tuser',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            ProfileId = p.Id
+        );
+        insert u;
+
+        // Test
+        Test.startTest();
+        System.runAs(u) {
+            RI_QuotingHelper.setCoveragePrefilledToTrue(quoteRequest);
+        }
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [
+            SELECT Id, Is_coverage_prefilled__c
+            FROM Quote_Request__c
+            WHERE Id = :quoteRequest.Id
+        ];
+        System.assertEquals(
+            false,
+            updatedQuoteRequest.Is_coverage_prefilled__c,
+            'Coverage prefilled flag should remain false due to insufficient permissions'
+        );
+    }
+
+    @IsTest
+    static void testPreFillCoverageValues() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        // Create PL Coverage record with test values
+        VRNA__PL_Coverage_Options__c coverage = new VRNA__PL_Coverage_Options__c();
+        coverage.VRNA__Policy__c = policy.Id;
+        coverage.VRNA__Medical_Expenses_Each_Person__c = 1000;
+        coverage.VRNA__Replacement_Cost_Dwelling__c = true;
+        insert coverage;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        // Create test questions
+        List<RI_QuestionWrapper> questions = new List<RI_QuestionWrapper>();
+        RI_QuestionWrapper question1 = new RI_QuestionWrapper();
+        question1.questionId = 'SAGE_PLAUTO_COVERAGE_00015'; // Maps to Medical_Expenses_Each_Person__c
+        question1.inputType = 'CURRENCY';
+        questions.add(question1);
+
+        RI_QuestionWrapper question2 = new RI_QuestionWrapper();
+        question2.questionId = 'SAGE_EZLYNX_HOME_0044'; // Maps to Replacement_Cost_Dwelling__c
+        question2.inputType = 'BOOLEAN';
+        questions.add(question2);
+
+        // Test
+        Test.startTest();
+        RI_QuotingHelper.preFillCoverageValues(quoteRequest, questions);
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [
+            SELECT Id, Is_coverage_prefilled__c
+            FROM Quote_Request__c
+            WHERE Id = :quoteRequest.Id
+        ];
+        System.assertEquals(
+            true,
+            updatedQuoteRequest.Is_coverage_prefilled__c,
+            'Coverage prefilled flag should be set to true'
+        );
+        System.assertEquals('1000', questions[0].answer, 'First question should be prefilled with coverage value');
+        System.assertEquals('true', questions[1].answer, 'Second question should be prefilled with coverage value');
+    }
+
+    @IsTest
+    static void testPreFillCoverageValuesNoCoverageValues() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        List<RI_QuestionWrapper> questions = new List<RI_QuestionWrapper>();
+        RI_QuestionWrapper question = new RI_QuestionWrapper();
+        question.questionId = 'TEST_QUESTION';
+        questions.add(question);
+
+        // Test
+        Test.startTest();
+        RI_QuotingHelper.preFillCoverageValues(quoteRequest, questions);
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [
+            SELECT Id, Is_coverage_prefilled__c
+            FROM Quote_Request__c
+            WHERE Id = :quoteRequest.Id
+        ];
+        System.assertEquals(
+            false,
+            updatedQuoteRequest.Is_coverage_prefilled__c,
+            'Coverage prefilled flag should remain false for no coverage values'
+        );
+    }
 }

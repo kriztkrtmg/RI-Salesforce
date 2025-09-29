@@ -511,7 +511,7 @@ TEXT({!$Record.VRNA__Cancellation_Date__c}) &amp;
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <variables>
         <name>Email_Template_Id</name>
         <dataType>String</dataType>

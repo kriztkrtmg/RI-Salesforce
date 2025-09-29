@@ -1,0 +1,312 @@
+<apex:page controller="RI_TruckingFormController">
+    <head>
+        <title>Renegade Trucking Submission Form</title>
+        <style>
+            @page {
+                margin: 40px;
+            }
+
+            body {
+                font-family: Arial, sans-serif;
+                font-size: 11px;
+                color: #333;
+            }
+
+            .header {
+                text-align: center;
+                margin-bottom: 15px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+                margin-bottom: 5px;
+                color: #1a1a1a;
+            }
+
+            .header h2 {
+                font-size: 14px;
+                color: #666;
+                margin-top: 0;
+            }
+
+            h2.section-title {
+                background-color: #BCE5FF;
+                padding: 6px 10px;
+                font-size: 13px;
+                text-transform: uppercase;
+                border-left: 5px solid #0070d2;
+                margin-top: 30px;
+                margin-bottom: 10px;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 15px;
+            }
+
+            th, td {
+                border: 1px solid #ddd;
+                padding: 8px;
+                text-align: left;
+            }
+
+            th {
+                background-color: #f9f9f9;
+                font-weight: bold;
+            }
+
+            .address {
+                font-size: 10px;
+                color: #444;
+            }
+
+            .footer {
+                font-size: 10px;
+                text-align: center;
+                color: #777;
+                margin-top: 40px;
+                position: relative;
+            }
+
+            .branding-logo {
+                position: relative;
+                float: right;
+                margin-top: 10px;
+                margin-bottom: 10px;
+                width: 120px;
+                opacity: 0.9;
+            }
+
+            ol {
+                margin-left: 18px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <img 
+                src="https://renegade-email-signature-icons.s3.us-east-1.amazonaws.com/renegade_logo-reg_RGB_darkblue%402x.png" 
+                alt="Renegade logo" 
+                width="40%" 
+                style="margin-bottom: 10px;" 
+            />
+            <h1>Trucking Submission Form</h1>
+        </div>
+
+        <h2 class="section-title">Business Information</h2>
+        <table>
+            <tr>
+                <th>Date</th>
+                <td>
+                    <apex:outputText value="{0,date,MM/dd/yyyy}">
+                        <apex:param value="{!TODAY()}" />
+                    </apex:outputText>
+                </td>
+            </tr>
+            <tr>
+                <th width="30%">Business Name</th>
+                <td width="70%">{!account.Name}</td>
+            </tr>
+            <tr>
+                <th>Business Started Year</th>
+                <td>
+                    <apex:outputText value="{0,date,yyyy}">
+                        <apex:param value="{!account.VRNA__Date_Business_Started__c}" />
+                    </apex:outputText>
+                </td>
+            </tr>
+            <tr>
+                <th>Doing Business As (DBA)</th>
+                <td>{!account.VRNA__D_B_A__c}</td>
+            </tr>
+            <tr>
+                <th>DOT Number</th>
+                <td>{!account.DOT_Number__c}</td>
+            </tr>
+            <tr>
+                <th>MC Number</th>
+                <td>{!account.MC_Number__c}</td>
+            </tr>
+            <tr>
+                <th>FEIN/TAX Number</th>
+                <td>{!account.VRNA__Federal_TaxID__c}</td>
+            </tr>
+        </table>
+        
+        <h2 class="section-title">Contact Information</h2>
+        <table>
+            <tr>
+                <th>Physical Address</th>
+                <td class="address">
+                    {!account.ShippingStreet}<br/>
+                    {!account.ShippingCity}, {!account.ShippingState} {!account.ShippingPostalCode}<br/>
+                    {!account.ShippingCountry}
+                </td>
+            </tr>
+            <tr>
+                <th>Mailing Address</th>
+                <td class="address">
+                    {!account.BillingStreet}<br/>
+                    {!account.BillingCity}, {!account.BillingState} {!account.BillingPostalCode}<br/>
+                    {!account.BillingCountry}
+                </td>
+            </tr>
+            <tr>
+                <th width="30%">Phone Number</th>
+                <td width="70%">{!account.Phone}</td>
+            </tr>
+            <tr>
+                <th>Email Address</th>
+                <td>{!account.VRNA__Email__c}</td>
+            </tr>
+        </table>
+
+        <apex:outputPanel rendered="{!NOT(ISNULL(vehicles)) && (vehicles.size > 0)}">
+            <h2 class="section-title">Vehicle Information</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>SN</th>
+                        <th>Body Type</th>
+                        <th>Year</th>
+                        <th>Make</th>
+                        <th>Model</th>
+                        <th>VIN</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <apex:variable var="vehicleIndex" value="{!1}" />
+                    <apex:repeat value="{!vehicles}" var="v">
+                        <tr>
+                            <td>{!vehicleIndex}</td>
+                            <td>{!v.Body_Type__c}</td>
+                            <td>{!v.Year__c}</td>
+                            <td>{!v.Make__c}</td>
+                            <td>{!v.Model__c}</td>
+                            <td>{!v.VIN__c}</td>
+                            <td>
+                                <apex:outputText value="{0,number,currency}">
+                                    <apex:param value="{!v.Value__c}" />
+                                </apex:outputText>
+                            </td>
+                        </tr>
+                        <apex:variable var="vehicleIndex" value="{!vehicleIndex + 1}" />
+                    </apex:repeat>
+                </tbody>
+            </table>
+        </apex:outputPanel>
+
+
+        <h2 class="section-title">Drivers</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>SN</th>
+                    <th>Name</th>
+                    <th>Date Of Birth</th>
+                    <th>Date Of Hire</th>
+                    <th>License Number</th>
+                    <th>State</th>
+                    <th>Years of Exp.</th>
+                </tr>
+            </thead>
+            <tbody>
+                <apex:variable var="driverIndex" value="{!1}" />
+                <apex:repeat value="{!drivers}" var="d">
+                    <tr>
+                        <td>{!driverIndex}</td>
+                        <td>{!d.First_Name__c} {!d.Last_Name__c}</td>
+                        <td>
+                            <apex:outputText value="{0,date,MM/dd/yyyy}">
+                                <apex:param value="{!d.Date_of_Birth__c}" />
+                            </apex:outputText>
+                        </td>
+                        <td>
+                            <apex:outputText value="{0,date,MM/dd/yyyy}">
+                                <apex:param value="{!d.Date_of_Hire__c}" />
+                            </apex:outputText>
+                        </td>
+                        <td>{!d.Driver_License__c}</td>
+                        <td>{!d.State__c}</td>
+                        <td>{!d.Years_Experience__c}</td>
+                    </tr>
+                    <apex:variable var="driverIndex" value="{!driverIndex + 1}" />
+                </apex:repeat>
+            </tbody>
+        </table>
+
+        <h2 class="section-title">Coverage Details</h2>
+        <table>
+            <tr>
+                <th width="30%">Radius of Operation (in miles)</th>
+                <td>{!radiusOfOperationLabel}</td>
+            </tr>
+            <tr>
+                <th>Motor Truck Cargo Limit (in $)</th>
+                <td>
+                    <apex:outputText value="{0,number,currency}">
+                        <apex:param value="{!account.Motor_Truck_Cargo_Limit__c}" />
+                    </apex:outputText>
+                </td>
+            </tr>
+            <tr>
+                <th>Trailer Interchange Limit (in $)</th>
+                <td>
+                    <apex:outputText value="{0,number,currency}">
+                        <apex:param value="{!account.Trailer_Interchange_Limit__c}" />
+                    </apex:outputText>
+                </td>
+            </tr>
+            <tr>
+                <th>Non-Owned Trailer Limit (in $)</th>
+                <td>
+                    <apex:outputText value="{0,number,currency}">
+                        <apex:param value="{!account.Non_Owned_Trailer_Limit__c}" />
+                    </apex:outputText>
+                </td>
+            </tr>
+            <tr>
+                <th>General Liability</th>
+                <td>
+                    <apex:outputText value="{0,number,currency}">
+                        <apex:param value="{!account.GeneralLiability__c}" />
+                    </apex:outputText>
+                </td>
+            </tr>
+            <tr>
+                <th>Combined Single Limit (in miles)</th>
+                <td>{!account.Combined_Single_Limit__c}</td>
+            </tr>
+        </table>
+
+        <h2 class="section-title">Commodities Hauled</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 5%;">SN</th>
+                    <th>Commodity</th>
+                </tr>
+            </thead>
+            <tbody>
+                <apex:variable var="index" value="{!1}" />
+                <apex:repeat value="{!commoditiesList}" var="commodity">
+                    <tr>
+                        <td>{!index}</td>
+                        <td>{!commodity}</td>
+                    </tr>
+                    <apex:variable var="index" value="{!index + 1}" />
+                </apex:repeat>
+            </tbody>
+        </table>
+
+        <div>
+            <img 
+                src="https://s3.us-east-1.amazonaws.com/ri.website.artifacts/public/Renegade+Logo+HD.png" 
+                alt="Renegade Logo" 
+                class="branding-logo"
+            />
+        </div>
+    </body>
+</apex:page>

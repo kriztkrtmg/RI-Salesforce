@@ -7,6 +7,7 @@ import docusealScript from '@salesforce/resourceUrl/DocusealTemplateBuilder';
 import createSubmission from '@salesforce/apex/RI_DocuSealService.createSubmissions';
 import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
 import getSynergyUrlforUpload from "@salesforce/apex/RI_DocuSealTemplatePDFController.getSynergyUrlforUpload";
+import getEnvironmentName from "@salesforce/apex/RI_EnvironmentUtils.getEnvironmentName";
 import ESIGN_SUBMISSION_OBJECT from '@salesforce/schema/ESign_Submission__c';
 
 import POLICY_NAME_FIELD from "@salesforce/schema/VRNA__Policy__c.Name";
@@ -16,6 +17,7 @@ import POLICY_ACCOUNT_PHONE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA_
 import Id from '@salesforce/user/Id';
 import userEmailFIELD from '@salesforce/schema/User.Email';
 import userNameFIELD from '@salesforce/schema/User.Name';
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 export default class RiDocuSealTemplateBuilder extends LightningElement {
     @api folderName;
@@ -40,6 +42,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     @track signerName ='';
     @track signerEmail ='';
     @track signerPhone ='';
+    @track customerPortalUrl;
 
     get isFileInputDisabled() {
         return !this.documentType || this.documentType === 'NA';
@@ -66,6 +69,27 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         if (!phoneNumber) return '';
         const cleanNumber = phoneNumber.replace(/\D/g, '');
         return cleanNumber.startsWith('+1') ? cleanNumber : '+1' + cleanNumber;
+    }
+
+    getCustomerPortalUrl(envName) {
+        switch(envName){
+            case 'production':
+                return 'https://customer.renegadeinsurance.com';
+            case 'qa':
+                return 'https://qa-customer.renegadeinsurance.com';
+            default:
+                return 'https://qa-customer.renegadeinsurance.com';
+        }
+    }
+
+    @wire(getEnvironmentName)
+    wiredEnvironmentName({ error, data }) {
+        if (data) {
+            this.customerPortalUrl = this.getCustomerPortalUrl(data);
+        } else if (error) {
+            console.error('Error loading environment name:', error);
+            this.customerPortalUrl = 'https://customer.renegadeinsurance.com';
+        }
     }
 
     @wire(getRecord, { recordId: Id, fields: [userEmailFIELD, userNameFIELD]}) 
@@ -108,7 +132,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 (this.documentType === 'Multiple'? file.name.split('.')[0] : this.documentType), 
                 file);
         };
-        reader.onerror = (error) => {
+        reader.onerror = () => {
             this.showToast('Error', 'Error reading file', 'error');
             this.isLoading = false;
         };
@@ -240,12 +264,18 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             builder.setAttribute('data-email-body', body); 
         builder.addEventListener('send', (e) => {
             this.handleSignerClose(e.detail, e.detail.submitters[0].status == 'sent',e.detail.error ); 
+            this.sendButtonLog();
         });
        
         // Append to the container
         const container = this.template.querySelector('.builder-container');
         container.innerHTML = ''; // Clear previous content
         container.appendChild(builder);
+    }
+
+    sendButtonLog() {
+        const segments = window.location.pathname.split('/');
+        logInteraction({ actionName: 'E-Sign Request Sent', apiPath: segments[3], description: 'E-Sign Request Sent.', policyId: this.recordId });
     }
 
     getEmailSubject(){
@@ -271,7 +301,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 this.documentType + ' by '+ 
                 this.currentUserName.split(' ')[0] +
                 ', your insurance agent at {{account.name}}.\n' +
-                'Please review and sign [here]({{submitter.link}}).\n' +
+                `Please review and sign [here](${this.customerPortalUrl}/app/action-page/submission/{submitter.slug}). \n` +
                 'Feel free to contact us by replying to this email if you have any questions.\n\n' +
                 'Thanks,\n' +
                 this.currentUserName;

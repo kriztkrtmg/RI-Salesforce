@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Triggers an automated email to insured that contains a link to the insured application.</description>
-    <flowDefinition>Insured_Send_App_Login_Details</flowDefinition>
-    <label>Send Insured App Link</label>
-    <optionsCreateFeedItem>false</optionsCreateFeedItem>
-    <type>Flow</type>
-</QuickAction>

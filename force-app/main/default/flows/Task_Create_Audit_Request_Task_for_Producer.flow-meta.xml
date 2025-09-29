@@ -57,14 +57,13 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
         <name>Assign_Task</name>
         <label>Assign Task</label>
         <locationX>182</locationX>
-        <locationY>924</locationY>
+        <locationY>1140</locationY>
         <assignmentItems>
             <assignToReference>Record_Variable_Task.Subject</assignToReference>
             <operator>Assign</operator>
@@ -111,7 +110,7 @@
             <assignToReference>Record_Variable_Task.Description</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>$Record.Description</elementReference>
+                <elementReference>Get_Related_Audit_Trail_Records.VRNA__Audit_Trail__c</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -129,7 +128,7 @@
         <name>Does_Audit_Request_Task_exists</name>
         <label>Does Audit Request Task exists?</label>
         <locationX>50</locationX>
-        <locationY>708</locationY>
+        <locationY>816</locationY>
         <defaultConnector>
             <targetReference>Create_Compliance_Audit_Record</targetReference>
         </defaultConnector>
@@ -231,7 +230,7 @@
         <name>Is_There_Policy_for_this_Task</name>
         <label>Is There Policy for this Task?</label>
         <locationX>248</locationX>
-        <locationY>492</locationY>
+        <locationY>600</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_there_is_policy</name>
@@ -274,12 +273,21 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     <formulas>
         <name>Task_Due_Date</name>
         <dataType>Date</dataType>
-        <expression>CASE(
-    WEEKDAY(TODAY()), 
-    1, TODAY() + 9,
-    6, TODAY() + 10,
-    7, TODAY() + 10,
-    TODAY() + 8
+        <expression>IF(
+    TEXT({!$Record.Send_To__c}) = &quot;Internal Audit Queue&quot;,
+    CASE(
+        WEEKDAY(TODAY()),
+        1, TODAY() + 12,
+        2, TODAY() + 11,
+        TODAY() + 13
+    ),
+    CASE(
+        WEEKDAY(TODAY()), 
+        1, TODAY() + 9,
+        6, TODAY() + 10,
+        7, TODAY() + 10,
+        TODAY() + 8
+    )
 )</expression>
     </formulas>
     <formulas>
@@ -319,6 +327,9 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
             {!Get_Policy_for_Task.Customer_Service_Representative__c}
         )
     ),
+
+    &quot;Internal Audit Queue&quot;,
+    {!Get_Internal_Audit_Queue.Id},
     
     {!Get_Policy_for_Task.VRNA__Account_Manager__c}
 )</expression>
@@ -348,9 +359,9 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <name>Create_Compliance_Audit_Record</name>
         <label>Create Compliance Audit Record</label>
         <locationX>182</locationX>
-        <locationY>816</locationY>
+        <locationY>924</locationY>
         <connector>
-            <targetReference>Assign_Task</targetReference>
+            <targetReference>Get_Related_Audit_Trail_Records</targetReference>
         </connector>
         <inputAssignments>
             <field>Name</field>
@@ -377,7 +388,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <name>Create_Task</name>
         <label>Create Task</label>
         <locationX>182</locationX>
-        <locationY>1032</locationY>
+        <locationY>1248</locationY>
         <inputReference>Record_Variable_Task</inputReference>
     </recordCreates>
     <recordLookups>
@@ -420,6 +431,35 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Internal_Audit_Queue</name>
+        <label>Get Internal Audit Queue</label>
+        <locationX>248</locationX>
+        <locationY>492</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Is_There_Policy_for_this_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Internal_Audit_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <queriedFields>Id</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -471,7 +511,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <locationY>384</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Is_There_Policy_for_this_Task</targetReference>
+            <targetReference>Get_Internal_Audit_Queue</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -483,6 +523,31 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>VRNA__Policy__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Related_Audit_Trail_Records</name>
+        <label>Get Related Audit Trail Records</label>
+        <locationX>182</locationX>
+        <locationY>1032</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>VRNA__Task_ID__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Task_18_Digit_SF_ID__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Task_Audit_Trail__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>VRNA__Audit_Trail__c</queriedFields>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -510,7 +575,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <name>Get_Task</name>
         <label>Get Task</label>
         <locationX>50</locationX>
-        <locationY>600</locationY>
+        <locationY>708</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Does_Audit_Request_Task_exists</targetReference>
@@ -640,10 +705,10 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
             margin: 13px 0;
         }
     &lt;/style&gt;
-    &lt;link href=&quot;https://qa-insured.renegadeinsurance.com/fonts/index.css&quot; rel=&quot;stylesheet&quot; type=&quot;text/css&quot;&gt;
+    &lt;link href=&quot;https://customer.renegadeinsurance.com/fonts/index.css&quot; rel=&quot;stylesheet&quot; type=&quot;text/css&quot;&gt;
     &lt;/link&gt;
     &lt;style type=&quot;text/css&quot;&gt;
-        @import url(https://qa-insured.renegadeinsurance.com/fonts/index.css);
+        @import url(https://customer.renegadeinsurance.com/fonts/index.css);
     &lt;/style&gt;
     &lt;!--&lt;![endif]--&gt;
     &lt;style type=&quot;text/css&quot;&gt;
@@ -704,9 +769,9 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     &lt;style type=&quot;text/css&quot;&gt;
         @font-face {
             font-family: &quot;NoirNo1&quot;;
-            src: url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.woff2&quot;) format(&quot;woff2&quot;),
-                url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.woff&quot;) format(&quot;woff&quot;),
-                url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.ttf&quot;) format(&quot;ttf&quot;);
+            src: url(&quot;https://customer.renegadeinsurance.com/fonts/noirno1.woff2&quot;) format(&quot;woff2&quot;),
+                url(&quot;https://customer.renegadeinsurance.com/fonts/noirno1.woff&quot;) format(&quot;woff&quot;),
+                url(&quot;https://customer.renegadeinsurance.com/fonts/noirno1.ttf&quot;) format(&quot;ttf&quot;);
             font-weight: 400;
             font-style: normal;
             font-display: swap;

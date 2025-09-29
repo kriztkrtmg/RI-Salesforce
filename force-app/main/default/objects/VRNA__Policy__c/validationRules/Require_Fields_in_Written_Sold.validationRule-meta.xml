@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Require_Fields_in_Written_Sold</fullName>
     <active>true</active>
@@ -32,11 +32,7 @@
         ISBLANK(VRNA__Policy_Number__c),
         ISBLANK(VRNA__Billing_Company__c),
         ISPICKVAL(VRNA__Billing_Type__c, &quot;&quot;),
-        ISPICKVAL(Payment_Type__c, &quot;&quot;),
-        ISBLANK(VRNA__Address_1__c),
-        ISBLANK(VRNA__City__c),
-        ISBLANK(VRNA__Postal_Code__c),
-        ISBLANK(VRNA__State_txt__c)    
+        ISPICKVAL(Payment_Type__c, &quot;&quot;)
     ),
     OR(
         RecordTypeDeveloperName__c = &apos;Written_PL&apos;,
@@ -46,6 +42,5 @@
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
-    <errorDisplayField>Date_Bound__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Date Bound.</errorMessage>
+    <errorMessage>Values for all the required fields are not provided.</errorMessage>
 </ValidationRule>

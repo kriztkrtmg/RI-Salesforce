@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Any_changes_in_contact_info__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Any changes in contact info?</description>
+    <externalId>false</externalId>
+    <label>Any changes in contact info?</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

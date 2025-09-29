@@ -1,9 +1,11 @@
 /**
  * @description       :
  * @author            : Binod M
+ * @last modified by  : Sankalpa KC
  * @group             :
- * @last modified on  : 09-30-2024
+ * @last modified on  : 05-23-2025
  **/
+@SuppressWarnings('PMD.ExcessivePublicCount')
 // Generic Utils class for shared Utility Methods
 public with sharing class RI_Utils {
 	//Matches 0000-00-00 00:00:00
@@ -127,6 +129,25 @@ public with sharing class RI_Utils {
 			? DateTime.newInstance(inputDate.year(), inputDate.month(), 1, 0, 0, 0).format('MM/yyyy')
 			: null;
 	}
+    
+    public static Date convertStringMMYYYYToDate(String input) {
+        if (String.isBlank(input)) {
+            return null;
+        }
+        List<String> parts = input.split('/');
+        if (parts.size() != 2) {
+            return null;
+        }
+        try {
+            Integer month = Integer.valueOf(parts[0]);
+            Integer year = Integer.valueOf(parts[1]);
+            return Date.newInstance(year, month, 1);
+        } catch (Exception ex) {
+            Logger.error('Invalid MM/yyyy format: ' + input, ex);
+            return null;
+        }
+	}
+
 
 	public static String convertDateToStringDDMMYYYY(Date inputDate) {
 		if (inputDate != null) {
@@ -232,5 +253,92 @@ public with sharing class RI_Utils {
 		sanitizedString = sanitizedString.replaceAll('\\s+', ' ');
 
 		return sanitizedString;
+	}
+	
+    /**
+     * Retrieves the RecordTypeId for a given sObject type and record type **developer name**.
+     * This version uses the getRecordTypeInfosByDeveloperName() method available from API v58.0+.
+     *
+     * @param sObjectType The API name of the sObject (e.g., 'Account', 'VRNA__PL_Schedule__c')
+     * @param developerName The developer name of the record type (e.g., 'PL_Additional_Interest')
+     * @return The RecordTypeId for the specified sObject and developer name, or null if not found
+     * @example
+     * Id rtId = RI_Utils.getRecordTypeIdByDevName('VRNA__PL_Schedule__c', 'PL_Additional_Interest');
+     * 
+     * @note This uses schema describe calls, which are governor-limited. Cache if needed.
+     * @apiNote Requires API version 58.0 or higher
+     */
+	@AuraEnabled(cacheable=true)
+    public static Id getRecordTypeIdByDevName(String sObjectType, String developerName) {
+		// Get the global map of all sObjects
+		Map<String, Schema.SObjectType> globalDescribe = Schema.getGlobalDescribe();
+	
+		// Validate the provided sObjectType
+		if (!globalDescribe.containsKey(sObjectType)) {
+			Logger.error('getRecordTypeIdByDevName: sObject type not found: ' + sObjectType);
+			Logger.saveLog(); // Persist the log
+			return null;
+		}
+	
+		// Describe the sObject
+		Schema.DescribeSObjectResult describeResult = globalDescribe.get(sObjectType).getDescribe();
+	
+		// Get map of record type infos by DeveloperName
+		Map<String, Schema.RecordTypeInfo> rtMap = describeResult.getRecordTypeInfosByDeveloperName();
+	
+		// Validate and return record type ID
+		if (!rtMap.containsKey(developerName)) {
+			Logger.error('getRecordTypeIdByDevName: RecordType developer name not found: ' + developerName + ' for sObject: ' + sObjectType);
+			Logger.saveLog(); // Persist the log
+			return null;
+		}
+	
+		return rtMap.get(developerName).getRecordTypeId();
+	}	
+
+	/**
+	 * @description Retrieves picklist labels for specified fields of an sObject
+	 * @param sObjectName The API name of the sObject (e.g., 'Account', 'VRNA__Policy__c')
+	 * @param fieldApiNames List of field API names to get picklist labels for
+	 * @return Map<String, Map<String, String>> A map where the outer key is the field API name and the inner map contains value to label mappings
+	 * @example
+	 * Map<String, Map<String, String>> labels = RI_Utils.getPicklistLabels('VRNA__Policy__c', new List<String>{'Status__c', 'Type__c'});
+	 */
+	@AuraEnabled(cacheable=true)
+	public static Map<String, Map<String, String>> getPicklistLabels(String sObjectName, List<String> fieldApiNames) {
+		Map<String, Map<String, String>> result = new Map<String, Map<String, String>>();
+		Schema.SObjectType sType = Schema.getGlobalDescribe().get(sObjectName);
+		if (sType == null) {
+			return result;
+		}
+		Schema.DescribeSObjectResult describeResult = sType.getDescribe();
+
+		for (String fieldApiName : fieldApiNames) {
+			Map<String, String> valueToLabel = new Map<String, String>();
+			Schema.DescribeFieldResult fieldDescribe = describeResult.fields.getMap().get(fieldApiName).getDescribe();
+			for (Schema.PicklistEntry entry : fieldDescribe.getPicklistValues()) {
+				valueToLabel.put(entry.getValue(), entry.getLabel());
+			}
+			result.put(fieldApiName, valueToLabel);
+		}
+		return result;
+	}
+
+
+	/**
+	 * @description Retrieves the name of the current user
+	 * @return String The name of the current user
+	 */
+	@AuraEnabled(cacheable=true)
+	public static String getUserName() {
+		return UserInfo.getName();
+	}
+
+	/**
+	 * @description Retrieves the name of the current user's profile
+	 * @return String The name of the current user's profile
+	 */
+	public static String getUserProfileName() {
+		return [SELECT Name FROM Profile WHERE Id = :UserInfo.getProfileId()].Name;
 	}
 }

@@ -1,0 +1,158 @@
+.custom-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 9000;
+    overflow: hidden;
+}
+
+.custom-backdrop.open {
+    display: block;
+    opacity: 1;
+    animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.custom-backdrop.closing {
+    opacity: 0;
+    animation: fadeOut 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-container {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 9001;
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100vh - 2rem);
+}
+
+.modal-content {
+    background: white;
+    border-radius: 8px;
+    overflow-y: auto;
+    position: relative;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.modal-container.open {
+    display: block;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    animation: popIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Modal Size Variants */
+.modal-container.extra-small {
+    width: 25vw;
+    height: 30vh;
+    min-width: 20vw;
+    min-height: 25vh;
+}
+
+.modal-container.small {
+    width: 35vw;
+    height: 45vh;
+    min-width: 30vw;
+    min-height: 40vh;
+}
+
+.modal-container.medium {
+    width: 50vw;
+    height: 65vh;
+    min-width: 40vw;
+    min-height: 55vh;
+}
+
+.modal-container.large {
+    width: 90vw;
+    height: 85vh;
+    max-width: 1600px;
+    max-height: 1200px;
+}
+
+.modal-container.xlarge {
+    width: calc(100vw - 2rem);
+    height: calc(100vh - 2rem);
+    max-width: 1600px;
+    max-height: 1200px;
+}
+
+
+.modal-container.closing {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+    animation: popOut 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes popOut {
+    from {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+.close-button {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #555;
+    padding: 0.25rem;
+    border-radius: 50%;
+    z-index: 1;
+}
+
+.close-button:hover {
+    color: #000;
+    transform: scale(1.1);
+}

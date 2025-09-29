@@ -56,9 +56,9 @@
             border-radius: 5px;
           }
   </style>
-  <link href="https://qa-insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"> </link>
+  <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"> </link>
   <style type="text/css">
-    @import url(https://qa-insured.renegadeinsurance.com/fonts/index.css);
+    @import url(https://customer.renegadeinsurance.com/fonts/index.css);
   </style>
   <!--<![endif]-->
   <style type="text/css">
@@ -119,9 +119,9 @@
   <style type="text/css">
     @font-face {
       font-family: "NoirNo1";
-      src: url("https://insured.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
-        url("https://insured.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
-        url("https://insured.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
+      src: url("https://customer.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
+        url("https://customer.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
+        url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
       font-weight: 400;
       font-style: normal;
       font-display: swap;
@@ -233,7 +233,7 @@
             <p>
                 We kindly request your prompt review and payment of the invoice to ensure uninterrupted coverage for the insured property. 
                 If additional documentation or further clarification is needed, please do not hesitate to contact us directly at 
-                <a href="mailto:renewal@renegadeinsurance.com" style="color:#0073e6;text-decoration:none;">renewal@renegadeinsurance.com</a> 
+                <a href="mailto:renewals@renegadeinsurance.com" style="color:#0073e6;text-decoration:none;">renewals@renegadeinsurance.com</a> 
                 or please visit 
                 <a href="https://www.lenderdock.com" target="_blank" style="color:#0073e6;text-decoration:none;">www.lenderdock.com</a> 
                 to manage these requests in real-time.

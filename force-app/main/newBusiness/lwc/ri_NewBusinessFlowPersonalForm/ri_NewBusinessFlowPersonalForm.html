@@ -2,7 +2,7 @@
    @description       : Updated version for hiding/showing coverage address based on checkbox selection
    @author            : Sumee
    @group             : 
-   @last modified on  : 04-08-2025
+   @last modified on  : 06-06-2025
    @last modified by  : Sumee
    -->
    <template>
@@ -121,6 +121,7 @@
 								  object-api-name="Partner__c"
 								  onchange={handleReferralSelectChange}
 								  value={selectedPartnerId}
+								  filter={partnerFilterCriteria}
 								  required
 								  ></lightning-record-picker>
 							</template>
@@ -232,7 +233,7 @@
 	   </template>
 	</template>
 	<template if:true={isSaved}>
-	   <c-ri-_-new-business-flow-landing-page policy-id={policyId}></c-ri-_-new-business-flow-landing-page>
+	   <c-ri-_-new-business-flow-landing-page full-account-name={fullAccountName} policy-id={policyId} effective-date={effectiveDate} policy-type={policyType} department={department}></c-ri-_-new-business-flow-landing-page>
 	</template>
 	<template if:true={showNewBusinessFlow}>
 	   <c-ri-_-new-business-flow></c-ri-_-new-business-flow>

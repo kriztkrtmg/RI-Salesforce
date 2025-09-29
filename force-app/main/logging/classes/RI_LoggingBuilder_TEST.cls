@@ -8,12 +8,14 @@ private class RI_LoggingBuilder_TEST {
 		RI_Log__c logEntry;
 		System.runAs(testUser) {
 			// Act: Use RI_LoggingBuilder to build a log record
-			logEntry = new RI_LoggingBuilder('Created', 'Account')
+			logEntry = new RI_LoggingBuilder()
+				.setAction('Created')
 				.setApiPath('/api/v1/test')
 				.setStatus('Success')
 				.setDescription('Test log entry for Apex test class')
 				.setNumberOfRecords(5)
 				.setOwnerId(testUser.Id)
+				.setUser(testUser.Id)
 				.setRecordId('001FakeRecordId')
 				.setSObjectType('Account')
 				.build();
@@ -39,7 +41,7 @@ private class RI_LoggingBuilder_TEST {
 	@isTest
 	static void testMinimalLoggingBuilder() {
 		// Act: Create log with only required fields
-		RI_Log__c logEntry = new RI_LoggingBuilder('Updated', 'Contact').build();
+		RI_Log__c logEntry = new RI_LoggingBuilder().setAction('Updated').setSObjectType('Contact').build();
 
 		// Assert: Verify minimal log fields
 		System.assertNotEquals(null, logEntry, 'Log entry should not be null');

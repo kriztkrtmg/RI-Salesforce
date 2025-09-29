@@ -1,0 +1,255 @@
+
+
+.slider-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-top: 1px solid #dddbda;
+    background: #f3f2f2;
+}
+
+.slider-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9000;
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+}
+
+.slider-backdrop.show {
+    opacity: 1;
+}
+
+
+
+
+
+/* Template Preview Modal - Smooth Animations */
+.template-preview-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9000;
+    background-color: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease-in-out;
+}
+
+.template-preview-backdrop.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.template-preview-slider {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 800px;
+    height: 100%;
+    background: white;
+    z-index: 9001;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    display: flex;
+    flex-direction: column;
+}
+
+.template-preview-slider.show {
+    transform: translateX(0);
+}
+
+.slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid #dddbda;
+    background: #f3f2f2;
+}
+
+.slider-header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.slider-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+}
+
+.template-preview-content {
+    max-width: 100%;
+}
+
+.template-info {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #dddbda;
+}
+
+.template-info h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #16325c;
+}
+
+.template-subject {
+    margin: 0;
+    color: #706e6b;
+    font-size: 0.875rem;
+}
+
+.template-body h4 {
+    margin: 0 0 1rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #16325c;
+}
+
+.email-content {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    padding: 1.5rem;
+    background: #fafaf9;
+    min-height: 400px;
+    max-height: 800px;
+    overflow-y: auto;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.loading-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+}
+
+.no-content {
+    color: #706e6b;
+    font-style: italic;
+    text-align: center;
+    padding: 2rem;
+}
+
+/* Sliding Panel from Right */
+.sliding-panel-right {
+    position: fixed;
+    top: 0;
+    right: -800px; /* Start off-screen */
+    width: 800px;
+    height: 100vh;
+    background: white;
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
+    z-index: 9001;
+    transition: right 0.3s ease-in-out;
+    display: flex;
+    flex-direction: column;
+}
+
+.sliding-panel-right.show {
+    right: 0;
+}
+
+.sliding-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #dddbda;
+    background: #f3f2f2;
+    min-height: 60px;
+}
+
+.sliding-panel-header h2 {
+    margin: 0;
+    flex: 1;
+}
+
+.sliding-panel-content {
+    flex: 1;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+}
+
+/* Animation for sliding panel */
+.sliding-panel-right {
+    animation: slideInRight 0.3s ease-in-out;
+}
+
+@keyframes slideInRight {
+    from {
+        right: -800px;
+    }
+    to {
+        right: 0;
+    }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .sliding-panel-right {
+        width: 100vw;
+        right: -100vw;
+    }
+    
+    @keyframes slideInRight {
+        from {
+            right: -100vw;
+        }
+        to {
+            right: 0;
+        }
+    }
+}
+
+/* Horizontal table scrolling for policy detail modal */
+.table-scroll-container {
+    overflow-x: auto;
+    max-width: 100%;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+}
+
+.table-scroll-container table {
+    min-width: 1200px; /* Ensure table has minimum width to trigger horizontal scroll */
+    width: 100%;
+}
+
+.table-scroll-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-scroll-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+

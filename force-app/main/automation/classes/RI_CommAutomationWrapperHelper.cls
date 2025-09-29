@@ -1,0 +1,277 @@
+/**
+ * @description Helper class containing wrapper classes for Communication Automation
+ * @author Binod Mishra
+ */
+@SuppressWarnings('PMD.ExcessivePublicCount')
+public with sharing class RI_CommAutomationWrapperHelper {
+    /**
+     * @description Data transfer object for automation configuration
+     * @author Binod Mishra
+     */
+    @SuppressWarnings('PMD.ExcessivePublicCount, PMD.CyclomaticComplexity')
+    public class AutomationData {
+        /** @description Name of the automation */
+        @AuraEnabled
+        public String automationName { get; set; }
+        /** @description Target object for the automation */
+        @AuraEnabled
+        public String targetObject { get; set; }
+        /** @description Lifecycle stage for the automation */
+        @AuraEnabled
+        public String lifecycleStage { get; set; }
+        /** @description Schedule frequency for the automation */
+        @AuraEnabled
+        public String scheduleFrequency { get; set; }
+        /** @description Execution time for the automation */
+        @AuraEnabled
+        public String executionTime { get; set; }
+        /** @description Whether the automation is active */
+        @AuraEnabled
+        public Boolean isActive { get; set; }
+        /** @description Description of the automation */
+        @AuraEnabled
+        public String description { get; set; }
+        /** @description Where clause for the automation */
+        @AuraEnabled
+        public String whereClause { get; set; }
+        /** @description Whether this automation is a rescheduled version */
+        @AuraEnabled
+        public Boolean isReschedule { get; set; }
+        /** @description Reason for rescheduling this automation */
+        @AuraEnabled
+        public String rescheduleReason { get; set; }
+
+        // Email configuration
+        /** @description Whether email automation is enabled */
+        @AuraEnabled
+        public Boolean enableEmail { get; set; }
+        /** @description Email template ID */
+        @AuraEnabled
+        public String emailTemplateId { get; set; }
+        /** @description Email sender type */
+        @AuraEnabled
+        public String emailSenderType { get; set; }
+        /** @description Email recipient type */
+        @AuraEnabled
+        public String emailRecipientType { get; set; }
+        /** @description Email contact field */
+        @AuraEnabled
+        public String emailContactField { get; set; }
+
+        // SMS configuration
+        /** @description Whether SMS automation is enabled */
+        @AuraEnabled
+        public Boolean enableSMS { get; set; }
+        /** @description SMS template */
+        @AuraEnabled
+        public String smsTemplate { get; set; }
+        /** @description SMS recipient type */
+        @AuraEnabled
+        public String smsRecipientType { get; set; }
+        /** @description SMS phone field */
+        @AuraEnabled
+        public String smsPhoneField { get; set; }
+        /** @description SMS custom message */
+        @AuraEnabled
+        public String smsCustomMessage { get; set; }
+
+        // Task configuration
+        /** @description Whether task automation is enabled */
+        @AuraEnabled
+        public Boolean enableTask { get; set; }
+        /** @description Task subject */
+        @AuraEnabled
+        public String taskSubject { get; set; }
+        /** @description Task type */
+        @AuraEnabled
+        public String taskType { get; set; }
+        /** @description Task priority */
+        @AuraEnabled
+        public String taskPriority { get; set; }
+        /** @description Task assignee type */
+        @AuraEnabled
+        public String taskAssigneeType { get; set; }
+        /** @description Task assignee queue */
+        @AuraEnabled
+        public String taskAssigneeQueue { get; set; }
+        /** @description Task description */
+        @AuraEnabled
+        public String taskDescription { get; set; }
+        /** @description Task due date value */
+        @AuraEnabled
+        public String taskDueDateValue { get; set; }
+        /** @description Task due date literal */
+        @AuraEnabled
+        public String taskDueDateLiteral { get; set; }
+        /** @description Task dynamic days */
+        @AuraEnabled
+        public String taskDynamicDays { get; set; }
+    }
+
+    /**
+     * @description Wrapper class for automation record counts
+     * @author Binod Mishra
+     */
+    public class RecordCountWrapper {
+        /** @description The automation ID */
+        @AuraEnabled
+        public String automationId;
+        /** @description The record count */
+        @AuraEnabled
+        public Integer recordCount;
+
+        /**
+         * @description Constructor for RecordCountWrapper
+         * @param automationId The automation ID
+         * @param recordCount The record count
+         */
+        public RecordCountWrapper(String automationId, Integer recordCount) {
+            this.automationId = automationId;
+            this.recordCount = recordCount;
+        }
+    }
+
+    /**
+     * @description Wrapper class for skipped automation records
+     * @author Binod Mishra
+     */
+    @SuppressWarnings('PMD.ExcessivePublicCount')
+    public class SkippedAutomationWrapper {
+        /** @description The record ID */
+        @AuraEnabled
+        public String id;
+        /** @description The record name */
+        @AuraEnabled
+        public String name;
+        /** @description The target record ID */
+        @AuraEnabled
+        public String targetRecordId;
+        /** @description The target record type */
+        @AuraEnabled
+        public String targetRecordType;
+        /** @description The skipped date */
+        @AuraEnabled
+        public Date skippedDate;
+        /** @description The created date */
+        @AuraEnabled
+        public DateTime createdDate;
+        /** @description The record URL */
+        @AuraEnabled
+        public String recordUrl;
+
+        /**
+         * @description Constructor for SkippedAutomationWrapper
+         * @param record The Skipped_Automation__c record
+         */
+        public SkippedAutomationWrapper(Skipped_Automation__c record) {
+            this.id = record.Id;
+            this.name = record.Name;
+            this.targetRecordId = record.Target_Record_ID__c;
+            this.targetRecordType = record.Target_Record_Type__c;
+            this.skippedDate = record.Skipped_Date__c;
+            this.createdDate = record.CreatedDate;
+            this.recordUrl = buildRecordUrl(record.Target_Record_Type__c, record.Target_Record_ID__c);
+        }
+
+        /**
+         * @description Builds the record URL for the target record
+         * @param targetRecordType The type of the target record
+         * @param targetRecordId The ID of the target record
+         * @return String The constructed record URL
+         */
+        private String buildRecordUrl(String targetRecordType, String targetRecordId) {
+            return '/lightning/r/' + targetRecordType + '/' + targetRecordId + '/view';
+        }
+    }
+
+    /**
+     * @description Wrapper for listing records that will be triggered by an automation
+     * @author Binod Mishra
+     */
+    @SuppressWarnings('PMD.ExcessivePublicCount')
+    public class AutomationListRecord {
+        /** @description The record ID */
+        @AuraEnabled
+        public String id;
+        /** @description The record name */
+        @AuraEnabled
+        public String name;
+        /** @description The record URL */
+        @AuraEnabled
+        public String url;
+        /** @description The object API name */
+        @AuraEnabled
+        public String objectApiName;
+        /** @description Additional fields for policy records */
+        @AuraEnabled
+        public Map<String, Object> additionalFields;
+
+        /**
+         * @description Constructor for AutomationListRecord
+         * @param id The record ID
+         * @param name The record name
+         * @param url The record URL
+         * @param objectApiName The object API name
+         */
+        @SuppressWarnings('PMD.ExcessiveParameterList')
+        public AutomationListRecord(String id, String name, String url, String objectApiName) {
+            this.id = id;
+            this.name = name;
+            this.url = url;
+            this.objectApiName = objectApiName;
+            this.additionalFields = new Map<String, Object>();
+        }
+
+        /**
+         * @description Constructor for AutomationListRecord with additional fields
+         * @param id The record ID
+         * @param name The record name
+         * @param url The record URL
+         * @param objectApiName The object API name
+         * @param additionalFields Additional fields map
+         */
+        @SuppressWarnings('PMD.ExcessiveParameterList')
+        public AutomationListRecord(
+            String id,
+            String name,
+            String url,
+            String objectApiName,
+            Map<String, Object> additionalFields
+        ) {
+            this.id = id;
+            this.name = name;
+            this.url = url;
+            this.objectApiName = objectApiName;
+            this.additionalFields = additionalFields != null ? additionalFields : new Map<String, Object>();
+        }
+    }
+
+    /**
+     * @description Result wrapper for validating a where condition
+     * @author Binod Mishra
+     */
+    @SuppressWarnings('PMD.ExcessivePublicCount')
+    public class ConditionValidationResult {
+        /** @description Whether the validation was successful */
+        @AuraEnabled
+        public Boolean success;
+        /** @description The validation message */
+        @AuraEnabled
+        public String message;
+        /** @description The record count */
+        @AuraEnabled
+        public Integer recordCount;
+
+        /**
+         * @description Constructor for ConditionValidationResult
+         * @param success Whether the validation was successful
+         * @param message The validation message
+         * @param recordCount The record count
+         */
+        public ConditionValidationResult(Boolean success, String message, Integer recordCount) {
+            this.success = success;
+            this.message = message;
+            this.recordCount = recordCount;
+        }
+    }
+}

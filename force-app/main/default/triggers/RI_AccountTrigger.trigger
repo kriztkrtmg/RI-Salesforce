@@ -8,6 +8,6 @@
  * 			b. [shareAccountWithAgencyMembers] - Method to share IBLF records with Agency Members (for owner updated IBLF records)
  *
  */
-trigger RI_AccountTrigger on Account(after insert, after update) {
-	RI_Account.execute(Trigger.old, Trigger.new);
+trigger RI_AccountTrigger on Account(after insert, after update, before insert, before update) {
+    RI_Account.execute(Trigger.old, Trigger.new);
 }

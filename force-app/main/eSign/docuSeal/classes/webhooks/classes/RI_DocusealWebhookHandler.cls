@@ -1,10 +1,10 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 03-24-2025
-**/
+ * @last modified on  : 08-06-2025
+ **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
-@RestResource(urlMapping='/api/webhooks')
+@RestResource(urlMapping='/api/webhooks/docuseal')
 global without sharing class RI_DocusealWebhookHandler {
     private static final String SLUG_HOST = 'https://docuseal.com/s/';
     private static final String AUTH_KEY = 'Auth-Key';
@@ -13,15 +13,52 @@ global without sharing class RI_DocusealWebhookHandler {
     private static final String DEFAULT_DOC_TYPE = 'OTH';
     private static final String DEFAULT_ROLE = 'Recipient';
 
+    // Map to store document types and their corresponding abbreviations
+    // This needs to be updated when a new doc type is added to VDocs
+    // that needs to be enabled for eSign
+    private static final Map<String, String> DOCUMENT_TYPES = new Map<String, String>{
+        'Driver Exclusion Documentation' => 'AUTODREXL',
+        'Signed Application' => 'SIGNAPP',
+        'UM/UIM Form' => 'SIGNUMUIM',
+        'Signed FDD' => 'SIGNFDD',
+        'Signed NDA' => 'SIGNNDA',
+        'Signed Terrorism Form' => 'SIGNTRIA',
+        'Wind Mitigation Form' => 'HOMEWM',
+        'Subscriber Agreement' => 'SUBSAGR',
+        'EFT Authorization Form' => 'EFTAF',
+        'Sales Deed' => 'SALEDEED',
+        'Multi Policy Discount Proof' => 'MPDP',
+        'No Loss Letter' => 'NLL',
+        'Low Mileage Discount Proof' => 'LMDP',
+        'Gated Community Discount Proof' => 'GCDP',
+        'Sprinkler System Discount Proof' => 'SSDP',
+        'Other Structure Coverage B Exclusion' => 'OSCBEX',
+        'Law and Ordinance Coverage Form' => 'LOCF',
+        'Intake Form' => 'INTAKE',
+        'Property Appraisers Office File' => 'PAOFFILE',
+        'Permits' => 'PERMITS',
+        'Cancellation' => 'CANCELL',
+        'AOR' => 'AOR',
+        'Personal Property Insurance Coverage Acknowledgement' => 'WAIVER',
+        'CL Insurance Application Review & Acknowledgement' => 'WAIVER',
+        'Auto Policy Coverage Acknowledgement' => 'WAIVER'
+    };
+
     // Inner class to match the webhook payload structure
-    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+    /**
+     * @description Webhook payload class
+     */
+    @SuppressWarnings('PMD.FieldNamingConventions, PMD.TooManyFields')
     global class WebhookPayload {
         global String event_type;
         global String timestamp;
         global WebhookData data;
     }
-    
-    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+
+    /**
+     * @description Webhook data class
+     */
+    @SuppressWarnings('PMD.TooManyFields')
     global class WebhookData {
         global String id;
         global String source;
@@ -31,6 +68,7 @@ global without sharing class RI_DocusealWebhookHandler {
         global DateTime opened_at;
         global DateTime completed_at;
         global DateTime declined_at;
+        global DateTime archived_at;
         global String name;
         global String phone;
         global String role;
@@ -43,9 +81,13 @@ global without sharing class RI_DocusealWebhookHandler {
         global String decline_reason;
         global Submission submission;
         global String external_id;
-    }    
+    }
+
+    /**
+     * @description Submission details class
+     */
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
-    global class SubmissionDetails {        
+    global class SubmissionDetails {
         global String id;
         global String external_id;
         global String submission_id;
@@ -60,7 +102,10 @@ global without sharing class RI_DocusealWebhookHandler {
         global String slug;
         global Map<String, Object> metadata;
     }
-    
+
+    /**
+     * @description Template details class
+     */
     @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
     global class TemplateDetails {
         global String id;
@@ -69,78 +114,71 @@ global without sharing class RI_DocusealWebhookHandler {
         global String external_id;
     }
 
+    /**
+     * @description Document details class
+     */
     global class DocumentDetails {
         global String name;
         global String url;
     }
 
+    /**
+     * @description Field value class
+     */
     global class FieldValue {
         global String field;
         global String value;
     }
 
-    global class Submission {        
+    /**
+     * @description Submission class
+     */
+    global class Submission {
         global String status;
         global String url;
         global String combined_document_url;
     }
 
-    // Map to store document types and their corresponding abbreviations
-    // This needs to be updated when a new doc type is added to VDocs
-    // that needs to be enabled for eSign
-    private static final Map<String, String> DOCUMENT_TYPES = new Map<String, String> {
-        'Driver Exclusion Documentation' => 'AUTODREXL',
-        'Signed Application' => 'SIGNAPP',
-        'UM/UIM Form' => 'SIGNUMUIM',
-        'Signed FDD' => 'SIGNFDD',
-        'Signed NDA' => 'SIGNNDA',
-        'Signed Terrorism Form'=> 'SIGNTRIA',
-        'Wind Mitigation Form' => 'HOMEWM',
-        'Subscriber Agreement'=> 'SUBSAGR',
-        'EFT Authorization Form'=> 'EFTAF',
-        'Sales Deed'=> 'SALEDEED',
-        'Multi Policy Discount Proof'=> 'MPDP',
-        'No Loss Letter' => 'NLL',
-        'Low Mileage Discount Proof'=> 'LMDP',
-        'Gated Community Discount Proof'=> 'GCDP',
-        'Sprinkler System Discount Proof'=> 'SSDP',
-        'Other Structure Coverage B Exclusion'=> 'OSCBEX',
-        'Law and Ordinance Coverage Form'=> 'LOCF',
-        'Intake Form'=> 'INTAKE',
-        'Property Appraisers Office File'=> 'PAOFFILE',
-        'Permits'=> 'PERMITS',
-        'Cancellation'=> 'CANCELL',
-        'AOR'=> 'AOR'
-    };
-
-
+    /**
+     * @description Handles the webhook
+     */
     @HttpPost
     global static void handleWebhook() {
         WebhookProcessor processor = new WebhookProcessor();
         processor.process();
     }
+
+    /**
+     * @description Processor to handle the webhook events
+     */
     private class WebhookProcessor {
         private RestRequest req;
         private RestResponse res;
         private WebhookPayload payload;
         private Docuseal_Webhook_Entry__c webhookEntry;
 
+        /**
+         * @description Constructor to initialize the request and response
+         */
         public WebhookProcessor() {
             this.req = RestContext.request;
             this.res = RestContext.response;
             this.webhookEntry = new Docuseal_Webhook_Entry__c();
         }
 
+        /**
+         * @description Processes the webhook events
+         */
         public void process() {
             try {
-                if (!authenticateRequest()) {return;}
-                
+                if (!authenticateRequest()) {
+                    return;
+                }
                 deserializePayload();
-                if (payload == null) {return;}
-                
-                setupWebhookEntry();
+                if (payload == null) {
+                    return;
+                }
                 processWebhookEvent();
-                
                 sendSuccessResponse();
             } catch (Exception e) {
                 handleError(e);
@@ -152,7 +190,7 @@ global without sharing class RI_DocusealWebhookHandler {
         private Boolean authenticateRequest() {
             String secret = req.headers.get(AUTH_KEY);
             if (secret == '' || !validateAuth(secret)) {
-                if(!Test.isRunningTest()){
+                if (!Test.isRunningTest()) {
                     res.statusCode = 401;
                     res.responseBody = Blob.valueOf('Unauthorized');
                     return false;
@@ -165,34 +203,28 @@ global without sharing class RI_DocusealWebhookHandler {
             String payloadBody = req.requestBody.toString();
             Logger.debug('@@Webhook Payload: ' + payloadBody);
 
-            if(payloadBody.contains('submission.created')) {
+            if (payloadBody.contains('submission.created')) {
                 payloadBody = payloadBody.replaceFirst('"submitters":\\[(?:\\{"id":[0-9]+\\},?)+\\],', '');
             }
-            payload = (WebhookPayload)JSON.deserialize(payloadBody, WebhookPayload.class);
+            payload = (WebhookPayload) JSON.deserialize(payloadBody, WebhookPayload.class);
         }
 
-        private void setupWebhookEntry() {
+        private void setupWebhookEntryNonSubmissionEvents() {
             webhookEntry.Event_Type__c = payload.event_type;
             webhookEntry.Status__c = payload.data.status;
             webhookEntry.Payload__c = req.requestBody.toString();
-
-            if(payload.event_type != 'submission.created') {
-                webhookEntry.Submission_ID__c = payload.data.submission_id;
-                webhookEntry.Recipient_Email__c = payload.data.email;
-                if(
-                    payload.data.template.name != 'FDD' && 
-                    payload.data.template.name != 'NDA' && 
-                    payload.data.template.external_id != null
-                ){
-                    webhookEntry.External_ID__c = payload.data.template.external_id.split(RI_DocuSealHelper.TEMPLATE_NAME_DELIMITER)[0];
-                }
-                else{
-                    webhookEntry.External_ID__c = payload.data.external_id;
-                }
-            }
-            else{
-                webhookEntry.Submission_ID__c = payload.data.id;
-                webhookEntry.External_ID__c = payload.data.submitters[0].external_id;
+            webhookEntry.Submission_ID__c = payload.data.submission_id;
+            webhookEntry.Recipient_Email__c = payload.data.email;
+            if (
+                payload.data.template.name != 'FDD' &&
+                payload.data.template.name != 'NDA' &&
+                payload.data.template.external_id != null
+            ) {
+                webhookEntry.External_ID__c = payload.data.template.external_id.split(
+                    RI_DocuSealHelper.TEMPLATE_NAME_DELIMITER
+                )[0];
+            } else {
+                webhookEntry.External_ID__c = payload.data.external_id;
             }
         }
 
@@ -201,13 +233,19 @@ global without sharing class RI_DocusealWebhookHandler {
                 when 'submission.created' {
                     handleSubmissionCreated();
                 }
+                when 'submission.archived' {
+                    handleSubmissionArchived();
+                }
                 when 'form.viewed' {
+                    setupWebhookEntryNonSubmissionEvents();
                     handleFormViewed();
                 }
                 when 'form.declined' {
+                    setupWebhookEntryNonSubmissionEvents();
                     handleFormDeclined();
                 }
                 when 'form.completed' {
+                    setupWebhookEntryNonSubmissionEvents();
                     handleFormCompleted();
                 }
             }
@@ -215,29 +253,38 @@ global without sharing class RI_DocusealWebhookHandler {
 
         private void handleSubmissionCreated() {
             try {
-                if (!isAgencySubmission()) {return;}
-                
-                for(SubmissionDetails recipient : payload.data.submitters) {
+                if (!isApiSubmission()) {
+                    return;
+                }
+                //Webhook event setup for submission.created
+                webhookEntry.Event_Type__c = payload.event_type;
+                webhookEntry.Status__c = payload.data.status;
+                webhookEntry.Payload__c = req.requestBody.toString();
+                webhookEntry.Submission_ID__c = payload.data.id;
+                webhookEntry.External_ID__c = payload.data.submitters[0].external_id;
+
+                for (SubmissionDetails recipient : payload.data.submitters) {
                     //Overriding the value as this is the crrect value to be used later
-                    recipient.id =  webhookEntry.Submission_ID__c; 
+                    recipient.id = webhookEntry.Submission_ID__c;
                     recipient.external_id = webhookEntry.External_ID__c;
                     processRecipient(recipient);
                 }
-            } catch(Exception e) {
+            } catch (Exception e) {
                 Logger.error('Error processing submission.created event: ' + e.getMessage());
+                Logger.saveLog();
             }
         }
 
-        private Boolean isAgencySubmission() {
-            if(Test.isRunningTest()){
+        private Boolean isApiSubmission() {
+            if (Test.isRunningTest()) {
                 return true;
             }
-            return (payload.data.source == 'api') && 
-                   (payload.data.template.name == 'FDD' || payload.data.template.name == 'NDA');
+            return (payload.data.source == 'api');
         }
 
         private void processRecipient(SubmissionDetails recipient) {
-            insertESignSubmissions(recipient, payload.data.template.name, true);
+            Boolean isAccount = recipient.external_id.startsWith('001');
+            insertESignSubmissions(recipient, payload.data.template.name, isAccount);
         }
 
         private void handleFormViewed() {
@@ -252,12 +299,31 @@ global without sharing class RI_DocusealWebhookHandler {
         }
 
         private void handleFormCompleted() {
-            for(DocumentDetails document : payload.data.documents) {
+            for (DocumentDetails document : payload.data.documents) {
                 Logger.debug('document: ' + JSON.serialize(document));
                 Logger.saveLog();
                 processCompletedDocument(document);
             }
             checkSignatureField();
+        }
+
+        private void handleSubmissionArchived() {
+            webhookEntry.Event_Type__c = payload.event_type;
+            webhookEntry.Status__c = 'Cancelled';
+            webhookEntry.Submission_ID__c = payload.data.id;
+            webhookEntry.Payload__c = req.requestBody.toString();
+            webhookEntry.Event_At__c = payload.data.archived_at;
+
+            List<Map<String, String>> linkedRecordIdList = RI_DocuSealHelper.getLinkedRecordId(webhookEntry.Submission_ID__c);
+            Logger.debug('@@handleSubmissionArchived linkedRecordIdList: ' + JSON.serialize(linkedRecordIdList));
+
+            // Create a webhook entry for each linked record
+            for (Map<String, String> linkedRecordIdMap : linkedRecordIdList) {
+                Docuseal_Webhook_Entry__c entry = webhookEntry.clone();
+                entry.External_ID__c = linkedRecordIdMap.get('recordId');
+                entry.Recipient_Email__c = linkedRecordIdMap.get('recipientEmail');
+                insertWebhookEntry(entry);
+            }
         }
 
         private void processCompletedDocument(DocumentDetails document) {
@@ -269,7 +335,7 @@ global without sharing class RI_DocusealWebhookHandler {
             webhookEntry.Document_URL__c = document.url;
             webhookEntry.Combined_Document_URL__c = payload.data.submission.combined_document_url;
 
-            if(payload.data.submission.status == 'completed') {
+            if (payload.data.submission.status == 'completed') {
                 handleCompletedSubmission(document);
             }
             insertWebhookEntry(webhookEntry);
@@ -301,33 +367,40 @@ global without sharing class RI_DocusealWebhookHandler {
         }
     }
 
-    private static void insertWebhookEntry(Docuseal_Webhook_Entry__c webhookEntry){
+    private static void insertWebhookEntry(Docuseal_Webhook_Entry__c webhookEntry) {
         if (Schema.sObjectType.Docuseal_Webhook_Entry__c.isCreateable()) {
             insert webhookEntry;
         } else {
-            throw new RI_DocuSealService.RI_DocuSealException('Insufficient permissions to create Docuseal_Webhook_Entry__c');
+            throw new RI_DocuSealService.RI_DocuSealException(
+                'Insufficient permissions to create Docuseal_Webhook_Entry__c'
+            );
         }
     }
 
     private static Boolean validateAuth(String secret) {
-        try {            
-            String expectedSecret = RI_DocuSealHelper.getWebhookKey();    
+        try {
+            String expectedSecret = RI_DocuSealHelper.getWebhookKey();
             if (expectedSecret == null || expectedSecret == '') {
                 throw new RI_DocuSealService.RI_DocuSealException('Missing or invalid auth key');
             }
-            if(Test.isRunningTest()){
+            if (Test.isRunningTest()) {
                 return true;
             }
-            return secret == expectedSecret;        
-        } catch(Exception e) {
+            return secret == expectedSecret;
+        } catch (Exception e) {
             Logger.error('@@Auth validation error: ' + e.getMessage());
             Logger.saveLog();
             return false;
         }
     }
-    
-    // Helper method to extract field value 
-    // from values array on form completeion
+
+    /**
+     * @description Helper method to extract field value
+     * from values array on form completeion
+     * @param values List of field values
+     * @param fieldName Field name
+     * @return String Field value
+     */
     private static String getFieldValue(List<FieldValue> values, String fieldName) {
         for (FieldValue fv : values) {
             if (fv.field == fieldName) {
@@ -337,89 +410,116 @@ global without sharing class RI_DocusealWebhookHandler {
         return null;
     }
 
+    /**
+     * @description Helper method to insert files to VDoc
+     * @param fileName File name
+     * @param fileUrl File URL
+     * @param externalId External ID
+     */
     @future(callout=true)
-    private static void insertFilestoVDoc(String fileName, String fileUrl, String externalId) {        
-        
-        try{
+    private static void insertFilestoVDoc(String fileName, String fileUrl, String externalId) {
+        try {
             HttpResponse uploadResponse = RI_DocumentUploadController.fetchAndUploadFile(
-                fileName + PDF_EXT, // Adding the file extension by default
-                PDF_EXT, 
-                getGenCode(fileName), 
-                fileUrl, 
+                fileName +
+                PDF_EXT, // Adding the file extension by default
+                PDF_EXT,
+                getGenCode(fileName),
+                fileUrl,
                 externalId
-            );        
+            );
             if (uploadResponse != null && uploadResponse.getStatusCode() == 200) {
                 Logger.debug('File uploaded successfully: ' + fileName);
             } else {
-                Logger.error('File upload failed with status: ' + uploadResponse.getStatusCode() );
+                Logger.error('File upload failed with status: ' + uploadResponse.getStatusCode());
             }
-        }
-        catch(Exception e) {
+        } catch (Exception e) {
             Logger.error('Error uploading file: ' + e.getMessage());
-        }
-        finally{
+        } finally {
             Logger.saveLog();
         }
     }
+
+    /**
+     * @description Helper method to get the gen code
+     * @param fileName File name
+     * @return String Gen code
+     */
     private static String getGenCode(String fileName) {
         String genCode = DOCUMENT_TYPES.get(fileName);
-        return genCode != null? genCode : DEFAULT_DOC_TYPE;
+        return genCode != null ? genCode : DEFAULT_DOC_TYPE;
     }
 
-    // Method to send custom notification
+    /**
+     * @description Method to send custom notification
+     * @param externalId External ID
+     * @param documentName Document name
+     */
     private static void sendCompletedFormNotification(String externalId, String documentName) {
         try {
             List<SObject> parentRecords;
-            
+            if (
+                !Schema.sObjectType.Account.isAccessible() ||
+                !Schema.sObjectType.VRNA__Policy__c.isAccessible() ||
+                !Schema.sObjectType.CustomNotificationType.isAccessible()
+            ) {
+                Logger.debug('Insufficient permissions to access Account, Policy or CustomNotificationType records');
+                Logger.saveLog();
+            }
+
             // Find the parent record based on external ID
             if (externalId.startsWith('001')) {
                 parentRecords = Database.query(
-                'SELECT Id, Name, CreatedBy.ID FROM Account WHERE ID = :externalId LIMIT 1');
+                    'SELECT Id, Name, CreatedBy.ID FROM Account WHERE ID = :externalId LIMIT 1'
+                );
             } else if (externalId.startsWith('a0W')) {
                 parentRecords = Database.query(
-                'SELECT Id, Name, CreatedBy.ID FROM VRNA__Policy__c WHERE ID = :externalId LIMIT 1');
+                    'SELECT Id, Name, CreatedBy.ID FROM VRNA__Policy__c WHERE ID = :externalId LIMIT 1'
+                );
             }
 
             if (!parentRecords.isEmpty()) {
                 // Create custom notification
                 CustomNotificationType notificationType = [
-                    SELECT Id, DeveloperName 
-                    FROM CustomNotificationType 
+                    SELECT Id, DeveloperName
+                    FROM CustomNotificationType
                     WHERE DeveloperName = 'E_Sign_Completed'
                     LIMIT 1
                 ];
 
-                Messaging.CustomNotification notification = new Messaging.CustomNotification();                
+                Messaging.CustomNotification notification = new Messaging.CustomNotification();
                 notification.setTitle('eSign Received');
-                notification.setBody(documentName + ' request has been completed and the signed copy is now available in the Documents tab.');
+                notification.setBody(
+                    documentName +
+                    ' request has been completed and the signed copy is now available in the Documents tab.'
+                );
                 notification.setNotificationTypeId(notificationType.Id);
                 notification.setTargetId(externalId);
-                
+
                 // Target the owner of the parent record
-                notification.send(new Set<String>{String.valueOf(parentRecords[0].get('CreatedById'))});
+                notification.send(new Set<String>{ String.valueOf(parentRecords[0].get('CreatedById')) });
                 Logger.debug('Notification sent for external ID: ' + externalId);
             } else {
                 Logger.warn('No parent record found for external ID: ' + externalId);
             }
         } catch (Exception e) {
             Logger.error('Error sending notification: ' + e.getMessage());
-        }
-        finally{
+        } finally {
             Logger.saveLog();
         }
     }
-    
-    private static void insertESignSubmissions(
-        SubmissionDetails submitter, 
-        String templateName, 
-        Boolean isAccount)
-    {
+
+    /**
+     * @description Method to insert eSign submissions
+     * @param submitter Submission details
+     * @param templateName Template name
+     * @param isAccount Whether the submission is for an account
+     */
+    private static void insertESignSubmissions(SubmissionDetails submitter, String templateName, Boolean isAccount) {
         ESign_Submission__c newSubmission = new ESign_Submission__c();
-        try{
+        try {
             if (isAccount) {
                 newSubmission.Linked_Account__c = submitter.external_id;
-            }
-            else{
+            } else {
                 newSubmission.Linked_Policy__c = submitter.external_id;
             }
             newSubmission.Submission_ID__c = submitter.id;
@@ -427,21 +527,19 @@ global without sharing class RI_DocusealWebhookHandler {
             newSubmission.Recipient_Email__c = submitter.email;
             newSubmission.Recipient_Phone__c = submitter.phone;
             newSubmission.Document_Type__c = templateName;
-            newSubmission.Role__c = submitter.role != null ? submitter.role: DEFAULT_ROLE;
+            newSubmission.Role__c = submitter.role != null ? submitter.role : DEFAULT_ROLE;
             newSubmission.Status__c = submitter.status;
             newSubmission.Sent_At__c = submitter.sent_at;
             newSubmission.Submission_URL__c = SLUG_HOST + submitter.slug;
-            newSubmission.Template_Name__c = templateName;  
-            
+            newSubmission.Template_Name__c = templateName;
+
             if (!Schema.sObjectType.ESign_Submission__c.isCreateable()) {
                 Logger.error('Insufficient permissions to create records in ESign_Submission__c');
                 Logger.saveLog();
+            } else {
+                insert newSubmission;
             }
-            else{
-                insert newSubmission;            
-            }
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             Logger.error('Error in inserting to ESign_Submission__c for submission.created event: ' + e);
             Logger.saveLog();
         }

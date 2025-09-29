@@ -1,0 +1,94 @@
+<!--
+  @description       : This component is used to display the carriers available for quoting.
+  @author            : Christopher Thokar
+  @group             : Rating and Quoting
+  @last modified on  : 06-03-2025
+-->
+<template>
+  <!-- showHeaderInfo will be true only if we have carriers available for rater -->
+  <template if:true={showHeaderInfo}>
+    <div class="carrier-available-info" onclick={handleToggleIcon}>
+      <div>
+        <strong>{validCarriers.length} carrier(s) available on the Rater</strong> - Start Quoting!
+      </div>
+      <div>
+        <lightning-button-icon
+          icon-name={toggleIconClass}
+          alternative-text="toggle"
+          class="toggle-icon-button">
+        </lightning-button-icon>
+      </div>
+    </div>
+    <div class={showCarriersClass}>
+      <div class="slds-form-element slds-p-left_medium quick-quote">
+        <label class="slds-checkbox_toggle slds-grid">
+          <span class="slds-form-element__label slds-m-bottom_none">Quick Quote</span>
+            <input type="checkbox" name="checkbox-toggle-16" onclick={toggleQuickQuote} value="checkbox-toggle-16" aria-describedby="checkbox-toggle-16" checked={quickQuote} />
+            <span id="checkbox-toggle-16" 
+                class="slds-checkbox_faux_container quick-quote-button"  
+                aria-live="assertive">
+                <span class="slds-checkbox_faux"></span>
+                <span class="quoting-disclaimer">
+                    <template if:true={quickQuote}>
+                        {quickQuoteInfo}
+                    </template>
+                    <template if:false={quickQuote}>Inactive</template>
+                </span>
+            </span>
+        </label>
+      </div>
+      <div class="slds-p-around_small policy-share">
+        Note: Policy share represents the percentage of {policyType} policies sold in {quotingState} over the past 6 months, excluding underwriting factors.
+      </div>
+      <div>
+        <c-quoting-carrier-selection-controller
+          class="carrierSelector"
+          policy-type={policyType}
+          policy-id={policyId}
+          quoting-state={quotingState}
+          hide-appointment={hideAppointment}
+          provider-options={validCarriers}
+          selected-providers={selectedCarrierCodes}
+          oncarrierlistavailable={handleCarrierTableLoaded}
+          onselected={handleCarrierSelection}>
+        </c-quoting-carrier-selection-controller>
+      </div>
+      <div class="launch-rater">
+        <lightning-button variant="brand" label={labelName} onclick={selectCarriers} disabled={carrierListNotLoaded}></lightning-button>
+      </div>
+    </div>
+  </template>
+  <template if:false={skipEffectiveDateConfirmation}>
+    <!-- confirmEffectiveDate will be true after we clicked Launch Rater button -->
+    <template if:true={confirmEffectiveDate}>
+      <c-quoting-effective-date
+        policy-id={policyId}
+        lob-type={lineOfBusiness}
+        effective-date={policyEffectiveDate}
+        ondateconfirmed={proceedToQuoteRequestCreation}
+        onclosemodal={handleEffectiveDateModalClose}
+        onsetloading={handleSetLoading}>
+      </c-quoting-effective-date>
+    </template>
+  </template>
+
+  <!-- loading animation after effective date is confirmed -->
+  <template if:true={isLoading}>
+    <div class="loading-overlay">
+      <c-loading-status
+        is-loading={isLoading}
+        message="Launching Rater..."
+      ></c-loading-status>
+    </div>
+  </template>
+  <!-- quoteRequestId will be true only after we created Quote_Request__c record -->
+  <template if:true={_quoteRequestId}>
+    <c-quote-wizard 
+      class="quoteWizard" 
+      record-id={policyId}
+      quote-request-id={_quoteRequestId}
+      line-of-business={lineOfBusiness}
+      onfinishtool={handleFinishTool}>
+    </c-quote-wizard>
+  </template>
+</template>

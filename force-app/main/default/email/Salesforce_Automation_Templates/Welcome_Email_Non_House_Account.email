@@ -58,9 +58,9 @@
         </style>
         <![endif]-->
   <!--[if !mso]><!-->
-  <link href="https://qa-insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"> </link>
+  <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"> </link>
   <style type="text/css">
-    @import url(https://qa-insured.renegadeinsurance.com/fonts/index.css);
+    @import url(https://customer.renegadeinsurance.com/fonts/index.css);
   </style>
   <!--<![endif]-->
   <style type="text/css">
@@ -121,9 +121,9 @@
   <style type="text/css">
     @font-face {
       font-family: "NoirNo1";
-      src: url("https://insured.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
-        url("https://insured.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
-        url("https://insured.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
+      src: url("https://customer.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
+        url("https://customer.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
+        url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
       font-weight: 400;
       font-style: normal;
       font-display: swap;
@@ -217,7 +217,7 @@
                       </td>
                     </tr>
                     
-                    <apex:outputPanel rendered="{!ISBLANK(relatedTo.VRNA__Account__r.Insured_App_Link__c)}">
+                    <apex:outputPanel rendered="{!ISBLANK($Label.Insured_App_Base_URL)}">
                         <tr>
                           <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">You may also request service directly via our website at: <apex:outputPanel rendered="{!relatedTo.VRNA__Department__c ='Personal'}"> <a href="https://renegadeinsurance.com/support/personal-lines/">Personal Insurance Support Form</a></apex:outputpanel><apex:outputPanel rendered="{!relatedTo.VRNA__Department__c ='Commercial'}"> <a href="https://renegadeinsurance.com/support/commercial-lines/">Commercial Insurance Support Form</a></apex:outputpanel><apex:outputPanel rendered="{!NOT(relatedTo.VRNA__Department__c ='Personal' || relatedTo.VRNA__Department__c ='Commercial')}"> <a href="https://renegadeinsurance.com/support">Insurance Support Form</a></apex:outputPanel>.
@@ -225,11 +225,11 @@
                           </td>
                         </tr>
                     </apex:outputPanel>
-                    <apex:outputPanel rendered="{!AND(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Branch__c == 'Platform', NOT(ISBLANK(relatedTo.VRNA__Account__r.Insured_App_Link__c)))}">
+                    <apex:outputPanel rendered="{!AND(relatedTo.VRNA__Department__c == 'Personal', relatedTo.VRNA__Branch__c == 'Platform', NOT(ISBLANK($Label.Insured_App_Base_URL)))}">
                       <tr>
                         <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                You can view or request a service by clicking <a href="{!relatedTo.VRNA__Account__r.Insured_App_Link__c}" target="_blank" class="cta-button">here</a>.
+                                You can view or request a service by clicking <a href="{!$Label.Insured_App_Base_URL}" target="_blank" class="cta-button">here</a>.
                             </div>
                         </td>
                        </tr>

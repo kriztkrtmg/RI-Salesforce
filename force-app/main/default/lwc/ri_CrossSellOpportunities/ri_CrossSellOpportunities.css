@@ -1,0 +1,56 @@
+.success-message {
+    margin: 1.5rem 0;
+    padding: 0.75rem;
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+    border-radius: 0.25rem;
+    color: #155724;
+}
+
+.success-container {
+    display: flex;
+    align-items: center;
+}
+
+.success-icon {
+    --sds-c-icon-color-foreground-default: #28a745;
+}
+
+.success-text {
+    font-weight: 500;
+}
+
+.submission-error {
+    margin: 1.5rem 0;
+    padding: 0.75rem;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 0.25rem;
+    color: #721c24;
+}
+
+.error-container {
+    display: flex;
+    align-items: center;
+}
+
+.error-icon {
+    --sds-c-icon-color-foreground-default: #dc3545;
+}
+
+.error-message {
+    font-weight: 500;
+}
+
+/* Interest level row styling */
+.interest-yes {
+    background-color: #c1f5ce;
+}
+
+.interest-maybe {
+    background-color: #eda668;
+}
+
+.interest-no {
+    background-color: #f58c95;
+} 

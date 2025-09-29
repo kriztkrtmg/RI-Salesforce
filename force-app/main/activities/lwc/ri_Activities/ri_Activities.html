@@ -1,0 +1,133 @@
+<!--
+  @description       : Displays activities related to the record,
+                       including Notes, Emails, Calls, Docs, Document tabs.
+  @author            : Binod Mishra
+  @group             : Activities Management
+  @last modified on  : 09-18-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+    <lightning-card>
+            <lightning-tabset class="activities-tabset">
+                <template if:true={showNotesTab}>
+                    <lightning-tab icon-name="standard:note" label="Notes">
+                        <div class="tab-content-wrapper">
+                            <c-ri-_-notes record-id={recordId} object-api-name={objectApiName}></c-ri-_-notes>
+                        </div>
+                    </lightning-tab>
+                </template>
+                <template if:true={showEmailTab}>
+                    <lightning-tab icon-name="standard:email_chatter" label="Email">
+                        <div class="tab-content-wrapper">
+                            <c-ri-_-email record-id={recordId} object-api-name={objectApiName}></c-ri-_-email>
+                        </div>
+                    </lightning-tab>
+                </template>
+                <template if:true={showCallTab}>
+                    <lightning-tab icon-name="standard:voice_call" label="Calls">
+                        <div class="tab-content-wrapper">
+                            <c-ri-_-call
+                                record-id={recordId}
+                                object-api-name={objectApiName}
+                            ></c-ri-_-call>
+                        </div>
+                    </lightning-tab>
+                </template>
+                <template if:true={showDocumentTab}>
+                    <lightning-tab icon-name="standard:document_preview" label="Documents">
+                        <div class="tab-content-wrapper">
+                            <lightning-accordion
+                                allow-multiple-sections-open
+                                active-section-name={activeDocumentSections}
+                            >
+                                <lightning-accordion-section
+                                    name="uploadDocuments"
+                                    label="Upload Documents"
+                                >
+                                    <c-ri_document-uploader
+                                        record-id={recordId}
+                                        comments="Add new Comments"
+                                        show-upload-button="true"
+                                        show-document-type="true"
+                                        object-api-name={objectApiName}
+                                        is-multiple="false"
+                                        is-upload-required="false"
+                                        show-error-and-omission-toggle="true"
+                                        show-share-with-agent-toggle={isUnderwritingSubmission}
+                                        ref="documentUploader"
+                                    ></c-ri_document-uploader>
+                                </lightning-accordion-section>
+                                <template if:true={showDocumentRequest}>
+                                    <lightning-accordion-section
+                                        name="sendDocumentRequest"
+                                        label="Send Document Request"
+                                    >
+                                        <c-ri-_document-request-page
+                                            record-id={recordId}
+                                        ></c-ri-_document-request-page>
+                                    </lightning-accordion-section>
+                                </template>
+                                <template if:true={showESignRequest}>
+                                    <lightning-accordion-section
+                                        name="sendESignRequest"
+                                        label="Send eSign Request"
+                                    >
+                                        <c-ri-_-docu-seal-template-builder
+                                            record-id={recordId}
+                                            folder-name="OneTime"
+                                        ></c-ri-_-docu-seal-template-builder>
+                                    </lightning-accordion-section>
+                                </template>
+                                <template if:true={showWaiverRequests}>
+                                    <lightning-accordion-section
+                                        name="waiver"
+                                        label="Waiver Requests"
+                                    >
+                                        <c-ri-_-docu-seal-submission-handler
+                                            record-id={recordId}
+                                            object-api-name="VRNA__Policy__c"
+                                            folder-name="Waivers"
+                                            widget-title=""
+                                            widget-icon=""
+                                        ></c-ri-_-docu-seal-submission-handler>
+                                    </lightning-accordion-section>
+                                </template>
+                                <!-- Add more accordion sections here as needed -->
+                            </lightning-accordion>
+                        </div>
+                    </lightning-tab>
+                </template>
+                <template if:true={showSMSTab}>
+                    <lightning-tab icon-name="standard:sms" label="SMS">
+                        <div class="tab-content-wrapper">
+                            <c-ri-_-messages
+                                record-id={recordId}
+                                object-api-name={objectApiName}
+                            ></c-ri-_-messages>
+                        </div>
+                    </lightning-tab>
+                </template>
+                <!-- Add more tabs here as needed -->
+                <template if:true={showTaskTab}>
+                    <lightning-tab icon-name="standard:task" label="Tasks">
+                        <div class="tab-content-wrapper">
+                            <c-ri-_-task
+                                record-id={recordId}
+                                object-api-name={objectApiName}
+                            ></c-ri-_-task>
+                        </div>
+                    </lightning-tab>
+                </template>
+                <template if:true={showEventTab}>
+                    <lightning-tab icon-name="standard:event" label="Events">
+                        <div class="tab-content-wrapper">
+                            <c-ri-_-event
+                                record-id={recordId}
+                                object-api-name={objectApiName}
+                            ></c-ri-_-event>
+                        </div>
+                    </lightning-tab>
+                </template>
+            </lightning-tabset>
+    </lightning-card>
+</template>

@@ -55,6 +55,14 @@
                 <field>Branch__c</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Split_Commission_With__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Referred_by__c</field>
+            </layoutItems>
+            <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Language_Preference__c</field>
             </layoutItems>
@@ -275,7 +283,7 @@
     <platformActionList>
         <actionListContext>Record</actionListContext>
         <platformActionListItems>
-            <actionName>Account.RI_Send_Insured_App_Link</actionName>
+            <actionName>Account.RI_Send_Customer_Portal_Link</actionName>
             <actionType>QuickAction</actionType>
             <sortOrder>0</sortOrder>
         </platformActionListItems>

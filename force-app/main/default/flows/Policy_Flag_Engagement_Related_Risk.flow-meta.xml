@@ -4,8 +4,8 @@
     <assignments>
         <name>Add_All_Other_Engagement_Related_Risk_Flags_to_a_Variable</name>
         <label>Add All Other Engagement Related Risk Flags to a Variable</label>
-        <locationX>578</locationX>
-        <locationY>827</locationY>
+        <locationX>380</locationX>
+        <locationY>719</locationY>
         <assignmentItems>
             <assignToReference>engagementRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
@@ -28,14 +28,14 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Update_the_Policy_s_Engagement_Related_Risk</targetReference>
+            <targetReference>Assign_to_the_policy</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Add_Missing_Contact_Information_Flag_to_a_Variable</name>
         <label>Add Missing Contact Information Flag to a Variable</label>
-        <locationX>314</locationX>
-        <locationY>827</locationY>
+        <locationX>116</locationX>
+        <locationY>719</locationY>
         <assignmentItems>
             <assignToReference>engagementRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
@@ -44,43 +44,40 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Update_the_Policy_s_Engagement_Related_Risk</targetReference>
+            <targetReference>Assign_to_the_policy</targetReference>
         </connector>
     </assignments>
     <assignments>
-        <name>Assign_the_existing_Engagement_Related_Risk_Flags_to_a_Variable</name>
-        <label>Assign the existing Engagement Related Risk Flags to a Variable</label>
-        <locationX>50</locationX>
-        <locationY>719</locationY>
+        <name>Assign_to_the_policy</name>
+        <label>Assign to the policy</label>
+        <locationX>248</locationX>
+        <locationY>911</locationY>
         <assignmentItems>
-            <assignToReference>engagementRelatedRisksVariable</assignToReference>
-            <operator>Add</operator>
+            <assignToReference>$Record.Engagement_Related_Risk__c</assignToReference>
+            <operator>Assign</operator>
             <value>
-                <elementReference>$Record.Engagement_Related_Risk__c</elementReference>
+                <elementReference>engagementRelatedRisksVariable</elementReference>
             </value>
         </assignmentItems>
-        <connector>
-            <targetReference>Update_the_Policy_s_Engagement_Related_Risk</targetReference>
-        </connector>
     </assignments>
     <decisions>
         <name>Flagging_Criteria_Met</name>
         <label>Flagging Criteria Met?</label>
-        <locationX>545</locationX>
-        <locationY>503</locationY>
+        <locationX>347</locationX>
+        <locationY>395</locationY>
         <defaultConnectorLabel>Not To Be Flagged</defaultConnectorLabel>
         <rules>
             <name>To_Be_Flagged</name>
             <conditionLogic>or</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Associated_Account.VRNA__Email__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Account__r.VRNA__Email__c</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Associated_Account.Phone</leftValueReference>
+                <leftValueReference>$Record.VRNA__Account__r.Phone</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
@@ -102,8 +99,8 @@
     <decisions>
         <name>Is_Engagement_Related_Risks_Empty</name>
         <label>Is Engagement Related Risks Empty?</label>
-        <locationX>446</locationX>
-        <locationY>719</locationY>
+        <locationX>248</locationX>
+        <locationY>611</locationY>
         <defaultConnector>
             <targetReference>Add_All_Other_Engagement_Related_Risk_Flags_to_a_Variable</targetReference>
         </defaultConnector>
@@ -134,8 +131,8 @@
     <decisions>
         <name>Missing_Contact_Information_Risk_Flagged</name>
         <label>Missing Contact Information Risk Flagged?</label>
-        <locationX>248</locationX>
-        <locationY>611</locationY>
+        <locationX>50</locationX>
+        <locationY>503</locationY>
         <defaultConnector>
             <targetReference>Is_Engagement_Related_Risks_Empty</targetReference>
         </defaultConnector>
@@ -150,9 +147,6 @@
                     <stringValue>Missing_Contact_Information</stringValue>
                 </rightValue>
             </conditions>
-            <connector>
-                <targetReference>Assign_the_existing_Engagement_Related_Risk_Flags_to_a_Variable</targetReference>
-            </connector>
             <label>Yes</label>
         </rules>
     </decisions>
@@ -181,8 +175,8 @@
     <recordLookups>
         <name>Get_Any_Contact_with_both_Email_And_Phone</name>
         <label>Get Any Contact with both Email And Phone</label>
-        <locationX>545</locationX>
-        <locationY>395</locationY>
+        <locationX>347</locationX>
+        <locationY>287</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Flagging_Criteria_Met</targetReference>
@@ -192,7 +186,7 @@
             <field>AccountId</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Get_Associated_Account.Id</elementReference>
+                <elementReference>$Record.VRNA__Account__c</elementReference>
             </value>
         </filters>
         <filters>
@@ -211,47 +205,14 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Contact</object>
+        <queriedFields>Id</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
-    <recordLookups>
-        <name>Get_Associated_Account</name>
-        <label>Get Associated Account</label>
-        <locationX>545</locationX>
-        <locationY>287</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_Any_Contact_with_both_Email_And_Phone</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.VRNA__Account__c</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Account</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordUpdates>
-        <name>Update_the_Policy_s_Engagement_Related_Risk</name>
-        <label>Update the Policy&apos;s Engagement Related Risk</label>
-        <locationX>248</locationX>
-        <locationY>1103</locationY>
-        <inputAssignments>
-            <field>Engagement_Related_Risk__c</field>
-            <value>
-                <elementReference>engagementRelatedRisksVariable</elementReference>
-            </value>
-        </inputAssignments>
-        <inputReference>$Record</inputReference>
-    </recordUpdates>
     <start>
-        <locationX>419</locationX>
+        <locationX>221</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Associated_Account</targetReference>
+            <targetReference>Get_Any_Contact_with_both_Email_And_Phone</targetReference>
         </connector>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Create</recordTriggerType>

@@ -1,0 +1,131 @@
+.table-border {
+    border: 1px solid #d8dde6;
+    border-radius: 0.25rem;
+    padding: 0.5rem;
+}
+
+.timeline-container {
+    position: relative;
+}
+
+.timeline-item {
+    position: relative;
+}
+
+.timeline-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    background-color: #1589ee;
+    border-radius: 50%;
+    position: absolute;
+    top: 1rem;
+    z-index: 20;
+}
+
+.timeline-line {
+    position: absolute;
+    left: 0.8rem;
+    top: 1rem;
+    bottom: -1rem;
+    width: 1px;
+    background-color: #d8dde6;
+    z-index: 0;
+}
+
+.timeline-icon {
+    position: relative;
+    z-index: 1;
+}
+
+.timeline-item:last-child .timeline-line {
+    display: none;
+}
+
+.slds-text-link_small {
+    color: #0070d2;
+    text-decoration: none;
+}
+
+.slds-text-link_small:hover {
+    text-decoration: underline;
+}
+
+.slds-text-body_regular {
+    color: #16325c;
+    line-height: 1.5;
+}
+
+/* SMS Form styles */
+.contact-selection {
+    margin-bottom: 1rem;
+}
+
+.message-textarea {
+    min-height: 120px;
+}
+
+.character-count {
+    font-size: 0.75rem;
+    color: #706e6b;
+    margin-top: 0.25rem;
+}
+
+.account-info-card {
+    background-color: #f8f9fa;
+    border: 1px solid #e3e5e8;
+    border-radius: 4px;
+}
+
+.send-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Loading spinner styles */
+.slds-spinner {
+    position: relative;
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+}
+
+.slds-spinner__dot-a,
+.slds-spinner__dot-b {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.slds-spinner__dot-a {
+    animation: slds-spinner-dot-a 1.2s infinite linear;
+}
+
+.slds-spinner__dot-b {
+    animation: slds-spinner-dot-b 1.2s infinite linear;
+}
+
+@keyframes slds-spinner-dot-a {
+    0% {
+        transform: scale(0);
+    }
+    50% {
+        transform: scale(1);
+    }
+    100% {
+        transform: scale(0);
+    }
+}
+
+@keyframes slds-spinner-dot-b {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(0);
+    }
+    100% {
+        transform: scale(1);
+    }
+}

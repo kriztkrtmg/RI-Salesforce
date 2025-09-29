@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cancellation_Tag_Priority__c</fullName>
+    <description>Assigns a numeric sort order to Cancellation_Tag__c (1=Not Started, 2=In Progress, 3=Saved, 4=Lost, 5=Other/blank).</description>
+    <externalId>false</externalId>
+    <formula>CASE(
+            Cancellation_Tag__c,
+            "Not Started", 1,
+            "In Progress", 2,
+            "Saved", 3,
+            "Lost", 4,
+            5
+        )</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Cancellation Tag Priority</label>
+    <precision>2</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

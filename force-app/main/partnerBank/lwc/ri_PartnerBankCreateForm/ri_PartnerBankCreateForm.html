@@ -1,0 +1,157 @@
+<template>
+    <div class="partner-form-container">
+        <div class="form-header">
+            <h2 class="form-title">New Partner</h2>
+            <p class="required-info">* = Required Information</p>
+        </div>
+        
+        <div class="form-content">
+            <div class="form-section">
+                <h3 class="section-title">Information</h3>
+                <div class="form-columns">
+                    <!-- Left Column -->
+                    <div class="left-column">
+                        <lightning-input 
+                            label="Partner Name" 
+                            value={formData.Name}
+                            onchange={handleInputChange}
+                            data-field="Name"
+                            required
+                            message-when-value-missing="Partner Name is required"
+                            class="form-field">
+                        </lightning-input>
+
+                        <lightning-input 
+                            label="Phone" 
+                            type="tel"
+                            value={formData.Phone__c}
+                            onchange={handleInputChange}
+                            data-field="Phone__c"
+                            required
+                            message-when-value-missing="Phone number is required."
+                            class="form-field">
+                        </lightning-input>
+                        
+                        <lightning-input 
+                            label="Email" 
+                            type="email"
+                            value={formData.Email__c}
+                            onchange={handleInputChange}
+                            data-field="Email__c"
+                            class="form-field">
+                        </lightning-input>
+                        
+                        
+                        
+                        <lightning-textarea 
+                            label="Partner Notes" 
+                            value={formData.Partner_Notes__c}
+                            onchange={handleInputChange}
+                            data-field="Partner_Notes__c"
+                            max-length="255"
+                            class="form-field">
+                        </lightning-textarea>
+                        
+                        <lightning-input 
+                            label="Next Followup Date" 
+                            type="date"
+                            value={formData.Next_Followup_Date__c}
+                            min={minFollowupDate}
+                            onchange={handleInputChange}
+                            data-field="Next_Followup_Date__c"
+                            message-when-range-underflow="Please select today or a future date"
+                            class="form-field">
+                        </lightning-input>
+                    </div>
+                    
+                    <!-- Right Column -->
+                    <div class="right-column">
+                        <lightning-combobox 
+                            label="Partner Source" 
+                            value={formData.Source__c}
+                            options={partnerSourceOptions}
+                            onchange={handleInputChange}
+                            data-field="Source__c"
+                            required
+                            message-when-value-missing="Partner Source is required"
+                            class="form-field">
+                        </lightning-combobox>
+                        
+                        <lightning-combobox 
+                            label="Partner Type" 
+                            value={formData.Partner_Type__c}
+                            options={partnerTypeOptions}
+                            onchange={handleInputChange}
+                            data-field="Partner_Type__c"
+                            required
+                            message-when-value-missing="Partner Type is required"
+                            class="form-field">
+                        </lightning-combobox>
+                        
+                        <lightning-input 
+                            label="Partner Company" 
+                            value={formData.companyName}
+                            onchange={handleInputChange}
+                            data-field="companyName"
+                            class="form-field">
+                        </lightning-input>
+                        
+                        <lightning-input 
+                            label="Partner Profile Link" 
+                            type="url"
+                            value={formData.Partner_Profile_Link__c}
+                            onchange={handleInputChange}
+                            data-field="Partner_Profile_Link__c"
+                            class="form-field">
+                        </lightning-input>
+                        
+                        <lightning-combobox 
+                            label="Lead Potential" 
+                            value={formData.leadPotential}
+                            options={leadPotentialOptions}
+                            onchange={handleInputChange}
+                            data-field="leadPotential"
+                            class="form-field">
+                        </lightning-combobox>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h3 class="section-title">Partner Address</h3>
+                <div class="address-section">
+                    <lightning-input-address
+										address-label="Address:"
+										street-label="Street"
+										city-label="City"
+										country-label="Country"
+										province-label="State/Province"
+										postal-code-label="Zip/Postal Code"
+										onchange={addressInputChange}
+										show-address-lookup
+									></lightning-input-address>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-footer">
+            <lightning-button 
+                label="Cancel" 
+                onclick={handleCancel}
+                variant="neutral"
+                class="footer-button">
+            </lightning-button>
+            <lightning-button 
+                label="Save" 
+                onclick={handleSave}
+                variant="brand"
+                disabled={isSaveDisabled}
+                class="footer-button save-button">
+            </lightning-button>
+        </div>
+        
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Saving..." size="medium"></lightning-spinner>
+        </template>
+    </div>
+</template> 

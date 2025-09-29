@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Save_Cancelation_Task_Closure_Reason__c</fullName>
     <description>Reasons for closing the Save Cancellation task.</description>
@@ -30,6 +30,11 @@
                 <label>Cancellation on Behalf of Carrier/Lost Appointment</label>
             </value>
             <value>
+                <fullName>Change of Agent</fullName>
+                <default>false</default>
+                <label>Change of Agent</label>
+            </value>
+            <value>
                 <fullName>Change in Business Operations</fullName>
                 <default>false</default>
                 <label>Change in Business Operations</label>
@@ -55,9 +60,19 @@
                 <label>Could Not Afford (Going Without Insurance)</label>
             </value>
             <value>
+                <fullName>Defensive Driving Course Done</fullName>
+                <default>false</default>
+                <label>Defensive Driving Course Done</label>
+            </value>
+            <value>
                 <fullName>Duplicate NFIP Policies</fullName>
                 <default>false</default>
                 <label>Duplicate NFIP Policies</label>
+            </value>
+            <value>
+                <fullName>Divorced</fullName>
+                <default>false</default>
+                <label>Divorced</label>
             </value>
             <value>
                 <fullName>Failed Inspection</fullName>
@@ -75,6 +90,11 @@
                 <label>High-Risk Location</label>
             </value>
             <value>
+                <fullName>Home Sale Cancelled</fullName>
+                <default>false</default>
+                <label>Home Sale Cancelled</label>
+            </value>
+            <value>
                 <fullName>Incomplete Application</fullName>
                 <default>false</default>
                 <label>Incomplete Application</label>
@@ -85,6 +105,11 @@
                 <label>Increased Risk Exposure</label>
             </value>
             <value>
+                <fullName>Insured Passed Away</fullName>
+                <default>false</default>
+                <label>Insured Passed Away</label>
+            </value>
+            <value>
                 <fullName>Misrating</fullName>
                 <default>false</default>
                 <label>Misrating</label>
@@ -93,6 +118,11 @@
                 <fullName>Modifications Not Disclosed</fullName>
                 <default>false</default>
                 <label>Modifications Not Disclosed</label>
+            </value>
+            <value>
+                <fullName>Moved out of Country/State</fullName>
+                <default>false</default>
+                <label>Moved out of Country/State</label>
             </value>
             <value>
                 <fullName>No Insurable Interest</fullName>
@@ -108,6 +138,11 @@
                 <fullName>Non-Renewal Due to Risk Profile Changes</fullName>
                 <default>false</default>
                 <label>Non-Renewal Due to Risk Profile Changes</label>
+            </value>
+            <value>
+                <fullName>Payment Completed</fullName>
+                <default>false</default>
+                <label>Payment Completed</label>
             </value>
             <value>
                 <fullName>Photo Proofs Not Provided</fullName>
@@ -128,6 +163,11 @@
                 <fullName>Policy Rewritten</fullName>
                 <default>false</default>
                 <label>Policy Rewritten</label>
+            </value>
+            <value>
+                <fullName>Policy Rewritten To Other Carrier</fullName>
+                <default>false</default>
+                <label>Policy Rewritten To Other Carrier</label>
             </value>
             <value>
                 <fullName>Previous Claims History Not Disclosed</fullName>
@@ -193,6 +233,16 @@
                 <fullName>Voidance Due to Credit Card Error</fullName>
                 <default>false</default>
                 <label>Voidance Due to Credit Card Error</label>
+            </value>
+            <value>
+                <fullName>Amount of Claims Submitted</fullName>
+                <default>false</default>
+                <label>Amount of Claims Submitted</label>
+            </value>
+            <value>
+                <fullName>Insured Refused to Complete UW Requirements</fullName>
+                <default>false</default>
+                <label>Insured Refused to Complete UW Requirements</label>
             </value>
         </valueSetDefinition>
     </valueSet>

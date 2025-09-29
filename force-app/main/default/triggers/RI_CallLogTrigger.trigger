@@ -1,3 +1,3 @@
-trigger RI_CallLogTrigger on Call_Log__c (after insert) {
-    RI_Call_Log.execute(Trigger.new);
+trigger RI_CallLogTrigger on Call_Log__c(after insert, after update) {
+    RI_CallLog.execute(Trigger.old, Trigger.new);
 }

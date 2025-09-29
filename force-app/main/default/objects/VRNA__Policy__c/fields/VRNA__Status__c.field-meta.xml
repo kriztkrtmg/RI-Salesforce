@@ -22,9 +22,9 @@
                 <label>Pre-Renewal Meeting</label>
             </value>
             <value>
-                <fullName>Pre-Renewal</fullName>
+                <fullName>Renewal Prep</fullName>
                 <default>false</default>
-                <label>Pre-Renewal</label>
+                <label>Renewal Prep</label>
             </value>
             <value>
                 <fullName>Remarket Needed</fullName>
@@ -37,9 +37,9 @@
                 <label>Remarketing</label>
             </value>
             <value>
-                <fullName>Risk Review</fullName>
+                <fullName>Policy Review</fullName>
                 <default>false</default>
-                <label>Risk Review</label>
+                <label>Policy Review</label>
             </value>
             <value>
                 <fullName>Quoting</fullName>
@@ -120,6 +120,21 @@
                 <fullName>Information Gathering</fullName>
                 <default>false</default>
                 <label>Information Gathering</label>
+            </value>
+            <value>
+                <fullName>Submission to Underwriters</fullName>
+                <default>false</default>
+                <label>Submission to Underwriters</label>
+            </value>
+            <value>
+                <fullName>Underwriter Feedback</fullName>
+                <default>false</default>
+                <label>Underwriter Feedback</label>
+            </value>
+            <value>
+                <fullName>AOR Prospect</fullName>
+                <default>false</default>
+                <label>AOR Prospect</label>
             </value>
         </valueSetDefinition>
     </valueSet>

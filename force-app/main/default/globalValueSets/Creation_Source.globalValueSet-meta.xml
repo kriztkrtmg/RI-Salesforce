@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <customValue>
         <fullName>QuickCreate</fullName>
@@ -39,6 +39,21 @@
         <fullName>QuickCreate_home</fullName>
         <default>false</default>
         <label>QuickCreate_home</label>
+    </customValue>
+    <customValue>
+        <fullName>Customer Onboarding</fullName>
+        <default>false</default>
+        <label>Customer Onboarding</label>
+    </customValue>
+    <customValue>
+        <fullName>PolicyQuickAdd</fullName>
+        <default>false</default>
+        <label>PolicyQuickAdd</label>
+    </customValue>
+    <customValue>
+        <fullName>Quick_Submission</fullName>
+        <default>false</default>
+        <label>Quick_Submission</label>
     </customValue>
     <description>How the record was created.</description>
     <masterLabel>Creation Source</masterLabel>

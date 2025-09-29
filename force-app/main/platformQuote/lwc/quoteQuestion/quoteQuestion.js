@@ -25,6 +25,21 @@ export default class QuoteQuestion extends LightningElement {
     set passedInChoices(value){
         if(this._passedInChoices !== value){
             this._passedInChoices = Object.assign([], value);
+            
+            // Check if current answer matches one of the new dynamic choices
+            if(this._question.answer && this._passedInChoices && this._passedInChoices.length > 0){
+                const currentAnswer = this._question.answer;
+                const matchingChoice = this._passedInChoices.find(choice => 
+                    choice.value === currentAnswer || choice.label === currentAnswer
+                );
+                
+                if(!matchingChoice){
+                    // Current answer is not valid with new choices, clear it
+                    this._question.answer = null;
+                    this._question.value = null;
+                }
+            }
+            
             if(this._question.answer !== null && this._question.answer !== undefined){
                 this._fireEvents();
             }
@@ -88,10 +103,13 @@ export default class QuoteQuestion extends LightningElement {
     //Copying our choices array into normal js objects allows the LWC to render much quicker
     //The other option is to leave everything as a json string and parse in LWC.
     get options(){
-        if(this._question.choices && this._question.choices.length){
+        // Prioritize passedInChoices (dynamically loaded) over _question.choices (static)
+        if(this.passedInChoices && this.passedInChoices.length > 0){
+            return [...this.passedInChoices];
+        } else if(this._question.choices && this._question.choices.length){
             return [...this._question.choices]; 
         } else {
-            return this.passedInChoices;
+            return [];
         }
     }
 
@@ -230,10 +248,17 @@ export default class QuoteQuestion extends LightningElement {
                 valid = false;
             }
         }else if(this._question.inputType === PHONE_INPUT_TYPE){
-            var cleaned = questionInput.value.replace(/\D/g, '');
-            if(cleaned.length !== 10){
+            console.log('DEBUG: Phone validation - questionInput.value:', questionInput.value, 'type:', typeof questionInput.value);
+            if (!questionInput.value || typeof questionInput.value !== 'string') {
+                console.error('ERROR: questionInput.value is undefined or not a string for phone validation');
                 customMessage = "Please enter a valid 10 digit phone number.";
                 valid = false;
+            } else {
+                var cleaned = questionInput.value.replace(/\D/g, '');
+                if(cleaned.length !== 10){
+                    customMessage = "Please enter a valid 10 digit phone number.";
+                    valid = false;
+                }
             }
         }
         if(valid){
@@ -252,7 +277,15 @@ export default class QuoteQuestion extends LightningElement {
 
     /* private helpers */
     _commitAnswer(answer){
-        if(answer !== null && answer !== undefined){
+        let isAnswerStringTypeAndHasValue = answer !== null &&
+            answer !== undefined &&
+            typeof answer === 'string' &&
+            answer.trim() !== '';
+        let isAnswerOtherTypeAndHasValue = answer !== null &&
+            answer !== undefined &&
+            typeof answer !== 'string';
+
+        if(isAnswerStringTypeAndHasValue || isAnswerOtherTypeAndHasValue){
             this._question.value = answer; // Needed to edit the questions again
             if(NUMBER_INPUT_TYPES.includes(this._question.inputType)){
                 answer = parseFloat(answer);
@@ -298,6 +331,13 @@ export default class QuoteQuestion extends LightningElement {
     }
 
     _formatPhoneNumber(phoneNumberString) {
+        console.log('DEBUG: _formatPhoneNumber called with phoneNumberString:', phoneNumberString, 'type:', typeof phoneNumberString);
+        
+        if (!phoneNumberString || typeof phoneNumberString !== 'string') {
+            console.error('ERROR: phoneNumberString is undefined or not a string in _formatPhoneNumber');
+            return phoneNumberString || '';
+        }
+        
         //found at https://www.mhamzas.com/blog/2020/05/21/adding-an-input-mask-to-a-lightning-web-component/
         const x = phoneNumberString
                     .replace(/\D+/g, '')

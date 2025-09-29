@@ -1,0 +1,132 @@
+.cao-controller-container {
+    max-width: 830px;
+    margin: 0;
+    text-align: left;
+}
+
+.cao-controller-container .slds-card {
+    max-width: 850px;
+    width: 100%;
+}
+
+.cao-controller-container .slds-card__body {
+    width: 100%;
+}
+
+.cao-controller-container .slds-card__body_inner {
+    width: 100%;
+}
+
+/* Make inner forms take full width */
+.cao-controller-container c-ri-_-account-selection-flow,
+.cao-controller-container c-ri-_-quick-submission-cao-form {
+    width: 100%;
+    display: block;
+}
+
+.cao-controller-container .form-container,
+.cao-controller-container .form-section {
+    width: 100%;
+}
+
+/* Make all form fields full width */
+.cao-controller-container .slds-form-element,
+.cao-controller-container .slds-form-element__control,
+.cao-controller-container .slds-input,
+.cao-controller-container .slds-select,
+.cao-controller-container .slds-combobox,
+.cao-controller-container .slds-combobox__input,
+.cao-controller-container .slds-combobox__input-entity-icon,
+.cao-controller-container .slds-combobox__input-entity-icon + .slds-input,
+.cao-controller-container lightning-input,
+.cao-controller-container lightning-combobox,
+.cao-controller-container lightning-dual-listbox,
+.cao-controller-container lightning-textarea {
+    width: 100% !important;
+}
+
+/* Make grid columns full width */
+.cao-controller-container .slds-col,
+.cao-controller-container .slds-grid {
+    width: 100%;
+}
+
+/* Ensure form sections take full width */
+.cao-controller-container .slds-form-element__control .slds-input,
+.cao-controller-container .slds-form-element__control .slds-select {
+    width: 100% !important;
+}
+
+.account-selection-card {
+    background: white;
+    min-height: 120px;
+    border: 1px solid #c9c9c9;
+    border-radius: var(--lwc-borderRadiusLarge, 8px);
+}
+
+.section-heading {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #333;
+    padding: 0;
+    margin: 0;
+}
+
+.slds-card__header {
+    padding-top: 15px;
+}
+
+.account-selection-card .form-container {
+    margin-bottom: 0 !important;
+}
+
+/* OR Divider */
+.or-divider {
+    display: flex;
+    align-items: center;
+    margin: .5rem 0;
+    text-align: center;
+}
+
+.or-divider-line {
+    flex: 1;
+    height: 1px;
+    background-color: #d8dde6;
+    margin: 0 1rem;
+}
+
+.or-divider-text {
+    background-color: white;
+    color: #007bff;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid #d8dde6;
+    border-radius: 1rem;
+    white-space: nowrap;
+}
+
+.back-button {
+    background-color: transparent;
+    color: #222;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    min-height: 40px;
+    height: auto;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .tab-button {
+        min-height: 48px;
+        padding: 12px 20px;
+    }
+
+    .tab-navigation {
+        padding: 0 16px;
+    }
+}

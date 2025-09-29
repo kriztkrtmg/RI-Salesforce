@@ -4346,6 +4346,10 @@
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>
+        <tab>Communication_Automation_Tab</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
         <tab>Partner__c</tab>
         <visibility>DefaultOn</visibility>
     </tabVisibilities>

@@ -58,9 +58,9 @@
         </style>
         <![endif]-->
   <!--[if !mso]><!-->
-  <link href="https://qa-insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"></link>
+  <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"></link>
   <style type="text/css">
-    @import url(https://qa-insured.renegadeinsurance.com/fonts/index.css);
+    @import url(https://customer.renegadeinsurance.com/fonts/index.css);
   </style>
   <!--<![endif]-->
   <style type="text/css">
@@ -121,9 +121,9 @@
   <style type="text/css">
     @font-face {
       font-family: "NoirNo1";
-      src: url("https://insured.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
-        url("https://insured.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
-        url("https://insured.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
+      src: url("https://customer.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
+        url("https://customer.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
+        url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
       font-weight: 400;
       font-style: normal;
       font-display: swap;
@@ -169,8 +169,16 @@
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:26px;word-break:break-word;">
-                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Thank you for submitting the
-                          <b>{!relatedTo.Product_Type__c}</b> quote request.</div>
+                        <apex:outputPanel>
+                          <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                            Thank you for submitting the
+                            <b>
+                              <apex:outputText rendered="{!relatedTo.Product_Type__c == 'RENEWAL_PREPARATION'}" value="Renewal Preparation" />
+                              <apex:outputText rendered="{!relatedTo.Product_Type__c == 'AGENT_ACQUISITION_FORM'}" value="Agent Acquisition" />
+                              <apex:outputText rendered="{!AND(relatedTo.Product_Type__c != 'RENEWAL_PREPARATION', relatedTo.Product_Type__c != 'AGENT_ACQUISITION_FORM')}" value="{!relatedTo.Product_Type__c}" />
+                              </b> request.
+                          </div>
+                        </apex:outputPanel>
                       </td>
                     </tr>
                     <tr>

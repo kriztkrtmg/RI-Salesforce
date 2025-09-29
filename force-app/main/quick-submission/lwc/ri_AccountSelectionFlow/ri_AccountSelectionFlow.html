@@ -1,0 +1,282 @@
+<!--
+  @description       : LWC for Account Selection Flow
+  @author            : Sankalpa KC
+  @group             : Quick Submission
+  @last modified on  : 09-11-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <form id="account-selection-form" onsubmit={handleSubmit}>
+        <div class="form-container">
+            <div class="form-section">
+                <div class="form-row slds-p_medium">
+                    <lightning-record-picker
+                        label="Enter the name of the existing account to search...."
+                        object-api-name="Account"
+                        value={selectedAccountId}
+                        onchange={handleAccountSelectionChange}
+                        name="selectedAccountId"
+                        filter={accountFilter}
+                    ></lightning-record-picker>
+                </div>
+                <template if:true={accountDetails}>
+                    <br>
+                    <div class="slds-card slds-m-bottom_medium">
+                        <div class="slds-card__header">
+                            <h2 class="slds-card__header-title slds-text-heading_small">
+                                <lightning-icon
+                                    icon-name="standard:account"
+                                    size="small"
+                                    class="slds-m-right_x-small"
+                                ></lightning-icon>
+                                Account Details
+                            </h2>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="slds-grid slds-wrap slds-gutters_small">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="info-item">
+                                        <div class="info-label">Name</div>
+                                        <div class="info-value">{accountDetails.name}</div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="info-item">
+                                        <div class="info-label">Type</div>
+                                        <div class="info-value">{accountDetails.accountType}</div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="info-item">
+                                        <div class="info-label">Email</div>
+                                        <div class="info-value">
+                                            <template if:true={accountDetails.email}>
+                                                <a href={emailLink}>{accountDetails.email}</a>
+                                            </template>
+                                            <template if:false={accountDetails.email}>
+                                                <span class="slds-text-color_weak">-</span>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="info-item">
+                                        <div class="info-label">Phone</div>
+                                        <div class="info-value">
+                                            <template if:true={accountDetails.phone}>
+                                                <a href={phoneLink}>{accountDetails.phone}</a>
+                                            </template>
+                                            <template if:false={accountDetails.phone}>
+                                                <span class="slds-text-color_weak">-</span>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1">
+                                    <div class="info-item">
+                                        <div class="info-label">Address</div>
+                                        <div class="info-value">{accountDetails.address}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Policy Pills Section -->
+                <template if:true={accountDetails}>
+                    <template if:true={policies.length}>
+                        <div class="slds-card slds-m-bottom_medium">
+                            <div class="slds-card__header slds-p-top_none">
+                                <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-horizontal_none slds-m-top_none">
+                                    <h2 class="slds-card__header-title slds-text-heading_small slds-m-right_medium slds-m-top_none">
+                                        <lightning-icon
+                                            icon-name="standard:policy"
+                                            size="small"
+                                            class="slds-m-right_x-small"
+                                        ></lightning-icon>
+                                        Pipeline Policies
+                                    </h2>
+                                    <!-- Create Policy Button - Pushed to right border -->
+                                    <div class="create-policy-section slds-m-left_auto slds-m-top_none">
+                                        <button type="button" class="create-policy-button" onclick={handleCreatePolicyClick}>
+                                            <lightning-icon icon-name="utility:add" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                            New
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="pipeline-policy-message slds-m-top_small">
+                                    <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                    <span>Select a pipeline policy to start submission or create a new policy</span>
+                                </div>
+                            </div>
+                            <div class="slds-card__body slds-card__body_inner">
+                                <template if:true={isLoadingPolicies}>
+                                    <div class="slds-spinner_container">
+                                        <div
+                                            role="status"
+                                            class="slds-spinner slds-spinner_small slds-spinner_brand"
+                                        >
+                                            <span class="slds-assistive-text">Loading</span>
+                                            <div class="slds-spinner__dot-a"></div>
+                                            <div class="slds-spinner__dot-b"></div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template if:false={isLoadingPolicies}>
+                                    <template if:true={policies.length}>
+                                        <div class="policy-list-container">
+                                            <template for:each={policies} for:item="policy">
+                                                <template if:true={policy}>
+                                                <div
+                                                    key={policy.Id}
+                                                    class={policy.policyListItemClass}
+                                                    data-policy-id={policy.Id}
+                                                    onclick={handlePolicyPillClick}
+                                                >
+                                                    <template if:false={isLoading}>
+                                                        <div class="policy-list-content">
+                                                            <div class="policy-main-info">
+                                                                <div class="policy-name">
+                                                                    <template if:true={policy.Name}>{policy.Name}</template>
+                                                                    <template if:false={policy.Name}>-</template>
+                                                                </div>
+                                                                <div class="policy-meta">
+                                                                    <span
+                                                                        class="policy-record-type"
+                                                                    >
+                                                                        <template if:true={policy.RecordType}>
+                                                                            <template if:true={policy.RecordType.Name}>{policy.RecordType.Name}</template>
+                                                                            <template if:false={policy.RecordType.Name}>-</template>
+                                                                        </template>
+                                                                        <template if:false={policy.RecordType}>-</template>
+                                                                    </span>
+                                                                    <span class="policy-status">
+                                                                        <template if:true={policy.VRNA__Status__c}>{policy.VRNA__Status__c}</template>
+                                                                        <template if:false={policy.VRNA__Status__c}>-</template>
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="policy-list-actions">
+                                                            <lightning-icon
+                                                                icon-name={policy.selectedIcon}
+                                                                size="small"
+                                                                class="policy-list-icon"
+                                                            ></lightning-icon>
+                                                        </div>
+                                                    </template>
+                                                    <template if:true={isLoading}>
+                                                        <div class="policy-list-content">
+                                                            <div class="policy-main-info">
+                                                                <div class="policy-name">
+                                                                    Processing...
+                                                                </div>
+                                                                <div class="policy-meta">
+                                                                    <span
+                                                                        class="policy-record-type"
+                                                                    >
+                                                                        Please wait
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="slds-spinner_container">
+                                                            <div
+                                                                role="status"
+                                                                class="slds-spinner slds-spinner_small slds-spinner_brand"
+                                                            >
+                                                                <span class="slds-assistive-text">
+                                                                    Loading
+                                                                </span>
+                                                                <div
+                                                                    class="slds-spinner__dot-a"
+                                                                ></div>
+                                                                <div
+                                                                    class="slds-spinner__dot-b"
+                                                                ></div>
+                                                            </div>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                                </template>
+                                            </template>
+                                        </div>
+                                    </template>
+                                    <template if:false={policies.length}>
+                                        <!-- Show message and Create Policy button when no policies exist -->
+                                        <div class="no-policies-message">
+                                            <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                            <span>No pipeline policies found. Create a new policy to start submission</span>
+                                        </div>
+                                        <div class="create-policy-section">
+                                            <button type="button" class="create-policy-button" onclick={handleCreatePolicyClick}>
+                                                <lightning-icon icon-name="utility:add" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                                Create Policy
+                                            </button>
+                                        </div>
+                                    </template>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </template>
+            </div>
+            <div>
+                <template if:true={accountDetails}>
+                    <template if:true={shouldShowPolicyForm}>
+                        <c-ri-_-quick-submission-policy-form
+                            data-id="policyForm"
+                            department={department}
+                            selected-policy-data={selectedPolicy}
+                            key={policyFormKey}
+                        ></c-ri-_-quick-submission-policy-form>
+                    </template>
+                </template>
+            </div>
+
+            <template if:true={isCommercialAccount}>
+                <div class="slds-card slds-m-top_medium">
+                    <div class="slds-card__header">
+                        <h2 class="slds-card__header-title slds-text-heading_small">
+                            <template if:true={existingNaicsData}>
+                                NAICS Code : {existingNaicsData.naicsCode}
+                            </template>
+                            <template if:false={existingNaicsData}>
+                                Please add NAICS Code in account details
+                            </template>
+
+                            <span class="required-indicator">*</span>
+                        </h2>
+                    </div>
+                    <div class="naics-input-container">
+                        <c-ri-_-naics-input
+                            name="accountNaics"
+                            label="NAICS Code"
+                            placeholder="Search for NAICS code..."
+                            initial-value={existingNaicsData}
+                            onnaicsselected={handleNaicsSelected}
+                            onclearsearch={handleNaicsCleared}
+                        ></c-ri-_-naics-input>
+                    </div>
+                </div>
+            </template>
+        </div>
+        <div class="bottom-navigation">
+            <template if:true={showSelectedPolicyMessage}>
+                <div class="selected-policy-message-bottom">
+                    <lightning-icon icon-name="utility:info" size="x-small" class="info-icon"></lightning-icon>
+                    <span>Policy details have been prefilled from the selected policy. You can update them in the policy section if needed.</span>
+                </div>
+            </template>
+            <div class="navigation-buttons">
+                <template if:false={isLoading}>
+                    <button class="next-button" type="submit">{submitButtonText}</button>
+                </template>
+                <template if:true={isLoading}>
+                    <button class="next-button" disabled>Processing Policy...</button>
+                </template>
+            </div>
+        </div>
+    </form>
+</template>

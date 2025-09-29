@@ -1,0 +1,75 @@
+<template>
+    <!-- Duplicate Account Alert -->
+    <template if:true={shouldShowAlert}>
+        <div class="duplicate-account-alert">
+            <div class="alert-header">
+                <lightning-icon
+                    icon-name="utility:warning"
+                    size="small"
+                    class="warning-icon"
+                ></lightning-icon>
+                <h4 class="alert-title">Account Already Exists</h4>
+            </div>
+            <p class="alert-message">{alertMessage}</p>
+
+            <div class="existing-account-details">
+                <h5 class="details-title">Existing Account Details:</h5>
+
+                <template if:true={duplicateAccountDisplay}>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Name:</span>
+                            <span class="detail-value">{duplicateAccountDisplay.name}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Record Type:</span>
+                            <span class="detail-value">{duplicateAccountDisplay.recordType}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Email:</span>
+                            <span class="detail-value">{duplicateAccountDisplay.email}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Phone:</span>
+                            <span class="detail-value">{duplicateAccountDisplay.phone}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Address:</span>
+                            <span class="detail-value">{duplicateAccountDisplay.address}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Account Manager:</span>
+                            <span class="detail-value">
+                                {duplicateAccountDisplay.accountManager}
+                            </span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Producer:</span>
+                            <span class="detail-value">{duplicateAccountDisplay.producer}</span>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Use This Account Pill - Now below the details -->
+                <div class="account-selection-section">
+                    <span class={accountPillClass} onclick={handleAccountPillClick} data-disabled={isUseAccountButtonDisabled}>
+                        Use This Account
+                    </span>
+                </div>
+
+                <template if:true={policyExists}>
+                    <div class="policies-section">
+                        <h5 class="policies-title">Policies:</h5>
+                        <div class="policy-list-container">
+                            <template for:each={policyList} for:item="policy">
+                                <div key={policy.Id} class="policy-item">
+                                    <div class="policy-name">{policy.displayText}</div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </template>
+</template>

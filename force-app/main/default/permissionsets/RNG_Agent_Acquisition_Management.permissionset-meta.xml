@@ -127,6 +127,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.GHL_Notes__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.GHL_Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -359,4 +364,8 @@
         <recordType>Account.Agent_Account_Suspect_Prospect</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
+    <tabSettings>
+        <tab>Partner_Bank</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
 </PermissionSet>

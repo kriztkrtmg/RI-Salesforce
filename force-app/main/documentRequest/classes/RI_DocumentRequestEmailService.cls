@@ -1,0 +1,299 @@
+/**
+ * @description Service class for handling email operations related to document requests.
+ * Extracted from RI_Document_Request to reduce cyclomatic complexity and improve maintainability.
+ * @author Sumee
+ * @date 2025-08-25
+ */
+@SuppressWarnings('PMD.ExcessiveParameterList')
+public with sharing class RI_DocumentRequestEmailService {
+    /**
+     * @description Email template configuration for document requests
+     */
+    public class EmailTemplateConfig {
+        public Id regularTemplateId;
+        public Id uwTemplateId;
+
+        /**
+         * @description Constructor for EmailTemplateConfig
+         * @param regularTemplateId Regular document request email template ID
+         * @param uwTemplateId Underwriting submission email template ID
+         */
+        public EmailTemplateConfig(Id regularTemplateId, Id uwTemplateId) {
+            this.regularTemplateId = regularTemplateId;
+            this.uwTemplateId = uwTemplateId;
+        }
+    }
+
+    /**
+     * @description Email recipient configuration
+     */
+    public class EmailRecipient {
+        public String email;
+        public String name;
+        public Id contactId;
+        public Boolean isUnderwritingSubmission;
+
+        /**
+         * @description Constructor for EmailRecipient
+         * @param email Recipient email address
+         * @param name Recipient name
+         * @param contactId Associated contact ID (can be null)
+         * @param isUnderwritingSubmission Whether this is from underwriting submission
+         */
+        public EmailRecipient(String email, String name, Id contactId, Boolean isUnderwritingSubmission) {
+            this.email = email;
+            this.name = name;
+            this.contactId = contactId;
+            this.isUnderwritingSubmission = isUnderwritingSubmission;
+        }
+    }
+
+    /**
+     * @description Send emails for document requests
+     * @param documentRequests List of document requests to process
+     * @param emailRecipients Map of document request ID to email recipient
+     * @param templateConfig Email template configuration
+     */
+    public static void sendDocumentRequestEmails(
+        List<Document_Request__c> documentRequests,
+        Map<Id, EmailRecipient> emailRecipients,
+        EmailTemplateConfig templateConfig
+    ) {
+        try {
+            Logger.info('RI_DocumentRequestEmailService.sendDocumentRequestEmails - Starting email processing');
+
+            if (!validatePermissions()) {
+                return;
+            }
+
+            List<Messaging.SingleEmailMessage> emailList = buildEmailList(
+                documentRequests,
+                emailRecipients,
+                templateConfig
+            );
+
+            if (!emailList.isEmpty()) {
+                Messaging.sendEmail(emailList);
+                Logger.info('Sent ' + emailList.size() + ' document request emails');
+            }
+        } catch (Exception ex) {
+            Logger.error('Error in sendDocumentRequestEmails: ' + ex.getMessage(), ex);
+        } finally {
+            Logger.saveLog();
+        }
+    }
+
+    /**
+     * @description Validate CRUD permissions for email operations
+     * @return Boolean True if permissions are valid, false otherwise
+     */
+    private static Boolean validatePermissions() {
+        if (!Schema.sObjectType.Contact.isCreateable() || !Schema.sObjectType.Contact.isDeletable()) {
+            Logger.error('Insufficient permissions to create/delete Contact records');
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * @description Build list of email messages for document requests
+     * @param documentRequests List of document requests
+     * @param emailRecipients Map of email recipients
+     * @param templateConfig Email template configuration
+     * @return List<Messaging.SingleEmailMessage> List of email messages
+     */
+    private static List<Messaging.SingleEmailMessage> buildEmailList(
+        List<Document_Request__c> documentRequests,
+        Map<Id, EmailRecipient> emailRecipients,
+        EmailTemplateConfig templateConfig
+    ) {
+        List<Messaging.SingleEmailMessage> emailList = new List<Messaging.SingleEmailMessage>();
+        List<Contact> tempContactsToDelete = new List<Contact>();
+
+        for (Document_Request__c docRequest : documentRequests) {
+            EmailRecipient recipient = emailRecipients.get(docRequest.Id);
+            if (isValidRecipient(recipient)) {
+                Messaging.SingleEmailMessage email = createEmailMessage(
+                    docRequest,
+                    recipient,
+                    templateConfig,
+                    tempContactsToDelete
+                );
+
+                if (email != null) {
+                    emailList.add(email);
+                }
+            }
+        }
+
+        cleanupTemporaryContacts(tempContactsToDelete);
+        return emailList;
+    }
+
+    /**
+     * @description Check if recipient is valid for email sending
+     * @param recipient Email recipient
+     * @return Boolean True if valid, false otherwise
+     */
+    private static Boolean isValidRecipient(EmailRecipient recipient) {
+        return recipient != null && String.isNotBlank(recipient.email);
+    }
+
+    /**
+     * @description Clean up temporary contacts
+     * @param tempContactsToDelete List of temporary contacts to delete
+     */
+    private static void cleanupTemporaryContacts(List<Contact> tempContactsToDelete) {
+        // Don't delete temporary contacts for UW submissions to ensure activity tracking works
+        // The contacts will be cleaned up by a separate process if needed
+        if (!tempContactsToDelete.isEmpty()) {
+            Logger.info(
+                'Skipping cleanup of ' +
+                    tempContactsToDelete.size() +
+                    ' temporary contacts to preserve activity tracking'
+            );
+        }
+    }
+
+    /**
+     * @description Create email message for document request
+     * @param docRequest The document request record
+     * @param recipient Email recipient configuration
+     * @param templateConfig Email template configuration
+     * @param tempContactsToDelete List to track temporary contacts for cleanup
+     * @return Messaging.SingleEmailMessage The configured email message, or null if not configured
+     */
+    private static Messaging.SingleEmailMessage createEmailMessage(
+        Document_Request__c docRequest,
+        EmailRecipient recipient,
+        EmailTemplateConfig templateConfig,
+        List<Contact> tempContactsToDelete
+    ) {
+        if (recipient.isUnderwritingSubmission) {
+            return createUnderwritingSubmissionEmail(
+                docRequest,
+                recipient,
+                templateConfig.uwTemplateId,
+                tempContactsToDelete
+            );
+        } else {
+            return createRegularDocumentEmail(docRequest, recipient, templateConfig.regularTemplateId);
+        }
+    }
+
+    /**
+     * @description Create email for underwriting submission document request
+     * @param docRequest The document request record
+     * @param recipient Email recipient configuration
+     * @param uwTemplateId The UW email template ID
+     * @param tempContactsToDelete List to track temporary contacts for cleanup (not used for UW emails)
+     * @return Messaging.SingleEmailMessage The configured email message, or null if not configured
+     */
+    private static Messaging.SingleEmailMessage createUnderwritingSubmissionEmail(
+        Document_Request__c docRequest,
+        EmailRecipient recipient,
+        Id uwTemplateId,
+        List<Contact> tempContactsToDelete
+    ) {
+        if (uwTemplateId == null) {
+            Logger.error('UW email template not found for document request: ' + docRequest.Id);
+            return null;
+        }
+
+        Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
+        email.setToAddresses(new List<String>{ recipient.email });
+        email.setTreatTargetObjectAsRecipient(false);
+        email.setTemplateId(uwTemplateId);
+        email.setwhatId(docRequest.id);
+        email.setSaveAsActivity(true);
+        email.setTargetObjectId(recipient.contactId);
+
+        Logger.info(
+            'Sending UW document request email to submitted user: ' +
+                recipient.email +
+                ' for document request: ' +
+                docRequest.Id
+        );
+        return email;
+    }
+
+    /**
+     * @description Create email for regular document request
+     * @param docRequest The document request record
+     * @param recipient Email recipient configuration
+     * @param regularTemplateId The regular email template ID
+     * @return Messaging.SingleEmailMessage The configured email message, or null if not configured
+     */
+    private static Messaging.SingleEmailMessage createRegularDocumentEmail(
+        Document_Request__c docRequest,
+        EmailRecipient recipient,
+        Id regularTemplateId
+    ) {
+        if (regularTemplateId == null) {
+            Logger.error('Regular email template not found for document request: ' + docRequest.Id);
+            return null;
+        }
+
+        Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
+        email.setToAddresses(new List<String>{ recipient.email });
+        email.setTreatTargetObjectAsRecipient(false);
+        email.setTargetObjectId(recipient.contactId);
+        email.setTemplateId(regularTemplateId);
+        email.setwhatId(docRequest.id);
+        email.setSaveAsActivity(true);
+
+        Logger.info(
+            'Sending regular document request email to account contact: ' +
+                recipient.email +
+                ' for document request: ' +
+                docRequest.Id
+        );
+        return email;
+    }
+
+    /**
+     * @description Create temporary contact for email template
+     * @param recipientName The recipient name
+     * @param recipientEmail The recipient email
+     * @return Contact The temporary contact record
+     */
+    private static Contact createTemporaryContact(String recipientName, String recipientEmail) {
+        String firstName = recipientName != null ? recipientName.split(' ')[0] : 'Client';
+        String lastName = recipientName != null && recipientName.contains(' ')
+            ? recipientName.substring(recipientName.indexOf(' ') + 1)
+            : 'Representative';
+
+        return new Contact(FirstName = firstName, LastName = lastName, Email = recipientEmail);
+    }
+
+    /**
+     * @description Get email template IDs for document requests
+     * @return EmailTemplateConfig Configuration containing both email template IDs
+     */
+    public static EmailTemplateConfig getEmailTemplates() {
+        // Validate CRUD permissions
+        if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
+            Logger.error('Insufficient permissions to access EmailTemplate records');
+            return new EmailTemplateConfig(null, null);
+        }
+
+        List<EmailTemplate> templateList = [
+            SELECT Id, DeveloperName
+            FROM EmailTemplate
+            WHERE DeveloperName IN ('Document_Outreach_Request', 'Document_Outreach_Request_UW')
+        ];
+
+        Id regularTemplateId = null;
+        Id uwTemplateId = null;
+
+        for (EmailTemplate template : templateList) {
+            if (template.DeveloperName == 'Document_Outreach_Request') {
+                regularTemplateId = template.Id;
+            } else if (template.DeveloperName == 'Document_Outreach_Request_UW') {
+                uwTemplateId = template.Id;
+            }
+        }
+
+        return new EmailTemplateConfig(regularTemplateId, uwTemplateId);
+    }
+}

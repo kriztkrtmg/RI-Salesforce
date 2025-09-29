@@ -1,0 +1,63 @@
+<!--
+  @description       : Market Access Table to show carriers available to write the business
+  @author            : Sumee
+  @group             : Carrier Management
+  @last modified on  : 07-03-2025
+  @last modified by  : Arijeet
+-->
+<template>
+	<template if:true={isLoading}>
+        <div class="loading-overlay">
+          <c-loading-status
+            is-loading={isLoading}
+			message={loadingMessage}
+          ></c-loading-status>
+        </div>
+    </template>
+	<!-- Header with toggle and availability text -->
+	<template if:true={showHeaderInfo}>
+		<div class="carrier-available-info">
+			<div class="carrier-info-container" onclick={handleToggleIcon}>
+				<span>
+					<strong>{carrierData.length} carrier(s) ready to write this business</strong> – Explore your
+					options!
+				</span>
+				<lightning-button-icon icon-name={toggleIconClass} alternative-text="Toggle" class="toggle-icon-button">
+				</lightning-button-icon>
+			</div>
+		</div>
+	</template>
+    <template if:false={showHeaderInfo}>
+        <div class="carrier-available-info">
+            <p>No Market Access available for this state and LOB right now. <br/> We're working on expanding access!</p>
+        </div>
+	</template>
+
+	<!-- Table is conditionally shown -->
+    <div class={showCarriersClass}>
+        <div class="slds-p-around_small policy-share">
+            Note: Policy share represents the percentage of {policyType} policies sold in {riskState} over the past 6 months, excluding underwriting factors.
+        </div>
+        <div class={showCarrierContainerClass}>
+            <c-ri-_-market-access-carrier-table
+				key-field="carrierId"
+				data={carrierData}
+				columns={columns}
+				hide-checkbox-column="true"
+				onsetrequest={handleSetRequestControl}
+			>
+        	</c-ri-_-market-access-carrier-table>
+        </div>
+    </div>
+	<!-- openSetRequest will be true when any 'Request Now' is clicked in carrier table's Appointment Status column-->
+    <template if:true={openSetRequest}>
+        <c-carrier-appointment-request
+            onsetloading={handleSetLoading}
+            onclosemodal={handleCloseModal}
+            onsaverequest={handleSaveRequest}
+            account-id={carrierAccountId}
+            policy-type={policyType}
+            quoting-state={riskState}>
+        </c-carrier-appointment-request>
+    </template>
+</template>

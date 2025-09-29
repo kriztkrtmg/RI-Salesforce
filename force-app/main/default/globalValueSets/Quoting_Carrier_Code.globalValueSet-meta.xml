@@ -41,6 +41,11 @@
         <label>AMWINS</label>
     </customValue>
     <customValue>
+        <fullName>ASIPROGRESSIVE</fullName>
+        <default>false</default>
+        <label>ASIPROGRESSIVE</label>
+    </customValue>
+    <customValue>
         <fullName>ASSURANCE</fullName>
         <default>false</default>
         <label>ASSURANCE</label>
@@ -49,6 +54,11 @@
         <fullName>BRWE</fullName>
         <default>false</default>
         <label>BRWE</label>
+    </customValue>
+    <customValue>
+        <fullName>BRANCH</fullName>
+        <default>false</default>
+        <label>BRANCH</label>
     </customValue>
     <customValue>
         <fullName>CABRILLO</fullName>
@@ -234,6 +244,11 @@
         <fullName>PROGRESSIVE</fullName>
         <default>false</default>
         <label>PROGRESSIVE</label>
+    </customValue>
+    <customValue>
+        <fullName>ROOTINSURANCE</fullName>
+        <default>false</default>
+        <label>ROOTINSURANCE</label>
     </customValue>
     <customValue>
         <fullName>SAFECO</fullName>

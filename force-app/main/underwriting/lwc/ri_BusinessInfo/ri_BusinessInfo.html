@@ -1,0 +1,53 @@
+<template>
+    <lightning-card>
+        <div class="slds-p-around_medium">
+            <template if:true={loading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+
+            <template if:true={account}>
+                <div class="slds-grid slds-wrap">
+                    <div class="slds-size_1-of-2">
+                        <template for:each={leftFields} for:item="field">
+                            <div key={field.label} class="info-row">
+                                <span class="label">{field.label}</span>
+                                <span class="value">{field.value}</span>
+                                <hr />
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-size_1-of-2">
+                        <template for:each={rightFields} for:item="field">
+                            <div key={field.label} class="info-row">
+                                <span class="label">{field.label}</span>
+                                <span class="value">{field.value}</span>
+                                <hr />
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+    <lightning-card title="Addresses">
+        <div class="slds-p-around_medium slds-theme_default">
+            <div class="slds-grid slds-wrap slds-gutters">
+                <div class="slds-size_1-of-2">
+                    <div class="info-row">
+                        <span class="label slds-text-title">Billing Address</span>
+                        <span class="value">{billingAddress}</span>
+                        <hr />
+                    </div>
+                </div>
+
+                <div class="slds-size_1-of-2">
+                    <div class="info-row">
+                        <span class="label slds-text-title">Physical Address</span>
+                        <span class="value">{shippingAddress}</span>
+                        <hr />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </lightning-card>
+</template>

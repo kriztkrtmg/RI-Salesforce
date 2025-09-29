@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>62.0</apiVersion>
+    <apiVersion>61.0</apiVersion>
     <assignments>
         <name>Allow_receiver</name>
         <label>Allow receiver</label>
@@ -167,6 +167,13 @@
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>isCommunicationValid</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Allow_receiver</targetReference>
             </connector>
@@ -179,6 +186,12 @@
         <name>EmployeeVsUserId</name>
         <dataType>String</dataType>
         <expression>IF({!PolicyRecord.VRNA__House__c}, {!PolicyRecord.VRNA__Account_Manager__r.SF_18_Digit_User_ID__c}, {!PolicyRecord.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c})</expression>
+    </formulas>
+    <formulas>
+        <description>This is to check where Emails are sent only to those branch where Automated Insured communication flag is set as True</description>
+        <name>isCommunicationValid</name>
+        <dataType>Boolean</dataType>
+        <expression>{!PolicyRecord.Related_Branch__r.Insured_Communication__c}</expression>
     </formulas>
     <interviewLabel>Determine_Email_Sender_Receiver {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Determine_Sender_Receiver_Eligibility</label>
@@ -253,6 +266,8 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>User</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Email</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>

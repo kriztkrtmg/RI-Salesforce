@@ -38,9 +38,22 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		INSURANCE_TYPE_TRUCKING => ACCOUNT_RT_DEVNAME_TO_RTI.get(ACCOUNT_RT_DEVNAME_COMMERCIAL).getRecordTypeId()
 	};
 
+	private static final Map<String, String> VEHICLE_BODY_TYPE_MAP = new Map<String, String>{
+		'TRACTORS_OR_BOX_TRUCKS' => 'Tractor/Box Truck',
+    	'TRAILER' => 'Trailer'
+	};
+
 	public RI_ContactInfo contact;
 	public List<RI_OpportunityDetail> opportunities = new List<RI_OpportunityDetail>();
-	public String agentEmail, businessName, insuranceType, insuredFormId, leadId, leadDetailsLink, flowType;
+	public String agentEmail,
+		businessName,
+		insuranceType,
+		insuredFormId,
+		leadId,
+		leadDetailsLink,
+		flowType,
+		email,
+		phoneNumber;
 	public String outreachRequestId;
 
 	//Commercial specific attributes
@@ -67,15 +80,15 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		Inbound_Lead_Form__c inboundLeadForm = mapInboundLeadForm(account);
 		User agentUser = mapAccountOwner(account, inboundLeadForm);
 
+		if (null != contact) {
+			mapAccount(account, agentUser);
+		}
+
 		if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
 			account.Name = businessName;
 			mapBusiness(account);
 		} else {
 			account.Name = contact.firstName + ' ' + contact.lastName;
-		}
-
-		if (null != contact) {
-			mapAccount(account, agentUser);
 		}
 
 		if (null != opportunities && opportunities.size() != 0) {
@@ -87,11 +100,21 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		return insertedAccount;
 	}
 
-	public Account updateAccount() {
+	public Account updateLead() {
 		Account account;
 
-		if (String.isNotBlank(leadId)) {
-			account = RI_AccountHelper.getAccountByAccountId(leadId);
+		if (leadId != null) {
+			Schema.SObjectType sObjectType = ((Id) leadId).getSObjectType();
+
+			if (sObjectType.equals(Schema.Account.SObjectType)) {
+				account = RI_AccountHelper.getAccountByAccountId(leadId);
+			} else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
+				account = RI_AccountHelper.getAccountByPolicyId(leadId);
+			} else {
+				throw new InboundLeadRequestException(
+					'Unsupported record type for leadId: ' + sObjectType.getDescribe().getName()
+				);
+			}
 		} else {
 			throw new InboundLeadRequestException(ACCOUNT_MISSING_MESSAGE);
 		}
@@ -103,6 +126,12 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		if (flowType == 'AGENT_ACQUISITION') {
 			account = RI_AgentAcquisitionMapper.mapAgentAcquisitionForm(account, this);
 			if (String.isNotBlank(outreachRequestId)) {
+				updateOutreachRequest();
+			}
+			return account;
+		} else if (flowType == 'RENEWAL_PREPARATION') {
+			Risk_Profile__c riskProfile = RI_RiskProfileMapper.mapRiskProfileFromOpportunity(leadId, this);
+			if (String.isNotBlank(outreachRequestId) && riskProfile != null) {
 				updateOutreachRequest();
 			}
 			return account;
@@ -126,15 +155,15 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		Inbound_Lead_Form__c inboundLeadForm = mapInboundLeadForm(account);
 		User agentUser = mapAccountOwner(account, inboundLeadForm);
 
+		if (null != contact) {
+			mapAccount(account, agentUser);
+		}
+
 		if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
 			account.Name = businessName;
 			mapBusiness(account);
 		} else {
 			account.Name = contact.firstName + ' ' + contact.lastName;
-		}
-
-		if (null != contact) {
-			mapAccount(account, agentUser);
 		}
 
 		mapAssets(account);
@@ -323,6 +352,12 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		if (naicsCode != null && String.isNotBlank(naicsCode.code)) {
 			account.VRNA__NAICS_Code__c = naicsCode.code;
 		}
+		if (email != null) {
+			account.VRNA__Email__c = email;
+		}
+		if (phoneNumber != null) {
+			account.Phone = phoneNumber;
+		}
 	}
 
 	private void mapLOB(Account account) {
@@ -369,8 +404,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
 									Vehicle__c vehicle = mapVehicle(autoVehicle);
 									vehicle.Account__c = account.Id;
 									objectsToInsert.add(vehicle);
-									hasAssets = true;
 								}
+								hasAssets = true;
 								hasAuto = true;
 							}
 						}
@@ -389,6 +424,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
 						}
 						when 'TRUCKING' {
 							if (opportunityDetail.trucking != null) {
+								handleTruckingDrivers(opportunityDetail.trucking.drivers, account, objectsToInsert);
+								handleTruckingVehicles(opportunityDetail.trucking.vehicles, account, objectsToInsert);
+								mapTruckingAccountFields(opportunityDetail.trucking, account);
+								mapTruckCoverage(opportunityDetail.trucking.truckCoverage, account);
 								hasAssets = true;
 							}
 						}
@@ -449,6 +488,12 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			: false;
 		driver.First_Name__c = String.isNotBlank(autoDriver.firstName) ? autoDriver.firstName : '';
 		driver.Last_Name__c = String.isNotBlank(autoDriver.lastName) ? autoDriver.lastName : '';
+		if (autoDriver.yearsOfExperience != null) {
+			driver.Years_Experience__c = autoDriver.yearsOfExperience;
+		}
+		if (String.isNotBlank(autoDriver.hiredDate)) {
+			driver.Date_of_Hire__c = RI_Utils.convertEpochStringToDateWithTimeReset(autoDriver.hiredDate);
+		}
 		return driver;
 	}
 
@@ -459,6 +504,12 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		vehicle.Make__c = String.isNotBlank(autoVehicle.make) ? autoVehicle.make : '';
 		vehicle.Year__c = String.isNotBlank(autoVehicle.year) ? autoVehicle.year : '';
 		vehicle.Model__c = String.isNotBlank(autoVehicle.model) ? autoVehicle.model : '';
+		vehicle.Vehicle_Type__c = String.isNotBlank(autoVehicle.vehicleTypeCode) ? autoVehicle.vehicleTypeCode : '';
+		String bodyType = VEHICLE_BODY_TYPE_MAP.get(autoVehicle.vehicleTypeCode);
+		vehicle.Body_Type__c = String.isNotBlank(bodyType) ? bodyType : '';
+		if (autoVehicle.value != null) {
+			vehicle.Value__c = autoVehicle.value;
+		}
 		if (String.isNotBlank(autoVehicle.vehicleUsageCode)) {
 			vehicle.Vehicle_Usage_Code__c = autoVehicle.vehicleUsageCode;
 		}
@@ -511,7 +562,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 				: '';
 			vehicle.Body_Type__c = String.isNotBlank(autoVehicle.attributes.bodyType)
 				? autoVehicle.attributes.bodyType
-				: '';
+				: String.isNotBlank(bodyType) ? bodyType : '';
 			vehicle.AntiTheft__c = String.isNotBlank(autoVehicle.attributes.antiTheft)
 				? autoVehicle.attributes.antiTheft
 				: '';
@@ -753,6 +804,78 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			if (!vehiclesToUpdate.isEmpty()) {
 				update vehiclesToUpdate;
 			}
+		}
+	}
+
+	private void handleTruckingDrivers(List<RI_Driver> drivers, Account account, List<SObject> objectsToInsert) {
+		if (drivers != null && !drivers.isEmpty()) {
+			for (RI_Driver truckingDriver : drivers) {
+				Driver__c driver = mapDriver(truckingDriver);
+				driver.Account__c = account.Id;
+				objectsToInsert.add(driver);
+			}
+		}
+	}
+
+	private void handleTruckingVehicles(List<RI_Vehicle> vehicles, Account account, List<SObject> objectsToInsert) {
+		if (vehicles != null && !vehicles.isEmpty()) {
+			for (RI_Vehicle truckingVehicle : vehicles) {
+				Vehicle__c vehicle = mapVehicle(truckingVehicle);
+				vehicle.Account__c = account.Id;
+				objectsToInsert.add(vehicle);
+			}
+		}
+	}
+
+	private void mapTruckingAccountFields(RI_TruckingOpportunity trucking, Account account) {
+		if (trucking.driverLicenseNumber != null) {
+			account.VRNA__Drivers_License__c = trucking.driverLicenseNumber;
+		}
+		if (trucking.driverLicenseState != null) {
+			account.VRNA__License_State__c = trucking.driverLicenseState;
+		}
+		if (String.isNotBlank(trucking.fein)) {
+			account.VRNA__Federal_TaxID__c = trucking.fein;
+		}
+		if (String.isNotBlank(trucking.dotNumber)) {
+			account.DOT_Number__c = trucking.dotNumber;
+		}
+		if (String.isNotBlank(trucking.motorCarrierNumber)) {
+			account.MC_Number__c = trucking.motorCarrierNumber;
+		}
+		if (trucking.physicalAddress != null) {
+			account.ShippingStreet = trucking.physicalAddress.line1;
+			account.ShippingCity = trucking.physicalAddress.city;
+			account.ShippingStateCode = trucking.physicalAddress.stateCode;
+			account.ShippingPostalCode = trucking.physicalAddress.zipCode;
+			account.ShippingCountryCode = String.isNotBlank(trucking.physicalAddress.countryCode)
+				? trucking.physicalAddress.countryCode
+				: 'US';
+			account.Mailing_County__c = trucking.physicalAddress.county;
+		}
+	}
+
+	private void mapTruckCoverage(RI_TruckingOpportunity.RI_TruckCoverage coverage, Account account) {
+		if (String.isNotBlank(coverage.radiusOfOperation)) {
+			account.Radius_of_Operation__c = coverage.radiusOfOperation;
+		}
+		if (String.isNotBlank(coverage.commoditiesHauled)) {
+			account.Commodities_Hauled__c = coverage.commoditiesHauled;
+		}
+		if (coverage.motorTruckCargoLimit != null) {
+			account.Motor_Truck_Cargo_Limit__c = coverage.motorTruckCargoLimit;
+		}
+		if (coverage.trailerInterchangeLimit != null) {
+			account.Trailer_Interchange_Limit__c = coverage.trailerInterchangeLimit;
+		}
+		if (coverage.nonOwnedTrailerLimit != null) {
+			account.Non_Owned_Trailer_Limit__c = coverage.nonOwnedTrailerLimit;
+		}
+		if (coverage.generalLiabilityCoverage != null) {
+			account.GeneralLiability__c = coverage.generalLiabilityCoverage;
+		}
+		if (coverage.combinedSingleLimit != null) {
+			account.Combined_Single_Limit__c = coverage.combinedSingleLimit;
 		}
 	}
 

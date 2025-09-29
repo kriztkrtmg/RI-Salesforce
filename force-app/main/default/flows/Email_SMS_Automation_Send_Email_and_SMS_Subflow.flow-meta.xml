@@ -3,7 +3,7 @@
     <actionCalls>
         <name>Send_Email</name>
         <label>Send Email</label>
-        <locationX>50</locationX>
+        <locationX>204</locationX>
         <locationY>782</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
@@ -51,21 +51,26 @@
                 <elementReference>Get_Email_Template.Id</elementReference>
             </value>
         </inputParameters>
+        <inputParameters>
+            <name>ccRecipientAddressList</name>
+            <value>
+                <elementReference>ccEmailAddress</elementReference>
+            </value>
+        </inputParameters>
         <nameSegment>emailSimple</nameSegment>
     </actionCalls>
     <actionCalls>
         <name>Send_SMS</name>
         <label>Send SMS</label>
-        <locationX>50</locationX>
-        <locationY>1130</locationY>
+        <locationX>182</locationX>
+        <locationY>1238</locationY>
         <actionName>TwilioSF__TwilioSendSMS</actionName>
         <actionType>apex</actionType>
         <connector>
-            <targetReference>Empty_Email_SMS_To_Be_Sent_Fields</targetReference>
+            <targetReference>SMS_Success_Description</targetReference>
         </connector>
         <faultConnector>
-            <isGoTo>true</isGoTo>
-            <targetReference>Empty_Email_SMS_To_Be_Sent_Fields</targetReference>
+            <targetReference>SMS_Failed_Description</targetReference>
         </faultConnector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -92,8 +97,8 @@
     <assignments>
         <name>Empty_Email_SMS_To_Be_Sent_Fields</name>
         <label>Empty Email/SMS To Be Sent Fields</label>
-        <locationX>930</locationX>
-        <locationY>1454</locationY>
+        <locationX>1095</locationX>
+        <locationY>1922</locationY>
         <assignmentItems>
             <assignToReference>PolicyRecord.SMS_To_Be_Sent__c</assignToReference>
             <operator>Assign</operator>
@@ -106,10 +111,68 @@
             <targetReference>Update_The_Policy_Fields</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>SMS_Failed_Description</name>
+        <label>SMS Failed Description</label>
+        <locationX>490</locationX>
+        <locationY>1346</locationY>
+        <assignmentItems>
+            <assignToReference>SMS_Title_With_Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>SMS_Failed</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Did_we_find_the_SMS_event_record_type</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>SMS_Success_Description</name>
+        <label>SMS Success Description</label>
+        <locationX>182</locationX>
+        <locationY>1346</locationY>
+        <assignmentItems>
+            <assignToReference>SMS_Title_With_Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>SMS_Success</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Did_we_find_the_SMS_event_record_type</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Did_we_find_the_SMS_event_record_type</name>
+        <label>Did we find the SMS event record type?</label>
+        <locationX>182</locationX>
+        <locationY>1454</locationY>
+        <defaultConnector>
+            <targetReference>Empty_Email_SMS_To_Be_Sent_Fields</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_SMS_Event_Record_Type</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Create_Event_Activity_for_SMS_Sent</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Is_Eligible_for_Email_SMS_Communication</name>
         <label>Is Eligible for Email/SMS Communication?</label>
-        <locationX>930</locationX>
+        <locationX>1095</locationX>
         <locationY>242</locationY>
         <defaultConnector>
             <targetReference>Empty_Email_SMS_To_Be_Sent_Fields</targetReference>
@@ -141,7 +204,7 @@
     <decisions>
         <name>Send_Automated_Email</name>
         <label>Send Automated Email?</label>
-        <locationX>314</locationX>
+        <locationX>468</locationX>
         <locationY>674</locationY>
         <defaultConnector>
             <targetReference>Send_Automated_SMS</targetReference>
@@ -180,7 +243,7 @@
     <decisions>
         <name>Send_Automated_SMS</name>
         <label>Send Automated SMS?</label>
-        <locationX>314</locationX>
+        <locationX>468</locationX>
         <locationY>1022</locationY>
         <defaultConnector>
             <targetReference>Empty_Email_SMS_To_Be_Sent_Fields</targetReference>
@@ -197,7 +260,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Send_SMS</targetReference>
+                <targetReference>Get_SMS_Event_Record_Type</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -206,7 +269,8 @@
     <formulas>
         <name>carrierShortName</name>
         <dataType>String</dataType>
-        <expression>IF(NOT(ISBLANK({!PolicyRecord.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!PolicyRecord.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!PolicyRecord.VRNA__Billing_Company__r.Name})</expression>
+        <expression
+		>IF(NOT(ISBLANK({!PolicyRecord.VRNA__Billing_Company__r.Carrier_Short_Name__c})), {!PolicyRecord.VRNA__Billing_Company__r.Carrier_Short_Name__c}, {!PolicyRecord.VRNA__Billing_Company__r.Name})</expression>
     </formulas>
     <formulas>
         <name>clientName</name>
@@ -218,15 +282,80 @@
         )</expression>
     </formulas>
     <formulas>
+        <name>Customer_Renewal_Short_URL_Check</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!PolicyRecord.Customer_Renewal_Short_URL__c}), &apos;https://rngds.info/2p95fmaw&apos;, {!PolicyRecord.Customer_Renewal_Short_URL__c})</expression>
+    </formulas>
+    <formulas>
         <name>paymentText</name>
         <dataType>String</dataType>
-        <expression>IF(NOT(ISBLANK({!PolicyRecord.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c})), &apos;Pay at &apos; &amp; {!PolicyRecord.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c}, &apos;Pay via the link in your reminder email&apos;)</expression>
+        <expression
+		>IF(NOT(ISBLANK({!PolicyRecord.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c})), &apos;Pay at &apos; &amp; {!PolicyRecord.VRNA__Billing_Company__r.Insured_Short_Payment_Link__c}, &apos;Pay via the link in your reminder email&apos;)</expression>
+    </formulas>
+    <formulas>
+        <name>SMS_Failed</name>
+        <dataType>String</dataType>
+        <expression>{!SMS_Title}  &amp; &apos; (Failed) Phone: &apos; &amp; {!PolicyRecord.VRNA__Account__r.Phone}</expression>
+    </formulas>
+    <formulas>
+        <name>SMS_Owner</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    {!PolicyRecord.VRNA__House__c},
+    {!PolicyRecord.VRNA__Account_Manager__c},
+    {!PolicyRecord.VRNA__Primary_Producer__c}
+    )</expression>
+    </formulas>
+    <formulas>
+        <name>SMS_Success</name>
+        <dataType>String</dataType>
+        <expression
+		>{!SMS_Title}  &amp; &apos; (Success) Phone: &apos; &amp; {!PolicyRecord.VRNA__Account__r.Phone}</expression>
+    </formulas>
+    <formulas>
+        <description>This resource gives a title for the SMS sent based on the type of SMS.</description>
+        <name>SMS_Title</name>
+        <dataType>String</dataType>
+        <expression>CASE(
+    {!PolicyRecord.SMS_To_Be_Sent__c}, 
+    &apos;NonRenewalSMS&apos;, &apos;Non Renewal SMS&apos;, 
+    &apos;SuccessfulRenewalSMS&apos;, &apos;Successful Renewal SMS&apos;,
+    &apos;PolicyLapseSMS&apos;, &apos;Policy Lapse SMS&apos;,
+    &apos;PolicyReinstatementSMS&apos;, &apos;Policy Reinstatement SMS&apos;,
+    &apos;Cancellation_NonPaymentSMS&apos;, &apos;Cancellation Non-Payment SMS&apos;,
+    &apos;Cancellation_UW_Reasons_SMS&apos;, &apos;Cancellation UW Reasons SMS&apos;,
+    &apos;Cancellation_IR_SMS&apos;, &apos;Cancellation IR SMS&apos;,
+    &apos;PreRenewalAutoSMS_15&apos;, &apos;Pre-Renewal Auto SMS - 15 Days&apos;,
+    &apos;PreRenewalAutoSMS_7&apos;, &apos;Pre-Renewal Auto SMS - 7 Days&apos;,
+    &apos;PreRenewalAutoSMS_1&apos;, &apos;Pre-Renewal Auto SMS - 1 Day&apos;,
+    &apos;PreRenewalHomeSMS_15&apos;, &apos;Pre-Renewal Home SMS - 15 Days&apos;,
+    &apos;PreRenewalHomeSMS_7&apos;, &apos;Pre-Renewal Home SMS - 7 Days&apos;,
+    &apos;PreRenewalHomeSMS_1&apos;, &apos;Pre-Renewal Home SMS - 1 Day&apos;,
+    &apos;PreRenewalPersonalSMS_15&apos;, &apos;Pre-Renewal Personal SMS - 15 Days&apos;,
+    &apos;PreRenewalPersonalSMS_7&apos;, &apos;Pre-Renewal Personal SMS - 7 Days&apos;,
+    &apos;PreRenewalPersonalSMS_1&apos;, &apos;Pre-Renewal Personal SMS - 1 Day&apos;,
+    &apos;PreRenewalCommercialSMS_30&apos;, &apos;Pre-Renewal Commercial SMS - 30 Days&apos;,
+    &apos;PreRenewalCommercialSMS_7&apos;, &apos;Pre-Renewal Commercial SMS - 7 Days&apos;,
+    &apos;PreRenewalCommercialSMS_1&apos;, &apos;Pre-Renewal Commercial SMS - 1 Day&apos;,
+    &apos;PreRenewalTruckingSMS_30&apos;, &apos;Pre-Renewal Trucking SMS - 30 Days&apos;,
+    &apos;PreRenewalTruckingSMS_7&apos;, &apos;Pre-Renewal Trucking SMS - 7 Days&apos;,
+    &apos;PreRenewalTruckingSMS_1&apos;, &apos;Pre-Renewal Trucking SMS - 1 Day&apos;,
+    &apos;PreRenewalMortgageePaySMS_1_Template&apos;, &apos;Pre-Renewal Mortgagee Pay SMS - 1 day&apos;,
+    &apos;PreRenewalMortgageePaySMS_7_Template&apos;, &apos;Pre-Renewal Mortgagee Pay SMS - 7 days&apos;,
+    &apos;PreRenewalMortgageePaySMS_15_Template&apos;, &apos;Pre-Renewal Mortgagee Pay SMS - 15 days&apos;,
+    &apos;PreRenewalAutoPaySMS_1&apos;, &apos;Pre-Renewal Auto Pay SMS - 1 day&apos;,
+    &apos;PreRenewalAutoPaySMS_7&apos;, &apos;Pre-Renewal Auto Pay SMS - 7 days&apos;,
+    &apos;PreRenewalAutoPaySMS_15&apos;, &apos;Pre-Renewal Auto Pay SMS - 15 days&apos;,
+    &apos;Non_Payment_Mortgagee_Follow_Up_SMS&apos;, &apos;Non Payment Mortgagee Follow-up SMS&apos;,
+    {!PolicyRecord.SMS_To_Be_Sent__c}
+)</expression>
     </formulas>
     <formulas>
         <name>smsTemplate</name>
         <dataType>String</dataType>
         <expression>CASE(
-            {!PolicyRecord.SMS_To_Be_Sent__c}, 
+            {!PolicyRecord.SMS_To_Be_Sent__c},
+            &apos;OrionInspectionSMS&apos;, {!OrionInspectionSMSTemplate},
             &apos;NonRenewalSMS&apos;, {!NonRenewalSMSTemplate}, 
             &apos;SuccessfulRenewalSMS&apos;, {!SuccessfulRenewalSMSTemplate},
             &apos;PolicyLapseSMS&apos;, {!PolicyLapseSMSTemplate},
@@ -249,8 +378,15 @@
             &apos;PreRenewalTruckingSMS_30&apos;, {!PreRenewalTruckingSMS_30_Template},
             &apos;PreRenewalTruckingSMS_7&apos;, {!PreRenewalTruckingSMS_7_Template},
             &apos;PreRenewalTruckingSMS_1&apos;, {!PreRenewalTruckingSMS_1_Template},
-            &apos;PreRenewalMortgageePaySMS&apos;, {!PreRenewalMortgageePaySMSTemplate},
-            &apos;PreRenewalAutoPaySMS&apos;, {!PreRenewalAutoPaySMSTemplate},
+            &apos;PreRenewalMortgageePaySMS_15&apos;, {!PreRenewalMortgageePaySMS_15_Template},
+            &apos;PreRenewalMortgageePaySMS_7&apos;, {!PreRenewalMortgageePaySMS_7_Template},
+            &apos;PreRenewalMortgageePaySMS_1&apos;, {!PreRenewalMortgageePaySMS_1_Template},
+            &apos;PreRenewalAutoPaySMS_15&apos;, {!PreRenewalAutoPaySMS_15_Template},
+            &apos;PreRenewalAutoPaySMS_7&apos;, {!PreRenewalAutoPaySMS_7_Template},
+            &apos;PreRenewalAutoPaySMS_1&apos;, {!PreRenewalAutoPaySMS_1_Template},
+            &apos;Non_Payment_Mortgagee_Follow_Up_SMS&apos;, {!Non_Payment_Mortgagee_Follow_Up_SMSTemplate},
+            &apos;ComparisonSummarySMS&apos;,{!Renewal_Review_Readiness_SMS},
+
             &apos;&apos;
         )</expression>
     </formulas>
@@ -275,10 +411,75 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Create_Event_Activity_for_SMS_Sent</name>
+        <label>Create Event Activity for SMS Sent</label>
+        <locationX>50</locationX>
+        <locationY>1562</locationY>
+        <connector>
+            <targetReference>Empty_Email_SMS_To_Be_Sent_Fields</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>smsTemplate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>EndDateTime</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>SMS_Owner</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>Get_SMS_Event_Record_Type.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>StartDateTime</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>SMS_Title_With_Status</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Type</field>
+            <value>
+                <stringValue>SMS</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>PolicyRecord.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhoId</field>
+            <value>
+                <elementReference>Get_Associated_Contact.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Event</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
     <recordLookups>
         <name>Get_Associated_Contact</name>
         <label>Get Associated Contact</label>
-        <locationX>314</locationX>
+        <locationX>468</locationX>
         <locationY>350</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -326,7 +527,7 @@
     <recordLookups>
         <name>Get_Email_Template</name>
         <label>Get Email Template</label>
-        <locationX>314</locationX>
+        <locationX>468</locationX>
         <locationY>458</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -358,7 +559,7 @@
     <recordLookups>
         <name>Get_OrgWide_Email_Address</name>
         <label>Get OrgWide Email Address</label>
-        <locationX>314</locationX>
+        <locationX>468</locationX>
         <locationY>566</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -387,15 +588,38 @@
         <object>OrgWideEmailAddress</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>Get_SMS_Event_Record_Type</name>
+        <label>Get SMS Event Record Type</label>
+        <locationX>182</locationX>
+        <locationY>1130</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Send_SMS</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>SMS_Event_Record_Type</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordUpdates>
         <name>Update_The_Policy_Fields</name>
         <label>Update The Policy Fields</label>
-        <locationX>930</locationX>
-        <locationY>1562</locationY>
+        <locationX>1095</locationX>
+        <locationY>2030</locationY>
         <inputReference>PolicyRecord</inputReference>
     </recordUpdates>
     <start>
-        <locationX>804</locationX>
+        <locationX>969</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Determine_Sender_Receiver</targetReference>
@@ -405,7 +629,7 @@
     <subflows>
         <name>Determine_Sender_Receiver</name>
         <label>Determine Sender/Receiver?</label>
-        <locationX>930</locationX>
+        <locationX>1095</locationX>
         <locationY>134</locationY>
         <connector>
             <targetReference>Is_Eligible_for_Email_SMS_Communication</targetReference>
@@ -422,22 +646,32 @@
     <textTemplates>
         <name>Cancellation_BlankOther_SMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, will cancel on {!PolicyRecord.VRNA__Cancellation_Date__c}. Pls call {!PolicyRecord.Agency_Phones__c} to ensure coverage. -Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, will cancel on {!PolicyRecord.VRNA__Cancellation_Date__c}. Pls call {!PolicyRecord.Agency_Phones__c} to ensure coverage. -Renegade Ins</text>
     </textTemplates>
     <textTemplates>
         <name>Cancellation_IR_SMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, cancellation has been requested for your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy. Please check your registered email for more details. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, cancellation has been requested for your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy. Please check your registered email for more details. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
         <name>Cancellation_NonPaymentSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, will cancel on {!PolicyRecord.VRNA__Cancellation_Date__c}. {!paymentText} to ensure coverage. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, will cancel on {!PolicyRecord.VRNA__Cancellation_Date__c}. {!paymentText} to ensure coverage. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
         <name>Cancellation_UW_Reasons_SMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, will cancel on {!PolicyRecord.VRNA__Cancellation_Date__c}. Please call {!PolicyRecord.Agency_Phones__c} to ensure coverage. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, will cancel on {!PolicyRecord.VRNA__Cancellation_Date__c}. Please call {!PolicyRecord.Agency_Phones__c} to ensure coverage. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>Non_Payment_Mortgagee_Follow_Up_SMSTemplate</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, may cancel on {!PolicyRecord.VRNA__Cancellation_Date__c} due to a payment issue. Please check with your mortgage company to ensure payment is sent. -Renegade Ins</text>
     </textTemplates>
     <textTemplates>
         <name>NonRenewalSMSTemplate</name>
@@ -445,105 +679,164 @@
         <text>Hi {!clientName}, {!carrierShortName} has decided not to renew your policy, {!PolicyRecord.VRNA__Policy_Number__c}. Pls check your email to review your options. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
-        <name>PolicyReinstatementSMSTemplate</name>
+        <name>OrionInspectionSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy, {!PolicyRecord.VRNA__Policy_Number__c}, has been reinstated. Let us know if you need any assistance. - Renegade Ins</text>
+        <text>Dear {!clientName}, This is an AUTOMATED reminder to complete your self-inspection for Orion Insurance using their Orion 180 mobile app. You can also schedule an in-person inspection by calling Muller Reports at 800-565-6063. Please complete this inspection within the next week.</text>
     </textTemplates>
     <textTemplates>
         <name>PolicyLapseSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, has lapsed. Pls call {!PolicyRecord.Agency_Phones__c} ASAP to reinstate your coverage and avoid a gap. Ignore if paid. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, has lapsed. Pls call {!PolicyRecord.Agency_Phones__c} ASAP to reinstate your coverage and avoid a gap. Ignore if paid. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
-        <name>SuccessfulRenewalSMSTemplate</name>
+        <name>PolicyReinstatementSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, thank you for renewing your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance ({!PolicyRecord.VRNA__Policy_Number__c}); we&apos;re here to support you with any questions or additional coverage needs. - Renegade Ins</text>
+        <text
+        >Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy, {!PolicyRecord.VRNA__Policy_Number__c}, has been reinstated. Let us know if you need any assistance. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalAutoPaySMS_15_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 15 days. Auto-pay is scheduled. Call {!PolicyRecord.Agency_Phones__c} if you need help. Ignore if paid. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalAutoPaySMS_1_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 1 day. Auto-pay is scheduled. Call {!PolicyRecord.Agency_Phones__c} if you need help. Ignore if paid. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalAutoPaySMS_7_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 7 days. Auto-pay is scheduled. Call {!PolicyRecord.Agency_Phones__c} if you need help. Ignore if paid. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
         <name>PreRenewalAutoSMS_15_Template</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} auto insurance, {!PolicyRecord.VRNA__Policy_Number__c}, renews in 15 days. {!paymentText} or ignore if paid. - Renegade Ins</text>
-    </textTemplates>
-    <textTemplates>
-        <name>PreRenewalAutoSMS_7_Template</name>
-        <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} auto insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} auto insurance, {!PolicyRecord.VRNA__Policy_Number__c}, renews in 15 days. {!paymentText} or ignore if paid. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
         <name>PreRenewalAutoSMS_1_Template</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} auto insurance renews tomorrow. Please call {!PolicyRecord.Agency_Phones__c} to ensure your policy renews. Ignore if paid. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} auto insurance renews tomorrow. Please call {!PolicyRecord.Agency_Phones__c} to ensure your policy renews. Ignore if paid. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
-        <name>PreRenewalHomeSMS_15_Template</name>
+        <name>PreRenewalAutoSMS_7_Template</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} home insurance, {!PolicyRecord.VRNA__Policy_Number__c}, renews in 15 days. {!paymentText} and ignore if paid. - Renegade Ins</text>
-    </textTemplates>
-    <textTemplates>
-        <name>PreRenewalHomeSMS_7_Template</name>
-        <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} home insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
-    </textTemplates>
-    <textTemplates>
-        <name>PreRenewalHomeSMS_1_Template</name>
-        <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} home insurance renews tomorrow. Please call {!PolicyRecord.Agency_Phones__c} to ensure your policy renews. Ignore if paid. - Renegade Ins</text>
-    </textTemplates>
-    <textTemplates>
-        <name>PreRenewalPersonalSMS_15_Template</name>
-        <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, renews in 15 days. {!paymentText} or ignore if paid. - Renegade Ins</text>
-    </textTemplates>
-    <textTemplates>
-        <name>PreRenewalPersonalSMS_7_Template</name>
-        <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
-    </textTemplates>
-    <textTemplates>
-        <name>PreRenewalPersonalSMS_1_Template</name>
-        <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance renews tomorrow. Please call {!PolicyRecord.Agency_Phones__c} to ensure your policy renews. Ignore if paid. - Renegade Ins</text>
-    </textTemplates>
-    <textTemplates>
-        <name>PreRenewalCommercialSMS_30_Template</name>
-        <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} business insurance, {!PolicyRecord.VRNA__Policy_Number__c}, renews in 30 days. {!paymentText} or ignore if paid. - Renegade Ins</text>
-    </textTemplates>
-    <textTemplates>
-        <name>PreRenewalCommercialSMS_7_Template</name>
-        <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} business insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} auto insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
         <name>PreRenewalCommercialSMS_1_Template</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} business insurance renews tomorrow. Please call {!PolicyRecord.Agency_Phones__c} to ensure your policy renews. Ignore if paid. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} business insurance renews tomorrow. Please call {!PolicyRecord.Agency_Phones__c} to ensure your policy renews. Ignore if paid. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
-        <name>PreRenewalTruckingSMS_30_Template</name>
+        <name>PreRenewalCommercialSMS_30_Template</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} trucking insurance, {!PolicyRecord.VRNA__Policy_Number__c}, renews in 30 days. {!paymentText} or ignore if paid. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} business insurance, {!PolicyRecord.VRNA__Policy_Number__c}, renews in 30 days. {!paymentText} or ignore if paid. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
-        <name>PreRenewalTruckingSMS_7_Template</name>
+        <name>PreRenewalCommercialSMS_7_Template</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} trucking insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} business insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalHomeSMS_15_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} home insurance, {!PolicyRecord.VRNA__Policy_Number__c}, renews in 15 days. {!paymentText} and ignore if paid. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalHomeSMS_1_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} home insurance renews tomorrow. Please call {!PolicyRecord.Agency_Phones__c} to ensure your policy renews. Ignore if paid. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalHomeSMS_7_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} home insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalMortgageePaySMS_15_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 15 days. Your lender handles payment. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalMortgageePaySMS_1_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews tomorrow. Confirm payment with your lender or call 770-723-3933 if needed. Ignore if paid.</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalMortgageePaySMS_7_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 7 days. Confirm payment with your lender or call 770-723-3933 if needed. Ignore if paid.</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalPersonalSMS_15_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance, {!PolicyRecord.VRNA__Policy_Number__c}, renews in 15 days. {!paymentText} or ignore if paid. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalPersonalSMS_1_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance renews tomorrow. Please call {!PolicyRecord.Agency_Phones__c} to ensure your policy renews. Ignore if paid. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalPersonalSMS_7_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
         <name>PreRenewalTruckingSMS_1_Template</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} trucking insurance renews tomorrow. Please call {!PolicyRecord.Agency_Phones__c} to ensure your policy renews. Ignore if paid. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} trucking insurance renews tomorrow. Please call {!PolicyRecord.Agency_Phones__c} to ensure your policy renews. Ignore if paid. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
-        <name>PreRenewalMortgageePaySMSTemplate</name>
+        <name>PreRenewalTruckingSMS_30_Template</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 7 days. Your lender handles payment. Call {!PolicyRecord.Agency_Phones__c} if needed. Ignore if paid. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} trucking insurance, {!PolicyRecord.VRNA__Policy_Number__c}, renews in 30 days. {!paymentText} or ignore if paid. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
-        <name>PreRenewalAutoPaySMSTemplate</name>
+        <name>PreRenewalTruckingSMS_7_Template</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 7 days. Auto-pay is scheduled. Call {!PolicyRecord.Agency_Phones__c} if you need help. Ignore if paid. - Renegade Ins</text>
+        <text
+		>Hi {!clientName}, your {!carrierShortName} trucking insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
     </textTemplates>
+    <textTemplates>
+        <name>Renewal_Review_Readiness_SMS</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!clientName}, your {!PolicyRecord.VRNA__Policy_Type__c} renewal is ready. Visit the customer portal to review coverage and premium: {!Customer_Renewal_Short_URL_Check}</text>
+    </textTemplates>
+    <textTemplates>
+        <name>SuccessfulRenewalSMSTemplate</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+		>Hi {!clientName}, thank you for renewing your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance ({!PolicyRecord.VRNA__Policy_Number__c}); we&apos;re here to support you with any questions or additional coverage needs. - Renegade Ins</text>
+    </textTemplates>
+    <variables>
+        <name>ccEmailAddress</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
     <variables>
         <name>PolicyRecord</name>
         <dataType>SObject</dataType>
@@ -551,5 +844,12 @@
         <isInput>true</isInput>
         <isOutput>false</isOutput>
         <objectType>VRNA__Policy__c</objectType>
+    </variables>
+    <variables>
+        <name>SMS_Title_With_Status</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
     </variables>
 </Flow>

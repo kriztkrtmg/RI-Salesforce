@@ -1,0 +1,89 @@
+<template>
+    <div class="modal-section-box">
+        <div class="section-header accordion-header" onclick={handleToggle}>
+            <lightning-icon icon-name="utility:info" size="small" class="section-icon"></lightning-icon>
+            <h3 class="slds-text-heading_small">Basic Information</h3>
+            <lightning-icon icon-name={accordionIcon} size="small" class="accordion-icon"></lightning-icon>
+        </div>
+        <div class={contentClass} data-section="basicInfo">
+            <div class="slds-grid slds-gutters">
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-combobox
+                        label="Target Object"
+                        value={targetObject}
+                        options={targetObjectOptions}
+                        onchange={handleTargetObjectChange}
+                        required
+                    ></lightning-combobox>
+                    
+                    <lightning-combobox
+                        label="Lifecycle Stage"
+                        value={lifecycleStage}
+                        options={lifecycleStageOptions}
+                        onchange={handleLifecycleStageChange}
+                        required
+                        message-when-value-missing={lifecycleStageError}
+                    ></lightning-combobox>
+                    <template if:true={lifecycleStageError}>
+                        <div class="slds-m-top_x-small">
+                            <div class="slds-text-body_small slds-text-color_error">
+                                {lifecycleStageError}
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <lightning-combobox
+                        label="Schedule Frequency"
+                        value={scheduleFrequency}
+                        options={scheduleFrequencyOptions}
+                        onchange={handleScheduleFrequencyChange}
+                        required
+                    ></lightning-combobox>
+                </div>
+                
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input
+                        type="checkbox"
+                        label="Active"
+                        checked={isActive}
+                        onchange={handleIsActiveChange}
+                    ></lightning-input>
+                    
+                    <template if:true={showExecutionTime}>
+                        <div class="execution-time-container">
+                            <div class="execution-time-row">
+                                <lightning-input
+                                    type="datetime-local"
+                                    label="Execution Time"
+                                    value={executionTime}
+                                    onchange={handleExecutionTimeChange}
+                                    required={showExecutionTime}
+                                    message-when-value-missing={executionTimeError}
+                                    class="execution-time-input"
+                                ></lightning-input>
+                                <div class="timezone-info">
+                                    <span class="slds-text-body_small slds-text-color_weak">
+                                        Timezone: {userTimezone}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <template if:true={executionTimeError}>
+                            <div class="slds-m-top_x-small">
+                                <div class="slds-text-body_small slds-text-color_error">
+                                    {executionTimeError}
+                                </div>
+                            </div>
+                        </template>
+                    </template>
+                    
+                    <lightning-textarea
+                        label="Description"
+                        value={description}
+                        onchange={handleDescriptionChange}
+                    ></lightning-textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

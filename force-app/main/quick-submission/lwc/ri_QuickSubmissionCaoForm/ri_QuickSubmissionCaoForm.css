@@ -1,0 +1,128 @@
+.form-container {
+    width: 100%;
+    display: block;
+    min-height: 0;
+}
+
+.form-section {
+    margin-bottom: 1rem;
+}
+
+.form-section h2 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #333;
+    padding-bottom: 10px;
+}
+
+.form-section h3 {
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #333;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 8px;
+}
+
+.form-section p {
+    font-size: 1rem;
+    color: #666;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.bottom-navigation {
+    position: fixed;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 40px;
+    align-items: center;
+    background-color: white;
+    bottom: 2.4rem;
+    right: 0;
+    left: 0;
+    height: 4rem;
+    z-index: 1000;
+    border-top: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.next-button {
+    background-color: #232A40;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 4px;
+    border: none;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.next-button:hover {
+    background-color: #1a1f2e;
+}
+
+.next-button:disabled {
+    background-color: #6c757d;
+    cursor: not-allowed;
+}
+
+.duplicate-warning-message {
+    position: absolute;
+    left: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #d32f2f;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.duplicate-warning-message .warning-icon {
+    --slds-c-icon-color-foreground-default: #d32f2f;
+}
+
+.button-container {
+    display: flex;
+    align-items: center;
+}
+
+
+
+.lob-selector-section {
+    margin-bottom: 20px;
+}
+
+.lob-selection-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background-color: #f8f9fa;
+    border: 1px solid #e1e5e9;
+    border-radius: 8px;
+    color: #64748b;
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: center;
+    margin: 2rem 0;
+}
+
+.lob-selection-message lightning-icon {
+    --slds-c-icon-color-foreground-default: #64748b;
+}

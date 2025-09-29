@@ -1,0 +1,35 @@
+.loading-overlay{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000; /* Ensure it stays on top */
+    backdrop-filter: blur(5px); /* Blur effect */
+}
+
+/* Modal Styles */
+.slds-modal {
+    z-index: 9001; /* Higher than loading overlay */
+}
+
+.slds-backdrop {
+    z-index: 9000; /* Behind modal but above everything else */
+}
+
+/* Ensure modal content is properly sized */
+.slds-modal__container {
+    max-width: 600px; /* Limit modal width */
+    min-width: 400px; /* Minimum width */
+}
+
+/* Style the close button */
+.slds-modal__close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    margin: 0;
+}

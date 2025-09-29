@@ -9,7 +9,6 @@ const INVALID_VIN = "Invalid VIN entered.";
 const NOTICE_TITLE = "Notice";
 const QUOTE_REQUEST_FIELDS = [
     'Quote_Request__c.Line_of_Business_Type__c',
-    'Quote_Request__c.Quick_Quote__c',
     'Quote_Request__c.Source__c',
 ]
 export default class QuoteQuestionsDisplay extends LightningElement {
@@ -54,7 +53,6 @@ export default class QuoteQuestionsDisplay extends LightningElement {
     wiredQuoteRequest({error, data}){
         if (data) {
             this.quoteRequestSource = data.fields.Source__c.value;
-            this.isQuickQuote = data.fields.Quick_Quote__c.value;
             this.lineOfBusiness = data.fields.Line_of_Business_Type__c.value;
             this.evaluateQuestionHeader();
         } else if (error) {
@@ -63,13 +61,7 @@ export default class QuoteQuestionsDisplay extends LightningElement {
     }
     
     evaluateQuestionHeader(){
-        if (!this._questionCategory || !this.quoteRequestSource || this.isQuickQuote === undefined) {
-            // Wait until all values are available
-            this.showPreviousButton = true;
-            return;
-        }
-        if (this.quoteRequestSource == "New Business") {
-            getFirstQuestionHeaderApi({lob: this.lineOfBusiness, quickQuote: this.isQuickQuote})
+        getFirstQuestionHeaderApi({lob: this.lineOfBusiness})
             .then(headerApiName => {
                 if (headerApiName === this._questionCategory.apiName) {
                     this.showPreviousButton = false;
@@ -80,9 +72,6 @@ export default class QuoteQuestionsDisplay extends LightningElement {
             .catch(error => {
                 console.error('Error loading question header info.', error);
             });
-        } else {
-            this.showPreviousButton = true;
-        }
     }
 
     getChoicesForNextQuestion(event){

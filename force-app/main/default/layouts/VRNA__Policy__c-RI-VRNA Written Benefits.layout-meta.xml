@@ -64,10 +64,14 @@
                 <field>VRNA__Sub_Producer_2__c</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Referred_by__c</field>
+            </layoutItems>
+            <layoutItems>
                 <emptySpace>true</emptySpace>
             </layoutItems>
             <layoutItems>
-                <behavior>Required</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Policy_Issuing_State_picklist__c</field>
             </layoutItems>
             <layoutItems>
@@ -240,11 +244,11 @@
                 <field>VRNA__Status__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Required</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Agency_Business_Type__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Required</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Carrier_Business_Type__c</field>
             </layoutItems>
             <layoutItems>

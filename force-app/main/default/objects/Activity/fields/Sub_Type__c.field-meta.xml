@@ -71,13 +71,43 @@
                 <default>false</default>
                 <label>Changes to Renewal Terms</label>
             </value>
+            <value>
+                <fullName>Add Driver</fullName>
+                <default>false</default>
+                <label>Add Driver</label>
+            </value>
+            <value>
+                <fullName>Add Vehicle</fullName>
+                <default>false</default>
+                <label>Add Vehicle</label>
+            </value>
+            <value>
+                <fullName>Request to Reinstate</fullName>
+                <default>false</default>
+                <label>Request to Reinstate</label>
+            </value>
+            <value>
+                <fullName>Remove Vehicle</fullName>
+                <default>false</default>
+                <label>Remove Vehicle</label>
+            </value>
+            <value>
+                <fullName>Remove Driver</fullName>
+                <default>false</default>
+                <label>Remove Driver</label>
+            </value>
+            <value>
+                <fullName>Renewal Review</fullName>
+                <default>false</default>
+                <label>Renewal Review</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Policy Payment Inquiry</controllingFieldValue>
-            <controllingFieldValue>ID Cards / Proof of Insurance</controllingFieldValue>
             <controllingFieldValue>New Policy Inquiry</controllingFieldValue>
-            <controllingFieldValue>General Inquiry</controllingFieldValue>
             <controllingFieldValue>Inspection Related</controllingFieldValue>
+            <controllingFieldValue>General Inquiry</controllingFieldValue>
+            <controllingFieldValue>ID Cards / Proof of Insurance</controllingFieldValue>
             <controllingFieldValue>Mortgagee Change</controllingFieldValue>
             <controllingFieldValue>Billing Inquiry</controllingFieldValue>
             <controllingFieldValue>Carrier Underwriting Memos</controllingFieldValue>
@@ -100,6 +130,26 @@
             <valueName>Changes to Renewal Terms</valueName>
         </valueSettings>
         <valueSettings>
+            <controllingFieldValue>Renewals Related</controllingFieldValue>
+            <valueName>Renewal Review</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Add / Remove Vehicles</controllingFieldValue>
+            <valueName>Add Vehicle</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Add / Remove Vehicles</controllingFieldValue>
+            <valueName>Remove Vehicle</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Add / Remove Drivers</controllingFieldValue>
+            <valueName>Add Driver</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Add / Remove Drivers</controllingFieldValue>
+            <valueName>Remove Driver</valueName>
+        </valueSettings>
+        <valueSettings>
             <controllingFieldValue>Cancellation</controllingFieldValue>
             <valueName>Insured Request</valueName>
         </valueSettings>
@@ -114,6 +164,10 @@
         <valueSettings>
             <controllingFieldValue>Cancellation</controllingFieldValue>
             <valueName>AOR / BOR</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cancellation</controllingFieldValue>
+            <valueName>Request to Reinstate</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Change Request</controllingFieldValue>

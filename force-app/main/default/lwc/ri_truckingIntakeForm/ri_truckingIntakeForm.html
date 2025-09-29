@@ -1,0 +1,179 @@
+<!--
+  @description       : Trucking Intake Form LWC
+  @author            : Arijeet
+  @last modified on  : 05-16-2025
+-->
+<template>
+    <lightning-card title="Trucking Intake Form" icon-name="custom:custom98">
+        <div class="slds-p-around_medium">
+            <lightning-record-edit-form object-api-name="Account" record-id={recordId} onsubmit={handleSubmit}>
+                <template if:true={isLoading}>
+                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                </template>
+                <lightning-tabset>
+                    <!-- Business Tab -->
+                    <lightning-tab label="Business Information">
+                        <div class="slds-form slds-form_stacked">
+                            <lightning-input-field field-name="Name"></lightning-input-field>
+                            <lightning-input-field field-name="VRNA__D_B_A__c"></lightning-input-field>
+                            <lightning-input-field field-name="Phone"></lightning-input-field>
+                            <lightning-input-field field-name="VRNA__Date_Business_Started__c"></lightning-input-field>                        
+                            <lightning-input-field field-name="DOT_Number__c"></lightning-input-field>
+                            <lightning-input-field field-name="MC_Number__c"></lightning-input-field>
+                            <lightning-input-field field-name="VRNA__Federal_TaxID__c"></lightning-input-field>                        
+                            <lightning-input-field field-name="Radius_of_Operation__c"></lightning-input-field>
+                            <lightning-input-field field-name="Motor_Truck_Cargo_Limit__c"></lightning-input-field>
+                            <lightning-input-field field-name="Commodities_Hauled__c"></lightning-input-field>
+                            <lightning-input-field field-name="Trailer_Interchange_Limit__c"></lightning-input-field>
+                            <lightning-input-field field-name="Non_Owned_Trailer_Limit__c"></lightning-input-field>
+                            <lightning-input-field field-name="GeneralLiability__c"></lightning-input-field>                            
+                            <lightning-input-field field-name="Combined_Single_Limit__c"></lightning-input-field>
+                            <lightning-input-field field-name="ShippingStreet" label="Physical Address"></lightning-input-field>
+                            <lightning-input-field field-name="BillingStreet" label="Mailing Address"></lightning-input-field>
+                            <lightning-input-field field-name="VRNA__First_Named_Insured__c"></lightning-input-field>
+                            <lightning-input-field field-name="VRNA__Date_of_Birth__c"></lightning-input-field>                            
+                        </div>
+                    </lightning-tab>
+
+                    <!-- Vehicles Tab -->
+                    <lightning-tab label="Vehicles">
+                        <div class="slds-form slds-form_stacked">
+                            <lightning-record-edit-form data-id="vehicleForm" object-api-name="Vehicle__c" onsubmit={handleVehicleSubmit}>
+                                <lightning-input-field field-name="Body_Type__c" required></lightning-input-field>
+                                <div style="text-align: right; color: #706e6b; font-size: 0.75rem; margin-top: -5px; margin-bottom: 12px; padding-right: 10px; font-style: italic; line-height: 1.2; font-family: 'Salesforce Sans', Arial, sans-serif;">
+                                    Allowed values: Tractor, Trailer, Truck, Box Truck, or Other
+                                </div>
+                                <lightning-input-field field-name="VIN__c"></lightning-input-field>
+                                <lightning-input-field field-name="Year__c"></lightning-input-field>
+                                <lightning-input-field field-name="Make__c"></lightning-input-field>
+                                <lightning-input-field field-name="Model__c"></lightning-input-field>
+                                <lightning-input-field field-name="Value__c"></lightning-input-field>
+                                <div class="slds-m-top_small">
+                                    <lightning-button label="Add Vehicle" type="submit" variant="brand"></lightning-button>
+                                </div>
+                            </lightning-record-edit-form>
+                            <!-- Vehicle Table -->
+                            <template if:true={vehicles.length}>
+                                <div class="slds-m-top_medium">
+                                    <h3 class="slds-text-heading_small">Existing / Added Vehicles</h3>
+                                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                                        <thead>
+                                            <tr class="slds-line-height_reset">
+                                                <th>Type</th>
+                                                <th>Year</th>
+                                                <th>Make</th>
+                                                <th>Model</th>
+                                                <th>VIN</th>
+                                                <th>Value</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={vehicles} for:item="vehicle">
+                                                <tr key={vehicle.id}>
+                                                    <td>{vehicle.Body_Type__c}</td>
+                                                    <td>{vehicle.Year__c}</td>
+                                                    <td>{vehicle.Make__c}</td>
+                                                    <td>{vehicle.Model__c}</td>
+                                                    <td>{vehicle.VIN__c}</td>
+                                                    <td>{vehicle.Value__c}</td>
+                                                    <td>
+                                                        <lightning-button-icon
+                                                            icon-name="utility:delete"
+                                                            alternative-text="Remove"
+                                                            title="Remove"
+                                                            onclick={removeVehicle}
+                                                            data-id={vehicle.id}>
+                                                        </lightning-button-icon>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                        </div>
+                    </lightning-tab>
+
+                    <!-- Drivers Tab -->
+                    <lightning-tab label="Drivers">
+                        <div class="slds-form slds-form_stacked">
+                            <lightning-record-edit-form data-id="driverForm" object-api-name="Driver__c" onsubmit={handleDriverSubmit}>
+                                <lightning-input-field field-name="State__c" required></lightning-input-field>
+                                <lightning-input-field field-name="First_Name__c"></lightning-input-field>
+                                <lightning-input-field field-name="Last_Name__c"></lightning-input-field>
+                                <lightning-input-field field-name="Date_of_Birth__c"></lightning-input-field>
+                                <lightning-input-field field-name="Date_of_Hire__c"></lightning-input-field>
+                                <lightning-input-field field-name="Driver_License__c"></lightning-input-field>
+                                <lightning-input-field field-name="Years_Experience__c"></lightning-input-field>
+                                <div class="slds-m-top_small">
+                                    <lightning-button label="Add Driver" type="submit" variant="brand"></lightning-button>
+                                </div>
+                            </lightning-record-edit-form>
+                            <!-- Driver Table -->
+                            <template if:true={drivers.length}>
+                                <div class="slds-m-top_medium">
+                                    <h3 class="slds-text-heading_small">Existing / Added Drivers</h3>
+                                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                                        <thead>
+                                            <tr class="slds-line-height_reset">
+                                                <th>First Name</th>
+                                                <th>Last Name</th>
+                                                <th>Date of Birth</th>
+                                                <th>Date of Hire</th>
+                                                <th>License Number</th>
+                                                <th>License State</th>
+                                                <th>Years of Experience</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={drivers} for:item="driver">
+                                                <tr key={driver.id}>
+                                                    <td>{driver.First_Name__c}</td>
+                                                    <td>{driver.Last_Name__c}</td>
+                                                    <td>{driver.Date_of_Birth__c}</td>
+                                                    <td>{driver.Date_of_Hire__c}</td>
+                                                    <td>{driver.Driver_License__c}</td>
+                                                    <td>{driver.State__c}</td>
+                                                    <td>{driver.Years_Experience__c}</td>
+                                                    <td>
+                                                        <lightning-button-icon
+                                                            icon-name="utility:delete"
+                                                            alternative-text="Remove"
+                                                            title="Remove"
+                                                            onclick={removeDriver}
+                                                            data-id={driver.id}>
+                                                        </lightning-button-icon>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                        </div>
+                    </lightning-tab>
+                </lightning-tabset>
+
+                <div class="slds-m-top_medium slds-grid slds-grid_align-spread">
+                    <div>
+                        <lightning-button
+                            label="Save All Details"
+                            variant="brand"
+                            type="submit">
+                        </lightning-button>
+                    </div>
+                    <div class="slds-grid slds-grid_vertical-align-center">
+                        <lightning-input 
+                            type="toggle" 
+                            label="Add new Policy" 
+                            name="addNewPolicy"
+                            onchange={handleToggleChange}>
+                        </lightning-input>
+                    </div>
+                </div>
+            </lightning-record-edit-form>
+        </div>
+    </lightning-card>
+</template>

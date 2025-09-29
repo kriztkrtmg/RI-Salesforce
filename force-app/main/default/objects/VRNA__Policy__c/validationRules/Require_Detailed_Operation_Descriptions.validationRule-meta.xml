@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Detailed_Operation_Descriptions</fullName>
+    <active>true</active>
+    <description>Validate if Description of Operations is present for written commercial &amp; trucking policies.</description>
+    <errorConditionFormula>AND(
+  RecordTypeId &lt;&gt; PRIORVALUE(RecordTypeId),
+  $RecordType.Name = &quot;Written CL&quot;,
+  OR(
+    ISPICKVAL(VRNA__Department__c, &quot;Commercial&quot;),
+    ISPICKVAL(VRNA__Department__c, &quot;Trucking&quot;)
+  ),
+  OR(
+    ISBLANK(Detailed_Operation_Descriptions__c),
+    LEN(Detailed_Operation_Descriptions__c) &lt;= 30
+  )
+)</errorConditionFormula>
+    <errorDisplayField>Detailed_Operation_Descriptions__c</errorDisplayField>
+    <errorMessage>Description of Operations is required and must be more than 30 characters for Commercial or Trucking Written policies.</errorMessage>
+</ValidationRule>

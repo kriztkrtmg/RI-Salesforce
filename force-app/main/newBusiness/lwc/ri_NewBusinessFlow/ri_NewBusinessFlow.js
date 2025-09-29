@@ -42,7 +42,6 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 			{ label: "Commercial", value: "Commercial" }
 		];
 	}
-
 	handleFieldChange(event) {
         const { name, value } = event.target;
 

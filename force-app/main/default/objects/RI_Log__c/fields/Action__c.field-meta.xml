@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Action__c</fullName>
     <externalId>false</externalId>
@@ -7,7 +7,6 @@
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
-        <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
@@ -29,6 +28,26 @@
                 <fullName>Requested</fullName>
                 <default>false</default>
                 <label>Requested</label>
+            </value>
+            <value>
+                <fullName>Proposal Previewed</fullName>
+                <default>false</default>
+                <label>Proposal Previewed</label>
+            </value>
+            <value>
+                <fullName>Proposal Sent</fullName>
+                <default>false</default>
+                <label>Proposal Sent</label>
+            </value>
+            <value>
+                <fullName>Insured App Logged In</fullName>
+                <default>false</default>
+                <label>Insured App Logged In</label>
+            </value>
+            <value>
+                <fullName>Insured App/Service Request URL Generated</fullName>
+                <default>false</default>
+                <label>Insured App/Service Request URL Generated</label>
             </value>
         </valueSetDefinition>
     </valueSet>

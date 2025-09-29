@@ -47,7 +47,7 @@ export default class CarrierAttributeSearch extends LightningElement {
     ];
 
     @track columns = [
-        { label: 'Carrier Name', 
+        { label: 'Carrier', 
             fieldName: 'CarrierUrl', 
             type: 'url', 
             typeAttributes: { 
@@ -57,15 +57,24 @@ export default class CarrierAttributeSearch extends LightningElement {
             sortable: true,
             sortFieldName: 'Carrier_Name__c'},
         { label: 'State', fieldName: 'State__c', sortable: true },
-        { label: 'Line of Business', fieldName: 'Appointed_LOBs__c', sortable: true },
-        { label: 'Sub LOB', fieldName: 'Sub_LOBs__c', sortable: true },
+        { label: 'LOB', fieldName: 'Appointed_LOBs__c', sortable: true },
+        // { label: 'Sub LOB', fieldName: 'Sub_LOBs__c', sortable: true },
         // { label: 'Renegade Appointment Status', fieldName: 'Renegade_Appointment__c' },
-        { label: 'Discount', fieldName: 'Discounts__c', sortable: true },
-        { label: 'Tags', fieldName: 'Additional_Qualifier__c', sortable: true },
-        { label: 'Apointment Fees', fieldName: 'Fee', sortable: true },
+        // { label: 'Discount', fieldName: 'Discounts__c', sortable: true },
         { label: 'NB Appetite', fieldName: 'Rating__c', sortable: true },
-        { label: 'Accepting Appointments', fieldName: 'Accepting_Appointments__c', type: 'boolean' , sortable: true},
-        { label: 'Rater Available?', fieldName: 'RaterCheck', sortable: true, 
+        { label: 'Commission', fieldName: 'CommissionPercent', sortable: true },
+        { label: 'Now Appointing', fieldName: 'Accepting_Appointments__c', type: 'boolean' , sortable: true},
+        {
+            label: 'Promotions',
+            fieldName: 'promotionContent',
+            type: 'promotionInfoType',
+            typeAttributes: {
+                promotionContent: { fieldName: 'promotions' },
+            }
+        },
+        { label: 'Appoint Fee', fieldName: 'Fee', sortable: true },
+        { label: 'Tags', fieldName: 'Additional_Qualifier__c', sortable: true },        
+        { label: 'SF Rater', fieldName: 'RaterCheck', sortable: true, 
             cellAttributes: { 
                 class: { fieldName: 'raterColorClass' }
             }
@@ -192,9 +201,9 @@ export default class CarrierAttributeSearch extends LightningElement {
         this.handleSearch();
     }
 
-    handleMultiSelectChange(event) {
-        const field = event.target.dataset.id;
-    }
+    // handleMultiSelectChange(event) {
+    //     const field = event.target.dataset.id;
+    // }
 
     prepareData(data) {
         return data.map(row => {
@@ -205,7 +214,9 @@ export default class CarrierAttributeSearch extends LightningElement {
                 RaterCheck: row.Rater_Available__c ? 'Yes' : 'No',
                 raterColorClass: row.Rater_Available__c ? 
                     'slds-text-color_success' : 'slds-text-color_error',
-                CarrierUrl: `/lightning/r/Account/${row.Carrier__c}/view`
+                CarrierUrl: `/lightning/r/Account/${row.Carrier__c}/view`,
+                CommissionPercent: row.Commission_Percent__c ? row.Commission_Percent__c : null,
+                promotions: row.Promotions__c ? row.Promotions__c : null
             };
         });
     }
@@ -256,27 +267,27 @@ export default class CarrierAttributeSearch extends LightningElement {
             });
     }
 
-    updatePagedData() {
-        const start = (this.currentPage - 1) * PAGE_SIZE;
-        const end = start + PAGE_SIZE;
-        this.pagedData = this.data.slice(start, end);
-        this.disablePrevious = this.currentPage === 1;
-        this.disableNext = this.currentPage === this.totalPages;
-    }
+    // updatePagedData() {
+    //     const start = (this.currentPage - 1) * PAGE_SIZE;
+    //     const end = start + PAGE_SIZE;
+    //     this.pagedData = this.data.slice(start, end);
+    //     this.disablePrevious = this.currentPage === 1;
+    //     this.disableNext = this.currentPage === this.totalPages;
+    // }
 
-    handlePrevious() {
-        if (this.currentPage > 1) {
-            this.currentPage -= 1;
-            this.updatePagedData();
-        }
-    }
+    // handlePrevious() {
+    //     if (this.currentPage > 1) {
+    //         this.currentPage -= 1;
+    //         this.updatePagedData();
+    //     }
+    // }
 
-    handleNext() {
-        if (this.currentPage < this.totalPages) {
-            this.currentPage += 1;
-            this.updatePagedData();
-        }
-    }
+    // handleNext() {
+    //     if (this.currentPage < this.totalPages) {
+    //         this.currentPage += 1;
+    //         this.updatePagedData();
+    //     }
+    // }
 
     showErrorToast(error) {
         const evt = new ShowToastEvent({

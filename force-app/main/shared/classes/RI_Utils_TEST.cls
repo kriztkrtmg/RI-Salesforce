@@ -1,9 +1,10 @@
 /**
- * @description       : Binod M
- * @author            : 
- * @group             : 
- * @last modified on  : 09-30-2024
-**/
+ * @description       :
+ * @author            : Binod M
+ * @last modified by  : Sumee
+ * @group             :
+ * @last modified on  : 05-13-2025
+ **/
 @SuppressWarnings('PMD.MethodNamingConventions')
 @IsTest
 private class RI_Utils_TEST {
@@ -317,5 +318,94 @@ private class RI_Utils_TEST {
         String result = RI_Utils.getSanitizedFileName(input);
         System.assertEquals(expected, result, 'Mixed scenario should be handled correctly');
     }
+	
+    @isTest
+    static void testConvertStringMMYYYYToDate_Valid() {
+        Date result = RI_Utils.convertStringMMYYYYToDate('04/2025');
+        System.assertEquals(Date.newInstance(2025, 4, 1), result, 'Expected April 1st, 2025');
+    }
 
+    @isTest
+    static void testConvertStringMMYYYYToDate_Invalid() {
+        Date result = RI_Utils.convertStringMMYYYYToDate('invalid');
+        System.assertEquals(null, result, 'Expected null for invalid format');
+    }
+    
+    /*
+    Retrieve the Record Type Id based on record type api name and object api name
+    */
+    @isTest
+    static void testgetRecordTypeIdByDevName_Valid() {
+        // Arrange
+        String sObjectType = 'VRNA__PL_Schedule__c';
+        String recordTypeName = 'PL_Additional_Interest';
+
+        // Act
+        Id rtId = RI_Utils.getRecordTypeIdByDevName(sObjectType, recordTypeName);
+
+        // Assert
+        System.assertNotEquals(null, rtId, 'RecordTypeId should not be null for valid sObject and record type developer name.');
+    }
+    
+    @isTest
+    static void testgetRecordTypeIdByDevName_InvalidSObject() {
+        // Arrange
+        String sObjectType = 'Invalid_Object';
+        String recordTypeName = 'PL_Additional_Interest';
+        // Act
+        Id rtId = RI_Utils.getRecordTypeIdByDevName(sObjectType, recordTypeName);
+
+        // Assert
+        System.assertEquals(null, rtId, 'Expected null for an invalid sObject type.');
+    }
+
+    @isTest
+    static void testgetRecordTypeIdByDevName_InvalidRecordTypeDevName() {
+        // Arrange
+        String sObjectType = 'VRNA__PL_Schedule__c';
+        String recordTypeName = 'Nonexistent_RT';
+
+        // Act
+        Id rtId = RI_Utils.getRecordTypeIdByDevName(sObjectType, recordTypeName);
+
+        // Assert
+        System.assertEquals(null, rtId, 'Expected null for an invalid record type developer name.');
+    }
+    
+    @isTest
+    static void testgetRecordTypeIdByDevName_BothInvalid() {
+        // Arrange
+        String sObjectType = 'DoesNotExist__c';
+        String recordTypeName = 'NoSuchRT';
+    
+        // Act
+        Id rtId = RI_Utils.getRecordTypeIdByDevName(sObjectType, recordTypeName);
+    
+        // Assert
+        System.assertEquals(null, rtId, 'Expected null when both sObject and record type name are invalid.');
+    }
+
+    @IsTest
+    static void testGetPicklistLabels() {
+        // Test with Account object and standard picklist fields
+        List<String> fieldApiNames = new List<String>{
+            'Type',
+            'Industry'
+        };
+
+        // Call the method
+        Test.startTest();
+        Map<String, Map<String, String>> result = RI_Utils.getPicklistLabels('Account', fieldApiNames);
+        Test.stopTest();
+
+        // Assert the result is not null and has the correct number of fields
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assertEquals(fieldApiNames.size(), result.size(), 'Should return a map entry for each field');
+
+        // Check that each field has a map (even if empty)
+        for (String fieldApi : fieldApiNames) {
+            System.assert(result.containsKey(fieldApi), 'Result should contain field: ' + fieldApi);
+            System.assertNotEquals(null, result.get(fieldApi), 'Field map should not be null for: ' + fieldApi);
+        }
+    }
 }

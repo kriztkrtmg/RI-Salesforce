@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Estimated_Monthly_Premium_Volume__c</fullName>
+    <description>Captures the estimated monthly premium (in USD) expected if this carrier were added to our platform.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>How much premium do you expect to write each month with this carrier?</inlineHelpText>
+    <label>Estimated Monthly Premium Volume ($)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

@@ -1,8 +1,7 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Lost_Reason__c</fullName>
-    <description
-	>Lost Reason field should be visible in policy detail page below the Status field only if Status is Not Written (Not Sold)</description>
+    <description>Lost Reason field should be visible in policy detail page below the Status field only if Status is Not Written (Not Sold)</description>
     <externalId>false</externalId>
     <label>Lost Reason</label>
     <required>false</required>
@@ -48,6 +47,11 @@
                 <label>Chargeback or Fraudulent Transaction</label>
             </value>
             <value>
+                <fullName>Change of Agent</fullName>
+                <default>false</default>
+                <label>Change of Agent</label>
+            </value>
+            <value>
                 <fullName>Contents Sold/Out of Business/Risk Covered is Sold</fullName>
                 <default>false</default>
                 <label>Contents Sold/Out of Business/Risk Covered is Sold</label>
@@ -61,6 +65,11 @@
                 <fullName>Duplicate NFIP Policies</fullName>
                 <default>false</default>
                 <label>Duplicate NFIP Policies</label>
+            </value>
+            <value>
+                <fullName>Divorced</fullName>
+                <default>false</default>
+                <label>Divorced</label>
             </value>
             <value>
                 <fullName>Failed Inspection</fullName>
@@ -88,6 +97,11 @@
                 <label>Increased Risk Exposure</label>
             </value>
             <value>
+                <fullName>Insured Passed Away</fullName>
+                <default>false</default>
+                <label>Insured Passed Away</label>
+            </value>
+            <value>
                 <fullName>Misrating</fullName>
                 <default>false</default>
                 <label>Misrating</label>
@@ -96,6 +110,11 @@
                 <fullName>Modifications Not Disclosed</fullName>
                 <default>false</default>
                 <label>Modifications Not Disclosed</label>
+            </value>
+            <value>
+                <fullName>Moved out of Country/State</fullName>
+                <default>false</default>
+                <label>Moved out of Country/State</label>
             </value>
             <value>
                 <fullName>No Insurable Interest</fullName>
@@ -196,6 +215,16 @@
                 <fullName>Voidance Due to Credit Card Error</fullName>
                 <default>false</default>
                 <label>Voidance Due to Credit Card Error</label>
+            </value>
+            <value>
+                <fullName>Amount of Claims Submitted</fullName>
+                <default>false</default>
+                <label>Amount of Claims Submitted</label>
+            </value>
+            <value>
+                <fullName>Insured Refused to Complete UW Requirements</fullName>
+                <default>false</default>
+                <label>Insured Refused to Complete UW Requirements</label>
             </value>
         </valueSetDefinition>
     </valueSet>

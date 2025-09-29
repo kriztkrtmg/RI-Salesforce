@@ -1,0 +1,125 @@
+.filter-tag {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border-radius: 1rem;
+    font-size: 0.6rem;
+    font-weight: 600;
+    margin-right: 0.5rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    user-select: none;
+    background-color: #98d0dc;
+    color: #423838;
+    transition: all 0.2s ease-in-out;
+}
+
+.prospecting-tag {
+    background-color: #e0f7fa;
+    color: #00796b;
+}
+
+.expired-tag {
+    background-color:#5f5f5f;
+    color:  #f5f5f5;
+}
+
+.cancelled-tag {
+    background-color: #f8bbd0;
+    color: #b71c5a;
+}
+
+.pending-cancellation-tag {
+    background-color: #ffe0ec;
+    color: #b71c5a;
+    border: 1px dashed #b71c5a;
+}
+
+.new-tag {
+    background-color: #d0f5e8;
+    color: #218c5a;
+}
+
+.policy-meta {
+    font-size: 0.75rem;
+    color: #666;
+}
+
+.policy-title {
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+/* Quoting: Pastel yellow-green (lime) */
+.quoting-tag {
+    background-color: #e6f7b2; /* pastel lime */
+    color: #7a9a01;            /* olive/greenish text */
+}
+
+/* Proposal: Pastel light green */
+.proposal-tag {
+    background-color: #c8f7c5; /* pastel light green */
+    color: #218c5a;            /* green text */
+}
+
+/* Pending/New: Pastel green (already present) */
+.pending-tag, .new-tag {
+    background-color: #d0f5e8; /* pastel green */
+    color: #218c5a;            /* green text */
+}
+
+.risk-review-tag {
+    background-color: #a1d2fa;
+    color: #0056b3;
+}
+
+:host ::ng-deep .slds-form-element {
+    margin-bottom: 0.15rem; /* Reduce space between fields */
+}
+
+:host ::ng-deep .slds-form-element__control {
+    margin-bottom: 0.15rem; /* Reduce space between fields */
+}
+
+/* Custom accordion styles */
+.custom-accordion {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+}
+
+.accordion-section {
+    border-bottom: 1px solid #dddbda;
+}
+
+.accordion-section:last-child {
+    border-bottom: none;
+}
+
+.accordion-header {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    background-color: #f3f2f2;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.accordion-header:hover {
+    background-color: #eef1f6;
+}
+
+.accordion-icon {
+    margin-right: 0.5rem;
+    --slds-c-icon-color-foreground: #706e6b;
+}
+
+.accordion-label {
+    font-weight: 600;
+    color: #080707;
+    font-size: 0.875rem;
+}
+
+.accordion-content {
+    display: block; /* Open by default */
+    padding: 0.75rem;
+    background-color: #ffffff;
+}

@@ -645,7 +645,7 @@
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <textTemplates>
         <name>LateSubmissionExemptEmailBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
@@ -696,10 +696,10 @@
             margin: 13px 0;
         }
     &lt;/style&gt;
-    &lt;link href=&quot;https://qa-insured.renegadeinsurance.com/fonts/index.css&quot; rel=&quot;stylesheet&quot; type=&quot;text/css&quot;&gt;
+    &lt;link href=&quot;https://customer.renegadeinsurance.com/fonts/index.css&quot; rel=&quot;stylesheet&quot; type=&quot;text/css&quot;&gt;
     &lt;/link&gt;
     &lt;style type=&quot;text/css&quot;&gt;
-        @import url(https://qa-insured.renegadeinsurance.com/fonts/index.css);
+        @import url(https://customer.renegadeinsurance.com/fonts/index.css);
     &lt;/style&gt;
     &lt;!--&lt;![endif]--&gt;
     &lt;style type=&quot;text/css&quot;&gt;
@@ -760,9 +760,9 @@
     &lt;style type=&quot;text/css&quot;&gt;
         @font-face {
             font-family: &quot;NoirNo1&quot;;
-            src: url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.woff2&quot;) format(&quot;woff2&quot;),
-                url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.woff&quot;) format(&quot;woff&quot;),
-                url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.ttf&quot;) format(&quot;ttf&quot;);
+            src: url("https://customer.renegadeinsurance.com/fonts/noirno1.woff2")) format("woff2"),
+                url("https://customer.renegadeinsurance.com/fonts/noirno1.woff")) format("woff"),
+                url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf")) format("ttf");
             font-weight: 400;
             font-style: normal;
             font-display: swap;

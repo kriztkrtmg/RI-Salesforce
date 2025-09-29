@@ -1,0 +1,166 @@
+<messaging:emailTemplate subject="{!recipient.FirstName}, Let's Review Your Insurance Coverage. We can save you money!"
+    recipientType="Contact" relatedToType="VRNA__Policy__c">
+    <messaging:htmlEmailBody>
+        <html>
+
+        <head>
+            <title>{!recipient.FirstName}, Let's Review Your Insurance Coverage. We can save you money!</title>
+
+            <!-- External font import -->
+            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+
+            <!-- CSS Style -->
+            <style type="text/css">
+                /* Main Container */
+                .email-container {
+                    background-color: white;
+                    max-width: 600px;
+                    margin: 0 auto;
+                    padding: 0;
+                }
+
+                /* Email Body Table */
+                .email-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                /* Title */
+                .email-title {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 27px;
+                    font-weight: bold;
+                    line-height: 1.5;
+                    color: #2b6cb0;
+                    margin: 0;
+                    text-align: center;
+                }
+
+                /* Email Body Content */
+                .email-content {
+                    padding: 10px 25px;
+                    word-break: break-word;
+                }
+
+                /* Text Content */
+                .email-text {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    text-align: left;
+                    margin: 0;
+                    /* Avoid removing if margin reset is critical */
+                }
+
+                /* Button styling */
+                .email-button {
+                    display: block;
+                    width: 80%;
+                    max-width: 250px;
+                    margin: 20px auto;
+                    padding: 12px;
+                    text-align: center;
+                    text-decoration: none;
+                    font-weight: bold;
+                    border-radius: 5px;
+                }
+            </style>
+        </head>
+
+        <body style="word-spacing: normal; background-color: #d7dde5;">
+            <!-- Renegade Logo-->
+            <div>
+                <c:riEmailHeader />
+            </div>
+
+            <!-- Email Body-->
+            <div class="email-container">
+                <table role="presentation" class="email-table">
+                    <tbody>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> Dear {!recipient.FirstName}, </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> As the years progress, we understand that life can bring about both big and small changes. 
+                                    At Renegade, we're dedicated to ensuring that your insurance coverages adapt to your evolving needs, so you're 
+                                    always protected.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> Now is an ideal time to review your policies and make sure they're perfectly aligned with 
+                                    your current circumstances. Our goal is to provide you with the best possible protection at the most competitive 
+                                    rates.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    <strong>Let's Discuss Any Recent Changes in Your Business:</strong><br/>
+                                    <ul class="email-text">
+                                        <li><strong> Business Expansion:</strong> Have you added new locations, expanded your operations, or taken on new projects? </li>
+                                        <li><strong>Equipment and Inventory:</strong> Have you purchased new equipment, vehicles, or significantly increased your inventory?</li>
+                                        <li><strong>Workforce Changes:</strong> Has your employee count grown, or have you introduced new job roles or departments?</li>
+                                        <li><strong>Commercial Property:</strong> Have you acquired, leased, or sold any commercial properties?</li>
+                                        <li><strong>Revenue Shifts:</strong> Have there been significant changes in your business revenue that might affect your coverage needs?</li>
+                                        <li><strong>Risk Management:</strong> Are you implementing new safety protocols, cybersecurity measures, or other risk management strategies?</li>
+                                    </ul>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    We're here to help you ensure that your coverage remains comprehensive and that you're benefiting from all available discounts. 
+                                    As an independent agency with access to over 100 carriers, we can also assist you in finding better options if needed.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    <strong>How to Get Your Complimentary Policy Review:</strong><br/>
+                                    <ul class="email-text">
+                                        <li><strong>Online Request:</strong> <a href="{!relatedTo.Online_Request_Url__c}">Commercial Lines Support</a></li>
+                                        <li><strong>Phone:</strong> 770-723-3933 ({!relatedTo.Agency_Timings__c})</li>
+                                        <li><strong>Email:</strong> <a href="{!relatedTo.VRNA__Account_Manager__r.Email}">{!relatedTo.VRNA__Account_Manager__r.Email}</a></li>
+                                    </ul>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    At Renegade, our priority is providing exceptional service and the best possible coverage for your business. As a valued client, 
+                                    you're entitled to complimentary insurance quotes for your business needs—whether it's general liability, property, commercial auto, 
+                                    or more. We encourage you to take advantage of these benefits to optimize your coverage and reduce your premiums.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    <c:emailSignature policyIdentifier="{!relatedTo.Id}" />
+                                </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Renegade Footer -->
+            <div>
+                <c:riEmailFooter />
+            </div>
+        </body>
+
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>

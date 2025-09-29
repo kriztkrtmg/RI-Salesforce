@@ -1,0 +1,297 @@
+<template>
+    <div class="modal-section-box">
+        <div class="section-header accordion-header" onclick={handleToggle}>
+            <lightning-icon icon-name="utility:filter" size="small" class="section-icon"></lightning-icon>
+            <h3 class="slds-text-heading_small">Build Conditions</h3>
+            <lightning-icon icon-name={accordionIcon} size="small" class="accordion-icon"></lightning-icon>
+        </div>
+        <div class={contentClass} data-section="conditionBuilder">
+            <template for:each={conditionRows} for:item="row" for:index="index">
+                <div key={row.id} class="condition-row">
+                    <div class="field-selector">
+                        <lightning-combobox
+                            label="Field"
+                            data-id={row.id}
+                            value={row.field}
+                            options={policyFieldOptions}
+                            placeholder="Select field"
+                            onchange={handleConditionFieldChange}
+                        ></lightning-combobox>
+                    </div>
+                    <div class="operator-selector">
+                        <lightning-combobox
+                            label="Operator"
+                            data-id={row.id}
+                            value={row.operator}
+                            options={row.operatorOptions}
+                            placeholder="Op"
+                            onchange={handleConditionOperatorChange}
+                        ></lightning-combobox>
+                    </div>
+                    <div class="value-input">
+                        <!-- Boolean field - show checkbox -->
+                        <template if:true={row.isBoolean}>
+                            <lightning-input
+                                type="checkbox"
+                                data-id={row.id}
+                                checked={row.value}
+                                onchange={handleConditionValueChange}
+                                label="Value"
+                            ></lightning-input>
+                        </template>
+                        
+                        <!-- Picklist field - show combobox or multi-select -->
+                        <template if:true={row.isPicklist}>
+                            <template if:true={row.isMultiSelect}>
+                                <div class="multiselect-container">
+                                    <label class="slds-form-element__label">Value</label>
+                                    <div class="user-pills-container">
+                                        <template for:each={row.selectedPicklistValues} for:item="pill" for:index="index">
+                                            <span key={pill.value} class="slds-pill slds-m-around_xx-small">
+                                                <span class="slds-pill__label">{pill.label}</span>
+                                                <lightning-button-icon
+                                                    icon-name="utility:close"
+                                                    variant="bare"
+                                                    size="small"
+                                                    onclick={handleRemovePicklistValueFromCondition}
+                                                    data-id={row.id}
+                                                    data-picklist-value={pill.value}
+                                                    class="slds-pill__remove"
+                                                ></lightning-button-icon>
+                                            </span>
+                                        </template>
+                                    </div>
+                                    <lightning-combobox
+                                        placeholder="Search and add values..."
+                                        options={row.picklistValues}
+                                        value={row.selectedPicklistValue}
+                                        onchange={handleAddPicklistValueToCondition}
+                                        class="slds-m-top_x-small"
+                                        data-id={row.id}
+                                    ></lightning-combobox>
+                                </div>
+                            </template>
+                            <template if:false={row.isMultiSelect}>
+                                <lightning-combobox
+                                    label="Value"
+                                    data-id={row.id}
+                                    value={row.value}
+                                    options={row.picklistValues}
+                                    placeholder="Select value"
+                                    onchange={handleConditionValueChange}
+                                ></lightning-combobox>
+                            </template>
+                        </template>
+                        
+                        <!-- Date field - show date input with dynamic options -->
+                        <template if:true={row.isDate}>
+                            <div class="date-input-container">
+                                <lightning-input
+                                    type="date"
+                                    data-id={row.id}
+                                    value={row.value}
+                                    onchange={handleConditionValueChange}
+                                    placeholder="YYYY-MM-DD"
+                                ></lightning-input>
+                                <lightning-combobox
+                                    data-id={row.id}
+                                    value={row.value}
+                                    options={dateLiteralOptions}
+                                    placeholder="Or select a date literal"
+                                    onchange={handleDateLiteralChange}
+                                ></lightning-combobox>
+                                <!-- Show days input only when TODAY is selected -->
+                                <template if:true={row.showDynamicDays}>
+                                    <div class="dynamic-date-input">
+                                        <lightning-input
+                                            type="number"
+                                            data-id={row.id}
+                                            value={row.dynamicDays}
+                                            onchange={handleDynamicDaysChange}
+                                            placeholder="Enter positive or negative number"
+                                            min="-3650"
+                                            max="3650"
+                                            step="1"
+                                        ></lightning-input>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        
+                        <!-- User fields (both single and multi-select) -->
+                        <template if:true={row.isUserField}>
+                            <div class="multiselect-container">
+                                <div class="user-pills-container">
+                                    <template for:each={row.selectedUsers} for:item="user" for:index="userIndex">
+                                        <span key={user.id} class="slds-pill slds-m-around_xx-small">
+                                            <span class="slds-pill__label">{user.name}</span>
+                                            <lightning-button-icon
+                                                icon-name="utility:close"
+                                                variant="bare"
+                                                size="small"
+                                                onclick={handleRemoveUserFromCondition}
+                                                data-id={row.id}
+                                                data-user-id={user.id}
+                                                class="slds-pill__remove"
+                                            ></lightning-button-icon>
+                                        </span>
+                                    </template>
+                                </div>
+                                <lightning-record-picker
+                                    label="Search and select user..."
+                                    placeholder="Search and select user..."
+                                    object-api-name="User"
+                                    onchange={handleAddLookupRecordToCondition}
+                                    filters={userFilters}
+                                    data-id={row.id}
+                                ></lightning-record-picker>
+                            </div>
+                        </template>
+                        
+                        <!-- Lookup fields (for non-User objects) -->
+                        <template if:true={row.isLookup}>
+                            <template if:false={row.isUserField}>
+                                <div class="multiselect-container">
+                                    <div class="lookup-pills-container">
+                                        <template for:each={row.selectedLookupRecords} for:item="record" for:index="recordIndex">
+                                            <span key={record.id} class="slds-pill slds-m-around_xx-small">
+                                                <span class="slds-pill__label">{record.name}</span>
+                                                <lightning-button-icon
+                                                    icon-name="utility:close"
+                                                    variant="bare"
+                                                    size="small"
+                                                    onclick={handleRemoveLookupRecordFromCondition}
+                                                    data-id={row.id}
+                                                    data-record-id={record.id}
+                                                    class="slds-pill__remove"
+                                                ></lightning-button-icon>
+                                            </span>
+                                        </template>
+                                    </div>
+                                    <lightning-record-picker
+                                        label="Search and select record..."
+                                        placeholder="Search and select record..."
+                                        object-api-name={row.lookupObject}
+                                        onchange={handleAddLookupRecordToCondition}
+                                        data-id={row.id}
+                                    ></lightning-record-picker>
+                                </div>
+                            </template>
+                        </template>
+                        
+                        <!-- Regular input fields -->
+                        <template if:false={row.isBoolean}>
+                            <template if:false={row.isPicklist}>
+                                <template if:false={row.isDate}>
+                                    <template if:false={row.isMultiSelect}>
+                                        <template if:false={row.isUserField}>
+                                            <template if:false={row.isLookup}>
+                                                <lightning-input
+                                                    label="Value"
+                                                    type={row.inputType}
+                                                    data-id={row.id}
+                                                    value={row.value}
+                                                    onchange={handleConditionValueChange}
+                                                    placeholder="Value"
+                                                ></lightning-input>
+                                            </template>
+                                        </template>
+                                    </template>
+                                </template>
+                            </template>
+                        </template>
+                    </div>
+                    <!-- Logical Operator - only show if not the last row -->
+                    <template if:true={row.logicalOperator}>
+                        <div class="logical-operator-selector">
+                            <lightning-combobox
+                                label="Then"
+                                data-id={row.id}
+                                value={row.logicalOperator}
+                                options={logicalOperatorOptions}
+                                placeholder="AND/OR"
+                                onchange={handleLogicalOperatorChange}
+                            ></lightning-combobox>
+                        </div>
+                    </template>
+                    <div class="remove-button">
+                        <lightning-button-icon
+                            icon-name="utility:close"
+                            data-id={row.id}
+                            onclick={removeConditionRow}
+                            alternative-text="Remove"
+                        ></lightning-button-icon>
+                    </div>
+                </div>
+            </template>
+            <div class="add-condition-section">
+                <lightning-button
+                    variant="neutral"
+                    label="Add Condition"
+                    onclick={addConditionRow}
+                ></lightning-button>
+            </div>
+            
+            <!-- Condition Field and Validation (Read-only) -->
+            <div class="slds-m-top_medium">
+                <!-- Generated Condition Section - Only visible to users with custom permission -->
+                <template if:true={showGeneratedCondition}>
+                    <div class="condition-field-section">
+                        <lightning-textarea
+                            label="Generated Condition"
+                            value={whereClause}
+                            readonly
+                            placeholder="Conditions will be generated here as you build them..."
+                        ></lightning-textarea>
+                        <div class="slds-m-top_small inline-actions">
+                            <lightning-button
+                                label="Validate Condition"
+                                onclick={handleValidateCondition}
+                                variant="neutral"
+                                disabled={isValidatingCondition}
+                            ></lightning-button>
+                        </div>
+                        <template if:true={conditionValidationMessage}>
+                            <div class="slds-m-top_x-small">
+                                <div class="slds-text-body_small {conditionValidationClass}">
+                                    <template if:true={showGeneratedCondition}>
+                                        <template if:true={isValidationSuccess}>
+                                            <a href="#" onclick={handleConditionMessageClick} class="slds-text-link">
+                                                {conditionValidationMessage}
+                                            </a>
+                                        </template>
+                                        <template if:false={isValidationSuccess}>
+                                            {conditionValidationMessage}
+                                        </template>
+                                    </template>
+                                    <template if:false={showGeneratedCondition}>
+                                        {conditionValidationMessage}
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                
+                <!-- Access Restricted Message for users without custom permission -->
+                <template if:false={showGeneratedCondition}>
+                    <div class="slds-box slds-theme_warning">
+                        <div class="slds-media">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="utility:warning" size="small" class="slds-icon-text-warning"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <h3 class="slds-text-heading_small">Generated Condition Access Restricted</h3>
+                                <p class="slds-text-body_small slds-m-top_x-small">
+                                    The Generated Condition feature requires the "RNG Generated Condition Access" custom permission.
+                                    You can still build conditions using the condition builder above, but the generated SOQL preview is restricted.
+                                    Please contact your system administrator if you need access to this feature.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+</template>

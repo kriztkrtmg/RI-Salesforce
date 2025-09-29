@@ -1,11 +1,11 @@
 <!--
   @description       : HTML for the quick proposal component
   @author            : Binod
-  @last modified on  : 12-27-2024
+  @last modified on  : 09-04-2025
 -->
 <template>
 	<div>
-		<template if:true={hasPermission}>
+		<!--<template if:true={hasPermission}>-->
 			<c-ri-_-outlook-launcher></c-ri-_-outlook-launcher>
 			<template if:true={isLoading}>
 				<div class="loading-overlay">
@@ -18,12 +18,36 @@
 				</div>
 			</template>
 			<lightning-card>
-				<div class="slds-m-around_medium">
-					<template if:true={isOpenedInRecord}>
+				<template if:false={isNewBusinessFlow}>
+				<template if:true={isOpenedInRecord}>
+					<div class="slds-m-around_medium">
 						<strong style="font-size: 1rem">Proposals</strong><br />
-					</template>
-				</div>
+					</div>
+				</template>
+				</template>
 				<div class="slds-m-around_medium">
+					<!-- Success Message Display for New Business Flow -->
+					<template if:true={isNewBusinessFlow}>
+						<template if:true={successMessage}>
+							<div class="success-message">
+								<div class="success-container">
+									<lightning-icon icon-name="utility:success" size="x-small" class="slds-m-right_x-small success-icon"></lightning-icon>
+									<span class="success-text">{successMessage}</span>
+								</div>
+							</div>
+						</template>
+						
+						<!-- Error Message Display for New Business Flow -->
+						<template if:true={errorMessage}>
+							<div class="submission-error">
+								<div class="error-container">
+									<lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small error-icon"></lightning-icon>
+									<span class="error-message">{errorMessage}</span>
+								</div>
+							</div>
+						</template>
+					</template>
+
 					<template if:false={isOpenedInRecord}>
 						<template if:false={isSelectedAccount}>
 							<template if:false={selectedLOB}>
@@ -160,13 +184,26 @@
 											<h2 class="slds-modal__title slds-hyphenate">Edit Proposal</h2>
 										</header>
 										<div class="slds-modal__content slds-p-around_medium">
-											<lightning-input
+											<lightning-record-picker
 												data-id="proposalEditCarrier"
-												name="proposalEditCarrier"
 												label="Issuing Carrier"
-												value={currentProposal.CarrierName}
-												disabled="true"
-											></lightning-input>
+												placeholder="Search Carrier Account..."
+												object-api-name="Account"
+												value={proposalEditCarrier}
+												onchange={handleCarrierEditChange}
+												filter={carrierAccountFilterCriteria}
+												required
+											></lightning-record-picker>
+											<lightning-record-picker
+												data-id="proposalEditBillingCompany"
+												label="Billing Company"
+												placeholder="Search Billing Company Account..."
+												object-api-name="Account"
+												value={proposalEditBillingCompany}
+												onchange={handleBillingCompanyEditChange}
+												filter={billingCompanyAccountFilterCriteria}
+											></lightning-record-picker>
+
 											<lightning-input
 												data-id="proposalEditPremium"
 												name="proposalEditPremium"
@@ -499,8 +536,9 @@
 											object-api-name="Partner__c"
 											onchange={handlePartnerSelectChange}
 											value={selectedPartnerId}
+											filter={partnerFilterCriteria}
 											required
-										></lightning-record-picker>
+											></lightning-record-picker>
 									</template>
 									<template if:true={isSelectedCustomer}>
 										<lightning-record-picker
@@ -604,6 +642,16 @@
 							filter={carrierAccountFilterCriteria}
 							required
 							data-id="carrierPicker"
+						></lightning-record-picker>
+						<lightning-record-picker
+							key={selectedBillingCompanyAccountId}
+							label="Billing Company:"
+							placeholder="Search Billing Company Account..."
+							object-api-name="Account"
+							value={selectedBillingCompanyAccountId}
+							onchange={handleBillingCompanySelectChange}
+							filter={billingCompanyAccountFilterCriteria}
+							data-id="billingCompanyPicker"
 						></lightning-record-picker>
 						<lightning-input
 							data-id="quotePremiumAmount"
@@ -729,7 +777,7 @@
 									></c-html-slider>
 								</template>
 							</div>
-						</div>
+						</div> 
 						<div class="slds-modal__footer">
 							<div style="display: flex; justify-content: space-between">
 								<div class="slds-text-align_left slds-grid slds-grid_vertical-align-center">
@@ -997,8 +1045,8 @@
 				</section>
 				<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
 			</template>
-		</template>
-		<template if:false={hasPermission}>
+		<!--</template>-->
+		<!--<template if:false={hasPermission}
 			<div
 				style="
 					display: flex;
@@ -1018,6 +1066,7 @@
 					<strong>Stay Tuned. Coming Soon!</strong>
 				</div>
 			</div>
-		</template>
+		</template>-->
 	</div>
+	<c-ri-_-create-log lwc:ref="logger"></c-ri-_-create-log>
 </template>

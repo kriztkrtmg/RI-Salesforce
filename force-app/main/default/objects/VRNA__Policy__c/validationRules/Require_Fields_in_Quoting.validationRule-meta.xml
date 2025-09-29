@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Require_Fields_in_Quoting</fullName>
-    <active>true</active>
+    <active>false</active>
     <description>This validation rule requires fields on the Prospective/Remarket policy for quoting status.</description>
     <errorConditionFormula>AND(
     $Permission.Bypass_Object_Validation_Rules = FALSE,
@@ -16,14 +16,9 @@
         ISBLANK(VRNA__Effective_Date__c),
         ISBLANK(VRNA__Expiration_Date__c),
         ISPICKVAL(VRNA__Policy_Issuing_State_picklist__c, &quot;&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;&quot;),
-        ISBLANK(VRNA__Address_1__c),
-        ISBLANK(VRNA__City__c),
-        ISBLANK(VRNA__Postal_Code__c),
-        ISBLANK(VRNA__State_txt__c)    
+        ISPICKVAL(VRNA__Status__c, &quot;&quot;)
     ),
     OR(
-        CONTAINS(RecordType.Name, &quot;Prospective&quot;),
         CONTAINS(RecordType.Name, &quot;Remarket&quot;)
     ),
     NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),

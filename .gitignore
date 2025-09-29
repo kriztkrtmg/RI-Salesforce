@@ -46,3 +46,14 @@ $RECYCLE.BIN/
 
 # Plugins
 package-lock.json
+
+#idea
+.idea
+
+#husky
+.husky
+
+#PMD
+pmd_output.csv
+pmd-bin-6.36.0
+pmd-bin-6.36.0.zip

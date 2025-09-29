@@ -1,0 +1,48 @@
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    background: var(--lwc-colorBackgroundAlt, #fff);
+    border: var(--lwc-borderWidthThin, 1px) solid #d1d6e5;
+    border-radius: var(--lwc-borderRadiusLarge, 8px);
+    padding: 24px 32px;
+}
+
+.form-header {
+    font-weight: var(--lwc-fontWeightBold, 700);
+    font-size: 16px;
+    color: var(--lwc-colorTextLabel, #16325c);
+}
+
+.form-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+}
+
+/* Prefilled field highlighting - animated revolving border */
+.prefilled-field {
+    position: relative;
+    border-bottom: 2px solid #1796ff !important;
+    overflow: hidden;
+}
+
+.prefilled-field::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: -100%;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ffffff, transparent);
+    animation: revolveBorder 2s ease-in-out infinite;
+}
+
+@keyframes revolveBorder {
+    0% {
+        left: -100%;
+    }
+    100% {
+        left: 100%;
+    }
+}

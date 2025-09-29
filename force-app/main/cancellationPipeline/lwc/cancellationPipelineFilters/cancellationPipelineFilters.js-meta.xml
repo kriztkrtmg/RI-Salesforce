@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>56.0</apiVersion>
+    <isExposed>false</isExposed>
+    <masterLabel>Cancellation Pipeline Filters</masterLabel>
+    <description>Filters for cancellation pipeline, including status, added date, and LOB</description>
+</LightningComponentBundle> 

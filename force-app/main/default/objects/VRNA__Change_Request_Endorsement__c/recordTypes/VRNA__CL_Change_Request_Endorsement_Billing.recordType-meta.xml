@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>VRNA__CL_Change_Request_Endorsement_Billing</fullName>
     <active>true</active>
@@ -51,6 +51,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Divorced</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Establish Common Expiration Date</fullName>
             <default>false</default>
         </values>
@@ -84,6 +88,10 @@
         </values>
         <values>
             <fullName>Mortgage Paid Off</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Moved out of Country%2FState</fullName>
             <default>false</default>
         </values>
         <values>
@@ -206,6 +214,14 @@
         <picklist>VRNA__Cancellation_Reason__c</picklist>
         <values>
             <fullName>AOR</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Amount of Claims Submitted</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insured Refused to Complete UW Requirements</fullName>
             <default>false</default>
         </values>
         <values>

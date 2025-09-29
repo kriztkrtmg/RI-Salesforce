@@ -18,6 +18,11 @@
                 <label>Platform</label>
             </value>
             <value>
+                <fullName>AAD Group LLC</fullName>
+                <default>false</default>
+                <label>AAD Group LLC</label>
+            </value>
+            <value>
                 <fullName>Active Auto Insurance</fullName>
                 <default>false</default>
                 <label>Active Auto Insurance</label>
@@ -43,6 +48,11 @@
                 <label>Florida United Insurance</label>
             </value>
             <value>
+                <fullName>Galaxy Quote LLC</fullName>
+                <default>false</default>
+                <label>Galaxy Quote LLC</label>
+            </value>
+            <value>
                 <fullName>Gary L Harrington Insurance</fullName>
                 <default>false</default>
                 <label>Gary L Harrington Insurance</label>
@@ -51,6 +61,11 @@
                 <fullName>Golden Insurance</fullName>
                 <default>false</default>
                 <label>Golden Insurance</label>
+            </value>
+            <value>
+                <fullName>Hello Insurance LLC</fullName>
+                <default>false</default>
+                <label>Hello Insurance LLC</label>
             </value>
             <value>
                 <fullName>HIG Insurance</fullName>
@@ -93,6 +108,11 @@
                 <label>Peacock Insurance Agency</label>
             </value>
             <value>
+                <fullName>Lauderdale Lakes</fullName>
+                <default>false</default>
+                <label>Lauderdale Lakes</label>
+            </value>
+            <value>
                 <fullName>Savannah</fullName>
                 <default>false</default>
                 <label>Savannah</label>
@@ -108,9 +128,49 @@
                 <label>Bellwether Risk Management, LLC</label>
             </value>
             <value>
+                <fullName>Bonham &amp; Associates LLC</fullName>
+                <default>false</default>
+                <label>Bonham &amp; Associates LLC</label>
+            </value>
+            <value>
                 <fullName>Harun Ciplak</fullName>
                 <default>false</default>
                 <label>Harun Ciplak</label>
+            </value>
+            <value>
+                <fullName>JTB INSURANCE SERVICES LLC</fullName>
+                <default>false</default>
+                <label>JTB INSURANCE SERVICES LLC</label>
+            </value>
+            <value>
+                <fullName>Lawrence Golden Agency</fullName>
+                <default>false</default>
+                <label>Lawrence Golden Agency</label>
+            </value>
+            <value>
+                <fullName>Nic Schwarz</fullName>
+                <default>false</default>
+                <label>Nic Schwarz</label>
+            </value>
+            <value>
+                <fullName>Pari Business Group</fullName>
+                <default>false</default>
+                <label>Pari Business Group</label>
+            </value>
+            <value>
+                <fullName>Torch Insurance Group</fullName>
+                <default>false</default>
+                <label>Torch Insurance Group</label>
+            </value>
+            <value>
+                <fullName>Robert Brownlie Agency</fullName>
+                <default>false</default>
+                <label>Robert Brownlie Agency</label>
+            </value>
+            <value>
+                <fullName>Windi Attales</fullName>
+                <default>false</default>
+                <label>Windi Attales</label>
             </value>
         </valueSetDefinition>
         <valueSettings>
@@ -182,8 +242,16 @@
             <valueName>Durbin Creek Insurance</valueName>
         </valueSettings>
         <valueSettings>
+            <controllingFieldValue>Renegade Insurance</controllingFieldValue>
+            <valueName>Lauderdale Lakes</valueName>
+        </valueSettings>
+        <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>Platform</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>AAD Group LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -191,7 +259,47 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Bonham &amp; Associates LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Galaxy Quote LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Harun Ciplak</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Hello Insurance LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>JTB INSURANCE SERVICES LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Lawrence Golden Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Nic Schwarz</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Pari Business Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Torch Insurance Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Robert Brownlie Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Windi Attales</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>

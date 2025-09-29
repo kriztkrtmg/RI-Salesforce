@@ -2,8 +2,7 @@
  * @description       : 
  * @author            : Binod
  * @group             : 
- * @last modified on  : 03-31-2025
- * @last modified by  : Sumee
+ * @last modified on  : 05-22-2025
 **/
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_OutreachFormService {
@@ -64,7 +63,7 @@ public with sharing class RI_OutreachFormService {
     @AuraEnabled
     public static void createOutreach(String productType, String insuranceType, Id policyId) {
         VRNA__Policy__c policy;
-        Contact matchingContact;
+        List<Contact> accountContacts = new List<Contact>();
 
         // Fetches Policy + Account data in one SOQL
      policy = [
@@ -73,27 +72,52 @@ public with sharing class RI_OutreachFormService {
         WHERE Id = :policyId 
         LIMIT 1
        ];
-        matchingContact = [SELECT Id, Email FROM Contact WHERE AccountId = :policy.VRNA__Account__c AND Email = :policy.VRNA__Account__r.VRNA__Email__c LIMIT 1];
+        accountContacts = [SELECT Id, Email FROM Contact WHERE AccountId = :policy.VRNA__Account__c ORDER BY CreatedDate DESC LIMIT 1];
 
-        if (matchingContact != null) {
-            // Create the Outreach record
-            Outreach__c newOutreach = new Outreach__c();
-            newOutreach.Name = policy.VRNA__Account__r.Name + ' - ' + productType + ' - ' + System.today().format();
-            newOutreach.Account__c = policy.VRNA__Account__c;
-            newOutreach.Product_Type__c = productType;
-            newOutreach.Insurance_Type__c = insuranceType;
-            newOutreach.Contact__c = matchingContact.Id;
-            newOutreach.FlowType__c = 'OUTREACH';
-
-            try {
-                insert newOutreach;
-            } catch (DmlException e) {
-                Logger.error('Error creating Outreach record: ' + e.getMessage(), e);
-                Logger.saveLog();
-            }
-        } else {
-            Logger.error('No matching contact found for Account: ' + policy.VRNA__Account__c);
-            Logger.saveLog();
+        // Create the Outreach record regardless of email matching
+        Outreach__c newOutreach = new Outreach__c();
+        newOutreach.Name = policy.VRNA__Account__r.Name + ' - ' + productType + ' - ' + System.today().format();
+        newOutreach.Account__c = policy.VRNA__Account__c;
+        newOutreach.Product_Type__c = productType;
+        newOutreach.Insurance_Type__c = insuranceType;
+        newOutreach.FlowType__c = 'OUTREACH';
+    
+        // If there are contacts, associate the first one
+        if (!accountContacts.isEmpty()) {
+        newOutreach.Contact__c = accountContacts[0].Id;
         }
+
+        try {
+            insert newOutreach;
+        } catch (DmlException e) {
+            Logger.error('Error creating Outreach record: ' + e.getMessage(), e);
+            Logger.saveLog();
+            throw new AuraHandledException('Error creating Outreach record: ' + e.getMessage());
+        }
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static String getLatestContactEmail(Id accountId) {
+        List<Contact> contacts = [
+            SELECT Email
+            FROM Contact
+            WHERE AccountId = :accountId AND Email != null
+            ORDER BY LastModifiedDate DESC , Id DESC
+            LIMIT 1
+        ];
+        Contact latestContact = contacts.isEmpty() ? null : contacts[0];
+        if (latestContact != null && String.isNotBlank(latestContact.Email)) {
+            return latestContact.Email;
+        } else {
+             // get the Account's email
+        Account account = [
+            SELECT VRNA__Email__c
+            FROM Account
+            WHERE Id = :accountId
+            LIMIT 1
+        ];
+ 
+        return account.VRNA__Email__c;
+        }    
     }
 }

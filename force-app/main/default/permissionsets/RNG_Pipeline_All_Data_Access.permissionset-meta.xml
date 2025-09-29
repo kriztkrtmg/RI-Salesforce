@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Pipeline_All_Data_Access</name>
+    </customPermissions>
+    <description>Grants full visibility into all data within the Pipeline, regardless of ownership or role-based restrictions. Intended for users who require comprehensive access for oversight, reporting, or management purposes.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG Pipeline All Data Access</label>
+</PermissionSet>

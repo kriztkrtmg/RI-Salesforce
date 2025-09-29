@@ -133,9 +133,9 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <recordUpdates>
-        <description>Update triggered policy status to Pre-Renewal</description>
-        <name>Update_triggered_policy_status_to_Pre_Renewal</name>
-        <label>Update triggered policy status to Pre-Renewal</label>
+        <description>Update triggered policy status to Renewal Prep</description>
+        <name>Update_triggered_policy_status_to_Renewal_Prep</name>
+        <label>Update triggered policy status to Renewal Prep</label>
         <locationX>380</locationX>
         <locationY>287</locationY>
         <connector>
@@ -171,7 +171,7 @@
         <inputAssignments>
             <field>VRNA__Status__c</field>
             <value>
-                <stringValue>Pre-Renewal</stringValue>
+                <stringValue>Renewal Prep</stringValue>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>
@@ -180,7 +180,7 @@
         <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Update_triggered_policy_status_to_Pre_Renewal</targetReference>
+            <targetReference>Update_triggered_policy_status_to_Renewal_Prep</targetReference>
         </connector>
         <filterLogic>1 AND (2 OR 3)</filterLogic>
         <filters>

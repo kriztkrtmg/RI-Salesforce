@@ -13,6 +13,8 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 	@track policyCoverageOptions = [];
 	@track referralSourceOptions = [];
 	@track policyRecordTypeId;
+	fullAccountName = "";
+	@track policyType = "";
 	@track accountRecordTypeId; // Add accountRecordTypeId to wire the referral source picklist
 	isLoading = false;
 	isSaved = false;
@@ -45,7 +47,7 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
     @track coverageCity;
     @track coverageZip;
     @track coverageAddress;
-    @track coverageState;
+	@track department = "Commercial";
 
 	customerFilterCriteria = {
 		criteria: [
@@ -61,6 +63,17 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			}
 		],
 		filterLogic: "1 OR 2"
+	};
+
+	partnerFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "Claim_Status__c",
+				operator: "eq",
+				value: "Claimed"
+			}
+		],
+		filterLogic: "1"
 	};
 
 	@wire(getPolicyRecordTypeId, { lob: "Commercial", selectedAccountId: null })
@@ -138,11 +151,28 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 
 	// Method to reset the error messages for all fields
 	resetFieldErrors() {
+		// Reset lightning-input fields
 		const fields = this.template.querySelectorAll("lightning-input");
 		fields.forEach((field) => {
 			field.setCustomValidity("");
 			field.reportValidity(); // Reset field validity
 		});
+
+		// Reset lightning-combobox fields
+        const comboBoxes = this.template.querySelectorAll('lightning-combobox');
+        comboBoxes.forEach((combo) => {
+            combo.setCustomValidity('');
+            combo.reportValidity(); // Reset combobox validity
+        });
+
+        // Reset lightning-record-picker
+        const recordPickers = this.template.querySelectorAll('lightning-record-picker, c-record-picker');
+        recordPickers.forEach((picker) => {
+            if (typeof picker.setCustomValidity === 'function') {  // Ensure method exists to avoid runtime error
+            picker.setCustomValidity('');
+            picker.reportValidity(); // Reset picker validity
+            }
+        });
 	}
 
 	// Method to show error message next to the field
@@ -222,11 +252,11 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			missingFields.push("Referral Source");
 			this.showErrorMessage("howDidCustomerFindUs", "Referral Source is required");
 		} else {
-			if (this.howDidCustomerFindUs === "Referral Partner" && !this.selectedPartnerId) {
+			if (this.formData.howDidCustomerFindUs === "Referral Partner" && !this.selectedPartnerId) {
 				isValid = false;
 				missingFields.push("Referral Partner");
 				this.showErrorMessage("selectedPartnerId", "Referral Partner is required");
-			} else if (this.howDidCustomerFindUs === "Customer Referral" && !this.selectedCustomerId) {
+			} else if (this.formData.howDidCustomerFindUs === "Customer Referral" && !this.selectedCustomerId) {
 				isValid = false;
 				missingFields.push("Customer Name");
 				this.showErrorMessage("selectedCustomerId", "Customer Name is required");
@@ -248,6 +278,10 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			isValid = false;
 			missingFields.push("Zip Code");
 		}
+		if (!this.country) {
+			isValid = false;
+			missingFields.push("Country");
+		}
 		if (!this.formData.companyName) {
 			isValid = false;
 			missingFields.push("Company Name");
@@ -255,11 +289,27 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 		}
 
 		if (!this.Is_Quoting_Property__c) {
-            if (!this.coverageStreet) missingFields.push("Coverage Street");
-            if (!this.coverageCity) missingFields.push("Coverage City");
-            if (!this.coverageState) missingFields.push("Coverage State");
-            if (!this.coveragePostalCode) missingFields.push("Coverage Postal Code");
-        }
+			if (!this.coverageStreet) {
+				isValid = false;
+				missingFields.push("Coverage Street");
+			}
+			if (!this.coverageCity) {
+				isValid = false;
+				missingFields.push("Coverage City");
+			}
+			if (!this.coverageState) {
+				isValid = false;
+				missingFields.push("Coverage State");
+			}
+			if (!this.coveragePostalCode) {
+				isValid = false;
+				missingFields.push("Coverage Postal Code");
+			}
+			if (!this.coverageCountry) {
+				isValid = false;
+				missingFields.push("Coverage Country");
+			}
+		}
 
 		// Common validation
 		if (!this.formData.policyCoverageType) {
@@ -292,8 +342,8 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			accountData.VRNA__Effective_Date__c = this.formData.effectiveDate;
 			accountData.VRNA__Policy_Type__c = this.formData.policyCoverageType;
 			accountData.VRNA__Referral_Source__c = this.formData.howDidCustomerFindUs;
-			accountData.Partner__c = this.selectedPartnerId;
-			accountData.Customer_Name__c = this.selectedCustomerId;
+			accountData.Partner__c = this.formData.selectedPartnerId;
+			accountData.Customer_Name__c = this.formData.selectedCustomerId;
 			accountData.BillingStreet = this.street;
             accountData.BillingCity = this.city;
             accountData.BillingStateCode = this.state;
@@ -303,6 +353,10 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			accountData.AccountId = this.selectedAccountId;
 			accountData.Lob = "Commercial";
 			accountData.Creation_Source__c = "New Business Flow";
+			this.effectiveDate = accountData.VRNA__Effective_Date__c;
+			this.fullAccountName = accountData.Name;
+			this.policyType = accountData.VRNA__Policy_Type__c;
+			this.department = accountData.Lob;
 			// Address mapping logic
 			if (this.Is_Quoting_Property__c) {
 				// When checkbox is checked (default) - use main address for both billing and shipping

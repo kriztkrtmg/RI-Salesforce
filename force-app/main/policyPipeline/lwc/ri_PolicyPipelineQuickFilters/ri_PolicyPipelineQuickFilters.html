@@ -1,0 +1,62 @@
+<!--
+  @description       : Quick filters component for policy pipeline
+  @author            : Sankalpa KC
+  @group             : Policy Pipeline
+  @last modified on  : 07-04-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+    <!-- Expanded state -->
+    <template if:false={isCollapsed}>
+        <div class="filters-wrapper">
+            <div class="filter-label">Quick Filters:</div>
+            <div class="filters-container">
+                <template for:each={groupedFilters} for:item="category">
+                    <div key={category.key} class="filter-category">
+                        <div class="category-label">{category.key}</div>
+                        <div class="category-filters">
+                            <template for:each={category.value} for:item="filter">
+                                <button 
+                                    key={filter.value}
+                                    class="filter-button" 
+                                    data-value={filter.value}
+                                    onclick={handleFilterClick}
+                                    style={filter.style}
+                                >
+                                    {filter.label}
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </template>
+
+    <!-- Collapsed state -->
+    <template if:true={isCollapsed}>
+        <div class="filters-wrapper collapsed">
+            <template if:false={hasNoSelectedFilters}>
+                <div class="filter-label-collapsed">Selected Filters:</div>
+                <div class="selected-filters-container">
+                    <template for:each={selectedFiltersWithStyles} for:item="filter">
+                        <span key={filter.value}
+                              class="selected-filter-chip"
+                              style={filter.chipStyle}>
+                            {filter.label}
+                        </span>
+                    </template>
+                </div>
+            </template>
+            <!-- This is necessary to align the summary with the toggle filter button, when no filters are selected. -->
+            <template if:true={hasNoSelectedFilters}>
+                <div style="margin-left: -1.5rem;"></div>
+            </template>
+            <!-- Always show the summary, even if no filters are selected -->
+            <div class="selected-filters-summary">
+                <span class="filter-label-collapsed">Total Count: </span><strong>{totalOpportunities.totalOpportunities}</strong> 
+                <span class="filter-label-collapsed">  |  Total Premium: </span><strong>{formattedTotalPremium}</strong>
+            </div>
+        </div>
+    </template>
+</template>

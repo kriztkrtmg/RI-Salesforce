@@ -1,15 +1,28 @@
 /**
  * @description       : Service to create ESign Submissions
  * @author            : Arijeet
- * @last modified on  : 01-14-2025
-**/
+ * @group             : eSign
+ * @last modified on  : 09-21-2025
+ * @last modified by  : Arijeet
+ **/
 public without sharing class RI_DocuSealService {
-
-    public class RI_DocuSealException extends Exception {}
-
     private static final String SLUG_HOST = 'https://docuseal.com/s/';
     private static final String DEFAULT_ROLE = 'Recipient';
-    
+
+    /**
+     * @description Exception class for DocuSeal service
+     */
+    public class RI_DocuSealException extends Exception {
+    }
+
+    /**
+     * @description Creates the submissions
+     * @param submissionId The submission ID
+     * @param templateName The template name
+     * @param externalId The external ID
+     * @param documentType The document type
+     * @param submitters The submitters
+     */
     @AuraEnabled
     @SuppressWarnings('PMD.ExcessiveParameterList')
     public static void createSubmissions(
@@ -20,10 +33,8 @@ public without sharing class RI_DocuSealService {
         String submitters
     ) {
         try {
-
-            System.debug('@@Submitters: ' + JSON.serialize(submitters));
-            List<RI_DocuSealWebhookHandler.SubmissionDetails> submittersList = 
-            (List<RI_DocuSealWebhookHandler.SubmissionDetails>)JSON.deserialize(
+            Logger.debug('@@Submitters: ' + JSON.serialize(submitters));
+            List<RI_DocuSealWebhookHandler.SubmissionDetails> submittersList = (List<RI_DocuSealWebhookHandler.SubmissionDetails>) JSON.deserialize(
                 submitters,
                 List<RI_DocuSealWebhookHandler.SubmissionDetails>.class
             );
@@ -32,13 +43,7 @@ public without sharing class RI_DocuSealService {
 
             for (RI_DocuSealWebhookHandler.SubmissionDetails submitter : submittersList) {
                 submissionsToInsert.add(
-                    createSubmissionRecord(
-                        submissionId,
-                        templateName,
-                        externalId,
-                        documentType,
-                        submitter
-                    )
+                    createSubmissionRecord(submissionId, templateName, externalId, documentType, submitter)
                 );
             }
 
@@ -47,11 +52,21 @@ public without sharing class RI_DocuSealService {
             }
         } catch (Exception e) {
             Logger.error('@@Error creating submissions: ' + e.getMessage());
-            Logger.saveLog();
             throw e;
+        } finally {
+            Logger.saveLog();
         }
     }
 
+    /**
+     * @description Creates a submission record
+     * @param submissionId The submission ID
+     * @param templateName The template name
+     * @param externalId The external ID
+     * @param documentType The document type
+     * @param submitter The submitter details
+     * @return ESign_Submission__c The submission record
+     */
     @SuppressWarnings('PMD.ExcessiveParameterList')
     private static ESign_Submission__c createSubmissionRecord(
         String submissionId,
@@ -61,15 +76,15 @@ public without sharing class RI_DocuSealService {
         RI_DocuSealWebhookHandler.SubmissionDetails submitter
     ) {
         ESign_Submission__c newSubmission = new ESign_Submission__c();
-        
+
         setLinkedObject(newSubmission, externalId, templateName);
-        
+
         newSubmission.Submission_ID__c = submissionId;
         newSubmission.Recipient_Name__c = submitter.name;
         newSubmission.Recipient_Email__c = submitter.email;
         newSubmission.Recipient_Phone__c = submitter.phone;
         newSubmission.Document_Type__c = documentType;
-        newSubmission.Role__c = submitter.role != null ? submitter.role: DEFAULT_ROLE;
+        newSubmission.Role__c = submitter.role != null ? submitter.role : DEFAULT_ROLE;
         newSubmission.Status__c = submitter.status;
         newSubmission.Sent_At__c = submitter.sent_at;
         newSubmission.Submission_URL__c = SLUG_HOST + submitter.slug;
@@ -78,58 +93,45 @@ public without sharing class RI_DocuSealService {
         return newSubmission;
     }
 
-    private static void setLinkedObject(
-        ESign_Submission__c submission,
-        String externalId,
-        String templateName
-    ) {
+    /**
+     * @description Sets the linked object on the submission record
+     * @param submission The submission record
+     * @param externalId The external ID
+     * @param templateName The template name
+     */
+    private static void setLinkedObject(ESign_Submission__c submission, String externalId, String templateName) {
         String objectPrefix = externalId.left(3);
 
         if (objectPrefix == '001' || templateName == 'FDD' || templateName == 'NDA') {
             submission.Linked_Account__c = externalId;
-        }
-        else if (objectPrefix == 'a0W' || templateName == 'Agent Fee Consent Form') {
+        } else if (objectPrefix == 'a0W' || templateName == 'Agent Fee Consent Form') {
             submission.Linked_Policy__c = externalId;
         }
     }
 
+    /**
+     * @description Inserts the submissions
+     * @param submissions The submissions to insert
+     */
     private static void insertSubmissions(List<ESign_Submission__c> submissions) {
         if (!Schema.sObjectType.ESign_Submission__c.isCreateable()) {
             String error = 'Insufficient permissions to create records in ESign_Submission__c';
             Logger.error('@@' + error);
             Logger.saveLog();
             throw new RI_DocuSealException(error);
-        }        
+        }
         insert submissions;
     }
 
+    /**
+     * @description Updates the submission status
+     * @param submissionId The submission ID
+     * @param status The status
+     */
     @AuraEnabled
-    public static void updateSubmissionViewed(
-        String submissionId,
-        DateTime openedAt,
-        String status
-    ) {
+    public static void updateSubmissionStatus(String submissionId, String status) {
         try {
-            updateSubmissionStatus(submissionId, new Map<String, Object>{
-                'Opened_At__c' => openedAt,
-                'Status__c' => status
-            });
-        } catch (Exception e) {
-            Logger.error('Error updating submission viewed status: ' + e.getMessage());
-            Logger.saveLog();
-            throw e;
-        }
-    }
-
-    @AuraEnabled
-    public static void updateSubmissionStatus(
-        String submissionId,
-        String status
-    ) {
-        try {
-            updateSubmissionStatus(submissionId, new Map<String, Object>{
-                'Status__c' => status
-            });
+            updateSubmissionStatus(submissionId, new Map<String, Object>{ 'Status__c' => status });
         } catch (Exception e) {
             Logger.error('Error updating submission status: ' + e.getMessage());
             Logger.saveLog();
@@ -137,44 +139,20 @@ public without sharing class RI_DocuSealService {
         }
     }
 
-    @SuppressWarnings('PMD.ExcessiveParameterList')
-    @AuraEnabled
-    public static void updateSubmissionCompletion(
-        String submissionId,
-        String status,
-        DateTime completedAt,
-        DateTime declinedAt
-    ) {
-        try {
-            Map<String, Object> fieldsToUpdate = new Map<String, Object>{
-                'Status__c' => status,
-                'Completed_At__c' => completedAt
-            };
-            
-            if (status == 'declined') {
-                fieldsToUpdate.put('Declined_At__c', declinedAt);
-            }
-            
-            updateSubmissionStatus(submissionId, fieldsToUpdate);
-
-            // If status is completed, handle document attachment
-            if (status == 'completed') {
-                handleCompletedSubmissionDocuments(submissionId);
-            }
-        } catch (Exception e) {
-            Logger.error('Error updating submission completion: ' + e.getMessage());
+    /**
+     * @description Updates the submission status
+     * @param submissionId The submission ID
+     * @param fieldsToUpdate The fields to update
+     */
+    private static void updateSubmissionStatus(String submissionId, Map<String, Object> fieldsToUpdate) {
+        if (!Schema.sObjectType.ESign_Submission__c.isUpdateable()) {
+            String error = 'Insufficient permissions to update records in ESign_Submission__c';
+            Logger.error('@@' + error);
             Logger.saveLog();
-            throw e;
         }
-    }
-
-    private static void updateSubmissionStatus(
-        String submissionId, 
-        Map<String, Object> fieldsToUpdate
-    ) {
 
         List<ESign_Submission__c> submissions = [
-            SELECT Id , Linked_Policy__c, Linked_Account__c
+            SELECT Id, Linked_Policy__c, Linked_Account__c
             FROM ESign_Submission__c
             WHERE Submission_ID__c = :submissionId
             ORDER BY CreatedDate DESC
@@ -192,39 +170,106 @@ public without sharing class RI_DocuSealService {
         for (String field : fieldsToUpdate.keySet()) {
             submission.put(field, fieldsToUpdate.get(field));
         }
-
         update submission;
     }
 
-    private static void handleCompletedSubmissionDocuments(String submissionId) {
-        try {            
-            List<ESign_Submission__c> submissions = [
-                SELECT Id, Linked_Policy__c, Linked_Account__c, Template_Name__c
-                FROM ESign_Submission__c
-                WHERE Submission_ID__c = :submissionId
-                LIMIT 1
-            ];
+    /**
+     * @description Gets field mappings for the given parent object type
+     * @param parentObjectType The parent object type
+     * @return Map<String, String> Document type to field name mappings
+     */
+    private static Map<String, String> getFieldMappings(String parentObjectType) {
+        if (parentObjectType == 'VRNA__Policy__c') {
+            return new Map<String, String>{
+                'Signed Application' => 'Signed_Application_provided__c',
+                'Driver Exclusion Documentation' => 'Any_excluded_drivers__c',
+                'UM/UIM Form' => 'UM_UIM_is_rejected__c',
+                'Signed Terrorism Form' => 'Terrorism_Form_signed_if_rejected__c'
+            };
+        } else {
+            Logger.debug('@@Unsupported parent object type: ' + parentObjectType + '. Document completion update skipped.');
+            return new Map<String, String>();
+        }
+    }
 
-            if (submissions.isEmpty()) {
-                throw new RI_DocuSealException('No submission found for document processing');
+    /**
+     * @description Queries the parent record based on object type
+     * @param parentRecordId The parent record ID
+     * @param parentObjectType The parent object type
+     * @return SObject The parent record
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static SObject queryParentRecord(String parentRecordId, String parentObjectType) {
+        if (parentObjectType == 'VRNA__Policy__c') {
+            return [SELECT Id FROM VRNA__Policy__c WHERE Id = :parentRecordId LIMIT 1];
+        }
+        // TODO when we revamp the document mapper, this needs to be enabled as we can have configuration
+        // to update Account's fields too that are not Policy related.
+        // Commenting out for now as there is no update needed for Account level documents
+        // else if (parentObjectType == 'Account') {
+        //     return [SELECT Id FROM Account WHERE Id = :parentRecordId LIMIT 1];
+        // }
+        else {
+            Logger.error('@@Unsupported parent object type for query: ' + parentObjectType);
+            return null;
+        }
+    }
+
+    /**
+     * @description Updates a field on the parent record
+     * @param parentRecordId The parent record ID
+     * @param parentObjectType The parent object type
+     * @param fieldApiName The field API name to update
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static void updateParentRecordField(String parentRecordId, String parentObjectType, String fieldApiName) {
+        try {
+            SObject parentRecord = queryParentRecord(parentRecordId, parentObjectType);
+
+            if (parentRecord == null) {
+                Logger.debug('@@Parent record not found or unsupported object type: ' + parentObjectType);
+                return;
             }
 
-            ESign_Submission__c submission = submissions[0];
-
-            // TODO: Implement these methods in future
-            // 2. Download document from DocuSeal
-            // Blob documentBlob = RI_DocuSealHelper.downloadDocument(submissionId);
-
-            // 3. Create ContentVersion
-            // ContentVersion cv = createContentVersion(documentBlob, submission);
-
-            // 4. Link document to the appropriate object
-            // linkDocumentToObject(cv.Id, submission);        
+            parentRecord.put(fieldApiName, 'Yes');
+            update parentRecord;
+            Logger.debug('@@Updated ' + parentObjectType + ' field ' + fieldApiName + ' for record: ' + parentRecordId);
 
         } catch (Exception e) {
-            Logger.error('@@Error processing completed submission documents: ' + e.getMessage());
+            Logger.error('@@Error updating parent record field: ' + e.getMessage());
             Logger.saveLog();
-            throw e;
+        }
+    }
+
+    /**
+     * @description Updates parent record fields when document is completed
+     * @param documentType The document type
+     * @param parentId The parent record ID (Policy or Account)
+     * @param parentObjectType The parent object type (VRNA__Policy__c or Account)
+     */
+    public static void updateParentRecordOnDocumentCompletion(String documentType, String parentId, String parentObjectType) {
+        try {
+            if (String.isBlank(documentType) || String.isBlank(parentId) || String.isBlank(parentObjectType)) {
+                Logger.debug('@@Missing required parameters: documentType=' + documentType
+                    + ', parentId=' + parentId
+                    + ', parentObjectType=' + parentObjectType);
+                return;
+            }
+
+            // Map document type to field name
+            String fieldName = getFieldMappings(parentObjectType).get(documentType);
+
+            if (String.isBlank(fieldName)) {
+                Logger.debug('@@No field mapping found for document type: ' + documentType + ' on ' + parentObjectType);
+                return;
+            }
+
+            // Update parent record field
+            updateParentRecordField(parentId, parentObjectType, fieldName);
+
+        } catch (Exception e) {
+            Logger.error('@@Error updating parent record on document completion: ' + e.getMessage());
+            Logger.saveLog();
         }
     }
 }

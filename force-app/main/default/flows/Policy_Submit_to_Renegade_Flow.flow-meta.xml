@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Welcome_Email_for_New_Customers</name>
         <label>Send Welcome Email for New Customers</label>
-        <locationX>72</locationX>
-        <locationY>1295</locationY>
+        <locationX>50</locationX>
+        <locationY>1403</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -48,59 +48,23 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
-    </actionCalls>
-    <actionCalls>
-        <name>Set_Insured_Url</name>
-        <label>Set Insured Url</label>
-        <locationX>72</locationX>
-        <locationY>1187</locationY>
-        <actionName>RI_Account_SetInsuredUrl</actionName>
-        <actionType>apex</actionType>
-        <connector>
-            <targetReference>Send_Welcome_Email_for_New_Customers</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>accountIds</name>
-            <value>
-                <elementReference>$Record.VRNA__Account__c</elementReference>
-            </value>
-        </inputParameters>
-        <nameSegment>RI_Account_SetInsuredUrl</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>58.0</apiVersion>
     <decisions>
-        <description
-		>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
+        <description>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
         <name>Current_Policy_Status</name>
         <label>Current Policy Status</label>
-        <locationX>1092</locationX>
+        <locationX>1238</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
             <name>NewApproval</name>
-            <conditionLogic>(1 OR 4) AND (3 OR 5) AND 2</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Written (Sold)</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.Approval_Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Submitted</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Draft</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
@@ -110,13 +74,6 @@
                     <stringValue>New</stringValue>
                 </rightValue>
             </conditions>
-            <conditions>
-                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
             <connector>
                 <targetReference>Is_it_an_Existing_Customer</targetReference>
             </connector>
@@ -124,7 +81,7 @@
         </rules>
         <rules>
             <name>Rewrite_Policy</name>
-            <conditionLogic>1 AND (2 OR 3 OR 6) AND (4 OR 5)</conditionLogic>
+            <conditionLogic>1 AND (2 OR 3 OR 4)</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.Is_Rewrite_Policy__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -147,20 +104,6 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Draft</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
                 <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
@@ -174,7 +117,7 @@
         </rules>
         <rules>
             <name>Changed_Carrier_Policy</name>
-            <conditionLogic>1 AND 2 AND (3 OR 4)</conditionLogic>
+            <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -183,24 +126,10 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.Approval_Status__c</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>$Record.VRNA__Issuing_Carrier__c</leftValueReference>
+                <operator>NotEqualTo</operator>
                 <rightValue>
-                    <stringValue>Submitted</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Draft</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record__Prior.Approval_Status__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <elementReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -212,7 +141,7 @@
     <decisions>
         <name>Did_we_find_the_prior_policy</name>
         <label>Did we find the prior policy?</label>
-        <locationX>1084</locationX>
+        <locationX>1238</locationX>
         <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Update_rewrite_policy_status_to_New</targetReference>
@@ -222,8 +151,7 @@
             <name>Yes_we_found_prior_policy</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference
-				>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -238,7 +166,7 @@
     <decisions>
         <name>Do_we_have_the_prerequisites_to_send_the_email</name>
         <label>Do we have the prerequisites to send the email?</label>
-        <locationX>204</locationX>
+        <locationX>336</locationX>
         <locationY>1079</locationY>
         <defaultConnector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -269,7 +197,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Set_Insured_Url</targetReference>
+                <targetReference>Check_for_Eligibility</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -278,8 +206,8 @@
         <description>Create Compliance Audit task only if House is unchecked while submitting the policy</description>
         <name>Is_House_field_checked</name>
         <label>Is House field checked?</label>
-        <locationX>1092</locationX>
-        <locationY>2039</locationY>
+        <locationX>1238</locationX>
+        <locationY>2231</locationY>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
             <name>No</name>
@@ -300,7 +228,7 @@
     <decisions>
         <name>Is_it_a_Platform_Policy</name>
         <label>What is the Department of the Policy?</label>
-        <locationX>281</locationX>
+        <locationX>385</locationX>
         <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Get_Welcome_Task_Record_Type</targetReference>
@@ -326,7 +254,7 @@
         <description>Checking if the policy is owned by Unclaimed Account and is a House Policy</description>
         <name>Is_it_a_Unclaimed_House_Policy</name>
         <label>Is it a Unclaimed House Policy?</label>
-        <locationX>50</locationX>
+        <locationX>105</locationX>
         <locationY>647</locationY>
         <defaultConnector>
             <targetReference>Get_Welcome_Email_Template</targetReference>
@@ -372,7 +300,7 @@
     <decisions>
         <name>Is_it_an_Existing_Customer</name>
         <label>Is it an Existing Customer?</label>
-        <locationX>528</locationX>
+        <locationX>657</locationX>
         <locationY>431</locationY>
         <defaultConnector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -394,8 +322,32 @@
             <label>No</label>
         </rules>
     </decisions>
-    <description
-	>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
+    <decisions>
+        <name>Valid_for_Email_send</name>
+        <label>Valid for Email send?</label>
+        <locationX>182</locationX>
+        <locationY>1295</locationY>
+        <defaultConnector>
+            <targetReference>Update_Is_Existing_Customer_on_Account_to_be_true</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Check_for_Eligibility.isReceiverAllowed</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Welcome_Email_for_New_Customers</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <description>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
     <environments>Default</environments>
     <formulas>
         <description>Email address of the sender</description>
@@ -446,7 +398,7 @@
         <description>This is used to create the task for &quot;Welcome Email &amp; Call to Insured&quot;</description>
         <name>AM_Welcome_Email_Call_Task</name>
         <label>AM Welcome Email &amp; Call Task</label>
-        <locationX>512</locationX>
+        <locationX>666</locationX>
         <locationY>755</locationY>
         <connector>
             <targetReference>Update_Is_Existing_Customer_on_Account_to_be_true_for_Retail</targetReference>
@@ -524,7 +476,7 @@
         <description>Getting the ID for the associated Contact for the policy</description>
         <name>Get_Contact_from_Parent_Account</name>
         <label>Get Contact from Parent Account</label>
-        <locationX>204</locationX>
+        <locationX>336</locationX>
         <locationY>971</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -547,7 +499,7 @@
     <recordLookups>
         <name>Get_Sender_Email</name>
         <label>Get Sender Email</label>
-        <locationX>204</locationX>
+        <locationX>336</locationX>
         <locationY>863</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -571,7 +523,7 @@
         <description>Get the id of the welcome email template</description>
         <name>Get_Welcome_Email_Template</name>
         <label>Get Welcome Email Template</label>
-        <locationX>204</locationX>
+        <locationX>336</locationX>
         <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -592,11 +544,10 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <description
-		>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
+        <description>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
         <name>Get_Welcome_Task_Record_Type</name>
         <label>Get Welcome Task Record Type</label>
-        <locationX>512</locationX>
+        <locationX>666</locationX>
         <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -627,8 +578,8 @@
         <description>Update Is_Existing_Customer on Account to be true</description>
         <name>Update_Is_Existing_Customer_on_Account_to_be_true</name>
         <label>Update Is_Existing_Customer on Account to be true</label>
-        <locationX>72</locationX>
-        <locationY>1403</locationY>
+        <locationX>182</locationX>
+        <locationY>1595</locationY>
         <connector>
             <targetReference>Update_Submitted_date</targetReference>
         </connector>
@@ -652,7 +603,7 @@
         <description>Update Is_Existing_Customer on Account to be true</description>
         <name>Update_Is_Existing_Customer_on_Account_to_be_true_for_Retail</name>
         <label>Update Is_Existing_Customer on Account to be true</label>
-        <locationX>512</locationX>
+        <locationX>666</locationX>
         <locationY>863</locationY>
         <connector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -676,7 +627,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_ABT_and_CBT</name>
         <label>Update rewrite policy ABT and CBT</label>
-        <locationX>1084</locationX>
+        <locationX>1238</locationX>
         <locationY>431</locationY>
         <connector>
             <targetReference>Did_we_find_the_prior_policy</targetReference>
@@ -698,7 +649,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_New</name>
         <label>Update rewrite policy status to New</label>
-        <locationX>1216</locationX>
+        <locationX>1370</locationX>
         <locationY>647</locationY>
         <connector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -714,7 +665,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_Renewal</name>
         <label>Update rewrite policy status to Renewal</label>
-        <locationX>952</locationX>
+        <locationX>1106</locationX>
         <locationY>647</locationY>
         <connector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -730,8 +681,8 @@
     <recordUpdates>
         <name>Update_Submitted_date</name>
         <label>Update Submitted date</label>
-        <locationX>1092</locationX>
-        <locationY>1931</locationY>
+        <locationX>1238</locationX>
+        <locationY>2123</locationY>
         <connector>
             <targetReference>Is_House_field_checked</targetReference>
         </connector>
@@ -744,24 +695,17 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>966</locationX>
+        <locationX>1112</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Current_Policy_Status</targetReference>
         </connector>
-        <filterLogic>1 AND 2 AND (NOT(3 AND 4))</filterLogic>
+        <filterLogic>1 AND (NOT(2 AND 3)) AND (4 OR 5 OR 6) AND 7 AND 8</filterLogic>
         <filters>
             <field>VRNA__Account_Manager__c</field>
             <operator>IsNull</operator>
             <value>
                 <booleanValue>false</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Approval_Status__c</field>
-            <operator>IsChanged</operator>
-            <value>
-                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <filters>
@@ -778,16 +722,69 @@
                 <booleanValue>true</booleanValue>
             </value>
         </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>New</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Written (Sold)</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Renewal</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>RecordTypeId</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
     <subflows>
+        <description>This subflow determines the eligibility criteria for the email to be sent.</description>
+        <name>Check_for_Eligibility</name>
+        <label>Check for Eligibility</label>
+        <locationX>182</locationX>
+        <locationY>1187</locationY>
+        <connector>
+            <targetReference>Valid_for_Email_send</targetReference>
+        </connector>
+        <flowName>Determine_Email_Sender_Receiver</flowName>
+        <inputAssignments>
+            <name>PolicyRecord</name>
+            <value>
+                <elementReference>$Record</elementReference>
+            </value>
+        </inputAssignments>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </subflows>
+    <subflows>
         <name>Policy_Create_Compliance_Audit_Task_Flow</name>
         <label>Policy - Create Compliance Audit Task Flow</label>
-        <locationX>960</locationX>
-        <locationY>2147</locationY>
+        <locationX>1106</locationX>
+        <locationY>2339</locationY>
         <flowName>Create_Compliance_Audit_Task</flowName>
         <inputAssignments>
             <name>PolicyRecord</name>

@@ -278,16 +278,16 @@ public without sharing class RI_QuotingQuestionHelper {
     }
 
     @AuraEnabled
-    public static String getFirstQuestionHeaderApi(String lob, Boolean quickQuote) {
+    public static String getFirstQuestionHeaderApi(String lob) {
         Question_Display_Screen__mdt headerInfo = null;
         try {
             if(Test.isRunningTest()) {
-                headerInfo = RI_TestUtility.createQuestionDisplayHeader(lob, quickQuote);
+                headerInfo = RI_TestUtility.createQuestionDisplayHeader(lob);
             } else {
                 headerInfo = [
                     SELECT API_Name__c, Lob__c, Priority__c, Quick_Quote__c
                     FROM Question_Display_Screen__mdt
-                    WHERE Lob__c = :lob AND Quick_Quote__c = :quickQuote
+                    WHERE Lob__c = :lob
                     ORDER BY Priority__c LIMIT 1];
             }
             return headerInfo != null ? headerInfo.API_Name__c : null;

@@ -1,0 +1,83 @@
+<!--
+   @description       : Landing page for underwriter pipeline with quick filters and data table
+   @author            : Navdisha Batra
+   @group             : Underwriter Pipeline
+   @accessibility     : VRNA-7380 - Converted interactive span elements to semantic button elements for better accessibility and keyboard support
+   -->
+<template>
+    <c-popup-modal is-open={showClaimModal} onclosemodal={handleCloseClaimModal} size="small">
+        <c-ri-_-underwriting-claim-handler 
+            record-id={claimRecordId} 
+            onclosemodal={handleCloseClaimModal}
+            onclaimsuccess={handleClaimSuccess}>
+        </c-ri-_-underwriting-claim-handler>
+    </c-popup-modal>
+    <div class="pipeline-container">
+        <!-- Header: Search, Filter Toggle, Pills, Cards -->
+        <div class="header">
+            <div class="search-filter-row">
+                <div class="search-filter-left-container">
+                    <button class="toggle-filters" onclick={handleToggleFilters}>
+                        <span class="toggle-label">{toggleFiltersLabel}</span>
+                        <lightning-icon icon-name={toggleFiltersIconName} size="x-small" class="toggle-icon"></lightning-icon>
+                    </button>
+                </div>
+                <div class="search-filter-right-container">
+                    <input type="text" class="search-bar" placeholder="Search by policy, account, or LOB"
+                        value={filters.search} oninput={handleSearch} />
+                </div>
+            </div>
+            <div class={collapsibleSectionClass}>
+                <div class="filter-container">
+                    <div class="filter-box filters-section">
+                        <div class="filter-label">Ownership:</div>
+                        <div class="pill-row">
+                            <!-- Ownership Pills -->
+                            <template for:each={ownershipOptionsWithSelection} for:item="opt">
+                                <button key={opt.value}
+                                    type="button"
+                                    class={opt.dynamicClass}
+                                    data-value={opt.value}
+                                    onclick={handleOwnershipFilter}>
+                                    {opt.label} <span class="pill-count">({opt.count})</span>
+                                </button>
+                            </template>
+                        </div>
+                        <!-- VRNA-7374: Only show status section when status pills are available -->
+                        <template if:true={showStatusSection}>
+                            <div class="filter-label" style="margin-top:1rem;">Status:</div>
+                            <div class="pill-row">
+                                <!-- All Status Pills -->
+                                <template for:each={statusOptionsWithSelection} for:item="opt">
+                                    <button key={opt.value}
+                                        type="button"
+                                        class={opt.dynamicClass}
+                                        data-value={opt.value}
+                                        onclick={handleStatusFilter}>
+                                        {opt.label} <span class="pill-count">({opt.count})</span>
+                                    </button>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class={tableHeightClass}>
+            <c-ri-_-underwriter-pipeline-datatable
+                key-field="Id"
+                data={submissions}
+                columns={columns}
+                hide-checkbox-column
+                is-loading={loading}
+                onactionevent={handleActionEvent}
+                onsort={handleSort}
+                sorted-by={sortBy}
+                sorted-direction={sortDirection}>
+            </c-ri-_-underwriter-pipeline-datatable>
+        </div>
+        <template if:true={error}>
+            <div class="slds-text-color_error">{error}</div>
+        </template>
+    </div>
+</template>
