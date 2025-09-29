@@ -46,6 +46,8 @@ definitions:
                     echo "🔍 Running Code Scanner..."
                     chmod +x ./scripts/pipeline/codeScanner.sh
                     ./scripts/pipeline/codeScanner.sh
+            artifacts:
+                - manifest/no-deployment-flag.txt
         - step: &generate-manifest
             name: Generate Manifest
             script:
