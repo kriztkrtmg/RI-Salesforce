@@ -64,6 +64,7 @@ public class RI_FieldMerger {
      * @param accountRecord Account record (optional)
      * @return String The merged HTML with actual data
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static String mergeTemplate(
         String htmlTemplate,
         Contact contactRecord,

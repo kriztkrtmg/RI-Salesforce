@@ -68,6 +68,7 @@ public with sharing class RI_EmailTemplateBuilderController {
      * @return String ID of the created template
      */
     @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static String createEmailTemplate(
         String templateName,
         String templateDescription,
@@ -158,6 +159,7 @@ public with sharing class RI_EmailTemplateBuilderController {
      * @return String Processed HTML content
      */
     @AuraEnabled(cacheable=false)
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static String mergeTemplateWithRecords(
         String body,
         String subject,
