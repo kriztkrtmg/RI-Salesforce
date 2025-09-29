@@ -4,7 +4,7 @@
  */
 public with sharing class RI_UserFolderUtility {
     /**
-     * Get or create a user-specific folder for email templates
+     * @description Get or create a user-specific folder for email templates
      * @return Id The folder ID for the user's private email template folder
      */
     public static Id getOrCreateUserEmailTemplateFolder() {
@@ -40,7 +40,7 @@ public with sharing class RI_UserFolderUtility {
     }
 
     /**
-     * Get the default email template folder as fallback
+     * @description Get the default email template folder as fallback
      * @return Id The default folder ID
      */
     private static Id getDefaultEmailTemplateFolder() {

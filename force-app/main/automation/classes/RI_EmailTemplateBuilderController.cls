@@ -149,7 +149,7 @@ public with sharing class RI_EmailTemplateBuilderController {
     }
 
     /**
-     * Merge template content with actual SObject records
+     * @description Merge template content with actual SObject records
      * @param body Email body content
      * @param subject Email subject
      * @param contactRecord Contact record (optional)
@@ -203,6 +203,12 @@ public with sharing class RI_EmailTemplateBuilderController {
         }
     }
 
+    /**
+     * @description Merge template with default template wrapper
+     * @param body Email body content
+     * @param subject Email subject
+     * @return String Processed HTML content with template wrapper
+     */
     @AuraEnabled(cacheable=false)
     public static String mergeTemplate(String body, String subject) {
         try {

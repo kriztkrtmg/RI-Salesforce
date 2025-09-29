@@ -218,7 +218,7 @@ public class RI_FieldMerger {
             }
         } catch (Exception e) {
             // If schema access fails, return empty list
-            System.debug('Error getting merge fields for ' + objectName + ': ' + e.getMessage());
+            Logger.error('Error getting merge fields for ' + objectName + ': ' + e.getMessage());
         }
 
         return mergeFields;
