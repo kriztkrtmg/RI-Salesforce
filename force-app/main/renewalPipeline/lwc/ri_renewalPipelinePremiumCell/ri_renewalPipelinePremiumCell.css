@@ -1,33 +1,37 @@
 .premium-cell {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.125rem;
+    width: 100%;
+    text-align: right;
 }
 
 .premium-amount {
     font-weight: 500;
     color: #181818;
+    display: block;
 }
 
 .premium-change {
     font-size: 0.875rem;
     font-weight: 400;
+    display: block;
 }
 
-.premium-change.positive {
-    color: #2e844a; /* Green for positive changes */
+.premium-cell .premium-change.positive {
+    color: #ba0517 !important; /* Red for increases (bad) */
 }
 
-.premium-change.negative {
-    color: #ea001e; /* Red for negative changes */
+.premium-cell .premium-change.negative {
+    color: #2e844a !important; /* Green for decreases (good) */
 }
 
-.premium-change.neutral {
+.premium-cell .premium-change.neutral {
     color: #706e6b; /* Gray for no change */
 }
 
-.premium-change.na {
+.premium-cell .premium-change.na {
     color: #706e6b; /* Gray for N/A values */
     font-style: italic;
 }

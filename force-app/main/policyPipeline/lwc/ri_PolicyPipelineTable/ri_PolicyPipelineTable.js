@@ -112,7 +112,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             },
             { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', sortable: true, initialWidth: 120 },
             { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', sortable: true, initialWidth: 130 },
-            { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, cellAttributes: { alignment: 'left' }, initialWidth: 120 },
+            { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, initialWidth: 120 },
             {
                 label: 'Source',
                 fieldName: 'ReferralSource',
@@ -188,7 +188,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     handleRowSelection(event) {
         // Update selectedRows for the datatable
         this.selectedRows = event.detail.selectedRows.map(row => row.Id);
-        
+
         // Update _selectedRows for parent communication
         this._selectedRows = event.detail.selectedRows.map(row => ({
             Id: row.Id,
@@ -213,7 +213,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             // Clear both arrays
             this.selectedRows = [];
             this._selectedRows = [];
-            
+
             // Dispatch event to parent to clear selection
             this.dispatchEvent(new CustomEvent('rowselected', {
                 detail: { dispatchedRows: [] }

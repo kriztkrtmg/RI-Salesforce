@@ -2,7 +2,7 @@
  * @description       : Table component for the Renewal Pipeline
  * @author            : Sumee
  * @group             :
- * @last modified on  : 09-26-2025
+ * @last modified on  : 09-29-2025
  * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track } from 'lwc';
@@ -80,6 +80,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 fieldName: 'tagValue',
                 type: 'customTag',
                 sortable: true,
+                initialWidth: 130,
                 typeAttributes: {
                     tagValue: { fieldName: 'tagValue' }
                 },
@@ -90,6 +91,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 fieldName: 'VRNA__Status__c',
                 type: 'customStage',
                 sortable: true,
+                initialWidth: 150,
                 typeAttributes: {
                     stageValue: { fieldName: 'VRNA__Status__c' }
                 },
@@ -109,7 +111,8 @@ export default class RenewalPipelineTable extends LightningElement {
                 label: 'Renewal Premium',
                 fieldName: 'premiumAmount',
                 type: 'premiumCell',
-                sortable: true,
+                wrapText: true,
+                cellAttributes: { alignment: 'right' },
                 typeAttributes: {
                     premiumAmount: { fieldName: 'premiumAmount' },
                     premiumChange: { fieldName: 'premiumChange' },
@@ -198,15 +201,19 @@ export default class RenewalPipelineTable extends LightningElement {
                 if (premiumIncrease !== null && premiumIncrease !== undefined) {
                     // Convert string back to number if needed, then to percentage
                     const changeValue = parseFloat(premiumIncrease) * 100; // Convert to percentage
-                    const sign = changeValue >= 0 ? '+' : '';
-                    formattedChange = `(${sign}${changeValue.toFixed(0)}%)`;
 
-                    if (changeValue > 0) {
-                        changeClass = 'positive';
-                    } else if (changeValue < 0) {
-                        changeClass = 'negative';
-                    } else {
+                    if (changeValue === 0) {
+                        formattedChange = 'No Change';
                         changeClass = 'neutral';
+                    } else {
+                        const sign = changeValue > 0 ? '+' : '';
+                        formattedChange = `${sign}${changeValue.toFixed(0)}%`;
+
+                        if (changeValue > 0) {
+                            changeClass = 'positive';
+                        } else {
+                            changeClass = 'negative';
+                        }
                     }
                 } else {
                     // If we can't calculate the increase, show N/A

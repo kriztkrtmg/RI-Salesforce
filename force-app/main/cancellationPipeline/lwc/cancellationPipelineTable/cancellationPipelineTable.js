@@ -2,7 +2,7 @@
  * @description       : Cancellation Pipeline Table
  * @author            : Sumee
  * @group             :
- * @last modified on  : 09-27-2025
+ * @last modified on  : 09-29-2025
  * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -25,6 +25,7 @@ const COLUMNS = [
         fieldName: 'tag',
         type: 'customTag',
         sortable: true,
+        initialWidth: 130,
         typeAttributes: {
             tagValue: { fieldName: 'tag' }
         }
@@ -34,6 +35,7 @@ const COLUMNS = [
         fieldName: 'VRNA__Status__c',
         type: 'customStatus',
         sortable: true,
+        initialWidth: 150,
         typeAttributes: {
             statusValue: { fieldName: 'VRNA__Status__c' }
         }
