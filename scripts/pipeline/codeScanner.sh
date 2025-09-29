@@ -85,6 +85,9 @@ else
     CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
     BASE_BRANCH="$BITBUCKET_PR_DESTINATION_BRANCH"
 
+    # Debug logging
+    echo "Debug: CURRENT_BRANCH=$CURRENT_BRANCH, BITBUCKET_PR_DESTINATION_BRANCH=$BITBUCKET_PR_DESTINATION_BRANCH" >&2
+
     # Fallback order if PR destination is not available
     if [ -z "$BASE_BRANCH" ]; then
         for candidate in develop dev main master qa uat; do
@@ -100,12 +103,27 @@ else
         BASE_BRANCH=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null | sed 's#^.*/##')
     fi
 
+    echo "Debug: Selected BASE_BRANCH=$BASE_BRANCH" >&2
+
     # Compute a stable base ref
     BASE_REF=""
-    if [ -n "$BASE_BRANCH" ] && git rev-parse --verify "origin/$BASE_BRANCH" > /dev/null 2>&1; then
-        MERGE_BASE=$(git merge-base HEAD "origin/$BASE_BRANCH" 2>/dev/null)
-        if [ -n "$MERGE_BASE" ]; then
-            BASE_REF="$MERGE_BASE"
+    if [ -n "$BASE_BRANCH" ]; then
+        # Try origin/branch first
+        if git rev-parse --verify "origin/$BASE_BRANCH" > /dev/null 2>&1; then
+            MERGE_BASE=$(git merge-base HEAD "origin/$BASE_BRANCH" 2>/dev/null)
+            if [ -n "$MERGE_BASE" ]; then
+                BASE_REF="$MERGE_BASE"
+                echo "Debug: Using merge-base $MERGE_BASE from origin/$BASE_BRANCH" >&2
+            fi
+        fi
+
+        # If origin/branch doesn't work, try just the branch name
+        if [ -z "$BASE_REF" ] && git rev-parse --verify "$BASE_BRANCH" > /dev/null 2>&1; then
+            MERGE_BASE=$(git merge-base HEAD "$BASE_BRANCH" 2>/dev/null)
+            if [ -n "$MERGE_BASE" ]; then
+                BASE_REF="$MERGE_BASE"
+                echo "Debug: Using merge-base $MERGE_BASE from $BASE_BRANCH" >&2
+            fi
         fi
     fi
 
@@ -114,17 +132,24 @@ else
         UPSTREAM_REF=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null)
         if [ -n "$UPSTREAM_REF" ]; then
             BASE_REF="$UPSTREAM_REF"
+            echo "Debug: Using upstream ref $UPSTREAM_REF" >&2
         fi
     fi
 
+    echo "Debug: Final BASE_REF=$BASE_REF" >&2
+
     # Compute changed files using the best available base
-    if [ -n "$BASE_REF" ]; then
+    if [ -n "$BASE_REF" ] && [ "$BASE_REF" != "origin/" ] && [ "$BASE_REF" != "" ]; then
+        echo "Debug: Attempting git diff $BASE_REF...HEAD" >&2
         CHANGED_FILES=$(git diff --name-only "$BASE_REF"...HEAD 2>/dev/null | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
+        echo "Debug: CHANGED_FILES from diff: $CHANGED_FILES" >&2
     fi
 
     # Fallback to last commit if still empty
     if [ -z "$CHANGED_FILES" ]; then
+        echo "Debug: Falling back to HEAD~1 HEAD diff" >&2
         CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
+        echo "Debug: CHANGED_FILES from HEAD~1: $CHANGED_FILES" >&2
     fi
 fi
 
