@@ -40,7 +40,7 @@
 
 # Color codes
 RED='\033[0;31m'        # High/Error
-YELLOW='\033[0;33m'     # Medium/Warning  
+YELLOW='\033[0;33m'     # Medium/Warning
 BLUE='\033[0;34m'       # Low/Info
 GREEN='\033[0;32m'      # Success
 PURPLE='\033[0;35m'     # Security
@@ -97,7 +97,13 @@ if ! sf plugins inspect @salesforce/sfdx-scanner > /dev/null 2>&1; then
   sf plugins install @salesforce/sfdx-scanner > /dev/null 2>&1
 fi
 
-sf scanner run --target $CHANGED_FILES --format json --outfile "$SCAN_OUTPUT" > /dev/null 2>&1
+sf scanner run --target $CHANGED_FILES \
+--engine=pmd \
+--engine=pmd-appexchange \
+--engine=retire-js \
+--engine=cpd \
+--engine=eslint-lwc \
+--format json --outfile "$SCAN_OUTPUT" > /dev/null 2>&1
 
 # Check if scan succeeded and file exists
 if [ ! -f "$SCAN_OUTPUT" ]; then
@@ -263,7 +269,7 @@ echo -e "${WHITE}● OTHER${NC}          | Best practices and other issues"
 
 # echo -e "\n${WHITE}${BOLD}CATEGORIES:${NC}"
 # echo -e "${PURPLE}● Security${NC}       | Security-related issues"
-# echo -e "${CYAN}● Performance${NC}    | Performance optimization opportunities"  
+# echo -e "${CYAN}● Performance${NC}    | Performance optimization opportunities"
 # echo -e "${BLUE}● Design${NC}         | Code design and architecture"
 # echo -e "${GREEN}● Best Practices${NC} | Salesforce best practices"
 # echo -e "${YELLOW}● Code Style${NC}     | Code formatting and style"
