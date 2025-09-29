@@ -79,10 +79,53 @@ fi
 if [ -n "$1" ]; then
     CHANGED_FILES="$1"
 else
-    # Get changed files in the PR
-    echo -e "${YELLOW}Getting the difference between $BITBUCKET_PR_DESTINATION_BRANCH and $BITBUCKET_BRANCH"
-    git fetch origin $BITBUCKET_PR_DESTINATION_BRANCH > /dev/null 2>&1
-    CHANGED_FILES=$(git diff --name-only origin/$BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
+    # Robust detection of changed files across PRs and same-branch merges
+    git fetch --all > /dev/null 2>&1 || true
+
+    CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+    BASE_BRANCH="$BITBUCKET_PR_DESTINATION_BRANCH"
+
+    # Fallback order if PR destination is not available
+    if [ -z "$BASE_BRANCH" ]; then
+        for candidate in develop dev main master qa uat; do
+            if git ls-remote --heads origin "$candidate" > /dev/null 2>&1; then
+                BASE_BRANCH="$candidate"
+                break
+            fi
+        done
+    fi
+
+    # As a last resort, try the current branch's upstream
+    if [ -z "$BASE_BRANCH" ]; then
+        BASE_BRANCH=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null | sed 's#^.*/##')
+    fi
+
+    # Compute a stable base ref
+    BASE_REF=""
+    if [ -n "$BASE_BRANCH" ] && git rev-parse --verify "origin/$BASE_BRANCH" > /dev/null 2>&1; then
+        MERGE_BASE=$(git merge-base HEAD "origin/$BASE_BRANCH" 2>/dev/null)
+        if [ -n "$MERGE_BASE" ]; then
+            BASE_REF="$MERGE_BASE"
+        fi
+    fi
+
+    # If merge-base not available, fall back to upstream ref
+    if [ -z "$BASE_REF" ]; then
+        UPSTREAM_REF=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null)
+        if [ -n "$UPSTREAM_REF" ]; then
+            BASE_REF="$UPSTREAM_REF"
+        fi
+    fi
+
+    # Compute changed files using the best available base
+    if [ -n "$BASE_REF" ]; then
+        CHANGED_FILES=$(git diff --name-only "$BASE_REF"...HEAD 2>/dev/null | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
+    fi
+
+    # Fallback to last commit if still empty
+    if [ -z "$CHANGED_FILES" ]; then
+        CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
+    fi
 fi
 
 if [ -z "$CHANGED_FILES" ]; then
