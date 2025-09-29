@@ -173,6 +173,9 @@ fi
 
 if [ -z "$CHANGED_FILES" ]; then
     echo -e "${GREEN}No Apex or LWC files changed in this PR. Skipping scan.${NC}"
+    # Create flag file to indicate no deployment needed
+    mkdir -p manifest
+    echo "NO_DEPLOYMENT_NEEDED" > "manifest/no-deployment-flag.txt"
     exit 0
 fi
 
