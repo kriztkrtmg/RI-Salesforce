@@ -56,6 +56,14 @@ definitions:
                     ./scripts/pipeline/generateManifest.sh
             artifacts:
                 - manifest/changed-components.xml
+        - step: &check-deployment
+            name: Check Deployment Needed
+            script:
+                - |
+                    set -e
+                    echo "🔍 Checking if deployment is needed..."
+                    chmod +x ./scripts/pipeline/checkDeploymentNeeded.sh
+                    ./scripts/pipeline/checkDeploymentNeeded.sh
 
 pipelines:
     pull-requests:
@@ -66,6 +74,12 @@ pipelines:
             - step:
                   name: Validate Pull Request
                   script:
+                    # Check if deployment is needed
+                    - |
+                      if [ -f "manifest/no-deployment-flag.txt" ]; then
+                        echo "✅ No Salesforce files changed. Skipping validation as no deployment is needed."
+                        exit 0
+                      fi
                     # Ensure the script is executable
                     - chmod +x validatePullRequest.sh
                     # Creating text file to preserve the test output
@@ -100,10 +114,17 @@ pipelines:
         develop:
             # - step: *pmd-check
             - step: *code-scanner
+            - step: *generate-manifest
             - step:
                   name: Deploy Develop to Dev
                   deployment: Develop
                   script:
+                      # Check if deployment is needed
+                      - |
+                        if [ -f "manifest/no-deployment-flag.txt" ]; then
+                          echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
+                          exit 0
+                        fi
                       # Extract server key
                       - *extract-server-key
                       # JWT Authentication to Dev org
@@ -113,11 +134,18 @@ pipelines:
         qa:
             # - step: *pmd-check
             - step: *code-scanner
+            - step: *generate-manifest
             - step:
                   name: Deploy to QA
                   deployment: QA
                   trigger: manual
                   script:
+                      # Check if deployment is needed
+                      - |
+                        if [ -f "manifest/no-deployment-flag.txt" ]; then
+                          echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
+                          exit 0
+                        fi
                       # Extract server key
                       - *extract-server-key
                       # JWT Authentication to QA Environment
@@ -130,11 +158,18 @@ pipelines:
         uat:
             # - step: *pmd-check
             - step: *code-scanner
+            - step: *generate-manifest
             - step:
                   name: Deploy to UAT
                   deployment: UAT
                   trigger: manual
                   script:
+                      # Check if deployment is needed
+                      - |
+                        if [ -f "manifest/no-deployment-flag.txt" ]; then
+                          echo "✅ No Salesforce files changed. Skipping deployment as no changes are needed."
+                          exit 0
+                        fi
                       # Extract server key
                       - *extract-server-key
                       # JWT Authentication to UAT Environment
