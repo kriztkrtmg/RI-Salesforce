@@ -1,8 +1,8 @@
 /**
  * @description       : Table component for the Renewal Pipeline
  * @author            : Sumee
- * @group             :
- * @last modified on  : 09-29-2025
+ * @group             : Renewal Pipeline
+ * @last modified on  : 09-30-2025
  * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track } from 'lwc';
@@ -342,7 +342,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseCommunicationModal() {
         this.modals.communication = false;
-        this.refreshTable();
+        // this.refreshTable();
     }
 
     handleRenewalPrepCompleted(event) {
