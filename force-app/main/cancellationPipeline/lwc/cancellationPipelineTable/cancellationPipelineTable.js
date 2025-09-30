@@ -534,7 +534,6 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     handleCloseCommunicationModal() {
         this.modals.communication = false;
-        // this.refreshTable();
     }
 
     refreshTable() {

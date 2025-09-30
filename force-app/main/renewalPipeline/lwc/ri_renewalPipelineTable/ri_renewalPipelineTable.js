@@ -322,7 +322,6 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseProductOfferingsModal() {
         this.modals.productOfferings = false;
-        this.refreshTable();
     }
 
     handleOpenRenewalPrepModal() {
@@ -342,7 +341,6 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseCommunicationModal() {
         this.modals.communication = false;
-        // this.refreshTable();
     }
 
     handleRenewalPrepCompleted(event) {
