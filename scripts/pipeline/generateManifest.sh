@@ -294,7 +294,12 @@ mkdir -p "$MANIFEST_DIR"
             fi
         done
 
-        log_info "Found ${#CHANGED_FILES_ARRAY[@]} changed files from diffGenerator.sh"
+        if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
+            CHANGED_FILES_LINES=$(printf "%s\n" "${CHANGED_FILES_ARRAY[@]}")
+            log_info "Changed files to include in manifest:\n$CHANGED_FILES_LINES"
+        else
+            log_info "No eligible files found in diffGenerator output after validation."
+        fi
     else
         log_error "Changed files list not found. Make sure diffGenerator.sh runs before generateManifest.sh"
         exit 1

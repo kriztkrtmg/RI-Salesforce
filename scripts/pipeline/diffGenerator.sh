@@ -160,7 +160,8 @@ if [ -z "$SCAN_FILES" ]; then
     chmod 644 manifest/no-scan-flag.txt
     log_info "No files need scanning. Created no-scan-flag.txt"
 else
-    log_info "Files to scan: $SCAN_FILES"
+    SCAN_FILES_LINES=$(echo "$SCAN_FILES" | tr ' ' '\n' | sed '/^$/d')
+    log_info "Files to scan:\n$SCAN_FILES_LINES"
 fi
 
 if [ -z "$DEPLOY_FILES" ]; then
@@ -168,11 +169,13 @@ if [ -z "$DEPLOY_FILES" ]; then
     chmod 644 manifest/no-deployment-flag.txt
     log_info "No files need deployment. Created no-deployment-flag.txt"
 else
-    log_info "Files to deploy: $DEPLOY_FILES"
+    DEPLOY_FILES_LINES=$(echo "$DEPLOY_FILES" | tr ' ' '\n' | sed '/^$/d')
+    log_info "Files to deploy:\n$DEPLOY_FILES_LINES"
 fi
 
 if [ -n "$TEST_FILES" ]; then
-    log_info "Files requiring tests: $TEST_FILES"
+    TEST_FILES_LINES=$(echo "$TEST_FILES" | tr ' ' '\n' | sed '/^$/d')
+    log_info "Files requiring tests:\n$TEST_FILES_LINES"
 else
     log_info "No files require tests"
 fi

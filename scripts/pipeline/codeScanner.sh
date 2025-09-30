@@ -92,9 +92,6 @@ else
     # Check if we have the changed files list from diffGenerator.sh
     if [ -f "manifest/changed-files-scan.txt" ]; then
         CHANGED_FILES=$(cat "manifest/changed-files-scan.txt")
-        if [ -n "$CHANGED_FILES" ]; then
-            echo "Files to scan: $CHANGED_FILES" >&2
-        fi
     else
         log_error "Changed files list not found. Make sure diffGenerator.sh runs before codeScanner.sh"
         exit 1
@@ -111,7 +108,7 @@ if [ -z "$CHANGED_FILES" ]; then
 fi
 
 echo -e "${BLUE}🔍 Running Salesforce Code Scanner on changed files:${NC}"
-echo "$CHANGED_FILES"
+echo -e "${BLUE} "$CHANGED_FILES" | tr ' ' '\n' | sed '/^$/d'
 
 # Check if the sfdx-scanner plugin is installed
 if ! sf plugins inspect @salesforce/sfdx-scanner > /dev/null 2>&1; then
