@@ -38,6 +38,21 @@ definitions:
                     fi
 
 
+        - step: &diff-generator
+            name: Diff Generator
+            script:
+                - |
+                    set -e
+                    echo "🔍 Generating file diffs..."
+                    chmod +x ./scripts/pipeline/diffGenerator.sh
+                    ./scripts/pipeline/diffGenerator.sh
+            artifacts:
+                - manifest/changed-files-scan.txt
+                - manifest/changed-files-deploy.txt
+                - manifest/changed-files-test.txt
+                - manifest/no-scan-flag.txt
+                - manifest/no-deployment-flag.txt
+
         - step: &code-scanner
             name: Code Scanner
             script:
@@ -46,8 +61,6 @@ definitions:
                     echo "🔍 Running Code Scanner..."
                     chmod +x ./scripts/pipeline/codeScanner.sh
                     ./scripts/pipeline/codeScanner.sh
-            artifacts:
-                - manifest/no-deployment-flag.txt
         - step: &generate-manifest
             name: Generate Manifest
             script:
@@ -68,6 +81,7 @@ pipelines:
     pull-requests:
         "**":
             # - step: *pmd-check
+            - step: *diff-generator
             - step: *code-scanner
             - step: *generate-manifest
             - step:
@@ -112,6 +126,7 @@ pipelines:
     branches:
         develop:
             # - step: *pmd-check
+            - step: *diff-generator
             - step: *code-scanner
             - step: *generate-manifest
             - step:
@@ -133,6 +148,7 @@ pipelines:
                         sf project deploy start --target-org DEVORG -d "force-app/main" -c -w 60
         qa:
             # - step: *pmd-check
+            - step: *diff-generator
             - step: *code-scanner
             - step: *generate-manifest
             - step:
@@ -158,6 +174,7 @@ pipelines:
                         sf project deploy start --target-org QA -l RunLocalTests --ignore-conflicts  -d "force-app/main" -w 90
         uat:
             # - step: *pmd-check
+            - step: *diff-generator
             - step: *code-scanner
             - step: *generate-manifest
             - step:
@@ -183,6 +200,7 @@ pipelines:
 
         master:
             # - step: *pmd-check
+            - step: *diff-generator
             - step: *code-scanner
             - step:
                   name: Deploy to Production
