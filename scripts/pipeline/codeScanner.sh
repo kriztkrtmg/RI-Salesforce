@@ -108,7 +108,7 @@ if [ -z "$CHANGED_FILES" ]; then
 fi
 
 echo -e "${BLUE}🔍 Running Salesforce Code Scanner on changed files:${NC}"
-echo -e "${BLUE}" $CHANGED_FILES" | tr ' ' '\n' | sed '/^$/d'
+echo "$CHANGED_FILES" | tr ' ' '\n' | sed '/^$/d' | sed -e "s/^/${BLUE}/" -e "s/$/${NC}/"
 
 # Check if the sfdx-scanner plugin is installed
 if ! sf plugins inspect @salesforce/sfdx-scanner > /dev/null 2>&1; then
