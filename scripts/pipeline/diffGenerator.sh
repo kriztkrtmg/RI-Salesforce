@@ -140,9 +140,9 @@ if [ -z "$ALL_CHANGED_FILES" ]; then
 fi
 
 # Filter files into different categories
-SCAN_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html|email|auradoc|design|json)$' | tr '\n' ' ')
-DEPLOY_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html|email|auradoc|design|asset|json|png|md)$' | tr '\n' ' ')
-TEST_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\\.(cls|trigger|apex)$' | tr '\n' ' ')
+SCAN_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html|email|auradoc|design|json)$' | tr '\n' ' ')
+DEPLOY_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html|email|auradoc|design|asset|json|png|md)$' | tr '\n' ' ')
+TEST_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\.(cls|trigger|apex)$' | tr '\n' ' ')
 
 # Write files to manifest directory
 echo "$SCAN_FILES" > manifest/changed-files-scan.txt
