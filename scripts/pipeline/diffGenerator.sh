@@ -160,8 +160,9 @@ if [ -z "$SCAN_FILES" ]; then
     chmod 644 manifest/no-scan-flag.txt
     log_info "No files need scanning. Created no-scan-flag.txt"
 else
-    SCAN_FILES_LINES=$(echo -e "${BLUE}" "$SCAN_FILES" | tr ' ' '\n' | sed '/^$/d')
-    log_info "Files to scan:\n$SCAN_FILES_LINES"
+    SCAN_FILES_LINES=$(echo "$SCAN_FILES" | tr ' ' '\n' | sed '/^$/d')
+    SCAN_FILES_COLORED=$(printf "%s\n" "$SCAN_FILES_LINES" | sed -e "s/^/${BLUE}/" -e "s/$/${NC}/")
+    log_info "Files to scan:\n$SCAN_FILES_COLORED"
 fi
 
 if [ -z "$DEPLOY_FILES" ]; then
@@ -169,13 +170,15 @@ if [ -z "$DEPLOY_FILES" ]; then
     chmod 644 manifest/no-deployment-flag.txt
     log_info "No files need deployment. Created no-deployment-flag.txt"
 else
-    DEPLOY_FILES_LINES=$(echo -e "${BLUE}" "$DEPLOY_FILES" | tr ' ' '\n' | sed '/^$/d')
-    log_info "Files to deploy:\n$DEPLOY_FILES_LINES"
+    DEPLOY_FILES_LINES=$(echo "$DEPLOY_FILES" | tr ' ' '\n' | sed '/^$/d')
+    DEPLOY_FILES_COLORED=$(printf "%s\n" "$DEPLOY_FILES_LINES" | sed -e "s/^/${BLUE}/" -e "s/$/${NC}/")
+    log_info "Files to deploy:\n$DEPLOY_FILES_COLORED"
 fi
 
 if [ -n "$TEST_FILES" ]; then
-    TEST_FILES_LINES=$(echo -e "${BLUE}" "$TEST_FILES" | tr ' ' '\n' | sed '/^$/d')
-    log_info "Files requiring tests:\n$TEST_FILES_LINES"
+    TEST_FILES_LINES=$(echo "$TEST_FILES" | tr ' ' '\n' | sed '/^$/d')
+    TEST_FILES_COLORED=$(printf "%s\n" "$TEST_FILES_LINES" | sed -e "s/^/${BLUE}/" -e "s/$/${NC}/")
+    log_info "Files requiring tests:\n$TEST_FILES_COLORED"
 else
     log_info "No files require tests"
 fi
