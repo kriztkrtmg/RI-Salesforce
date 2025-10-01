@@ -161,8 +161,7 @@ if [ -z "$SCAN_FILES" ]; then
     log_info "No files need scanning. Created no-scan-flag.txt"
 else
     SCAN_FILES_LINES=$(echo "$SCAN_FILES" | tr ' ' '\n' | sed '/^$/d')
-    SCAN_FILES_COLORED=$(printf "%s\n" "$SCAN_FILES_LINES" | while IFS= read -r line; do printf "%b%s%b\n" "$BLUE" "$line" "$NC"; done)
-    log_info "Files to scan:\n${SCAN_FILES_COLORED}"
+    log_info "Files to scan:\n${SCAN_FILES_LINES}"
 fi
 
 if [ -z "$DEPLOY_FILES" ]; then
@@ -171,14 +170,12 @@ if [ -z "$DEPLOY_FILES" ]; then
     log_info "No files need deployment. Created no-deployment-flag.txt"
 else
     DEPLOY_FILES_LINES=$(echo "$DEPLOY_FILES" | tr ' ' '\n' | sed '/^$/d')
-    DEPLOY_FILES_COLORED=$(printf "%s\n" "$DEPLOY_FILES_LINES" | while IFS= read -r line; do printf "%b%s%b\n" "$BLUE" "$line" "$NC"; done)
-    log_info "Files to deploy:\n${DEPLOY_FILES_COLORED}"
+    log_info "Files to deploy:\n${DEPLOY_FILES_LINES}"
 fi
 
 if [ -n "$TEST_FILES" ]; then
     TEST_FILES_LINES=$(echo "$TEST_FILES" | tr ' ' '\n' | sed '/^$/d')
-    TEST_FILES_COLORED=$(printf "%s\n" "$TEST_FILES_LINES" | while IFS= read -r line; do printf "%b%s%b\n" "$BLUE" "$line" "$NC"; done)
-    log_info "Files requiring tests:\n${TEST_FILES_COLORED}"
+    log_info "Files requiring tests:\n${TEST_FILES_LINES}"
 else
     log_info "No files require tests"
 fi
