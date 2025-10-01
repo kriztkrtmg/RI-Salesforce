@@ -108,7 +108,9 @@ if [ -z "$CHANGED_FILES" ]; then
 fi
 
 echo -e "${BLUE}🔍 Running Salesforce Code Scanner on changed files:${NC}"
-echo "$CHANGED_FILES" | tr ' ' '\n' | sed '/^$/d' | sed -e "s/^/${BLUE}/" -e "s/$/${NC}/"
+CHANGED_FILES_LINES=$(echo "$CHANGED_FILES" | tr ' ' '\n' | sed '/^$/d')
+CHANGED_FILES_COLORED=$(printf "%s\n" "$CHANGED_FILES_LINES" | while IFS= read -r line; do printf "%b%s%b\n" "$BLUE" "$line" "$NC"; done)
+echo "$CHANGED_FILES_COLORED"
 
 # Check if the sfdx-scanner plugin is installed
 if ! sf plugins inspect @salesforce/sfdx-scanner > /dev/null 2>&1; then
