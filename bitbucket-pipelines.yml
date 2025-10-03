@@ -135,14 +135,18 @@ pipelines:
                           # Still need to check if org is busy
                           echo "Deploying with ${DEPLOY[@]}"
                           echo Debug: sf project deploy start --target-org PR ${DEPLOY[@]}  -c --dry-run -w 30
+                          set +e
                           command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run -w 30 2>&1)
                           echo "$command_output" > test_output1.txt
-                          echo "Dry-run deployment output:"
-                          cat test_output1.txt
-                          if ! grep -iq "Status: Succeeded" test_output1.txt; then
-                            echo "Validation failed during dry-run deployment."
+                          exit_code=$?
+                          set -e
+                          if [ $exit_code -ne 0 ]; then
+                            echo "❌ Deployment failed with exit code: $exit_code"
+                            cat test_output1.txt
                             exit 1
                           fi
+                          cat test_output1.txt
+                          echo -e "✅ Deployment Succeeded"
                           if grep -iq "This test is already in the execution queue." test_output1.txt; then
                             echo "Validation Org is busy with userName $USERNAME_VAL"
                             cat test_output1.txt
@@ -169,14 +173,17 @@ pipelines:
                             else
                                 cat test_output1.txt
                                 # Validate changes in Val org using manifest
+                                set +e
                                 command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run -w 30 2>&1)
-                                echo "$command_output" > test_output1.txt
-                                cat test_output1.txt
-                                if ! grep -iq "Status: Succeeded" test_output1.txt; then
-                                  echo "Validation failed during dry-run deployment."
+                                exit_code=$?
+                                set -e
+                                if [ $exit_code -ne 0 ]; then
+                                  echo "❌ Deployment failed with exit code: $exit_code"
                                   cat test_output1.txt
                                   exit 1
                                 fi
+                                cat test_output1.txt
+                                echo -e "✅ Deployment Succeeded"
                             fi
                           fi
                         fi
