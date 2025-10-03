@@ -114,7 +114,7 @@ public with sharing class RI_EmailController {
      * @param recordId The Id of the record (e.g., Policy) to fetch contacts for.
      * @return List<Contact> - List of contacts associated with the record.
      */
-    @AuraEnabled
+    @AuraEnabled(cacheable=true)
     public static List<Contact> getContactsForRecord(Id recordId) {
         if (recordId == null) {
             return new List<Contact>();
