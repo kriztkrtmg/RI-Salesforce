@@ -34,6 +34,13 @@ authenticate_and_run_tests() {
     local test_output="test_output"$counter".txt"
     local deploy_output="deploy_output"$counter".txt"
 
+    # Check if deployment is needed
+    if [ -f "manifest/no-deployment-flag.txt" ]; then
+      echo "✅ No Salesforce files changed. Skipping validation in $targetAliasOrg as no deployment is needed."
+      echo "✅ Validation completed successfully - no deployment required."
+      exit 0
+    fi
+
     # Decode the server key
     base64 -d <<< $SERVER_KEY > server.key
     # JWT Authentication to Val org
