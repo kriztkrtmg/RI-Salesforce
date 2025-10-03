@@ -54,7 +54,7 @@ authenticate_and_run_tests() {
     # Determine deployment method based on manifest
     if [ -f "manifest/changed-components.xml" ]; then
       DEPLOY_SOURCE="manifest/changed-components.xml"
-      DEPLOY="--manifest $DEPLOY_SOURCE --source-dir $FORCE_APP_PATH"
+      DEPLOY="--manifest $DEPLOY_SOURCE"
       echo "📦 Deploying specific components from manifest file"
     else
       DEPLOY_SOURCE="$FORCE_APP_PATH"
