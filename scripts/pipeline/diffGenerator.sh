@@ -177,7 +177,9 @@ if [ -n "$TEST_FILES" ]; then
     TEST_FILES_LINES=$(echo "$TEST_FILES" | tr ' ' '\n' | sed '/^$/d')
     log_info "Files requiring tests:\n${TEST_FILES_LINES}"
 else
-    log_info "No files require tests"
+    echo "NO_TESTS_NEEDED" > manifest/no-test-flag.txt
+    chmod 644 manifest/no-test-flag.txt
+    log_info "No files require tests. Created no-test-flag.txt"
 fi
 
 log_success "Diff generation completed successfully"
