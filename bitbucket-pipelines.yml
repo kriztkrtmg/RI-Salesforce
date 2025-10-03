@@ -137,16 +137,15 @@ pipelines:
                           echo Debug: sf project deploy start --target-org PR ${DEPLOY[@]}  -c --dry-run -w 30
                           set +e
                           command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run -w 30 2>&1)
-                          echo "$command_output" > test_output1.txt
                           exit_code=$?
+                          echo "$command_output" > test_output1.txt
+                          echo "Deployment Status: $exit_code"
                           set -e
                           if [ $exit_code -ne 0 ]; then
                             echo "❌ Deployment failed with exit code: $exit_code"
                             cat test_output1.txt
                             exit 1
                           fi
-                          cat test_output1.txt
-                          echo -e "✅ Deployment Succeeded"
                           if grep -iq "This test is already in the execution queue." test_output1.txt; then
                             echo "Validation Org is busy with userName $USERNAME_VAL"
                             cat test_output1.txt
@@ -176,6 +175,7 @@ pipelines:
                                 set +e
                                 command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run -w 30 2>&1)
                                 exit_code=$?
+                                echo "Deployment Status: $exit_code"
                                 set -e
                                 if [ $exit_code -ne 0 ]; then
                                   echo "❌ Deployment failed with exit code: $exit_code"
