@@ -124,11 +124,11 @@ pipelines:
                         # Determine deployment method based on manifest and repo variable
                         if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_PR" != "true" ]; then
                           DEPLOY_SOURCE="manifest/changed-components.xml"
-                          DEPLOY="--manifest $DEPLOY_SOURCE"
+                          DEPLOY=(--manifest $DEPLOY_SOURCE)
                           echo "📦 Deploying specific components from manifest file"
                         else
                           DEPLOY_SOURCE="force-app/main"
-                          DEPLOY="-d $DEPLOY_SOURCE"
+                          DEPLOY=(-d $DEPLOY_SOURCE)
                           echo "📦 Deploying all files (DEPLOY_ALL_FILES_PR=true or no manifest)"
                         fi
                         # Check if tests are needed
@@ -191,11 +191,11 @@ pipelines:
                           # Determine deployment method based on manifest and repo variable
                           if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_DEV" != "true" ]; then
                             DEPLOY_SOURCE="manifest/changed-components.xml"
-                            DEPLOY="--manifest $DEPLOY_SOURCE"
+                            DEPLOY=(--manifest $DEPLOY_SOURCE)
                             echo "📦 Deploying specific components from manifest file"
                           else
                             DEPLOY_SOURCE="force-app/main"
-                            DEPLOY="-d $DEPLOY_SOURCE"
+                            DEPLOY=(-d $DEPLOY_SOURCE)
                             echo "📦 Deploying all files (DEPLOY_ALL_FILES_DEV=true or no manifest)"
                           fi
                           # Extract server key
@@ -227,11 +227,11 @@ pipelines:
                           # Determine deployment method based on manifest and repo variable
                           if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
                             DEPLOY_SOURCE="manifest/changed-components.xml"
-                            DEPLOY="--manifest $DEPLOY_SOURCE"
+                            DEPLOY=(--manifest $DEPLOY_SOURCE)
                             echo "📦 Deploying specific components from manifest file"
                           else
                             DEPLOY_SOURCE="force-app/main"
-                            DEPLOY="-d $DEPLOY_SOURCE"
+                            DEPLOY=(-d $DEPLOY_SOURCE)
                             echo "📦 Deploying all files (DEPLOY_ALL_FILES_QA=true or no manifest)"
                           fi
 
@@ -277,11 +277,11 @@ pipelines:
                           # Determine deployment method based on manifest and repo variable
                           if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_UAT" != "true" ]; then
                             DEPLOY_SOURCE="manifest/changed-components.xml"
-                            DEPLOY="--manifest $DEPLOY_SOURCE"
+                            DEPLOY=(--manifest $DEPLOY_SOURCE)
                             echo "📦 Deploying specific components from manifest file"
                           else
                             DEPLOY_SOURCE="force-app/main"
-                            DEPLOY="-d $DEPLOY_SOURCE"
+                            DEPLOY=(-d $DEPLOY_SOURCE)
                             echo "📦 Deploying all files (DEPLOY_ALL_FILES_UAT=true or no manifest)"
                           fi
                           # Check if tests are needed
