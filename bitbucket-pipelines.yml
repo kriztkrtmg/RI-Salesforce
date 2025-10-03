@@ -124,7 +124,7 @@ pipelines:
                         # Determine deployment method based on manifest and repo variable
                         if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_PR" != "true" ]; then
                           DEPLOY_SOURCE="manifest/changed-components.xml"
-                          DEPLOY="--manifest $DEPLOY_SOURCE --source-dir force-app/main"
+                          DEPLOY="--manifest $DEPLOY_SOURCE"
                           echo "📦 Deploying specific components from manifest file"
                         else
                           DEPLOY_SOURCE="force-app/main"
@@ -191,7 +191,7 @@ pipelines:
                           # Determine deployment method based on manifest and repo variable
                           if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_DEV" != "true" ]; then
                             DEPLOY_SOURCE="manifest/changed-components.xml"
-                            DEPLOY="--manifest $DEPLOY_SOURCE --source-dir force-app/main"
+                            DEPLOY="--manifest $DEPLOY_SOURCE"
                             echo "📦 Deploying specific components from manifest file"
                           else
                             DEPLOY_SOURCE="force-app/main"
@@ -227,7 +227,7 @@ pipelines:
                           # Determine deployment method based on manifest and repo variable
                           if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_QA" != "true" ]; then
                             DEPLOY_SOURCE="manifest/changed-components.xml"
-                            DEPLOY="--manifest $DEPLOY_SOURCE --source-dir force-app/main"
+                            DEPLOY="--manifest $DEPLOY_SOURCE"
                             echo "📦 Deploying specific components from manifest file"
                           else
                             DEPLOY_SOURCE="force-app/main"
@@ -277,7 +277,7 @@ pipelines:
                           # Determine deployment method based on manifest and repo variable
                           if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_UAT" != "true" ]; then
                             DEPLOY_SOURCE="manifest/changed-components.xml"
-                            DEPLOY="--manifest $DEPLOY_SOURCE --source-dir force-app/main"
+                            DEPLOY="--manifest $DEPLOY_SOURCE"
                             echo "📦 Deploying specific components from manifest file"
                           else
                             DEPLOY_SOURCE="force-app/main"
