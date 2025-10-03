@@ -3,7 +3,7 @@ import { LightningElement, api } from 'lwc';
 const columns = [
     { label: 'Carrier Name', fieldName: 'Carrier_Name__c' },
     { label: 'Sub LOB', fieldName: 'Sub_LOBs__c' },
-    { label: 'NB Appetite', fieldName: 'Rating__c' },
+    { label: 'NB Appetite ?', fieldName: 'Rating__c' },
     { label: 'Renegade Appointed', fieldName: 'renegadeAppointed' },
     { label: 'Link', fieldName: 'Quoting_Portal_URL__c', type: 'url' , typeAttributes:{label:{fieldName: 'hyperlinkName'}, target: 'carrierWebsite'}}
 ]
