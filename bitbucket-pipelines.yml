@@ -137,6 +137,7 @@ pipelines:
                           echo Debug: sf project deploy start --target-org PR ${DEPLOY[@]}  -c --dry-run -w 30
                           command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run -w 30 2>&1)
                           echo "$command_output" > test_output1.txt
+                          echo "Dry-run deployment output:"
                           cat test_output1.txt
                           if ! grep -iq "Status: Succeeded" test_output1.txt; then
                             echo "Validation failed during dry-run deployment."
