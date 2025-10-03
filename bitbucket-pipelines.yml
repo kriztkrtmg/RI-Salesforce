@@ -137,9 +137,9 @@ pipelines:
                           echo Debug: sf project deploy start --target-org PR ${DEPLOY[@]}  -c --dry-run -w 30
                           command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run -w 30 2>&1)
                           echo "$command_output" > test_output1.txt
+                          cat test_output1.txt
                           if ! grep -iq "Status: Succeeded" test_output1.txt; then
-                            echo "Validation failed during dry-run deployment. Details:"
-                            cat test_output1.txt
+                            echo "Validation failed during dry-run deployment."
                             exit 1
                           fi
                           if grep -iq "This test is already in the execution queue." test_output1.txt; then
@@ -170,8 +170,9 @@ pipelines:
                                 # Validate changes in Val org using manifest
                                 command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run -w 30 2>&1)
                                 echo "$command_output" > test_output1.txt
+                                cat test_output1.txt
                                 if ! grep -iq "Status: Succeeded" test_output1.txt; then
-                                  echo "Validation failed during dry-run deployment. Details:"
+                                  echo "Validation failed during dry-run deployment."
                                   cat test_output1.txt
                                   exit 1
                                 fi
