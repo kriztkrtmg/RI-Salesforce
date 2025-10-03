@@ -135,6 +135,8 @@ pipelines:
                         if [ -f "manifest/no-test-flag.txt" ] || [ ! -f "manifest/changed-components.xml" ]; then
                           echo "✅ No tests needed. Skipping tests and validating deployment only."
                           # Still need to check if org is busy
+                          echo "Deploying with $DEPLOY"
+                          echo Debug: sf project deploy start --target-org PR $DEPLOY -c --dry-run -w 30
                           command_output=$(sf project deploy start --target-org PR $DEPLOY -c --dry-run -w 30 2>&1) || true
                           echo "$command_output" > test_output1.txt
                           if grep -iq "This test is already in the execution queue." test_output1.txt; then
