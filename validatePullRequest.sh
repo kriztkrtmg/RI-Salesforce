@@ -51,12 +51,14 @@ authenticate_and_run_tests() {
     chmod +x ./scripts/pipeline/cleanupOldFlows.sh
     ./scripts/pipeline/cleanupOldFlows.sh $targetAliasOrg
 
-    # Determine deployment source based on manifest
+    # Determine deployment method based on manifest
     if [ -f "manifest/changed-components.xml" ]; then
       DEPLOY_SOURCE="manifest/changed-components.xml"
+      DEPLOY="--manifest $DEPLOY_SOURCE --source-dir $FORCE_APP_PATH"
       echo "📦 Deploying specific components from manifest file"
     else
       DEPLOY_SOURCE="$FORCE_APP_PATH"
+      DEPLOY="-d $DEPLOY_SOURCE"
       echo "📦 Deploying all files (no manifest available)"
     fi
 
@@ -66,7 +68,7 @@ authenticate_and_run_tests() {
       touch "$deploy_output"
       chmod 666 "$deploy_output"
       echo "preserving the Deploy output from $targetAliasOrg into -> $deploy_output"
-      sf project deploy start --target-org $targetAliasOrg -d "$DEPLOY_SOURCE" -c --dry-run -w 60 > $deploy_output 2>&1
+      sf project deploy start --target-org $targetAliasOrg $DEPLOY -c --dry-run -w 60 > $deploy_output 2>&1
       EXIT_CODE=1
       if grep -iq "Status: Succeeded" $deploy_output; then
         echo "Deployment validation succeeded"
@@ -96,7 +98,7 @@ authenticate_and_run_tests() {
 
       #region Deploy only when successful
       echo "Start Deploying in $targetAliasOrg"
-      sf project deploy start --target-org $targetAliasOrg -d "$DEPLOY_SOURCE" -c --dry-run -w 60 > $deploy_output 2>&1
+      sf project deploy start --target-org $targetAliasOrg $DEPLOY -c --dry-run -w 60 > $deploy_output 2>&1
       # fail by default
       EXIT_CODE=1
       if grep -iq "Status: Succeeded" $deploy_output; then
