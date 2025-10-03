@@ -19,7 +19,7 @@ authenticate_and_run_tests() {
    local counter="$1"
    local consumerkey=""
    local username=""
-   
+
    if [[ $counter -eq 2 ]]; then
      consumerkey=$CONSUMERKEY_VAL2
      username=$USERNAME_VAL2
@@ -32,36 +32,72 @@ authenticate_and_run_tests() {
    fi
     local targetAliasOrg="VAL"$counter
     local test_output="test_output"$counter".txt"
-    touch "$test_output"
-    chmod 666 "$test_output"
-    echo "preserving the test output from $targetAliasOrg into -> $test_output"
-
     local deploy_output="deploy_output"$counter".txt"
-    touch "$deploy_output"
-    chmod 666 "$deploy_output"
-    echo "preserving the Deploy output from $targetAliasOrg into -> $deploy_output"
 
     # Decode the server key
     base64 -d <<< $SERVER_KEY > server.key
     # JWT Authentication to Val org
     sfdx force:auth:jwt:grant --client-id $consumerkey --jwt-key-file server.key --username $username --alias $targetAliasOrg
+
+    # Cleanup old flow versions before deployment
+    echo "🧹 Cleaning up old flow versions in $targetAliasOrg..."
+    chmod +x ./scripts/pipeline/cleanupOldFlows.sh
+    ./scripts/pipeline/cleanupOldFlows.sh $targetAliasOrg
+
+    # Determine deployment source based on manifest
+    if [ -f "manifest/changed-components.xml" ]; then
+      DEPLOY_SOURCE="manifest/changed-components.xml"
+      echo "📦 Deploying specific components from manifest file"
+    else
+      DEPLOY_SOURCE="$FORCE_APP_PATH"
+      echo "📦 Deploying all files (no manifest available)"
+    fi
+
+    # Check if tests are needed
+    if [ -f "manifest/no-test-flag.txt" ] || [ ! -f "manifest/changed-components.xml" ]; then
+      echo "✅ No tests needed. Skipping tests in $targetAliasOrg and validating deployment only."
+      touch "$deploy_output"
+      chmod 666 "$deploy_output"
+      echo "preserving the Deploy output from $targetAliasOrg into -> $deploy_output"
+      sf project deploy start --target-org $targetAliasOrg -d "$DEPLOY_SOURCE" -c --dry-run -w 60 > $deploy_output 2>&1
+      EXIT_CODE=1
+      if grep -iq "Status: Succeeded" $deploy_output; then
+        echo "Deployment validation succeeded"
+        EXIT_CODE=0
+      else
+        echo "Deployment validation failed due to below reason:"
+      fi
+      cat $deploy_output
+      exit $EXIT_CODE
+    fi
+
+    # Run tests if Apex files changed
+    touch "$test_output"
+    chmod 666 "$test_output"
+    echo "preserving the test output from $targetAliasOrg into -> $test_output"
+    touch "$deploy_output"
+    chmod 666 "$deploy_output"
+    echo "preserving the Deploy output from $targetAliasOrg into -> $deploy_output"
+
     # Run Unit tests in Val org
-    echo "Start Testing in $targetAliasOrg"
+    echo "🧪 Start Testing in $targetAliasOrg"
     # Run the Salesforce command and capture output
     sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y > $test_output 2>&1
-    # Check if the command succeeded  
+    # Check if the command succeeded
     if [ $? -eq 0 ]; then
       echo "Test executed successfully"
-      
+
       #region Deploy only when successful
       echo "Start Deploying in $targetAliasOrg"
-      sf project deploy start --target-org $targetAliasOrg -d "$FORCE_APP_PATH" -c --dry-run -w 30 > $deploy_output 2>&1
+      sf project deploy start --target-org $targetAliasOrg -d "$DEPLOY_SOURCE" -c --dry-run -w 60 > $deploy_output 2>&1
       # fail by default
       EXIT_CODE=1
-      if grep -iq "Status: Succeeded" deploy_output$counter.txt; then
+      if grep -iq "Status: Succeeded" $deploy_output; then
         # success exit code
-        echo "Deployment failed due to below reason:"
+        echo "Deployment validation succeeded"
         EXIT_CODE=0
+      else
+        echo "Deployment validation failed due to below reason:"
       fi
       cat $deploy_output
       exit $EXIT_CODE

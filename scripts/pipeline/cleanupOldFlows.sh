@@ -18,7 +18,7 @@ set -e
 #   ./cleanupOldFlows.sh DEVORG
 #
 # Features:
-#   - Reads flow names from manifest/changed-components.xml
+#   - Queries ALL flows in the target org
 #   - Keeps the most recent 25 versions of each flow by default
 #   - Only deletes inactive versions
 #   - Preserves active versions
@@ -30,7 +30,7 @@ set -e
 #
 # Notes:
 #   - Script will install required tools if not present
-#   - Skips cleanup if no flows found in manifest
+#   - Queries all flows in the target org
 #   - Logs all actions with timestamps
 # =============================================================================
 
@@ -38,7 +38,6 @@ set -e
 # CONFIGURATION
 # ============================
 KEEP_VERSIONS=25
-MANIFEST="./manifest/changed-components.xml"
 ORG_ALIAS=$1
 
 # ============================
@@ -83,31 +82,28 @@ fi
 
 log_info "Checking for old flow versions in $ORG_ALIAS..."
 
-if ! [ -f "$MANIFEST" ]; then
-    log_warning "Manifest file not present. Skipping flow cleanup."
-    exit 0
-fi
-
 log_info "📦 Installing required tools..."
 apt-get update > /dev/null
-apt-get install -y jq libxml2-utils > /dev/null
+apt-get install -y jq > /dev/null
 
-# Extract all flow names from the manifest
-flows=$(xmllint --xpath "//*[local-name()='types']/*[local-name()='name' and text()='Flow']/../*[local-name()='members']/text()" "$MANIFEST" 2>/dev/null | tr '\n' ' ')
+# First, get all flow definitions
+log_info "Getting all flow definitions..."
+flow_definitions=$(sf data query -q "SELECT Id, ApiName FROM FlowDefinitionView" --target-org "$ORG_ALIAS" --json)
 
-if [ -z "$flows" ]; then
-    log_success "No flows found in manifest. Nothing to clean up."
+if [ -z "$flow_definitions" ] || [ "$(echo "$flow_definitions" | jq -r '.result.totalSize')" -eq 0 ]; then
+    log_success "No flows found in org. Nothing to clean up."
     exit 0
 fi
 
-# Convert space-separated list to comma-separated, single-quoted for SOQL
-flow_list=$(printf "'%s'," $flows)
-flow_list=${flow_list%,}  # Remove trailing comma
+# Extract flow definition IDs
+flow_ids=$(echo "$flow_definitions" | jq -r '.result.records[].Id' | tr '\n' ',' | sed 's/,$//')
 
-# Query all versions for all flows in one go, filtering for inactive versions
+log_info "Found $(echo "$flow_definitions" | jq -r '.result.totalSize') flows. Checking versions..."
+
+# Query all flow versions for all flows, filtering for inactive versions
 result=$(sf data query -q "SELECT DurableId, Status, LastModifiedDate, FlowDefinitionView.ApiName \
     FROM FlowVersionView \
-    WHERE FlowDefinitionView.ApiName IN ($flow_list) \
+    WHERE FlowDefinitionViewId IN ($flow_ids) AND Status != 'Active' \
     ORDER BY LastModifiedDate ASC" \
     --target-org "$ORG_ALIAS" --json)
 
@@ -135,11 +131,11 @@ done < <(echo "$result" | jq -c '.result.records[]')
 for flow_name in "${!flow_versions[@]}"; do
     versions=(${flow_versions[$flow_name]})
     total_versions=${#versions[@]}
-    
+
     if [ "$total_versions" -gt "$KEEP_VERSIONS" ]; then
         delete_count=$(($total_versions - $KEEP_VERSIONS))
         log_warning "Deleting $delete_count old inactive versions of $flow_name..."
-        
+
         # Delete oldest versions first
         for ((i=0; i<delete_count; i++)); do
             sf data delete record --use-tooling-api --sobject Flow --record-id "${versions[$i]}" --target-org "$ORG_ALIAS" --json > /dev/null
