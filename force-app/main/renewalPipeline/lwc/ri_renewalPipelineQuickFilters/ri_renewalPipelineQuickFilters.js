@@ -1,16 +1,16 @@
 /**
  * @description       : Quick filters component for the Renewal Pipeline
  * @author            : Sumee
- * @group             : 
- * @last modified on  : 07-24-2025
- * @last modified by  : Sumee
+ * @group             :
+ * @last modified on  : 09-26-2025
+ * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track } from 'lwc';
 import { stageColors, tagColors, riskFlagColors, tierColors } from 'c/ri_renewalPipelineUtils';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RI_RenewalPipelineQuickFilters extends LightningElement {
-    @api 
+    @api
     get selectedQuickFilter() {
         return this._selectedFilters;
     }
@@ -201,14 +201,14 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         {
             label: 'Autopay',
             value: 'Autopay',
-            category: 'Paymode',
+            category: 'Pay Mode',
             color: stageColors['Renewal Prep'].bg,
             textColor: stageColors['Renewal Prep'].text
         },
         {
             label: 'Manual',
             value: 'Manual',
-            category: 'Paymode',
+            category: 'Pay Mode',
             color: stageColors['Policy Review'].bg,
             textColor: stageColors['Policy Review'].text
         }
@@ -222,8 +222,8 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             }
             groups[filter.category].push({
                 ...filter,
-                style: this._selectedFilters.includes(filter.value) 
-                    ? `background-color: ${filter.color}; color: ${filter.textColor || 'white'};` 
+                style: this._selectedFilters.includes(filter.value)
+                    ? `background-color: ${filter.color}; color: ${filter.textColor || 'white'};`
                     : ''
             });
         });
@@ -271,7 +271,7 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         if (newFilters.includes(selectedValue)) {
             // Check if this is a stage filter and if deselecting would leave no stage filters
             if (clickedFilter && clickedFilter.category === 'Stage') {
-                const currentStageFilters = newFilters.filter(filter => 
+                const currentStageFilters = newFilters.filter(filter =>
                     this.filters.find(f => f.value === filter && f.category === 'Stage')
                 );
                 // If this is the last stage filter, prevent deselection
@@ -311,7 +311,7 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             }, {});
 
         const quickFilterEvent = new CustomEvent('quickfilterchange', {
-            detail: { 
+            detail: {
                 filters: groupedSelectedFilters
             }
         });

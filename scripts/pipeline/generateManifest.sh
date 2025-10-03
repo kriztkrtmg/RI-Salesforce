@@ -4,27 +4,25 @@ set -e
 # =============================================================================
 # generateManifest.sh
 # =============================================================================
-# This script generates a manifest file for Salesforce deployment based on changed
-# files between source and destination branches or for all files in the project.
+# This script generates a manifest file for Salesforce deployment based on files
+# that need deployment, or for all files in the project when deploy_all is true.
 #
 # Usage:
-#   ./generateManifest.sh [source_branch] [destination_branch] [deploy_all]
+#   ./generateManifest.sh [deploy_all]
 #
 # Parameters:
-#   source_branch      - Source branch or commit to compare from
-#                        Can be a branch name, HEAD, HEAD^, or commit hash
-#   destination_branch - Destination branch or commit to compare to
 #   deploy_all         - Whether to deploy all files (true) or just changed ones (false)
 #
 # Examples:
-#   # Generate manifest for files changed between develop and feature branch
-#   ./generateManifest.sh develop feature-branch false
-#
-#   # Generate manifest for files changed in last commit
-#   ./generateManifest.sh HEAD^ HEAD false
+#   # Generate manifest for changed files from diffGenerator.sh output
+#   ./generateManifest.sh
 #
 #   # Generate manifest for all files in force-app/main
-#   ./generateManifest.sh HEAD HEAD true
+#   ./generateManifest.sh true
+#
+# Input:
+#   - manifest/changed-files-deploy.txt (created by diffGenerator.sh)
+#   - manifest/no-deployment-flag.txt (if no files need deployment)
 #
 # Output:
 #   - Creates manifest/changed-components.xml
@@ -32,10 +30,11 @@ set -e
 #   - Shows total count of files included
 #
 # Notes:
-#   - Requires git to be initialized in the repository
+#   - Requires diffGenerator.sh to run first (unless deploy_all=true)
 #   - Uses sf CLI for manifest generation
 #   - Creates temporary directory for processing changed files
 #   - Cleans up temporary files after completion
+#   - Skips manifest generation if no-deployment-flag.txt exists
 # =============================================================================
 
 # ============================
@@ -171,38 +170,38 @@ copy_file_to_temp() {
     local source_file="$1"
     local target_file="$2"
     local target_dir="$(dirname "$target_file")"
-         
+
     # Create target directory with verbose output
     if ! mkdir -p "$target_dir"; then
         log_error "Failed to create directory: $target_dir"
         return 1
     fi
-    
+
     # Set directory permissions with verbose output
     if ! chmod -R 755 "$target_dir"; then
         log_error "Failed to set permissions for directory: $target_dir"
         return 1
     fi
-    
+
     if [ -f "$source_file" ]; then
         # Copy file with verbose output
         if ! cp "$source_file" "$target_file"; then
             log_error "Failed to copy file: $source_file to $target_file"
             return 1
         fi
-        
+
         # Set file permissions with verbose output
         if ! chmod 644 "$target_file"; then
             log_error "Failed to set permissions for file: $target_file"
             return 1
         fi
-        
+
         # Verify the copy
         if [ ! -f "$target_file" ]; then
             log_error "Target file not found after copy: $target_file"
             return 1
         fi
-        
+
         return 0
     else
         log_error "Source file does not exist: $source_file"
@@ -238,17 +237,17 @@ get_deploy_flag() {
 # ============================
 
 # Handle parameters with defaults
-# Usage: ./generateManifest.sh [source_branch] [destination_branch] [deploy_all]
-# If not provided, will use Bitbucket variables and environment-specific deploy flags
-SOURCE_BRANCH="${1:-$BITBUCKET_PR_DESTINATION_BRANCH}"
-DEST_BRANCH="${2:-$BITBUCKET_BRANCH}"
-DEPLOY_ALL="${3:-$(get_deploy_flag "$DEST_BRANCH")}"
+# Usage: ./generateManifest.sh [deploy_all]
+# If not provided, will use environment-specific deploy flags
+DEPLOY_ALL="${1:-$(get_deploy_flag "$BITBUCKET_BRANCH")}"
 
 if [ "$DEPLOY_ALL" = "true" ]; then
     if [ -z "$(find "$FORCE_APP_PATH" -type f)" ]; then
         log_info "No files found in $FORCE_APP_PATH. Skipping manifest generation."
         log_success "No deployment needed."
-        exit $EXIT_NO_CHANGES
+        # Create a flag file to indicate no deployment needed
+        echo "NO_DEPLOYMENT_NEEDED" > "$MANIFEST_DIR/no-deployment-flag.txt"
+        exit 0
     fi
     log_info "Generating manifest for all files"
     sf project generate manifest --source-dir "$FORCE_APP_PATH" --output-dir "$MANIFEST_DIR" --name changed-components > /dev/null
@@ -268,50 +267,64 @@ fi
 # Create manifest directory
 mkdir -p "$MANIFEST_DIR"
 
-# Get source and destination branches
-SOURCE_BRANCH=$SOURCE_BRANCH
-DEST_BRANCH=$DEST_BRANCH
-
-if [ -z "$SOURCE_BRANCH" ] || [ -z "$DEST_BRANCH" ]; then
-    log_error "Source and destination branches are required"
-fi
-
-log_info "Finding changed files between $SOURCE_BRANCH and $DEST_BRANCH..."
-
-# Determine the correct ref for SOURCE_BRANCH
-if [[ "$SOURCE_BRANCH" =~ ^HEAD$ || "$SOURCE_BRANCH" =~ ^HEAD\^$ || "$SOURCE_BRANCH" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
-    SOURCE_REF="$SOURCE_BRANCH"
-else
-    SOURCE_REF="origin/$SOURCE_BRANCH"
-fi
-
-# Get list of changed files - use while loop to handle filenames with spaces
-CHANGED_FILES_ARRAY=()
-while IFS= read -r -d '' file; do
-    if [[ -n "$file" && -f "$file" ]]; then
-        CHANGED_FILES_ARRAY+=("$file")
+{
+    # Check if we should skip manifest generation
+    if [ -f "manifest/no-deployment-flag.txt" ]; then
+        log_info "No files need deployment. Skipping manifest generation."
+        exit 0
     fi
-done < <(git diff --name-only -z "$SOURCE_REF"..."$DEST_BRANCH" -- "$FORCE_APP_PATH")
+
+    # Check if we have the changed files list from diffGenerator.sh
+    if [ -f "manifest/changed-files-deploy.txt" ]; then
+        log_info "Reading changed files from diffGenerator.sh output..."
+        CHANGED_FILES_LIST=$(cat "manifest/changed-files-deploy.txt")
+
+        if [ -z "$CHANGED_FILES_LIST" ]; then
+            log_success "No files changed in $FORCE_APP_PATH directory. Deployment should be skipped."
+            echo "NO_DEPLOYMENT_NEEDED" > "$MANIFEST_DIR/no-deployment-flag.txt"
+            cleanup
+            exit 0
+        fi
+
+        # Convert space-separated string to array
+        CHANGED_FILES_ARRAY=()
+        for file in $CHANGED_FILES_LIST; do
+            if [[ -n "$file" && -f "$file" ]]; then
+                CHANGED_FILES_ARRAY+=("$file")
+            fi
+        done
+
+        if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
+            CHANGED_FILES_LINES=$(printf "%s\n" "${CHANGED_FILES_ARRAY[@]}")
+            log_info "Changed files to include in manifest:\n$CHANGED_FILES_LINES"
+        else
+            log_info "No eligible files found in diffGenerator output after validation."
+        fi
+    else
+        log_error "Changed files list not found. Make sure diffGenerator.sh runs before generateManifest.sh"
+        exit 1
+    fi
+}
 
 if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     # Print tree and count for changed files
     print_tree "${CHANGED_FILES_ARRAY[@]}"
     file_count=${#CHANGED_FILES_ARRAY[@]}
     log_info "Total files in original delta: $file_count"
-    
+
     # Create temporary directory for changed files
     log_info "Creating temporary directory: $TEMP_DIR"
     if ! mkdir -p "$TEMP_DIR"; then
         log_error "Failed to create temporary directory"
         exit 1
     fi
-    
+
     log_info "Setting temporary directory permissions"
     if ! chmod -R 755 "$TEMP_DIR"; then
         log_error "Failed to set temporary directory permissions"
         exit 1
     fi
-    
+
     # log_info "Starting to copy changed files to temporary directory"
     for file in "${CHANGED_FILES_ARRAY[@]}"; do
         if ! copy_file_to_temp "$file" "$TEMP_DIR/$file"; then
@@ -319,7 +332,7 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
             exit 1
         fi
     done
-    
+
     # Generate manifest from changed files
     log_info "Generating manifest for changed files"
     if ! sf project generate manifest --source-dir "$TEMP_DIR" --output-dir "$MANIFEST_DIR" --name changed-components > /dev/null; then
@@ -345,7 +358,7 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
                 log_success "Manifest updated for changed files with all ApexClasses/Triggers generated."
             else
                 log_error "Manifest file was not created!"
-            fi            
+            fi
         else
             log_error "Failed to add ApexClass/Trigger to manifest."
             exit 1
@@ -353,11 +366,13 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     else
         log_success "No ApexClasses or ApexTriggers found in changed files. Manifest for only the changed files generated."
     fi
-    
+
 else
     log_success "No files changed in $FORCE_APP_PATH directory. Deployment should be skipped."
+    # Create a flag file to indicate no deployment needed
+    echo "NO_DEPLOYMENT_NEEDED" > "$MANIFEST_DIR/no-deployment-flag.txt"
     cleanup # Ensure cleanup even if no changes
-    exit $EXIT_NO_CHANGES
+    exit 0
 fi
 
 # Final cleanup for the case where changes were found

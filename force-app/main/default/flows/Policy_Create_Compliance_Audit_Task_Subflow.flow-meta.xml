@@ -1,18 +1,17 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <decisions>
         <name>Check_for_Invalid_Policy_Types</name>
         <label>Check for Invalid Policy Types</label>
-        <locationX>380</locationX>
+        <locationX>347</locationX>
         <locationY>242</locationY>
         <defaultConnectorLabel>Invalid Policy Types</defaultConnectorLabel>
         <rules>
             <name>Valid_Policy_Types</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference
-				>Fetch_Record_Types_based_on_Policy_Type.Compliance_Task_RT_DeveloperName</leftValueReference>
+                <leftValueReference>Fetch_Record_Types_based_on_Policy_Type.Compliance_Task_RT_DeveloperName</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -27,8 +26,8 @@
     <decisions>
         <name>Check_if_Record_Type_is_present</name>
         <label>Check if Record Type is present</label>
-        <locationX>182</locationX>
-        <locationY>566</locationY>
+        <locationX>248</locationX>
+        <locationY>782</locationY>
         <defaultConnector>
             <targetReference>Compliance_Audit_Task</targetReference>
         </defaultConnector>
@@ -49,12 +48,33 @@
             <label>Record Type is present</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Existing_Compliance_task_present</name>
+        <label>Existing Compliance task present?</label>
+        <locationX>50</locationX>
+        <locationY>674</locationY>
+        <defaultConnector>
+            <targetReference>Check_if_Record_Type_is_present</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Check_for_existing_compliance_tasks</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <environments>Default</environments>
     <formulas>
         <name>Task_Subject_Default</name>
         <dataType>String</dataType>
-        <expression
-		>{!Task_Subject} &amp; &apos; - &apos; &amp; TEXT({!TriggeringPolicyRecord.VRNA__Policy_Type__c})</expression>
+        <expression>{!Task_Subject} &amp; &apos; - &apos; &amp; TEXT({!TriggeringPolicyRecord.VRNA__Policy_Type__c})</expression>
     </formulas>
     <formulas>
         <name>Today_Plus_15</name>
@@ -86,8 +106,8 @@
         <description>This is used to create the &quot;Compliance Audit&quot; Task</description>
         <name>Compliance_Audit_Task</name>
         <label>Compliance Audit Task</label>
-        <locationX>314</locationX>
-        <locationY>674</locationY>
+        <locationX>380</locationX>
+        <locationY>890</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -149,8 +169,8 @@
         <description>This is used to create the &quot;Compliance Audit&quot; Task</description>
         <name>Compliance_Audit_Task_with_Record_Type</name>
         <label>Compliance Audit Task with Record Type</label>
-        <locationX>50</locationX>
-        <locationY>674</locationY>
+        <locationX>116</locationX>
+        <locationY>890</locationY>
         <inputAssignments>
             <field>ActivityDate</field>
             <value>
@@ -215,15 +235,42 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
-        <description
-		>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
+        <name>Check_for_existing_compliance_tasks</name>
+        <label>Check for existing compliance tasks</label>
+        <locationX>50</locationX>
+        <locationY>566</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Existing_Compliance_task_present</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Subject</field>
+            <operator>Contains</operator>
+            <value>
+                <stringValue>Compliance</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>TriggeringPolicyRecord.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>This GET node will find the Compliance Team Queue to add the New Business tasks needed.</description>
         <name>Find_Compliance_Team_Queue</name>
         <label>Find Compliance Team Queue</label>
-        <locationX>182</locationX>
+        <locationX>50</locationX>
         <locationY>458</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Check_if_Record_Type_is_present</targetReference>
+            <targetReference>Check_for_existing_compliance_tasks</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -247,7 +294,7 @@
     <recordLookups>
         <name>Get_Compliance_Audit_Record_Type</name>
         <label>Get Compliance Audit Record Type</label>
-        <locationX>182</locationX>
+        <locationX>50</locationX>
         <locationY>350</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -258,8 +305,7 @@
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference
-				>Fetch_Record_Types_based_on_Policy_Type.Compliance_Task_RT_DeveloperName</elementReference>
+                <elementReference>Fetch_Record_Types_based_on_Policy_Type.Compliance_Task_RT_DeveloperName</elementReference>
             </value>
         </filters>
         <filters>
@@ -275,7 +321,7 @@
     </recordLookups>
     <runInMode>SystemModeWithoutSharing</runInMode>
     <start>
-        <locationX>254</locationX>
+        <locationX>221</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Fetch_Record_Types_based_on_Policy_Type</targetReference>
@@ -285,7 +331,7 @@
     <subflows>
         <name>Fetch_Record_Types_based_on_Policy_Type</name>
         <label>Fetch Record Types based on Policy Type</label>
-        <locationX>380</locationX>
+        <locationX>347</locationX>
         <locationY>134</locationY>
         <connector>
             <targetReference>Check_for_Invalid_Policy_Types</targetReference>
