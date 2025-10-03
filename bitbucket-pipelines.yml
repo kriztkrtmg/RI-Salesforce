@@ -123,21 +123,19 @@ pipelines:
 
                         # Determine deployment method based on manifest and repo variable
                         if [ -f "manifest/changed-components.xml" ] && [ "$DEPLOY_ALL_FILES_PR" != "true" ]; then
-                          DEPLOY_SOURCE="manifest/changed-components.xml"
-                          DEPLOY=(--manifest $DEPLOY_SOURCE)
+                          DEPLOY=(--manifest manifest/changed-components.xml)
                           echo "📦 Deploying specific components from manifest file"
                         else
-                          DEPLOY_SOURCE="force-app/main"
-                          DEPLOY=(-d $DEPLOY_SOURCE)
+                          DEPLOY=(-d force-app/main)
                           echo "📦 Deploying all files (DEPLOY_ALL_FILES_PR=true or no manifest)"
                         fi
                         # Check if tests are needed
                         if [ -f "manifest/no-test-flag.txt" ] || [ ! -f "manifest/changed-components.xml" ]; then
                           echo "✅ No tests needed. Skipping tests and validating deployment only."
                           # Still need to check if org is busy
-                          echo "Deploying with $DEPLOY"
-                          echo Debug: sf project deploy start --target-org PR $DEPLOY -c --dry-run -w 30
-                          command_output=$(sf project deploy start --target-org PR $DEPLOY -c --dry-run -w 30 2>&1) || true
+                          echo "Deploying with ${DEPLOY[@]}"
+                          echo Debug: sf project deploy start --target-org PR ${DEPLOY[@]}  -c --dry-run -w 30
+                          command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run -w 30 2>&1) || true
                           echo "$command_output" > test_output1.txt
                           if grep -iq "This test is already in the execution queue." test_output1.txt; then
                             echo "Validation Org is busy with userName $USERNAME_VAL"
@@ -165,7 +163,7 @@ pipelines:
                             else
                                 cat test_output1.txt
                                 # Validate changes in Val org using manifest
-                                sf project deploy start --target-org PR $DEPLOY -c --dry-run -w 30
+                                sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run -w 30
                             fi
                           fi
                         fi
@@ -206,7 +204,7 @@ pipelines:
                           # JWT Authentication to Dev org
                           sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
                           # Deploy changes in Dev org
-                          sf project deploy start --target-org DEVORG $DEPLOY -c -w 90
+                          sf project deploy start --target-org DEVORG ${DEPLOY[@]} -c -w 90
                         fi
         qa:
             # - step: *pmd-check
@@ -246,7 +244,7 @@ pipelines:
                             # JWT Authentication to QA Environment
                             sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
                             # Deploy changes in QA org without tests
-                            sf project deploy start --target-org QA --ignore-conflicts $DEPLOY -w 90
+                            sf project deploy start --target-org QA --ignore-conflicts ${DEPLOY[@]} -w 90
                           else
                             echo "🧪 Tests needed. Running tests before deployment."
                             # Extract server key
@@ -255,7 +253,7 @@ pipelines:
                             # JWT Authentication to QA Environment
                             sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
                             # Deploy changes in QA org with tests
-                            sf project deploy start --target-org QA -l RunLocalTests --ignore-conflicts $DEPLOY -w 90
+                            sf project deploy start --target-org QA -l RunLocalTests --ignore-conflicts ${DEPLOY[@]}  -w 90
                           fi
                         fi
         uat:
@@ -295,7 +293,7 @@ pipelines:
                             # JWT Authentication to UAT Environment
                             sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
                             # Deploy changes in UAT org without tests
-                            sf project deploy start --target-org UAT --ignore-conflicts $DEPLOY -w 90
+                            sf project deploy start --target-org UAT --ignore-conflicts ${DEPLOY[@]}  -w 90
                           else
                             echo "🧪 Tests needed. Running tests before deployment."
                             # Extract server key
@@ -304,7 +302,7 @@ pipelines:
                             # JWT Authentication to UAT Environment
                             sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
                             # Deploy changes in UAT org with tests
-                            sf project deploy start --target-org UAT -l RunLocalTests --ignore-conflicts $DEPLOY -w 90
+                            sf project deploy start --target-org UAT -l RunLocalTests --ignore-conflicts ${DEPLOY[@]}  -w 90
                           fi
                         fi
 

@@ -68,7 +68,7 @@ authenticate_and_run_tests() {
       touch "$deploy_output"
       chmod 666 "$deploy_output"
       echo "preserving the Deploy output from $targetAliasOrg into -> $deploy_output"
-      sf project deploy start --target-org $targetAliasOrg $DEPLOY -c --dry-run -w 60 > $deploy_output 2>&1
+      sf project deploy start --target-org $targetAliasOrg ${DEPLOY[@]} -c --dry-run -w 60 > $deploy_output 2>&1
       EXIT_CODE=1
       if grep -iq "Status: Succeeded" $deploy_output; then
         echo "Deployment validation succeeded"
@@ -98,7 +98,7 @@ authenticate_and_run_tests() {
 
       #region Deploy only when successful
       echo "Start Deploying in $targetAliasOrg"
-      sf project deploy start --target-org $targetAliasOrg $DEPLOY -c --dry-run -w 60 > $deploy_output 2>&1
+      sf project deploy start --target-org $targetAliasOrg ${DEPLOY[@]} -c --dry-run -w 60 > $deploy_output 2>&1
       # fail by default
       EXIT_CODE=1
       if grep -iq "Status: Succeeded" $deploy_output; then
