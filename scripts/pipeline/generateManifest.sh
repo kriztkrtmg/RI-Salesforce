@@ -100,7 +100,7 @@ cleanup() {
 
 print_tree() {
     local files=("$@")
-    echo -e "\n${BOLD}Changed Files Structure:${NC}"
+    log_info "Changed Files Structure:"
     echo "└── force-app/main"
 
     # Remove the force-app/main/ prefix and sort
@@ -295,10 +295,9 @@ mkdir -p "$MANIFEST_DIR"
         done
 
         if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
-            CHANGED_FILES_LINES=$(printf "%s\n" "${CHANGED_FILES_ARRAY[@]}")
-            log_info "Changed files to include in manifest:\n$CHANGED_FILES_LINES"
+            log_info "Files found to be included in the manifest."
         else
-            log_info "No eligible files found in diffGenerator output after validation."
+            log_success "No eligible files found in diffGenerator output after validation."
         fi
     else
         log_error "Changed files list not found. Make sure diffGenerator.sh runs before generateManifest.sh"
@@ -340,8 +339,8 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
         exit 1
     fi
 
-    log_info "Manifest file contents:"
-    cat "$MANIFEST_FILE"
+    # log_info "Manifest file contents:"
+    # cat "$MANIFEST_FILE"
 
     # Check if the generated manifest includes ApexClass or ApexTrigger
     apex_or_trigger_found=false
@@ -366,6 +365,8 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     else
         log_success "No ApexClasses or ApexTriggers found in changed files. Manifest for only the changed files generated."
     fi
+    log_info "Manifest file contents:"
+    cat "$MANIFEST_FILE"
 
 else
     log_success "No files changed in $FORCE_APP_PATH directory. Deployment should be skipped."

@@ -90,7 +90,7 @@ definitions:
                     fi
                     echo "🧹 Cleaning up old flow versions..."
                     chmod +x ./scripts/pipeline/cleanupOldFlows.sh
-                    # This step will be called with org alias in deployment steps
+                    ./scripts/pipeline/cleanupOldFlows.sh $BITBUCKET_BRANCH
 
 pipelines:
     pull-requests:
@@ -166,24 +166,23 @@ pipelines:
                             ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
                           else
                             if grep -iq "Outcome.*Failed" test_output1.txt; then
-                                echo "Validation Failed in Org with userName $USERNAME_VAL with failed reason"
+                                echo "❌ Tests failed in $USERNAME_VAL. Details:"
                                 cat test_output1.txt
                                 exit 1
                             else
-                                cat test_output1.txt
+                                echo "✅ Tests passed in $USERNAME_VAL"
                                 # Validate changes in Val org using manifest
                                 set +e
                                 command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run -w 30 2>&1)
                                 exit_code=$?
-                                echo "Deployment Status: $exit_code"
                                 set -e
                                 if [ $exit_code -ne 0 ]; then
-                                  echo "❌ Deployment failed with exit code: $exit_code"
+                                  echo "❌ Deployment validation failed with exit code: $exit_code"
+                                  echo "$command_output" > test_output1.txt
                                   cat test_output1.txt
                                   exit 1
                                 fi
-                                cat test_output1.txt
-                                echo -e "✅ Deployment Succeeded"
+                                echo "✅ Deployment validation succeeded"
                             fi
                           fi
                         fi
