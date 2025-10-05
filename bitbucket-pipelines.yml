@@ -90,8 +90,7 @@ definitions:
                     fi
                     echo "🧹 Cleaning up old flow versions..."
                     chmod +x ./scripts/pipeline/cleanupOldFlows.sh
-                    ./scripts/pipeline/cleanupOldFlows.sh $ORG_ALIAS
-                    # This step will be called with org alias in deployment steps
+                    ./scripts/pipeline/cleanupOldFlows.sh $BITBUCKET_BRANCH
 
 pipelines:
     pull-requests:

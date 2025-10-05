@@ -8,14 +8,14 @@ set -e
 # It keeps a specified number of most recent versions and deletes older ones.
 #
 # Usage:
-#   ./cleanupOldFlows.sh <org_alias>
+#   ./cleanupOldFlows.sh <branch>
 #
 # Parameters:
-#   org_alias    - The alias of the target org (e.g., DEVORG, QA, UAT)
+#   branch       - The branch name (e.g., develop, qa, uat, or PR branch)
 #
 # Examples:
-#   # Clean up old flow versions in DEV org
-#   ./cleanupOldFlows.sh DEVORG
+#   # Clean up old flow versions based on branch
+#   ./cleanupOldFlows.sh develop
 #
 # Features:
 #   - Queries ALL flows in the target org
@@ -38,7 +38,23 @@ set -e
 # CONFIGURATION
 # ============================
 KEEP_VERSIONS=25
-ORG_ALIAS=$1
+BRANCH=$1
+
+# Map branch to org alias
+case "$BRANCH" in
+    "develop")
+        ORG_ALIAS="DEVORG"
+        ;;
+    "qa")
+        ORG_ALIAS="QA"
+        ;;
+    "uat")
+        ORG_ALIAS="UAT"
+        ;;
+    *)
+        ORG_ALIAS="PR"
+        ;;
+esac
 
 # ============================
 # COLOR LOGGING
@@ -75,12 +91,34 @@ log_error() {
 # ============================
 # MAIN LOGIC
 # ============================
-if [ -z "$ORG_ALIAS" ]; then
-    log_error "Organization alias is required. Please provide an alias as an argument."
+if [ -z "$BRANCH" ]; then
+    log_error "Branch is required. Usage: $0 <branch>"
     exit 1
 fi
 
 log_info "Checking for old flow versions in $ORG_ALIAS..."
+
+# Extract server key for authentication
+log_info "🔑 Extracting server key..."
+base64 -d <<< $SERVER_KEY > server.key
+chmod 600 server.key
+
+# Authenticate to the org based on branch
+log_info "🔐 Authenticating to $ORG_ALIAS..."
+case "$BRANCH" in
+    "develop")
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias $ORG_ALIAS
+        ;;
+    "qa")
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias $ORG_ALIAS
+        ;;
+    "uat")
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias $ORG_ALIAS
+        ;;
+    *)
+        sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias $ORG_ALIAS
+        ;;
+esac
 
 log_info "📦 Installing required tools..."
 apt-get update > /dev/null
