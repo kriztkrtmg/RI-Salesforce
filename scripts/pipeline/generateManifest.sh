@@ -339,9 +339,6 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
         exit 1
     fi
 
-    # log_info "Manifest file contents:"
-    # cat "$MANIFEST_FILE"
-
     # Check if the generated manifest includes ApexClass or ApexTrigger
     apex_or_trigger_found=false
     for file in "${CHANGED_FILES_ARRAY[@]}"; do

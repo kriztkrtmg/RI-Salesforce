@@ -173,7 +173,7 @@ pipelines:
                                 echo "✅ Tests passed in $USERNAME_VAL"
                                 # Validate changes in Val org using manifest
                                 set +e
-                                command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run -w 30 2>&1)
+                                command_output=$(sf project deploy start --target-org PR ${DEPLOY[@]} -c --dry-run --ignore-conflicts -w 30 2>&1)
                                 exit_code=$?
                                 set -e
                                 if [ $exit_code -ne 0 ]; then
