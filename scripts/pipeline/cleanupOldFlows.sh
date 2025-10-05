@@ -134,23 +134,31 @@ if [ -z "$flow_definitions" ] || [ "$(echo "$flow_definitions" | jq -r '.result.
 fi
 
 # Extract flow definition IDs
-flow_ids=$(echo "$flow_definitions" | jq -r '.result.records[].Id' | tr '\n' ',' | sed 's/,$//')
+flow_ids=$(echo "$flow_definitions" | jq -r '.result.records[].Id' | sed "s/^/'/; s/$/'/" | tr '\n' ',' | sed 's/,$//')
 
 log_info "Found $(echo "$flow_definitions" | jq -r '.result.totalSize') flows. Checking versions..."
 
 # Query all flow versions for all flows, filtering for inactive versions
-result=$(sf data query -q "SELECT DurableId, Status, LastModifiedDate, FlowDefinitionView.ApiName \
+result=$(timeout 300 sf data query -q "SELECT DurableId, Status, LastModifiedDate, FlowDefinitionView.ApiName \
     FROM FlowVersionView \
     WHERE FlowDefinitionViewId IN ($flow_ids) AND Status != 'Active' \
     ORDER BY LastModifiedDate ASC" \
-    --target-org "$ORG_ALIAS" --json)
+    --target-org "$ORG_ALIAS" --json 2>&1)
+
+if [ $? -eq 124 ]; then
+    log_error "Query timed out after 5 minutes. Too many flows to process."
+    exit 1
+fi
+
+log_info "Query completed. Checking results..."
 
 # Check if result is empty
 if [ -z "$result" ]; then
     log_success "No inactive flow versions found. Nothing to clean up."
     exit 0
 else
-    log_info "Found $(echo "$result" | jq -r '.result.totalSize') flow versions to inspect."
+    flow_version_count=$(echo "$result" | jq -r '.result.totalSize')
+    log_info "Found $flow_version_count flow versions to inspect."
 fi
 
 # Group versions by flow name
