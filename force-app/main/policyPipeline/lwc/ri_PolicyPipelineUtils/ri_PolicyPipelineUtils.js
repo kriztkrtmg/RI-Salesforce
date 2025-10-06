@@ -5,7 +5,8 @@ export const tagColors = {
 	"Cross-sell": { bg: '#e1bee7', text: '#7b1fa2' },
 	"Follow-up": { bg: '#fff9c4', text: '#f57f17' },
 	"Late": { bg: '#ffcdd2', text: '#c62828' },
-	"Win-back": { bg: '#bbdefb', text: '#1976d2' }
+	"Win-back": { bg: '#bbdefb', text: '#1976d2' },
+	"Recently Sold": { bg: '#d4edda', text: '#155724' }
 };
 
 export const statusColors = {
