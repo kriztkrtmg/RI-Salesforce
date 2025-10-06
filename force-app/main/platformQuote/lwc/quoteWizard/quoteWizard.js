@@ -273,9 +273,7 @@ export default class QuoteWizard extends LightningElement {
 
         //signifies end of categories/headers.
         if(nextQuestionCategoryIndex === questionCategories.length) {
-            if(!(await this.validateAndProcessErrorMessage(eventPayload))){
-                this._submitQuote(eventPayload.answeredQuestions);
-            }
+            this._submitQuote(eventPayload.answeredQuestions);
             return;
         }else if(nextQuestionCategoryIndex === -1) {//Signifying start of categories/headers
             //Go back to carrier Select
@@ -310,17 +308,12 @@ export default class QuoteWizard extends LightningElement {
     async validateOrProceedToNextCategory(eventPayload, nextQuestionCategoryIndex, categoryModifier, questionCategories) {
         this.bufferLoading = true;
         try {
-                // Validate answers and if there are error the control flow gets stopped.
-                if (await this.validateAndProcessErrorMessage(eventPayload)) {
-                    return;
-                }else{
-                    // Proceed to the next category or create assets
-                    await this.handleNextCategoryOrCreateAssets(
-                        eventPayload,
-                        nextQuestionCategoryIndex, 
-                        categoryModifier, 
-                        questionCategories);
-                }
+            // Proceed to the next category or create assets
+            await this.handleNextCategoryOrCreateAssets(
+                eventPayload,
+                nextQuestionCategoryIndex, 
+                categoryModifier, 
+                questionCategories);
         }catch (error) {
             console.error('Exception while validating and processing:', error.message);
             this._showError('Validation Error', error.message, 'error');
@@ -331,69 +324,6 @@ export default class QuoteWizard extends LightningElement {
     }
 
 
-    /**
-     * Validates the answers provided by the user for the current question category.
-     * Sends the answers to an Apex method for validation and processes the returned validation data.
-     * If validation errors are found, handles the errors and returns true.
-     * If no errors are found, returns false.
-     * In case of an exception during validation, logs the error and displays a validation error message.
-     *
-     * @param {Object} eventPayload - The event payload containing answered questions.
-     * @returns {Promise<boolean>} - A promise that resolves to true if validation errors exist, otherwise false.
-     */
-
-    async validateAndProcessErrorMessage(eventPayload) {
-        this.bufferLoading = true;
-        try {
-            console.log('Validating questionAnswers.length:', eventPayload.answeredQuestions.length);
-            // Validate answers using Apex
-            const validationData = await validateAnswers({
-                quoteRequestId: this.quoteRequestId,
-                category: this.currentQuestionCategory.apiName,
-                questionsWithAnswer: eventPayload.answeredQuestions
-            });
-
-            if (validationData?.length > 0) {
-                // Handle validation errors and returns true to indicate there is error
-                this.handleValidationErrors(validationData);
-                return true;
-            }else {
-                //returns false to indicate there is no error
-                return false;
-            }
-
-        } catch (error) {
-            console.error('Exception while validating answers:', error.message);
-            this._showError('Validation Error', error.message, 'error');
-        } finally {
-            this.bufferLoading = false;
-        }
-    }
-
-
-    /**
-     * Handles validation errors by processing and sorting the questions with errors.
-     * Sets the {@link categoriesQuestions} and {@link showQuestions} properties.
-     * If the validation data is not an array, logs an error.
-     * @param {Array<RI_QuestionWrapper>} validationData - The array of question wrappers with validation errors.
-     * @returns {void}
-     */
-    handleValidationErrors(validationData) {
-        if (Array.isArray(validationData) && validationData.length > 0) {
-            // Process and sort questions
-            const questions = validationData.map(questionWrapper => {
-                configureQuestion(questionWrapper);
-                return questionWrapper;
-            }).sort((a, b) => a.questionDisplayOrder - b.questionDisplayOrder);
-
-            this.categoriesQuestions = [...questions];
-            this.showQuestions = true;
-            return;
-
-        } else {
-            console.error('Validation data is not an array:', validationData);
-        }
-    }
 
 
     /**
@@ -546,18 +476,29 @@ export default class QuoteWizard extends LightningElement {
         //Scroll up first
         const topDiv = this.template.querySelector(".header-tag");
         topDiv.scrollIntoView({behavior: "smooth", block: "center", inline: "nearest"});
+        
+        console.log('DEBUG _saveAndGetCategoryQuestions - Category:', this.currentQuestionCategory.apiName);
+        console.log('DEBUG _saveAndGetCategoryQuestions - QuestionAnswers:', questionAnswers);
+        
         saveAndGetQuestionsForCategory({
             quoteRequestId: this._quoteRequestId,
             category: this.currentQuestionCategory.apiName,
             questions: questionAnswers,
         })
             .then(questionWrappers => {
+                console.log('DEBUG _saveAndGetCategoryQuestions - Raw questionWrappers from Apex:', questionWrappers);
+                
                 let questions = [];
                 for (let questionWrapper of [...questionWrappers]) {
+                    console.log('DEBUG _saveAndGetCategoryQuestions - Processing question:', questionWrapper.questionId, 'Answer:', questionWrapper.answer);
                     configureQuestion(questionWrapper);
                     questions.push(questionWrapper);
                 }
                 questions.sort((a, b) => a.questionDisplayOrder - b.questionDisplayOrder);
+                
+                console.log('DEBUG _saveAndGetCategoryQuestions - Final questions array:', questions);
+                console.log('DEBUG _saveAndGetCategoryQuestions - Looking for SAGEPL0069:', questions.find(q => q.questionId === 'SAGEPL0069'));
+                
                 this.categoriesQuestions = [...questions];
                 this.bufferLoading = false;
                 this.showQuestions = true;
