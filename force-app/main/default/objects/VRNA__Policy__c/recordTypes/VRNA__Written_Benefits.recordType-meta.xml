@@ -1450,6 +1450,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>All Coverage Insurance Solutions, Inc.</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>All-Star Insurance</fullName>
             <default>false</default>
         </values>
@@ -1494,27 +1498,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>JTB INSURANCE SERVICES LLC</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Lawrence Golden Agency</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Nic Schwarz</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Pari Business Group</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Torch Insurance Group</fullName>
-            <default>false</default>
-        </values>
-        <values>
             <fullName>HIG Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hello Insurance LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1530,6 +1518,18 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>JTB INSURANCE SERVICES LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lauderdale Lakes</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lawrence Golden Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Leon Insurance</fullName>
             <default>false</default>
         </values>
@@ -1542,6 +1542,14 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Nic Schwarz</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pari Business Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Peacock Insurance Agency</fullName>
             <default>false</default>
         </values>
@@ -1550,7 +1558,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Lauderdale Lakes</fullName>
+            <fullName>RLP Insurance Inc</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1562,11 +1570,11 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Windi Attales</fullName>
+            <fullName>Torch Insurance Group</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Hello Insurance LLC</fullName>
+            <fullName>Windi Attales</fullName>
             <default>false</default>
         </values>
     </picklistValues>

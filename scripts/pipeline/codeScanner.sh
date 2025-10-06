@@ -3,23 +3,26 @@
 # =============================================================================
 # codeScanner.sh
 # =============================================================================
-# This script runs the Salesforce Code Scanner on specified files and formats
-# the output in a readable, color-coded format. It can scan either all files
-# or just the files changed in a pull request.
+# This script runs the Salesforce Code Scanner on files that need code quality
+# scanning and formats the output in a readable, color-coded format.
 #
 # Usage:
 #   ./codeScanner.sh [file_list]
 #
 # Parameters:
 #   file_list        - Optional. Space-separated list of files to scan.
-#                      If not provided, scans files changed in the PR.
+#                      If not provided, reads files from diffGenerator.sh output.
 #
 # Examples:
-#   # Scan all files changed in the PR
+#   # Scan files from diffGenerator.sh output
 #   ./codeScanner.sh
 #
-#   # Scan specific files
+#   # Scan specific files (override)
 #   ./codeScanner.sh "force-app/main/classes/*.cls force-app/main/lwc/*.js"
+#
+# Input:
+#   - manifest/changed-files-scan.txt (created by diffGenerator.sh)
+#   - manifest/no-scan-flag.txt (if no files need scanning)
 #
 # Output:
 #   - Generates scanner-results.json with raw scan results
@@ -33,6 +36,7 @@
 #   - Requires sf CLI with scanner plugin installed
 #   - Uses jq for JSON processing
 #   - Color-coded output for better readability
+#   - Skips scanning if no-scan-flag.txt exists
 # =============================================================================
 
 # SF Scanner Results Parser
@@ -40,7 +44,7 @@
 
 # Color codes
 RED='\033[0;31m'        # High/Error
-YELLOW='\033[0;33m'     # Medium/Warning  
+YELLOW='\033[0;33m'     # Medium/Warning
 BLUE='\033[0;34m'       # Low/Info
 GREEN='\033[0;32m'      # Success
 PURPLE='\033[0;35m'     # Security
@@ -75,29 +79,50 @@ if [ "$RUN_SCAN" = "false" ]; then
     exit 0
 fi
 
-# If a path or file list is provided as the first argument, use it for CHANGED_FILES
+# If a path or file list is provided as the first argument, use it for CHANGED_FILES (override)
 if [ -n "$1" ]; then
     CHANGED_FILES="$1"
 else
-    # Get changed files in the PR
-    git fetch origin $BITBUCKET_PR_DESTINATION_BRANCH > /dev/null 2>&1
-    CHANGED_FILES=$(git diff --name-only origin/$BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
+    # Check if we should skip scanning
+    if [ -f "manifest/no-scan-flag.txt" ]; then
+        echo -e "${GREEN}No files need scanning. Skipping scan.${NC}"
+        exit 0
+    fi
+
+    # Check if we have the changed files list from diffGenerator.sh
+    if [ -f "manifest/changed-files-scan.txt" ]; then
+        CHANGED_FILES=$(cat "manifest/changed-files-scan.txt")
+    else
+        log_error "Changed files list not found. Make sure diffGenerator.sh runs before codeScanner.sh"
+        exit 1
+    fi
 fi
 
 if [ -z "$CHANGED_FILES" ]; then
     echo -e "${GREEN}No Apex or LWC files changed in this PR. Skipping scan.${NC}"
+    # Create flag file to indicate no deployment needed
+    mkdir -p manifest
+    echo "NO_DEPLOYMENT_NEEDED" > "manifest/no-deployment-flag.txt"
+    chmod 644 "manifest/no-deployment-flag.txt"
     exit 0
 fi
 
 echo -e "${BLUE}🔍 Running Salesforce Code Scanner on changed files:${NC}"
-echo "$CHANGED_FILES"
+CHANGED_FILES_LINES=$(echo "$CHANGED_FILES" | tr ' ' '\n' | sed '/^$/d')
+echo -e "${BLUE}${CHANGED_FILES_LINES}${NC}"
 
 # Check if the sfdx-scanner plugin is installed
 if ! sf plugins inspect @salesforce/sfdx-scanner > /dev/null 2>&1; then
   sf plugins install @salesforce/sfdx-scanner > /dev/null 2>&1
 fi
 
-sf scanner run --target $CHANGED_FILES --format json --outfile "$SCAN_OUTPUT" > /dev/null 2>&1
+sf scanner run --target $CHANGED_FILES \
+--engine=pmd \
+--engine=pmd-appexchange \
+--engine=retire-js \
+--engine=cpd \
+--engine=eslint-lwc \
+--format json --outfile "$SCAN_OUTPUT" > /dev/null 2>&1
 
 # Check if scan succeeded and file exists
 if [ ! -f "$SCAN_OUTPUT" ]; then
@@ -263,7 +288,7 @@ echo -e "${WHITE}● OTHER${NC}          | Best practices and other issues"
 
 # echo -e "\n${WHITE}${BOLD}CATEGORIES:${NC}"
 # echo -e "${PURPLE}● Security${NC}       | Security-related issues"
-# echo -e "${CYAN}● Performance${NC}    | Performance optimization opportunities"  
+# echo -e "${CYAN}● Performance${NC}    | Performance optimization opportunities"
 # echo -e "${BLUE}● Design${NC}         | Code design and architecture"
 # echo -e "${GREEN}● Best Practices${NC} | Salesforce best practices"
 # echo -e "${YELLOW}● Code Style${NC}     | Code formatting and style"

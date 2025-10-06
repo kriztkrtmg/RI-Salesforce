@@ -145,8 +145,11 @@
                                                                     <span
                                                                         class="policy-record-type"
                                                                     >
-                                                                        <template if:true={policy.RecordType.Name}>{policy.RecordType.Name}</template>
-                                                                        <template if:false={policy.RecordType.Name}>-</template>
+                                                                        <template if:true={policy.RecordType}>
+                                                                            <template if:true={policy.RecordType.Name}>{policy.RecordType.Name}</template>
+                                                                            <template if:false={policy.RecordType.Name}>-</template>
+                                                                        </template>
+                                                                        <template if:false={policy.RecordType}>-</template>
                                                                     </span>
                                                                     <span class="policy-status">
                                                                         <template if:true={policy.VRNA__Status__c}>{policy.VRNA__Status__c}</template>

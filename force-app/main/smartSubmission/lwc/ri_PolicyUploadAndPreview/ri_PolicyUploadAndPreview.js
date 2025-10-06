@@ -23,6 +23,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
     @track baseUrl = null;
     @track _previewInitialized = false; // Flag to track if preview has been initialized
     @track analysisCountdown = 0; // Countdown timer for analysis
+    @track parsingError = null; // Track parsing errors
     
     /**
      * Initialize component when connected to DOM
@@ -113,6 +114,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             this.hasFile = true;
             this.isProcessed = true;
             this._previewInitialized = false; // Reset flag for new upload
+            this.parsingError = null; // Clear any previous parsing errors
             
             // Try to initialize preview immediately
             this.initializeChildPreview();
@@ -185,6 +187,9 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
      */
     async processFileAsync() {
         try {
+            // Set parsing state and wait 10 seconds before calling the result endpoint
+            this.isParsing = true;
+            this.isProcessing = true;
             const token = await getBearerToken();
             
             // Yield control to browser
@@ -199,35 +204,28 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             
             const formData = new FormData();
 
-            const byteCharacters = atob(fileContent);
-            const byteArrays = [];
-            for (let i = 0; i < byteCharacters.length; i++) {
-                byteArrays.push(byteCharacters.charCodeAt(i));
+            // More efficient base64 to blob conversion
+            const binaryString = atob(fileContent);
+            const bytes = new Uint8Array(binaryString.length);
+            for (let i = 0; i < binaryString.length; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
             }
 
-            const blob = new Blob([new Uint8Array(byteArrays)], { type: this.fileMeta.type });
+            const blob = new Blob([bytes], { type: this.fileMeta.type });
             const nativeFile = new File([blob], this.fileMeta.name, { type: this.fileMeta.type });
 
             formData.append('files', nativeFile);
             formData.append('doc_type', 'POLICY_DOC');
             formData.append('user', token);
 
-            // Yield control to browser before making the API call
-            await new Promise(resolve => setTimeout(resolve, 0));
-
-            // Call analyze endpoint using Promise to avoid blocking
-            const analyzePromise = fetch(this.constructApiUrl('api/v1/docuparser/analyze'), {
+            // Make the API call
+            const response = await fetch(this.constructApiUrl('api/v1/docuparser/analyze'), {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`
                 },
                 body: formData
             });
-
-            // Use setTimeout to yield control back to the browser
-            await new Promise(resolve => setTimeout(resolve, 0));
-            
-            const response = await analyzePromise;
 
             if (!response.ok) {
                 const errorText = await response.text();
@@ -243,13 +241,23 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
             }
             
             const resultPayload = result.data[0].result_id;
-
-            // Set parsing state and wait 10 seconds before calling the result endpoint
-            this.isParsing = true;
-            this.isProcessing = true;
+            
+            // Get file size from base64 data to calculate appropriate timeout
+            let timeoutMs = 45000; // Default 45 seconds
+            let countdownSeconds = 45;
+            
+            try {
+                // Calculate file size from base64 data (base64 is ~33% larger than original)
+                const base64Length = this.base64Data ? this.base64Data.length : 0;
+                const fileSize = Math.round((base64Length * 3) / 4); // Convert base64 to original file size
+                timeoutMs = this.calculateTimeoutByFileSize(fileSize);
+                countdownSeconds = Math.round(timeoutMs / 1000);
+            } catch (error) {
+                console.warn('Could not calculate file size from base64, using default timeout:', error);
+            }
             
             // Start countdown to show progress
-            this.startAnalysisCountdown();
+            this.startAnalysisCountdown(countdownSeconds);
             
             // Use setTimeout instead of await to avoid blocking the UI
             setTimeout(async () => {
@@ -257,20 +265,22 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
                     await this.callResultEndpoint(resultPayload, token);
                 } catch (error) {
                     console.error('Error in result endpoint call:', error);
-                    this.showToast('Error', 'Failed to get analysis results: ' + error.message, 'error');
+                    this.showToast('Error', 'Parsing document is currently unavailable. Please try again later or try manual entry.', 'error');
                     this.isProcessing = false;
                     this.isParsing = false;
+                    this.parsingError = 'Failed to get analysis results: ' + error.message;
                 }
-            }, 5000);
+            }, timeoutMs);
             
             // Return early to avoid blocking the UI
             return;
 
         } catch (error) {
             console.error('Document processing error:', JSON.stringify(error));
-            this.showToast('Error', 'An error occurred while processing the document. Please try again.', 'error');
+            this.showToast('Error', 'An error occurred while processing the document. Please try again later or try manual entry.', 'error');
             this.isProcessing = false;
             this.isParsing = false;
+            this.parsingError = 'An error occurred while processing the document. Please try again later or try manual entry.';
         }
     }
 
@@ -316,7 +326,7 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
 
         } catch (error) {
             console.error('Error in result endpoint call:', error);
-            this.showToast('Error', 'Failed to get analysis results: ' + error.message, 'error');
+            this.showToast('Error', 'Parsing document is currently unavailable. Please try again later or try manual entry.');
         } finally {
             this.isProcessing = false;
             this.isParsing = false;
@@ -324,10 +334,30 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
     }
 
     /**
-     * Start countdown timer for analysis progress
+     * Calculate timeout based on file size
+     * @param {number} fileSizeBytes - File size in bytes
+     * @return {number} Timeout in milliseconds
      */
-    startAnalysisCountdown() {
-        this.analysisCountdown = 10; // Start with 10 seconds
+    calculateTimeoutByFileSize(fileSizeBytes) {
+        const fileSizeMB = fileSizeBytes / (1024 * 1024);
+        
+        if (fileSizeMB < 4) {
+            return 45 * 1000; // 45 seconds
+        } else if (fileSizeMB >= 4 && fileSizeMB < 10) {
+            return 60 * 1000; // 1 minute
+        } else if (fileSizeMB >= 10 && fileSizeMB <= 15) {
+            return 90 * 1000; // 1.5 minutes
+        } else {
+            return 120 * 1000; // 2 minutes
+        }
+    }
+
+    /**
+     * Start countdown timer for analysis progress
+     * @param {number} timeoutSeconds - Timeout duration in seconds
+     */
+    startAnalysisCountdown(timeoutSeconds = 45) {
+        this.analysisCountdown = timeoutSeconds;
         
         const countdownInterval = setInterval(() => {
             this.analysisCountdown--;
@@ -422,6 +452,9 @@ export default class RiPolicyUploadAndPreview extends LightningElement {
         
         // Reset file metadata
         this.fileMeta = null;
+        
+        // Clear any prefilled form data by dispatching a clear event
+        this.dispatchEvent(new CustomEvent('clearformdata'));
     }
     
     /**
