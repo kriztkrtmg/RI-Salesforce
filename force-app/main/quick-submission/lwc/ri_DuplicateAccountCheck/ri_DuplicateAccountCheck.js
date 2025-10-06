@@ -81,7 +81,6 @@ export default class RiDuplicateAccountCheck extends LightningElement {
 
     deselectAccount() {
         this.isAccountSelected = false;
-        console.log('Account deselected');
         
         // Dispatch event to parent component to clear all fields
         this.dispatchEvent(new CustomEvent('accountdeselected'));
@@ -125,15 +124,17 @@ export default class RiDuplicateAccountCheck extends LightningElement {
         if (!this.duplicatePolicies || this.duplicatePolicies.length === 0) return [];
         this.policyExists = true;
         
-        // Filter policies to only show Prospective and Remarket record types (excluding LOB) and exclude CCV policies
+        // Filter policies to only show Prospective and Remarket record types (excluding LOB), exclude CCV policies, and exclude Not Written (Not Sold) status
         const filteredPolicies = this.duplicatePolicies.filter(policy => {
             const recordTypeName = policy.RecordType?.Name || '';
             const ccvPolicy = policy.CCV_Policy__c || false;
+            const policyStatus = policy.VRNA__Status__c || '';
             
             // Apply the same filter as in account selection flow
             return (recordTypeName.startsWith('Prospective') || recordTypeName.startsWith('Remarket')) 
                    && !recordTypeName.includes('LOB')
-                   && ccvPolicy !== true;
+                   && ccvPolicy !== true
+                   && policyStatus !== 'Not Written (Not Sold)';
         });
         
         // Sort policies alphabetically by name

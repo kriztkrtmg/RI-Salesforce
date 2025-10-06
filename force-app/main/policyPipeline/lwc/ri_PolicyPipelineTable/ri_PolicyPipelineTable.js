@@ -1,6 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import { logInteraction } from 'c/ri_PolicyPipelineUtils';
+import { logInteraction, formatPolicyLabel } from 'c/ri_PolicyPipelineUtils';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 
 export default class Ri_PolicyPipelineTable extends LightningElement {
@@ -32,6 +32,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     }
 
     _selectedRows = [];
+    @track selectedRows = [];
 
     get tableHeightStyle() {
         return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 420px)'}; position: relative;`;
@@ -76,7 +77,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 label: 'Tag',
                 fieldName: 'tag',
                 type: 'customTag',
-                initialWidth: 120,
+                initialWidth: 130,
                 typeAttributes: {
                     tagValue: { fieldName: 'tag' }
                 }
@@ -85,35 +86,44 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 label: 'Status',
                 fieldName: 'VRNA__Status__c',
                 type: 'customStatus',
-                initialWidth: 170,
+                initialWidth: 200,
                 sortable: true,
                 typeAttributes: {
                     statusValue: { fieldName: 'VRNA__Status__c' }
                 }
             },
             {
+                label: 'Account',
+                fieldName: 'accountLink',
+                type: 'url',
+                initialWidth: 250,
+                wrapText: true,
+                sortable: true,
+                typeAttributes: { label: { fieldName: 'accountName' }, target: '_self' }
+            },
+            {
                 label: 'Policy',
                 fieldName: 'policyLink',
                 type: 'url',
-                initialWidth: 320,
+                initialWidth: 350,
                 wrapText: true,
                 sortable: true,
                 typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
             },
-            { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', sortable: true },
-            { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', sortable: true },
-            { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, cellAttributes: { alignment: 'left' } },
+            { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', sortable: true, initialWidth: 120 },
+            { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', sortable: true, initialWidth: 130 },
+            { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, initialWidth: 120 },
             {
                 label: 'Source',
                 fieldName: 'ReferralSource',
                 type: 'text',
-                initialWidth: 160,
+                initialWidth: 180,
                 wrapText: true
             },
             {
                 label: 'Activities',
                 type: 'communicationButton',
-                initialWidth: 102,
+                initialWidth: 110,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' }
@@ -123,7 +133,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 label: "Next Actions",
                 type: "customAction",
                 wrapText: true,
-                initialWidth: 200,
+                initialWidth: 220,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' },
@@ -138,7 +148,9 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
         const processed = this.policies.map(policy => ({
             ...policy,
-            nextBestActions: this.getNextBestActions(policy.VRNA__Status__c)
+            nextBestActions: this.getNextBestActions(policy.VRNA__Status__c),
+            // Format policy label with Account Name and Coverage Type (consistent with Renewals pipeline)
+            formattedPolicyLabel: formatPolicyLabel(policy.accountName, policy.VRNA__Policy_Type__c)
         }));
 
         return processed;
@@ -162,7 +174,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             try {
                 datatable.selectedRows = [];
             } catch (error) {
-                console.error('Error resetting datatable selection:', error);
+                // Error resetting datatable selection - silently continue
             }
         }
 
@@ -174,6 +186,10 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     }
 
     handleRowSelection(event) {
+        // Update selectedRows for the datatable
+        this.selectedRows = event.detail.selectedRows.map(row => row.Id);
+
+        // Update _selectedRows for parent communication
         this._selectedRows = event.detail.selectedRows.map(row => ({
             Id: row.Id,
             Name: row.Name,
@@ -183,10 +199,29 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
         this.dispatchEvent(new CustomEvent('rowselected', {
             detail: {
-                dispatchedRows: this._selectedRows,
+                dispatchedRows: this._selectedRows
             }
         }));
+    }
 
+    /**
+     * @description Clears the table selection
+     */
+    @api
+    clearSelection() {
+        try {
+            // Clear both arrays
+            this.selectedRows = [];
+            this._selectedRows = [];
+
+            // Dispatch event to parent to clear selection
+            this.dispatchEvent(new CustomEvent('rowselected', {
+                detail: { dispatchedRows: [] }
+            }));
+            console.log('Policy pipeline table selection cleared');
+        } catch (error) {
+            console.error('Error clearing policy pipeline table selection:', error);
+        }
     }
 
     handleCloseDocumentRequestModal() {
@@ -351,17 +386,18 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
      */
     handleSort(event) {
         const { fieldName, sortDirection } = event.detail;
-        
+
         // Map field names to actual database field names for server-side sorting
         const fieldMapping = {
             'policyLink': 'Name',
+            'accountLink': 'VRNA__Account__r.Name'
         };
-        
+
         const mappedField = fieldMapping[fieldName] || fieldName;
-        
+
         this.sortBy = fieldName;
         this.sortDirection = sortDirection;
-        
+
         // Dispatch sort event to parent component
         const sortEvent = new CustomEvent('sortchange', {
             detail: {

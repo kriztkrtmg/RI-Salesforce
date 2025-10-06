@@ -125,6 +125,13 @@
                     <stringValue>Renewal</stringValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Issuing_Carrier__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c</elementReference>
+                </rightValue>
+            </conditions>
             <connector>
                 <targetReference>Update_Submitted_date</targetReference>
             </connector>
@@ -693,7 +700,7 @@
         <connector>
             <targetReference>Current_Policy_Status</targetReference>
         </connector>
-        <filterLogic>1 AND (NOT(2 AND 3)) AND (4 OR 5 OR 6) AND 7</filterLogic>
+        <filterLogic>1 AND (NOT(2 AND 3)) AND (4 OR 5 OR 6) AND 7 AND 8</filterLogic>
         <filters>
             <field>VRNA__Account_Manager__c</field>
             <operator>IsNull</operator>
@@ -738,6 +745,13 @@
         </filters>
         <filters>
             <field>VRNA__Status__c</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>RecordTypeId</field>
             <operator>IsChanged</operator>
             <value>
                 <booleanValue>true</booleanValue>

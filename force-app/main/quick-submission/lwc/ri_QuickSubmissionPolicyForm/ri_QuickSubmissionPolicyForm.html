@@ -19,6 +19,7 @@
                 onchange={handleFieldChange}
                 required
                 message-when-value-missing="Policy / Coverage Type is required"
+                class={policyCoverageTypeClass}
             ></lightning-combobox>
 
             <lightning-record-picker
@@ -32,6 +33,7 @@
                 onchange={handleCarrierSelectChange}
                 onblur={handleCarrierBlur}
                 required
+                class={carrierClass}
             ></lightning-record-picker>
 
             <lightning-input
@@ -44,6 +46,7 @@
                 required
                 min={policyData.policyBoundDate}
                 message-when-value-missing="Effective Date is required"
+                class={effectiveDateClass}
             ></lightning-input>
 
             <lightning-input
@@ -56,6 +59,7 @@
                 required
                 min={policyData.effectiveDate}
                 message-when-value-missing="Expiration Date is required"
+                class={expirationDateClass}
             ></lightning-input>
 
             <lightning-input
@@ -68,6 +72,7 @@
                 required
                 max={now}
                 message-when-value-missing="Policy Bound Date is required"
+                class={policyBoundDateClass}
             ></lightning-input>
 
             <lightning-input
@@ -79,6 +84,7 @@
                 required
                 message-when-value-missing="Policy Number is required"
                 placeholder="Enter policy number..."
+                class={policyNumberClass}
             ></lightning-input>
 
             <lightning-input
@@ -93,6 +99,7 @@
                 step="0.01"
                 min="0.1"
                 message-when-value-missing="Premium is required"
+                class={premiumClass}
             ></lightning-input>
         </div>
     </div>

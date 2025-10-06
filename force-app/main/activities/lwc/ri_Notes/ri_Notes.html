@@ -2,8 +2,8 @@
   @description       : Notes component for the RI_Notes object
   @author            : Binod Mishra
   @group             : Communication Center
-  @last modified on  : 07-07-2025
-  @last modified by  : Arijeet
+  @last modified on  : 09-02-2025
+  @last modified by  : Sumee
 -->
 <template>
     <div class="slds-box slds-m-around_xxx-small">
@@ -94,80 +94,132 @@
 
             <!-- Note Form -->
             <div class="slds-form">
-                <lightning-input
-                    label="Title"
-                    value={newNoteTitle}
-                    onchange={handleTitleChange}
-                    message-when-value-missing={titleError}
-                ></lightning-input>
-                <div class="slds-form-element__help slds-text-color_error" if:true={titleError}>
-                    {titleError}
+                <!-- Basic Note Information Section -->
+                <div class="slds-form-element">
+                    <lightning-input
+                        label="Title"
+                        value={newNoteTitle}
+                        onchange={handleTitleChange}
+                        message-when-value-missing={titleError}
+                    ></lightning-input>
+                    <div class="slds-form-element__help slds-text-color_error" if:true={titleError}>
+                        {titleError}
+                    </div>
                 </div>
 
-                <lightning-combobox
-                    label="Priority"
-                    options={priorityOptions}
-                    value={newNotePriority}
-                    onchange={handlePriorityChange}
-                    message-when-value-missing={priorityError}
-                ></lightning-combobox>
-                <div class="slds-form-element__help slds-text-color_error" if:true={priorityError}>
-                    {priorityError}
+                <div class="slds-form-element">
+                    <lightning-combobox
+                        label="Priority"
+                        options={priorityOptions}
+                        value={newNotePriority}
+                        onchange={handlePriorityChange}
+                        message-when-value-missing={priorityError}
+                    ></lightning-combobox>
+                    <div class="slds-form-element__help slds-text-color_error" if:true={priorityError}>
+                        {priorityError}
+                    </div>
                 </div>
-                <br/>
-                <p>Content</p>
-                <lightning-input-rich-text
-                    id="noteContent"
-                    label="Content"
-                    value={newNoteContent}
-                    onchange={handleContentChange}
-                    required
-                    formats={formats}
-                    style="min-height: 200px; max-height: 500px; overflow-y: auto"
-                ></lightning-input-rich-text>
-                <div class="slds-form-element__help slds-text-color_error" if:true={contentError}>
-                    {contentError}
-                </div>
-                <br/>
-                <label class="slds-checkbox_toggle slds-grid">
-                    <span
-                        class="slds-form-element__label slds-m-bottom_none slds-m-right_small"
-                    >
-                        Show this note in Highlight Panel?
-                    </span>
-                    <input
-                        type="checkbox"
-                        name="checkbox-toggle-15"
-                        value="checkbox-toggle-15"
-                        aria-describedby="checkbox-toggle-15"
-                        data-id="highlightToggle"
-                        onchange={handleHighlightToggle}
-                        checked={isHighlightChecked}
-                    />
-                    <span
-                        id="checkbox-toggle-15"
-                        class="slds-checkbox_faux_container"
-                        aria-live="assertive"
-                    >
-                        <span class="slds-checkbox_faux"></span>
-                    </span>
-                </label>
 
-                <c-ri_document-uploader
-                    record-id={noteId}
-                    document-type=""
-                    comments={newNoteContent}
-                    custom-document-type-name=""
-                    show-upload-button={showUploadButton}
-                    show-document-type={showDocumentType}
+                <!-- Content Section -->
+                <div class="slds-m-top_medium">
+                    <label class="slds-form-element__label slds-text-body_regular slds-m-bottom_x-small">
+                        <strong>Content</strong>
+                    </label>
+                    <lightning-input-rich-text
+                        id="noteContent"
+                        label="Content"
+                        value={newNoteContent}
+                        onchange={handleContentChange}
+                        required
+                        formats={formats}
+                        style="min-height: 200px; max-height: 500px; overflow-y: auto"
+                    ></lightning-input-rich-text>
+                    <div class="slds-form-element__help slds-text-color_error" if:true={contentError}>
+                        {contentError}
+                    </div>
+                </div>
+
+                <!-- Visibility and Sharing Controls Section -->
+                <div class="visibility-section">
+                    <h4 class="slds-text-heading_small slds-m-bottom_small slds-text-color_weak">Visibility & Sharing</h4>
                     
-                    is-multiple={isMultiple}
-                    is-upload-required={isUploadRequired}
-                    show-uploaded-documents="false"
-                    ref="documentUploader"
-                ></c-ri_document-uploader>
+                    <!-- Highlight Panel Toggle -->
+                    <div class="slds-m-bottom_medium">
+                        <label class="slds-checkbox_toggle slds-grid slds-grid_align-center">
+                            <span
+                                class="slds-form-element__label slds-m-bottom_none slds-m-right_medium"
+                            >
+                                Show this note in Highlight Panel?
+                            </span>
+                            <input
+                                type="checkbox"
+                                name="checkbox-toggle-15"
+                                value="checkbox-toggle-15"
+                                aria-describedby="checkbox-toggle-15"
+                                data-id="highlightToggle"
+                                onchange={handleHighlightToggle}
+                                checked={isHighlightChecked}
+                            />
+                            <span
+                                id="checkbox-toggle-15"
+                                class="slds-checkbox_faux_container"
+                                aria-live="assertive"
+                            >
+                                <span class="slds-checkbox_faux"></span>
+                            </span>
+                        </label>
+                    </div>
 
-                <div class="slds-grid slds-grid_align-end slds-m-top_small">
+                    <!-- Share with Agent Toggle - Only show in UW context -->
+                    <template if:true={isUnderwritingSubmission}>
+                        <div class="slds-m-bottom_medium">
+                            <label class="slds-checkbox_toggle slds-grid slds-grid_align-center">
+                                <span
+                                    class="slds-form-element__label slds-m-bottom_none slds-m-right_medium"
+                                >
+                                    Share with Agent?
+                                </span>
+                                <input
+                                    type="checkbox"
+                                    name="checkbox-toggle-16"
+                                    value="checkbox-toggle-16"
+                                    aria-describedby="checkbox-toggle-16"
+                                    data-id="shareWithAgentToggle"
+                                    onchange={handleShareWithAgentChange}
+                                    checked={shareWithAgent}
+                                />
+                                <span
+                                    id="checkbox-toggle-16"
+                                    class="slds-checkbox_faux_container"
+                                    aria-live="assertive"
+                                >
+                                    <span class="slds-checkbox_faux"></span>
+                                </span>
+                            </label>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Document Upload Section -->
+                <div class="document-section">
+                    <h4 class="slds-text-heading_small slds-m-bottom_small slds-text-color_weak">Attach Documents</h4>
+                    <c-ri_document-uploader
+                        record-id={recordId}
+                        document-type=""
+                        comments={cleanedNoteContent}
+                        custom-document-type-name="Custom"
+                        show-upload-button={showUploadButton}
+                        show-document-type={showDocumentType}
+                        object-api-name={objectApiName}
+                        is-multiple={isMultiple}
+                        is-upload-required={isUploadRequired}
+                        show-uploaded-documents="false"
+                        ref="documentUploader"
+                    ></c-ri_document-uploader>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="slds-grid slds-grid_align-end slds-m-top_medium">
                     <lightning-button
                         label="Cancel"
                         class="slds-m-right_x-small"

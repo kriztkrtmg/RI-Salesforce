@@ -1,0 +1,78 @@
+<template>
+    <div class="upload-container">
+        <!-- Upload Section (hidden when processed) -->
+        <template if:false={isProcessed}>
+            <!-- Upload Area -->
+            <div class="upload-area">
+                <div class="upload-content">
+                    <lightning-icon
+                        icon-name="utility:upload"
+                        size="large"
+                        class="upload-icon"
+                    ></lightning-icon>
+
+                    <h2 class="upload-title">Upload the Policy or Quote</h2>
+                    <p class="upload-subtitle">
+                        Supported: PDF, DOCX files (up to 10 MB recommended)
+                    </p>
+
+                    <!-- Lightning File Upload -->
+                    <lightning-file-upload
+                        label="Browse Files or Drop Here"
+                        name="fileUploader"
+                        accept={acceptedFormats}
+                        record-id={recordId}
+                        onuploadfinished={handleUploadFinished}
+                        multiple="false"
+                    ></lightning-file-upload>
+                    <p class="upload-subtitle">
+                        Our AI will automatically extract the details to pre-fill the form.
+                        <br>
+                        We currently support policy or quote declarations pages only.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Processing Status Bar (non-blocking) -->
+            <div class="processing-status" if:true={isProcessing}>
+                <div class="status-content">
+                    <lightning-spinner
+                        alternative-text="Processing"
+                        size="small"
+                    ></lightning-spinner>
+                    <span class="status-message" if:false={isParsing}>
+                        Uploading and analyzing your document...
+                    </span>
+                    <span class="status-message" if:true={isParsing}>
+                        Analyzing document content, please wait...
+                    </span>
+                    <span class="countdown-message" if:true={isParsing}>
+                        ({analysisCountdown}s remaining)
+                    </span>
+                    <lightning-button
+                        variant="neutral"
+                        size="small"
+                        label="Cancel"
+                        onclick={handleCancelProcessing}
+                        class="cancel-button"
+                    ></lightning-button>
+                </div>
+            </div>
+        </template>
+    </div>
+    <!-- Document Preview (shown when processed) -->
+    <template if:true={isProcessed}>
+        <c-ri-_-document-preview
+            file-src={fileBlobUrl}
+            file-meta={fileMeta}
+            json-payload={jsonPayload}
+            base64-data={base64Data}
+            is-parsing={isParsing}
+            parsing-error={parsingError}
+            record-id={recordId}
+            onprefilldata={handlePrefilldata}
+            onbacktoupload={handleBackToUpload}
+            onpreviewready={handlePreviewReady}
+        ></c-ri-_-document-preview>
+    </template>
+</template>

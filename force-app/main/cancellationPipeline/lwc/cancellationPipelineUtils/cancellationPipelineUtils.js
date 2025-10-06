@@ -99,6 +99,10 @@ export const filterColors = {
 	term: {
 		"NB - First 90 days": { bg: "#e8f5e8", text: "#2e7d32" },
 		"Renewal - First 90 days": { bg: "#fff3e0", text: "#f57c00" }
+	},
+	paymode: {
+		"Manual": { bg: "#e3f2fd", text: "#1565c0" },
+		"Autopay": { bg: "#e8f5e8", text: "#2e7d32" }
 	}
 };
 

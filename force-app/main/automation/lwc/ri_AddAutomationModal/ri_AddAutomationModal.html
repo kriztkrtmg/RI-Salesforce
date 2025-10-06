@@ -1,0 +1,322 @@
+<template>
+    <!-- Add Automation Modal -->
+    <template if:true={showModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal">
+            <div class="slds-modal__container" style="max-width: 95vw; width: 95vw;">
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium">{modalTitle}</h2>
+                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCancel}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                </header>
+                
+                <div class="slds-modal__content slds-p-around_medium">
+                    <!-- Basic Information Section -->
+                    <c-ri-_-basic-info-section
+                        target-object={targetObject}
+                        lifecycle-stage={lifecycleStage}
+                        schedule-frequency={scheduleFrequency}
+                        execution-time={executionTime}
+                        is-active={isActive}
+                        description={description}
+                        user-timezone={userTimezone}
+                        lifecycle-stage-error={lifecycleStageError}
+                        execution-time-error={executionTimeError}
+                        show-execution-time={showExecutionTime}
+                        target-object-options={targetObjectOptions}
+                        lifecycle-stage-options={lifecycleStageOptions}
+                        schedule-frequency-options={scheduleFrequencyOptions}
+                        ontargetobjectchange={handleTargetObjectChange}
+                        onlifecyclestagechange={handleLifecycleStageChange}
+                        onschedulefrequencychange={handleScheduleFrequencyChange}
+                        onexecutiontimechange={handleExecutionTimeChange}
+                        onisactivechange={handleIsActiveChange}
+                        ondescriptionchange={handleDescriptionChange}
+                    ></c-ri-_-basic-info-section>
+
+
+
+
+
+                    <!-- Communication Types Section -->
+                    <c-ri-_-communication-types-section
+                        enable-email={enableEmail}
+                        enable-sms={enableSMS}
+                        enable-task={enableTask}
+                        communication-types-error={communicationTypesError}
+                        email-template-id={emailTemplateId}
+                        email-sender-type={emailSenderType}
+                        email-recipient-type={emailRecipientType}
+                        email-contact-field={emailContactField}
+                        email-template-error={emailTemplateError}
+                        show-contact-field={showContactField}
+                        is-template-selected={isTemplateSelected}
+                        sms-template={smsTemplate}
+                        sms-recipient-type={smsRecipientType}
+                        sms-phone-field={smsPhoneField}
+                        sms-custom-message={smsCustomMessage}
+                        sms-template-error={smsTemplateError}
+                        task-subject={taskSubject}
+                        task-type={taskType}
+                        task-priority={taskPriority}
+                        task-assignee-type={taskAssigneeType}
+                        task-assignee-queue={taskAssigneeQueue}
+                        task-description={taskDescription}
+                        task-due-date-value={taskDueDateValue}
+                        task-due-date-literal={taskDueDateLiteral}
+                        task-dynamic-days={taskDynamicDays}
+                        task-subject-error={taskSubjectError}
+                        email-template-options={emailTemplateOptions}
+                        email-sender-type-options={emailSenderTypeOptions}
+                        email-recipient-type-options={emailRecipientTypeOptions}
+                        sms-recipient-type-options={smsRecipientTypeOptions}
+                        task-type-options={taskTypeOptions}
+                        task-priority-options={taskPriorityOptions}
+                        task-assignee-type-options={taskAssigneeTypeOptions}
+                        task-assignee-queue-options={taskAssigneeQueueOptions}
+                        onemailtoggle={handleEmailToggle}
+                        onsmstoggle={handleSMSToggle}
+                        ontasktoggle={handleTaskToggle}
+                        onemailtemplatechange={handleEmailTemplateChange}
+                        onemailsendertypechange={handleEmailSenderTypeChange}
+                        onemailrecipienttypechange={handleEmailRecipientTypeChange}
+                        onemailcontactfieldchange={handleEmailContactFieldChange}
+                        onsmstemplatechange={handleSMSTemplateChange}
+                        onsmsrecipienttypechange={handleSMSRecipientTypeChange}
+                        onsmsphonefieldchange={handleSMSPhoneFieldChange}
+                        onsmscustommessagechange={handleSMSCustomMessageChange}
+                        ontasksubjectchange={handleTaskSubjectChange}
+                        ontasktypechange={handleTaskTypeChange}
+                        ontaskprioritychange={handleTaskPriorityChange}
+                        ontaskassigneetypechange={handleTaskAssigneeTypeChange}
+                        ontaskassigneequeuechange={handleTaskAssigneeQueueChange}
+                        ontaskdescriptionchange={handleTaskDescriptionChange}
+                        ontaskduedatechange={handleTaskDueDateChange}
+                        ontaskduedateliteralchange={handleTaskDueDateLiteralChange}
+                        ontaskdynamicdayschange={handleTaskDynamicDaysChange}
+                        onpreviewtemplate={handlePreviewTemplate}
+                    ></c-ri-_-communication-types-section>
+
+                                        <!-- Condition Builder Section -->
+                    <c-ri-_-condition-builder-section
+                        where-clause={whereClause}
+                        condition-validation-message={conditionValidationMessage}
+                        condition-validation-variant={conditionValidationVariant}
+                        is-validating-condition={isValidatingCondition}
+                        policy-field-options={policyFieldOptions}
+                        condition-rows={conditionRows}
+                        date-literal-options={dateLiteralOptions}
+                        logical-operator-options={logicalOperatorOptions}
+                        user-filters={userFilters}
+                        onconditionfieldchange={handleConditionFieldChange}
+                        onconditionoperatorchange={handleConditionOperatorChange}
+                        onconditionvaluechange={handleConditionValueChange}
+                        ondateliteralchange={handleDateLiteralChange}
+                        ondynamicdayschange={handleDynamicDaysChange}
+                        onlogicaloperatorchange={handleLogicalOperatorChange}
+                        onaddpicklistvaluetocondition={handleAddPicklistValueToCondition}
+                        onremovepicklistvaluefromcondition={handleRemovePicklistValueFromCondition}
+                        onaddusertocondition={handleAddUserToCondition}
+                        onremoveuserfromcondition={handleRemoveUserFromCondition}
+                        onaddlookuprecordtocondition={handleAddLookupRecordToCondition}
+                        onremovelookuprecordfromcondition={handleRemoveLookupRecordFromCondition}
+                        onaddconditionrow={addConditionRow}
+                        onremoveconditionrow={removeConditionRow}
+                        onvalidatecondition={handleValidateCondition}
+                        onconditioncountclick={handleConditionCountClick}
+                    ></c-ri-_-condition-builder-section>
+
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_x-small"></lightning-button>
+                    <lightning-button 
+                        variant="brand" 
+                        label={saveButtonLabel} 
+                        onclick={handleSave}
+                        disabled={isSaving}
+                    ></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" onclick={handleCancel}></div>
+    </template>
+
+
+
+    <!-- Template Preview Modal -->
+    <template if:true={showTemplatePreviewModal}>
+        <div class="template-preview-backdrop" onclick={handleCloseTemplatePreview}></div>
+        <div class="template-preview-slider">
+            <div class="slider-header">
+                <h2>Email Template Preview</h2>
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    onclick={handleCloseTemplatePreview}
+                    alternative-text="Close"
+                ></lightning-button-icon>
+            </div>
+            <div class="slider-content">
+                <template if:true={selectedTemplatePreview}>
+                    <div class="template-preview-content">
+                        <div class="template-info">
+                            <h3>{selectedTemplatePreview.name}</h3>
+                            <p class="template-subject">Subject: {selectedTemplatePreview.subject}</p>
+                        </div>
+                        <div class="template-body">
+                            <h4>Email Body:</h4>
+                            <div class="email-content" lwc:dom="manual"></div>
+                            <template if:false={selectedTemplatePreview.body}>
+                                <p class="no-content">No email body content available for this template.</p>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+                <template if:false={selectedTemplatePreview}>
+                    <div class="loading-content">
+                        <lightning-spinner alternative-text="Loading template preview..."></lightning-spinner>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </template>
+
+    <!-- Records Modal (sliding panel from right) -->
+    <template if:true={showRecordsModal}>
+        <div class="slds-backdrop slds-backdrop_open" onclick={handleCloseRecordsModal}></div>
+        <div class="sliding-panel-right">
+            <div class="sliding-panel-header">
+                <h2 class="slds-text-heading_medium">{recordsModalAutomationName}</h2>
+                <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCloseRecordsModal}>
+                    <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                </button>
+            </div>
+
+            <div class="sliding-panel-content">
+                <template if:true={isLoadingRecords}>
+                    <div class="loading-container">
+                        <lightning-spinner alternative-text="Loading records..." size="medium"></lightning-spinner>
+                    </div>
+                </template>
+
+                <template if:false={isLoadingRecords}>
+                    <template if:true={recordsList.length}>
+                        <div class="table-scroll-container">
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                            <thead>
+                                <tr class="slds-line-height_reset">
+                                    <template if:true={isPolicyObject}>
+                                        <th scope="col"><div class="slds-truncate">Account Name</div></th>
+                                        <th scope="col"><div class="slds-truncate">Policy Name</div></th>
+                                        <th scope="col"><div class="slds-truncate">Policy Number</div></th>
+                                        <th scope="col"><div class="slds-truncate">Effective Date</div></th>
+                                        <th scope="col"><div class="slds-truncate">Canc Date</div></th>
+                                        <th scope="col"><div class="slds-truncate">Status</div></th>
+                                        <th scope="col"><div class="slds-truncate">Risk State</div></th>
+                                        <th scope="col"><div class="slds-truncate">Premium</div></th>
+                                        <th scope="col"><div class="slds-truncate">Issuing Company</div></th>
+                                        <th scope="col"><div class="slds-truncate">Branch</div></th>
+                                        <th scope="col"><div class="slds-truncate">Producer</div></th>
+                                        <th scope="col"><div class="slds-truncate">House</div></th>
+                                        <th scope="col"><div class="slds-truncate">AM</div></th>
+                                    </template>
+                                    <template if:false={isPolicyObject}>
+                                        <th scope="col"><div class="slds-truncate">Record</div></th>
+                                    </template>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={recordsList} for:item="rec">
+                                    <tr key={rec.id} class="slds-hint-parent">
+                                        <template if:true={isPolicyObject}>
+                                            <td data-label="Account Name">
+                                                <template if:true={rec.additionalFields.AccountId}>
+                                                    <a href={rec.additionalFields.AccountUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.AccountName}</a>
+                                                </template>
+                                                <template if:false={rec.additionalFields.AccountId}>
+                                                    <div class="slds-truncate">{rec.additionalFields.AccountName}</div>
+                                                </template>
+                                            </td>
+                                            <td data-label="Policy Name">
+                                                <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.PolicyName}</a>
+                                            </td>
+                                            <td data-label="Policy Number">
+                                                <div class="slds-truncate">{rec.additionalFields.PolicyNumber}</div>
+                                            </td>
+                                            <td data-label="Effective Date">
+                                                <div class="slds-truncate">
+                                                    <template if:true={rec.additionalFields.EffectiveDate}>
+                                                        <lightning-formatted-date-time value={rec.additionalFields.EffectiveDate}></lightning-formatted-date-time>
+                                                    </template>
+                                                </div>
+                                            </td>
+                                            <td data-label="Canc Date">
+                                                <div class="slds-truncate">
+                                                    <template if:true={rec.additionalFields.CancellationDate}>
+                                                        <lightning-formatted-date-time value={rec.additionalFields.CancellationDate}></lightning-formatted-date-time>
+                                                    </template>
+                                                </div>
+                                            </td>
+                                            <td data-label="Status">
+                                                <div class="slds-truncate">{rec.additionalFields.Status}</div>
+                                            </td>
+                                            <td data-label="Risk State">
+                                                <div class="slds-truncate">{rec.additionalFields.PolicyIssuingState}</div>
+                                            </td>
+                                            <td data-label="Premium">
+                                                <div class="slds-truncate">
+                                                    <template if:true={rec.additionalFields.InitialPremiumAmount}>
+                                                        <lightning-formatted-number value={rec.additionalFields.InitialPremiumAmount} format-style="currency"></lightning-formatted-number>
+                                                    </template>
+                                                </div>
+                                            </td>
+                                            <td data-label="Issuing Company">
+                                                <template if:true={rec.additionalFields.IssuingCarrierId}>
+                                                    <a href={rec.additionalFields.IssuingCarrierUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.IssuingCarrierName}</a>
+                                                </template>
+                                                <template if:false={rec.additionalFields.IssuingCarrierId}>
+                                                    <div class="slds-truncate">{rec.additionalFields.IssuingCarrierName}</div>
+                                                </template>
+                                            </td>
+                                            <td data-label="Branch">
+                                                <div class="slds-truncate">{rec.additionalFields.Branch}</div>
+                                            </td>
+                                            <td data-label="Producer">
+                                                <template if:true={rec.additionalFields.ProducerId}>
+                                                    <a href={rec.additionalFields.ProducerUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.Producer}</a>
+                                                </template>
+                                                <template if:false={rec.additionalFields.ProducerId}>
+                                                    <div class="slds-truncate">{rec.additionalFields.Producer}</div>
+                                                </template>
+                                            </td>
+                                            <td data-label="House">
+                                                <div class="slds-truncate">{rec.additionalFields.House}</div>
+                                            </td>
+                                            <td data-label="AM">
+                                                <template if:true={rec.additionalFields.AccountManagerId}>
+                                                    <a href={rec.additionalFields.AccountManagerUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.AccountManager}</a>
+                                                </template>
+                                                <template if:false={rec.additionalFields.AccountManagerId}>
+                                                    <div class="slds-truncate">{rec.additionalFields.AccountManager}</div>
+                                                </template>
+                                            </td>
+                                        </template>
+                                        <template if:false={isPolicyObject}>
+                                            <td data-label="Record">
+                                                <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.name}</a>
+                                            </td>
+                                        </template>
+                                    </tr>
+                                </template>
+                                                            </tbody>
+                            </table>
+                            </div>
+                        </template>
+                    <template if:false={recordsList.length}>
+                        <div class="slds-text-body_regular slds-text-color_weak">No records found matching the condition.</div>
+                    </template>
+                </template>
+            </div>
+        </div>
+    </template>
+</template>

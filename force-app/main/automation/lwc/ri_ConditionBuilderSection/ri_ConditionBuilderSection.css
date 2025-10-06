@@ -1,0 +1,293 @@
+/* Modal Section Box Styles */
+.modal-section-box {
+    background: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 0.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.section-header {
+    background: #f8f9fa;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #dddbda;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.section-icon {
+    --sds-c-icon-color-foreground-default: #706e6b;
+}
+
+.section-header h3 {
+    margin: 0;
+    font-weight: 600;
+    color: #3e3e3c;
+    flex: 1;
+}
+
+.section-content {
+    padding: 1.5rem;
+    transition: all 0.3s ease-in-out;
+    overflow: hidden;
+    max-height: 5000px;
+    opacity: 1;
+}
+
+.section-content.collapsed {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* Accordion Header Styles */
+.accordion-header {
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+    position: relative;
+}
+
+.accordion-header:hover {
+    background: #eef1f6;
+}
+
+.accordion-header:active {
+    background: #e1e5eb;
+}
+
+.accordion-icon {
+    margin-left: auto;
+    transition: transform 0.3s ease-in-out;
+    --sds-c-icon-color-foreground-default: #706e6b;
+}
+
+/* Inline action buttons under Condition */
+.inline-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.condition-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+    border: 1px solid #dddbda;
+    border-radius: 0.5rem;
+    background: #f8f9fa;
+    min-height: 60px;
+    box-sizing: border-box;
+}
+
+/* Condition labels */
+.condition-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #514f4d;
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025rem;
+}
+
+/* Ensure all direct children are properly aligned */
+.condition-row > * {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 2.5rem;
+}
+
+.field-selector {
+    flex: 2;
+    min-width: 0;
+}
+
+.field-selector lightning-combobox {
+    width: 100%;
+}
+
+.operator-selector {
+    flex: 1;
+    min-width: 120px;
+    max-width: 150px;
+}
+
+.operator-selector lightning-combobox {
+    width: 100%;
+}
+
+.value-input {
+    flex: 2;
+    min-width: 0;
+}
+
+.value-input lightning-combobox,
+.value-input lightning-input {
+    width: 100%;
+}
+
+.logical-operator-selector {
+    flex: 1;
+    min-width: 100px;
+    max-width: 120px;
+}
+
+.logical-operator-selector lightning-combobox {
+    width: 100%;
+}
+
+.remove-button {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    width: 40px;
+    height: 40px;
+    margin-top: 1rem;
+    padding: 0;
+}
+
+/* Ensure the lightning-button-icon inside remove-button is properly aligned */
+.remove-button lightning-button-icon {
+    --sds-c-button-sizing-utility: 2rem;
+    --sds-c-button-spacing-horizontal: 0;
+    --sds-c-button-spacing-vertical: 0;
+    --sds-c-button-color-background: transparent;
+    --sds-c-button-color-border: #dddbda;
+    --sds-c-button-color-foreground: #706e6b;
+    --sds-c-button-radius-border: 0.25rem;
+}
+
+.remove-button lightning-button-icon:hover {
+    --sds-c-button-color-background: #f3f2f2;
+    --sds-c-button-color-border: #c9c7c5;
+    --sds-c-button-color-foreground: #706e6b;
+}
+
+/* Ensure all lightning components have consistent styling */
+.condition-row lightning-combobox,
+.condition-row lightning-input {
+    width: 100%;
+}
+
+.condition-row lightning-combobox {
+    --sds-c-combobox-color-border: #dddbda;
+    --sds-c-combobox-color-border-focus: #0070d2;
+    --sds-c-combobox-radius-border: 0.25rem;
+    --sds-c-combobox-sizing-utility: 2.5rem;
+}
+
+.condition-row lightning-input {
+    --sds-c-input-color-border: #dddbda;
+    --sds-c-input-color-border-focus: #0070d2;
+    --sds-c-input-radius-border: 0.25rem;
+    --sds-c-input-sizing-utility: 2.5rem;
+}
+
+.add-condition-section {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #dddbda;
+}
+
+.condition-field-section {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+}
+
+.condition-field-section .inline-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+/* Date Input Container */
+.date-input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.dynamic-date-input {
+    margin-top: 0.5rem;
+}
+
+.dynamic-date-input lightning-input {
+    width: 100%;
+}
+
+.dynamic-date-input {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.dynamic-date-input lightning-input {
+    flex: 1;
+    min-width: 120px;
+}
+
+.slds-form-element__help {
+    font-size: 0.75rem;
+    color: #706e6b;
+    margin-top: 0.25rem;
+}
+
+/* Multi-select user field styles */
+.multiselect-container {
+    width: 100%;
+}
+
+.user-pills-container,
+.lookup-pills-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    min-height: 2rem;
+    padding: 0.5rem;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    background: #f8f9fa;
+}
+
+.user-pills-container .slds-pill,
+.lookup-pills-container .slds-pill {
+    background: #bee6fb;
+    color: #16325c;
+    border: none;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.user-pills-container .slds-pill .slds-pill__label,
+.lookup-pills-container .slds-pill .slds-pill__label {
+    color: #16325c;
+    font-weight: 500;
+}
+
+.user-pills-container .slds-pill .slds-pill__remove,
+.lookup-pills-container .slds-pill .slds-pill__remove {
+    background: transparent;
+    border: none;
+    color: #16325c;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 0.25rem;
+}
+
+.user-pills-container .slds-pill .slds-pill__remove:hover,
+.lookup-pills-container .slds-pill .slds-pill__remove:hover {
+    background: rgba(22, 50, 92, 0.1);
+    border-radius: 0.125rem;
+}

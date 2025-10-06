@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Share_with_Agent__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When checked, this note will be visible to agents on the policy page. When unchecked, the note is only visible to the UW team.</description>
+    <externalId>false</externalId>
+    <label>Share with Agent</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

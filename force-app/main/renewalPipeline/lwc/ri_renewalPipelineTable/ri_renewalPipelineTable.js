@@ -1,9 +1,9 @@
 /**
  * @description       : Table component for the Renewal Pipeline
  * @author            : Sumee
- * @group             : 
- * @last modified on  : 07-23-2025
- * @last modified by  : Sumee
+ * @group             : Renewal Pipeline
+ * @last modified on  : 09-30-2025
+ * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
@@ -20,24 +20,26 @@ export default class RenewalPipelineTable extends LightningElement {
         renew: false,
         markAsLost: false,
         renewalPrep: false,
-        productOfferings: false
+        productOfferings: false,
+        communication: false
     };
     @track actionRow;
     @track selectedPolicies = [];
+    @track selectedRows = [];
 
     @track sortBy;
     @track sortDirection;
-    
+
     @api
     resetSortState() {
         this.sortBy = '';
         this.sortDirection = 'asc';
     }
-    
+
     get tableHeightStyle() {
         return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 550px)'}; position: relative;`;
     }
-    
+
     get actionMap() {
         return {
             'Renewal Prep': [
@@ -77,8 +79,8 @@ export default class RenewalPipelineTable extends LightningElement {
                 label: 'Tag',
                 fieldName: 'tagValue',
                 type: 'customTag',
-                initialWidth: 160,
                 sortable: true,
+                initialWidth: 130,
                 typeAttributes: {
                     tagValue: { fieldName: 'tagValue' }
                 },
@@ -88,8 +90,8 @@ export default class RenewalPipelineTable extends LightningElement {
                 label: 'Status',
                 fieldName: 'VRNA__Status__c',
                 type: 'customStage',
-                initialWidth: 160,
                 sortable: true,
+                initialWidth: 150,
                 typeAttributes: {
                     stageValue: { fieldName: 'VRNA__Status__c' }
                 },
@@ -100,40 +102,29 @@ export default class RenewalPipelineTable extends LightningElement {
                 fieldName: 'policyLink',
                 type: 'url',
                 wrapText: true,
-                initialWidth: 200,
                 sortable: true,
-                typeAttributes: { label: { fieldName: 'name' }, target: '_self' }
+                typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
             },
             { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
             { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
             {
-                label: 'Expiring Premium', fieldName: 'priorExpiredPolicyPremium', type: 'currency', sortable: true, cellAttributes: {
-                    alignment: 'left'
-                }
-            },
-            {
-                label: 'Renewal Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, cellAttributes: {
-                    alignment: 'left'
-                }
-            },
-            {
-                label: 'Premium Increase',
-                fieldName: 'premiumIncrease',
-                type: 'percent',
-                cellAttributes: {
-                    alignment: 'left'
-                },
+                label: 'Renewal Premium',
+                fieldName: 'premiumAmount',
+                type: 'premiumCell',
+                wrapText: true,
+                cellAttributes: { alignment: 'right' },
                 typeAttributes: {
-                    minimumFractionDigits: 0, // Optional: set to 0, 1, 2, etc.
-                    maximumFractionDigits: 0  // Optional
+                    premiumAmount: { fieldName: 'premiumAmount' },
+                    premiumChange: { fieldName: 'premiumChange' },
+                    changeClass: { fieldName: 'changeClass' },
+                    premiumAmountClass: { fieldName: 'premiumAmountClass' }
                 }
             },
             {
                 label: 'Risk Flags',
                 fieldName: 'priorRiskFlags',
                 type: 'text',
-                wrapText: true,
-                initialWidth: 250
+                wrapText: true
             },
             {
                 label: 'Carrier',
@@ -145,8 +136,7 @@ export default class RenewalPipelineTable extends LightningElement {
                     carrierDisplay: { fieldName: 'carrierDisplay' },
                     policyNumber: { fieldName: 'policyNumber' } // Pass policy number
                 },
-                wrapText: true,
-                initialWidth: 180
+                wrapText: true
             },
             {
                 label: 'Summary',
@@ -161,10 +151,9 @@ export default class RenewalPipelineTable extends LightningElement {
                 }
             },
             {
-                label: 'Quick Action',
-                fieldName: 'quickAction',
-                type: 'quickActionCell',
-                initialWidth: 160,
+                label: 'Activities',
+                fieldName: 'communication',
+                type: 'communicationButton',
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' }
@@ -175,7 +164,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 fieldName: "nextBestActions",
                 type: "nextActionCell",
                 wrapText: true,
-                initialWidth: 200,
+                initialWidth: 210,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' },
@@ -188,10 +177,69 @@ export default class RenewalPipelineTable extends LightningElement {
     get processedPolicies() {
         if (!this.policies) return [];
 
-        const processed = this.policies.map(policy => ({
-            ...policy,
-            nextBestActions: this.getNextBestActions(policy.VRNA__Status__c)
-        }));
+        const processed = this.policies.map(policy => {
+            // Format premium display
+            const premiumAmount = policy.VRNA__Initial_Premium_Amount__c; // Renewal premium
+            const premiumIncrease = policy.premiumIncrease;
+
+            let formattedPremium = '';
+            let formattedChange = '';
+            let changeClass = 'neutral';
+            let premiumAmountClass = '';
+
+            // Handle renewal premium (new value)
+            if (premiumAmount !== null && premiumAmount !== undefined && premiumAmount !== 0) {
+                formattedPremium = new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(premiumAmount);
+                premiumAmountClass = '';
+
+                // Handle premium increase calculation only if we have a valid premium amount
+                if (premiumIncrease !== null && premiumIncrease !== undefined) {
+                    // Convert string back to number if needed, then to percentage
+                    const changeValue = parseFloat(premiumIncrease) * 100; // Convert to percentage
+
+                    if (changeValue === 0) {
+                        formattedChange = 'No Change';
+                        changeClass = 'neutral';
+                    } else {
+                        const sign = changeValue > 0 ? '+' : '';
+                        formattedChange = `${sign}${changeValue.toFixed(0)}%`;
+
+                        if (changeValue > 0) {
+                            changeClass = 'positive';
+                        } else {
+                            changeClass = 'negative';
+                        }
+                    }
+                } else {
+                    // If we can't calculate the increase, show N/A
+                    formattedChange = '(N/A)';
+                    changeClass = 'na';
+                }
+            } else {
+                // If premium amount is missing, show just N/A (no percentage)
+                formattedPremium = 'N/A';
+                premiumAmountClass = 'na';
+                formattedChange = ''; // Empty string instead of (N/A)
+                changeClass = 'na';
+            }
+
+            const result = {
+                ...policy,
+                nextBestActions: this.getNextBestActions(policy.VRNA__Status__c),
+                premiumDisplay: 'premium-cell', // This is required for the custom cell to work
+                premiumAmount: formattedPremium,
+                premiumChange: formattedChange,
+                changeClass: changeClass,
+                premiumAmountClass: premiumAmountClass
+            };
+
+            return result;
+        });
 
         return processed;
     }
@@ -220,6 +268,9 @@ export default class RenewalPipelineTable extends LightningElement {
                 break;
             case 'markaslost':
                 this.handleOpenMarkAsLostModal();
+                break;
+            case 'communication':
+                this.handleOpenCommunicationModal();
                 break;
         }
     }
@@ -271,7 +322,6 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseProductOfferingsModal() {
         this.modals.productOfferings = false;
-        this.refreshTable();
     }
 
     handleOpenRenewalPrepModal() {
@@ -282,6 +332,15 @@ export default class RenewalPipelineTable extends LightningElement {
     handleCloseRenewalPrepModal() {
         this.modals.renewalPrep = false;
         this.refreshTable();
+    }
+
+    handleOpenCommunicationModal() {
+        this.modals.communication = true;
+        logInteraction({ actionName: 'Communication Button', apiPath: 'Renewal_Pipeline', description: 'Communication button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseCommunicationModal() {
+        this.modals.communication = false;
     }
 
     handleRenewalPrepCompleted(event) {
@@ -365,18 +424,19 @@ export default class RenewalPipelineTable extends LightningElement {
      */
     handleSort(event) {
         const { fieldName, sortDirection } = event.detail;
-        
+
         // Map field names to actual database field names for server-side sorting
         const fieldMapping = {
             'tagValue': 'Renewal_Stage__c',
             'policyLink': 'Name',
+            'accountLink': 'VRNA__Account__r.Name',
             'priorExpiredPolicyExpirationDate': 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
             'priorExpiredPolicyPremium': 'VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c',
             'carrierDisplay': 'VRNA__Billing_Company__r.Name',
         };
-        
+
         const mappedField = fieldMapping[fieldName] || fieldName;
-        
+
         this.sortBy = fieldName;
         this.sortDirection = sortDirection;
         // Dispatch sort event to parent component
@@ -387,5 +447,43 @@ export default class RenewalPipelineTable extends LightningElement {
             }
         });
         this.dispatchEvent(sortEvent);
+    }
+
+    /**
+     * @description Handles row selection events from the Lightning Data Table
+     * @param {Event} event - The row selection event from the data table
+     */
+    handleRowSelection(event) {
+        try {
+            if (event.detail && event.detail.selectedRows) {
+                this.selectedRows = event.detail.selectedRows.map(row => row.Id);
+                this.selectedPolicies = event.detail.selectedRows.map(row => ({
+                    Id: row.Id,
+                }));
+                this.dispatchEvent(new CustomEvent('rowselected', {
+                    detail: { dispatchedRows: this.selectedPolicies }
+                }));
+            } else {
+                console.error('Invalid row selection event structure:', event.detail);
+            }
+        } catch (error) {
+            console.error('Error in handleRowSelection:', error);
+        }
+    }
+
+    /**
+     * @description Clears the table selection
+     */
+    @api
+    clearSelection() {
+        try {
+            this.selectedRows = [];
+            this.selectedPolicies = [];
+            this.dispatchEvent(new CustomEvent('rowselected', {
+                detail: { dispatchedRows: [] }
+            }));
+        } catch (error) {
+            console.error('Error clearing table selection:', error);
+        }
     }
 }

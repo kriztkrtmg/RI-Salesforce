@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Due_Date_Literal__c</fullName>
+    <label>Due Date Literal</label>
+    <type>Text</type>
+    <length>50</length>
+    <description>Dynamic due date literal (e.g., TODAY, TOMORROW, etc.)</description>
+</CustomField>
