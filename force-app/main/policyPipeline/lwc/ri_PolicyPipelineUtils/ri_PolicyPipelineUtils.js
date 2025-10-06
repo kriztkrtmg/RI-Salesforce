@@ -15,7 +15,8 @@ export const statusColors = {
 	"Submission to Carrier(s)": { bg: '#a1d2fa', text: '#0056b3' },
 	"Proposal": { bg: '#c8f7c5', text: '#218c5a' },
 	"Pending": { bg: '#d0f5e8', text: '#218c5a' },
-	"Not Written (Not Sold)": { bg: '#f8bbd0', text: '#b71c5a' }
+	"Not Written (Not Sold)": { bg: '#f8bbd0', text: '#b71c5a' },
+	"New": { bg: '#d1ecf1', text: '#0c5460' }
 };
 
 export const logInteraction = ({ actionName, policyId = null, sObjectType = 'VRNA__Policy__c', apiPath = 'Policy_Pipeline', numberOfRecords = 0, description = null }) => {
