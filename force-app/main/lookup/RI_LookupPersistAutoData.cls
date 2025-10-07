@@ -16,7 +16,7 @@ public with sharing class RI_LookupPersistAutoData {
         }
 
         List<Driver__c> listDrivers = buildDriverRecord(response.drivers, accountId);
-        checkDuplicateAndInsertDrivers(listDrivers, accountId);
+        updateAndInsertDrivers(listDrivers, accountId);
 
         RI_LookupPersistVehicleHelper.persistVehicleDetails(response.vehicles, accountId);
     }
@@ -65,11 +65,11 @@ public with sharing class RI_LookupPersistAutoData {
     }
 
     /**
-     * @description check if drivers already exist with same first and last name and insert if not
+     * @description update and insert drivers
      * @param drivers
      * @param accountId
      */
-    private static void checkDuplicateAndInsertDrivers(List<Driver__c> drivers, String accountId) {
+    private static void updateAndInsertDrivers(List<Driver__c> drivers, String accountId) {
         if (drivers.isEmpty() || !Schema.sObjectType.Driver__c.isCreateable()) {
             return;
         }
@@ -82,10 +82,16 @@ public with sharing class RI_LookupPersistAutoData {
 
         Map<String, Driver__c> existingDriversMap = getExistingDrivers(accountId);
         List<Driver__c> driversToInsert = filterDriversToInsert(drivers, existingDriversMap);
+        List<Driver__c> driversToUpdate = filterDriversToUpdate(drivers, existingDriversMap);
 
         // Insert only the non-duplicate drivers
         if (!driversToInsert.isEmpty()) {
             insert driversToInsert;
+        }
+
+        // Update drivers if they exist
+        if (!driversToUpdate.isEmpty() && Schema.sObjectType.Driver__c.isUpdateable()) {
+            update driversToUpdate;
         }
     }
 
@@ -107,6 +113,26 @@ public with sharing class RI_LookupPersistAutoData {
             }
         }
         return driversToInsert;
+    }
+
+    /**
+     * @description filter drivers to update
+     * @param drivers
+     * @param existingDriversMap
+     * @return List<Driver__c>
+     */
+    private static List<Driver__c> filterDriversToUpdate(
+        List<Driver__c> drivers,
+        Map<String, Driver__c> existingDriversMap
+    ) {
+        List<Driver__c> driversToUpdate = new List<Driver__c>();
+        for (Driver__c driver : drivers) {
+            String fullName = (driver.First_Name__c + ' ' + driver.Last_Name__c).toLowerCase();
+            if (existingDriversMap.containsKey(fullName)) {
+                driversToUpdate.add(driver);
+            }
+        }
+        return driversToUpdate;
     }
 
     /**

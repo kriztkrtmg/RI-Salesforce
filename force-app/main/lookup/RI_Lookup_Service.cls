@@ -142,13 +142,10 @@ public with sharing class RI_Lookup_Service {
         // generating propertyKey value to match with formula field Unique_Key__c
         String propertyKey = (street + postal + state).replace(' ', '');
 
-        List<Property__c> properties = [
-            SELECT Id, Account__c, Unique_Key__c, Lookup_Source__c
-            FROM Property__c
-            WHERE Account__c = :policy.VRNA__Account__c AND Unique_Key__c = :propertyKey
-            ORDER BY CreatedDate DESC
-            LIMIT 1
-        ];
+        List<Property__c> properties = RI_LookupPropertyHelper.getPropertiesWithDuration(
+            policy.VRNA__Account__c,
+            propertyKey
+        );
 
         Property__c property = properties.isEmpty() ? null : properties[0];
 
@@ -165,16 +162,21 @@ public with sharing class RI_Lookup_Service {
         request.validate();
 
         RI_Lookup_Property_Response_DTO response = RI_Lookup_APICallService.getPropertyDetails(request);
-        return persistPropertyDetails(response, policy.VRNA__Account__c);
+        return persistPropertyDetails(response, policy.VRNA__Account__c, propertyKey);
     }
 
     /**
      * @description save the property details in object Property__c
      * @param response
      * @param accountId
+     * @param propertyKey
      * @return boolean
      */
-    public static boolean persistPropertyDetails(RI_Lookup_Property_Response_DTO response, String accountId) {
+    public static boolean persistPropertyDetails(
+        RI_Lookup_Property_Response_DTO response,
+        String accountId,
+        String propertyKey
+    ) {
         Logger.debug('persistPropertyDetails: ' + response);
 
         // check for non null
@@ -184,8 +186,9 @@ public with sharing class RI_Lookup_Service {
         }
 
         Property__c property = createPropertyObject(response, accountId);
-        if (Schema.sObjectType.Property__c.isCreateable()) {
-            insert property;
+        RI_LookupPropertyHelper.populateFieldsForUniqueKey(property, accountId);
+        if (Schema.sObjectType.Property__c.isCreateable() && Schema.sObjectType.Property__c.isUpdateable()) {
+            RI_LookupPropertyHelper.createOrUpdateProperty(property, propertyKey);
             return true;
         } else {
             return false;

@@ -17,7 +17,7 @@ public with sharing class RI_Lookup_Service_Helper {
         Integer properties = [
             SELECT COUNT()
             FROM Property__c
-            WHERE Account__c = :accountId AND Lookup_Source__c != NULL
+            WHERE Account__c = :accountId AND Lookup_Source__c != NULL AND CreatedDate >= LAST_N_DAYS:180
         ];
         return properties > 0;
     }
@@ -39,12 +39,12 @@ public with sharing class RI_Lookup_Service_Helper {
         Integer driverCount = [
             SELECT COUNT()
             FROM Driver__c
-            WHERE Account__c = :accountId AND Lookup_Source__c != NULL
+            WHERE Account__c = :accountId AND Lookup_Source__c != NULL AND CreatedDate >= LAST_N_DAYS:180
         ];
         Integer vehicleCount = [
             SELECT COUNT()
             FROM Vehicle__c
-            WHERE Account__c = :accountId AND Lookup_Source__c != NULL
+            WHERE Account__c = :accountId AND Lookup_Source__c != NULL AND CreatedDate >= LAST_N_DAYS:180
         ];
 
         return driverCount > 0 || vehicleCount > 0;

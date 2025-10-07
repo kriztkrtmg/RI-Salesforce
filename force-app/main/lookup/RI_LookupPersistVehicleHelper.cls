@@ -14,7 +14,7 @@ public with sharing class RI_LookupPersistVehicleHelper {
         String accountId
     ) {
         List<Vehicle__c> listVehicles = buildVehicleRecord(response, accountId);
-        checkDuplicateAndInsertVehicles(listVehicles, accountId);
+        updateAndInsertVehicles(listVehicles, accountId);
     }
 
     /**
@@ -133,13 +133,45 @@ public with sharing class RI_LookupPersistVehicleHelper {
      * @param listVehicles
      * @param accountId
      */
-    private static void checkDuplicateAndInsertVehicles(List<Vehicle__c> listVehicles, String accountId) {
+    private static void updateAndInsertVehicles(List<Vehicle__c> listVehicles, String accountId) {
         if (listVehicles.isEmpty() || !Schema.sObjectType.Vehicle__c.isCreateable()) {
             return;
         }
 
-        // Build a set of vin
+        Set<String> existingVins = getExistingVins(listVehicles, accountId);
+
+        // Filter vehicles to insert and update
+        List<Vehicle__c> vehiclesToInsert = new List<Vehicle__c>();
+        List<Vehicle__c> vehiclesToUpdate = new List<Vehicle__c>();
+        for (Vehicle__c vehicle : listVehicles) {
+            if (!existingVins.contains(vehicle.VIN__c)) {
+                vehiclesToInsert.add(vehicle);
+            } else {
+                vehiclesToUpdate.add(vehicle);
+            }
+        }
+
+        // Insert only the non-duplicate vehicles
+        if (!vehiclesToInsert.isEmpty()) {
+            insert vehiclesToInsert;
+        }
+
+        // Update vehicles if they exist
+        if (!vehiclesToUpdate.isEmpty() && Schema.sObjectType.Vehicle__c.isUpdateable()) {
+            update vehiclesToUpdate;
+        }
+    }
+
+    /**
+     * @description get existing vins
+     * @param listVehicles
+     * @param accountId
+     * @return Set<String>
+     */
+    private static Set<String> getExistingVins(List<Vehicle__c> listVehicles, String accountId) {
+        Set<String> existingVins = new Set<String>();
         Set<String> vinSet = new Set<String>();
+
         for (Vehicle__c vehicle : listVehicles) {
             if (String.isNotBlank(vehicle.VIN__c)) {
                 vinSet.add(vehicle.VIN__c);
@@ -152,24 +184,10 @@ public with sharing class RI_LookupPersistVehicleHelper {
             FROM Vehicle__c
             WHERE VIN__c IN :vinSet AND Account__c = :accountId
         ];
-
-        Set<String> existingVins = new Set<String>();
         for (Vehicle__c existingVehicle : existingVehicles) {
             existingVins.add(existingVehicle.VIN__c);
         }
-
-        // Filter new vehicles to insert
-        List<Vehicle__c> vehiclesToInsert = new List<Vehicle__c>();
-        for (Vehicle__c vehicle : listVehicles) {
-            if (!existingVins.contains(vehicle.VIN__c)) {
-                vehiclesToInsert.add(vehicle);
-            }
-        }
-
-        // Insert only the non-duplicate vehicles
-        if (!vehiclesToInsert.isEmpty()) {
-            insert vehiclesToInsert;
-        }
+        return existingVins;
     }
 
     /**
