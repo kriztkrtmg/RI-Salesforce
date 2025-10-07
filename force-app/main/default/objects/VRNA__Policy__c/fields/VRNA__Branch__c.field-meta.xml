@@ -178,6 +178,11 @@
                 <label>Torch Insurance Group</label>
             </value>
             <value>
+                <fullName>Vest Agency</fullName>
+                <default>false</default>
+                <label>Vest Agency</label>
+            </value>
+            <value>
                 <fullName>Windi Attales</fullName>
                 <default>false</default>
                 <label>Windi Attales</label>
@@ -313,6 +318,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Torch Insurance Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Vest Agency</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
