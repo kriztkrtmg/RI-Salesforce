@@ -141,10 +141,10 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
             hour: '2-digit',
             minute: '2-digit',
             day: '2-digit',
-            month: '2-digit',
+            month: 'long',
             year: '2-digit'
         };
-        return date.toLocaleString('en-GB', options).replace(',', '');
+        return date.toLocaleString('en-US', options);
     }
 
     get columns() {
