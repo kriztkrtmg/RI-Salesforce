@@ -51,7 +51,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 detailedOperationsDescription: this.policy.Detailed_Operation_Descriptions__c || '',
                 offered300KPersonalLiabilityLimit: this.policy.Offered_300K_Personal_Liability_limit__c || '',
                 insuredPrefer100KOrCarrierLimit: this.policy.Insured_prefer_100K_or_carrier_limit__c || '',
-                offeredAutoPayDeclinedByInsured: this.policy.Offered_Auto_Pay_Declined_by_Insured__c || '',
+                offeredAutoPayDeclinedByInsured: this.policy.Offered_Auto_Pay_Declined_by_insured__c || '',
                 issuingCarrierId: this.policy.VRNA__Issuing_Carrier__c || '',
                 moreDetail: this.policy.Please_provide_more_detail__c || ''
             };
