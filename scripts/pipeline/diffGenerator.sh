@@ -57,86 +57,53 @@ log_error() {
 # Create manifest directory
 mkdir -p manifest
 
-# Robust detection of changed files across PRs and same-branch merges
-git fetch --all > /dev/null 2>&1 || true
-
-CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
-BASE_BRANCH="$BITBUCKET_PR_DESTINATION_BRANCH"
-
-# Debug logging
-echo "Debug: CURRENT_BRANCH=$CURRENT_BRANCH, BITBUCKET_PR_DESTINATION_BRANCH=$BITBUCKET_PR_DESTINATION_BRANCH" >&2
-
-# Fallback order if PR destination is not available
-if [ -z "$BASE_BRANCH" ]; then
-    for candidate in develop dev main master qa uat; do
-        if git ls-remote --heads origin "$candidate" > /dev/null 2>&1; then
-            BASE_BRANCH="$candidate"
-            break
-        fi
-    done
+# Determine base reference
+if [ -n "$BITBUCKET_PR_DESTINATION_BRANCH" ]; then
+    # Pull Request: Compare against destination branch
+    BASE_BRANCH="$BITBUCKET_PR_DESTINATION_BRANCH"
+    log_info "Detected Pull Request - comparing against: $BASE_BRANCH"
+else
+    # Branch deployment: Compare against remote version of current branch
+    BASE_BRANCH="${BITBUCKET_BRANCH:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null)}"
+    log_info "Detected branch deployment - comparing against: origin/$BASE_BRANCH"
 fi
 
-# As a last resort, try the current branch's upstream
-if [ -z "$BASE_BRANCH" ]; then
-    BASE_BRANCH=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null | sed 's#^.*/##')
+# Fetch the base reference with sufficient depth
+log_info "Fetching git refs..."
+git fetch origin "$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
+git fetch origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
+log_error "Failed to fetch base branch: $BASE_BRANCH"
+
+BASE_REF="origin/$BASE_BRANCH"
+
+# Verify base ref exists
+if ! git rev-parse --verify "$BASE_REF" > /dev/null 2>&1; then
+    log_error "Cannot find base reference: $BASE_REF"
 fi
 
-echo "Debug: Selected BASE_BRANCH=$BASE_BRANCH" >&2
+# Find merge base
+MERGE_BASE=$(git merge-base HEAD "$BASE_REF" 2>/dev/null)
 
-# Compute a stable base ref
-BASE_REF=""
-if [ -n "$BASE_BRANCH" ]; then
-    # Try origin/branch first
-    if git rev-parse --verify "origin/$BASE_BRANCH" > /dev/null 2>&1; then
-        MERGE_BASE=$(git merge-base HEAD "origin/$BASE_BRANCH" 2>/dev/null)
-        if [ -n "$MERGE_BASE" ]; then
-            BASE_REF="$MERGE_BASE"
-            echo "Debug: Using merge-base $MERGE_BASE from origin/$BASE_BRANCH" >&2
-        fi
-    fi
-
-    # If origin/branch doesn't work, try just the branch name
-    if [ -z "$BASE_REF" ] && git rev-parse --verify "$BASE_BRANCH" > /dev/null 2>&1; then
-        MERGE_BASE=$(git merge-base HEAD "$BASE_BRANCH" 2>/dev/null)
-        if [ -n "$MERGE_BASE" ]; then
-            BASE_REF="$MERGE_BASE"
-            echo "Debug: Using merge-base $MERGE_BASE from $BASE_BRANCH" >&2
-        fi
-    fi
+if [ -z "$MERGE_BASE" ]; then
+    log_error "Cannot find merge base between HEAD and $BASE_REF. Branches may be unrelated or fetch depth insufficient."
 fi
 
-# If merge-base not available, fall back to upstream ref
-if [ -z "$BASE_REF" ]; then
-    UPSTREAM_REF=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null)
-    if [ -n "$UPSTREAM_REF" ]; then
-        BASE_REF="$UPSTREAM_REF"
-        echo "Debug: Using upstream ref $UPSTREAM_REF" >&2
-    fi
-fi
+log_info "Found merge base: $MERGE_BASE"
 
-echo "Debug: Final BASE_REF=$BASE_REF" >&2
+# Get changed files since merge base
+ALL_CHANGED_FILES=$(git diff --name-only "$MERGE_BASE"...HEAD 2>/dev/null | tr '\n' ' ')
 
-# Compute changed files using the best available base
-ALL_CHANGED_FILES=""
-if [ -n "$BASE_REF" ] && [ "$BASE_REF" != "origin/" ] && [ "$BASE_REF" != "" ]; then
-    echo "Debug: Attempting git diff $BASE_REF...HEAD" >&2
-    ALL_CHANGED_FILES=$(git diff --name-only "$BASE_REF"...HEAD 2>/dev/null | tr '\n' ' ')
-    if [ -n "$ALL_CHANGED_FILES" ]; then
-        echo "Debug: Found changed files: $ALL_CHANGED_FILES" >&2
-    else
-        echo "Debug: No files changed since base." >&2
-    fi
-fi
-
-# Fallback to last commit if still empty
 if [ -z "$ALL_CHANGED_FILES" ]; then
-    echo "Debug: Falling back to HEAD~1 HEAD diff" >&2
-    ALL_CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | tr '\n' ' ')
-    if [ -n "$ALL_CHANGED_FILES" ]; then
-        echo "Debug: Found changed files (HEAD~1..HEAD): $ALL_CHANGED_FILES" >&2
-    else
-        echo "Debug: No files changed in HEAD~1..HEAD." >&2
-    fi
+    log_info "No files changed since merge base"
+else
+    FILE_COUNT=$(echo "$ALL_CHANGED_FILES" | wc -w | tr -d ' ')
+    log_success "Found $FILE_COUNT changed file(s) since merge base"
+
+    # Display changed files (limit to first 20 for readability)
+    log_info "Changed files:"
+    echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | while read -r file; do
+        [ -n "$file" ] && echo "  - $file"
+    done
 fi
 
 # Filter files into different categories
@@ -154,14 +121,14 @@ chmod 644 manifest/changed-files-scan.txt
 chmod 644 manifest/changed-files-deploy.txt
 chmod 644 manifest/changed-files-test.txt
 
-# Create flag files if no files in respective categories
+# Create flag files and log results
 if [ -z "$SCAN_FILES" ]; then
     echo "NO_SCAN_NEEDED" > manifest/no-scan-flag.txt
     chmod 644 manifest/no-scan-flag.txt
     log_info "No files need scanning. Created no-scan-flag.txt"
 else
-    SCAN_FILES_LINES=$(echo "$SCAN_FILES" | tr ' ' '\n' | sed '/^$/d')
-    log_info "Files to scan:\n${SCAN_FILES_LINES}"
+    SCAN_COUNT=$(echo "$SCAN_FILES" | wc -w | tr -d ' ')
+    log_info "Files to scan: $SCAN_COUNT"
 fi
 
 if [ -z "$DEPLOY_FILES" ]; then
@@ -169,13 +136,13 @@ if [ -z "$DEPLOY_FILES" ]; then
     chmod 644 manifest/no-deployment-flag.txt
     log_info "No files need deployment. Created no-deployment-flag.txt"
 else
-    DEPLOY_FILES_LINES=$(echo "$DEPLOY_FILES" | tr ' ' '\n' | sed '/^$/d')
-    log_info "Files to deploy:\n${DEPLOY_FILES_LINES}"
+    DEPLOY_COUNT=$(echo "$DEPLOY_FILES" | wc -w | tr -d ' ')
+    log_info "Files to deploy: $DEPLOY_COUNT"
 fi
 
 if [ -n "$TEST_FILES" ]; then
-    TEST_FILES_LINES=$(echo "$TEST_FILES" | tr ' ' '\n' | sed '/^$/d')
-    log_info "Files requiring tests:\n${TEST_FILES_LINES}"
+    TEST_COUNT=$(echo "$TEST_FILES" | wc -w | tr -d ' ')
+    log_info "Files requiring tests: $TEST_COUNT"
 else
     echo "NO_TESTS_NEEDED" > manifest/no-test-flag.txt
     chmod 644 manifest/no-test-flag.txt
