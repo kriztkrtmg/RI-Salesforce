@@ -19,7 +19,7 @@ public with sharing class RI_Lookup_Service {
             // validate policy id and get policy object
             VRNA__Policy__c policy = getPolicy(policyId);
 
-            if (policy == null || String.isNotBlank(policy.Lookup_Source__c)) {
+            if (policy == null) {
                 return false;
             }
 
@@ -315,5 +315,18 @@ public with sharing class RI_Lookup_Service {
      */
     private static String safeGet(String value) {
         return String.isNotBlank(value) ? value : '';
+    }
+
+    /**
+     * @description Invocable method for Flow to lookup policy details
+     * @param policyIds List of policy IDs to lookup
+     */
+    @InvocableMethod(label='Asset Lookup')
+    public static void lookupPolicyDetailsFromFlow(List<String> policyIds) {
+        if (policyIds != null && !policyIds.isEmpty()) {
+            Boolean result = lookupDetails(policyIds[0]);
+            Logger.info('Lookup Status from lookupPolicyDetailsFromFlow: ' + result);
+            Logger.saveLog();
+        }
     }
 }
