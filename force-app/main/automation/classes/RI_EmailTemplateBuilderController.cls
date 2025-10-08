@@ -78,70 +78,39 @@ public with sharing class RI_EmailTemplateBuilderController {
         String targetObjectType
     ) {
         try {
-            // Validate input data
-            if (String.isBlank(templateName)) {
-                throw new AuraHandledException('Template name is required');
-            }
-            if (String.isBlank(emailContent)) {
-                throw new AuraHandledException('Email content is required');
-            }
-            // Check if user has permission to create email templates
             if (!Schema.sObjectType.EmailTemplate.isCreateable()) {
-                throw new AuraHandledException('Insufficient permissions to create email templates');
+                return null;
             }
+            // Validate inputs
+            RI_EmailTemplateCreationHelper.validateInputs(templateName, emailContent);
 
-            // Check for duplicate template names
-            List<EmailTemplate> existingTemplates = [
-                SELECT Id
-                FROM EmailTemplate
-                WHERE Name = :templateName
-                WITH SECURITY_ENFORCED
-                LIMIT 1
-            ];
+            // Check permissions
+            RI_EmailTemplateCreationHelper.checkPermissions();
 
-            if (!existingTemplates.isEmpty()) {
-                throw new AuraHandledException(
-                    'A template with this name already exists. Please choose a different name.'
-                );
-            }
+            // Check for duplicates
+            RI_EmailTemplateCreationHelper.checkDuplicateTemplate(templateName);
 
-            // Create email template record
-            String developerName = templateName.trim().replaceAll('[^a-zA-Z0-9_]', '_');
-            developerName = developerName.substring(0, Math.min(developerName.length(), 80));
+            // Generate developer name
+            String developerName = RI_EmailTemplateCreationHelper.generateDeveloperName(templateName);
 
-            // Get or create user-specific folder
-            Id folderId = RI_UserFolderUtility.getOrCreateUserEmailTemplateFolder();
+            // Get or create folder
+            Id folderId = RI_EmailTemplateCreationHelper.getOrCreateFolder();
 
-            // If no folder is available, throw an error
-            if (folderId == null) {
-                throw new AuraHandledException(
-                    'No email template folders are available. Please contact your administrator to set up email template folders.'
-                );
-            }
-
-            // Save the template HTML as-is without merging fields
-            EmailTemplate emailTemplate = new EmailTemplate(
-                Name = templateName.trim(),
-                DeveloperName = developerName,
-                Description = String.isBlank(templateDescription) ? null : templateDescription.trim(),
-                HtmlValue = mergeTemplate(emailContent, emailSubject), // Save the HTML content as-is with merge fields
-                Body = emailContent, // Keep Body for compatibility
-                IsActive = true,
-                TemplateType = 'custom', // Use text template type (supports HTML but doesn't require letterhead)
-                Subject = String.isBlank(emailSubject) ? 'Email Template' : emailSubject.trim(),
-                FolderId = folderId
+            // Create template record
+            EmailTemplate emailTemplate = RI_EmailTemplateCreationHelper.createTemplateRecord(
+                templateName,
+                developerName,
+                templateDescription,
+                emailContent,
+                emailSubject,
+                folderId
             );
 
             insert emailTemplate;
 
             return emailTemplate.Id;
         } catch (DmlException e) {
-            String errorMessage = 'Failed to create email template';
-            if (e.getDmlType(0) == StatusCode.DUPLICATE_VALUE) {
-                errorMessage = 'A template with this name already exists';
-            } else if (e.getDmlType(0) == StatusCode.REQUIRED_FIELD_MISSING) {
-                errorMessage = 'Required fields are missing';
-            }
+            String errorMessage = RI_EmailTemplateCreationHelper.handleDmlException(e);
             throw new AuraHandledException(errorMessage);
         } catch (Exception e) {
             throw new AuraHandledException('Failed to create email template: ' + e.getMessage());

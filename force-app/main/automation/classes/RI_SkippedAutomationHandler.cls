@@ -3,7 +3,7 @@
  * @author Binod Mishra
  * @date 2025-01-27
  */
-@SuppressWarnings('PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public with sharing class RI_SkippedAutomationHandler {
     /**
      * @description Creates or updates a skipped automation record when toggle is clicked

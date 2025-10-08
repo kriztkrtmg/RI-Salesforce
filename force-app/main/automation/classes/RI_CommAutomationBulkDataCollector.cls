@@ -41,6 +41,19 @@ public with sharing class RI_CommAutomationBulkDataCollector {
         // Build recipient records if needed
         buildRecipientRecords(bulkData, requirements, scope, automation, ids);
 
+        // Add Account data for Policy records (always needed for merge fields)
+        if (automation.Target_Object__c == 'VRNA__Policy__c') {
+            buildAccountDataForPolicies(bulkData, scope);
+            Logger.info('Added Account data for Policy records');
+        }
+
+        // Log bulk data contents for debugging
+        Logger.info('Bulk data keys: ' + bulkData.keySet());
+        if (bulkData.containsKey('accountMap')) {
+            Map<Id, Account> accountMap = (Map<Id, Account>) bulkData.get('accountMap');
+            Logger.info('Account map size: ' + accountMap.size());
+        }
+
         return bulkData;
     }
 
@@ -72,18 +85,18 @@ public with sharing class RI_CommAutomationBulkDataCollector {
         RI_CommAutomationDataBuilder.BulkDataIds ids
     ) {
         if (requirements.requiredUserTypes.contains('PrimaryProducer')) {
-            bulkData.put('producerUserMap', RI_CommAutomationDataBuilder.buildProducerUserMap(ids.producerIds));
+            bulkData.put('producerUserMap', RI_CommAutomationUserBuilder.buildProducerUserMap(ids.producerIds));
         }
 
         if (requirements.requiredUserTypes.contains('AccountManager')) {
             bulkData.put(
                 'accountManagerUserMap',
-                RI_CommAutomationDataBuilder.buildAccountManagerUserMap(ids.accountManagerIds)
+                RI_CommAutomationUserBuilder.buildAccountManagerUserMap(ids.accountManagerIds)
             );
         }
 
         if (requirements.requiredUserTypes.contains('CSR')) {
-            bulkData.put('csrUserMap', RI_CommAutomationDataBuilder.buildCSRUserMap(ids.csrIds));
+            bulkData.put('csrUserMap', RI_CommAutomationUserBuilder.buildCSRUserMap(ids.csrIds));
         }
     }
 
@@ -163,7 +176,11 @@ public with sharing class RI_CommAutomationBulkDataCollector {
                 (Map<Id, List<Contact>>) bulkData.get('accountContactsMap')
             );
 
-            // Add recipient records to bulk data
+            // Add the entire recipient records map to bulk data for custom merge
+            bulkData.put('recipientRecordsMap', recipientRecordsMap);
+            Logger.info('Added recipientRecordsMap to bulk data with keys: ' + recipientRecordsMap.keySet());
+
+            // Also add individual recipient records for backward compatibility
             if (recipientRecordsMap.containsKey('recipientContact')) {
                 bulkData.put('recipientContact', recipientRecordsMap.get('recipientContact'));
                 Logger.info('Added recipient contact to bulk data');
@@ -171,6 +188,37 @@ public with sharing class RI_CommAutomationBulkDataCollector {
             if (recipientRecordsMap.containsKey('recipientUser')) {
                 bulkData.put('recipientUser', recipientRecordsMap.get('recipientUser'));
                 Logger.info('Added recipient user to bulk data');
+            }
+        }
+    }
+
+    /**
+     * @description Builds Account data for Policy records
+     * @param bulkData The bulk data map to populate
+     * @param scope The list of target records
+     */
+    private static void buildAccountDataForPolicies(Map<String, Object> bulkData, List<sObject> scope) {
+        Set<Id> accountIds = new Set<Id>();
+
+        // Collect Account IDs from Policy records
+        for (sObject record : scope) {
+            if (record.get('VRNA__Account__c') != null) {
+                accountIds.add((Id) record.get('VRNA__Account__c'));
+            }
+        }
+
+        if (!accountIds.isEmpty()) {
+            // Query Account records with dynamic fields
+            String accountFields = RI_CommAutomationDataBuilder.buildDynamicFieldList('Account');
+            String accountQuery = 'SELECT ' + accountFields + ' FROM Account WHERE Id IN :accountIds';
+
+            try {
+                List<Account> accounts = Database.query(accountQuery);
+                Map<Id, Account> accountMap = new Map<Id, Account>(accounts);
+                bulkData.put('accountMap', accountMap);
+                Logger.info('Added ' + accounts.size() + ' Account records to bulk data');
+            } catch (Exception e) {
+                Logger.warn('Error building Account data: ' + e.getMessage());
             }
         }
     }

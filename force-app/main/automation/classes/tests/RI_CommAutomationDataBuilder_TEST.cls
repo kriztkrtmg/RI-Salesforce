@@ -251,7 +251,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> producerIds = new Set<Id>{ producerUser.Id };
 
         Test.startTest();
-        Map<Id, User> result = RI_CommAutomationDataBuilder.buildProducerUserMap(producerIds);
+        Map<Id, User> result = RI_CommAutomationUserBuilder.buildProducerUserMap(producerIds);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return producer user map');
@@ -265,7 +265,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> accountManagerIds = new Set<Id>{ accountManagerUser.Id };
 
         Test.startTest();
-        Map<Id, User> result = RI_CommAutomationDataBuilder.buildAccountManagerUserMap(accountManagerIds);
+        Map<Id, User> result = RI_CommAutomationUserBuilder.buildAccountManagerUserMap(accountManagerIds);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return account manager user map');
@@ -283,7 +283,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> csrIds = new Set<Id>{ csrUser.Id };
 
         Test.startTest();
-        Map<Id, User> result = RI_CommAutomationDataBuilder.buildCSRUserMap(csrIds);
+        Map<Id, User> result = RI_CommAutomationUserBuilder.buildCSRUserMap(csrIds);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return CSR user map');
@@ -296,7 +296,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> producerIds = new Set<Id>();
 
         Test.startTest();
-        Map<Id, User> result = RI_CommAutomationDataBuilder.buildProducerUserMap(producerIds);
+        Map<Id, User> result = RI_CommAutomationUserBuilder.buildProducerUserMap(producerIds);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return empty producer user map');
@@ -308,7 +308,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> accountManagerIds = new Set<Id>();
 
         Test.startTest();
-        Map<Id, User> result = RI_CommAutomationDataBuilder.buildAccountManagerUserMap(accountManagerIds);
+        Map<Id, User> result = RI_CommAutomationUserBuilder.buildAccountManagerUserMap(accountManagerIds);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return empty account manager user map');
@@ -320,7 +320,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> csrIds = new Set<Id>();
 
         Test.startTest();
-        Map<Id, User> result = RI_CommAutomationDataBuilder.buildCSRUserMap(csrIds);
+        Map<Id, User> result = RI_CommAutomationUserBuilder.buildCSRUserMap(csrIds);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return empty CSR user map');

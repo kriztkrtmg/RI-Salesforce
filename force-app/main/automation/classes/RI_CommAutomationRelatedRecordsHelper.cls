@@ -33,19 +33,19 @@ public with sharing class RI_CommAutomationRelatedRecordsHelper {
         }
 
         // SMS automation
-        if (
-            automationData.enableSMS == true &&
-            (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
-        ) {
-            SMS_Automation__c smsAuto = new SMS_Automation__c(
-                Communication_Automation__c = automationId,
-                SMS_Template__c = automationData.smsTemplate,
-                Recipient_Type__c = automationData.smsRecipientType,
-                Phone_Field__c = automationData.smsPhoneField,
-                Custom_Message__c = automationData.smsCustomMessage
-            );
-            relatedRecords.add(smsAuto);
-        }
+        // if (
+        //     automationData.enableSMS == true &&
+        //     (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
+        // ) {
+        //     SMS_Automation__c smsAuto = new SMS_Automation__c(
+        //         Communication_Automation__c = automationId,
+        //         SMS_Template__c = automationData.smsTemplate,
+        //         Recipient_Type__c = automationData.smsRecipientType,
+        //         Phone_Field__c = automationData.smsPhoneField,
+        //         Custom_Message__c = automationData.smsCustomMessage
+        //     );
+        //     relatedRecords.add(smsAuto);
+        // }
 
         // Task automation
         if (automationData.enableTask == true && String.isNotBlank(automationData.taskSubject)) {

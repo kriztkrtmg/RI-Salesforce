@@ -59,6 +59,13 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
             // Set org-wide email address
             setOrgWideEmailAddress(finalEmail, orgWideEmailMap, automation);
 
+            // Only set target object ID if this is a new email (custom merge succeeded)
+            // If custom merge failed, sfEmail already has the recipient set
+            if (finalEmail != sfEmail) {
+                finalEmail.setTargetObjectId(recipientId);
+                finalEmail.setWhatId(targetRecord.Id);
+            }
+
             return finalEmail;
         } catch (Exception e) {
             Logger.Error('Error in prepareEmailMessageWithDualMerge: ' + e.getMessage());
@@ -169,6 +176,11 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
         sfEmail.setWhatId(targetRecord.Id);
         sfEmail.setSaveAsActivity(false);
 
+        // Manually merge the template content
+        sfEmail.setSubject(emailTemplate.Subject);
+        sfEmail.setHtmlBody(emailTemplate.HtmlValue);
+        sfEmail.setPlainTextBody(emailTemplate.Body);
+
         Logger.info('Created Salesforce merged email for recipient: ' + recipientId);
         return sfEmail;
     }
@@ -197,15 +209,27 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
         }
 
         // Apply custom merge using RI_FieldMerger
-        String customMergedBody = applyFieldMerger(sfEmail.getHtmlBody(), recipientRecordsMap, targetRecord);
-        String customMergedSubject = applyFieldMerger(sfEmail.getSubject(), recipientRecordsMap, targetRecord);
+        String originalBody = sfEmail.getHtmlBody();
+        String originalSubject = sfEmail.getSubject();
+
+        Logger.info('Original body length: ' + (originalBody != null ? String.valueOf(originalBody.length()) : 'null'));
+        Logger.info('Original subject: ' + originalSubject);
+
+        String customMergedBody = applyFieldMerger(originalBody, recipientRecordsMap, targetRecord);
+        String customMergedSubject = applyFieldMerger(originalSubject, recipientRecordsMap, targetRecord);
+
+        Logger.info(
+            'Merged body length: ' + (customMergedBody != null ? String.valueOf(customMergedBody.length()) : 'null')
+        );
+        Logger.info('Merged subject: ' + customMergedSubject);
 
         // Create final email message
         Messaging.SingleEmailMessage finalEmail = new Messaging.SingleEmailMessage();
-        finalEmail.setToAddresses(sfEmail.getToAddresses());
+
+        // Set email content
         finalEmail.setSubject(customMergedSubject);
         finalEmail.setHtmlBody(customMergedBody);
-        finalEmail.setSaveAsActivity(false);
+        finalEmail.setSaveAsActivity(true);
 
         Logger.info('Applied custom merge to email message');
         return finalEmail;
@@ -230,6 +254,10 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
 
         Contact recipientContact = (Contact) recipientRecordsMap.get('recipientContact');
         User recipientUser = (User) recipientRecordsMap.get('recipientUser');
+
+        Logger.info('Merging template with recipient contact: ' + recipientContact);
+        Logger.info('Merging template with recipient user: ' + recipientUser);
+        Logger.info('Merging template with target record: ' + targetRecord);
 
         return RI_FieldMerger.mergeTemplate(
             content,

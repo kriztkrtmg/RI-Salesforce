@@ -21,7 +21,49 @@ public with sharing class RI_CommAutomationFieldBuilder {
         'FirstName',
         'LastName',
         'Title',
-        'Department'
+        'Department',
+        // Policy-specific fields that are commonly accessed
+        'VRNA__Primary_Producer__c',
+        'VRNA__Account_Manager__c',
+        'VRNA__Account__c',
+        'Customer_Service_Representative__c'
+    };
+
+    /**
+     * @description Set of relationship fields that should be included in queries
+     */
+    private static final Set<String> POLICY_RELATIONSHIP_FIELDS = new Set<String>{
+        'VRNA__Account__r.Name',
+        'VRNA__Account__r.Id',
+        'VRNA__Account__r.VRNA__Email__c',
+        'VRNA__Account__r.Phone',
+        'VRNA__Account__r.BillingStreet',
+        'VRNA__Account__r.BillingCity',
+        'VRNA__Account__r.BillingState',
+        'VRNA__Account__r.BillingPostalCode',
+        'VRNA__Account__r.BillingCountry',
+        // User relationship fields for merge fields
+        'VRNA__Primary_Producer__r.Id',
+        'VRNA__Primary_Producer__r.Name',
+        'VRNA__Primary_Producer__r.FirstName',
+        'VRNA__Primary_Producer__r.LastName',
+        'VRNA__Primary_Producer__r.Email',
+        'VRNA__Primary_Producer__r.Phone',
+        'VRNA__Primary_Producer__r.Title',
+        'VRNA__Account_Manager__r.Id',
+        'VRNA__Account_Manager__r.Name',
+        'VRNA__Account_Manager__r.FirstName',
+        'VRNA__Account_Manager__r.LastName',
+        'VRNA__Account_Manager__r.Email',
+        'VRNA__Account_Manager__r.Phone',
+        'VRNA__Account_Manager__r.Title',
+        'Customer_Service_Representative__r.Id',
+        'Customer_Service_Representative__r.Name',
+        'Customer_Service_Representative__r.FirstName',
+        'Customer_Service_Representative__r.LastName',
+        'Customer_Service_Representative__r.Email',
+        'Customer_Service_Representative__r.Phone',
+        'Customer_Service_Representative__r.Title'
     };
 
     /**
@@ -39,6 +81,11 @@ public with sharing class RI_CommAutomationFieldBuilder {
 
             Map<String, Schema.SObjectField> fieldMap = objectType.getDescribe().fields.getMap();
             Set<String> fieldNames = collectAccessibleFields(fieldMap);
+
+            // Add relationship fields for Policy objects
+            if (objectName == 'VRNA__Policy__c') {
+                fieldNames.addAll(POLICY_RELATIONSHIP_FIELDS);
+            }
 
             return formatFieldList(fieldNames);
         } catch (Exception e) {
@@ -80,6 +127,11 @@ public with sharing class RI_CommAutomationFieldBuilder {
     private static Boolean shouldIncludeField(String fieldName, Schema.DescribeFieldResult fieldDescribe) {
         if (fieldDescribe.isCustom()) {
             return true; // Include all custom fields
+        }
+
+        // Always include critical fields for all objects
+        if (fieldName == 'OwnerId' || fieldName == 'Name') {
+            return true;
         }
 
         return SAFE_SYSTEM_FIELDS.contains(fieldName);
