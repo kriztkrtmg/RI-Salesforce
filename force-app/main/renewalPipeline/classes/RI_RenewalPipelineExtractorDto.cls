@@ -86,6 +86,24 @@ public class RI_RenewalPipelineExtractorDto {
     public String sortDirection { get; set; }
 
     /**
+     * @description List of selected branch filters for filtering
+     */
+    @AuraEnabled
+    public List<BranchFilter> branchFilter { get; set; }
+
+    /**
+     * @description List of selected department filters for filtering
+     */
+    @AuraEnabled
+    public List<DepartmentFilter> departmentFilter { get; set; }
+
+    /**
+     * @description List of selected CSR filters for filtering
+     */
+    @AuraEnabled
+    public List<CSRFilter> csrFilter { get; set; }
+
+    /**
      * @description Inner class to represent billing company filter data
      */
     public class BillingCompanyFilter {
@@ -137,6 +155,57 @@ public class RI_RenewalPipelineExtractorDto {
     }
 
     /**
+     * @description Inner class to represent branch filter data
+     */
+    public class BranchFilter {
+        /**
+         * @description The branch value
+         */
+        @AuraEnabled
+        public String value { get; set; }
+
+        /**
+         * @description The branch label
+         */
+        @AuraEnabled
+        public String label { get; set; }
+    }
+
+    /**
+     * @description Inner class to represent department filter data
+     */
+    public class DepartmentFilter {
+        /**
+         * @description The department value
+         */
+        @AuraEnabled
+        public String value { get; set; }
+
+        /**
+         * @description The department label
+         */
+        @AuraEnabled
+        public String label { get; set; }
+    }
+
+    /**
+     * @description Inner class to represent CSR filter data
+     */
+    public class CSRFilter {
+        /**
+         * @description The Salesforce ID of the CSR User
+         */
+        @AuraEnabled
+        public String id { get; set; }
+
+        /**
+         * @description The name of the CSR User
+         */
+        @AuraEnabled
+        public String name { get; set; }
+    }
+
+    /**
      * @description Constructor to initialize the quickFilters map and other collections
      */
     public RI_RenewalPipelineExtractorDto() {
@@ -145,6 +214,9 @@ public class RI_RenewalPipelineExtractorDto {
         this.lobFilter = new List<String>();
         this.primaryProducerFilter = new List<PrimaryProducerFilter>();
         this.accountManagerFilter = new List<AccountManagerFilter>();
+        this.branchFilter = new List<BranchFilter>();
+        this.departmentFilter = new List<DepartmentFilter>();
+        this.csrFilter = new List<CSRFilter>();
         this.sortBy = 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c'; // Default sort field
         this.sortDirection = 'ASC'; // Default sort direction
     }

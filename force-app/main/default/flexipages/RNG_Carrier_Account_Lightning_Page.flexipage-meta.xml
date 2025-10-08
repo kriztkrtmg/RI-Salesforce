@@ -1121,7 +1121,7 @@
                             <value>Sub_LOBs__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Accepting_Appointments__c</value>
+                            <value>Accepting_Appointment__c</value>
                         </valueListItems>
                         <valueListItems>
                             <value>Appointment_Fees__c</value>

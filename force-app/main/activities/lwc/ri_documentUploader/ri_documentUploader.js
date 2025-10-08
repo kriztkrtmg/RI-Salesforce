@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Binod Mishra
  * @group             : 
- * @last modified on  : 08-27-2025
+ * @last modified on  : 09-02-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -19,6 +19,7 @@ import createEvent from "@salesforce/apex/RI_DocumentUploadController.createEven
 
 export default class RiDocumentUploader extends LightningElement {
     @api recordId;
+    @api objectApiName;
     @api documentType;
     @api comments;
     @api customDocumentTypeName = 'Custom';
@@ -28,9 +29,11 @@ export default class RiDocumentUploader extends LightningElement {
 
     @api showUploadedDocuments = false;
     @api showErrorAndOmmissionToggle = false;
+    @api showShareWithAgentToggle = false;
     @api isMultiple = false;
     @api isUploadRequired = false;
     @api isErrorAndOmissionChecked = false;
+    @api noteId; // For linking documents to notes when uploading from UW submissions
 
     @track selectedFiles = [];
     @track isLoading = false;
@@ -41,6 +44,27 @@ export default class RiDocumentUploader extends LightningElement {
     @track fileError = '';
     @track fileNotes = '';
     @track documentTypeOptions = [];
+    @api shareDocumentWithAgent = false;
+    
+    // Detect if we're in UW context
+    get isUnderwritingSubmission() {
+        return this.objectApiName === 'Underwriting_Submission__c';
+    }
+
+    // Dynamic upload button label
+    get uploadButtonLabel() {
+        return this.isUploading ? 'Uploading...' : 'Upload';
+    }
+
+    // Get the unified sharing setting from parent component
+    get unifiedShareWithAgent() {
+        // If we're in UW context, get the sharing setting from the parent component
+        if (this.isUnderwritingSubmission) {
+            // The parent component (ri_Notes) sets this property when uploading documents
+            return this.shareWithAgent || false;
+        }
+        return false; // Default to not shared for non-UW contexts
+    }
 
     connectedCallback() {
         if (this.recordId) {
@@ -48,8 +72,6 @@ export default class RiDocumentUploader extends LightningElement {
         }
 
     }
-
-
 
     @wire(getDocumentTypeOptions)
 	wiredDocumentTypeOptions(result) {
@@ -80,6 +102,10 @@ export default class RiDocumentUploader extends LightningElement {
 
     handleFileNotesChange(event) {
         this.fileNotes = event.detail.value;
+    }
+
+    handleDocumentSharingChange(event) {
+        this.shareDocumentWithAgent = event.target.checked;
     }
 
     getDocumentTypeLabel(value) {
@@ -115,6 +141,7 @@ export default class RiDocumentUploader extends LightningElement {
             this.selectedFiles = [];
             this.documentType = ''; // Clear the main document type field
             this.fileNotes = ''; // Clear the file notes field
+            this.shareDocumentWithAgent = false; // Reset the Share with Agent toggle
             await this.loadExistingDocuments();
             return Promise.resolve();
         } catch (error) {
@@ -256,10 +283,13 @@ export default class RiDocumentUploader extends LightningElement {
                 recordId: this.recordId,
                 documentType: fileData.documentType, // Use the documentType from the fileData
                 notes: fileData.notes || this.comments, // Use file-specific notes or fallback to comments
-                customDocumentTypeName: this.customDocumentTypeName
+                customDocumentTypeName: this.customDocumentTypeName,
+                shareWithAgent: this.shareDocumentWithAgent,
+                noteId: this.noteId // Include note ID for linking documents to notes
             };
 
             const uploadFileRequestMeta = await prepareUploadRequest({documentUploadRequest});
+            console.log('uploadFileRequestMeta: ', uploadFileRequestMeta);
 
             const [token, url] = await Promise.all([
                 getSynergyToken(),
@@ -340,6 +370,15 @@ export default class RiDocumentUploader extends LightningElement {
         this.isErrorAndOmissionChecked = event.target.checked;
     }
 
+    handleShareWithAgentToggle(event) {
+        this.shareDocumentWithAgent = event.target.checked;
+        
+        // Automatically check E&O when sharing with agent
+        if (this.shareDocumentWithAgent) {
+            this.isErrorAndOmissionChecked = true;
+        }
+    }
+
     handleCreateEvent(fileName, documentId) {
 		const eventData = {
 			whatId: this.recordId,
@@ -395,5 +434,10 @@ export default class RiDocumentUploader extends LightningElement {
             recordId: this.recordId,
             timestamp: Date.now()
         }, '*');
+    }
+
+    @api
+    checkIfHasFiles() {
+        return this.selectedFiles && this.selectedFiles.length > 0;
     }
 }

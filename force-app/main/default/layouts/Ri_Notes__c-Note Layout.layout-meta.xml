@@ -36,6 +36,10 @@
                 <behavior>Edit</behavior>
                 <field>Show_In_Highlight__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Share_with_Agent__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>

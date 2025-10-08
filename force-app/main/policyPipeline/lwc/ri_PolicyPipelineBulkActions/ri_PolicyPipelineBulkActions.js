@@ -14,4 +14,9 @@ export default class Ri_PolicyPipelineBulkActions extends LightningElement {
         // Dispatch a custom event to notify parent component to open the mark as lost modal
         this.dispatchEvent(new CustomEvent('openmarkaslostmodal'));
     }
+
+    handleSendPortalLink() {
+        // Dispatch a custom event to notify parent component to send portal links
+        this.dispatchEvent(new CustomEvent('sendportallink'));
+    }
 }

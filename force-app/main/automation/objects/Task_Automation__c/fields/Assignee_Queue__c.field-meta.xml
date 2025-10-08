@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Assignee_Queue__c</fullName>
+    <label>Assignee Queue</label>
+    <type>Text</type>
+    <length>255</length>
+    <description>Queue name for task assignment when assignee type is Queue</description>
+    <inlineHelpText>Select the queue to assign tasks to when assignee type is set to Queue</inlineHelpText>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <unique>false</unique>
+    <caseSensitive>false</caseSensitive>
+    <externalId>false</externalId>
+    <displayLocationInDecimal>false</displayLocationInDecimal>
+</CustomField>

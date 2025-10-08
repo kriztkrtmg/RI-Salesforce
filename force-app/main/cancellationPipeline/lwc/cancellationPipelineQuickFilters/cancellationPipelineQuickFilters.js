@@ -2,8 +2,8 @@
  * @description       : Quick filters component for the Cancellation Pipeline
  * @author            : Kishan
  * @group             : Cancellation Pipeline
- * @last modified on  : 09-16-2025
- * @last modified by  : Ranjan Koirala
+ * @last modified on  : 09-27-2025
+ * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track } from 'lwc';
 import { filterColors } from 'c/cancellationPipelineUtils';
@@ -168,6 +168,21 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
             category: 'Term',
             color: filterColors.term['Renewal - First 90 days'].bg,
             textColor: filterColors.term['Renewal - First 90 days'].text
+        },
+        // Pay Mode Filters
+        {
+            label: 'Manual',
+            value: 'Manual',
+            category: 'Pay Mode',
+            color: filterColors.paymode['Manual'].bg,
+            textColor: filterColors.paymode['Manual'].text
+        },
+        {
+            label: 'Autopay',
+            value: 'Autopay',
+            category: 'Pay Mode',
+            color: filterColors.paymode['Autopay'].bg,
+            textColor: filterColors.paymode['Autopay'].text
         }
     ];
 
@@ -294,4 +309,4 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
             // The initial load will use filters.quickFilters directly
         }
     }
-} 
+}

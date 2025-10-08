@@ -1,0 +1,854 @@
+/* Scrollable columns for automation list and schedule information */
+.scrollable-column {
+    max-height: 70vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Custom scrollbar styling */
+.scrollable-column::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scrollable-column::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.scrollable-column::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.scrollable-column::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Ensure the automation list container has proper spacing */
+.automation-list {
+    min-height: 200px;
+    background-color: #ffffff;
+    padding: 1rem;
+}
+
+/* Automation Card Styles */
+.automation-card {
+    background-color: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.2s ease;
+}
+
+.automation-card:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.automation-card-content {
+    display: flex;
+    align-items: stretch;
+    padding: 0.75rem;
+    gap: 1rem;
+    min-height: 80px;
+}
+
+.toggle-section {
+    flex-shrink: 0;
+    width: 4rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.toggle-separator {
+    width: 1px;
+    height: 3rem;
+    background-color: #dddbda;
+    margin-left: 0.25rem;
+}
+
+.action-section {
+    flex-shrink: 0;
+    width: 6rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.edit-button {
+    --sds-c-button-color-background: transparent;
+    --sds-c-button-color-border: transparent;
+    --sds-c-button-color-foreground: #706e6b;
+    --sds-c-button-color-foreground-hover: #0176d3;
+    --sds-c-button-spacing-horizontal: 0.5rem;
+    --sds-c-button-sizing-utility: 1.5rem;
+}
+
+.clone-button {
+    --sds-c-button-color-background: transparent;
+    --sds-c-button-color-border: transparent;
+    --sds-c-button-color-foreground: #706e6b;
+    --sds-c-button-color-foreground-hover: #04844b;
+    --sds-c-button-spacing-horizontal: 0.5rem;
+    --sds-c-button-sizing-utility: 1.5rem;
+}
+
+.delete-section {
+    flex-shrink: 0;
+    width: 3rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.delete-button-large {
+    --sds-c-button-color-background: transparent;
+    --sds-c-button-color-border: transparent;
+    --sds-c-button-color-foreground: #706e6b;
+    --sds-c-button-color-foreground-hover: #d4504c;
+    --sds-c-button-spacing-horizontal: 0.5rem;
+    --sds-c-button-sizing-utility: 1.5rem;
+}
+
+.automation-toggle {
+    --sds-c-input-toggle-color-background-checked: #04844b;
+    --sds-c-input-toggle-color-border-checked: #04844b;
+}
+
+.content-section {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.automation-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #3e3e3c;
+    margin-bottom: 0.25rem;
+    line-height: 1.3;
+}
+
+.automation-description {
+    font-size: 1rem;
+    color: #706e6b;
+    line-height: 1.4;
+}
+
+.details-section {
+    display: flex;
+    gap: 2rem;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    margin: 0.5rem 0;
+    justify-content: space-between;
+    min-height: 50px;
+    align-items: center;
+    width: 800px;
+}
+
+.detail-column {
+    text-align: center;
+    width: 90px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0.25rem;
+    min-height: 40px;
+}
+
+.detail-column:nth-child(4) {
+    margin-right: 2rem;
+}
+
+.detail-label {
+    font-size: 0.75rem;
+    color: #706e6b;
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.detail-value {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #3e3e3c;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.2;
+    min-height: 1.2em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Special styling for date fields */
+.detail-value.date-field {
+    font-size: 0.75rem;
+    max-width: 80px;
+    cursor: help;
+    position: relative;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Use title attribute for tooltip instead of CSS pseudo-elements */
+.detail-value.date-field:hover {
+    overflow: visible;
+    z-index: 1000;
+}
+
+/* Alternative: Use a simple background color change on hover */
+.detail-value.date-field:hover {
+    background-color: #f3f2f2;
+    border-radius: 0.25rem;
+    padding: 0.25rem;
+    margin: -0.25rem;
+}
+
+
+
+.detail-value.not-scheduled {
+    color: #706e6b;
+    font-style: italic;
+}
+
+.detail-value.never {
+    color: #706e6b;
+    font-style: italic;
+}
+
+.detail-value.target-object {
+    font-size: 0.75rem;
+    color: #706e6b;
+    font-weight: 400;
+    margin-top: 0.25rem;
+}
+
+.channel-badges {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+.channel-badge {
+    background-color: #f3f2f2;
+    color: #3e3e3c;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    min-height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.channel-badge.email-channel {
+    background-color: #e3f2fd;
+    color: #1565c0;
+    border: 1px solid #bbdefb;
+}
+
+.channel-badge.sms-channel {
+    background-color: #f3e5f5;
+    color: #7b1fa2;
+    border: 1px solid #e1bee7;
+}
+
+.channel-badge.task-channel {
+    background-color: #e8f5e8;
+    color: #2e7d32;
+    border: 1px solid #c8e6c9;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    min-height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.status-badge.active {
+    background-color: #c8e6c9;
+    color: #1b5e20;
+}
+
+.status-badge.inactive {
+    background-color: #f0baba;
+    color: #571118;
+}
+
+/* Ensure the schedule status container has proper spacing */
+.schedule-status-container {
+    min-height: 200px;
+}
+
+/* Status badge colors - keeping only these custom colors */
+.status-active {
+    background-color: #c8e6c9;
+    color: #1b5e20;
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-right: 0.5rem;
+}
+
+.status-inactive {
+    background-color: #f0baba;
+    color: #571118;
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-right: 0.5rem;
+}
+
+/* Header Section Styles */
+.automation-header {
+    background-color: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.automation-icon {
+    border-radius: 0.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-indicator.active {
+    color: #04844b;
+}
+
+.status-indicator.active lightning-icon {
+    --sds-c-icon-color-foreground-default: #04844b;
+}
+
+.status-indicator.inactive {
+    color: #706e6b;
+}
+
+.status-indicator.inactive lightning-icon {
+    --sds-c-icon-color-foreground-default: #706e6b;
+}
+
+.status-separator {
+    color: #dddbda;
+    margin: 0 0.5rem;
+    font-weight: 300;
+}
+
+.status-text {
+    font-size: 0.875rem;
+}
+
+/* Make status indicator icons smaller */
+.status-indicator lightning-icon {
+    --sds-c-icon-sizing-utility: 0.75rem;
+}
+
+/* Make specific action icons smaller */
+.status-indicator lightning-icon[data-icon-name="action:approval"],
+.status-indicator lightning-icon[data-icon-name="action:close"] {
+    --sds-c-icon-sizing-utility: 0.5rem;
+}
+
+/* Daily and Today status indicators */
+.status-indicator.daily {
+    color: #0176d3;
+}
+
+.status-indicator.daily lightning-icon {
+    --sds-c-icon-color-foreground-default: #0176d3;
+    --sds-c-icon-sizing-utility: 0.75rem;
+}
+
+.status-indicator.today {
+    color: #ff9a3c;
+}
+
+.status-indicator.today lightning-icon {
+    --sds-c-icon-color-foreground-default: #ff9a3c;
+    --sds-c-icon-sizing-utility: 0.75rem;
+}
+
+/* Combined Container Styles */
+.automation-container {
+    background-color: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    overflow: hidden;
+}
+
+/* Filter Tags Styles */
+.filter-section {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dddbda;
+    padding: 1rem;
+    min-height: 3rem;
+}
+
+.filter-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    height: 100%;
+}
+
+.filter-tag {
+    background-color: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 1rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #3e3e3c;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    height: fit-content;
+    display: inline-flex;
+    align-items: center;
+}
+
+.filter-tag:hover {
+    background-color: #f3f2f2;
+    border-color: #c9c7c5;
+}
+
+.filter-tag.active {
+    background-color: #0176d3;
+    border-color: #0176d3;
+    color: #ffffff;
+}
+
+/* Colored variants for different filter tags */
+.filter-tag.tag-all.active {
+    background-color: #5e5e5e; /* gray */
+    border-color: #5e5e5e;
+}
+.filter-tag.tag-today.active {
+    background-color: #fff2e6; /* light orange bg */
+    border-color: #ff9a3c;     /* orange border */
+    color: #8a4b00;            /* dark orange text */
+}
+.filter-tag.tag-active.active {
+    background-color: #c8e6c9; /* match status-badge.active */
+    border-color: #c8e6c9;
+    color: #1b5e20;
+}
+.filter-tag.tag-inactive.active {
+    background-color: #f0baba; /* match status-badge.inactive */
+    border-color: #f0baba;
+    color: #571118;
+}
+/* Lifecycle stage filter styles */
+.filter-tag.tag-prospective.active {
+    background-color: #e8f5e8; /* light green bg */
+    border-color: #4caf50;     /* green border */
+    color: #1b5e20;            /* dark green text */
+}
+.filter-tag.tag-onboarding.active {
+    background-color: #fff3e0; /* light orange bg */
+    border-color: #ff9800;     /* orange border */
+    color: #e65100;            /* dark orange text */
+}
+.filter-tag.tag-carrier-notices.active {
+    background-color: #e1f5fe; /* light blue bg */
+    border-color: #03a9f4;     /* blue border */
+    color: #01579b;            /* dark blue text */
+}
+.filter-tag.tag-cancellation.active {
+    background-color: #ffebee; /* light red bg */
+    border-color: #f44336;     /* red border */
+    color: #b71c1c;            /* dark red text */
+}
+.filter-tag.tag-renewal.active {
+    background-color: #e8f5e8; /* light green bg */
+    border-color: #4caf50;     /* green border */
+    color: #1b5e20;            /* dark green text */
+}
+.filter-tag.tag-cross-sell.active {
+    background-color: #f3e5f5; /* light purple bg */
+    border-color: #9c27b0;     /* purple border */
+    color: #4a148c;            /* dark purple text */
+}
+.filter-tag.tag-non-renewal.active {
+    background-color: #fff8e1; /* light yellow bg */
+    border-color: #ffc107;     /* yellow border */
+    color: #f57f17;            /* dark yellow text */
+}
+.filter-tag.tag-rewrite.active {
+    background-color: #e0f2f1; /* light teal bg */
+    border-color: #009688;     /* teal border */
+    color: #004d40;            /* dark teal text */
+}
+.filter-tag.tag-lost.active {
+    background-color: #fce4ec; /* light pink bg */
+    border-color: #e91e63;     /* pink border */
+    color: #880e4f;            /* dark pink text */
+}
+.filter-tag.tag-winback.active {
+    background-color: #e8f5e8; /* light green bg */
+    border-color: #4caf50;     /* green border */
+    color: #1b5e20;            /* dark green text */
+}
+.filter-tag.tag-custom.active {
+    background-color: #f5f5f5; /* light gray bg */
+    border-color: #9e9e9e;     /* gray border */
+    color: #424242;            /* dark gray text */
+}
+
+/* Lifecycle filters section styling */
+.lifecycle-filters {
+    border-top: 1px solid #dddbda;
+    padding-top: 0.75rem;
+}
+
+.search-container {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: 100%;
+}
+
+.search-input {
+    width: 100%;
+}
+
+.search-input lightning-input {
+    --sds-c-input-color-background: #f3f2f2;
+    --sds-c-input-color-border: #dddbda;
+    --sds-c-input-radius-border: 1rem;
+    --sds-c-input-spacing-horizontal: 1rem;
+} 
+
+/* Smooth Modal Animations for Add Automation Modal */
+.slds-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease-in-out;
+}
+
+.slds-modal.slds-fade-in-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.slds-modal__container {
+    transform: scale(0.7) translateY(-20px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    max-width: 90vw;
+    max-height: 90vh;
+    width: 800px;
+    margin: 0 auto;
+}
+
+.slds-modal.slds-fade-in-open .slds-modal__container {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+/* Backdrop Animation */
+.slds-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 8999;
+    background-color: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease-in-out;
+}
+
+.slds-backdrop.slds-backdrop_open {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Modal Content Animation */
+.slds-modal__header,
+.slds-modal__content,
+.slds-modal__footer {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease-in-out;
+    transition-delay: 0.1s;
+}
+
+.slds-modal.slds-fade-in-open .slds-modal__header,
+.slds-modal.slds-fade-in-open .slds-modal__content,
+.slds-modal.slds-fade-in-open .slds-modal__footer {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Staggered animation for modal elements */
+.slds-modal.slds-fade-in-open .slds-modal__content {
+    transition-delay: 0.15s;
+}
+
+.slds-modal.slds-fade-in-open .slds-modal__footer {
+    transition-delay: 0.2s;
+}
+
+/* Hover effects for modal buttons */
+.slds-modal__footer lightning-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease-in-out;
+}
+
+/* Close button animation */
+.slds-modal__close {
+    transition: all 0.2s ease-in-out;
+}
+
+.slds-modal__close:hover {
+    transform: scale(1.1);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Prevent body scroll when modal is open */
+:host([data-modal-open="true"]) {
+    overflow: hidden;
+}
+
+/* Lifecycle Accordion Styles */
+.lifecycle-accordion-section {
+    margin-bottom: 0.5rem;
+}
+
+.lifecycle-accordion-section .slds-accordion__section {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.lifecycle-accordion-section .slds-accordion__summary {
+    background-color: #f8f9fa;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #dddbda;
+}
+
+.lifecycle-accordion-section .slds-accordion__summary-heading {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #3e3e3c;
+}
+
+.lifecycle-accordion-section .slds-accordion__content {
+    padding: 0;
+    background-color: #ffffff;
+}
+
+.lifecycle-accordion-section .automation-card {
+    border: none;
+    border-radius: 0;
+    margin-bottom: 0;
+    box-shadow: none;
+    border-bottom: 1px solid #f3f2f2;
+}
+
+.lifecycle-accordion-section .automation-card:last-child {
+    border-bottom: none;
+}
+
+.lifecycle-accordion-section .automation-card:hover {
+    background-color: #f8f9fa;
+    box-shadow: none;
+}
+
+/* Accordion section colors based on lifecycle */
+.lifecycle-accordion-section[data-lifecycle="Prospective"] .slds-accordion__summary {
+    background-color: #e8f5e8;
+    border-left: 4px solid #4caf50;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Onboarding"] .slds-accordion__summary {
+    background-color: #fff3e0;
+    border-left: 4px solid #ff9800;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Carrier Notices"] .slds-accordion__summary {
+    background-color: #e1f5fe;
+    border-left: 4px solid #03a9f4;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Cancellation"] .slds-accordion__summary {
+    background-color: #ffebee;
+    border-left: 4px solid #f44336;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Renewal"] .slds-accordion__summary {
+    background-color: #e8f5e8;
+    border-left: 4px solid #4caf50;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Cross-Sell"] .slds-accordion__summary {
+    background-color: #f3e5f5;
+    border-left: 4px solid #9c27b0;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Non-Renewal"] .slds-accordion__summary {
+    background-color: #fff8e1;
+    border-left: 4px solid #ffc107;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Rewrite/Remarket"] .slds-accordion__summary {
+    background-color: #e0f2f1;
+    border-left: 4px solid #009688;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Lost"] .slds-accordion__summary {
+    background-color: #fce4ec;
+    border-left: 4px solid #e91e63;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Winback"] .slds-accordion__summary {
+    background-color: #e8f5e8;
+    border-left: 4px solid #4caf50;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Custom"] .slds-accordion__summary {
+    background-color: #f5f5f5;
+    border-left: 4px solid #9e9e9e;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Other"] .slds-accordion__summary {
+    background-color: #f8f9fa;
+    border-left: 4px solid #6c757d;
+}
+
+/* No Automations Message Styles */
+.no-automations-message {
+    background-color: #f8f9fa;
+    border: 1px dashed #dddbda;
+    border-radius: 0.25rem;
+    margin: 0.5rem;
+}
+
+.no-automations-message lightning-icon {
+    --sds-c-icon-color-foreground-default: #706e6b;
+    --sds-c-icon-color-foreground-inverse: #706e6b;
+}
+
+.no-automations-message .slds-text-heading_small {
+    font-weight: 600;
+    color: #706e6b;
+}
+
+.no-automations-message .slds-text-body_small {
+    color: #706e6b;
+    font-style: italic;
+}
+
+/* Execution Time Container Styles */
+.execution-time-container {
+    position: relative;
+}
+
+.execution-time-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.execution-time-input {
+    flex: 1;
+}
+
+.timezone-info {
+    display: flex;
+    align-items: center;
+    min-width: 180px;
+    padding-top: 1.5rem;
+}
+
+.timezone-info .slds-text-body_small {
+    font-size: 0.75rem;
+    color: #706e6b;
+    font-style: italic;
+    white-space: nowrap;
+}
+
+/* Horizontal table scrolling for policy detail modal */
+.table-scroll-container {
+    overflow-x: auto;
+    max-width: 100%;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+}
+
+.table-scroll-container table {
+    min-width: 1200px; /* Ensure table has minimum width to trigger horizontal scroll */
+    width: 100%;
+}
+
+.table-scroll-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-scroll-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+

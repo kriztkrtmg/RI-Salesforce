@@ -1,0 +1,153 @@
+<apex:page controller="RI_PDFPreviewPageController" showHeader="false" sidebar="false" standardStylesheets="false">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+        #pdf-container {
+            height: 100vh;
+            width: 100%;
+        }
+    </style>
+    
+    <div id="pdf-container">
+        <apex:outputPanel rendered="{!NOT(ISNULL(contentDocumentId))}">
+            <apex:outputPanel rendered="{!isImage}">
+                <img 
+                    src="/sfc/servlet.shepherd/document/download/{!contentDocumentId}" 
+                    style="max-width: 100%; height: auto; display: block; margin: 0 auto;"
+                    alt="Image Preview" />
+            </apex:outputPanel>
+            
+            <apex:outputPanel rendered="{!NOT(isImage)}">
+                <iframe 
+                    src="/sfc/servlet.shepherd/document/download/{!contentDocumentId}#toolbar=0&navpanes=0&scrollbar=0&view=FitH&pagemode=none&statusbar=0&border=0" 
+                    width="100%" 
+                    height="100%" 
+                    frameborder="0"
+                    scrolling="auto"
+                    style="border: 0; outline: 0; margin: 0; padding: 0; width: 100%; height: 100%; background: white; background-color: white; display: block;">
+                </iframe>
+            </apex:outputPanel>
+        </apex:outputPanel>
+        
+        <apex:outputPanel rendered="{!ISNULL(contentDocumentId)}">
+            <div style="padding: 20px; text-align: center; color: #666;">
+                <p>File preview not available</p>
+            </div>
+        </apex:outputPanel>
+    </div>
+
+    <script>
+        /**
+         * PDF Preview Manager - handles communication with parent iframe
+         */
+        class PDFPreviewManager {
+            constructor() {
+                this.isReady = false;
+                this.previewUrl = null;
+                this.init();
+            }
+
+            /**
+             * Initialize the manager
+             */
+            init() {
+                this.setupEventListeners();
+                this.notifyParentReady();
+            }
+
+            /**
+             * Set up event listeners for parent communication
+             */
+            setupEventListeners() {
+                // Listen for messages from parent window
+                window.addEventListener('message', (event) => {
+                    if (this.isValidParentMessage(event)) {
+                        this.handleParentMessage(event.data);
+                    }
+                });
+            }
+
+            /**
+             * Validate message from parent window
+             */
+            isValidParentMessage(event) {
+                return event.data && 
+                       typeof event.data === 'object' && 
+                       'type' in event.data && 
+                       'payload' in event.data;
+            }
+
+            /**
+             * Handle messages from parent window
+             */
+            handleParentMessage(data) {
+                if (data.type === 'load-document' && data.payload && data.payload.previewUrl) {
+                    this.loadDocument(data.payload.previewUrl);
+                }
+            }
+
+            /**
+             * Load document with the provided URL
+             */
+            loadDocument(previewUrl) {
+                this.previewUrl = previewUrl;
+                
+                // Extract contentDocumentId from URL
+                const urlParams = new URLSearchParams(previewUrl.split('?')[1]);
+                const contentDocumentId = urlParams.get('contentDocumentId');
+                
+                if (contentDocumentId) {
+                    this.updateDocumentDisplay(contentDocumentId);
+                }
+            }
+
+            /**
+             * Update the document display
+             */
+            updateDocumentDisplay(contentDocumentId) {
+                const container = document.getElementById('pdf-container');
+                if (!container) return;
+
+                // Clear existing content
+                container.innerHTML = '';
+
+                // Create new iframe with the document
+                const iframe = document.createElement('iframe');
+                iframe.src = `/sfc/servlet.shepherd/document/download/${contentDocumentId}#toolbar=0&navpanes=0&scrollbar=0&view=FitH&pagemode=none&statusbar=0&border=0`;
+                iframe.width = '100%';
+                iframe.height = '100%';
+                iframe.frameBorder = '0';
+                iframe.scrolling = 'auto';
+                iframe.style.cssText = 'border: 0; outline: 0; margin: 0; padding: 0; width: 100%; height: 100%; background: white; background-color: white; display: block;';
+
+                container.appendChild(iframe);
+            }
+
+            /**
+             * Notify parent that iframe is ready
+             */
+            notifyParentReady() {
+                this.isReady = true;
+                this.sendMessageToParent({ type: 'pdf-preview-ready' });
+            }
+
+            /**
+             * Send message to parent window
+             */
+            sendMessageToParent(message) {
+                try {
+                    window.parent.postMessage(message, '*');
+                } catch (error) {
+                    console.error('Failed to send message to parent:', error);
+                }
+            }
+        }
+
+        // Initialize the PDF Preview Manager
+        new PDFPreviewManager();
+    </script>
+</apex:page>

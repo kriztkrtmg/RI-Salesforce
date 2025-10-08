@@ -1,0 +1,87 @@
+<template>
+    <!-- Due Date Configuration Modal -->
+    <template if:true={showModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container" style="max-width: 500px; width: 500px;">
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium">Configure Due Date</h2>
+                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCancel}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                </header>
+                
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div class="slds-form-element">
+                        <label class="slds-form-element__label" for="due-date-input">
+                            <abbr class="slds-required" title="required">*</abbr> Due Date
+                        </label>
+                        <div class="slds-form-element__control">
+                            <lightning-input
+                                id="due-date-input"
+                                type="date"
+                                value={internalDueDateValue}
+                                onchange={handleDueDateChange}
+                                placeholder="YYYY-MM-DD"
+                            ></lightning-input>
+                        </div>
+                    </div>
+
+                    <div class="slds-form-element slds-m-top_medium">
+                        <label class="slds-form-element__label" for="date-literal-select">
+                            Or select a date literal
+                        </label>
+                        <div class="slds-form-element__control">
+                            <lightning-combobox
+                                id="date-literal-select"
+                                value={internalDueDateLiteral}
+                                options={dateLiteralOptions}
+                                onchange={handleDueDateLiteralChange}
+                                placeholder="Select a date literal"
+                            ></lightning-combobox>
+                        </div>
+                    </div>
+
+                    <!-- Show days input only when TODAY is selected -->
+                    <template if:true={showDynamicDays}>
+                        <div class="slds-form-element slds-m-top_medium">
+                            <label class="slds-form-element__label" for="dynamic-days-input">
+                                Days to add/subtract
+                            </label>
+                            <div class="slds-form-element__control">
+                                <lightning-input
+                                    id="dynamic-days-input"
+                                    type="number"
+                                    value={internalDynamicDays}
+                                    onchange={handleDynamicDaysChange}
+                                    placeholder="Enter positive or negative number"
+                                    min="-3650"
+                                    max="3650"
+                                    step="1"
+                                ></lightning-input>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Preview of the configured due date -->
+                    <template if:true={dueDatePreview}>
+                        <div class="slds-m-top_medium slds-p-around_small slds-theme_shade">
+                            <h4 class="slds-text-heading_small slds-m-bottom_x-small">Preview:</h4>
+                            <p class="slds-text-body_regular">{dueDatePreview}</p>
+                        </div>
+                    </template>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_x-small"></lightning-button>
+                    <lightning-button 
+                        variant="brand" 
+                        label="Apply" 
+                        onclick={handleApply}
+                        disabled={isValidDisabled}
+                    ></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" onclick={handleCancel}></div>
+    </template>
+</template>

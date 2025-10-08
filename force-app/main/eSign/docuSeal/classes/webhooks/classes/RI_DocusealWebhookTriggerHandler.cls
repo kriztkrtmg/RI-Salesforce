@@ -1,7 +1,7 @@
 /**
  * @description       : Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
- * @last modified on  : 08-06-2025
+ * @last modified on  : 09-21-2025
  **/
 public without sharing class RI_DocusealWebhookTriggerHandler {
     /**
@@ -67,7 +67,9 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 Declined_At__c,
                 Submission_ID__c,
                 Completed_Form_URL__c,
-                Recipient_Email__c
+                Recipient_Email__c,
+                Linked_Policy__c,
+                Linked_Account__c
             FROM ESign_Submission__c
             WHERE Submission_ID__c IN :submissionIds
         ]) {
@@ -149,6 +151,11 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 submission.Status__c = entry.Status__c;
                 submission.Completed_At__c = entry.Event_At__c;
                 submission.Completed_Form_URL__c = entry.Completed_Form_URL__c;
+
+                // Update parent record fields when document is completed
+                String parentId = submission.Linked_Policy__c != null ? submission.Linked_Policy__c : submission.Linked_Account__c;
+                String parentObjectType = submission.Linked_Policy__c != null ? 'VRNA__Policy__c' : 'Account';
+                RI_DocuSealService.updateParentRecordOnDocumentCompletion(entry.Document_Type__c, parentId, parentObjectType);
             }
             when 'form.declined' {
                 submission.Status__c = entry.Status__c;

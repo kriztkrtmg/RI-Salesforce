@@ -407,6 +407,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             RI_RenewalPipelineQueryFilters.addTierFilters(quickFilters.get('Tier'), conditions);
             RI_RenewalPipelineQueryFilters.addRiskFlagFilters(quickFilters.get('Risk Flag'), conditions);
             RI_RenewalPipelineQueryFilters.addExpirationDateFilters(quickFilters.get('Expiration Date'), conditions);
+            RI_RenewalPipelineQueryFilters.addPaymodeFilters(quickFilters.get('Paymode'), conditions);
             return this;
         }
 
