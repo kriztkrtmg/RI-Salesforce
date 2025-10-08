@@ -16,7 +16,8 @@ public class RI_RenewalPipelineConstants {
         'Proposal',
         'Pending',
         'Renewed',
-        'Lost'
+        'Lost',
+        'Non-Renewed'
     };
 
     /**
@@ -28,7 +29,8 @@ public class RI_RenewalPipelineConstants {
         'Quoting',
         'Proposal',
         'Pending',
-        'Lost'
+        'Lost',
+        'Non-Renewed'
     };
 
     /**
@@ -86,7 +88,8 @@ public class RI_RenewalPipelineConstants {
         'Proposal' => new List<String>{ 'Proposal' },
         'Pending' => new List<String>{ 'Pending' },
         'Renewed' => new List<String>{ 'Renewal' },
-        'Lost' => new List<String>{ 'Not Written (Not Sold)', 'Flat Cancelled' }
+        'Lost' => new List<String>{ 'Not Written (Not Sold)', 'Flat Cancelled' },
+        'Non-Renewed' => new List<String>{ 'Non-Renewed' }
     };
 
     /**
@@ -100,6 +103,14 @@ public class RI_RenewalPipelineConstants {
         'Pending' => VALID_RECORD_TYPES,
         'Renewed' => new List<String>{ 'Written_PL', 'Written_P_and_C', 'Written_Basic_Benefits' },
         'Lost' => new List<String>{
+            'Written_PL',
+            'Written_P_and_C',
+            'Written_Basic_Benefits',
+            'Remarket_PL',
+            'Remarket_P_C',
+            'Remarket_Basic_Benefits'
+        },
+        'Non-Renewed' => new List<String>{
             'Written_PL',
             'Written_P_and_C',
             'Written_Basic_Benefits',

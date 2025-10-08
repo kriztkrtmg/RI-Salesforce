@@ -21,7 +21,8 @@ export default class RenewalPipelineTable extends LightningElement {
         markAsLost: false,
         renewalPrep: false,
         productOfferings: false,
-        communication: false
+        communication: false,
+        remarket: false
     };
     @track actionRow;
     @track selectedPolicies = [];
@@ -65,6 +66,9 @@ export default class RenewalPipelineTable extends LightningElement {
             'Pending': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
+            ],
+            'Non-Renewed': [
+                { label: 'Remarket', eventName: 'remarket' }
             ]
         };
     }
@@ -272,6 +276,9 @@ export default class RenewalPipelineTable extends LightningElement {
             case 'communication':
                 this.handleOpenCommunicationModal();
                 break;
+            case 'remarket':
+                this.handleOpenRemarketModal();
+                break;
         }
     }
 
@@ -341,6 +348,16 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseCommunicationModal() {
         this.modals.communication = false;
+    }
+
+    handleOpenRemarketModal() {
+        this.modals.remarket = true;
+        logInteraction({ actionName: 'Remarket Button', apiPath: 'Renewal_Pipeline', description: 'Remarket button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseRemarketModal() {
+        this.modals.remarket = false;
+        this.refreshTable();
     }
 
     handleRenewalPrepCompleted(event) {
