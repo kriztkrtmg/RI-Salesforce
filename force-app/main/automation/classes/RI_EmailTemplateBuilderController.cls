@@ -33,6 +33,13 @@ public with sharing class RI_EmailTemplateBuilderController {
         List<Map<String, Object>> mergeFields = new List<Map<String, Object>>();
 
         try {
+            Logger.info(
+                'Getting merge fields for recipient type: ' +
+                    recipientType +
+                    ' and target object type: ' +
+                    targetObjectType
+            );
+
             // Add recipient fields using actual object names
             if (isUserRecipientType(recipientType)) {
                 mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('User'));
@@ -43,7 +50,6 @@ public with sharing class RI_EmailTemplateBuilderController {
             // Add target object fields using actual object names
             if (targetObjectType == 'VRNA__Policy__c' || targetObjectType == 'Policy') {
                 mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('VRNA__Policy__c'));
-                mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('Account'));
             } else if (targetObjectType == 'Account') {
                 mergeFields.addAll(RI_FieldMerger.getAvailableMergeFields('Account'));
             }

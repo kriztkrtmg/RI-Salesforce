@@ -1095,11 +1095,11 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
     getCategoryTitle(type) {
         const titles = {
-            'User': 'User Information',
-            'Contact': 'Contact Information',
-            'VRNA__Policy__c': 'Policy Details',
-            'Account': 'Account Information',
-            'System': 'System Information'
+            'User': 'Recipient',
+            'Contact': 'Recipient',
+            'VRNA__Policy__c': 'Policy',
+            'Account': 'Account',
+            'System': 'System'
         };
         return titles[type] || type;
     }

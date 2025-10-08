@@ -193,77 +193,20 @@ public class RI_FieldMergerHelper {
     }
 
     /**
-     * @description Gets Policy relationship fields (Primary Producer, Account Manager, CSR)
+     * @description Gets Policy relationship fields using comprehensive field list from RI_CommAutomationFieldBuilder
      * @return List<Map<String, Object>> List of relationship merge fields
      */
     public static List<Map<String, Object>> getPolicyRelationshipFields() {
         List<Map<String, Object>> relationshipFields = new List<Map<String, Object>>();
 
-        // Primary Producer fields
-        relationshipFields.add(
-            createRelationshipField('VRNA__Primary_Producer__c', 'Primary Producer', 'utility:user')
-        );
-        relationshipFields.add(
-            createRelationshipField('VRNA__Primary_Producer__r.Name', 'Primary Producer Name', 'utility:user')
-        );
-        relationshipFields.add(
-            createRelationshipField('VRNA__Primary_Producer__r.Email', 'Primary Producer Email', 'utility:user')
-        );
-        relationshipFields.add(
-            createRelationshipField('VRNA__Primary_Producer__r.Phone', 'Primary Producer Phone', 'utility:user')
-        );
-        relationshipFields.add(
-            createRelationshipField(
-                'VRNA__Primary_Producer__r.FirstName',
-                'Primary Producer First Name',
-                'utility:user'
-            )
-        );
-        relationshipFields.add(
-            createRelationshipField('VRNA__Primary_Producer__r.LastName', 'Primary Producer Last Name', 'utility:user')
-        );
+        // Get comprehensive relationship fields from RI_CommAutomationFieldBuilder
+        Set<String> policyRelationshipFields = RI_CommAutomationFieldBuilder.getPolicyRelationshipFields();
 
-        // Account Manager fields
-        relationshipFields.add(createRelationshipField('VRNA__Account_Manager__c', 'Account Manager', 'utility:user'));
-        relationshipFields.add(
-            createRelationshipField('VRNA__Account_Manager__r.Name', 'Account Manager Name', 'utility:user')
-        );
-        relationshipFields.add(
-            createRelationshipField('VRNA__Account_Manager__r.Email', 'Account Manager Email', 'utility:user')
-        );
-        relationshipFields.add(
-            createRelationshipField('VRNA__Account_Manager__r.Phone', 'Account Manager Phone', 'utility:user')
-        );
-        relationshipFields.add(
-            createRelationshipField('VRNA__Account_Manager__r.FirstName', 'Account Manager First Name', 'utility:user')
-        );
-        relationshipFields.add(
-            createRelationshipField('VRNA__Account_Manager__r.LastName', 'Account Manager Last Name', 'utility:user')
-        );
-
-        // Customer Service Representative (CSR) fields
-        relationshipFields.add(
-            createRelationshipField(
-                'Customer_Service_Representative__c',
-                'Customer Service Representative',
-                'utility:user'
-            )
-        );
-        relationshipFields.add(
-            createRelationshipField('Customer_Service_Representative__r.Name', 'CSR Name', 'utility:user')
-        );
-        relationshipFields.add(
-            createRelationshipField('Customer_Service_Representative__r.Email', 'CSR Email', 'utility:user')
-        );
-        relationshipFields.add(
-            createRelationshipField('Customer_Service_Representative__r.Phone', 'CSR Phone', 'utility:user')
-        );
-        relationshipFields.add(
-            createRelationshipField('Customer_Service_Representative__r.FirstName', 'CSR First Name', 'utility:user')
-        );
-        relationshipFields.add(
-            createRelationshipField('Customer_Service_Representative__r.LastName', 'CSR Last Name', 'utility:user')
-        );
+        for (String fieldName : policyRelationshipFields) {
+            String label = RI_CommAutomationFieldBuilder.getFieldLabel(fieldName);
+            String icon = RI_CommAutomationFieldBuilder.getRelationshipFieldIcon(fieldName);
+            relationshipFields.add(createRelationshipField(fieldName, label, icon));
+        }
 
         return relationshipFields;
     }

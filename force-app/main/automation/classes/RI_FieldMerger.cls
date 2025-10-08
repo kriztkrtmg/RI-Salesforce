@@ -117,7 +117,7 @@ public class RI_FieldMerger {
     }
 
     /**
-     * @description Gets all available merge fields for an object based on SObject schema
+     * @description Gets filtered available merge fields for an object based on our comprehensive field lists
      * @param objectName The name of the object
      * @return List<Map<String, Object>> List of available merge fields
      */
@@ -138,8 +138,14 @@ public class RI_FieldMerger {
 
             Map<String, Schema.SObjectField> fieldMap = objectType.getDescribe().fields.getMap();
 
-            for (String fieldName : fieldMap.keySet()) {
+            // Get the filtered field list from RI_CommAutomationFieldBuilder
+            Set<String> allowedFields = getFilteredFieldList(objectName);
+
+            for (String fieldName : allowedFields) {
                 Schema.SObjectField field = fieldMap.get(fieldName);
+                if (field == null) {
+                    continue; // Skip if field doesn't exist in the object
+                }
                 Schema.DescribeFieldResult fieldDescribe = field.getDescribe();
 
                 // Skip non-accessible fields
@@ -164,6 +170,98 @@ public class RI_FieldMerger {
             Logger.warn('Error getting merge fields for ' + objectName + ': ' + e.getMessage());
         }
 
+        System.debug(LoggingLevel.INFO, 'Final merge fields count for ' + objectName + ': ' + mergeFields.size());
         return mergeFields;
+    }
+
+    /**
+     * @description Gets the filtered field list for an object based on our comprehensive field lists
+     * @param objectName The name of the object
+     * @return Set<String> Set of allowed field names
+     */
+    private static Set<String> getFilteredFieldList(String objectName) {
+        Set<String> allowedFields = new Set<String>();
+
+        if (objectName == 'VRNA__Policy__c') {
+            // For Policy objects, use our comprehensive field list
+            allowedFields.addAll(RI_CommAutomationFieldBuilder.getSafeSystemFields());
+        } else if (objectName == 'Contact') {
+            // Based on analysis of email templates, only these Contact fields are actually used
+            allowedFields.addAll(
+                new Set<String>{
+                    'Id',
+                    'Name',
+                    'FirstName',
+                    'LastName',
+                    'Email',
+                    'Phone',
+                    'MailingStreet',
+                    'MailingCity',
+                    'MailingState',
+                    'MailingPostalCode',
+                    'MailingCountry',
+                    'AccountId',
+                    'Title',
+                    'Department',
+                    'MobilePhone',
+                    'HomePhone',
+                    'OtherPhone',
+                    'Fax'
+                }
+            );
+        } else if (objectName == 'User') {
+            // For User objects, include comprehensive fields
+            allowedFields.addAll(
+                new Set<String>{
+                    'Id',
+                    'Name',
+                    'FirstName',
+                    'LastName',
+                    'Email',
+                    'Phone',
+                    'Title',
+                    'Department',
+                    'Username',
+                    'IsActive',
+                    'MobilePhone',
+                    'Alias',
+                    'TimeZoneSidKey',
+                    'LocaleSidKey',
+                    'EmailEncodingKey',
+                    'LanguageLocaleKey',
+                    'ManagerId',
+                    'CreatedDate',
+                    'LastModifiedDate'
+                }
+            );
+        } else if (objectName == 'Account') {
+            // For Account objects, include standard fields
+            allowedFields.addAll(
+                new Set<String>{
+                    'Id',
+                    'Name',
+                    'Phone',
+                    'Website',
+                    'Industry',
+                    'Type',
+                    'BillingStreet',
+                    'BillingCity',
+                    'BillingState',
+                    'BillingPostalCode',
+                    'BillingCountry',
+                    'ShippingStreet',
+                    'ShippingCity',
+                    'ShippingState',
+                    'ShippingPostalCode',
+                    'ShippingCountry',
+                    'VRNA__Email__c'
+                }
+            );
+        } else {
+            // For other objects, include basic fields
+            allowedFields.addAll(new Set<String>{ 'Id', 'Name', 'CreatedDate', 'LastModifiedDate' });
+        }
+
+        return allowedFields;
     }
 }
