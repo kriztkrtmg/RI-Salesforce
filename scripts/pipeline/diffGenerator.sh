@@ -122,10 +122,11 @@ add_companion_files() {
             # Get just the filename without extension
             local file_name="$(basename "$file")"
             local base_name="${file_name%.*}"
+            local extension="${file_name##*.}"
             local dir_name="$(dirname "$file")"
 
             # Check for common metadata patterns
-            for pattern in "-meta.xml" ".xml" "-meta.json"; do
+            for pattern in ".${extension}-meta.xml" ".xml" "-meta.json"; do
                 local meta_file="${dir_name}/${base_name}${pattern}"
                 if [ -f "$meta_file" ]; then
                     # Add to result if not already present
