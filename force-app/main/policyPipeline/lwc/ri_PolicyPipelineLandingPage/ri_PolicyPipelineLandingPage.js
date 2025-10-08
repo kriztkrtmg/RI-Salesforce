@@ -47,7 +47,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         limitSize: null,
         offsetSize: null,
         searchTerm: '',
-        tagFilter: [],
+        tagFilter: ['Fresh', 'Cross-sell', 'Follow-up', 'Win-back', 'Late'], // Set default tags (excluding Recently Sold)
         statusFilter: [],
         addedDateFromFilter: '',
         addedDateToFilter: '',
@@ -177,7 +177,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 limitSize: null,
                 offsetSize: null,
                 searchTerm: '',
-                tagFilter: [],
+                tagFilter: ['Fresh', 'Cross-sell', 'Follow-up', 'Win-back', 'Late'], // Set default tags (excluding Recently Sold)
                 statusFilter: [],
                 addedDateFromFilter: '',
                 addedDateToFilter: '',
@@ -453,7 +453,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             limitSize: null,
             offsetSize: null,
             searchTerm: '',
-            tagFilter: [],
+            tagFilter: ['Fresh', 'Cross-sell', 'Follow-up', 'Win-back', 'Late'], // Reset to default tags (excluding Recently Sold)
             statusFilter: [],
             addedDateFromFilter: '',
             addedDateToFilter: '',
