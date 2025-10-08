@@ -110,13 +110,6 @@ public class RI_RenewalPipelineConstants {
             'Remarket_P_C',
             'Remarket_Basic_Benefits'
         },
-        'Non-Renewed' => new List<String>{
-            'Written_PL',
-            'Written_P_and_C',
-            'Written_Basic_Benefits',
-            'Remarket_PL',
-            'Remarket_P_C',
-            'Remarket_Basic_Benefits'
-        }
+        'Non-Renewed' => new List<String>{ 'Written_PL', 'Written_P_and_C' }
     };
 }
