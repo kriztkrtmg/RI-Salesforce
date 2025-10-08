@@ -138,15 +138,16 @@ public with sharing class RI_LookupPersistVehicleHelper {
             return;
         }
 
-        Set<String> existingVins = getExistingVins(listVehicles, accountId);
+        Map<String, Vehicle__c> existingVehicles = getExistingVehicles(listVehicles, accountId);
 
         // Filter vehicles to insert and update
         List<Vehicle__c> vehiclesToInsert = new List<Vehicle__c>();
         List<Vehicle__c> vehiclesToUpdate = new List<Vehicle__c>();
         for (Vehicle__c vehicle : listVehicles) {
-            if (!existingVins.contains(vehicle.VIN__c)) {
+            if (!existingVehicles.containsKey(vehicle.VIN__c)) {
                 vehiclesToInsert.add(vehicle);
             } else {
+                vehicle.Id = existingVehicles.get(vehicle.VIN__c).Id;
                 vehiclesToUpdate.add(vehicle);
             }
         }
@@ -163,21 +164,23 @@ public with sharing class RI_LookupPersistVehicleHelper {
     }
 
     /**
-     * @description get existing vins
+     * @description get existing vehicles
      * @param listVehicles
      * @param accountId
-     * @return Set<String>
+     * @return Map<String, Vehicle__c>
      */
-    private static Set<String> getExistingVins(List<Vehicle__c> listVehicles, String accountId) {
-        Set<String> existingVins = new Set<String>();
+    private static Map<String, Vehicle__c> getExistingVehicles(List<Vehicle__c> listVehicles, String accountId) {
+        Map<String, Vehicle__c> existingVehicleMap = new Map<String, Vehicle__c>();
         Set<String> vinSet = new Set<String>();
+        if (listVehicles.isEmpty()) {
+            return existingVehicleMap;
+        }
 
         for (Vehicle__c vehicle : listVehicles) {
             if (String.isNotBlank(vehicle.VIN__c)) {
                 vinSet.add(vehicle.VIN__c);
             }
         }
-
         // Query existing vehicles in SF
         List<Vehicle__c> existingVehicles = [
             SELECT Id, VIN__c
@@ -185,9 +188,9 @@ public with sharing class RI_LookupPersistVehicleHelper {
             WHERE VIN__c IN :vinSet AND Account__c = :accountId
         ];
         for (Vehicle__c existingVehicle : existingVehicles) {
-            existingVins.add(existingVehicle.VIN__c);
+            existingVehicleMap.put(existingVehicle.VIN__c, existingVehicle);
         }
-        return existingVins;
+        return existingVehicleMap;
     }
 
     /**

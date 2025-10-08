@@ -129,6 +129,7 @@ public with sharing class RI_LookupPersistAutoData {
         for (Driver__c driver : drivers) {
             String fullName = (driver.First_Name__c + ' ' + driver.Last_Name__c).toLowerCase();
             if (existingDriversMap.containsKey(fullName)) {
+                driver.Id = existingDriversMap.get(fullName).Id;
                 driversToUpdate.add(driver);
             }
         }
