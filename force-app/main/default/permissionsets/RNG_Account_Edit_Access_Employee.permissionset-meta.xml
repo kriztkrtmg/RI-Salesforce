@@ -27,11 +27,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.Agency_Height_Appointment_Status__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Account.Agent_Potential__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -78,11 +73,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Carrier_Portal_URL__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.Carrier_Logo_Url__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
