@@ -542,6 +542,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Carrier_Logo_Url__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Carrier_Short_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
