@@ -132,7 +132,7 @@ add_companion_files() {
                     # Add to result if not already present
                     if ! echo "$result" | grep -q "$meta_file"; then
                         result="$result $meta_file"
-                        log_info "Added companion file: $meta_file"
+                        log_info "Added companion file: $meta_file" >&2
                     fi
                 fi
             done
