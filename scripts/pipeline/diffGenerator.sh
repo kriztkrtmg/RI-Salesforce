@@ -1,0 +1,152 @@
+#!/bin/bash
+
+# =============================================================================
+# diffGenerator.sh
+# =============================================================================
+# This script generates three separate file lists based on changed files:
+# 1. changed-files-scan.txt    - Files that need code quality scanning
+# 2. changed-files-deploy.txt  - All Salesforce files that need deployment
+# 3. changed-files-test.txt    - Files that require tests when changed
+#
+# Usage:
+#   ./diffGenerator.sh
+#
+# Output:
+#   - manifest/changed-files-scan.txt
+#   - manifest/changed-files-deploy.txt
+#   - manifest/changed-files-test.txt
+#   - manifest/no-scan-flag.txt (if no scan files)
+#   - manifest/no-deployment-flag.txt (if no deploy files)
+#
+# Notes:
+#   - Uses robust base detection logic to handle edge cases
+#   - Handles same-branch merges, missing origin refs, etc.
+#   - Creates appropriate flag files for downstream steps
+# =============================================================================
+
+# Color codes
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+BLUE='\033[0;34m'
+YELLOW='\033[0;33m'
+NC='\033[0m'
+BOLD='\033[1m'
+
+# Function for logging
+log_message() {
+    local color="$1"
+    local msg="$2"
+    local timestamp
+    timestamp=$(date "+%Y-%m-%d %H:%M:%S")
+    echo -e "${color}${BOLD}[$timestamp] - $msg${NC}"
+}
+
+log_info() {
+    log_message "$BLUE" "ⓘ $1"
+}
+
+log_success() {
+    log_message "$GREEN" "✅ $1"
+}
+
+log_error() {
+    log_message "$RED" "❌ $1"
+    exit 1
+}
+
+# Create manifest directory
+mkdir -p manifest
+
+# Determine base reference
+if [ -n "$BITBUCKET_PR_DESTINATION_BRANCH" ]; then
+    # Pull Request: Compare against destination branch
+    BASE_BRANCH="$BITBUCKET_PR_DESTINATION_BRANCH"
+    log_info "Detected Pull Request - comparing against: $BASE_BRANCH"
+else
+    # Branch deployment: Compare against remote version of current branch
+    BASE_BRANCH="${BITBUCKET_BRANCH:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null)}"
+    log_info "Detected branch deployment - comparing against: origin/$BASE_BRANCH"
+fi
+
+# Fetch the base reference with sufficient depth
+log_info "Fetching git refs..."
+git fetch origin "$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
+git fetch origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
+log_error "Failed to fetch base branch: $BASE_BRANCH"
+
+BASE_REF="origin/$BASE_BRANCH"
+
+# Verify base ref exists
+if ! git rev-parse --verify "$BASE_REF" > /dev/null 2>&1; then
+    log_error "Cannot find base reference: $BASE_REF"
+fi
+
+# Find merge base
+MERGE_BASE=$(git merge-base HEAD "$BASE_REF" 2>/dev/null)
+
+if [ -z "$MERGE_BASE" ]; then
+    log_error "Cannot find merge base between HEAD and $BASE_REF. Branches may be unrelated or fetch depth insufficient."
+fi
+
+log_info "Found merge base: $MERGE_BASE"
+
+# Get changed files since merge base
+ALL_CHANGED_FILES=$(git diff --name-only "$MERGE_BASE"...HEAD 2>/dev/null | tr '\n' ' ')
+
+if [ -z "$ALL_CHANGED_FILES" ]; then
+    log_info "No files changed since merge base"
+else
+    FILE_COUNT=$(echo "$ALL_CHANGED_FILES" | wc -w | tr -d ' ')
+    log_success "Found $FILE_COUNT changed file(s) since merge base"
+
+    # Display changed files (limit to first 20 for readability)
+    log_info "Changed files:"
+    echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | while read -r file; do
+        [ -n "$file" ] && echo "  - $file"
+    done
+fi
+
+# Filter files into different categories
+SCAN_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html|email|auradoc|design|json)$' | tr '\n' ' ')
+DEPLOY_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html|email|auradoc|design|asset|json|png|md)$' | tr '\n' ' ')
+TEST_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\.(cls|trigger|apex)$' | tr '\n' ' ')
+
+# Write files to manifest directory
+echo "$SCAN_FILES" > manifest/changed-files-scan.txt
+echo "$DEPLOY_FILES" > manifest/changed-files-deploy.txt
+echo "$TEST_FILES" > manifest/changed-files-test.txt
+
+# Set permissions
+chmod 644 manifest/changed-files-scan.txt
+chmod 644 manifest/changed-files-deploy.txt
+chmod 644 manifest/changed-files-test.txt
+
+# Create flag files and log results
+if [ -z "$SCAN_FILES" ]; then
+    echo "NO_SCAN_NEEDED" > manifest/no-scan-flag.txt
+    chmod 644 manifest/no-scan-flag.txt
+    log_info "No files need scanning. Created no-scan-flag.txt"
+else
+    SCAN_COUNT=$(echo "$SCAN_FILES" | wc -w | tr -d ' ')
+    log_info "Files to scan: $SCAN_COUNT"
+fi
+
+if [ -z "$DEPLOY_FILES" ]; then
+    echo "NO_DEPLOYMENT_NEEDED" > manifest/no-deployment-flag.txt
+    chmod 644 manifest/no-deployment-flag.txt
+    log_info "No files need deployment. Created no-deployment-flag.txt"
+else
+    DEPLOY_COUNT=$(echo "$DEPLOY_FILES" | wc -w | tr -d ' ')
+    log_info "Files to deploy: $DEPLOY_COUNT"
+fi
+
+if [ -n "$TEST_FILES" ]; then
+    TEST_COUNT=$(echo "$TEST_FILES" | wc -w | tr -d ' ')
+    log_info "Files requiring tests: $TEST_COUNT"
+else
+    echo "NO_TESTS_NEEDED" > manifest/no-test-flag.txt
+    chmod 644 manifest/no-test-flag.txt
+    log_info "No files require tests. Created no-test-flag.txt"
+fi
+
+log_success "Diff generation completed successfully"

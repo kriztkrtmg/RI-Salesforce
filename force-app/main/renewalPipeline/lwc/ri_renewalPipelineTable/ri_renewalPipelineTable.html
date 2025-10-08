@@ -1,9 +1,9 @@
 <!--
-  @description       : 
+  @description       :
   @author            : Kishan
-  @group             : 
-  @last modified on  : 07-07-2025
-  @last modified by  : Ranjan Koirala
+  @group             :
+  @last modified on  : 09-27-2025
+  @last modified by  : Arijeet
 -->
 <template>
     <div class="slds-is-relative">
@@ -140,6 +140,12 @@
                     </div>
                 </div>
             </c-sliding-modal>
+
+            <c-ri-_-pipeline-communication-modal
+                is-open={modals.communication}
+                row-id={rowId}
+                onclose={handleCloseCommunicationModal}>
+            </c-ri-_-pipeline-communication-modal>
 
             <!-- Product Offerings Modal -->
             <c-sliding-modal
