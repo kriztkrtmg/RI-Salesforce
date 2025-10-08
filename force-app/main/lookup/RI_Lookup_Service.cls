@@ -129,29 +129,12 @@ public with sharing class RI_Lookup_Service {
             return false;
         }
 
-        if (!Schema.sObjectType.Property__c.isAccessible()) {
-            Logger.error('Property is not accessible');
-            return false;
-        }
-
         String street = safeGet(policy.VRNA__Account__r.ShippingStreet);
         String postal = safeGet(policy.VRNA__Account__r.ShippingPostalCode);
         String state = safeGet(policy.VRNA__Account__r.ShippingStateCode);
         String city = safeGet(policy.VRNA__Account__r.ShippingCity);
 
-        // generating propertyKey value to match with formula field Unique_Key__c
         String propertyKey = (street + postal + state).replace(' ', '');
-
-        List<Property__c> properties = RI_LookupPropertyHelper.getPropertiesWithDuration(
-            policy.VRNA__Account__c,
-            propertyKey
-        );
-
-        Property__c property = properties.isEmpty() ? null : properties[0];
-
-        if (property != null && String.isNotBlank(property.Lookup_Source__c)) {
-            return false;
-        }
 
         RI_Lookup_Property_Request_DTO request = new RI_Lookup_Property_Request_DTO();
         request.addressLine1 = street;

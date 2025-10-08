@@ -6,31 +6,12 @@
  */
 public with sharing class RI_LookupPropertyHelper {
     /**
-     * @description Retrieves Property__c records for a given account and property key within the last 180 days
-     * @param accountId The ID of the Account associated with the Property
-     * @param propertyKey The unique key identifier for the Property
-     * @return List<Property__c> A list containing at most one Property record, ordered by most recent creation date
-     */
-    public static List<Property__c> getPropertiesWithDuration(String accountId, String propertyKey) {
-        if (Schema.sObjectType.Property__c.isAccessible()) {
-            return [
-                SELECT Id, Account__c, Unique_Key__c, Lookup_Source__c
-                FROM Property__c
-                WHERE Account__c = :accountId AND Unique_Key__c = :propertyKey AND CreatedDate >= LAST_N_DAYS:180
-                ORDER BY CreatedDate DESC
-                LIMIT 1
-            ];
-        }
-        return new List<Property__c>();
-    }
-
-    /**
      * @description Retrieves Property__c records for a given account and property key without time restriction
      * @param accountId The ID of the Account associated with the Property
      * @param propertyKey The unique key identifier for the Property
      * @return List<Property__c> A list containing at most one Property record, ordered by most recent creation date
      */
-    public static List<Property__c> getProperties(String accountId, String propertyKey) {
+    private static List<Property__c> getProperties(String accountId, String propertyKey) {
         return [
             SELECT Id, Account__c, Unique_Key__c, Lookup_Source__c
             FROM Property__c
