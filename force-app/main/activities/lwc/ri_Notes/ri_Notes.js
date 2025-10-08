@@ -264,6 +264,11 @@ export default class RI_Notes extends LightningElement {
 
     handleShareWithAgentChange(event) {
         this.shareWithAgent = event.target.checked;
+        
+        // Automatically check E&O when sharing with agent
+        if (this.shareWithAgent) {
+            this.isErrorAndOmissionChecked = true;
+        }
     }
 
     handleKeyPress(event) {

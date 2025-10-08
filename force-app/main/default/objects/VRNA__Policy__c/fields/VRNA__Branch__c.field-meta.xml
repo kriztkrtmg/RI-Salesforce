@@ -13,11 +13,6 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Platform</fullName>
-                <default>false</default>
-                <label>Platform</label>
-            </value>
-            <value>
                 <fullName>AAD Group LLC</fullName>
                 <default>false</default>
                 <label>AAD Group LLC</label>
@@ -28,14 +23,34 @@
                 <label>Active Auto Insurance</label>
             </value>
             <value>
+                <fullName>All Coverage Insurance Solutions, Inc.</fullName>
+                <default>false</default>
+                <label>All Coverage Insurance Solutions, Inc.</label>
+            </value>
+            <value>
                 <fullName>All-Star Insurance</fullName>
                 <default>false</default>
                 <label>All-Star Insurance</label>
             </value>
             <value>
+                <fullName>Bellwether Risk Management, LLC</fullName>
+                <default>false</default>
+                <label>Bellwether Risk Management, LLC</label>
+            </value>
+            <value>
+                <fullName>Bonham &amp; Associates LLC</fullName>
+                <default>false</default>
+                <label>Bonham &amp; Associates LLC</label>
+            </value>
+            <value>
                 <fullName>Charleston</fullName>
                 <default>false</default>
                 <label>Charleston</label>
+            </value>
+            <value>
+                <fullName>Durbin Creek Insurance</fullName>
+                <default>false</default>
+                <label>Durbin Creek Insurance</label>
             </value>
             <value>
                 <fullName>First Avenue Insurance</fullName>
@@ -63,6 +78,11 @@
                 <label>Golden Insurance</label>
             </value>
             <value>
+                <fullName>Harun Ciplak</fullName>
+                <default>false</default>
+                <label>Harun Ciplak</label>
+            </value>
+            <value>
                 <fullName>Hello Insurance LLC</fullName>
                 <default>false</default>
                 <label>Hello Insurance LLC</label>
@@ -88,6 +108,21 @@
                 <label>JSI &amp; Associates, LLC</label>
             </value>
             <value>
+                <fullName>JTB INSURANCE SERVICES LLC</fullName>
+                <default>false</default>
+                <label>JTB INSURANCE SERVICES LLC</label>
+            </value>
+            <value>
+                <fullName>Lauderdale Lakes</fullName>
+                <default>false</default>
+                <label>Lauderdale Lakes</label>
+            </value>
+            <value>
+                <fullName>Lawrence Golden Agency</fullName>
+                <default>false</default>
+                <label>Lawrence Golden Agency</label>
+            </value>
+            <value>
                 <fullName>Leon Insurance</fullName>
                 <default>false</default>
                 <label>Leon Insurance</label>
@@ -103,51 +138,6 @@
                 <label>Morning Star Insurance Agency</label>
             </value>
             <value>
-                <fullName>Peacock Insurance Agency</fullName>
-                <default>false</default>
-                <label>Peacock Insurance Agency</label>
-            </value>
-            <value>
-                <fullName>Lauderdale Lakes</fullName>
-                <default>false</default>
-                <label>Lauderdale Lakes</label>
-            </value>
-            <value>
-                <fullName>Savannah</fullName>
-                <default>false</default>
-                <label>Savannah</label>
-            </value>
-            <value>
-                <fullName>Durbin Creek Insurance</fullName>
-                <default>false</default>
-                <label>Durbin Creek Insurance</label>
-            </value>
-            <value>
-                <fullName>Bellwether Risk Management, LLC</fullName>
-                <default>false</default>
-                <label>Bellwether Risk Management, LLC</label>
-            </value>
-            <value>
-                <fullName>Bonham &amp; Associates LLC</fullName>
-                <default>false</default>
-                <label>Bonham &amp; Associates LLC</label>
-            </value>
-            <value>
-                <fullName>Harun Ciplak</fullName>
-                <default>false</default>
-                <label>Harun Ciplak</label>
-            </value>
-            <value>
-                <fullName>JTB INSURANCE SERVICES LLC</fullName>
-                <default>false</default>
-                <label>JTB INSURANCE SERVICES LLC</label>
-            </value>
-            <value>
-                <fullName>Lawrence Golden Agency</fullName>
-                <default>false</default>
-                <label>Lawrence Golden Agency</label>
-            </value>
-            <value>
                 <fullName>Nic Schwarz</fullName>
                 <default>false</default>
                 <label>Nic Schwarz</label>
@@ -158,9 +148,19 @@
                 <label>Pari Business Group</label>
             </value>
             <value>
-                <fullName>Torch Insurance Group</fullName>
+                <fullName>Peacock Insurance Agency</fullName>
                 <default>false</default>
-                <label>Torch Insurance Group</label>
+                <label>Peacock Insurance Agency</label>
+            </value>
+            <value>
+                <fullName>Platform</fullName>
+                <default>false</default>
+                <label>Platform</label>
+            </value>
+            <value>
+                <fullName>RLP Insurance Inc</fullName>
+                <default>false</default>
+                <label>RLP Insurance Inc</label>
             </value>
             <value>
                 <fullName>Robert Brownlie Agency</fullName>
@@ -168,11 +168,27 @@
                 <label>Robert Brownlie Agency</label>
             </value>
             <value>
+                <fullName>Savannah</fullName>
+                <default>false</default>
+                <label>Savannah</label>
+            </value>
+            <value>
+                <fullName>Torch Insurance Group</fullName>
+                <default>false</default>
+                <label>Torch Insurance Group</label>
+            </value>
+            <value>
+                <fullName>Vest Agency</fullName>
+                <default>false</default>
+                <label>Vest Agency</label>
+            </value>
+            <value>
                 <fullName>Windi Attales</fullName>
                 <default>false</default>
                 <label>Windi Attales</label>
             </value>
         </valueSetDefinition>
+        <!-- Renegade Insurance -->
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Active Auto Insurance</valueName>
@@ -184,6 +200,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Charleston</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance</controllingFieldValue>
+            <valueName>Durbin Creek Insurance</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
@@ -219,6 +239,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
+            <valueName>Lauderdale Lakes</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Leon Insurance</valueName>
         </valueSettings>
         <valueSettings>
@@ -237,21 +261,15 @@
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Savannah</valueName>
         </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance</controllingFieldValue>
-            <valueName>Durbin Creek Insurance</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance</controllingFieldValue>
-            <valueName>Lauderdale Lakes</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
-            <valueName>Platform</valueName>
-        </valueSettings>
+
+        <!-- Renegade Insurance Franchising LLC -->
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>AAD Group LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>All Coverage Insurance Solutions, Inc.</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -291,7 +309,7 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
-            <valueName>Torch Insurance Group</valueName>
+            <valueName>RLP Insurance Inc</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -299,7 +317,21 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Torch Insurance Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Vest Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Windi Attales</valueName>
+        </valueSettings>
+
+        <!-- Renegade Insurance LLC -->
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
+            <valueName>Platform</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>
