@@ -20,7 +20,6 @@
         ISBLANK(VRNA__Account__c),        
         ISPICKVAL(VRNA__Agency__c, &quot;&quot;),
         ISPICKVAL(VRNA__Branch__c, &quot;&quot;),
-        ISPICKVAL(Approval_Status__c, &quot;&quot;),
         ISPICKVAL(VRNA__Department__c, &quot;&quot;),
         ISBLANK(VRNA__Account_Manager__c),
         ISBLANK( Date_Bound__c),
