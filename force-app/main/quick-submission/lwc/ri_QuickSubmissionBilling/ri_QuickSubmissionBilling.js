@@ -214,9 +214,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         if (name === 'paymentMethod' && ['Cheque', 'Cash', 'Money Order'].includes(value)) {
             this.localFormData.payMode = 'Manual';
         }
-        if (name === 'detailedOperationsDescription' && this.isCommercialOrTrucking) {
-            this.validateDetailedOperationsDescription();
-        }
         if (name === 'offered300KPersonalLiabilityLimit') {
             this.clearFieldError('insuredPrefer100KOrCarrierLimit');
             if (value !== 'No') {
@@ -229,7 +226,10 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         const field = this.template.querySelector(`[data-id="${fieldName}"]`);
         if (field) {
             field.setCustomValidity('');
-            field.reportValidity();
+            // Don't call reportValidity() for detailed operations description to avoid premature validation
+            if (fieldName !== 'detailedOperationsDescription') {
+                field.reportValidity();
+            }
         }
     }
 
