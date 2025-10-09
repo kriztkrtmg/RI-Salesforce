@@ -31,9 +31,11 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Checks two options:
+        <description>
+            Checks two options:
 1. if the flow is triggered by the Update operation and the policy status is changed during that update.
-2. if the flow is for Before Insert case.</description>
+2. if the flow is for Before Insert case.
+        </description>
         <name>Operation_Type</name>
         <label>Operation Type</label>
         <locationX>50</locationX>
@@ -78,8 +80,10 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Check if the Policy is upserted by Veruna Admin and the Issuing carrier of the policy doesn &apos; t have
-            Bypass_Pending_Payment_on_Downloads__c checked.</description>
+        <description>
+            Check if the Policy is upserted by Veruna Admin and the Issuing carrier of the policy doesn &apos; t have
+            Bypass_Pending_Payment_on_Downloads__c checked.
+        </description>
         <name>Upsert_By_Veruna_Admin_and_Issuing_carrier_cannot_Bypass</name>
         <label>Upsert By Veruna Admin and Issuing carrier cannot Bypass</label>
         <locationX>270</locationX>
@@ -87,7 +91,7 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
-            <conditionLogic>1 AND 2 AND (3 AND 4 ) AND 5</conditionLogic>
+            <conditionLogic>1 AND 2 AND  7 AND ((3 AND 5) OR (4 AND 6))</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Issuing_Carrier__r.Download_Enabled__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -110,7 +114,21 @@
                 </rightValue>
             </conditions>
             <conditions>
+                <leftValueReference>$Record.LastModifiedBy.FirstName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Veruna</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
                 <leftValueReference>$User.LastName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Admin</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.LastModifiedBy.LastName</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Admin</stringValue>
@@ -129,9 +147,11 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>When a Renewal Policy from Download is inserted or updated then based on the value of Bypass Pending Payment of
+    <description>
+        When a Renewal Policy from Download is inserted or updated then based on the value of Bypass Pending Payment of
         the issuing carrier, status of the same Policy is Determined. If Bypass is checked then go to Renewal otherwise
-        status will be Bound / Pending.</description>
+        status will be Bound / Pending.
+    </description>
     <environments>Default</environments>
     <formulas>
         <description>Finds appropriate record type from written to remarket.</description>
@@ -268,7 +288,7 @@
         </filters>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
-        <triggerType>RecordBeforeSave</triggerType>
+        <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
     <triggerOrder>30</triggerOrder>
