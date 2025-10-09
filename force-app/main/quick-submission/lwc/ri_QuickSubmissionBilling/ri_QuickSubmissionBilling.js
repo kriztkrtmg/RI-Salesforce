@@ -51,7 +51,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 detailedOperationsDescription: this.policy.Detailed_Operation_Descriptions__c || '',
                 offered300KPersonalLiabilityLimit: this.policy.Offered_300K_Personal_Liability_limit__c || '',
                 insuredPrefer100KOrCarrierLimit: this.policy.Insured_prefer_100K_or_carrier_limit__c || '',
-                offeredAutoPayDeclinedByInsured: this.policy.Offered_Auto_Pay_Declined_by_Insured__c || '',
+                offeredAutoPayDeclinedByInsured: this.policy.Offered_Auto_Pay_Declined_by_insured__c || '',
                 issuingCarrierId: this.policy.VRNA__Issuing_Carrier__c || '',
                 moreDetail: this.policy.Please_provide_more_detail__c || ''
             };
@@ -214,9 +214,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         if (name === 'paymentMethod' && ['Cheque', 'Cash', 'Money Order'].includes(value)) {
             this.localFormData.payMode = 'Manual';
         }
-        if (['initialPremiumAmount', 'initialAmountCollected', 'billingFrequency'].includes(name)) {
-            this.validatePremiumAmounts();
-        }
         if (name === 'detailedOperationsDescription' && this.isCommercialOrTrucking) {
             this.validateDetailedOperationsDescription();
         }
@@ -254,13 +251,13 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         this.clearFieldError('initialPremiumAmount');
         this.clearFieldError('initialAmountCollected');
 
-        // Check for 0 values
-        if (initialPremium === 0) {
+        // Only validate if fields have values (not empty) - this prevents premature validation
+        if (this.localFormData.initialPremiumAmount && initialPremium === 0) {
             this.showErrorMessage('initialPremiumAmount', 'Initial Premium Amount cannot be 0. Please enter a value greater than 0.');
             return false;
         }
 
-        if (initialCollected === 0) {
+        if (this.localFormData.initialAmountCollected && initialCollected === 0) {
             this.showErrorMessage('initialAmountCollected', 'Initial Amount Collected cannot be 0. Please enter a value greater than 0.');
             return false;
         }
@@ -436,6 +433,22 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             isValid = false;
             missingFields.push('Offered Auto Pay Declined by Insured');
             this.showErrorMessage('offeredAutoPayDeclinedByInsured', 'Offered Auto Pay Declined by Insured is required');
+        }
+
+        // Validate detailed operations description for Commercial/Trucking policies
+        if (this.isCommercialOrTrucking) {
+            const detailedOpsValidation = this.validateDetailedOperationsDescription();
+            if (!detailedOpsValidation) {
+                isValid = false;
+            }
+        }
+
+        // Validate premium amounts only during form submission
+        if (isValid) {
+            const premiumValidation = this.validatePremiumAmounts();
+            if (!premiumValidation) {
+                isValid = false;
+            }
         }
 
         if (!isValid) {

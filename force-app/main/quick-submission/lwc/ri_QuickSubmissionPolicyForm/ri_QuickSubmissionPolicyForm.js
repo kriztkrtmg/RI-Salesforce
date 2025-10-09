@@ -230,6 +230,9 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         // Remove field from prefilled tracking when user manually changes it
         this.prefilledFields.delete(name);
         
+        // Clear validation error for the field being changed
+        this.clearFieldError(name);
+        
         // Check for duplicates when policy number, effective date, carrier, or policy type changes
         if (name === 'policyNumber' || name === 'effectiveDate' || name === 'carrier' || name === 'policyCoverageType') {
             // Clear any existing duplicate error first
@@ -265,6 +268,11 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
             isValid = false;
             missingFields.push("Policy Bound Date");
             this.showErrorMessage("policyBoundDate", "Policy Bound Date is required");
+        }
+        if (!this.policyData.policyNumber) {
+            isValid = false;
+            missingFields.push("Policy Number");
+            this.showErrorMessage("policyNumber", "Policy Number is required");
         }
         if (!this.policyData.premium) {
             isValid = false;
@@ -311,7 +319,7 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         const inputField = this.template.querySelector(`[data-id="${field}"]`);
         if (inputField) {
             inputField.setCustomValidity('');
-            inputField.reportValidity();
+            // Don't call reportValidity() here to prevent premature validation
         }
     }
 
