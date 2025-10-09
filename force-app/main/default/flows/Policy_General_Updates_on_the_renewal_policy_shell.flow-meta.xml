@@ -8,7 +8,7 @@
         <locationY>384</locationY>
         <actionName>RI_Lookup_Service</actionName>
         <actionType>apex</actionType>
-        <flowTransactionModel>NewTransaction</flowTransactionModel>
+        <flowTransactionModel>Automatic</flowTransactionModel>
         <inputParameters>
             <name>policyIds</name>
             <value>
@@ -308,6 +308,7 @@
             <label>Yes</label>
         </rules>
     </decisions>
+    <description>Asset Lookup for renewal shell</description>
     <environments>Default</environments>
     <interviewLabel>Policy - General Updates on the renewal policy shell {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - General Updates on the renewal policy shell</label>
