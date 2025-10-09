@@ -8,7 +8,7 @@
         <locationY>384</locationY>
         <actionName>RI_Lookup_Service</actionName>
         <actionType>apex</actionType>
-        <flowTransactionModel>Automatic</flowTransactionModel>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>policyIds</name>
             <value>
