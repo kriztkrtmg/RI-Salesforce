@@ -12,13 +12,16 @@ public with sharing class RI_LookupPropertyHelper {
      * @return List<Property__c> A list containing at most one Property record, ordered by most recent creation date
      */
     private static List<Property__c> getProperties(String accountId, String propertyKey) {
-        return [
-            SELECT Id, Account__c, Unique_Key__c, Lookup_Source__c
-            FROM Property__c
-            WHERE Account__c = :accountId AND Unique_Key__c = :propertyKey
-            ORDER BY CreatedDate DESC
-            LIMIT 1
-        ];
+        if (Schema.sObjectType.Property__c.isAccessible()) {
+            return [
+                SELECT Id, Account__c, Unique_Key__c, Lookup_Source__c
+                FROM Property__c
+                WHERE Account__c = :accountId AND Unique_Key__c = :propertyKey
+                ORDER BY CreatedDate DESC
+                LIMIT 1
+            ];
+        }
+        return new List<Property__c>();
     }
 
     /**
