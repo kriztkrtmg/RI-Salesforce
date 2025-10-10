@@ -66,7 +66,7 @@ const COLUMNS = [
         }
     },
 	{
-		label: "NB Appetite ?",
+		label: "Accepting NB Appetite ?",
 		fieldName: "newBusiness",
 		cellAttributes: {
 			style: "background-color: #FFFFFF"

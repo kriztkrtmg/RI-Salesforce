@@ -2,8 +2,8 @@
  * @description       : Constants class for Policy Pipeline
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 06-16-2025
- * @last modified by  : Sankalpa KC
+ * @last modified on  : 10-06-2025
+ * @last modified by  : Ranjan Koirala
  **/
 public class RI_PolicyPipelineConstants {
     /**
@@ -15,7 +15,8 @@ public class RI_PolicyPipelineConstants {
         'Submission to Carrier(s)',
         'Proposal',
         'Pending',
-        'Not Written (Not Sold)'
+        'Not Written (Not Sold)',
+        'New'
     };
 
     /**
@@ -28,6 +29,15 @@ public class RI_PolicyPipelineConstants {
     };
 
     /**
+     * @description List of valid record types for written policies (recently sold)
+     */
+    public static final List<String> VALID_WRITTEN_RECORD_TYPES = new List<String>{
+        'Written_PL',
+        'Written_P_and_C',
+        'Written_Benefits'
+    };
+
+    /**
      * @description List of valid tag types for policy tags, ordered by priority
      */
     public static final List<String> VALID_TAG_TYPES = new List<String>{
@@ -35,7 +45,8 @@ public class RI_PolicyPipelineConstants {
         'Cross-sell',
         'Follow-up',
         'Win-back',
-        'Late'
+        'Late',
+        'Recently Sold'
     };
 
     /**
