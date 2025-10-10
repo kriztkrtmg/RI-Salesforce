@@ -136,26 +136,13 @@ public class RI_FieldMerger {
                 return mergeFields;
             }
 
-            Map<String, Schema.SObjectField> fieldMap = objectType.getDescribe().fields.getMap();
+            // Get the field map from RI_CommAutomationFieldDefinitions
+            Map<String, String> fieldDefinitions = RI_CommAutomationFieldDefinitions.getFieldsForObject(objectName);
 
-            // Get the filtered field list from RI_CommAutomationFieldBuilder
-            Set<String> allowedFields = getFilteredFieldList(objectName);
-
-            for (String fieldName : allowedFields) {
-                Schema.SObjectField field = fieldMap.get(fieldName);
-                if (field == null) {
-                    continue; // Skip if field doesn't exist in the object
-                }
-                Schema.DescribeFieldResult fieldDescribe = field.getDescribe();
-
-                // Skip non-accessible fields
-                if (!fieldDescribe.isAccessible()) {
-                    continue;
-                }
-
+            for (String fieldName : fieldDefinitions.keySet()) {
                 Map<String, Object> fieldInfo = new Map<String, Object>();
                 fieldInfo.put('value', '{!' + objectName + '.' + fieldName + '}');
-                fieldInfo.put('label', fieldDescribe.getLabel());
+                fieldInfo.put('label', fieldDefinitions.get(fieldName)); // Use our centralized field labels
                 fieldInfo.put('type', objectName);
                 fieldInfo.put('icon', RI_FieldMergerHelper.getFieldIcon(objectName));
                 mergeFields.add(fieldInfo);
@@ -172,96 +159,5 @@ public class RI_FieldMerger {
 
         System.debug(LoggingLevel.INFO, 'Final merge fields count for ' + objectName + ': ' + mergeFields.size());
         return mergeFields;
-    }
-
-    /**
-     * @description Gets the filtered field list for an object based on our comprehensive field lists
-     * @param objectName The name of the object
-     * @return Set<String> Set of allowed field names
-     */
-    private static Set<String> getFilteredFieldList(String objectName) {
-        Set<String> allowedFields = new Set<String>();
-
-        if (objectName == 'VRNA__Policy__c') {
-            // For Policy objects, use our comprehensive field list
-            allowedFields.addAll(RI_CommAutomationFieldBuilder.getSafeSystemFields());
-        } else if (objectName == 'Contact') {
-            // Based on analysis of email templates, only these Contact fields are actually used
-            allowedFields.addAll(
-                new Set<String>{
-                    'Id',
-                    'Name',
-                    'FirstName',
-                    'LastName',
-                    'Email',
-                    'Phone',
-                    'MailingStreet',
-                    'MailingCity',
-                    'MailingState',
-                    'MailingPostalCode',
-                    'MailingCountry',
-                    'AccountId',
-                    'Title',
-                    'Department',
-                    'MobilePhone',
-                    'HomePhone',
-                    'OtherPhone',
-                    'Fax'
-                }
-            );
-        } else if (objectName == 'User') {
-            // For User objects, include comprehensive fields
-            allowedFields.addAll(
-                new Set<String>{
-                    'Id',
-                    'Name',
-                    'FirstName',
-                    'LastName',
-                    'Email',
-                    'Phone',
-                    'Title',
-                    'Department',
-                    'Username',
-                    'IsActive',
-                    'MobilePhone',
-                    'Alias',
-                    'TimeZoneSidKey',
-                    'LocaleSidKey',
-                    'EmailEncodingKey',
-                    'LanguageLocaleKey',
-                    'ManagerId',
-                    'CreatedDate',
-                    'LastModifiedDate'
-                }
-            );
-        } else if (objectName == 'Account') {
-            // For Account objects, include standard fields
-            allowedFields.addAll(
-                new Set<String>{
-                    'Id',
-                    'Name',
-                    'Phone',
-                    'Website',
-                    'Industry',
-                    'Type',
-                    'BillingStreet',
-                    'BillingCity',
-                    'BillingState',
-                    'BillingPostalCode',
-                    'BillingCountry',
-                    'ShippingStreet',
-                    'ShippingCity',
-                    'ShippingState',
-                    'ShippingPostalCode',
-                    'ShippingCountry',
-                    'VRNA__Email__c'
-                }
-            );
-        } else {
-            // For other objects, include basic fields
-            allowedFields.addAll(new Set<String>{ 'Id', 'Name', 'CreatedDate', 'LastModifiedDate' });
-        }
-
-        return allowedFields;
     }
 }

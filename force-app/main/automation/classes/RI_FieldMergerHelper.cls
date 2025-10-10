@@ -193,17 +193,18 @@ public class RI_FieldMergerHelper {
     }
 
     /**
-     * @description Gets Policy relationship fields using comprehensive field list from RI_CommAutomationFieldBuilder
+     * @description Gets Policy relationship fields using comprehensive field list from RI_CommAutomationFieldDefinitions
      * @return List<Map<String, Object>> List of relationship merge fields
      */
     public static List<Map<String, Object>> getPolicyRelationshipFields() {
         List<Map<String, Object>> relationshipFields = new List<Map<String, Object>>();
 
-        // Get comprehensive relationship fields from RI_CommAutomationFieldBuilder
-        Set<String> policyRelationshipFields = RI_CommAutomationFieldBuilder.getPolicyRelationshipFields();
+        // Get comprehensive relationship fields from RI_CommAutomationFieldDefinitions
+        Map<String, String> policyFieldMap = RI_CommAutomationFieldDefinitions.getFieldsForObject('VRNA__Policy__c');
+        Set<String> policyRelationshipFields = policyFieldMap.keySet();
 
         for (String fieldName : policyRelationshipFields) {
-            String label = RI_CommAutomationFieldBuilder.getFieldLabel(fieldName);
+            String label = policyFieldMap.get(fieldName); // Use the label from the field map
             String icon = RI_CommAutomationFieldBuilder.getRelationshipFieldIcon(fieldName);
             relationshipFields.add(createRelationshipField(fieldName, label, icon));
         }
