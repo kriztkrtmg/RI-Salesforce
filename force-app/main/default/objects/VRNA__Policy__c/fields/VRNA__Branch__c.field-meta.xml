@@ -173,6 +173,11 @@
                 <label>Savannah</label>
             </value>
             <value>
+                <fullName>The Ace Group</fullName>
+                <default>false</default>
+                <label>The Ace Group</label>
+            </value>
+            <value>
                 <fullName>Torch Insurance Group</fullName>
                 <default>false</default>
                 <label>Torch Insurance Group</label>
@@ -314,6 +319,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Robert Brownlie Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>The Ace Group</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
