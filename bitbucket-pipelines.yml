@@ -327,8 +327,8 @@ pipelines:
 
         master:
             # - step: *pmd-check
-            # - step: *diff-generator
-            # - step: *code-scanner
+            - step: *diff-generator
+            - step: *code-scanner
             # - step: *generate-manifest
             - step:
                   name: Deploy to Production
