@@ -19,7 +19,7 @@ public with sharing class RI_Lookup_Service {
             // validate policy id and get policy object
             VRNA__Policy__c policy = getPolicy(policyId);
 
-            if (policy == null || String.isNotBlank(policy.Lookup_Source__c)) {
+            if (policy == null) {
                 return false;
             }
 
@@ -129,32 +129,12 @@ public with sharing class RI_Lookup_Service {
             return false;
         }
 
-        if (!Schema.sObjectType.Property__c.isAccessible()) {
-            Logger.error('Property is not accessible');
-            return false;
-        }
-
         String street = safeGet(policy.VRNA__Account__r.ShippingStreet);
         String postal = safeGet(policy.VRNA__Account__r.ShippingPostalCode);
         String state = safeGet(policy.VRNA__Account__r.ShippingStateCode);
         String city = safeGet(policy.VRNA__Account__r.ShippingCity);
 
-        // generating propertyKey value to match with formula field Unique_Key__c
         String propertyKey = (street + postal + state).replace(' ', '');
-
-        List<Property__c> properties = [
-            SELECT Id, Account__c, Unique_Key__c, Lookup_Source__c
-            FROM Property__c
-            WHERE Account__c = :policy.VRNA__Account__c AND Unique_Key__c = :propertyKey
-            ORDER BY CreatedDate DESC
-            LIMIT 1
-        ];
-
-        Property__c property = properties.isEmpty() ? null : properties[0];
-
-        if (property != null && String.isNotBlank(property.Lookup_Source__c)) {
-            return false;
-        }
 
         RI_Lookup_Property_Request_DTO request = new RI_Lookup_Property_Request_DTO();
         request.addressLine1 = street;
@@ -165,16 +145,21 @@ public with sharing class RI_Lookup_Service {
         request.validate();
 
         RI_Lookup_Property_Response_DTO response = RI_Lookup_APICallService.getPropertyDetails(request);
-        return persistPropertyDetails(response, policy.VRNA__Account__c);
+        return persistPropertyDetails(response, policy.VRNA__Account__c, propertyKey);
     }
 
     /**
      * @description save the property details in object Property__c
      * @param response
      * @param accountId
+     * @param propertyKey
      * @return boolean
      */
-    public static boolean persistPropertyDetails(RI_Lookup_Property_Response_DTO response, String accountId) {
+    public static boolean persistPropertyDetails(
+        RI_Lookup_Property_Response_DTO response,
+        String accountId,
+        String propertyKey
+    ) {
         Logger.debug('persistPropertyDetails: ' + response);
 
         // check for non null
@@ -184,8 +169,9 @@ public with sharing class RI_Lookup_Service {
         }
 
         Property__c property = createPropertyObject(response, accountId);
-        if (Schema.sObjectType.Property__c.isCreateable()) {
-            insert property;
+        RI_LookupPropertyHelper.populateFieldsForUniqueKey(property, accountId);
+        if (Schema.sObjectType.Property__c.isCreateable() && Schema.sObjectType.Property__c.isUpdateable()) {
+            RI_LookupPropertyHelper.createOrUpdateProperty(property, propertyKey);
             return true;
         } else {
             return false;
@@ -329,5 +315,18 @@ public with sharing class RI_Lookup_Service {
      */
     private static String safeGet(String value) {
         return String.isNotBlank(value) ? value : '';
+    }
+
+    /**
+     * @description Invocable method for Flow to lookup policy details
+     * @param policyIds List of policy IDs to lookup
+     */
+    @InvocableMethod(label='Asset Lookup')
+    public static void lookupPolicyDetailsFromFlow(List<String> policyIds) {
+        if (policyIds != null && !policyIds.isEmpty()) {
+            Boolean result = lookupDetails(policyIds[0]);
+            Logger.info('Lookup Status from lookupPolicyDetailsFromFlow: ' + result);
+            Logger.saveLog();
+        }
     }
 }

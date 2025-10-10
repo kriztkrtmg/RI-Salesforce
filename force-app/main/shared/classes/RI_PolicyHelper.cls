@@ -79,6 +79,7 @@ public with sharing class RI_PolicyHelper {
         clonedPolicy.VRNA__Billing_Company__c = null;
         clonedPolicy.VRNA__Billing_Frequency__c = null;
         clonedPolicy.VRNA__Billing_Type__c = null;
+        clonedPolicy.Lookup_Source__c = null;
 
         return clonedPolicy;
     }

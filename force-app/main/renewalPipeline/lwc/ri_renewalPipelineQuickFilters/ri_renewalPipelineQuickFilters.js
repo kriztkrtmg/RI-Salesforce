@@ -80,6 +80,13 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             color: stageColors['Lost'].bg,
             textColor: stageColors['Lost'].text
         },
+        {
+            label: 'Non-Renewed',
+            value: 'Non-Renewed',
+            category: 'Stage',
+            color: stageColors['Non-Renewed'].bg,
+            textColor: stageColors['Non-Renewed'].text
+        },
         // Tag Filters
         {
             label: 'On Track',

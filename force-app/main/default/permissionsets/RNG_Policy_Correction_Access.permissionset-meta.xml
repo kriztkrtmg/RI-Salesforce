@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Policy_Correction_Access</name>
+    </customPermissions>
+    <description>Allows users to make limited manual updates to restricted policy fields when needed.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG Policy Correction Access</label>
+</PermissionSet>

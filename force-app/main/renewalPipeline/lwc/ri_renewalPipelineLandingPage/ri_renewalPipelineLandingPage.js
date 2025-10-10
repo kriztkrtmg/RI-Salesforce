@@ -686,7 +686,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async sendPortalLinks() {
 		try {
 			this.loading = true;
-			const policyIds = this.selectedRows.map((policy) => policy.Id);
+			const policyIds = this.selectedRows; // selectedRows already contains policy IDs
 			if (policyIds.length === 0) {
 				this.showToast('Warning', 'Please select at least one policy to send portal links.', 'warning');
 				return;
