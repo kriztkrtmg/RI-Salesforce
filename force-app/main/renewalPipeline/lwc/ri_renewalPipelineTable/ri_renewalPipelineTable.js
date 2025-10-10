@@ -191,8 +191,15 @@ export default class RenewalPipelineTable extends LightningElement {
             let changeClass = 'neutral';
             let premiumAmountClass = '';
 
+            // Handle Non-Renewed status - show empty(-)
+            if (policy.VRNA__Status__c === 'Non-Renewed') {
+                formattedPremium = '-';
+                premiumAmountClass = 'na';
+                formattedChange = '';
+                changeClass = 'na';
+            }
             // Handle renewal premium (new value)
-            if (premiumAmount !== null && premiumAmount !== undefined && premiumAmount !== 0) {
+            else if (premiumAmount !== null && premiumAmount !== undefined && premiumAmount !== 0) {
                 formattedPremium = new Intl.NumberFormat('en-US', {
                     style: 'currency',
                     currency: 'USD',
