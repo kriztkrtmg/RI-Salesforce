@@ -8,8 +8,7 @@ This includes:
 3. Guidance for policies without a carrier/MGA portal, where email or alternate methods are required.</description>
     <externalId>false</externalId>
     <label>How To Access</label>
-    <length>32768</length>
+    <required>false</required>
     <trackHistory>false</trackHistory>
-    <type>LongTextArea</type>
-    <visibleLines>3</visibleLines>
+    <type>TextArea</type>
 </CustomField>
