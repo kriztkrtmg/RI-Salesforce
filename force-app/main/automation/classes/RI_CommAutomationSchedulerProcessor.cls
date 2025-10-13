@@ -141,15 +141,9 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
                     tasksToInsert.addAll(recordTasks);
                 }
 
-                // Process other automations (SMS, etc.)
-                Boolean success = processOtherAutomations(targetRecord, automation, bulkData);
-                if (success) {
-                    recordsProcessed++;
-                    Logger.info('Successfully processed record: ' + recordId);
-                } else {
-                    recordsFailed++;
-                    Logger.error('Failed to process record: ' + recordId);
-                }
+                // Record processed successfully if we got this far
+                recordsProcessed++;
+                Logger.info('Successfully processed record: ' + recordId);
             } catch (Exception e) {
                 String recordId = (String) targetRecord.get('Id');
                 recordsFailed++;
@@ -188,21 +182,6 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
         Map<String, Object> bulkData
     ) {
         return RI_CommAutomationProcessingHelper.prepareTasksForRecord(targetRecord, automation, bulkData);
-    }
-
-    /**
-     * @description Processes other automations (SMS, etc.) for a single record
-     * @param targetRecord The target record
-     * @param automation The automation configuration
-     * @param bulkData Pre-collected bulk data
-     * @return Boolean True if successful
-     */
-    private static Boolean processOtherAutomations(
-        sObject targetRecord,
-        Communication_Automation__c automation,
-        Map<String, Object> bulkData
-    ) {
-        return RI_CommAutomationProcessingHelper.processTargetRecord(targetRecord, automation, bulkData);
     }
 
     /**
