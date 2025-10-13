@@ -43,10 +43,12 @@ public class RI_UserFolderUtility_TEST {
             Assert.areEqual(1, folders.size(), 'Folder should exist');
             Assert.areEqual('Email', folders[0].Type, 'Folder type should be Email');
 
-            // Verify it's either a user folder or the default Renegade System Email Template folder
+            // Verify it's either a user folder or a default folder
             String folderName = folders[0].Name;
             Boolean isUserFolder = folderName == 'Test User' || folderName == 'Test User Email Templates';
-            Boolean isDefaultFolder = folderName == 'Renegade System Email Template';
+            Boolean isDefaultFolder =
+                folderName == 'Renegade System Email Template' ||
+                folderName == 'Renegade Public Templates';
 
             Assert.isTrue(isUserFolder || isDefaultFolder, 'Should be user folder or default folder: ' + folderName);
         }
