@@ -66,8 +66,8 @@ public with sharing class RI_CommAutomationRecordsHelper {
             List<sObject> records = Database.query(soql);
 
             // Debug logging
-            System.debug('SOQL Query: ' + soql);
-            System.debug('Records found before skipped filter: ' + records.size());
+            Logger.info('SOQL Query: ' + soql);
+            Logger.info('Records found before skipped filter: ' + records.size());
 
             // Filter out records that should be skipped based on Skipped_Automation__c records
             // Use optimized filtering to avoid individual SOQL queries
@@ -79,7 +79,7 @@ public with sharing class RI_CommAutomationRecordsHelper {
             );
 
             // Debug logging
-            System.debug('Records found after skipped filter: ' + filteredRecords.size());
+            Logger.info('Records found after skipped filter: ' + filteredRecords.size());
 
             return buildAutomationRecords(filteredRecords, targetObject, schemaInfo);
         } catch (Exception e) {

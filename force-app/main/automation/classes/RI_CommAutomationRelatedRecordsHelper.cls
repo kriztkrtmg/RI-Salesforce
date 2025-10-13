@@ -49,21 +49,9 @@ public with sharing class RI_CommAutomationRelatedRecordsHelper {
 
         // Task automation
         if (automationData.enableTask == true && String.isNotBlank(automationData.taskSubject)) {
-            Task_Automation__c taskAuto = new Task_Automation__c(
-                Communication_Automation__c = automationId,
-                Task_Subject__c = automationData.taskSubject,
-                Task_Description__c = automationData.taskDescription,
-                Task_Type__c = automationData.taskType,
-                Task_Priority__c = automationData.taskPriority,
-                Assignee_Type__c = automationData.taskAssigneeType,
-                Assignee_Queue__c = automationData.taskAssigneeQueue,
-                Due_Date_Value__c = String.isNotBlank(automationData.taskDueDateValue)
-                    ? Date.valueOf(automationData.taskDueDateValue)
-                    : null,
-                Due_Date_Literal__c = automationData.taskDueDateLiteral,
-                Dynamic_Days__c = String.isNotBlank(automationData.taskDynamicDays)
-                    ? Integer.valueOf(automationData.taskDynamicDays)
-                    : null
+            Task_Automation__c taskAuto = RI_CommAutoRelatedRecordHandler.buildTaskAutomationRecord(
+                automationId,
+                automationData
             );
             relatedRecords.add(taskAuto);
         }

@@ -205,8 +205,7 @@ public class RI_FieldMergerHelper {
 
         for (String fieldName : policyRelationshipFields) {
             String label = policyFieldMap.get(fieldName); // Use the label from the field map
-            String icon = RI_CommAutomationFieldBuilder.getRelationshipFieldIcon(fieldName);
-            relationshipFields.add(createRelationshipField(fieldName, label, icon));
+            relationshipFields.add(createRelationshipField(fieldName, label));
         }
 
         return relationshipFields;
@@ -216,15 +215,13 @@ public class RI_FieldMergerHelper {
      * @description Creates a relationship field entry
      * @param fieldName The field name
      * @param fieldLabel The field label
-     * @param iconName The icon name
      * @return Map<String, Object> The field information map
      */
-    public static Map<String, Object> createRelationshipField(String fieldName, String fieldLabel, String iconName) {
+    public static Map<String, Object> createRelationshipField(String fieldName, String fieldLabel) {
         Map<String, Object> fieldInfo = new Map<String, Object>();
         fieldInfo.put('value', '{!VRNA__Policy__c.' + fieldName + '}');
         fieldInfo.put('label', fieldLabel);
         fieldInfo.put('type', 'VRNA__Policy__c');
-        fieldInfo.put('icon', iconName);
         return fieldInfo;
     }
 

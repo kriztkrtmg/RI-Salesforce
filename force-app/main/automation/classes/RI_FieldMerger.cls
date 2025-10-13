@@ -157,7 +157,7 @@ public class RI_FieldMerger {
             Logger.warn('Error getting merge fields for ' + objectName + ': ' + e.getMessage());
         }
 
-        System.debug(LoggingLevel.INFO, 'Final merge fields count for ' + objectName + ': ' + mergeFields.size());
+        Logger.info('Final merge fields count for ' + objectName + ': ' + mergeFields.size());
         return mergeFields;
     }
 }

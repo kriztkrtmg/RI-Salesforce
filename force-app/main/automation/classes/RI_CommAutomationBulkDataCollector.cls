@@ -197,6 +197,7 @@ public with sharing class RI_CommAutomationBulkDataCollector {
      * @param bulkData The bulk data map to populate
      * @param scope The list of target records
      */
+    @SuppressWarnings('PMD.ApexSOQLInjection')
     private static void buildAccountDataForPolicies(Map<String, Object> bulkData, List<sObject> scope) {
         Set<Id> accountIds = new Set<Id>();
 

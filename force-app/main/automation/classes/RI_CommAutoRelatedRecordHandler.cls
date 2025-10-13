@@ -76,27 +76,40 @@ public with sharing class RI_CommAutoRelatedRecordHandler {
         try {
             // Task automation
             if (automationData.enableTask && String.isNotBlank(automationData.taskSubject)) {
-                Task_Automation__c taskAuto = new Task_Automation__c(
-                    Communication_Automation__c = automationId,
-                    Task_Subject__c = automationData.taskSubject,
-                    Task_Description__c = automationData.taskDescription,
-                    Task_Type__c = automationData.taskType,
-                    Task_Priority__c = automationData.taskPriority,
-                    Assignee_Type__c = automationData.taskAssigneeType,
-                    Assignee_Queue__c = automationData.taskAssigneeQueue,
-                    Due_Date_Value__c = String.isNotBlank(automationData.taskDueDateValue)
-                        ? Date.valueOf(automationData.taskDueDateValue)
-                        : null,
-                    Due_Date_Literal__c = automationData.taskDueDateLiteral,
-                    Dynamic_Days__c = String.isNotBlank(automationData.taskDynamicDays)
-                        ? Integer.valueOf(automationData.taskDynamicDays)
-                        : null
-                );
+                Task_Automation__c taskAuto = buildTaskAutomationRecord(automationId, automationData);
                 relatedRecords.add(taskAuto);
             }
         } catch (Exception e) {
             return;
         }
+    }
+
+    /**
+     * @description Builds a Task_Automation__c record from automation data
+     * @param automationId The automation ID
+     * @param automationData The automation data
+     * @return Task_Automation__c The built task automation record
+     */
+    public static Task_Automation__c buildTaskAutomationRecord(
+        String automationId,
+        RI_CommAutomationWrapperHelper.AutomationData automationData
+    ) {
+        return new Task_Automation__c(
+            Communication_Automation__c = automationId,
+            Task_Subject__c = automationData.taskSubject,
+            Task_Description__c = automationData.taskDescription,
+            Task_Type__c = automationData.taskType,
+            Task_Priority__c = automationData.taskPriority,
+            Assignee_Type__c = automationData.taskAssigneeType,
+            Assignee_Queue__c = automationData.taskAssigneeQueue,
+            Due_Date_Value__c = String.isNotBlank(automationData.taskDueDateValue)
+                ? Date.valueOf(automationData.taskDueDateValue)
+                : null,
+            Due_Date_Literal__c = automationData.taskDueDateLiteral,
+            Dynamic_Days__c = String.isNotBlank(automationData.taskDynamicDays)
+                ? Integer.valueOf(automationData.taskDynamicDays)
+                : null
+        );
     }
 
     /**
