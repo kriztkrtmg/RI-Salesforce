@@ -189,9 +189,32 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'ShippingPostalCode' => 'Shipping Postal Code',
         'ShippingCountry' => 'Shipping Country',
         'VRNA__Email__c' => 'Email',
+        'BillingEmail__c' => 'Billing Email',
         'OwnerId' => 'Owner ID',
         'CreatedDate' => 'Created Date',
         'LastModifiedDate' => 'Last Modified Date'
+    };
+
+    /**
+     * @description Map of Task fields that can be included in queries
+     * Key: Field API Name, Value: Field Label
+     */
+    public static final Map<String, String> TASK_FIELDS = new Map<String, String>{
+        'Id' => 'ID',
+        'Subject' => 'Subject',
+        'Description' => 'Description',
+        'Status' => 'Status',
+        'Priority' => 'Priority',
+        'ActivityDate' => 'Due Date',
+        'WhatId' => 'Related To ID',
+        'WhoId' => 'Name ID',
+        'OwnerId' => 'Owner ID',
+        'CreatedDate' => 'Created Date',
+        'LastModifiedDate' => 'Last Modified Date',
+        'IsClosed' => 'Closed',
+        'IsHighPriority' => 'High Priority',
+        'TaskSubtype' => 'Task Subtype',
+        'Type' => 'Type'
     };
 
     /**
@@ -208,6 +231,8 @@ public with sharing class RI_CommAutomationFieldDefinitions {
             return USER_FIELDS;
         } else if (objectName == 'Account') {
             return ACCOUNT_FIELDS;
+        } else if (objectName == 'Task') {
+            return TASK_FIELDS;
         } else {
             // Default fields for unknown objects
             return new Map<String, String>{
