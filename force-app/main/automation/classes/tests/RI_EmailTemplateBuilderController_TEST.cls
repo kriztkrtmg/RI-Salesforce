@@ -23,6 +23,20 @@ public class RI_EmailTemplateBuilderController_TEST {
         insert testUser;
     }
 
+    /**
+     * @description Helper method to get a valid folder ID for testing
+     * @return Id A valid folder ID
+     */
+    private static Id getTestFolderId() {
+        List<Folder> folders = [
+            SELECT Id
+            FROM Folder
+            WHERE Type = 'Email'
+            LIMIT 1
+        ];
+        return folders.isEmpty() ? null : folders[0].Id;
+    }
+
     @IsTest
     static void testGetMergeFields() {
         Test.startTest();
@@ -44,7 +58,7 @@ public class RI_EmailTemplateBuilderController_TEST {
             if (fieldType == 'User') {
                 hasUserFields = true;
             }
-            if (fieldType == 'Policy') {
+            if (fieldType == 'VRNA__Policy__c') {
                 hasPolicyFields = true;
             }
             if (fieldType == 'System') {
@@ -91,7 +105,8 @@ public class RI_EmailTemplateBuilderController_TEST {
         Test.startTest();
 
         RI_EmailTemplateBuilderController.EmailTemplateData templateData = new RI_EmailTemplateBuilderController.EmailTemplateData();
-        templateData.templateName = 'Test Template';
+        // Make template name unique to avoid conflicts
+        templateData.templateName = 'Test Template ' + System.now().getTime();
         templateData.templateDescription = 'Test Description';
         templateData.emailContent = '<p>Test email content</p>';
         templateData.recipientType = 'User';
@@ -118,7 +133,7 @@ public class RI_EmailTemplateBuilderController_TEST {
         ];
 
         Assert.areEqual(1, templates.size(), 'Template should be created');
-        Assert.areEqual('Test Template', templates[0].Name, 'Template name should match');
+        Assert.areEqual(templateData.templateName, templates[0].Name, 'Template name should match');
         Assert.areEqual('Test Description', templates[0].Description, 'Template description should match');
         Assert.areEqual('<p>Test email content</p>', templates[0].Body, 'Template content should match');
     }
