@@ -34,7 +34,7 @@
         <nameSegment>c:ri_RedirectToPolicyQuickCreate</nameSegment>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
-    <apiVersion>65.0</apiVersion>
+    <apiVersion>61.0</apiVersion>
     <assignments>
         <name>Assign_Record_Type_To_Policy_Variable</name>
         <label>Assign Record Type To Policy Variable</label>
