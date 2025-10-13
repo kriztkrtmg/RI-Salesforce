@@ -70,6 +70,8 @@ public class RI_RenewalPipelineConstants {
         'VRNA__Prior_Expired_Policy__r.Coverage_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Risk_Profile_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c, ' +
         'VRNA__Prior_Expired_Policy__r.Claims_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Documents_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Engagement_Related_Risk__c, ' +
         'VRNA__Prior_Expired_Policy__r.Payment_Related_Risk__c, VRNA__Prior_Expired_Policy__r.People_Related_Risk__c, ' +
+        'Carrier_Related_Risk__c, Claims_Related_Risk__c, Coverage_Related_Risk__c, Documents_Related_Risk__c, ' +
+        'Engagement_Related_Risk__c, Payment_Related_Risk__c, People_Related_Risk__c, Risk_Profile_Related_Risk__c, ' +
         'VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, VRNA__Account__r.Customer_Tier__c, ' +
         'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c, VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c, Renewal_Stage__c, ' +
         'VRNA__House__c, VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__r.Name, ' +
