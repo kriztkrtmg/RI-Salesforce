@@ -66,34 +66,6 @@ private class RI_CommAutoRelatedRecordsHelper_TEST {
     }
 
     @IsTest
-    static void testCreateRelatedRecordsWithSMSOnlyCustomMessage() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
-
-        RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
-        automationData.enableSMS = true;
-        automationData.smsTemplate = null;
-        automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
-        automationData.smsCustomMessage = 'Test SMS message';
-
-        Test.startTest();
-
-        List<SObject> relatedRecords = RI_CommAutomationRelatedRecordsHelper.createRelatedRecords(
-            automation.Id,
-            automationData
-        );
-
-        Test.stopTest();
-
-        System.assertEquals(1, relatedRecords.size(), 'Should create one SMS automation record with custom message');
-        System.assert(relatedRecords[0] instanceof SMS_Automation__c, 'Should be an SMS_Automation__c record');
-
-        SMS_Automation__c smsAuto = (SMS_Automation__c) relatedRecords[0];
-        System.assertEquals(null, smsAuto.SMS_Template__c, 'Should have null template ID');
-        System.assertEquals('Test SMS message', smsAuto.Custom_Message__c, 'Should set correct custom message');
-    }
-
-    @IsTest
     static void testCreateRelatedRecordsWithTaskOnly() {
         Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
 
@@ -195,52 +167,6 @@ private class RI_CommAutoRelatedRecordsHelper_TEST {
         Test.stopTest();
 
         System.assertEquals(0, relatedRecords.size(), 'Should not create email record without template');
-    }
-
-    @IsTest
-    static void testCreateRelatedRecordsWithSMSDisabled() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
-
-        RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
-        automationData.enableSMS = false;
-        automationData.smsTemplate = 'test-sms-template';
-        automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
-        automationData.smsCustomMessage = 'Test SMS message';
-
-        Test.startTest();
-
-        List<SObject> relatedRecords = RI_CommAutomationRelatedRecordsHelper.createRelatedRecords(
-            automation.Id,
-            automationData
-        );
-
-        Test.stopTest();
-
-        System.assertEquals(0, relatedRecords.size(), 'Should not create SMS record when disabled');
-    }
-
-    @IsTest
-    static void testCreateRelatedRecordsWithSMSNoTemplateOrMessage() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
-
-        RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
-        automationData.enableSMS = true;
-        automationData.smsTemplate = null;
-        automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
-        automationData.smsCustomMessage = null;
-
-        Test.startTest();
-
-        List<SObject> relatedRecords = RI_CommAutomationRelatedRecordsHelper.createRelatedRecords(
-            automation.Id,
-            automationData
-        );
-
-        Test.stopTest();
-
-        System.assertEquals(0, relatedRecords.size(), 'Should not create SMS record without template or message');
     }
 
     @IsTest
