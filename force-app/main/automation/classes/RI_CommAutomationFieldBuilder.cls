@@ -5,41 +5,6 @@
  */
 public with sharing class RI_CommAutomationFieldBuilder {
     /**
-     * @description Gets the set of Policy relationship fields for use in merge templates
-     * @return Set<String> Set of relationship field names
-     */
-    public static Set<String> getPolicyRelationshipFields() {
-        return RI_CommAutomationFieldDefinitions.getPolicyRelationshipFields();
-    }
-
-    /**
-     * @description Gets the set of safe system fields for filtering
-     * @return Set<String> Set of safe system field names
-     */
-    public static Set<String> getSafeSystemFields() {
-        return RI_CommAutomationFieldDefinitions.getSafeSystemFields();
-    }
-
-    /**
-     * @description Gets user-friendly label for a field name
-     * @param objectName The name of the object
-     * @param fieldName The API field name
-     * @return String User-friendly label
-     */
-    public static String getFieldLabel(String objectName, String fieldName) {
-        return RI_CommAutomationFieldDefinitions.getFieldLabel(objectName, fieldName);
-    }
-
-    /**
-     * @description Gets user-friendly label for a field name (defaults to Policy object)
-     * @param fieldName The API field name
-     * @return String User-friendly label
-     */
-    public static String getFieldLabel(String fieldName) {
-        return RI_CommAutomationFieldDefinitions.getFieldLabel(fieldName);
-    }
-
-    /**
      * @description Dynamically builds a comma-separated list of all accessible fields for an object
      * @param objectName The API name of the object (e.g., 'User', 'Contact', 'VRNA__Policy__c')
      * @return String Comma-separated list of field names

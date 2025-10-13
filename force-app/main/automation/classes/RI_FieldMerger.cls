@@ -30,34 +30,6 @@ public class RI_FieldMerger {
     }
 
     /**
-     * @description Merges HTML template with data from object maps (legacy method for backward compatibility)
-     * @param htmlTemplate The HTML template containing merge field placeholders
-     * @param objectDataMap Map of object names to their data (e.g., 'Contact' => Contact record, 'VRNA__Policy__c' => Policy record)
-     * @return String The merged HTML with actual data
-     */
-    public static String mergeTemplateWithMap(String htmlTemplate, Map<String, Object> objectDataMap) {
-        if (String.isBlank(htmlTemplate) || objectDataMap == null || objectDataMap.isEmpty()) {
-            Logger.warn('No HTML template or object data map found for merge');
-            return htmlTemplate;
-        }
-
-        String mergedHtml = htmlTemplate;
-
-        // Process each object in the data map
-        for (String objectName : objectDataMap.keySet()) {
-            Object objData = objectDataMap.get(objectName);
-
-            if (objData instanceof SObject) {
-                mergedHtml = RI_FieldMergerHelper.mergeSObjectFields(mergedHtml, objectName, (SObject) objData);
-            } else if (objData instanceof Map<String, Object>) {
-                mergedHtml = RI_FieldMergerHelper.mergeMapFields(mergedHtml, objectName, (Map<String, Object>) objData);
-            }
-        }
-
-        return mergedHtml;
-    }
-
-    /**
      * @description Merges HTML template with individual SObject records (convenience method)
      * @param htmlTemplate The HTML template containing merge field placeholders
      * @param contactRecord Contact record (optional)

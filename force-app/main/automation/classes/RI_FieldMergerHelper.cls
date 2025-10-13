@@ -43,26 +43,6 @@ public class RI_FieldMergerHelper {
     }
 
     /**
-     * @description Merges fields from a Map
-     * @param htmlTemplate The HTML template
-     * @param objectName The name of the object
-     * @param dataMap The map containing field data
-     * @return String The merged HTML
-     */
-    public static String mergeMapFields(String htmlTemplate, String objectName, Map<String, Object> dataMap) {
-        String mergedHtml = htmlTemplate;
-
-        for (String fieldName : dataMap.keySet()) {
-            Object fieldValue = dataMap.get(fieldName);
-            String mergeField = '{!' + objectName + '.' + fieldName + '}';
-            String displayValue = RI_FieldMerger.formatFieldValue(fieldValue);
-            mergedHtml = mergedHtml.replace(mergeField, displayValue);
-        }
-
-        return mergedHtml;
-    }
-
-    /**
      * @description Merges Policy relationship fields
      * @param htmlTemplate The HTML template
      * @param policyRecord The Policy record

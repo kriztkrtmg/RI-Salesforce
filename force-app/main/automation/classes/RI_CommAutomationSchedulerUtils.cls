@@ -78,32 +78,6 @@ public with sharing class RI_CommAutomationSchedulerUtils {
     }
 
     /**
-     * @description Force cleanup of all "Once" automation jobs that have been executed
-     * This method can be called to clean up any stuck jobs
-     */
-    public static void cleanupExecutedOnceAutomations() {
-        try {
-            if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
-                return;
-            }
-
-            // Get all "Once" automations that have been executed
-            List<Communication_Automation__c> executedOnceAutomations = [
-                SELECT Id, Name, Last_Execution_Time__c
-                FROM Communication_Automation__c
-                WHERE Schedule_Frequency__c = 'Once' AND Last_Execution_Time__c != NULL AND Is_Active__c = FALSE
-            ];
-
-            for (Communication_Automation__c automation : executedOnceAutomations) {
-                removeAutomationSchedule(automation.Id);
-            }
-        } catch (Exception e) {
-            Logger.error('Error cleaning up executed once automations: ' + e.getMessage());
-            Logger.saveLog();
-        }
-    }
-
-    /**
      * @description Builds a cron expression based on automation frequency and execution time
      * @param automation The automation configuration
      * @return String The cron expression
