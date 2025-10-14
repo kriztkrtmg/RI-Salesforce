@@ -1,0 +1,74 @@
+<template>
+    <div class="schedules-accordion">
+        <lightning-accordion allow-multiple-sections-open active-section-name={activeSections}>
+            <!-- Vehicle Details Section -->
+            <lightning-accordion-section name="vehicles" label="Vehicle Details">
+                <!-- Vehicle Summary Table -->
+                <template if:true={hasVehicleData}>
+                    <div class="slds-m-bottom_medium">
+                        <h4 class="slds-text-heading_x-small slds-m-bottom_small">Added Vehicles ({vehicleCount})</h4>
+                        <lightning-datatable
+                            data={vehicleData}
+                            columns={vehicleColumns}
+                            key-field="id"
+                            hide-checkbox-column="true"
+                            class="vehicle-summary-table">
+                        </lightning-datatable>
+                    </div>
+                </template>
+                
+                <c-ri_-vehicle-details 
+                    record-id={recordId}
+                    completed-vehicle-ids={completedVehicleIds}
+                    onvehicledatachange={handleVehicleDataChange}>
+                </c-ri_-vehicle-details>
+            </lightning-accordion-section>
+
+            <!-- Driver Details Section -->
+            <lightning-accordion-section name="drivers" label="Driver Details">
+                <!-- Driver Summary Table -->
+                <template if:true={hasDriverData}>
+                    <div class="slds-m-bottom_medium">
+                        <h4 class="slds-text-heading_x-small slds-m-bottom_small">Added Drivers ({driverCount})</h4>
+                        <lightning-datatable
+                            data={driverData}
+                            columns={driverColumns}
+                            key-field="id"
+                            hide-checkbox-column="true"
+                            class="driver-summary-table">
+                        </lightning-datatable>
+                    </div>
+                </template>
+                
+                <c-ri_-driver-details 
+                    record-id={recordId}
+                    completed-driver-ids={completedDriverIds}
+                    ondriverdatachange={handleDriverDataChange}>
+                </c-ri_-driver-details>
+            </lightning-accordion-section>
+
+            <!-- Premises Section -->
+            <lightning-accordion-section name="premises" label="Premises">
+                <!-- Premises Summary Table -->
+                <template if:true={hasPremisesData}>
+                    <div class="slds-m-bottom_medium">
+                        <h4 class="slds-text-heading_x-small slds-m-bottom_small">Added Premises ({premisesCount})</h4>
+                        <lightning-datatable
+                            data={premisesData}
+                            columns={premisesColumns}
+                            key-field="id"
+                            hide-checkbox-column="true"
+                            class="premises-summary-table">
+                        </lightning-datatable>
+                    </div>
+                </template>
+                
+                <c-ri_-premises-details 
+                    record-id={recordId}
+                    completed-premises-ids={completedPremisesIds}
+                    onpremisesdatachange={handlePremisesDataChange}>
+                </c-ri_-premises-details>
+            </lightning-accordion-section>
+        </lightning-accordion>
+    </div>
+</template>

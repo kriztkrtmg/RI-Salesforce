@@ -43,6 +43,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   isLoading = false;
 
   @track isModalOpen = true;
+  @track currentStep = 'basic'; // 'basic' or 'schedules'
   activeSections = ['business','naics','address','priorCarrier','additional','documents'];
   
   // NAICS LWC properties
@@ -65,6 +66,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   submissionId = null;
   @wire(CurrentPageReference) pageRef; // what's in the URL/state
 
+
   // Risk locations management
   @track riskLocations = [];
   @track existingRiskLocations = [];
@@ -80,11 +82,12 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
 
   get computedRecordId() {
     // The Quick Action injection, or fallback to URL param
-    return (
+    const recordId = (
       this.recordId ||
       this.pageRef?.state?.recordId   ||
       this.pageRef?.state?.c__recordId
     );
+    return recordId;
   }
 
   get documentUploaderRecordId() {
@@ -326,10 +329,39 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
 
   async submitForm() {
-    if (!this.validateForm()) {
-      return;
+    if (this.currentStep === 'basic') {
+      if (!this.validateForm()) {
+        return;
+      }
+      // Move to schedules step
+      this.currentStep = 'schedules';
+    } else {
+      // Final submission
+      if (!this.validateSchedulesForm()) {
+        return;
+      }
+      await this.performFinalSubmission();
     }
+  }
+
+  validateSchedulesForm() {
+    const schedulesComponent = this.template.querySelector('c-ri_-schedules-accordion');
+    if (schedulesComponent) {
+      return schedulesComponent.validateAllData();
+    }
+    return true;
+  }
+
+  goBack() {
+    this.currentStep = 'basic';
+  }
+
+  async performFinalSubmission() {
     this.isLoading = true;
+    
+    // Get schedules data
+    const schedulesComponent = this.template.querySelector('c-ri_-schedules-accordion');
+    const schedulesData = schedulesComponent ? schedulesComponent.getAllSchedulesData() : null;
     
     const data = {
       policyId         : this.computedRecordId,
@@ -344,7 +376,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       dba              : this.dba,
       federalTaxID     : this.federalTaxID,
       dateBusinessStarted: this.dateBusinessStarted || null,
-      riskLocations    : this.riskLocations
+      riskLocations    : schedulesData?.premises || this.riskLocations,
+      vehicles         : schedulesData?.vehicles || [],
+      drivers          : schedulesData?.drivers || []
     };
 
     try {
@@ -532,6 +566,26 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
   get industry() {
     return this.selectedNaicsIndustry || (this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.Industry_Title__c ?? '');
+  }
+
+  get isBasicStep() {
+    return this.currentStep === 'basic';
+  }
+
+  get isSchedulesStep() {
+    return this.currentStep === 'schedules';
+  }
+
+  get submitButtonLabel() {
+    return this.currentStep === 'basic' ? 'Next' : 'Save';
+  }
+
+  get modalTitle() {
+    return this.currentStep === 'basic' ? 'Please provide additional information' : 'Schedule Information';
+  }
+
+  get showBackButton() {
+    return this.currentStep === 'schedules';
   }
 
   get billingAddress() {
