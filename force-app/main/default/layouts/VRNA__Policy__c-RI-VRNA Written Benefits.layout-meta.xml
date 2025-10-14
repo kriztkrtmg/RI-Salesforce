@@ -9,6 +9,7 @@
     <excludeButtons>ChangeRecordType</excludeButtons>
     <excludeButtons>Clone</excludeButtons>
     <excludeButtons>Delete</excludeButtons>
+    <excludeButtons>OpenSlackRecordChannel</excludeButtons>
     <excludeButtons>Share</excludeButtons>
     <excludeButtons>Submit</excludeButtons>
     <layoutSections>
@@ -289,6 +290,10 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>VRNA__Billing_Frequency__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>How_To_Access__c</field>
             </layoutItems>
             <layoutItems>
                 <emptySpace>true</emptySpace>

@@ -326,6 +326,10 @@
                 <field>VRNA__Billing_Frequency__c</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>How_To_Access__c</field>
+            </layoutItems>
+            <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Initial_Amount_Collected__c</field>
             </layoutItems>
