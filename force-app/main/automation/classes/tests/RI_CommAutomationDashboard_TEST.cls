@@ -337,6 +337,39 @@ private class RI_CommAutomationDashboard_TEST {
     }
 
     @IsTest
+    static void testGetRecordNameWithUserNameFallback() {
+        // Test the User name fallback logic: Name -> FirstName+LastName -> Username
+        User currentUser = [
+            SELECT Id, Name, FirstName, LastName, Username
+            FROM User
+            WHERE Id = :UserInfo.getUserId()
+            LIMIT 1
+        ];
+
+        Test.startTest();
+
+        String result = RI_CommAutomationDashboardController.getRecordName(currentUser.Id, 'User');
+
+        Test.stopTest();
+
+        // Verify the result matches the expected fallback logic
+        String expectedName = '';
+        if (String.isNotBlank(currentUser.Name)) {
+            expectedName = currentUser.Name;
+        } else if (String.isNotBlank(currentUser.FirstName) || String.isNotBlank(currentUser.LastName)) {
+            expectedName =
+                (currentUser.FirstName != null ? currentUser.FirstName : '') +
+                ' ' +
+                (currentUser.LastName != null ? currentUser.LastName : '');
+            expectedName = expectedName.trim();
+        } else if (String.isNotBlank(currentUser.Username)) {
+            expectedName = currentUser.Username;
+        }
+
+        System.assertEquals(expectedName, result, 'Should match the expected User name fallback logic');
+    }
+
+    @IsTest
     static void testGetAutomationRecordsWithZeroMaxRecords() {
         Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
 
