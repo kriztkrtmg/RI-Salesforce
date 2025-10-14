@@ -5,8 +5,7 @@
     <formula>IF(
 OR(
 $Permission.RNG_Service_User_Permission_Set,
-$Permission.RNG_Carrier_Info_Management,
-$Permission.Bypass_Object_Validation_Rules 
+$Permission.RNG_Carrier_Info_Management
 ),
 TRUE,
 IF(
