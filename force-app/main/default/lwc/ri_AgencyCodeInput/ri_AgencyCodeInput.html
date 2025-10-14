@@ -1,0 +1,120 @@
+<template>
+    <div class="slds-form-element" lwc:if={hasOptions}>
+        <label class="slds-form-element__label" for="agency-code-input">
+            <abbr class="slds-required" title="required" lwc:if={isRequired}>* </abbr>
+            {label}
+        </label>
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
+            <lightning-icon 
+                icon-name="utility:search" 
+                size="x-small"
+                class="slds-icon slds-input__icon slds-input__icon_left">
+            </lightning-icon>
+            
+            <input 
+                id="agency-code-input" 
+                type="text" 
+                class={inputClass}
+                placeholder={placeholder} 
+                value={searchKey}
+                onkeyup={handleSearchKeyChange}
+                onkeydown={handleKeyDown}
+                onfocus={handleFocus} 
+                onblur={handleBlur}
+                disabled={isDisabled}
+                autocomplete="off" 
+            />
+            
+            <template lwc:if={searchKey}>
+                <button 
+                    class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" 
+                    title="Clear"
+                    onclick={clearSearch}
+                    tabindex="-1">
+                    <lightning-icon icon-name="utility:clear" size="x-small"></lightning-icon>
+                    <span class="slds-assistive-text">Clear</span>
+                </button>
+            </template>
+        </div>
+        
+        <template lwc:if={loading}>
+            <div class="slds-is-relative slds-p-vertical_x-small">
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </div>
+        </template>
+        
+        <template lwc:if={showDropdown}>
+            <div class="slds-dropdown slds-dropdown_fluid search-results-container">
+                <ul class="slds-listbox slds-listbox_vertical" role="listbox">
+                    <template for:each={filteredOptions} for:item="option">
+                        <li key={option.id} role="presentation" class="slds-listbox__item">
+                            <div 
+                                class="slds-media slds-listbox__option slds-listbox__option_entity" 
+                                role="option"
+                                onclick={handleOptionClick} 
+                                data-id={option.id}>
+                                <span class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:record" size="small"></lightning-icon>
+                                </span>
+                                <span class="slds-media__body">
+                                    <span class="slds-listbox__option-text">
+                                        <strong>{option.code}</strong>
+                                        <template lwc:if={option.label}>
+                                            <br />
+                                            <small class="slds-text-body_x-small slds-text-color_weak">
+                                                {option.label}
+                                            </small>
+                                        </template>
+                                    </span>
+                                </span>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+        </template>
+        
+        <!-- Selected value display (when value is selected but not yet updated) -->
+        <template lwc:if={showSelectedValue}>
+            <div class="slds-p-top_small selected-value-section">
+                <div class="slds-box slds-theme_success slds-p-around_small">
+                    <div class="slds-m-bottom_x-small">
+                        <span class="slds-text-body_small">
+                            <strong>Selected:</strong> {pendingValue}
+                        </span>
+                    </div>
+                    <div class="slds-text-align_right">
+                        <button 
+                            class="slds-button slds-button_brand update-button" 
+                            onclick={handleUpdate}
+                            title="Update Agency Code">
+                            Update
+                        </button>
+                        <button 
+                            class="slds-button slds-button_neutral slds-m-left_x-small" 
+                            onclick={handleCancelSelection}
+                            title="Cancel Selection">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+    
+    <!-- Show message when no options available -->
+    <template lwc:if={hasNoOptions}>
+        <div class="slds-form-element">
+            <label class="slds-form-element__label">
+                <abbr class="slds-required" title="required" lwc:if={isRequired}>* </abbr>
+                {label}
+            </label>
+            <div class="slds-form-element__control">
+                <div class="slds-text-color_weak slds-p-around_small">
+                    <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                    {noOptionsMessage}
+                </div>
+            </div>
+        </div>
+    </template>
+</template>
