@@ -194,6 +194,16 @@
                 <identifier>RecordRenegade_Appointment_Status_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Quote_TAT__c</fieldItem>
+                <identifier>RecordQuote_TAT_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-f06a4999-76ff-4241-8bf3-a6b526d426a3</name>
         <type>Facet</type>
     </flexiPageRegions>
