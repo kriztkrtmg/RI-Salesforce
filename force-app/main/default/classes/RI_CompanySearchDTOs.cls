@@ -32,6 +32,7 @@ public with sharing class RI_CompanySearchDTOs {
     /**
      * @description Response wrapper for company search results
      */
+    @SuppressWarnings('PMD.TooManyFields')
     public class CompanySearchResponse {
         public String companyName;
         public String companyShortName;
@@ -44,12 +45,15 @@ public with sharing class RI_CompanySearchDTOs {
         public String companyType;
         public String insuranceLine;
         public String quoteTat;
-        public String contactDetails;
+        public String internalContacts;
         public String commissions;
         public String commissionsHtml;
         public List<String> commissionImages;
         public String appointmentRequirements;
         public String appointmentTimeline;
+        public String demotechRating;
+        public String amBestRating;
+        public ContactInformation contacts;
         public MailingAddress mailingAddress;
         public List<CarrierAttribute> carrierAttributes;
         
@@ -60,7 +64,18 @@ public with sharing class RI_CompanySearchDTOs {
             this.mailingAddress = new MailingAddress();
             this.carrierAttributes = new List<CarrierAttribute>();
             this.commissionImages = new List<String>();
+            this.contacts = new ContactInformation();
         }
+    }
+    
+    /**
+     * @description Contact information for a company
+     */
+    public class ContactInformation {
+        public String service;
+        public String claims;
+        public String underwriting;
+        public String fax;
     }
     
     /**

@@ -14,6 +14,12 @@ private class RI_CompanySearchTransformer_TEST {
         carrier.Carrier_Short_Name__c = 'Lemonade';
         carrier.Appointment_Requirements__c = 'E&O insurance required. Background check needed.';
         carrier.Appointment_Timeline__c = '2-3 weeks processing time';
+        carrier.Demotech_Rating__c = 'A';
+        carrier.AMBest_Rating__c = 'A+';
+        carrier.Service__c = 'service@lemonade.com';
+        carrier.Claims__c = 'claims@lemonade.com';
+        carrier.Underwriting__c = 'underwriting@lemonade.com';
+        carrier.Fax = '555-1234';
         insert carrier;
         
         Carrier_Attribute__c attr1 = new Carrier_Attribute__c(
@@ -39,6 +45,8 @@ private class RI_CompanySearchTransformer_TEST {
                    Carrier__r.VRNA__NAIC__c, Carrier__r.NAIC_Group_Code__c,
                    Carrier__r.VRNA__MGA_Broker_Checkbox__c, Carrier__r.Internal_Contact_Detail__c,
                    Carrier__r.Appointment_Requirements__c, Carrier__r.Appointment_Timeline__c,
+                   Carrier__r.Demotech_Rating__c, Carrier__r.AMBest_Rating__c,
+                   Carrier__r.Service__c, Carrier__r.Claims__c, Carrier__r.Underwriting__c, Carrier__r.Fax,
                    Appointed_LOBs__c, Sub_LOBs__c, State__c, Accepting_Appointments__c,
                    Additional_Qualifier__c, Additional_Qualifier_c__c, Rater_Available__c,
                    Appointment_Fees__c, Commission_Percent__c, Discounts__c, Promotions__c
@@ -61,6 +69,15 @@ private class RI_CompanySearchTransformer_TEST {
         System.assertEquals('Lemonade', company.companyShortName, 'Short name should match');
         System.assertEquals('E&O insurance required. Background check needed.', company.appointmentRequirements, 'Appointment requirements should match');
         System.assertEquals('2-3 weeks processing time', company.appointmentTimeline, 'Appointment timeline should match');
+        System.assertEquals('A', company.demotechRating, 'Demotech rating should match');
+        System.assertEquals('A+', company.amBestRating, 'AMBest rating should match');
+        
+        // Verify contact information
+        System.assertNotEquals(null, company.contacts, 'Contacts should not be null');
+        System.assertEquals('service@lemonade.com', company.contacts.service, 'Service contact should match');
+        System.assertEquals('claims@lemonade.com', company.contacts.claims, 'Claims contact should match');
+        System.assertEquals('underwriting@lemonade.com', company.contacts.underwriting, 'Underwriting contact should match');
+        System.assertEquals('555-1234', company.contacts.fax, 'Fax should match');
         
         // Verify carrier attributes
         System.assertNotEquals(null, company.carrierAttributes, 'Carrier attributes should not be null');
@@ -113,6 +130,8 @@ private class RI_CompanySearchTransformer_TEST {
                    Carrier__r.VRNA__MGA_Broker_Checkbox__c, Carrier__r.Internal_Contact_Detail__c,
                    Carrier__r.Commission_Percentage__c,
                    Carrier__r.Appointment_Requirements__c, Carrier__r.Appointment_Timeline__c,
+                   Carrier__r.Demotech_Rating__c, Carrier__r.AMBest_Rating__c,
+                   Carrier__r.Service__c, Carrier__r.Claims__c, Carrier__r.Underwriting__c, Carrier__r.Fax,
                    Appointed_LOBs__c, Sub_LOBs__c, State__c, Accepting_Appointments__c,
                    Additional_Qualifier__c, Additional_Qualifier_c__c, Rater_Available__c,
                    Appointment_Fees__c, Commission_Percent__c, Discounts__c, Promotions__c

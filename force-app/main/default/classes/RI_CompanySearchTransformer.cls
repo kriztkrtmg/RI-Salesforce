@@ -94,9 +94,17 @@ public with sharing class RI_CompanySearchTransformer {
         company.naicCode = carrier.VRNA__NAIC__c;
         company.naicGroupCode = carrier.NAIC_Group_Code__c;
         company.companyType = carrier.VRNA__MGA_Broker_Checkbox__c ? 'MGA' : 'Carrier';
-        company.contactDetails = carrier.Internal_Contact_Detail__c;
+        company.internalContacts = carrier.Internal_Contact_Detail__c;
         company.appointmentRequirements = carrier.Appointment_Requirements__c;
         company.appointmentTimeline = carrier.Appointment_Timeline__c;
+        company.demotechRating = carrier.Demotech_Rating__c;
+        company.amBestRating = carrier.AMBest_Rating__c;
+        
+        // Map contact information
+        company.contacts.service = carrier.Service__c;
+        company.contacts.claims = carrier.Claims__c;
+        company.contacts.underwriting = carrier.Underwriting__c;
+        company.contacts.fax = carrier.Fax;
         
         // Parse commission percentage HTML field
         parseCommissionField(company, carrier.Commission_Percentage__c);

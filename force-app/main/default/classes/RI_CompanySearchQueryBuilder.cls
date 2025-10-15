@@ -146,6 +146,10 @@ public with sharing class RI_CompanySearchQueryBuilder {
             'Carrier__r.Commission_Percentage__c,' +
             'Carrier__r.Appointment_Requirements__c,' +
             'Carrier__r.Appointment_Timeline__c,' +
+            'Carrier__r.Service__c,' +
+            'Carrier__r.Claims__c,' +
+            'Carrier__r.Underwriting__c,' +
+            'Carrier__r.Fax,' +
             'Appointed_LOBs__c,' +
             'Sub_LOBs__c,' +
             'State__c,' +
