@@ -46,6 +46,8 @@ public with sharing class RI_CompanySearchDTOs {
         public String quoteTat;
         public String contactDetails;
         public String commissions;
+        public String commissionsHtml;
+        public List<String> commissionImages;
         public MailingAddress mailingAddress;
         public List<CarrierAttribute> carrierAttributes;
         
@@ -55,6 +57,7 @@ public with sharing class RI_CompanySearchDTOs {
         public CompanySearchResponse() {
             this.mailingAddress = new MailingAddress();
             this.carrierAttributes = new List<CarrierAttribute>();
+            this.commissionImages = new List<String>();
         }
     }
     

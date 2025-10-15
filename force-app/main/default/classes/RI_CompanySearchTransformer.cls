@@ -46,7 +46,6 @@ public with sharing class RI_CompanySearchTransformer {
         
         // Map carrier attribute data
         company.insuranceLine = record.Sub_LOBs__c;
-        company.commissions = String.valueOf(record.Commission_Percent__c);
         
         // Create carrier attribute for this lobType
         RI_CompanySearchDTOs.CarrierAttribute carrierAttr = createCarrierAttribute(record);
@@ -97,6 +96,9 @@ public with sharing class RI_CompanySearchTransformer {
         company.companyType = carrier.VRNA__MGA_Broker_Checkbox__c ? 'MGA' : 'Carrier';
         company.contactDetails = carrier.Internal_Contact_Detail__c;
         
+        // Parse commission percentage HTML field
+        parseCommissionField(company, carrier.Commission_Percentage__c);
+        
         // Map mailing address
         if (carrier.Mailing_Address__c != null) {
             company.mailingAddress.street = carrier.Mailing_Address__c.getStreet();
@@ -105,6 +107,62 @@ public with sharing class RI_CompanySearchTransformer {
             company.mailingAddress.zip = carrier.Mailing_Address__c.getPostalCode();
             company.mailingAddress.country = carrier.Mailing_Address__c.getCountry();
         }
+    }
+    
+    /**
+     * @description Parses the Commission Percentage HTML field to extract text and images
+     * @param company The company response to update
+     * @param commissionHtml The HTML content from Commission_Percentage__c field
+     */
+    private static void parseCommissionField(RI_CompanySearchDTOs.CompanySearchResponse company, String commissionHtml) {
+        if (String.isBlank(commissionHtml)) {
+            return;
+        }
+        
+        // Store the full HTML
+        company.commissionsHtml = commissionHtml;
+        
+        // Extract image URLs from img tags
+        Pattern imgPattern = Pattern.compile('<img[^>]+src=["\']([^"\']+)["\'][^>]*>', Pattern.CASE_INSENSITIVE);
+        Matcher imgMatcher = imgPattern.matcher(commissionHtml);
+        
+        while (imgMatcher.find()) {
+            String imgSrc = imgMatcher.group(1);
+            if (String.isNotBlank(imgSrc)) {
+                company.commissionImages.add(imgSrc);
+            }
+        }
+        
+        // Strip HTML tags to get plain text
+        company.commissions = stripHtmlTags(commissionHtml);
+    }
+    
+    /**
+     * @description Strips HTML tags from a string and returns plain text
+     * @param html The HTML string
+     * @return String Plain text without HTML tags
+     */
+    private static String stripHtmlTags(String html) {
+        if (String.isBlank(html)) {
+            return null;
+        }
+        
+        // Remove HTML tags
+        String plainText = html.replaceAll('<[^>]+>', '');
+        
+        // Decode common HTML entities
+        plainText = plainText.replaceAll('&nbsp;', ' ');
+        plainText = plainText.replaceAll('&amp;', '&');
+        plainText = plainText.replaceAll('&lt;', '<');
+        plainText = plainText.replaceAll('&gt;', '>');
+        plainText = plainText.replaceAll('&quot;', '"');
+        plainText = plainText.replaceAll('&#39;', '\'');
+        
+        // Remove extra whitespace
+        plainText = plainText.trim();
+        plainText = plainText.replaceAll('\\s+', ' ');
+        
+        return String.isNotBlank(plainText) ? plainText : null;
     }
     
     /**

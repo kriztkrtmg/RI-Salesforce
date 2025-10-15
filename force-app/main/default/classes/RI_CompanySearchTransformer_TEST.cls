@@ -80,4 +80,63 @@ private class RI_CompanySearchTransformer_TEST {
         System.assertNotEquals(null, companies, 'Companies list should not be null');
         System.assertEquals(0, companies.size(), 'Empty input should return empty list');
     }
+    
+    /**
+     * @description Test HTML parsing in Commission field with images
+     */
+    @IsTest
+    static void testCommissionFieldHtmlParsing() {
+        // Create carrier with HTML commission field
+        Account carrier = RI_TestUtility.createCarrierAccount('Test Carrier');
+        carrier.Commission_Percentage__c = '<p>Base commission: <b>12%</b></p>' +
+            '<img src="https://example.com/image1.png" alt="Commission Chart" />' +
+            '<p>Additional info</p>' +
+            '<img src="data:image/png;base64,iVBORw0KGgoAAAANS" />';
+        insert carrier;
+        
+        Carrier_Attribute__c attr = new Carrier_Attribute__c(
+            Carrier__c = carrier.Id,
+            Appointed_LOBs__c = 'Auto',
+            State__c = 'CA'
+        );
+        insert attr;
+        
+        List<Carrier_Attribute__c> records = [
+            SELECT Id, Carrier__c, Carrier__r.Name, Carrier__r.Carrier_Short_Name__c,
+                   Carrier__r.Carrier_Portal_URL__c, Carrier__r.Mailing_Address__c,
+                   Carrier__r.VRNA__NAIC__c, Carrier__r.NAIC_Group_Code__c,
+                   Carrier__r.VRNA__MGA_Broker_Checkbox__c, Carrier__r.Internal_Contact_Detail__c,
+                   Carrier__r.Commission_Percentage__c,
+                   Appointed_LOBs__c, Sub_LOBs__c, State__c, Accepting_Appointments__c,
+                   Additional_Qualifier__c, Additional_Qualifier_c__c, Rater_Available__c,
+                   Appointment_Fees__c, Commission_Percent__c, Discounts__c, Promotions__c
+            FROM Carrier_Attribute__c
+            WHERE Carrier__c = :carrier.Id
+        ];
+        
+        Test.startTest();
+        List<RI_CompanySearchDTOs.CompanySearchResponse> companies = 
+            RI_CompanySearchTransformer.transformRecords(records);
+        Test.stopTest();
+        
+        System.assertEquals(1, companies.size(), 'Should return one company');
+        
+        RI_CompanySearchDTOs.CompanySearchResponse company = companies[0];
+        
+        // Verify plain text commission (HTML stripped)
+        System.assertNotEquals(null, company.commissions, 'Plain text commission should not be null');
+        System.assert(company.commissions.contains('Base commission'), 'Should contain commission text');
+        System.assert(company.commissions.contains('12%'), 'Should contain percentage');
+        System.assert(!company.commissions.contains('<'), 'Should not contain HTML tags');
+        
+        // Verify HTML is preserved
+        System.assertNotEquals(null, company.commissionsHtml, 'HTML commission should not be null');
+        System.assert(company.commissionsHtml.contains('<p>'), 'Should contain HTML tags');
+        
+        // Verify images are extracted
+        System.assertNotEquals(null, company.commissionImages, 'Commission images should not be null');
+        System.assertEquals(2, company.commissionImages.size(), 'Should extract 2 images');
+        System.assertEquals('https://example.com/image1.png', company.commissionImages[0], 'First image URL should match');
+        System.assert(company.commissionImages[1].startsWith('data:image/png'), 'Second image should be base64');
+    }
 }
