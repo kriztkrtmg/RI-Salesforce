@@ -98,6 +98,7 @@ public with sharing class RI_CompanySearchTransformer {
         company.internalContacts = carrier.Internal_Contact_Detail__c;
         company.appointmentRequirements = carrier.Appointment_Requirements__c;
         company.appointmentTimeline = carrier.Appointment_Timeline__c;
+        company.quoteTat = carrier.Quote_TAT__c;
         company.demotechRating = carrier.Demotech_Rating__c;
         company.amBestRating = carrier.AMBest_Rating__c;
         
