@@ -34,13 +34,11 @@ global with sharing class RI_CompanySearchAPI {
         try {
             // Parse request body
             String requestBody = RestContext.request.requestBody.toString();
-            System.debug(LoggingLevel.DEBUG, 'Request Body: ' + requestBody);
             
             RI_CompanySearchDTOs.FilterRequest filters = (RI_CompanySearchDTOs.FilterRequest) JSON.deserialize(requestBody, RI_CompanySearchDTOs.FilterRequest.class);
             
             // Find matching carrier accounts
             Set<String> carrierIds = RI_CompanySearchQueryBuilder.findMatchingCarrierAccounts(filters);
-            System.debug(LoggingLevel.DEBUG, 'Found ' + carrierIds.size() + ' matching carrier accounts');
             
             if (carrierIds.isEmpty()) {
                 createSuccessResponse(new List<RI_CompanySearchDTOs.CompanySearchResponse>());
@@ -49,17 +47,13 @@ global with sharing class RI_CompanySearchAPI {
             
             // Fetch all carrier attributes for the found carriers
             List<Carrier_Attribute__c> allAttributes = RI_CompanySearchQueryBuilder.fetchAllCarrierAttributes(carrierIds);
-            System.debug(LoggingLevel.DEBUG, 'Fetched ' + allAttributes.size() + ' carrier attribute records');
             
             // Transform records to response format
             List<RI_CompanySearchDTOs.CompanySearchResponse> companies = RI_CompanySearchTransformer.transformRecords(allAttributes);
-            System.debug(LoggingLevel.DEBUG, 'Transformed to ' + companies.size() + ' company responses');
             
             createSuccessResponse(companies);
             
         } catch (Exception e) {
-            System.debug(LoggingLevel.ERROR, 'Error in searchCompanies: ' + e.getMessage());
-            System.debug(LoggingLevel.ERROR, 'Stack trace: ' + e.getStackTraceString());
             createErrorResponse('An error occurred: ' + e.getMessage());
         }
     }

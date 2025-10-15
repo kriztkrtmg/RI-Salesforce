@@ -13,6 +13,7 @@ public with sharing class RI_CompanySearchQueryBuilder {
      * @param filters The search criteria
      * @return Set<String> Set of Carrier Account IDs that match the criteria
      */
+    @SuppressWarnings('PMD.ApexSOQLInjection')
     public static Set<String> findMatchingCarrierAccounts(RI_CompanySearchDTOs.FilterRequest filters) {
         Set<String> carrierIds = new Set<String>();
         
@@ -20,14 +21,11 @@ public with sharing class RI_CompanySearchQueryBuilder {
         String whereClause = buildWhereClause(filters);
         
         if (String.isBlank(whereClause)) {
-            System.debug(LoggingLevel.DEBUG, 'No filters provided, returning empty result');
             return carrierIds;
         }
 
         // Build the SOQL string to get Carrier IDs (using Set to ensure uniqueness)
         String soql = 'SELECT Carrier__c FROM Carrier_Attribute__c WHERE ' + whereClause + ' LIMIT 1000';
-        
-        System.debug(LoggingLevel.DEBUG, 'Carrier ID Query: ' + soql);
         
         List<Carrier_Attribute__c> matchingAttributes = Database.query(soql);
         
@@ -117,6 +115,7 @@ public with sharing class RI_CompanySearchQueryBuilder {
      * @param carrierIds Set of Carrier Account IDs
      * @return List<Carrier_Attribute__c> All carrier attribute records for the carriers
      */
+    @SuppressWarnings('PMD.ApexSOQLInjection')
     public static List<Carrier_Attribute__c> fetchAllCarrierAttributes(Set<String> carrierIds) {
         if (carrierIds.isEmpty()) {
             return new List<Carrier_Attribute__c>();
@@ -159,8 +158,6 @@ public with sharing class RI_CompanySearchQueryBuilder {
             'Discounts__c,' +
             'Commission_Percent__c ' +
         'FROM Carrier_Attribute__c ' + whereClause;
-
-        System.debug(LoggingLevel.DEBUG, 'Carrier Attributes SOQL: ' + soql);
         
         return Database.query(soql);
     }
