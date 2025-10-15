@@ -38,6 +38,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     @track automationRecordCounts = new Map();
     @track loadedSections = new Set(); // Track which lifecycle sections have been loaded
     @track loadingSections = new Set(); // Track which sections are currently loading
+    @track activeSectionNames = []; // Track which accordion sections are currently open
     
     // Records modal state
     @track showRecordsModal = false;
@@ -102,6 +103,9 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         // The event.detail contains openSections array
         if (event.detail && event.detail.openSections) {
             const openSections = event.detail.openSections;
+            
+            // Update the tracked active sections
+            this.activeSectionNames = openSections;
             
             // Check each open section
             openSections.forEach(sectionName => {
@@ -773,6 +777,12 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
 
     // Refresh record counts
     async refreshRecord() {
+        // Clear the section tracking to reset state
+        this.loadedSections.clear();
+        this.loadingSections.clear();
+        // Collapse all accordion sections
+        this.activeSectionNames = [];
+        
         await this.loadAllAutomations();
     }
 

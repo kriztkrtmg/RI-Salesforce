@@ -121,7 +121,7 @@
 
                 <!-- Automation List with Accordion by Lifecycle -->
                 <div class="automation-list scrollable-column">
-<lightning-accordion allow-multiple-sections-open onsectiontoggle={handleSectionToggle}>
+<lightning-accordion allow-multiple-sections-open active-section-name={activeSectionNames} onsectiontoggle={handleSectionToggle}>
                         <template for:each={groupedAutomations} for:item="lifecycleGroup">
                             <lightning-accordion-section 
                                 key={lifecycleGroup.lifecycle} 
