@@ -494,8 +494,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				premiumIncrease = ((renewalPremium - expiringPremium) / expiringPremium);
 			}
 
-			// Collect all risk flag fields from prior expired policy and map API values to labels
-			const prior = policy?.VRNA__Prior_Expired_Policy__r || {};
+			// Collect all risk flag fields from prior expired policy or current policy and map API values to labels
+			const prior = policy?.VRNA__Status__c === 'Non-Renewed' 
+				? policy 
+				: (policy?.VRNA__Prior_Expired_Policy__r || {});
 			let allFlags = [];
 			this.riskFlagFields.forEach(field => {
 				if (prior[field]) {
@@ -531,13 +533,17 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				accountLink: policy?.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '',
 				accountName: policy?.VRNA__Account__r?.Name || '',
 				policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
-				priorExpiredPolicyExpirationDate: this.formatDate(policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c),
+				priorExpiredPolicyExpirationDate: policy?.VRNA__Status__c === 'Non-Renewed' 
+					? this.formatDate(policy?.VRNA__Expiration_Date__c)
+					: this.formatDate(policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c),
 				priorExpiredPolicyPremium: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c,
 				premiumIncrease: premiumIncrease.toFixed(2),
 				priorRiskFlags,
 				riskCategory: policy?.VRNA__Prior_Expired_Policy__r?.Risk_Category__c || "",
 				tagValue,
-				primaryProducer: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || "",
+				primaryProducer: policy?.VRNA__Status__c === 'Non-Renewed' 
+					? (policy?.VRNA__Primary_Producer__r?.Name || "")
+					: (policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || ""),
 				policySummary: policy?.VRNA__Prior_Expired_Policy__r?.Policy_Summary__c || "",
 				comparisonSummary: policy?.Comparison_Summary__c || "",
 				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false,
@@ -686,7 +692,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async sendPortalLinks() {
 		try {
 			this.loading = true;
-			const policyIds = this.selectedRows.map((policy) => policy.Id);
+			const policyIds = this.selectedRows; // selectedRows already contains policy IDs
 			if (policyIds.length === 0) {
 				this.showToast('Warning', 'Please select at least one policy to send portal links.', 'warning');
 				return;
