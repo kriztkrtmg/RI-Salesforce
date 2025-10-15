@@ -76,7 +76,16 @@ export default class Ri_VehicleDetails extends LightningElement {
             mileage: '',
             showYearMakeModelFields: false,
             showVinField: false,
-            errors: {}
+            errors: {},
+            // Initialize variant properties
+            vehicleEntryMethodVariant: '',
+            yearVariant: '',
+            makeVariant: '',
+            modelVariant: '',
+            bodyVariant: '',
+            vinVariant: '',
+            costNewVariant: '',
+            mileageVariant: ''
         };
         this.vehicles = [...this.vehicles, newVehicle];
         this.dispatchVehicleDataChange();
@@ -108,6 +117,38 @@ export default class Ri_VehicleDetails extends LightningElement {
         this.vehicles = this.vehicles.map(vehicle => {
             if (vehicle.id === vehicleId) {
                 const updatedVehicle = { ...vehicle, [field]: value };
+                
+                // Clear error for this field when user provides a valid value
+                if (updatedVehicle.errors && updatedVehicle.errors[field] && value && value.toString().trim() !== '') {
+                    // Only clear if the field is now valid based on its type
+                    let shouldClear = false;
+                    if (field === 'vehicleEntryMethod' && value) {
+                        shouldClear = true;
+                    } else if (field === 'year' && value) {
+                        shouldClear = true;
+                    } else if (field === 'make' && value) {
+                        shouldClear = true;
+                    } else if (field === 'model' && value) {
+                        shouldClear = true;
+                    } else if (field === 'body' && value) {
+                        shouldClear = true;
+                    } else if (field === 'vin' && value && value.length === 17) {
+                        shouldClear = true;
+                    } else if (field === 'costNew' && value && parseFloat(value) > 0) {
+                        shouldClear = true;
+                    } else if (field === 'mileage' && value && parseFloat(value) > 0) {
+                        shouldClear = true;
+                    }
+                    
+                    if (shouldClear) {
+                        updatedVehicle.errors[field] = '';
+                        // Also clear the variant
+                        const variantField = field + 'Variant';
+                        if (updatedVehicle[variantField] !== undefined) {
+                            updatedVehicle[variantField] = '';
+                        }
+                    }
+                }
                 
                 // Handle vehicle entry method selection
                 if (field === 'vehicleEntryMethod') {
@@ -155,7 +196,7 @@ export default class Ri_VehicleDetails extends LightningElement {
         
         // Force reactivity by creating a new array
         this.vehicles = [...this.vehicles];
-        this.dispatchVehicleDataChange();
+        this.dispatchVehicleDataChange(field);
     }
 
     async loadVehicleMakes(year) {
@@ -381,16 +422,31 @@ export default class Ri_VehicleDetails extends LightningElement {
         return this.vehicles.filter(vehicle => !this.isVehicleCompleted(vehicle.id));
     }
 
+
     showToast(title, message, variant) {
         this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
     }
 
-    dispatchVehicleDataChange() {
-        const event = new CustomEvent('vehicledatachange', {
-            detail: this.vehicles,
-            bubbles: true
-        });
-        this.dispatchEvent(event);
+    dispatchVehicleDataChange(fieldName = null) {
+        // Clear any existing timeout
+        if (this.dataChangeTimeout) {
+            clearTimeout(this.dataChangeTimeout);
+        }
+        
+        // Use longer delay for numeric fields that can cause premature table creation
+        let delay = 500; // Default delay
+        if (fieldName === 'mileage' || fieldName === 'costNew') {
+            delay = 1500; // Longer delay for numeric fields
+        }
+        
+        // Debounce the data change event to prevent table updates on every keystroke
+        this.dataChangeTimeout = setTimeout(() => {
+            const event = new CustomEvent('vehicledatachange', {
+                detail: this.vehicles,
+                bubbles: true
+            });
+            this.dispatchEvent(event);
+        }, delay);
     }
 
     showErrorToast(message) {
@@ -414,5 +470,107 @@ export default class Ri_VehicleDetails extends LightningElement {
     // Public method to validate vehicles
     @api validateVehicleData() {
         return this.validateVehicles();
+    }
+
+    // Public method to delete a vehicle by ID
+    @api deleteVehicleById(vehicleId) {
+        this.vehicles = this.vehicles.filter(vehicle => vehicle.id !== vehicleId);
+        this.completedVehicleIds.delete(vehicleId);
+        this.renumberVehicles();
+        this.dispatchVehicleDataChange();
+    }
+
+    // Save individual vehicle
+    saveVehicle(event) {
+        const vehicleId = parseInt(event.target.dataset.id);
+        const vehicle = this.vehicles.find(v => v.id === vehicleId);
+        
+        if (!vehicle) {
+            this.showErrorToast('Vehicle not found');
+            return;
+        }
+        
+        // Validate the specific vehicle
+        const errors = {};
+        let isValid = true;
+
+        // Validate vehicle entry method
+        if (!vehicle.vehicleEntryMethod) {
+            errors.vehicleEntryMethod = 'Please select how you want to add the vehicle';
+            isValid = false;
+        }
+
+        // Validate based on entry method
+        if (vehicle.vehicleEntryMethod === 'yearMakeModel') {
+            if (!vehicle.year) {
+                errors.year = 'Year is required';
+                isValid = false;
+            }
+            if (!vehicle.make) {
+                errors.make = 'Make is required';
+                isValid = false;
+            }
+            if (!vehicle.model) {
+                errors.model = 'Model is required';
+                isValid = false;
+            }
+            if (!vehicle.body) {
+                errors.body = 'Body is required';
+                isValid = false;
+            }
+            // VIN is optional for Year/Make/Model, but if provided, must be 17 characters
+            if (vehicle.vin && vehicle.vin.length !== 17) {
+                errors.vin = 'VIN must be 17 characters if provided';
+                isValid = false;
+            }
+        } else if (vehicle.vehicleEntryMethod === 'vin') {
+            if (!vehicle.vin) {
+                errors.vin = 'VIN is required';
+                isValid = false;
+            } else if (vehicle.vin.length !== 17) {
+                errors.vin = 'VIN must be 17 characters';
+                isValid = false;
+            }
+        }
+
+        // Always validate these fields
+        if (!vehicle.costNew) {
+            errors.costNew = 'Cost New is required';
+            isValid = false;
+        }
+        if (!vehicle.mileage) {
+            errors.mileage = 'Mileage is required';
+            isValid = false;
+        }
+
+        // Update vehicle with errors and variants
+        this.vehicles = this.vehicles.map(v => {
+            if (v.id === vehicleId) {
+                const updatedVehicle = { ...v };
+                // Set errors object
+                updatedVehicle.errors = { ...errors };
+                // Set variant properties for each field
+                updatedVehicle.vehicleEntryMethodVariant = errors.vehicleEntryMethod ? 'error' : '';
+                updatedVehicle.yearVariant = errors.year ? 'error' : '';
+                updatedVehicle.makeVariant = errors.make ? 'error' : '';
+                updatedVehicle.modelVariant = errors.model ? 'error' : '';
+                updatedVehicle.bodyVariant = errors.body ? 'error' : '';
+                updatedVehicle.vinVariant = errors.vin ? 'error' : '';
+                updatedVehicle.costNewVariant = errors.costNew ? 'error' : '';
+                updatedVehicle.mileageVariant = errors.mileage ? 'error' : '';
+                return updatedVehicle;
+            }
+            return v;
+        });
+        this.vehicles = [...this.vehicles];
+
+        if (!isValid) { 
+            return;
+        }
+
+        // Mark vehicle as completed and dispatch event
+        this.completedVehicleIds.add(vehicleId);
+        this.dispatchVehicleDataChange();
+        this.showToast('Success', 'Vehicle saved successfully', 'success');
     }
 }

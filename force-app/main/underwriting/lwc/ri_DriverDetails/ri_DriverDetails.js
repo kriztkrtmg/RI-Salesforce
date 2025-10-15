@@ -69,7 +69,15 @@ export default class Ri_DriverDetails extends LightningElement {
             maritalStatus: '',
             driversLicenseNumber: '',
             stateLicensed: '',
-            errors: {}
+            errors: {},
+            // Initialize variant properties
+            firstNameVariant: '',
+            lastNameVariant: '',
+            genderVariant: '',
+            dateOfBirthVariant: '',
+            maritalStatusVariant: '',
+            driversLicenseNumberVariant: '',
+            stateLicensedVariant: ''
         };
         this.drivers = [...this.drivers, newDriver];
         this.dispatchDriverDataChange();
@@ -100,7 +108,19 @@ export default class Ri_DriverDetails extends LightningElement {
 
         this.drivers = this.drivers.map(driver => {
             if (driver.id === driverId) {
-                return { ...driver, [field]: value };
+                const updatedDriver = { ...driver, [field]: value };
+                
+                // Clear error for this field when user provides a valid value
+                if (updatedDriver.errors && updatedDriver.errors[field] && value && value.toString().trim() !== '') {
+                    updatedDriver.errors[field] = '';
+                    // Also clear the variant
+                    const variantField = field + 'Variant';
+                    if (updatedDriver[variantField] !== undefined) {
+                        updatedDriver[variantField] = '';
+                    }
+                }
+                
+                return updatedDriver;
             }
             return driver;
         });
@@ -223,11 +243,108 @@ export default class Ri_DriverDetails extends LightningElement {
         return this.validateDrivers();
     }
 
+    // Public method to delete a driver by ID
+    @api deleteDriverById(driverId) {
+        this.drivers = this.drivers.filter(driver => driver.id !== driverId);
+        this.completedDriverIds.delete(driverId);
+        this.renumberDrivers();
+        this.dispatchDriverDataChange();
+    }
+
     dispatchDriverDataChange() {
         const event = new CustomEvent('driverdatachange', {
             detail: this.drivers,
             bubbles: true
         });
         this.dispatchEvent(event);
+    }
+
+    // Save individual driver
+    saveDriver(event) {
+        const driverId = parseInt(event.target.dataset.id);
+        const driver = this.drivers.find(d => d.id === driverId);
+        
+        if (!driver) {
+            this.showErrorToast('Driver not found');
+            return;
+        }
+
+        // Validate the specific driver
+        const errors = {};
+        let isValid = true;
+
+        console.log('Starting validation for driver:', driver);
+
+        if (!driver.firstName) {
+            errors.firstName = 'First Name is required';
+            isValid = false;
+            console.log('First name validation failed');
+        }
+        if (!driver.lastName) {
+            errors.lastName = 'Last Name is required';
+            isValid = false;
+        }
+        if (!driver.gender) {
+            errors.gender = 'Gender is required';
+            isValid = false;
+        }
+        if (!driver.dateOfBirth) {
+            errors.dateOfBirth = 'Date of Birth is required';
+            isValid = false;
+        } else {
+            // Validate age (must be at least 16)
+            const birthDate = new Date(driver.dateOfBirth);
+            const today = new Date();
+            const age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            if (age < 16) {
+                errors.dateOfBirth = 'Driver must be at least 16 years old';
+                isValid = false;
+            }
+        }
+        if (!driver.maritalStatus) {
+            errors.maritalStatus = 'Marital Status is required';
+            isValid = false;
+        }
+        if (!driver.driversLicenseNumber) {
+            errors.driversLicenseNumber = 'Driver\'s License Number is required';
+            isValid = false;
+        }
+        if (!driver.stateLicensed) {
+            errors.stateLicensed = 'State Licensed is required';
+            isValid = false;
+        }
+
+        // Update driver with errors and variants
+        this.drivers = this.drivers.map(d => {
+            if (d.id === driverId) {
+                const updatedDriver = { ...d };
+                // Set errors object
+                updatedDriver.errors = { ...errors };
+                // Set variant properties for each field
+                updatedDriver.firstNameVariant = errors.firstName ? 'error' : '';
+                updatedDriver.lastNameVariant = errors.lastName ? 'error' : '';
+                updatedDriver.genderVariant = errors.gender ? 'error' : '';
+                updatedDriver.dateOfBirthVariant = errors.dateOfBirth ? 'error' : '';
+                updatedDriver.maritalStatusVariant = errors.maritalStatus ? 'error' : '';
+                updatedDriver.driversLicenseNumberVariant = errors.driversLicenseNumber ? 'error' : '';
+                updatedDriver.stateLicensedVariant = errors.stateLicensed ? 'error' : '';
+                return updatedDriver;
+            }
+            return d;
+        });
+        this.drivers = [...this.drivers];
+
+        if (!isValid) {
+            return;
+        }
+
+        // Mark driver as completed and dispatch event
+        this.completedDriverIds.add(driverId);
+        this.dispatchDriverDataChange();
+        this.showToast('Success', 'Driver saved successfully', 'success');
     }
 }

@@ -69,7 +69,38 @@
                                     required
                                     message-when-value-missing="Address is required"
                                 ></lightning-input-address>
+                                <template if:true={premises.errors.street}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {premises.errors.street}
+                                    </div>
+                                </template>
+                                <template if:true={premises.errors.city}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {premises.errors.city}
+                                    </div>
+                                </template>
+                                <template if:true={premises.errors.state}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {premises.errors.state}
+                                    </div>
+                                </template>
+                                <template if:true={premises.errors.postalCode}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {premises.errors.postalCode}
+                                    </div>
+                                </template>
                             </div>
+                        </div>
+                        
+                        <!-- Save Button -->
+                        <div class="slds-m-top_medium slds-text-align_right">
+                            <lightning-button
+                                label="Save"
+                                variant="brand"
+                                onclick={savePremises}
+                                data-id={premises.id}
+                                class="save-premises-btn">
+                            </lightning-button>
                         </div>
                     </div>
                 </template>

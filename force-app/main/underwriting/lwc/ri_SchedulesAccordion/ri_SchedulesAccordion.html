@@ -12,7 +12,8 @@
                             columns={vehicleColumns}
                             key-field="id"
                             hide-checkbox-column="true"
-                            class="vehicle-summary-table">
+                            class="vehicle-summary-table"
+                            onrowaction={handleRowAction}>
                         </lightning-datatable>
                     </div>
                 </template>
@@ -20,7 +21,7 @@
                 <c-ri_-vehicle-details 
                     record-id={recordId}
                     completed-vehicle-ids={completedVehicleIds}
-                    onvehicledatachange={handleVehicleDataChange}>
+                    onvehicledatachange={handleVehicleDataChange}> 
                 </c-ri_-vehicle-details>
             </lightning-accordion-section>
 
@@ -35,7 +36,8 @@
                             columns={driverColumns}
                             key-field="id"
                             hide-checkbox-column="true"
-                            class="driver-summary-table">
+                            class="driver-summary-table"
+                            onrowaction={handleRowAction}>
                         </lightning-datatable>
                     </div>
                 </template>
@@ -58,7 +60,8 @@
                             columns={premisesColumns}
                             key-field="id"
                             hide-checkbox-column="true"
-                            class="premises-summary-table">
+                            class="premises-summary-table"
+                            onrowaction={handleRowAction}>
                         </lightning-datatable>
                     </div>
                 </template>

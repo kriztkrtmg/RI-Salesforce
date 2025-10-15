@@ -155,11 +155,69 @@ export default class Ri_PremisesDetails extends LightningElement {
         return this.validatePremises();
     }
 
+    // Public method to delete a premises by ID
+    @api deletePremisesById(premisesId) {
+        this.premises = this.premises.filter(premises => premises.id !== premisesId);
+        this.completedPremisesIds.delete(premisesId);
+        this.renumberPremises();
+        this.dispatchPremisesDataChange();
+    }
+
     dispatchPremisesDataChange() {
         const event = new CustomEvent('premisesdatachange', {
             detail: this.premises,
             bubbles: true
         });
         this.dispatchEvent(event);
+    }
+
+    // Save individual premises
+    savePremises(event) {
+        const premisesId = parseInt(event.target.dataset.id);
+        const premises = this.premises.find(p => p.id === premisesId);
+        
+        if (!premises) {
+            this.showErrorToast('Premises not found');
+            return;
+        }
+
+        // Validate the specific premises
+        const errors = {};
+        let isValid = true;
+
+        if (!premises.street) {
+            errors.street = 'Street address is required';
+            isValid = false;
+        }
+        if (!premises.city) {
+            errors.city = 'City is required';
+            isValid = false;
+        }
+        if (!premises.state) {
+            errors.state = 'State is required';
+            isValid = false;
+        }
+        if (!premises.postalCode) {
+            errors.postalCode = 'Postal code is required';
+            isValid = false;
+        }
+
+        // Update premises with errors
+        this.premises = this.premises.map(p => {
+            if (p.id === premisesId) {
+                return { ...p, errors };
+            }
+            return p;
+        });
+        this.premises = [...this.premises];
+
+        if (!isValid) {
+            return;
+        }
+
+        // Mark premises as completed and dispatch event
+        this.completedPremisesIds.add(premisesId);
+        this.dispatchPremisesDataChange();
+        this.showToast('Success', 'Premises saved successfully', 'success');
     }
 }
