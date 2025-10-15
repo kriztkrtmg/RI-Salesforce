@@ -95,6 +95,8 @@ public with sharing class RI_CompanySearchTransformer {
         company.naicGroupCode = carrier.NAIC_Group_Code__c;
         company.companyType = carrier.VRNA__MGA_Broker_Checkbox__c ? 'MGA' : 'Carrier';
         company.contactDetails = carrier.Internal_Contact_Detail__c;
+        company.appointmentRequirements = carrier.Appointment_Requirements__c;
+        company.appointmentTimeline = carrier.Appointment_Timeline__c;
         
         // Parse commission percentage HTML field
         parseCommissionField(company, carrier.Commission_Percentage__c);

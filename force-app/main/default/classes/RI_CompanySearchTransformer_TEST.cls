@@ -12,6 +12,8 @@ private class RI_CompanySearchTransformer_TEST {
     static void setupTestData() {
         Account carrier = RI_TestUtility.createCarrierAccount('Lemonade Insurance');
         carrier.Carrier_Short_Name__c = 'Lemonade';
+        carrier.Appointment_Requirements__c = 'E&O insurance required. Background check needed.';
+        carrier.Appointment_Timeline__c = '2-3 weeks processing time';
         insert carrier;
         
         Carrier_Attribute__c attr1 = new Carrier_Attribute__c(
@@ -36,6 +38,7 @@ private class RI_CompanySearchTransformer_TEST {
                    Carrier__r.Carrier_Portal_URL__c, Carrier__r.Mailing_Address__c,
                    Carrier__r.VRNA__NAIC__c, Carrier__r.NAIC_Group_Code__c,
                    Carrier__r.VRNA__MGA_Broker_Checkbox__c, Carrier__r.Internal_Contact_Detail__c,
+                   Carrier__r.Appointment_Requirements__c, Carrier__r.Appointment_Timeline__c,
                    Appointed_LOBs__c, Sub_LOBs__c, State__c, Accepting_Appointments__c,
                    Additional_Qualifier__c, Additional_Qualifier_c__c, Rater_Available__c,
                    Appointment_Fees__c, Commission_Percent__c, Discounts__c, Promotions__c
@@ -56,6 +59,8 @@ private class RI_CompanySearchTransformer_TEST {
         // Verify company basic fields
         System.assertEquals('Lemonade Insurance', company.companyName, 'Company name should match');
         System.assertEquals('Lemonade', company.companyShortName, 'Short name should match');
+        System.assertEquals('E&O insurance required. Background check needed.', company.appointmentRequirements, 'Appointment requirements should match');
+        System.assertEquals('2-3 weeks processing time', company.appointmentTimeline, 'Appointment timeline should match');
         
         // Verify carrier attributes
         System.assertNotEquals(null, company.carrierAttributes, 'Carrier attributes should not be null');
@@ -107,6 +112,7 @@ private class RI_CompanySearchTransformer_TEST {
                    Carrier__r.VRNA__NAIC__c, Carrier__r.NAIC_Group_Code__c,
                    Carrier__r.VRNA__MGA_Broker_Checkbox__c, Carrier__r.Internal_Contact_Detail__c,
                    Carrier__r.Commission_Percentage__c,
+                   Carrier__r.Appointment_Requirements__c, Carrier__r.Appointment_Timeline__c,
                    Appointed_LOBs__c, Sub_LOBs__c, State__c, Accepting_Appointments__c,
                    Additional_Qualifier__c, Additional_Qualifier_c__c, Rater_Available__c,
                    Appointment_Fees__c, Commission_Percent__c, Discounts__c, Promotions__c

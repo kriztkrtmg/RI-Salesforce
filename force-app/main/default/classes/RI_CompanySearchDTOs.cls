@@ -48,6 +48,8 @@ public with sharing class RI_CompanySearchDTOs {
         public String commissions;
         public String commissionsHtml;
         public List<String> commissionImages;
+        public String appointmentRequirements;
+        public String appointmentTimeline;
         public MailingAddress mailingAddress;
         public List<CarrierAttribute> carrierAttributes;
         

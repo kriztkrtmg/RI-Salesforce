@@ -144,6 +144,8 @@ public with sharing class RI_CompanySearchQueryBuilder {
             'Carrier__r.Demotech_Rating__c,' +
             'Carrier__r.Internal_Contact_Detail__c,' +
             'Carrier__r.Commission_Percentage__c,' +
+            'Carrier__r.Appointment_Requirements__c,' +
+            'Carrier__r.Appointment_Timeline__c,' +
             'Appointed_LOBs__c,' +
             'Sub_LOBs__c,' +
             'State__c,' +
