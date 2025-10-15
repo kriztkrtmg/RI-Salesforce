@@ -74,7 +74,7 @@
                 <field>VRNA__Sub_Producer_2__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>readonly</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Agency_Code__c</field>
             </layoutItems>
             <layoutItems>
