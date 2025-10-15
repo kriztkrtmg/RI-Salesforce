@@ -451,8 +451,11 @@ export default class QuoteQuestionForm extends LightningElement {
             const entryToEdit = event.target.dataset.assetId;
             if (this._formEntries.has(entryToEdit)) {
                 await this._showEditModal(entryToEdit);
+            } else {
+                console.warn('Entry not found in form entries for assetId:', entryToEdit);
             }
         } catch (error) {
+            console.error('Error in handleEditEntry:', error);
             this._showError(error);
         }
     }
@@ -644,6 +647,7 @@ export default class QuoteQuestionForm extends LightningElement {
                 });
             })
             .catch((error) => {
+                console.error('Error fetching assets:', error);
                 this._showError(error);
             });
     }
@@ -657,15 +661,14 @@ export default class QuoteQuestionForm extends LightningElement {
         hasError = false,
         selected = false,
     ) {
-        console.log('DEBUG: _makeCard called with cardKey:', cardKey, 'type:', typeof cardKey);
-        
         if (!cardKey || typeof cardKey !== 'string') {
-            console.error('ERROR: cardKey is undefined or not a string:', cardKey);
+            console.error('Invalid cardKey in _makeCard:', cardKey);
             return;
         }
         
         const key = cardKey.trim().toUpperCase().replace(/\s+/g, '');
         const exists = this.cardItems.some((card) => card.cardKey === key);
+        
         if (exists) {
             return;
         }
@@ -852,19 +855,22 @@ export default class QuoteQuestionForm extends LightningElement {
         
         // First check if we have manually added data for this asset
         if (this._manuallyAddedData.has(assetId)) {
-            // Restore manually added data
             this._formEntries.set(assetId, this._manuallyAddedData.get(assetId));
             await this._showEditModal(assetId);
             return;
         }
         
         // Check if this is a fetched asset
-        const id = this.fetchedAssets.find(a => a.Unique_Key__c === assetId)?.Id;
-        if (id !== null && id !== undefined) {
-            // Handle fetched asset - use populateQuestionsWithAsset
+        // For Vehicles, card uses asset.Id; for Drivers, card uses asset.Name
+        // So we need to check both Id and Name fields to find the matching asset
+        const matchedAsset = this.fetchedAssets?.find(a => a.Id === assetId || a.Name === assetId);
+        
+        if (matchedAsset) {
+            // Using the actual Salesforce Id for the API call
+            const salesforceId = matchedAsset.Id;
             populateQuestionsWithAsset({
                 quoteRequestId: this.quoteRequestId,
-                assetId: id,
+                assetId: salesforceId,
                 questions: [...this._initialQuestionList],
             })
                 .then((data) => {
@@ -885,8 +891,11 @@ export default class QuoteQuestionForm extends LightningElement {
                     }
                 })
                 .catch((error) => {
+                    console.error('Error loading asset data:', error);
                     this._showError(error);
                 });
+        } else {
+            console.error('Asset not found in fetchedAssets. Asset ID:', assetId, 'Type:', this.selectedAssetType?.assetType);
         }
     }
 
@@ -963,10 +972,7 @@ export default class QuoteQuestionForm extends LightningElement {
     }
 
     cleanseDisplayName(displayName) {
-        console.log('DEBUG: cleanseDisplayName called with displayName:', displayName, 'type:', typeof displayName);
-        
         if (!displayName || typeof displayName !== 'string') {
-            console.error('ERROR: displayName is undefined or not a string:', displayName);
             return displayName || '';
         }
         
@@ -986,4 +992,3 @@ export default class QuoteQuestionForm extends LightningElement {
 
 
 }
-
