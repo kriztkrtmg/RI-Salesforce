@@ -2,7 +2,7 @@
 /**
  * @description Wrapper class for the Opportunity Detail object on the Incoming Inbound Lead Request
  * @author
- * @last modified on  : 06-30-2025
+ * @last modified on  : 10-15-2025
  * @last modified by  : Ranjan Koirala
  * @version 1.0
  */
@@ -13,6 +13,7 @@ public with sharing class RI_OpportunityDetail {
     public PriorPolicy priorPolicy;
     public RI_AutoOpportunity auto;
     public RI_HomeOpportunity home;
+    public RI_LifeOpportunity life;
     public RI_TruckingOpportunity trucking;
     public List<Property> properties;
 

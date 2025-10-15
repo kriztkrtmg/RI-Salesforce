@@ -1,5 +1,4 @@
 public with sharing class RI_LOBHelper {
-   
     private String description;
 
     static Map<String, String> lobMap = new Map<String, String>();
@@ -23,6 +22,7 @@ public with sharing class RI_LOBHelper {
         lobMap.put('CYBER_LIABILITY', 'Commercial Cyber And Privacy Liability');
         lobMap.put('COMMERCIAL_UMBRELLA', 'Commercial Umbrella');
         lobMap.put('COMMERCIAL_AUTO', 'Business Automobile');
+        lobMap.put('LIFE', 'Life');
     }
 
     public static String getLOB(String product) {
@@ -31,10 +31,10 @@ public with sharing class RI_LOBHelper {
         }
         return 'Personal Package';
     }
-    
+
     public static List<String> getLOBs(List<String> products) {
         List<String> lobs = new List<String>();
-        for(String product: products){
+        for (String product : products) {
             lobs.add(getLOB(product));
         }
         return lobs;

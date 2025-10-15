@@ -75,6 +75,11 @@
                 <label>Property</label>
             </value>
             <value>
+                <fullName>Life</fullName>
+                <default>false</default>
+                <label>Life</label>
+            </value>
+            <value>
                 <fullName>Property &amp; Liability</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
@@ -116,6 +121,10 @@
         <valueSettings>
             <controllingFieldValue>Personal</controllingFieldValue>
             <valueName>Motorcycle</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Personal</controllingFieldValue>
+            <valueName>Life</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Trucking</controllingFieldValue>
