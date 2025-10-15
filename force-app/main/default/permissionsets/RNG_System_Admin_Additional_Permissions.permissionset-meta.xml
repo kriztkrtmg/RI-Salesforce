@@ -6276,7 +6276,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>VRNA__Policy__c.How_To_Access__c</field>
         <readable>true</readable>
     </fieldPermissions>
