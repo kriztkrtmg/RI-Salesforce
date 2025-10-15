@@ -2202,6 +2202,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Account.Is_Employee_Account_Visible__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Account.Download_Enabled__c</field>
         <readable>true</readable>
     </fieldPermissions>
