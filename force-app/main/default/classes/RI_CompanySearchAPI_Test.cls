@@ -91,7 +91,7 @@ private class RI_CompanySearchAPI_TEST {
      * @description Test successful search with all filters (insuranceLine, state, policyType, query)
      */
     @IsTest
-    static void testSearchCompanies_WithAllFilters() {
+    static void testSearchCompaniesWithAllFilters() {
         // Setup REST context
         RestRequest request = new RestRequest();
         RestResponse response = new RestResponse();
@@ -146,7 +146,7 @@ private class RI_CompanySearchAPI_TEST {
      * @description Test search with state and policy type filters only
      */
     @IsTest
-    static void testSearchCompanies_WithStateAndPolicyType() {
+    static void testSearchCompaniesWithStateAndPolicyType() {
         RestRequest request = new RestRequest();
         RestResponse response = new RestResponse();
         
@@ -183,7 +183,7 @@ private class RI_CompanySearchAPI_TEST {
      * @description Test search with query parameter only
      */
     @IsTest
-    static void testSearchCompanies_WithQueryOnly() {
+    static void testSearchCompaniesWithQueryOnly() {
         RestRequest request = new RestRequest();
         RestResponse response = new RestResponse();
         
@@ -219,7 +219,7 @@ private class RI_CompanySearchAPI_TEST {
      * @description Test search with state filter only
      */
     @IsTest
-    static void testSearchCompanies_WithStateOnly() {
+    static void testSearchCompaniesWithStateOnly() {
         RestRequest request = new RestRequest();
         RestResponse response = new RestResponse();
         
@@ -255,7 +255,7 @@ private class RI_CompanySearchAPI_TEST {
      * @description Test search with no matching results
      */
     @IsTest
-    static void testSearchCompanies_NoResults() {
+    static void testSearchCompaniesNoResults() {
         RestRequest request = new RestRequest();
         RestResponse response = new RestResponse();
         
@@ -293,7 +293,7 @@ private class RI_CompanySearchAPI_TEST {
      * @description Test search with empty filters
      */
     @IsTest
-    static void testSearchCompanies_EmptyFilters() {
+    static void testSearchCompaniesEmptyFilters() {
         RestRequest request = new RestRequest();
         RestResponse response = new RestResponse();
         
@@ -327,7 +327,7 @@ private class RI_CompanySearchAPI_TEST {
      * @description Test error handling with invalid JSON
      */
     @IsTest
-    static void testSearchCompanies_InvalidJSON() {
+    static void testSearchCompaniesInvalidJSON() {
         RestRequest request = new RestRequest();
         RestResponse response = new RestResponse();
         
@@ -355,7 +355,7 @@ private class RI_CompanySearchAPI_TEST {
      * @description Test search with special characters in query
      */
     @IsTest
-    static void testSearchCompanies_SpecialCharactersInQuery() {
+    static void testSearchCompaniesSpecialCharactersInQuery() {
         RestRequest request = new RestRequest();
         RestResponse response = new RestResponse();
         
@@ -382,7 +382,7 @@ private class RI_CompanySearchAPI_TEST {
      * @description Test search by carrier short name
      */
     @IsTest
-    static void testSearchCompanies_ByShortName() {
+    static void testSearchCompaniesByShortName() {
         RestRequest request = new RestRequest();
         RestResponse response = new RestResponse();
         
@@ -418,7 +418,7 @@ private class RI_CompanySearchAPI_TEST {
      * @description Test that response includes all expected fields
      */
     @IsTest
-    static void testSearchCompanies_ResponseFieldValidation() {
+    static void testSearchCompaniesResponseFieldValidation() {
         RestRequest request = new RestRequest();
         RestResponse response = new RestResponse();
         
@@ -469,7 +469,7 @@ private class RI_CompanySearchAPI_TEST {
      * @description Test case sensitivity in search
      */
     @IsTest
-    static void testSearchCompanies_CaseInsensitivity() {
+    static void testSearchCompaniesCaseInsensitivity() {
         RestRequest request = new RestRequest();
         RestResponse response = new RestResponse();
         

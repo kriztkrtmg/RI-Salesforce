@@ -30,7 +30,7 @@ private class RI_CompanySearchTransformer_TEST {
      * @description Test transforming single carrier attribute record
      */
     @IsTest
-    static void testTransformRecords_SingleRecord() {
+    static void testTransformRecordsSingleRecord() {
         List<Carrier_Attribute__c> records = [
             SELECT Id, Carrier__c, Carrier__r.Name, Carrier__r.Carrier_Short_Name__c,
                    Carrier__r.Carrier_Portal_URL__c, Carrier__r.Mailing_Address__c,
@@ -71,7 +71,7 @@ private class RI_CompanySearchTransformer_TEST {
      * @description Test transforming empty list
      */
     @IsTest
-    static void testTransformRecords_EmptyList() {
+    static void testTransformRecordsEmptyList() {
         Test.startTest();
         List<RI_CompanySearchDTOs.CompanySearchResponse> companies = 
             RI_CompanySearchTransformer.transformRecords(new List<Carrier_Attribute__c>());

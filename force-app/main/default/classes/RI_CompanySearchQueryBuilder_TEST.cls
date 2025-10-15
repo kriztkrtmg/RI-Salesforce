@@ -42,7 +42,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers with all LOB filters
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_WithLOBFilters() {
+    static void testFindMatchingCarrierAccountsWithLOBFilters() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.policyType = 'Homeowners';
         
@@ -58,7 +58,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers with state filter only
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_WithStateOnly() {
+    static void testFindMatchingCarrierAccountsWithStateOnly() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.state = 'FL';
         
@@ -74,7 +74,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers by search query
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_WithQuery() {
+    static void testFindMatchingCarrierAccountsWithQuery() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.query = 'Lemonade';
         
@@ -90,7 +90,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers by carrier name
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_ByCarrierName() {
+    static void testFindMatchingCarrierAccountsByCarrierName() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.query = 'Orion';
         filters.state = 'TX';
@@ -107,7 +107,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers by carrier short name
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_ByShortName() {
+    static void testFindMatchingCarrierAccountsByShortName() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.query = 'Lemonade';
         
@@ -123,7 +123,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers with state and policy type filters
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_WithStateAndPolicyType() {
+    static void testFindMatchingCarrierAccountsWithStateAndPolicyType() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.state = 'FL';
         filters.policyType = 'Homeowners';
@@ -140,7 +140,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers when policy type is provided without state
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_PolicyTypeNoState() {
+    static void testFindMatchingCarrierAccountsPolicyTypeNoState() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.policyType = 'Homeowners';
         
@@ -156,7 +156,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers with query but no state
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_QueryWithoutState() {
+    static void testFindMatchingCarrierAccountsQueryWithoutState() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.query = 'Insurance';
         
@@ -172,7 +172,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding no matching carriers
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_NoMatches() {
+    static void testFindMatchingCarrierAccountsNoMatches() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.query = 'NonExistentCarrier';
         filters.state = 'ZZ';
@@ -189,7 +189,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers with empty filters
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_EmptyFilters() {
+    static void testFindMatchingCarrierAccountsEmptyFilters() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         
         Test.startTest();
@@ -203,7 +203,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers with special characters in query
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_SpecialCharacters() {
+    static void testFindMatchingCarrierAccountsSpecialCharacters() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.query = 'Lemonade\'s "Best" & Co.';
         
@@ -218,7 +218,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers by appointed LOBs
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_ByAppointedLOBs() {
+    static void testFindMatchingCarrierAccountsByAppointedLOBs() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.policyType = 'Homeowners';
         filters.state = 'FL';
@@ -235,7 +235,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers by insurance line
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_BySubLOBs() {
+    static void testFindMatchingCarrierAccountsBySubLOBs() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.insuranceLine = 'Personal';
         filters.state = 'FL';
@@ -252,7 +252,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test finding matching carriers by additional qualifier
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_ByAdditionalQualifier() {
+    static void testFindMatchingCarrierAccountsByAdditionalQualifier() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.policyType = 'Personal Auto';
         filters.state = 'FL';
@@ -268,7 +268,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test fetchAllCarrierAttributes with valid carrier IDs
      */
     @IsTest
-    static void testFetchAllCarrierAttributes_ValidCarrierIds() {
+    static void testFetchAllCarrierAttributesValidCarrierIds() {
         List<Account> carriers = [SELECT Id FROM Account WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company' LIMIT 1];
         Set<String> carrierIds = new Set<String>{ carriers[0].Id };
         
@@ -284,7 +284,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test fetchAllCarrierAttributes with empty set
      */
     @IsTest
-    static void testFetchAllCarrierAttributes_EmptySet() {
+    static void testFetchAllCarrierAttributesEmptySet() {
         Set<String> emptyCarrierIds = new Set<String>();
         
         Test.startTest();
@@ -299,7 +299,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test fetching carrier attributes with multiple carrier IDs
      */
     @IsTest
-    static void testFetchAllCarrierAttributes_MultipleCarriers() {
+    static void testFetchAllCarrierAttributesMultipleCarriers() {
         List<Account> carriers = [SELECT Id FROM Account WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company' LIMIT 2];
         Set<String> carrierIds = new Set<String>();
         
@@ -320,7 +320,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test query with LOB filters and state
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_LOBAndState() {
+    static void testFindMatchingCarrierAccountsLOBAndState() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.policyType = 'Homeowners';
         filters.state = 'FL';
@@ -336,7 +336,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test carrier attribute fields are properly queried
      */
     @IsTest
-    static void testFetchAllCarrierAttributes_RelationshipFields() {
+    static void testFetchAllCarrierAttributesRelationshipFields() {
         List<Account> carriers = [SELECT Id FROM Account WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company' LIMIT 1];
         Set<String> carrierIds = new Set<String>{ carriers[0].Id };
         
@@ -355,7 +355,7 @@ private class RI_CompanySearchQueryBuilder_TEST {
      * @description Test uniqueness of returned carrier IDs
      */
     @IsTest
-    static void testFindMatchingCarrierAccounts_UniquenessCheck() {
+    static void testFindMatchingCarrierAccountsUniquenessCheck() {
         RI_CompanySearchDTOs.FilterRequest filters = new RI_CompanySearchDTOs.FilterRequest();
         filters.policyType = 'Homeowners';
         

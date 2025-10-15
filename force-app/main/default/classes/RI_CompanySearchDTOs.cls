@@ -6,6 +6,7 @@
  * @Created 2025-09-25
  * @version 1.0
  */
+@SuppressWarnings('PMD.ExcessivePublicCount')
 public with sharing class RI_CompanySearchDTOs {
     
     /**
