@@ -136,48 +136,42 @@ export default class QuoteQuestionsDisplay extends LightningElement {
     saveForm(event){
         let moveForward = event.target.label === "Continue";
 
-        // Collect host components: top-level questions and follow-up containers
-        const questionHosts = [...this.template.querySelectorAll(".quoteQuestion")];
+        //extract all shadow DOM
+        const questions = [...this.template.querySelectorAll(".quoteQuestion")];
         
         //if we are moving forward validate the questions, if we are moving backward don't and just save them.
-        const formValid = moveForward ? this._validateQuestions(questionHosts) : true; 
+        const formValid = moveForward ? this._validateQuestions(questions) : true; 
         if(formValid){
-            let responses = []; // flat list of question/form responses
+            let responses = []; // this are either question / form entries
             let formEntryMap = {};
-            const seenIds = new Set();
+            for (const question of [...questions]) {
+                const response = question.response;
+                if (response.answer !== null || response.formEntries !== null) {
 
-            for (const host of [...questionHosts]) {
-                const response = host.response;
-                if (response && (response.answer !== null || response.formEntries !== null)) {
-                    // Track form entries if present
-                    if (host.response.hasFormQuestions && host.formEntryMap !== null) {
-                        formEntryMap = Object.assign({}, host.formEntryMap);
+                    if (question.response.hasFormQuestions && question.formEntryMap !== null) {
+                        formEntryMap = Object.assign({}, question.formEntryMap);
+                        //attaching it in the response itself
                         response.formEntryMap = formEntryMap;
                     }
-
-                    // Push controlling question if not already added
-                    if(response.questionId && !seenIds.has(response.questionId)){
-                        responses.push(response);
-                        seenIds.add(response.questionId);
-                    }
-
-                    // Flatten follow-ups (first and second level) with de-duplication
-                    if(response.followUps !== null && response.followUps !== undefined){
-                        response.followUps.forEach(currentFollowUp => {
-                            if ((currentFollowUp.answer !== null || currentFollowUp.formEntries !== null) && !seenIds.has(currentFollowUp.questionId)) {
-                                responses.push(currentFollowUp);
-                                seenIds.add(currentFollowUp.questionId);
-                            }
-                            if(currentFollowUp.followUps !== null && currentFollowUp.followUps !== undefined){
-                                currentFollowUp.followUps.forEach(followUp => {
-                                    if ((followUp.answer !== null || followUp.formEntries !== null) && !seenIds.has(followUp.questionId)) {
-                                        responses.push(followUp);
-                                        seenIds.add(followUp.questionId);
-                                    }
-                                });
-                            }
-                        });
-                    }
+                
+                     //Grab the baseline question
+                     responses.push(response);
+                }
+                if(response.followUps !== null && response.followUps !== undefined){
+                    //Follow ups stay stacked with their controlling question
+                    response.followUps.forEach(currentFollowUp => {
+                        if (currentFollowUp.answer !== null || currentFollowUp.formEntries !== null) {
+                            responses.push(currentFollowUp);
+                        }
+                        if(currentFollowUp.followUps !== null && currentFollowUp.followUps !== undefined){
+                            //If there are more than 2 levels of follow ups, we will need a recursive function for this
+                            currentFollowUp.followUps.forEach(followUp => {
+                                if (followUp.answer !== null || followUp.formEntries !== null) {
+                                    responses.push(followUp);
+                                }
+                            });
+                        }
+                    });
                 }
             }
 

@@ -35,7 +35,7 @@ public class RI_RenewPolicyScheduler implements Database.Batchable<sObject>, Sch
      * @param policies List of policies to process
      */
     public void execute(Database.BatchableContext batchableContext, List<VRNA__Policy__c> policies) {
-        System.debug('number of policies: ' + policies.size());
+        Logger.info('number of policies: ' + policies.size());
         cloningService.processEligiblePolicies(policies);
     }
 
@@ -53,6 +53,6 @@ public class RI_RenewPolicyScheduler implements Database.Batchable<sObject>, Sch
      * @param schedulableContext The schedulable context
      */
     public void execute(SchedulableContext schedulableContext) {
-        Database.executeBatch(this);
+        Database.executeBatch(this, 20);
     }
 }

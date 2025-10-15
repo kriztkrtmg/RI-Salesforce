@@ -99,6 +99,67 @@ public without sharing class RI_QuickSubmissionService {
     }
 
     /**
+     * @description Checks if a policy with the same policy number, effective date, carrier and type already exists
+     * @param policyNumber - Policy number to check
+     * @param effectiveDate - Effective date to check
+     * @param carrierId - Carrier ID to check
+     * @param policyType - Policy type to check
+     * @return DuplicatePolicyResult containing duplicate policy details if found
+     */
+    @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static DuplicatePolicyResult checkDuplicatePolicy(
+        String policyNumber,
+        String effectiveDate,
+        String carrierId,
+        String policyType
+    ) {
+        try {
+            if (
+                String.isBlank(policyNumber) ||
+                String.isBlank(effectiveDate) ||
+                String.isBlank(carrierId) ||
+                String.isBlank(policyType)
+            ) {
+                return new DuplicatePolicyResult(false, null);
+            }
+
+            if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+                throw new AuraHandledException('Insufficient permissions to access Policy records');
+            }
+
+            // Build duplicate identifier same as the system does
+            String duplicateIdentifier = policyNumber.trim() + '_' + effectiveDate;
+
+            List<VRNA__Policy__c> existingPolicies = [
+                SELECT
+                    Id,
+                    VRNA__Policy_Number__c,
+                    VRNA__Account__r.Name,
+                    VRNA__Effective_Date__c,
+                    VRNA__Issuing_Carrier__c,
+                    VRNA__Policy_Type__c
+                FROM VRNA__Policy__c
+                WHERE
+                    VRNA__Policy_Number__c = :policyNumber.trim()
+                    AND VRNA__Issuing_Carrier__c = :carrierId
+                    AND VRNA__Policy_Type__c = :policyType
+                    AND Duplicate_Identifier__c = :duplicateIdentifier
+                LIMIT 1
+            ];
+
+            if (existingPolicies.isEmpty()) {
+                return new DuplicatePolicyResult(false, null);
+            }
+
+            return new DuplicatePolicyResult(true, existingPolicies[0]);
+        } catch (Exception e) {
+            Logger.debug('Error in checkDuplicatePolicy: ' + e.getMessage());
+            throw new AuraHandledException('Error checking for duplicate policies: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Structure for CAO submission result
      */
     public class CAOSubmissionResult {
@@ -139,6 +200,26 @@ public without sharing class RI_QuickSubmissionService {
             this.hasDuplicate = hasDuplicate;
             this.duplicateAccount = duplicateAccount;
             this.policies = policies;
+        }
+    }
+
+    /**
+     * @description Structure for duplicate policy result
+     */
+    public class DuplicatePolicyResult {
+        @AuraEnabled
+        public Boolean hasDuplicate;
+        @AuraEnabled
+        public VRNA__Policy__c duplicatePolicy;
+
+        /**
+         * @description Constructor for DuplicatePolicyResult
+         * @param hasDuplicate - True if a duplicate was found, false otherwise
+         * @param duplicatePolicy - The duplicate policy record
+         */
+        public DuplicatePolicyResult(Boolean hasDuplicate, VRNA__Policy__c duplicatePolicy) {
+            this.hasDuplicate = hasDuplicate;
+            this.duplicatePolicy = duplicatePolicy;
         }
     }
 }

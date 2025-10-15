@@ -123,6 +123,7 @@
         <profile>Admin</profile>
     </profileActionOverrides>
     <tabs>standard-home</tabs>
+    <tabs>Communication_Automation_Tab</tabs>
     <tabs>Inbound_Lead_Form__c</tabs>
     <tabs>standard-Account</tabs>
     <tabs>standard-Contact</tabs>

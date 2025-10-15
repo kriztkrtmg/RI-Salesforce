@@ -217,7 +217,8 @@ export default class Ri_CrossSellOpportunities extends NavigationMixin(Lightning
     }
 
     get showFindAssetsButton() {
-        return this.accountId && !this.accountLookedUp;
+        // return this.accountId && !this.accountLookedUp;
+        return this.accountId;
     }
 
     get isAccountRecord() {

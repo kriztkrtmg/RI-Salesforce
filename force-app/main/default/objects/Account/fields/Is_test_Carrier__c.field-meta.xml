@@ -4,7 +4,7 @@
     <defaultValue>false</defaultValue>
     <description>Identifier for identifying a Test Carrier.</description>
     <externalId>false</externalId>
-    <label>Is test Carrier</label>
+    <label>Is Test Carrier</label>
     <trackHistory>false</trackHistory>
     <type>Checkbox</type>
 </CustomField>

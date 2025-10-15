@@ -1,19 +1,18 @@
 <template>
     <form id="cao-form" onsubmit={handleSubmit}>
         <div class="form-container">
-            <!-- Left Side - Form Details -->
-            <div class="form-left">
-                <div class="form-section lob-selector-section">
-                    <div>
-                        <c-ri-_-tab-selector
-                            tabs={lobOptions}
-                            selected-tab={selectedLOB}
-                            ontabselected={handleLOBSelected}
-                        ></c-ri-_-tab-selector>
-                    </div>
+            <div class="form-section lob-selector-section">
+                <div>
+                    <c-ri-_-tab-selector
+                        tabs={lobOptions}
+                        selected-tab={selectedLOB}
+                        ontabselected={handleLOBSelected}
+                    ></c-ri-_-tab-selector>
                 </div>
+            </div>
 
-                <div class="form-section">
+            <div class="form-section">
+                <template if:true={hasLOBSelection}>
                     <template if:true={isPersonal}>
                         <c-ri-_-quick-submission-personal-form
                             default-value={personalFormData}
@@ -27,7 +26,7 @@
                             onduplicatecheck={handleFormDuplicateCheck}
                         ></c-ri-_-quick-submission-commercial-form>
                     </template>
-                </div>
+                </template>
             </div>
         </div>
         <div class="bottom-navigation">

@@ -1,0 +1,76 @@
+/**
+ * @description Handler class for Task Automation operations
+ * @author Binod Mishra
+ */
+public with sharing class RI_CommTaskAutomations {
+    /**
+     * @description Updates task automation records
+     * @param automationId The automation ID
+     * @param automationData The automation data
+     */
+    public static void updateTaskAutomations(
+        String automationId,
+        RI_CommAutomationWrapperHelper.AutomationData automationData
+    ) {
+        try {
+            if (!Schema.sObjectType.Task_Automation__c.isAccessible()) {
+                return;
+            }
+
+            // Get existing task automation records
+            List<Task_Automation__c> existingTasks = [
+                SELECT
+                    Id,
+                    Task_Subject__c,
+                    Task_Description__c,
+                    Task_Type__c,
+                    Task_Priority__c,
+                    Assignee_Type__c,
+                    Assignee_Queue__c,
+                    Due_Date_Value__c,
+                    Due_Date_Literal__c,
+                    Dynamic_Days__c
+                FROM Task_Automation__c
+                WHERE Communication_Automation__c = :automationId
+            ];
+
+            processTaskAutomationLogic(existingTasks, automationData, automationId);
+            // Note: We don't delete existing records when automation is disabled - they remain for future use
+        } catch (Exception e) {
+            Logger.error('Error updating task automations: ' + e.getMessage(), e);
+            return;
+        }
+    }
+
+    /**
+     * @description Processes the task automation logic (update existing or create new)
+     * @param existingTasks List of existing task automation records
+     * @param automationData The automation data
+     * @param automationId The automation ID
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static void processTaskAutomationLogic(
+        List<Task_Automation__c> existingTasks,
+        RI_CommAutomationWrapperHelper.AutomationData automationData,
+        String automationId
+    ) {
+        List<SObject> taskRecords = new List<SObject>();
+
+        if (!existingTasks.isEmpty() && automationData.enableTask && String.isNotBlank(automationData.taskSubject)) {
+            // Update existing Task_Automation__c
+            Task_Automation__c existingTask = existingTasks[0];
+            RI_CommAutoRelatedRecordHandler.updateTaskAutomationFields(existingTask, automationData);
+            update existingTask;
+        } else if (
+            existingTasks.isEmpty() &&
+            automationData.enableTask &&
+            String.isNotBlank(automationData.taskSubject)
+        ) {
+            // Create new Task_Automation__c
+            RI_CommAutoRelatedRecordHandler.createTaskAutomation(automationData, automationId, taskRecords);
+            if (!taskRecords.isEmpty()) {
+                insert taskRecords;
+            }
+        }
+    }
+}

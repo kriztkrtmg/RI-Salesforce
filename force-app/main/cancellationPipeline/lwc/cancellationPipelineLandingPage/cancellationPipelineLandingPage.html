@@ -48,6 +48,15 @@
                   is-collapsed={isQuickFiltersCollapsed}
                   counter-data={counterData}>
                </c-cancellation-pipeline-quick-filters>
+               <template if:true={policies}>
+                  <div class="bulk-action-container">
+                     <div class="bulk-action-info">
+                        Selected Rows: <strong>{selectedPoliciesLength}/{totalPolicies}</strong>
+                     </div>
+                     <lightning-button label="Actions" disabled={isActionButtonDisabled}
+                        onclick={handleOpenBulkActionModal} variant="brand-outline"></lightning-button>
+                  </div>
+               </template>
             </div>
             <template if:false={isQuickFiltersCollapsed}>
                <c-cancellation-pipeline-counter-bar counter-data={counterData}></c-cancellation-pipeline-counter-bar>
@@ -60,6 +69,7 @@
             policies={policies}
             loading={loading}
             onrefreshdata={handleRefreshData}
+            onrowselected={handleRowSelection}
             onsortchange={handleSortChange}
             is-quick-filters-collapsed={isQuickFiltersCollapsed}>
          </c-cancellation-pipeline-table>
@@ -94,6 +104,12 @@
             onclosemodal={handleCloseModal}
             onactivesectionschange={handleActiveSectionsChange}>
          </c-cancellation-pipeline-filters>
+      </c-sliding-modal>
+      
+      <!-- Bulk Action Modal -->
+      <c-sliding-modal is-open={modals.bulkAction} onclosemodal={handleCloseBulkActionModal}>
+         <c-ri-_-cancellation-pipeline-bulk-actions onsendportallink={handleSendPortalLink}>
+         </c-ri-_-cancellation-pipeline-bulk-actions>
       </c-sliding-modal>
    </div>
 </template>

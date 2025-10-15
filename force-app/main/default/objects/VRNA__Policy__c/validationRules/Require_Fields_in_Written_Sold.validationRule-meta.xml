@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Require_Fields_in_Written_Sold</fullName>
-    <active>true</active>
+    <active>false</active>
     <description>This validation rule requires fields on the Prospective policy for written sold status.</description>
     <errorConditionFormula>AND(
     OR(
@@ -20,7 +20,6 @@
         ISBLANK(VRNA__Account__c),        
         ISPICKVAL(VRNA__Agency__c, &quot;&quot;),
         ISPICKVAL(VRNA__Branch__c, &quot;&quot;),
-        ISPICKVAL(Approval_Status__c, &quot;&quot;),
         ISPICKVAL(VRNA__Department__c, &quot;&quot;),
         ISBLANK(VRNA__Account_Manager__c),
         ISBLANK( Date_Bound__c),
@@ -42,6 +41,5 @@
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
     NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
 )</errorConditionFormula>
-    <errorDisplayField>Date_Bound__c</errorDisplayField>
-    <errorMessage>These required fields must be completed: Date Bound.</errorMessage>
+    <errorMessage>Values for all the required fields are not provided.</errorMessage>
 </ValidationRule>

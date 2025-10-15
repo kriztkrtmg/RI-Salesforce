@@ -6,9 +6,8 @@
     text-align: center;
     display: inline-block;
     cursor: pointer;
-    font-size: 0.875rem;
     letter-spacing: 0.5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-} 
+}

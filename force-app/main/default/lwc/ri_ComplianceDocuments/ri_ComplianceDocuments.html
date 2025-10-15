@@ -2,7 +2,7 @@
   @description       : LWC for Compliance Documents in Submission Flow
   @author            : Nabin Shrestha
   @group             : Quick Submission
-  @last modified on  : 09-11-2025
+  @last modified on  : 09-25-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -10,12 +10,12 @@
         <!-- Main Content - Two Column Layout -->
         <div class="main-content">
             <div class="left-content">
-                <!-- Required Documents Section -->
-                <template if:true={hasRequiredDocuments}>
+                <!-- Single Documents Table -->
+                <template if:true={allDocumentTypes.length}>
                     <div class="document-section">
                         <h3 class="section-title">
-                            Required Documents
-                            <span class="document-count">({requiredDocumentsCount})</span>
+                            Submission Related Documents
+                            <span class="document-count">({allDocumentTypes.length})</span>
                         </h3>
                         <div class="document-table-container">
                             <table class="document-table">
@@ -23,13 +23,13 @@
                                     <tr>
                                         <th class="col-type">Document Type</th>
                                         <th class="col-status">Status</th>
-                                        <th class="col-last-action">Last Action</th>
-                                        <th class="col-next-step">Next Step</th>
+                                        <th class="col-last-action">Last Updated</th>
+                                        <th class="col-next-step">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <template
-                                        for:each={requiredDocuments}
+                                        for:each={allDocumentTypes}
                                         for:item="document"
                                         for:index="index"
                                     >
@@ -48,7 +48,9 @@
                                                     </span>
                                                 </template>
                                                 {document.name}
-                                                <!-- <span class="required-indicator">*</span> -->
+                                                <template if:true={document.isRequired}>
+                                                    <span class="required-indicator">*</span>
+                                                </template>
                                             </td>
                                             <td class="document-status">
                                                 <template if:true={document.status}>
@@ -96,10 +98,8 @@
                                                                 Request for e-Sign
                                                             </span>
                                                         </c-ri-_-compliance-documents-e-sign>
-                                                    </template>
-                                                    <template if:false={document.isESignRequested}>
                                                         <label
-                                                            class="slds-badge slds-badge_lightest clickable-upload-pill"
+                                                            class="slds-badge slds-badge_lightest clickable-upload-pill slds-m-left_x-small"
                                                         >
                                                             <input
                                                                 type="file"
@@ -112,202 +112,6 @@
                                                             />
                                                             Upload
                                                         </label>
-                                                    </template>
-                                                </template>
-                                            </td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </template>
-
-                <!-- Customer Facing Documents Section -->
-                <template if:true={hasCustomerFacingDocuments}>
-                    <div class="document-section">
-                        <h3 class="section-title">
-                            Customer Facing Documents
-                            <span class="document-count">({customerFacingDocumentsCount})</span>
-                        </h3>
-                        <div class="document-table-container">
-                            <table class="document-table">
-                                <thead>
-                                    <tr>
-                                        <th class="col-type">Document Type</th>
-                                        <th class="col-status">Status</th>
-                                        <th class="col-last-action">Last Action</th>
-                                        <th class="col-next-step">Next Step</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template
-                                        for:each={customerFacingDocuments}
-                                        for:item="document"
-                                        for:index="index"
-                                    >
-                                        <tr
-                                            key={document.name}
-                                            class="document-row"
-                                            data-customer-facing={document.isCustomerFacing}
-                                        >
-                                            <td class="document-name">
-                                                <span
-                                                    class="slds-badge slds-badge_lightest customer-facing-pill"
-                                                    title="This document should be requested from the customer"
-                                                >
-                                                    C
-                                                </span>
-                                                {document.name}
-                                            </td>
-                                            <td class="document-status">
-                                                <template if:true={document.status}>
-                                                    <span class={document.statusClass}>
-                                                        {document.statusText}
-                                                    </span>
-                                                </template>
-                                                <template if:false={document.status}>
-                                                    <span class="status-pending">-</span>
-                                                </template>
-                                            </td>
-                                            <td class="document-date">{document.date}</td>
-                                            <td class="next-step-column">
-                                                <template if:true={document.isUploaded}>
-                                                    <span
-                                                        class="slds-badge slds-badge_success slds-m-right_x-small"
-                                                    >
-                                                        Completed
-                                                    </span>
-                                                    <lightning-button-icon
-                                                        icon-name="utility:delete"
-                                                        variant="bare"
-                                                        alternative-text="Delete"
-                                                        data-id={document._tempId}
-                                                        onclick={handleDeleteDocument}
-                                                        class="delete-button"
-                                                    ></lightning-button-icon>
-                                                </template>
-                                                <template if:true={document.isRequested}>
-                                                    <span class="slds-badge slds-badge_warning">
-                                                        Await Customer
-                                                    </span>
-                                                </template>
-                                                <template if:true={document.showActionButtons}>
-                                                    <template if:true={document.isESignRequested}>
-                                                        <c-ri-_-compliance-documents-e-sign
-                                                            record-id={policy.Id}
-                                                            object-api-name="VRNA__Policy__c"
-                                                            document-type={document.name}
-                                                            onesignrequested={handleESignRequested}
-                                                        >
-                                                            <span
-                                                                class="slds-badge slds-badge_inverse clickable-pill"
-                                                            >
-                                                                Request for e-Sign
-                                                            </span>
-                                                        </c-ri-_-compliance-documents-e-sign>
-                                                    </template>
-                                                    <template if:false={document.isESignRequested}>
-                                                        <label
-                                                            class="slds-badge slds-badge_lightest clickable-upload-pill"
-                                                        >
-                                                            <input
-                                                                type="file"
-                                                                hidden
-                                                                accept={fileAccept}
-                                                                onchange={handleFileChange}
-                                                                multiple={isMultiple}
-                                                                required={document.isRequired}
-                                                                data-id={document._tempId}
-                                                            />
-                                                            Upload
-                                                        </label>
-                                                    </template>
-                                                </template>
-                                            </td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </template>
-
-                <!-- Non-Customer Facing Documents Section -->
-                <template if:true={hasNonCustomerFacingDocuments}>
-                    <div class="document-section">
-                        <h3 class="section-title">
-                            Internal Documents
-                            <span class="document-count">({nonCustomerFacingDocumentsCount})</span>
-                        </h3>
-                        <div class="document-table-container">
-                            <table class="document-table">
-                                <thead>
-                                    <tr>
-                                        <th class="col-type">Document Type</th>
-                                        <th class="col-status">Status</th>
-                                        <th class="col-last-action">Last Action</th>
-                                        <th class="col-next-step">Next Step</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template
-                                        for:each={nonCustomerFacingDocuments}
-                                        for:item="document"
-                                        for:index="index"
-                                    >
-                                        <tr
-                                            key={document.name}
-                                            class="document-row"
-                                            data-customer-facing={document.isCustomerFacing}
-                                        >
-                                            <td class="document-name">{document.name}</td>
-                                            <td class="document-status">
-                                                <template if:true={document.status}>
-                                                    <span class={document.statusClass}>
-                                                        {document.statusText}
-                                                    </span>
-                                                </template>
-                                                <template if:false={document.status}>
-                                                    <span class="status-pending">-</span>
-                                                </template>
-                                            </td>
-                                            <td class="document-date">{document.date}</td>
-                                            <td class="next-step-column">
-                                                <template if:true={document.isUploaded}>
-                                                    <span
-                                                        class="slds-badge slds-badge_success slds-m-right_x-small"
-                                                    >
-                                                        Completed
-                                                    </span>
-                                                    <lightning-button-icon
-                                                        icon-name="utility:delete"
-                                                        variant="bare"
-                                                        alternative-text="Delete"
-                                                        data-id={document._tempId}
-                                                        onclick={handleDeleteDocument}
-                                                        class="delete-button"
-                                                    ></lightning-button-icon>
-                                                </template>
-                                                <template if:true={document.isRequested}>
-                                                    <span class="slds-badge slds-badge_warning">
-                                                        Await Customer
-                                                    </span>
-                                                </template>
-                                                <template if:true={document.showActionButtons}>
-                                                    <template if:true={document.isESignRequested}>
-                                                        <c-ri-_-compliance-documents-e-sign
-                                                            record-id={policy.Id}
-                                                            object-api-name="VRNA__Policy__c"
-                                                            document-type={document.name}
-                                                            onesignrequested={handleESignRequested}
-                                                        >
-                                                            <span
-                                                                class="slds-badge slds-badge_inverse clickable-pill"
-                                                            >
-                                                                Request for e-Sign
-                                                            </span>
-                                                        </c-ri-_-compliance-documents-e-sign>
                                                     </template>
                                                     <template if:false={document.isESignRequested}>
                                                         <label
@@ -339,7 +143,7 @@
                 <div class="slds-grid slds-grid_align-spread">
                     <div class="slds-col slds-no-flex">
                         <lightning-button
-                            label="Request Multiple Documents"
+                            label="Request Documents"
                             variant="brand"
                             onclick={handleRequestDocumentsFromInsured}
                         ></lightning-button>

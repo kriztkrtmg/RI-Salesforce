@@ -47,7 +47,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Accepting_Appointments__c</field>
+                <field>Accepting_Appointment__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

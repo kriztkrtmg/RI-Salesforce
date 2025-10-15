@@ -1,6 +1,7 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 import getPolicyRecordTypeId from '@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId';
+import checkDuplicatePolicy from '@salesforce/apex/RI_QuickSubmissionService.checkDuplicatePolicy';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 
 export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
@@ -32,6 +33,14 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     @track policyRecordTypeId;
     @track policyCoverageTypeOptions = [];
     @track error;
+    
+    // Track which fields are prefilled for highlighting
+    @track prefilledFields = new Set();
+    
+    // Duplicate policy checking
+    @track isCheckingDuplicate = false;
+    @track hasDuplicatePolicy = false;
+    @track duplicatePolicy = null;
 
     @track carrierFilter = {
         criteria: [
@@ -169,6 +178,9 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         // lightning-record-picker returns recordId in event.detail.recordId
         const carrierId = event.detail.recordId;
         
+        // Remove field from prefilled tracking when user manually changes it
+        this.prefilledFields.delete('carrier');
+        
         if (carrierId && carrierId !== null && carrierId !== '') {
             this.policyData.carrier = carrierId;
             this.clearFieldError('carrier');
@@ -214,6 +226,22 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     handleFieldChange(event) {
         const { name, value } = event.target;
         this.policyData[name] = value;
+        
+        // Remove field from prefilled tracking when user manually changes it
+        this.prefilledFields.delete(name);
+        
+        // Clear validation error for the field being changed
+        this.clearFieldError(name);
+        
+        // Check for duplicates when policy number, effective date, carrier, or policy type changes
+        if (name === 'policyNumber' || name === 'effectiveDate' || name === 'carrier' || name === 'policyCoverageType') {
+            // Clear any existing duplicate error first
+            this.clearFieldError('policyNumber');
+            this.clearDuplicatePolicyState();
+            
+            // Trigger duplicate check
+            this.debounceDuplicateCheck();
+        }
     }
 
     validateFields() {
@@ -241,6 +269,11 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
             missingFields.push("Policy Bound Date");
             this.showErrorMessage("policyBoundDate", "Policy Bound Date is required");
         }
+        if (!this.policyData.policyNumber) {
+            isValid = false;
+            missingFields.push("Policy Number");
+            this.showErrorMessage("policyNumber", "Policy Number is required");
+        }
         if (!this.policyData.premium) {
             isValid = false;
             missingFields.push("Premium");
@@ -255,6 +288,12 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
             missingFields.push("Carrier");
             this.showErrorMessage("carrier", "Carrier is required");
         }
+        
+        // Check for duplicate policy - error should already be shown inline in the field
+        if (this.hasDuplicatePolicy && this.duplicatePolicy) {
+            isValid = false;
+        }
+        
         if (!isValid) {
             console.error('Policy form validation failed. Missing fields:', missingFields);
         }
@@ -280,7 +319,7 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         const inputField = this.template.querySelector(`[data-id="${field}"]`);
         if (inputField) {
             inputField.setCustomValidity('');
-            inputField.reportValidity();
+            // Don't call reportValidity() here to prevent premature validation
         }
     }
 
@@ -295,11 +334,48 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         }
     }
 
+    // Method to check if a field is prefilled
+    isFieldPrefilled(fieldName) {
+        return this.prefilledFields.has(fieldName);
+    }
+
+
+    // Getter methods for CSS classes
+    get policyCoverageTypeClass() {
+        return this.isFieldPrefilled('policyCoverageType') ? 'prefilled-field' : '';
+    }
+
+    get policyNumberClass() {
+        return this.isFieldPrefilled('policyNumber') ? 'prefilled-field' : '';
+    }
+
+    get carrierClass() {
+        return this.isFieldPrefilled('carrier') ? 'prefilled-field' : '';
+    }
+
+    get effectiveDateClass() {
+        return this.isFieldPrefilled('effectiveDate') ? 'prefilled-field' : '';
+    }
+
+    get expirationDateClass() {
+        return this.isFieldPrefilled('expirationDate') ? 'prefilled-field' : '';
+    }
+
+    get policyBoundDateClass() {
+        return this.isFieldPrefilled('policyBoundDate') ? 'prefilled-field' : '';
+    }
+
+    get premiumClass() {
+        return this.isFieldPrefilled('premium') ? 'prefilled-field' : '';
+    }
+
     // Method to prefill policy fields from selected policy
     @api
     prefillPolicyFields(policy) {
         if (!policy) return;
         
+        // Clear previous prefilled fields
+        this.prefilledFields.clear();
         
         // Format dates for input fields
         const formatDate = (dateString) => {
@@ -321,14 +397,40 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
             agencyCode: policy.VRNA__Agency_Code__c || this.policyData.agencyCode
         };
         
+        // Track which fields were prefilled
+        if (policy.VRNA__Policy_Type__c) this.prefilledFields.add('policyCoverageType');
+        if (policy.VRNA__Policy_Number__c) this.prefilledFields.add('policyNumber');
+        if (policy.VRNA__Issuing_Carrier__c) this.prefilledFields.add('carrier');
+        if (policy.VRNA__Effective_Date__c) this.prefilledFields.add('effectiveDate');
+        if (policy.VRNA__Expiration_Date__c) this.prefilledFields.add('expirationDate');
+        if (policy.Date_Bound__c) this.prefilledFields.add('policyBoundDate');
+        if (policy.VRNA__Initial_Premium_Amount__c) this.prefilledFields.add('premium');
+        
         // Force re-render
         this.policyData = { ...this.policyData };
+        
+        // Check for duplicates when policy data is prefilled
+        if (policy.VRNA__Policy_Number__c && policy.VRNA__Effective_Date__c && 
+            policy.VRNA__Issuing_Carrier__c && policy.VRNA__Policy_Type__c) {
+            // Clear any existing duplicate state first
+            this.clearDuplicatePolicyState();
+            this.clearFieldError('policyNumber');
+            
+            // Trigger duplicate check for prefilled policy data
+            this.debounceDuplicateCheck();
+        }
+        
+        
+        // Prefilled fields will be highlighted via CSS classes
         
     }
 
     // Method to clear policy fields when policy is deselected
     @api
     clearPolicyFields() {
+        
+        // Clear prefilled fields tracking to remove highlighting
+        this.prefilledFields.clear();
         
         // Clear all policy fields
         this.policyData = {
@@ -345,8 +447,65 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         // Reset carrier field UI
         this.forceResetCarrierField();
         
+        // Clear duplicate policy state
+        this.hasDuplicatePolicy = false;
+        this.duplicatePolicy = null;
+        this.clearFieldError('policyNumber');
+        
         // Force re-render
         this.policyData = { ...this.policyData };
         
+    }
+
+    // Debounce duplicate checking to avoid excessive API calls
+    debounceDuplicateCheck() {
+        clearTimeout(this.duplicateCheckTimeout);
+        this.duplicateCheckTimeout = setTimeout(() => {
+            this.checkForDuplicatePolicy();
+        }, 500); // Wait 500ms after user stops typing
+    }
+
+    shouldCheckDuplicate() {
+        return this.policyData.policyNumber && this.policyData.effectiveDate && 
+               this.policyData.carrier && this.policyData.policyCoverageType;
+    }
+
+    async checkForDuplicatePolicy() {
+        if (this.isCheckingDuplicate || !this.shouldCheckDuplicate()) return;
+        
+        this.isCheckingDuplicate = true;
+        try {
+            const result = await checkDuplicatePolicy({
+                policyNumber: this.policyData.policyNumber,
+                effectiveDate: this.policyData.effectiveDate,
+                carrierId: this.policyData.carrier,
+                policyType: this.policyData.policyCoverageType
+            });
+            
+            this.hasDuplicatePolicy = result.hasDuplicate;
+            this.duplicatePolicy = result.duplicatePolicy;
+            
+            // Show error directly in the policy number field if duplicate found
+            if (this.hasDuplicatePolicy && this.duplicatePolicy) {
+                this.showErrorMessage('policyNumber', 'Policy number already exists');
+            } else {
+                // Clear any existing error if no duplicate found
+                this.clearFieldError('policyNumber');
+            }
+            
+        } catch (error) {
+            console.error('Error checking for duplicate policy:', error);
+            this.hasDuplicatePolicy = false;
+            this.duplicatePolicy = null;
+            
+        } finally {
+            this.isCheckingDuplicate = false;
+        }
+    }
+
+    // Method to clear duplicate policy state
+    clearDuplicatePolicyState() {
+        this.hasDuplicatePolicy = false;
+        this.duplicatePolicy = null;
     }
 }

@@ -219,7 +219,13 @@
         font-size: 1.1rem;
     }
     
-    .upload-subtitle {
-        font-size: 0.85rem;
-    }
-} 
+     .upload-subtitle {
+         font-size: 0.85rem;
+     }
+ }
+
+.upload-instructions {
+    text-align: left;
+    font-family: 'Salesforce Sans', Arial, sans-serif;
+    margin: 16px 0;
+}
