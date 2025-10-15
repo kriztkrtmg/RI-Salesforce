@@ -133,6 +133,7 @@ public with sharing class RI_CompanySearchQueryBuilder {
             'Carrier__r.Name,' +
             'Carrier__r.Carrier_Short_Name__c,' +
             'Carrier__r.Carrier_Portal_URL__c,' +
+            'Carrier__r.VRNA__Company_Logo_URL__c,' +
             'Carrier__r.Mailing_Address__c,' +
             'Carrier__r.Mailing_Address_Overnight__c,' +
             'Carrier__r.VRNA__NAIC__c,' +

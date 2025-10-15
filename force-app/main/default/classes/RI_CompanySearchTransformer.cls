@@ -91,6 +91,7 @@ public with sharing class RI_CompanySearchTransformer {
         company.companyName = carrier.Name;
         company.companyShortName = carrier.Carrier_Short_Name__c;
         company.companyUrl = carrier.Carrier_Portal_URL__c;
+        company.companyLogoUrl = carrier.VRNA__Company_Logo_URL__c;
         company.naicCode = carrier.VRNA__NAIC__c;
         company.naicGroupCode = carrier.NAIC_Group_Code__c;
         company.companyType = carrier.VRNA__MGA_Broker_Checkbox__c ? 'MGA' : 'Carrier';

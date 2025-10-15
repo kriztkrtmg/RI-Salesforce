@@ -41,7 +41,8 @@ private class RI_CompanySearchTransformer_TEST {
     static void testTransformRecordsSingleRecord() {
         List<Carrier_Attribute__c> records = [
             SELECT Id, Carrier__c, Carrier__r.Name, Carrier__r.Carrier_Short_Name__c,
-                   Carrier__r.Carrier_Portal_URL__c, Carrier__r.Mailing_Address__c,
+                   Carrier__r.Carrier_Portal_URL__c, Carrier__r.VRNA__Company_Logo_URL__c,
+                   Carrier__r.Mailing_Address__c,
                    Carrier__r.VRNA__NAIC__c, Carrier__r.NAIC_Group_Code__c,
                    Carrier__r.VRNA__MGA_Broker_Checkbox__c, Carrier__r.Internal_Contact_Detail__c,
                    Carrier__r.Appointment_Requirements__c, Carrier__r.Appointment_Timeline__c,
@@ -125,7 +126,8 @@ private class RI_CompanySearchTransformer_TEST {
         
         List<Carrier_Attribute__c> records = [
             SELECT Id, Carrier__c, Carrier__r.Name, Carrier__r.Carrier_Short_Name__c,
-                   Carrier__r.Carrier_Portal_URL__c, Carrier__r.Mailing_Address__c,
+                   Carrier__r.Carrier_Portal_URL__c, Carrier__r.VRNA__Company_Logo_URL__c,
+                   Carrier__r.Mailing_Address__c,
                    Carrier__r.VRNA__NAIC__c, Carrier__r.NAIC_Group_Code__c,
                    Carrier__r.VRNA__MGA_Broker_Checkbox__c, Carrier__r.Internal_Contact_Detail__c,
                    Carrier__r.Commission_Percentage__c,
