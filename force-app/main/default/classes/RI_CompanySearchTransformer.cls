@@ -122,8 +122,8 @@ public with sharing class RI_CompanySearchTransformer {
         // Store the full HTML
         company.commissionsHtml = commissionHtml;
         
-        // Extract image URLs from img tags
-        Pattern imgPattern = Pattern.compile('<img[^>]+src=["\']([^"\']+)["\'][^>]*>', Pattern.CASE_INSENSITIVE);
+        // Extract image URLs from img tags (using (?i) for case-insensitive)
+        Pattern imgPattern = Pattern.compile('(?i)<img[^>]+src=["\']([^"\']+)["\'][^>]*>');
         Matcher imgMatcher = imgPattern.matcher(commissionHtml);
         
         while (imgMatcher.find()) {
