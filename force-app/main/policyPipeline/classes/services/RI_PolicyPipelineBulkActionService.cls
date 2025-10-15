@@ -7,7 +7,7 @@
  **/
 
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ApexSOQLInjection')
-public with sharing class RI_PolicyPipelineBulkActionService {
+public without sharing class RI_PolicyPipelineBulkActionService {
     private static final String OWNER_ID = UserInfo.getUserId();
     private static final String TASK_TYPE = 'Prospect Follow-up';
     private static final String FOLLOW_UP_RECORD_TYPE_ID = RI_Utils.getRecordTypeIdByDevName('Task', 'Follow_Up');

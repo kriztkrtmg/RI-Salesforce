@@ -176,6 +176,38 @@
                     </div>
                 </div>
             </c-sliding-modal>
+
+            <!-- Remarket Modal -->
+            <c-sliding-modal
+                is-open={modals.remarket}
+                onclosemodal={handleCloseRemarketModal}
+                size="large"
+            >
+                <div
+                    class="slds-modal__content slds-p-around_large"
+                    style="padding: 25px; max-height: 80vh; overflow-y: auto"
+                >
+                    <!-- Header Section -->
+                    <div class="slds-text-align_center slds-m-bottom_medium">
+                        <h2 class="slds-text-heading_large slds-text-color_default">
+                            Remarket Policy
+                        </h2>
+                        <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                            Create a remarketing shell for this non-renewed policy
+                        </p>
+                    </div>
+
+                    <!-- Card Wrapper for Inner Component -->
+                    <div class="slds-card slds-p-around_large slds-m-top_medium">
+                        <c-ri-_-remarket-action
+                            record-id={rowId}
+                            is-modal-context="true"
+                            onclose={handleCloseRemarketModal}
+                            onrefreshview={handleCloseRemarketModal}
+                        ></c-ri-_-remarket-action>
+                    </div>
+                </div>
+            </c-sliding-modal>
         </div>
     </div>
 </template>

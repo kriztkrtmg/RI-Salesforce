@@ -83,6 +83,13 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
                 color: tagColors['Late'],
                 count: tagCounts['Late'] || 0
             },
+            {
+                label: 'Recently Sold',
+                value: 'Recently Sold',
+                category: 'Tag',
+                color: tagColors['Recently Sold'],
+                count: tagCounts['Recently Sold'] || 0
+            },
             // Status Filters
             {
                 label: 'Pre-Qualification',

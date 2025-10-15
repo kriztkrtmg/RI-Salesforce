@@ -111,6 +111,40 @@ SCAN_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\.(cls|trigger|a
 DEPLOY_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html|email|auradoc|design|asset|json|png|md)$' | tr '\n' ' ')
 TEST_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\.(cls|trigger|apex)$' | tr '\n' ' ')
 
+# Add companion metadata files for Salesforce components
+add_companion_files() {
+    local files="$1"
+    local result="$files"
+
+    # For each file, check if it has a companion metadata file
+    for file in $files; do
+        if [[ "$file" =~ \.(email|cmp|page|component|dashboard|report|layout|tab|theme|lwc)$ ]]; then
+            # Get just the filename without extension
+            local file_name="$(basename "$file")"
+            local base_name="${file_name%.*}"
+            local extension="${file_name##*.}"
+            local dir_name="$(dirname "$file")"
+
+            # Check for common metadata patterns
+            for pattern in ".${extension}-meta.xml" ".xml" "-meta.json"; do
+                local meta_file="${dir_name}/${base_name}${pattern}"
+                if [ -f "$meta_file" ]; then
+                    # Add to result if not already present
+                    if ! echo "$result" | grep -q "$meta_file"; then
+                        result="$result $meta_file"
+                        log_info "Added companion file: $meta_file" >&2
+                    fi
+                fi
+            done
+        fi
+    done
+
+    echo "$result"
+}
+
+# Enhance deploy files with companion metadata
+DEPLOY_FILES=$(add_companion_files "$DEPLOY_FILES")
+
 # Write files to manifest directory
 echo "$SCAN_FILES" > manifest/changed-files-scan.txt
 echo "$DEPLOY_FILES" > manifest/changed-files-deploy.txt

@@ -196,6 +196,11 @@
         <label>NATIONALGENERAL</label>
     </customValue>
     <customValue>
+        <fullName>NATIONALGENERAL360</fullName>
+        <default>false</default>
+        <label>NATIONALGENERAL360</label>
+    </customValue>
+    <customValue>
         <fullName>NATIONALSECURITY</fullName>
         <default>false</default>
         <label>NATIONALSECURITY</label>
