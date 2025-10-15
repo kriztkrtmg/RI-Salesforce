@@ -118,6 +118,15 @@ public with sharing class RI_CompanySearchTransformer {
             company.mailingAddress.zip = carrier.Mailing_Address__c.getPostalCode();
             company.mailingAddress.country = carrier.Mailing_Address__c.getCountry();
         }
+        
+        // Map overnight mailing address
+        if (carrier.Mailing_Address_Overnight__c != null) {
+            company.overnightAddress.street = carrier.Mailing_Address_Overnight__c.getStreet();
+            company.overnightAddress.city = carrier.Mailing_Address_Overnight__c.getCity();
+            company.overnightAddress.state = carrier.Mailing_Address_Overnight__c.getState();
+            company.overnightAddress.zip = carrier.Mailing_Address_Overnight__c.getPostalCode();
+            company.overnightAddress.country = carrier.Mailing_Address_Overnight__c.getCountry();
+        }
     }
     
     /**

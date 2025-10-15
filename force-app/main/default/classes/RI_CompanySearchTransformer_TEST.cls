@@ -42,7 +42,7 @@ private class RI_CompanySearchTransformer_TEST {
         List<Carrier_Attribute__c> records = [
             SELECT Id, Carrier__c, Carrier__r.Name, Carrier__r.Carrier_Short_Name__c,
                    Carrier__r.Carrier_Portal_URL__c, Carrier__r.VRNA__Company_Logo_URL__c,
-                   Carrier__r.Mailing_Address__c,
+                   Carrier__r.Mailing_Address__c, Carrier__r.Mailing_Address_Overnight__c,
                    Carrier__r.VRNA__NAIC__c, Carrier__r.NAIC_Group_Code__c,
                    Carrier__r.VRNA__MGA_Broker_Checkbox__c, Carrier__r.Internal_Contact_Detail__c,
                    Carrier__r.Appointment_Requirements__c, Carrier__r.Appointment_Timeline__c,
@@ -79,6 +79,10 @@ private class RI_CompanySearchTransformer_TEST {
         System.assertEquals('claims@lemonade.com', company.contacts.claims, 'Claims contact should match');
         System.assertEquals('underwriting@lemonade.com', company.contacts.underwriting, 'Underwriting contact should match');
         System.assertEquals('555-1234', company.contacts.fax, 'Fax should match');
+        
+        // Verify addresses
+        System.assertNotEquals(null, company.mailingAddress, 'Mailing address should not be null');
+        System.assertNotEquals(null, company.overnightAddress, 'Overnight address should not be null');
         
         // Verify carrier attributes
         System.assertNotEquals(null, company.carrierAttributes, 'Carrier attributes should not be null');
@@ -127,7 +131,7 @@ private class RI_CompanySearchTransformer_TEST {
         List<Carrier_Attribute__c> records = [
             SELECT Id, Carrier__c, Carrier__r.Name, Carrier__r.Carrier_Short_Name__c,
                    Carrier__r.Carrier_Portal_URL__c, Carrier__r.VRNA__Company_Logo_URL__c,
-                   Carrier__r.Mailing_Address__c,
+                   Carrier__r.Mailing_Address__c, Carrier__r.Mailing_Address_Overnight__c,
                    Carrier__r.VRNA__NAIC__c, Carrier__r.NAIC_Group_Code__c,
                    Carrier__r.VRNA__MGA_Broker_Checkbox__c, Carrier__r.Internal_Contact_Detail__c,
                    Carrier__r.Commission_Percentage__c,

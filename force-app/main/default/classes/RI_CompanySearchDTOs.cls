@@ -55,6 +55,7 @@ public with sharing class RI_CompanySearchDTOs {
         public String amBestRating;
         public ContactInformation contacts;
         public MailingAddress mailingAddress;
+        public OvernightAddress overnightAddress;
         public List<CarrierAttribute> carrierAttributes;
         
         /**
@@ -62,6 +63,7 @@ public with sharing class RI_CompanySearchDTOs {
          */
         public CompanySearchResponse() {
             this.mailingAddress = new MailingAddress();
+            this.overnightAddress = new OvernightAddress();
             this.carrierAttributes = new List<CarrierAttribute>();
             this.commissionImages = new List<String>();
             this.contacts = new ContactInformation();
@@ -88,7 +90,18 @@ public with sharing class RI_CompanySearchDTOs {
         public String zip;
         public String zip4;
         public String country;
-        
+    }
+    
+    /**
+     * @description Overnight mailing address for a company
+     */
+    public class OvernightAddress {
+        public String street;
+        public String city;
+        public String state;
+        public String zip;
+        public String zip4;
+        public String country;
     }
     
     /**
