@@ -47,7 +47,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Agency_Height_Appointment_Status__c</field>
+                <field>Agency_Height_Appointment__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
