@@ -108,8 +108,12 @@ public with sharing class RI_VehicleScheduleCreationHelper {
         schedule.VRNA__Body_Type__c = getStringValue(vehicle.get('body'));
         schedule.VRNA__V_I_N__c = getStringValue(vehicle.get('vin'));
         schedule.VRNA__Cost_New__c = getDecimalValue(vehicle.get('costNew'));
-        // Automatically set Work/School checkboxes based on mileage
+
+        // Store the actual mileage value
         Decimal mileage = getDecimalValue(vehicle.get('mileage'));
+        schedule.Vehicle_Mileage__c = mileage;
+
+        // Automatically set Work/School checkboxes based on mileage
         if (mileage != null) {
             if (mileage < 15) {
                 // "Work/School less than 15 Miles" checkbox

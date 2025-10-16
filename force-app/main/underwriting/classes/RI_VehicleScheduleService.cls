@@ -43,7 +43,8 @@ public with sharing class RI_VehicleScheduleService {
                 VRNA__Body_Type__c,
                 VRNA__Cost_New__c,
                 VRNA__X15_Miles__c,
-                VRNA__X15_Miles2__c
+                VRNA__X15_Miles2__c,
+                Vehicle_Mileage__c
             FROM VRNA__Schedule__c
             WHERE VRNA__Policy__c = :policyId AND RecordTypeId = :vehicleRecordTypeId
             ORDER BY CreatedDate ASC
@@ -83,8 +84,8 @@ public with sharing class RI_VehicleScheduleService {
         vehicle.put('costNew', getStringValue(schedule.VRNA__Cost_New__c));
         vehicle.put('x15Miles', schedule.VRNA__X15_Miles__c);
         vehicle.put('x15Miles2', schedule.VRNA__X15_Miles2__c);
-        // Add mileage field for LWC compatibility - return empty string since we don't store actual mileage
-        vehicle.put('mileage', '');
+        // Add mileage field for LWC compatibility - return actual mileage value
+        vehicle.put('mileage', schedule.Vehicle_Mileage__c != null ? String.valueOf(schedule.Vehicle_Mileage__c) : '');
         vehicle.put('displayName', buildVehicleDisplayName(schedule));
         return vehicle;
     }
