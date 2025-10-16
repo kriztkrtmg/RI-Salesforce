@@ -739,13 +739,6 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
-            <conditions>
-                <leftValueReference>Check_Existing_Account.Type</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <stringValue>Customer</stringValue>
-                </rightValue>
-            </conditions>
             <connector>
                 <targetReference>Use_Existing_Account_Assignment</targetReference>
             </connector>
@@ -802,7 +795,7 @@
             <label>Edit Existing</label>
         </rules>
     </decisions>
-    <description>Removed the field Expiration date from the Screen flow and Mapping of it on the policy object, Effective date is made optional.</description>
+    <description>Handling duplicate Account and Policy creation and letting the user decide to edit the existing policy or create a new one.</description>
     <dynamicChoiceSets>
         <name>QCF_learn_about_us_source</name>
         <dataType>Picklist</dataType>
@@ -935,6 +928,16 @@ IF(
         <name>varBranding</name>
         <dataType>String</dataType>
         <expression>IF(ISBLANK({!varAccountRecord.Id}), &quot;Create CL Account and Policy&quot;, &quot;Create CL Policy&quot;)</expression>
+    </formulas>
+    <formulas>
+        <name>EffectiveDateText</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Check_Existing_Policy.VRNA__Effective_Date__c}), &quot;without an effective date&quot;, &quot;with an effective date of &quot; &amp; TEXT({!Check_Existing_Policy.VRNA__Effective_Date__c}))</expression>
+    </formulas>
+    <formulas>
+        <name>PremiumText</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Check_Existing_Policy.VRNA__Target_Premium__c}), &quot;&quot;, &quot;and a premium of $&quot; &amp; TEXT({!Check_Existing_Policy.VRNA__Target_Premium__c}))</expression>
     </formulas>
     <interviewLabel>Veruna Commercial Track {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Quick Create Flow - Commercial</label>
@@ -1880,7 +1883,7 @@ IF(
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>VRNA__Policy__c</object>
-        <sortField>CreatedDate</sortField>
+        <sortField>LastModifiedDate</sortField>
         <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
@@ -2188,55 +2191,10 @@ IF(
         </connector>
         <fields>
             <name>Warning_Header</name>
-            <fieldText>&lt;strong style="color: #ff6b6b; font-size: 18px;"&gt;⚠️ Similar Policy Found&lt;/strong&gt;
-We found an existing policy similar to the one you are trying to create for this account. Please review the comparison below:</fieldText>
+            <fieldText>&lt;p&gt;&lt;strong style=&quot;font-size: 18px; color: rgb(255, 107, 107);&quot;&gt;⚠️ &lt;/strong&gt;&lt;strong style=&quot;font-size: 18px; color: rgb(255, 0, 13);&quot;&gt;Similar Policy Found&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;We found an existing &lt;strong&gt;&lt;em&gt;{!varPolicyRecord.VRNA__Policy_Type__c}&lt;/em&gt; &lt;/strong&gt;policy similar to the one you are trying to create {!EffectiveDateText} {!PremiumText} in the &lt;strong&gt;&lt;em&gt;{!Check_Existing_Policy.VRNA__Status__c}&lt;/em&gt; &lt;/strong&gt;stage for this account.&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
-        <fields>
-            <name>Comparison_Table</name>
-            <fieldText>&lt;table style="width: 100%; border-collapse: collapse; margin: 20px 0;"&gt;
-  &lt;thead&gt;
-    &lt;tr style="background-color: #f8f9fa;"&gt;
-      &lt;th style="border: 1px solid #dee2e6; padding: 12px; text-align: left; font-weight: bold;"&gt;Details&lt;/th&gt;
-      &lt;th style="border: 1px solid #dee2e6; padding: 12px; text-align: left; font-weight: bold; background-color: #e3f2fd;"&gt;New Values&lt;/th&gt;
-      &lt;th style="border: 1px solid #dee2e6; padding: 12px; text-align: left; font-weight: bold; background-color: #fff3cd;"&gt;Existing Policy&lt;/th&gt;
-    &lt;/tr&gt;
-  &lt;/thead&gt;
-  &lt;tbody&gt;
-    &lt;tr&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; font-weight: 500;"&gt;Policy Type&lt;/td&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; background-color: #f0f8ff;"&gt;{!varPolicyRecord.VRNA__Policy_Type__c}&lt;/td&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; background-color: #fffbf0;"&gt;{!Check_Existing_Policy.VRNA__Policy_Type__c}&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; font-weight: 500;"&gt;Carrier&lt;/td&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; background-color: #f0f8ff;"&gt;{!QF_Current_Carrier}&lt;/td&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; background-color: #fffbf0;"&gt;{!Check_Existing_Policy.VRNA__Incumbent_Carrier__c}&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; font-weight: 500;"&gt;Effective Date&lt;/td&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; background-color: #f0f8ff;"&gt;{!QF_Effective_Date}&lt;/td&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; background-color: #fffbf0;"&gt;{!Check_Existing_Policy.VRNA__Effective_Date__c}&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; font-weight: 500;"&gt;Current Premium&lt;/td&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; background-color: #f0f8ff;"&gt;{!QF_Current_Premium_If_Monoline}&lt;/td&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; background-color: #fffbf0;"&gt;{!Check_Existing_Policy.VRNA__Target_Premium__c}&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; font-weight: 500;"&gt;Status&lt;/td&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; background-color: #f0f8ff;"&gt;Pre-Qualification (New)&lt;/td&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; background-color: #fffbf0;"&gt;{!Check_Existing_Policy.VRNA__Status__c}&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; font-weight: 500;"&gt;Created Date&lt;/td&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; background-color: #f0f8ff;"&gt;-&lt;/td&gt;
-      &lt;td style="border: 1px solid #dee2e6; padding: 10px; background-color: #fffbf0;"&gt;{!Check_Existing_Policy.CreatedDate}&lt;/td&gt;
-    &lt;/tr&gt;
-  &lt;/tbody&gt;
-&lt;/table&gt;</fieldText>
-            <fieldType>DisplayText</fieldType>
-        </fields>
+
         <fields>
             <name>User_Action_Choice</name>
             <choiceReferences>Edit_Selected_Policy</choiceReferences>
@@ -2248,7 +2206,7 @@ We found an existing policy similar to the one you are trying to create for this
             <isRequired>true</isRequired>
         </fields>
         <showFooter>true</showFooter>
-        <showHeader>true</showHeader>
+        <showHeader>false</showHeader>
     </screens>
     <screens>
         <description>Display error occurred for commercial flow</description>
