@@ -124,7 +124,7 @@ public with sharing class RI_DriverScheduleCreationHelper {
         String lastName = getStringValue(driver.get('lastName'));
 
         if (String.isNotBlank(lastName) && String.isNotBlank(firstName)) {
-            return lastName + ', ' + firstName;
+            return firstName + ' ' + lastName;
         } else if (String.isNotBlank(lastName)) {
             return lastName;
         } else if (String.isNotBlank(firstName)) {

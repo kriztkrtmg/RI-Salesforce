@@ -93,12 +93,7 @@ public with sharing class RI_DriverScheduleService {
      * @return Driver display name string.
      */
     private static String buildDriverDisplayName(VRNA__Schedule__c schedule) {
-        // If VRNA__Full_Name__c exists, use it
-        if (String.isNotBlank(schedule.VRNA__Full_Name__c)) {
-            return schedule.VRNA__Full_Name__c;
-        }
-
-        // Build from first and last name
+        // Build from first and last name (ignore VRNA__Full_Name__c to ensure consistent formatting)
         String firstName = getStringValue(schedule.VRNA__First_Name__c);
         String lastName = getStringValue(schedule.VRNA__Last_Name__c);
 
@@ -108,6 +103,11 @@ public with sharing class RI_DriverScheduleService {
             return lastName;
         } else if (String.isNotBlank(firstName)) {
             return firstName;
+        }
+
+        // Fallback to VRNA__Full_Name__c if individual names are not available
+        if (String.isNotBlank(schedule.VRNA__Full_Name__c)) {
+            return schedule.VRNA__Full_Name__c;
         }
 
         return 'Driver ID: ' + schedule.Id;

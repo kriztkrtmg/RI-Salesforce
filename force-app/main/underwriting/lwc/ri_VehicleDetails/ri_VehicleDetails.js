@@ -1,6 +1,12 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
+const VIN_LENGTH = 17;
+const DEFAULT_DELAY = 200;
+const NUMERIC_FIELD_DELAY = 1500;
+const INCREMENT_BY_ONE = 1;
+const MIN_NUMERIC_VALUE = 1;
+
 export default class Ri_VehicleDetails extends LightningElement {
     @api recordId;
     @api completedVehicleIds = new Set();
@@ -62,30 +68,29 @@ export default class Ri_VehicleDetails extends LightningElement {
     }
 
     addVehicle() {
-        this.vehicleCounter++;
+        this.vehicleCounter += INCREMENT_BY_ONE;
         const newVehicle = {
-            id: this.vehicleCounter,
-            displayNumber: this.vehicles.length + 1,
-            vehicleEntryMethod: '',
-            year: '',
-            make: '',
-            model: '',
             body: '',
-            vin: '',
-            costNew: '',
-            mileage: '',
-            showYearMakeModelFields: false,
-            showVinField: false,
-            errors: {},
-            // Initialize variant properties
-            vehicleEntryMethodVariant: '',
-            yearVariant: '',
-            makeVariant: '',
-            modelVariant: '',
             bodyVariant: '',
-            vinVariant: '',
+            costNew: '',
             costNewVariant: '',
-            mileageVariant: ''
+            displayNumber: this.vehicles.length + INCREMENT_BY_ONE,
+            errors: {},
+            id: this.vehicleCounter,
+            make: '',
+            makeVariant: '',
+            mileage: '',
+            mileageVariant: '',
+            model: '',
+            modelVariant: '',
+            showVinField: false,
+            showYearMakeModelFields: false,
+            vehicleEntryMethod: '',
+            vehicleEntryMethodVariant: '',
+            vin: '',
+            vinVariant: '',
+            year: '',
+            yearVariant: ''
         };
         this.vehicles = [...this.vehicles, newVehicle];
         this.dispatchVehicleDataChange();
@@ -116,10 +121,16 @@ export default class Ri_VehicleDetails extends LightningElement {
 
         this.vehicles = this.vehicles.map(vehicle => {
             if (vehicle.id === vehicleId) {
-                const updatedVehicle = { ...vehicle, [field]: value };
+                // Prevent values less than 1 for numeric fields
+                let processedValue = value;
+                if ((field === 'costNew' || field === 'mileage') && value && parseFloat(value) < MIN_NUMERIC_VALUE) {
+                    processedValue = MIN_NUMERIC_VALUE.toString();
+                }
+                
+                const updatedVehicle = { ...vehicle, [field]: processedValue };
                 
                 // Clear error for this field when user provides a valid value
-                if (updatedVehicle.errors && updatedVehicle.errors[field] && value && value.toString().trim() !== '') {
+                if (updatedVehicle.errors && updatedVehicle.errors[field] && processedValue && processedValue.toString().trim() !== '') {
                     // Only clear if the field is now valid based on its type
                     let shouldClear = false;
                     if (field === 'vehicleEntryMethod' && value) {
@@ -132,11 +143,11 @@ export default class Ri_VehicleDetails extends LightningElement {
                         shouldClear = true;
                     } else if (field === 'body' && value) {
                         shouldClear = true;
-                    } else if (field === 'vin' && value && value.length === 17) {
+                    } else if (field === 'vin' && value && value.length === VIN_LENGTH) {
                         shouldClear = true;
-                    } else if (field === 'costNew' && value && parseFloat(value) > 0) {
+                    } else if (field === 'costNew' && processedValue && parseFloat(processedValue) >= MIN_NUMERIC_VALUE) {
                         shouldClear = true;
-                    } else if (field === 'mileage' && value && parseFloat(value) > 0) {
+                    } else if (field === 'mileage' && processedValue && parseFloat(processedValue) >= MIN_NUMERIC_VALUE) {
                         shouldClear = true;
                     }
                     
@@ -371,7 +382,7 @@ export default class Ri_VehicleDetails extends LightningElement {
                     if (!vehicle.vin) {
                         errors.vin = 'VIN is required';
                         isValid = false;
-                    } else if (vehicle.vin.length !== 17) {
+                    } else if (vehicle.vin.length !== VIN_LENGTH) {
                         errors.vin = 'VIN must be 17 characters';
                         isValid = false;
                     }
@@ -381,9 +392,15 @@ export default class Ri_VehicleDetails extends LightningElement {
                 if (!vehicle.costNew) {
                     errors.costNew = 'Cost New is required';
                     isValid = false;
+                } else if (parseFloat(vehicle.costNew) < MIN_NUMERIC_VALUE) {
+                    errors.costNew = 'Cost New must be greater than 0';
+                    isValid = false;
                 }
                 if (!vehicle.mileage) {
                     errors.mileage = 'Mileage is required';
+                    isValid = false;
+                } else if (parseFloat(vehicle.mileage) < MIN_NUMERIC_VALUE) {
+                    errors.mileage = 'Mileage must be greater than 0';
                     isValid = false;
                 }
             }
@@ -424,7 +441,7 @@ export default class Ri_VehicleDetails extends LightningElement {
 
 
     showToast(title, message, variant) {
-        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+        this.dispatchEvent(new ShowToastEvent({ message, title, variant }));
     }
 
     dispatchVehicleDataChange(fieldName = null) {
@@ -434,16 +451,16 @@ export default class Ri_VehicleDetails extends LightningElement {
         }
         
         // Use longer delay for numeric fields that can cause premature table creation
-        let delay = 500; // Default delay
+        let delay = DEFAULT_DELAY; // Default delay
         if (fieldName === 'mileage' || fieldName === 'costNew') {
-            delay = 1500; // Longer delay for numeric fields
+            delay = NUMERIC_FIELD_DELAY; // Longer delay for numeric fields
         }
         
         // Debounce the data change event to prevent table updates on every keystroke
         this.dataChangeTimeout = setTimeout(() => {
             const event = new CustomEvent('vehicledatachange', {
-                detail: this.vehicles,
-                bubbles: true
+                bubbles: true,
+                detail: this.vehicles
             });
             this.dispatchEvent(event);
         }, delay);
@@ -519,7 +536,7 @@ export default class Ri_VehicleDetails extends LightningElement {
                 isValid = false;
             }
             // VIN is optional for Year/Make/Model, but if provided, must be 17 characters
-            if (vehicle.vin && vehicle.vin.length !== 17) {
+            if (vehicle.vin && vehicle.vin.length !== VIN_LENGTH) {
                 errors.vin = 'VIN must be 17 characters if provided';
                 isValid = false;
             }
@@ -527,7 +544,7 @@ export default class Ri_VehicleDetails extends LightningElement {
             if (!vehicle.vin) {
                 errors.vin = 'VIN is required';
                 isValid = false;
-            } else if (vehicle.vin.length !== 17) {
+            } else if (vehicle.vin.length !== VIN_LENGTH) {
                 errors.vin = 'VIN must be 17 characters';
                 isValid = false;
             }
@@ -537,9 +554,15 @@ export default class Ri_VehicleDetails extends LightningElement {
         if (!vehicle.costNew) {
             errors.costNew = 'Cost New is required';
             isValid = false;
+        } else if (parseFloat(vehicle.costNew) < MIN_NUMERIC_VALUE) {
+            errors.costNew = 'Cost New must be greater than 0';
+            isValid = false;
         }
         if (!vehicle.mileage) {
             errors.mileage = 'Mileage is required';
+            isValid = false;
+        } else if (parseFloat(vehicle.mileage) < MIN_NUMERIC_VALUE) {
+            errors.mileage = 'Mileage must be greater than 0';
             isValid = false;
         }
 

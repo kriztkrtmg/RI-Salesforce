@@ -1,11 +1,11 @@
-import { LightningElement, api, wire, track } from 'lwc';
+import { LightningElement, api, track, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
-import getVehicleSchedules from '@salesforce/apex/RI_VehicleScheduleService.getVehicleSchedulesForPolicyLWC';
 import getDriverSchedules from '@salesforce/apex/RI_DriverScheduleService.getDriverSchedulesForPolicyLWC';
-import getPremisesSchedules from '@salesforce/apex/RI_RiskLocationService.getSchedulesForPolicyLWC';
-import getVehicleRecordTypeId from '@salesforce/apex/RI_VehicleScheduleService.getVehicleRecordTypeIdForLWC';
 import getDriverRecordTypeId from '@salesforce/apex/RI_DriverScheduleService.getDriverRecordTypeIdForLWC';
+import getPremisesSchedules from '@salesforce/apex/RI_RiskLocationService.getSchedulesForPolicyLWC';
 import getPremisesRecordTypeId from '@salesforce/apex/RI_RiskLocationService.getPremisesRecordTypeIdForLWC';
+import getVehicleSchedules from '@salesforce/apex/RI_VehicleScheduleService.getVehicleSchedulesForPolicyLWC';
+import getVehicleRecordTypeId from '@salesforce/apex/RI_VehicleScheduleService.getVehicleRecordTypeIdForLWC';
 
 export default class RiSchedulesDisplay extends LightningElement {
     @api recordId;
@@ -20,8 +20,8 @@ export default class RiSchedulesDisplay extends LightningElement {
     @track activeSections = ['vehicles', 'drivers', 'premises'];
 
     @wire(getRecord, { 
-        recordId: '$recordId', 
-        fields: ['Underwriting_Submission__c.Policy__c'] 
+        fields: ['Underwriting_Submission__c.Policy__c'],
+        recordId: '$recordId'
     })
     wiredUnderwritingSubmission({ error, data }) {
         if (data) {
@@ -35,44 +35,44 @@ export default class RiSchedulesDisplay extends LightningElement {
 
     // Vehicle table columns
     vehicleColumns = [
-        { label: 'Year', fieldName: 'year', type: 'text' },
-        { label: 'Make', fieldName: 'make', type: 'text' },
-        { label: 'Model', fieldName: 'model', type: 'text' },
-        { label: 'VIN', fieldName: 'vin', type: 'text' },
-        { label: 'Cost New', fieldName: 'costNew', type: 'currency', typeAttributes: { currencyCode: 'USD' } },
-        { label: 'Mileage', fieldName: 'mileage', type: 'number' }
+        { fieldName: 'year', label: 'Year', type: 'text' },
+        { fieldName: 'make', label: 'Make', type: 'text' },
+        { fieldName: 'model', label: 'Model', type: 'text' },
+        { fieldName: 'vin', label: 'VIN', type: 'text' },
+        { fieldName: 'costNew', label: 'Cost New', type: 'currency', typeAttributes: { currencyCode: 'USD' } },
+        { fieldName: 'mileage', label: 'Mileage', type: 'text' }
     ];
 
     // Driver table columns
     driverColumns = [
-        { label: 'Driver Full Name', fieldName: 'displayName', type: 'text' },
-        { label: 'Gender', fieldName: 'gender', type: 'text' },
-        { label: 'Date of Birth', fieldName: 'dateOfBirth', type: 'date' },
-        { label: 'Marital Status', fieldName: 'maritalStatus', type: 'text' },
-        { label: 'Driver\'s License Number', fieldName: 'driversLicenseNumber', type: 'text' },
-        { label: 'State Licensed', fieldName: 'stateLicensed', type: 'text' }
+        { fieldName: 'displayName', label: 'Driver Full Name', type: 'text' },
+        { fieldName: 'gender', label: 'Gender', type: 'text' },
+        { fieldName: 'dateOfBirth', label: 'Date of Birth', type: 'date' },
+        { fieldName: 'maritalStatus', label: 'Marital Status', type: 'text' },
+        { fieldName: 'driversLicenseNumber', label: 'Driver\'s License Number', type: 'text' },
+        { fieldName: 'stateLicensed', label: 'State Licensed', type: 'text' }
     ];
 
     // Premises table columns
     premisesColumns = [
-        { label: 'Full Address', fieldName: 'fullAddress', type: 'text' },
-        { label: 'Street', fieldName: 'street', type: 'text' },
-        { label: 'City', fieldName: 'city', type: 'text' },
-        { label: 'State', fieldName: 'state', type: 'text' },
-        { label: 'Country', fieldName: 'country', type: 'text' },
-        { label: 'Postal Code', fieldName: 'postalCode', type: 'text' }
+        { fieldName: 'fullAddress', label: 'Full Address', type: 'text' },
+        { fieldName: 'street', label: 'Street', type: 'text' },
+        { fieldName: 'city', label: 'City', type: 'text' },
+        { fieldName: 'state', label: 'State', type: 'text' },
+        { fieldName: 'country', label: 'Country', type: 'text' },
+        { fieldName: 'postalCode', label: 'Postal Code', type: 'text' }
     ];
 
     get hasVehicleSchedules() {
-        return this.vehicleSchedules && this.vehicleSchedules.length > 0;
+        return Boolean(this.vehicleSchedules && this.vehicleSchedules.length > 0);
     }
 
     get hasDriverSchedules() {
-        return this.driverSchedules && this.driverSchedules.length > 0;
+        return Boolean(this.driverSchedules && this.driverSchedules.length > 0);
     }
 
     get hasPremisesSchedules() {
-        return this.premisesSchedules && this.premisesSchedules.length > 0;
+        return Boolean(this.premisesSchedules && this.premisesSchedules.length > 0);
     }
 
     get vehicleCount() {
@@ -104,9 +104,9 @@ export default class RiSchedulesDisplay extends LightningElement {
             
             // Load all schedules in parallel
             const [vehicleResult, driverResult, premisesResult] = await Promise.all([
-                getVehicleSchedules({ policyId: this.policyId, vehicleRecordTypeId: vehicleRecordTypeId }),
-                getDriverSchedules({ policyId: this.policyId, driverRecordTypeId: driverRecordTypeId }),
-                getPremisesSchedules({ policyId: this.policyId, premisesRecordTypeId: premisesRecordTypeId })
+                getVehicleSchedules({ policyId: this.policyId, vehicleRecordTypeId }),
+                getDriverSchedules({ driverRecordTypeId, policyId: this.policyId }),
+                getPremisesSchedules({ policyId: this.policyId, premisesRecordTypeId })
             ]);
 
             this.vehicleSchedules = vehicleResult || [];

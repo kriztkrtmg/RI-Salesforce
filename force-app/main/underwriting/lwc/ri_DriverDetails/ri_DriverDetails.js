@@ -28,7 +28,7 @@ export default class Ri_DriverDetails extends LightningElement {
             // Load all picklist values in parallel
             const [stateCodes, picklistLabels] = await Promise.all([
                 getStateCodes(),
-                getPicklistLabels({ sObjectName: 'Driver__c', fieldApiNames: ['Gender__c', 'Marital_Status__c'] })
+                getPicklistLabels({ fieldApiNames: ['Gender__c', 'Marital_Status__c'], sObjectName: 'Driver__c' })
             ]);
 
             // Set state options
@@ -37,15 +37,15 @@ export default class Ri_DriverDetails extends LightningElement {
             // Set gender options
             const genderMap = picklistLabels.Gender__c || {};
             this.genderOptions = Object.entries(genderMap).map(([value, label]) => ({
-                label: label,
-                value: value
+                label,
+                value
             }));
 
             // Set marital status options
             const maritalStatusMap = picklistLabels.Marital_Status__c || {};
             this.maritalStatusOptions = Object.entries(maritalStatusMap).map(([value, label]) => ({
-                label: label,
-                value: value
+                label,
+                value
             }));
 
         } catch (error) {
@@ -59,24 +59,24 @@ export default class Ri_DriverDetails extends LightningElement {
     addDriver() {
         this.driverCounter++;
         const newDriver = {
-            id: this.driverCounter,
-            displayNumber: this.drivers.length + 1,
-            firstName: '',
-            middleName: '',
-            lastName: '',
-            gender: '',
             dateOfBirth: '',
-            maritalStatus: '',
-            driversLicenseNumber: '',
-            stateLicensed: '',
-            errors: {},
-            // Initialize variant properties
-            firstNameVariant: '',
-            lastNameVariant: '',
-            genderVariant: '',
             dateOfBirthVariant: '',
-            maritalStatusVariant: '',
+            displayNumber: this.drivers.length + 1,
+            driversLicenseNumber: '',
             driversLicenseNumberVariant: '',
+            errors: {},
+            firstName: '',
+            firstNameVariant: '',
+            gender: '',
+            genderVariant: '',
+            id: this.driverCounter,
+            lastName: '',
+            lastNameVariant: '',
+            maritalStatus: '',
+            maritalStatusVariant: '',
+            middleName: '',
+            middleNameVariant: '',
+            stateLicensed: '',
             stateLicensedVariant: ''
         };
         this.drivers = [...this.drivers, newDriver];
@@ -217,7 +217,7 @@ export default class Ri_DriverDetails extends LightningElement {
     }
 
     showToast(title, message, variant) {
-        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+        this.dispatchEvent(new ShowToastEvent({ message, title, variant }));
     }
 
     showErrorToast(message) {

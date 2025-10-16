@@ -1,6 +1,11 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
+const DEFAULT_COUNTRY = 'United States';
+const US_COUNTRY_CODE = 'US';
+const INCREMENT_BY_ONE = 1;
+const ZERO = 0;
+
 export default class Ri_PremisesDetails extends LightningElement {
     @api recordId;
     @api completedPremisesIds = new Set();
@@ -8,7 +13,7 @@ export default class Ri_PremisesDetails extends LightningElement {
     @track existingPremises = [];
     @track isLoading = false;
 
-    premisesCounter = 0;
+    premisesCounter = ZERO;
 
     connectedCallback() {
         this.loadExistingPremises();
@@ -21,23 +26,23 @@ export default class Ri_PremisesDetails extends LightningElement {
     }
 
     addPremises() {
-        this.premisesCounter++;
+        this.premisesCounter += INCREMENT_BY_ONE;
         const newPremises = {
-            id: this.premisesCounter,
-            displayNumber: this.premises.length + 1,
-            street: '',
             city: '',
-            state: '',
-            country: 'United States',
+            country: DEFAULT_COUNTRY,
+            displayNumber: this.premises.length + INCREMENT_BY_ONE,
+            errors: {},
+            id: this.premisesCounter,
             postalCode: '',
-            errors: {}
+            state: '',
+            street: ''
         };
         this.premises = [...this.premises, newPremises];
         this.dispatchPremisesDataChange();
     }
 
     removePremises(event) {
-        const premisesId = parseInt(event.target.dataset.id);
+        const premisesId = parseInt(event.target.dataset.id, 10);
         this.premises = this.premises.filter(premises => premises.id !== premisesId);
         // Renumber premises after removal
         this.renumberPremises();
@@ -55,18 +60,25 @@ export default class Ri_PremisesDetails extends LightningElement {
     }
 
     handlePremisesChange(event) {
-        const premisesId = parseInt(event.target.dataset.id);
+        const premisesId = parseInt(event.target.dataset.id, 10);
         const addressData = event.detail;
         
-        this.premises = this.premises.map((premises, i) => {
+        this.premises = this.premises.map((premises, index) => {
             if (premises.id === premisesId) {
+                let countryValue = DEFAULT_COUNTRY;
+                if (addressData.country === US_COUNTRY_CODE) {
+                    countryValue = DEFAULT_COUNTRY;
+                } else if (addressData.country) {
+                    countryValue = addressData.country;
+                }
+                
                 const updatedPremises = {
                     ...premises,
-                    street: addressData.street || '',
                     city: addressData.city || '',
+                    country: countryValue,
+                    postalCode: addressData.postalCode || '',
                     state: addressData.province || addressData.state || '',
-                    country: addressData.country === 'US' ? 'United States' : (addressData.country || 'United States'),
-                    postalCode: addressData.postalCode || ''
+                    street: addressData.street || ''
                 };
                 return updatedPremises;
             }
@@ -138,7 +150,7 @@ export default class Ri_PremisesDetails extends LightningElement {
     }
 
     showToast(title, message, variant) {
-        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+        this.dispatchEvent(new ShowToastEvent({ message, title, variant }));
     }
 
     // Public method to get premises data for parent component
@@ -165,16 +177,16 @@ export default class Ri_PremisesDetails extends LightningElement {
 
     dispatchPremisesDataChange() {
         const event = new CustomEvent('premisesdatachange', {
-            detail: this.premises,
-            bubbles: true
+            bubbles: true,
+            detail: this.premises
         });
         this.dispatchEvent(event);
     }
 
     // Save individual premises
     savePremises(event) {
-        const premisesId = parseInt(event.target.dataset.id);
-        const premises = this.premises.find(p => p.id === premisesId);
+        const premisesId = parseInt(event.target.dataset.id, 10);
+        const premises = this.premises.find(prem => prem.id === premisesId);
         
         if (!premises) {
             this.showErrorToast('Premises not found');

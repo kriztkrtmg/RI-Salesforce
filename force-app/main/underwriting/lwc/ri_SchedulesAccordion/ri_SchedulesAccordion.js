@@ -13,13 +13,13 @@ export default class Ri_SchedulesAccordion extends LightningElement {
 
     // Vehicle table columns
     vehicleColumns = [
-        { label: 'Year', fieldName: 'year', type: 'text' },
-        { label: 'Make', fieldName: 'make', type: 'text' },
-        { label: 'Model', fieldName: 'model', type: 'text' },
-        { label: 'Body', fieldName: 'body', type: 'text' },
-        { label: 'VIN', fieldName: 'vin', type: 'text' },
-        { label: 'Cost New', fieldName: 'costNew', type: 'currency', typeAttributes: { currencyCode: 'USD' } },
-        { label: 'Mileage', fieldName: 'mileage', type: 'number' },
+        { fieldName: 'year', label: 'Year', type: 'text' },
+        { fieldName: 'make', label: 'Make', type: 'text' },
+        { fieldName: 'model', label: 'Model', type: 'text' },
+        { fieldName: 'body', label: 'Body', type: 'text' },
+        { fieldName: 'vin', label: 'VIN', type: 'text' },
+        { fieldName: 'costNew', label: 'Cost New', type: 'currency', typeAttributes: { currencyCode: 'USD' } },
+        { fieldName: 'mileage', label: 'Mileage', type: 'number' },
         {
             type: 'action',
             typeAttributes: {
@@ -33,13 +33,13 @@ export default class Ri_SchedulesAccordion extends LightningElement {
 
     // Driver table columns
     driverColumns = [
-        { label: 'First Name', fieldName: 'firstName', type: 'text' },
-        { label: 'Last Name', fieldName: 'lastName', type: 'text' },
-        { label: 'Gender', fieldName: 'gender', type: 'text' },
-        { label: 'Date of Birth', fieldName: 'dateOfBirth', type: 'date' },
-        { label: 'Marital Status', fieldName: 'maritalStatus', type: 'text' },
-        { label: 'License Number', fieldName: 'driversLicenseNumber', type: 'text' },
-        { label: 'License State', fieldName: 'stateLicensed', type: 'text' },
+        { fieldName: 'firstName', label: 'First Name', type: 'text' },
+        { fieldName: 'lastName', label: 'Last Name', type: 'text' },
+        { fieldName: 'gender', label: 'Gender', type: 'text' },
+        { fieldName: 'dateOfBirth', label: 'Date of Birth', type: 'date' },
+        { fieldName: 'maritalStatus', label: 'Marital Status', type: 'text' },
+        { fieldName: 'driversLicenseNumber', label: 'License Number', type: 'text' },
+        { fieldName: 'stateLicensed', label: 'License State', type: 'text' },
         {
             type: 'action',
             typeAttributes: {
@@ -53,11 +53,11 @@ export default class Ri_SchedulesAccordion extends LightningElement {
 
     // Premises table columns
     premisesColumns = [
-        { label: 'Street', fieldName: 'street', type: 'text' },
-        { label: 'City', fieldName: 'city', type: 'text' },
-        { label: 'State', fieldName: 'state', type: 'text' },
-        { label: 'Country', fieldName: 'country', type: 'text' },
-        { label: 'Postal Code', fieldName: 'postalCode', type: 'text' },
+        { fieldName: 'street', label: 'Street', type: 'text' },
+        { fieldName: 'city', label: 'City', type: 'text' },
+        { fieldName: 'state', label: 'State', type: 'text' },
+        { fieldName: 'country', label: 'Country', type: 'text' },
+        { fieldName: 'postalCode', label: 'Postal Code', type: 'text' },
         {
             type: 'action',
             typeAttributes: {
@@ -114,15 +114,15 @@ export default class Ri_SchedulesAccordion extends LightningElement {
         this.vehicleData = rawData
             .filter(vehicle => this.completedVehicleIds.has(vehicle.id))
             .map((vehicle, index) => ({
-                id: index + 1, // Sequential ID for table display
-                originalId: vehicle.id, // Original vehicle ID for editing/deleting
-                year: vehicle.year || '',
-                make: vehicle.make || '',
-                model: vehicle.model || '',
                 body: vehicle.body || '',
-                vin: vehicle.vin || '',
                 costNew: vehicle.costNew || 0,
-                mileage: vehicle.mileage || 0
+                id: index + 1, // Sequential ID for table display
+                make: vehicle.make || '',
+                mileage: vehicle.mileage || 0,
+                model: vehicle.model || '',
+                originalId: vehicle.id, // Original vehicle ID for editing/deleting
+                vin: vehicle.vin || '',
+                year: vehicle.year || ''
             }));
     }
 
@@ -133,14 +133,14 @@ export default class Ri_SchedulesAccordion extends LightningElement {
         this.driverData = rawData
             .filter(driver => this.completedDriverIds.has(driver.id))
             .map((driver, index) => ({
-                id: index + 1, // Sequential ID for table display
-                originalId: driver.id, // Original driver ID for editing/deleting
-                firstName: driver.firstName || '',
-                lastName: driver.lastName || '',
-                gender: driver.gender || '',
                 dateOfBirth: driver.dateOfBirth || '',
-                maritalStatus: driver.maritalStatus || '',
                 driversLicenseNumber: driver.driversLicenseNumber || '',
+                firstName: driver.firstName || '',
+                gender: driver.gender || '',
+                id: index + 1, // Sequential ID for table display
+                lastName: driver.lastName || '',
+                maritalStatus: driver.maritalStatus || '',
+                originalId: driver.id, // Original driver ID for editing/deleting
                 stateLicensed: driver.stateLicensed || ''
             }));
     }
@@ -152,13 +152,13 @@ export default class Ri_SchedulesAccordion extends LightningElement {
         this.premisesData = rawData
             .filter(premises => this.completedPremisesIds.has(premises.id))
             .map((premises, index) => ({
+                city: premises.city || '',
+                country: premises.country || '',
                 id: index + 1, // Sequential ID for table display
                 originalId: premises.id, // Original premises ID for editing/deleting
-                street: premises.street || '',
-                city: premises.city || '',
+                postalCode: premises.postalCode || '',
                 state: premises.state || '',
-                country: premises.country || '',
-                postalCode: premises.postalCode || ''
+                street: premises.street || ''
             }));
     }
 
@@ -233,16 +233,16 @@ export default class Ri_SchedulesAccordion extends LightningElement {
         const premisesComponent = this.template.querySelector('c-ri_-premises-details');
 
         const data = {
-            vehicles: vehicleComponent ? vehicleComponent.getVehicleData() : [],
             drivers: driverComponent ? driverComponent.getDriverData() : [],
-            premises: premisesComponent ? premisesComponent.getPremisesData() : []
+            premises: premisesComponent ? premisesComponent.getPremisesData() : [],
+            vehicles: vehicleComponent ? vehicleComponent.getVehicleData() : []
         };
 
         return data;
     }
 
     showToast(title, message, variant) {
-        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+        this.dispatchEvent(new ShowToastEvent({ message, title, variant }));
     }
 
     // Public method to validate all sections
@@ -335,9 +335,9 @@ export default class Ri_SchedulesAccordion extends LightningElement {
 
     showToast(title, message, variant) {
         const event = new ShowToastEvent({
-            title: title,
-            message: message,
-            variant: variant
+            message,
+            title,
+            variant
         });
         this.dispatchEvent(event);
     }

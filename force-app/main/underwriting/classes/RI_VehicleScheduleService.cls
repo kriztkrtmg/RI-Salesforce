@@ -83,6 +83,10 @@ public with sharing class RI_VehicleScheduleService {
         vehicle.put('costNew', getStringValue(schedule.VRNA__Cost_New__c));
         vehicle.put('x15Miles', schedule.VRNA__X15_Miles__c);
         vehicle.put('x15Miles2', schedule.VRNA__X15_Miles2__c);
+        Decimal mileageValue = schedule.VRNA__X15_Miles__c != null
+            ? schedule.VRNA__X15_Miles__c
+            : schedule.VRNA__X15_Miles2__c;
+        vehicle.put('mileage', mileageValue != null ? String.valueOf(mileageValue) : '');
         vehicle.put('displayName', buildVehicleDisplayName(schedule));
         return vehicle;
     }
