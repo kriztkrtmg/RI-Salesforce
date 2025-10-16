@@ -109,7 +109,7 @@ public with sharing class RI_DriverScheduleCreationHelper {
         schedule.VRNA__Sex__c = getStringValue(driver.get('gender'));
         schedule.VRNA__Marital_Stat__c = getStringValue(driver.get('maritalStatus'));
         schedule.VRNA__Driver_s_License_Number__c = getStringValue(driver.get('driversLicenseNumber'));
-        schedule.VRNA__State__c = getStringValue(driver.get('stateLicensed'));
+        schedule.VRNA__State_Lic__c = getStringValue(driver.get('stateLicensed'));
         schedule.VRNA__Full_Name__c = buildDriverDisplayName(driver);
         return schedule;
     }

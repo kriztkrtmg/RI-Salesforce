@@ -93,6 +93,7 @@ export default class Ri_SchedulesAccordion extends LightningElement {
         return this.premisesData ? this.premisesData.length : 0;
     }
 
+
     // Helper methods to check if specific items are completed
     isVehicleCompleted(vehicleId) {
         return this.completedVehicleIds.has(vehicleId);
@@ -308,6 +309,27 @@ export default class Ri_SchedulesAccordion extends LightningElement {
             if (premisesComponent) {
                 premisesComponent.deletePremisesById(row.originalId);
             }
+        }
+    }
+
+    editVehicle(row) {
+        const vehicleComponent = this.template.querySelector('c-ri_-vehicle-details');
+        if (vehicleComponent) {
+            vehicleComponent.editVehicle(row.originalId);
+        }
+    }
+
+    editDriver(row) {
+        const driverComponent = this.template.querySelector('c-ri_-driver-details');
+        if (driverComponent) {
+            driverComponent.editDriver(row.originalId);
+        }
+    }
+
+    editPremises(row) {
+        const premisesComponent = this.template.querySelector('c-ri_-premises-details');
+        if (premisesComponent) {
+            premisesComponent.editPremises(row.originalId);
         }
     }
 

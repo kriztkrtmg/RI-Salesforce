@@ -17,6 +17,15 @@ public with sharing class RI_VehicleScheduleService {
     }
 
     /**
+     * @description Gets the Vehicle record type ID for LWC.
+     * @return The Vehicle record type ID.
+     */
+    @AuraEnabled(cacheable=true)
+    public static Id getVehicleRecordTypeIdForLWC() {
+        return getVehicleRecordTypeId();
+    }
+
+    /**
      * @description Gets vehicle schedules for a policy.
      * @param policyId The policy ID.
      * @param vehicleRecordTypeId The Vehicle record type ID.
@@ -116,6 +125,18 @@ public with sharing class RI_VehicleScheduleService {
         }
 
         return displayName;
+    }
+
+    /**
+     * @description Gets vehicle schedules for a policy and converts them to maps.
+     * @param policyId The policy ID.
+     * @param vehicleRecordTypeId The Vehicle record type ID.
+     * @return List of vehicle maps.
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, Object>> getVehicleSchedulesForPolicyLWC(Id policyId, Id vehicleRecordTypeId) {
+        List<VRNA__Schedule__c> schedules = getVehicleSchedulesForPolicy(policyId, vehicleRecordTypeId);
+        return convertSchedulesToVehicles(schedules);
     }
 
     /**

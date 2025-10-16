@@ -17,6 +17,15 @@ public with sharing class RI_DriverScheduleService {
     }
 
     /**
+     * @description Gets the Driver record type ID for LWC.
+     * @return The Driver record type ID.
+     */
+    @AuraEnabled(cacheable=true)
+    public static Id getDriverRecordTypeIdForLWC() {
+        return getDriverRecordTypeId();
+    }
+
+    /**
      * @description Gets driver schedules for a policy.
      * @param policyId The policy ID.
      * @param driverRecordTypeId The Driver record type ID.
@@ -34,7 +43,7 @@ public with sharing class RI_DriverScheduleService {
                 VRNA__Sex__c,
                 VRNA__Marital_Stat__c,
                 VRNA__Driver_s_License_Number__c,
-                VRNA__State__c
+                VRNA__State_Lic__c
             FROM VRNA__Schedule__c
             WHERE VRNA__Policy__c = :policyId AND RecordTypeId = :driverRecordTypeId
             ORDER BY CreatedDate ASC
@@ -73,7 +82,7 @@ public with sharing class RI_DriverScheduleService {
         driver.put('gender', getStringValue(schedule.VRNA__Sex__c));
         driver.put('maritalStatus', getStringValue(schedule.VRNA__Marital_Stat__c));
         driver.put('driversLicenseNumber', getStringValue(schedule.VRNA__Driver_s_License_Number__c));
-        driver.put('stateLicensed', getStringValue(schedule.VRNA__State__c));
+        driver.put('stateLicensed', getStringValue(schedule.VRNA__State_Lic__c));
         driver.put('displayName', buildDriverDisplayName(schedule));
         return driver;
     }
@@ -94,7 +103,7 @@ public with sharing class RI_DriverScheduleService {
         String lastName = getStringValue(schedule.VRNA__Last_Name__c);
 
         if (String.isNotBlank(lastName) && String.isNotBlank(firstName)) {
-            return lastName + ', ' + firstName;
+            return firstName + ' ' + lastName;
         } else if (String.isNotBlank(lastName)) {
             return lastName;
         } else if (String.isNotBlank(firstName)) {
@@ -102,6 +111,18 @@ public with sharing class RI_DriverScheduleService {
         }
 
         return 'Driver ID: ' + schedule.Id;
+    }
+
+    /**
+     * @description Gets driver schedules for a policy and converts them to maps.
+     * @param policyId The policy ID.
+     * @param driverRecordTypeId The Driver record type ID.
+     * @return List of driver maps.
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, Object>> getDriverSchedulesForPolicyLWC(Id policyId, Id driverRecordTypeId) {
+        List<VRNA__Schedule__c> schedules = getDriverSchedulesForPolicy(policyId, driverRecordTypeId);
+        return convertSchedulesToDrivers(schedules);
     }
 
     /**
