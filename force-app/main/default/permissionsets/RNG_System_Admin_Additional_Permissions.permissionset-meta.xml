@@ -832,6 +832,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.How_To_Access__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.How_tech_savy_they_are__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6277,6 +6282,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.How_To_Access__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.How_could_this_policy_have_been_saved__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6668,6 +6678,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.User_CSR__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.UW_Contact__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
