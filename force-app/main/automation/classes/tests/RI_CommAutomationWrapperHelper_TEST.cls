@@ -74,7 +74,7 @@ private class RI_CommAutomationWrapperHelper_TEST {
         data.taskSubject = 'Test Task Subject';
         data.taskType = 'Call';
         data.taskPriority = 'Normal';
-        data.taskAssigneeType = 'Record Owner';
+        data.taskAssigneeType = 'CSR';
         data.taskAssigneeQueue = 'Test Queue';
         data.taskDescription = 'Test Task Description';
         data.taskDueDateValue = '2025-01-01';
@@ -112,7 +112,7 @@ private class RI_CommAutomationWrapperHelper_TEST {
         System.assertEquals('Test Task Subject', data.taskSubject, 'Task subject should be set correctly');
         System.assertEquals('Call', data.taskType, 'Task type should be set correctly');
         System.assertEquals('Normal', data.taskPriority, 'Task priority should be set correctly');
-        System.assertEquals('Record Owner', data.taskAssigneeType, 'Task assignee type should be set correctly');
+        System.assertEquals('CSR', data.taskAssigneeType, 'Task assignee type should be set correctly');
         System.assertEquals('Test Queue', data.taskAssigneeQueue, 'Task assignee queue should be set correctly');
         System.assertEquals('Test Task Description', data.taskDescription, 'Task description should be set correctly');
         System.assertEquals('2025-01-01', data.taskDueDateValue, 'Task due date value should be set correctly');

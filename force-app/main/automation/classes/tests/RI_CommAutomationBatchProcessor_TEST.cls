@@ -74,7 +74,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
             Communication_Automation__c = testAutomation.Id,
             Task_Subject__c = 'Test Task',
             Task_Description__c = 'Test Description',
-            Assignee_Type__c = 'Record Owner',
+            Assignee_Type__c = 'CSR',
             Task_Priority__c = 'Normal',
             Task_Type__c = 'Call',
             Dynamic_Days__c = 1

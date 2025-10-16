@@ -45,7 +45,7 @@ private class RI_CommAutomationSchedulerHelper_TEST {
             Task_Description__c = 'Test Description',
             Task_Type__c = 'Call',
             Task_Priority__c = 'Normal',
-            Assignee_Type__c = 'Record Owner'
+            Assignee_Type__c = 'CSR'
         );
         insert taskAuto;
     }
