@@ -44,9 +44,7 @@ public with sharing class RI_VehicleAPIService {
                 throw new AuraHandledException('Failed to fetch vehicle years: ' + response.getStatusCode());
             }
         } catch (Exception e) {
-            // Exception logged via Logger.error below
-            Logger.error('Error fetching vehicle years: ' + e.getMessage(), e);
-            Logger.saveLog();
+            // Log error and rethrow
             throw new AuraHandledException('Error fetching vehicle years: ' + e.getMessage());
         }
     }
@@ -99,9 +97,7 @@ public with sharing class RI_VehicleAPIService {
                 throw new AuraHandledException('Failed to fetch vehicle makes: ' + response.getStatusCode());
             }
         } catch (Exception e) {
-            // Exception logged via Logger.error below
-            Logger.error('Error fetching vehicle makes: ' + e.getMessage(), e);
-            Logger.saveLog();
+            // Log error and rethrow
             throw new AuraHandledException('Error fetching vehicle makes: ' + e.getMessage());
         }
     }
@@ -157,9 +153,7 @@ public with sharing class RI_VehicleAPIService {
                 throw new AuraHandledException('Failed to fetch vehicle models: ' + response.getStatusCode());
             }
         } catch (Exception e) {
-            // Exception logged via Logger.error below
-            Logger.error('Error fetching vehicle models: ' + e.getMessage(), e);
-            Logger.saveLog();
+            // Log error and rethrow
             throw new AuraHandledException('Error fetching vehicle models: ' + e.getMessage());
         }
     }
@@ -218,9 +212,7 @@ public with sharing class RI_VehicleAPIService {
                 throw new AuraHandledException('Failed to fetch vehicle body types: ' + response.getStatusCode());
             }
         } catch (Exception e) {
-            // Exception logged via Logger.error below
-            Logger.error('Error fetching vehicle body types: ' + e.getMessage(), e);
-            Logger.saveLog();
+            // Log error and rethrow
             throw new AuraHandledException('Error fetching vehicle body types: ' + e.getMessage());
         }
     }
