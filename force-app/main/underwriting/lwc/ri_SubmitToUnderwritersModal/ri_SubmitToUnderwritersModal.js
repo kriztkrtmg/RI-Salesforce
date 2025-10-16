@@ -2,8 +2,8 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-27-2025
- * @last modified by  : Sumee
+ * @last modified on  : 10-16-2025
+ * @last modified by  : Sankalpa KC
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import getPolicyData       from '@salesforce/apex/RI_SubmitToUnderwriterController.getPolicyData';
@@ -237,6 +237,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
 
   closeModal() {
+    this.dispatchEvent(new CustomEvent('close'));
     this.dispatchEvent(new CloseActionScreenEvent());
   }
 
@@ -379,6 +380,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
          this.showToast('Success', 'Underwriting submission created successfully', 'success');
       }
       
+      this.dispatchEvent(new CustomEvent('underwritersubmissionsuccess'));
       this.closeModal();
       this.refreshPolicyDetail();
     } catch (err) {

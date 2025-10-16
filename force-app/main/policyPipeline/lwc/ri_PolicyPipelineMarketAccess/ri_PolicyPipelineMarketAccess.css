@@ -32,3 +32,6 @@
     white-space: pre-line;
     padding: 10px;
 }
+.negative-y-margin {
+    margin-top: -1rem;
+}
