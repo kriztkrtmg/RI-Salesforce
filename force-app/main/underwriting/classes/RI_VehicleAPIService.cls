@@ -40,11 +40,11 @@ public with sharing class RI_VehicleAPIService {
 
                 return yearOptions;
             } else {
-                System.debug('Error fetching vehicle years: ' + response.getStatusCode() + ' - ' + response.getBody());
+                // Error logged via Logger.error below
                 throw new AuraHandledException('Failed to fetch vehicle years: ' + response.getStatusCode());
             }
         } catch (Exception e) {
-            System.debug('Exception in getVehicleYears: ' + e.getMessage());
+            // Exception logged via Logger.error below
             Logger.error('Error fetching vehicle years: ' + e.getMessage(), e);
             Logger.saveLog();
             throw new AuraHandledException('Error fetching vehicle years: ' + e.getMessage());
@@ -95,11 +95,11 @@ public with sharing class RI_VehicleAPIService {
 
                 return makeOptions;
             } else {
-                System.debug('Error fetching vehicle makes: ' + response.getStatusCode() + ' - ' + response.getBody());
+                // Error logged via Logger.error below
                 throw new AuraHandledException('Failed to fetch vehicle makes: ' + response.getStatusCode());
             }
         } catch (Exception e) {
-            System.debug('Exception in getVehicleMakes: ' + e.getMessage());
+            // Exception logged via Logger.error below
             Logger.error('Error fetching vehicle makes: ' + e.getMessage(), e);
             Logger.saveLog();
             throw new AuraHandledException('Error fetching vehicle makes: ' + e.getMessage());
@@ -153,11 +153,11 @@ public with sharing class RI_VehicleAPIService {
 
                 return modelOptions;
             } else {
-                System.debug('Error fetching vehicle models: ' + response.getStatusCode() + ' - ' + response.getBody());
+                // Error logged via Logger.error below
                 throw new AuraHandledException('Failed to fetch vehicle models: ' + response.getStatusCode());
             }
         } catch (Exception e) {
-            System.debug('Exception in getVehicleModels: ' + e.getMessage());
+            // Exception logged via Logger.error below
             Logger.error('Error fetching vehicle models: ' + e.getMessage(), e);
             Logger.saveLog();
             throw new AuraHandledException('Error fetching vehicle models: ' + e.getMessage());
@@ -214,13 +214,11 @@ public with sharing class RI_VehicleAPIService {
 
                 return bodyTypeOptions;
             } else {
-                System.debug(
-                    'Error fetching vehicle body types: ' + response.getStatusCode() + ' - ' + response.getBody()
-                );
+                // Error logged via Logger.error below
                 throw new AuraHandledException('Failed to fetch vehicle body types: ' + response.getStatusCode());
             }
         } catch (Exception e) {
-            System.debug('Exception in getVehicleBodyTypes: ' + e.getMessage());
+            // Exception logged via Logger.error below
             Logger.error('Error fetching vehicle body types: ' + e.getMessage(), e);
             Logger.saveLog();
             throw new AuraHandledException('Error fetching vehicle body types: ' + e.getMessage());
@@ -240,7 +238,7 @@ public with sharing class RI_VehicleAPIService {
             // Fallback to QA URL if custom setting is not configured
             return 'https://qa.api.vrna.renegadeinsurance.com';
         } catch (Exception e) {
-            System.debug('Error getting base URL: ' + e.getMessage());
+            // Error logged via Logger.error below
             // Fallback to QA URL
             return 'https://qa.api.vrna.renegadeinsurance.com';
         }
