@@ -103,7 +103,7 @@ public without sharing class RI_AgencyCodeLookupController {
             List<Account> employeeAccounts = [
                 SELECT Id, Name
                 FROM Account
-                WHERE Type = 'Employee' 
+                WHERE RecordType.DeveloperName = 'Employee'
                 AND VRNA__Producers_User_Record__c = :policy.VRNA__Primary_Producer__c
                 LIMIT 1
             ];
