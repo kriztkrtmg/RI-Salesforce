@@ -29,6 +29,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api taskPriority = 'Normal';
     @api taskAssigneeType = 'Record Owner';
     @api taskAssigneeQueue = '';
+    @api taskRecordType = '';
     @api taskDescription = '';
     @api taskDueDateValue = '';
     @api taskDueDateLiteral = '';
@@ -48,6 +49,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api taskPriorityOptions = [];
     @api taskAssigneeTypeOptions = [];
     @api taskAssigneeQueueOptions = [];
+    @api taskRecordTypeOptions = [];
     
     @track isExpanded = false;
     
@@ -242,7 +244,12 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             detail: { value: event.detail.value }
         }));
     }
-    
+
+    handleTaskRecordTypeChange(event) {
+        this.dispatchEvent(new CustomEvent('taskrecordtypechange', {
+            detail: { value: event.detail.value }
+        }));
+    }
     
     handleTaskDescriptionChange(event) {
         this.dispatchEvent(new CustomEvent('taskdescriptionchange', {

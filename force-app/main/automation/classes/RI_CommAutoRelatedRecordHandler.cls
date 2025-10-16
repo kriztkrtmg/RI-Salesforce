@@ -102,6 +102,7 @@ public with sharing class RI_CommAutoRelatedRecordHandler {
             Task_Priority__c = automationData.taskPriority,
             Assignee_Type__c = automationData.taskAssigneeType,
             Assignee_Queue__c = automationData.taskAssigneeQueue,
+            Task_Record_Type__c = automationData.taskRecordType,
             Due_Date_Value__c = String.isNotBlank(automationData.taskDueDateValue)
                 ? Date.valueOf(automationData.taskDueDateValue)
                 : null,
@@ -157,6 +158,7 @@ public with sharing class RI_CommAutoRelatedRecordHandler {
         existingTask.Task_Priority__c = automationData.taskPriority;
         existingTask.Assignee_Type__c = automationData.taskAssigneeType;
         existingTask.Assignee_Queue__c = automationData.taskAssigneeQueue;
+        existingTask.Task_Record_Type__c = automationData.taskRecordType;
         existingTask.Due_Date_Value__c = String.isNotBlank(automationData.taskDueDateValue)
             ? Date.valueOf(automationData.taskDueDateValue)
             : null;

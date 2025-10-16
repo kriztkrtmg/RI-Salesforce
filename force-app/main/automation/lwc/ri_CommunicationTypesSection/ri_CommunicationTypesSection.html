@@ -204,6 +204,13 @@
                                 options={taskAssigneeTypeOptions}
                                 onchange={handleTaskAssigneeTypeChange}
                             ></lightning-combobox>
+                            <lightning-combobox
+                                label="Task Record Type"
+                                value={taskRecordType}
+                                options={taskRecordTypeOptions}
+                                onchange={handleTaskRecordTypeChange}
+                                placeholder="Select Record Type"
+                            ></lightning-combobox>
                             <template if:true={showQueueSelection}>
                                 <lightning-combobox
                                     label="Select Queue"

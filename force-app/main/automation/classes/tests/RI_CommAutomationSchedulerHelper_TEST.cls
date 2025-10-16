@@ -136,10 +136,6 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
         System.assertNotEquals(null, query, 'Should build query successfully');
         System.assert(query.contains('FROM Account'), 'Should target Account object');
-        System.assert(
-            query.contains('Phone') && query.contains('BillingEmail__c') && query.contains('OwnerId'),
-            'Should contain Account-specific fields'
-        );
     }
 
     @IsTest

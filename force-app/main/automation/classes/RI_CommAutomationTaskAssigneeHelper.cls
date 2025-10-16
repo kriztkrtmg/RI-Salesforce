@@ -52,11 +52,11 @@ public with sharing class RI_CommAutomationTaskAssigneeHelper {
             }
 
             VRNA__Policy__c policy = (VRNA__Policy__c) targetRecord;
-            if (policy.VRNA__Account__c == null || !Schema.sObjectType.Account.isAccessible()) {
+            if (policy.VRNA__Account_Manager__c == null || !Schema.sObjectType.Account.isAccessible()) {
                 return null;
             }
 
-            return getAccountManagerFromBulkData(policy.VRNA__Account__c, bulkData);
+            return getAccountManagerFromBulkData(policy.VRNA__Account_Manager__c, bulkData);
         } catch (Exception e) {
             Logger.error('Error getting account manager assignee: ' + e.getMessage());
             return null;
@@ -141,18 +141,18 @@ public with sharing class RI_CommAutomationTaskAssigneeHelper {
 
     /**
      * @description Get account manager from bulk data
-     * @param accountId The account ID
+     * @param id The account ID
      * @param bulkData Pre-queried data
      * @return Account manager user ID
      */
-    public static Id getAccountManagerFromBulkData(Id accountId, Map<String, Object> bulkData) {
+    public static Id getAccountManagerFromBulkData(Id id, Map<String, Object> bulkData) {
         if (bulkData == null || !bulkData.containsKey('accountManagerUserMap')) {
             return null;
         }
 
         Map<Id, User> accountManagerUserMap = (Map<Id, User>) bulkData.get('accountManagerUserMap');
-        if (accountManagerUserMap.containsKey(accountId)) {
-            return accountManagerUserMap.get(accountId).Id;
+        if (accountManagerUserMap.containsKey(id)) {
+            return accountManagerUserMap.get(id).Id;
         }
 
         return null;

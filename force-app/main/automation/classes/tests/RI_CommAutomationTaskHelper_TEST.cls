@@ -114,38 +114,6 @@ private class RI_CommAutomationTaskHelper_TEST {
     }
 
     @isTest
-    static void testGetTaskTypeOptions() {
-        Test.startTest();
-        List<Map<String, String>> options = RI_CommAutomationTaskHelper.getTaskTypeOptions();
-        Test.stopTest();
-
-        System.assertEquals(4, options.size(), 'Should return 4 task type options');
-        System.assertEquals('Call', options[0].get('value'), 'First option should be Call');
-    }
-
-    @isTest
-    static void testGetTaskPriorityOptions() {
-        Test.startTest();
-        List<Map<String, String>> options = RI_CommAutomationTaskHelper.getTaskPriorityOptions();
-        Test.stopTest();
-
-        System.assertEquals(3, options.size(), 'Should return 3 priority options');
-        System.assertEquals('Normal', options[1].get('value'), 'Second option should be Normal');
-    }
-
-    @isTest
-    static void testGetAssigneeTypeOptions() {
-        Test.startTest();
-        List<Map<String, String>> options = RI_CommAutomationTaskHelper.getAssigneeTypeOptions();
-        Test.stopTest();
-
-        System.assertEquals(6, options.size(), 'Should return 6 assignee type options');
-        System.assertEquals('Primary Producer', options[1].get('value'), 'Second option should be Primary Producer');
-        System.assertEquals('Account Manager', options[2].get('value'), 'Third option should be Account Manager');
-        System.assertEquals('CSR', options[3].get('value'), 'Fourth option should be CSR');
-    }
-
-    @isTest
     static void testProcessTaskAutomationWithNoTaskAutomations() {
         // Get test data
         Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];

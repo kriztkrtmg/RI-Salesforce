@@ -128,15 +128,7 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'OtherPhone' => 'Other Phone',
         'Fax' => 'Fax',
         'MailingAddress' => 'Mailing Address',
-        'OtherStreet' => 'Other Street',
-        'OtherCity' => 'Other City',
-        'OtherState' => 'Other State',
-        'OtherPostalCode' => 'Other Postal Code',
-        'OtherCountry' => 'Other Country',
         'Birthdate' => 'Birthdate',
-        'LeadSource' => 'Lead Source',
-        'Description' => 'Description',
-        'OwnerId' => 'Owner ID',
         'CreatedDate' => 'Created Date',
         'LastModifiedDate' => 'Last Modified Date'
     };
@@ -157,12 +149,6 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'Username' => 'Username',
         'IsActive' => 'Active',
         'MobilePhone' => 'Mobile Phone',
-        'Alias' => 'Alias',
-        'TimeZoneSidKey' => 'Time Zone',
-        'LocaleSidKey' => 'Locale',
-        'EmailEncodingKey' => 'Email Encoding',
-        'LanguageLocaleKey' => 'Language',
-        'ManagerId' => 'Manager ID',
         'CreatedDate' => 'Created Date',
         'LastModifiedDate' => 'Last Modified Date'
     };
@@ -189,8 +175,6 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'ShippingPostalCode' => 'Shipping Postal Code',
         'ShippingCountry' => 'Shipping Country',
         'VRNA__Email__c' => 'Email',
-        'BillingEmail__c' => 'Billing Email',
-        'OwnerId' => 'Owner ID',
         'CreatedDate' => 'Created Date',
         'LastModifiedDate' => 'Last Modified Date'
     };
