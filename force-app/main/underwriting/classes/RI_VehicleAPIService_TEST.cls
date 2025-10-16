@@ -221,6 +221,11 @@ private class RI_VehicleAPIService_TEST {
      * @description Mock HTTP response for successful API calls
      */
     private class MockVehicleAPIResponse implements HttpCalloutMock {
+        /**
+         * @description Responds to HTTP requests with mock successful API responses
+         * @param req The HTTP request
+         * @return HTTPResponse Mock response with successful data
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -246,6 +251,11 @@ private class RI_VehicleAPIService_TEST {
      * @description Mock HTTP response for error scenarios
      */
     private class MockVehicleAPIErrorResponse implements HttpCalloutMock {
+        /**
+         * @description Responds to HTTP requests with mock error responses
+         * @param req The HTTP request
+         * @return HTTPResponse Mock response with error status and message
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
