@@ -9,7 +9,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     
     // Email configuration
     @api emailTemplateId = '';
-    @api emailSenderType = 'NoReply';
+    @api emailSenderType = 'DoNotReply';
     @api emailRecipientType = 'Primary Contact';
     @api emailContactField = '';
     @api emailTemplateError = '';

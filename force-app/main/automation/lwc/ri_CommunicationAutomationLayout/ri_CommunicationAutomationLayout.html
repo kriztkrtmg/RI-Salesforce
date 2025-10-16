@@ -447,12 +447,6 @@
                                         options={emailTemplateOptions}
                                         onchange={handleEmailTemplateChange}
                                     ></lightning-combobox>
-                                    <lightning-combobox
-                                        label="Sender Type"
-                                        value={emailSenderType}
-                                        options={emailSenderTypeOptions}
-                                        onchange={handleEmailSenderTypeChange}
-                                    ></lightning-combobox>
                                 </div>
                                 <div class="slds-col slds-size_1-of-2">
                                     <lightning-combobox
@@ -460,6 +454,12 @@
                                         value={emailRecipientType}
                                         options={emailRecipientTypeOptions}
                                         onchange={handleEmailRecipientTypeChange}
+                                    ></lightning-combobox>
+                                    <lightning-combobox
+                                        label="Sender Type"
+                                        value={emailSenderType}
+                                        options={emailSenderTypeOptions}
+                                        onchange={handleEmailSenderTypeChange}
                                     ></lightning-combobox>
                                     <lightning-input
                                         label="Contact Field"
