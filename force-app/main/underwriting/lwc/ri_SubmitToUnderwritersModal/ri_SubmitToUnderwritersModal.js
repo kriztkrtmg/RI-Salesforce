@@ -237,7 +237,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
 
   closeModal() {
-    this.dispatchEvent(new CustomEvent('close'));
+    this.dispatchEvent(new CustomEvent('closemodal', {bubbles: true}));
     this.dispatchEvent(new CloseActionScreenEvent());
   }
 

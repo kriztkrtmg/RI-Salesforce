@@ -85,7 +85,7 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
 
     handleUnderwriterSubmissionCompleted() {
         this.dispatchEvent(new CustomEvent('closemodal', {bubbles: true, composed: true}));
-        // this.handleUnderwriterSubmissionModalClose();
+        this.handleUnderwriterSubmissionModalClose();
     }
 
     handleUnderwriterSubmissionModalClose() {

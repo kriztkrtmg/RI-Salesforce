@@ -56,9 +56,9 @@
       <c-create-quote-rush-lead record-id={recordId}></c-create-quote-rush-lead>
 
       <!-- Submit to Underwriters Modal -->
-      <c-sliding-modal is-open={showSubmitToUnderwritersModal} onclosemodal={handleModalClose} size="medium">
+      <c-sliding-modal is-open={showSubmitToUnderwritersModal} onclosemodal={handleUnderwriterSubmissionModalClose} size="medium">
         <div class="negative-y-margin">
-          <c-ri-_-submit-to-underwriters-modal record-id={recordId} onclose={handleModalClose} onunderwritersonsubmissioncompleted={handleUnderwriterSubmissionCompleted}></c-ri-_-submit-to-underwriters-modal>
+          <c-ri-_-submit-to-underwriters-modal record-id={recordId} onclosemodal={handleUnderwriterSubmissionModalClose} onunderwritersubmissionsuccess={handleUnderwriterSubmissionCompleted}></c-ri-_-submit-to-underwriters-modal>
         </div>
       </c-sliding-modal>
 
