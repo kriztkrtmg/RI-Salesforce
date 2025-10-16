@@ -232,4 +232,27 @@ export default class Ri_PremisesDetails extends LightningElement {
         this.dispatchPremisesDataChange();
         this.showToast('Success', 'Premises saved successfully', 'success');
     }
+
+    /**
+     * @description Edit premises by ID - loads the premises data into the form for editing
+     * @param {number} premisesId The ID of the premises to edit
+     */
+    @api
+    editPremises(premisesId) {
+        const premises = this.premises.find(p => p.id === premisesId);
+        if (premises) {
+            // Remove from completed set so it shows in the form
+            this.completedPremisesIds.delete(premisesId);
+            
+            // Clear any existing errors
+            premises.errors = {};
+            
+            // Force reactivity
+            this.premises = [...this.premises];
+            this.dispatchPremisesDataChange();
+            
+            this.showToast('Info', 'Premises loaded for editing', 'info');
+        }
+    }
+
 }

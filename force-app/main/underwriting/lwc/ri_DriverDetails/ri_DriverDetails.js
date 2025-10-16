@@ -347,4 +347,32 @@ export default class Ri_DriverDetails extends LightningElement {
         this.dispatchDriverDataChange();
         this.showToast('Success', 'Driver saved successfully', 'success');
     }
+
+    /**
+     * @description Edit a driver by ID - loads the driver data into the form for editing
+     * @param {number} driverId The ID of the driver to edit
+     */
+    @api
+    editDriver(driverId) {
+        const driver = this.drivers.find(d => d.id === driverId);
+        if (driver) {
+            // Remove from completed set so it shows in the form
+            this.completedDriverIds.delete(driverId);
+            
+            // Clear any existing errors
+            driver.errors = {};
+            Object.keys(driver).forEach(key => {
+                if (key.endsWith('Variant')) {
+                    driver[key] = '';
+                }
+            });
+            
+            // Force reactivity
+            this.drivers = [...this.drivers];
+            this.dispatchDriverDataChange();
+            
+            this.showToast('Info', 'Driver loaded for editing', 'info');
+        }
+    }
+
 }

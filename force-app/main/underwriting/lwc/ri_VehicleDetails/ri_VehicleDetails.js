@@ -596,4 +596,32 @@ export default class Ri_VehicleDetails extends LightningElement {
         this.dispatchVehicleDataChange();
         this.showToast('Success', 'Vehicle saved successfully', 'success');
     }
+
+    /**
+     * @description Edit a vehicle by ID - loads the vehicle data into the form for editing
+     * @param {number} vehicleId The ID of the vehicle to edit
+     */
+    @api
+    editVehicle(vehicleId) {
+        const vehicle = this.vehicles.find(v => v.id === vehicleId);
+        if (vehicle) {
+            // Remove from completed set so it shows in the form
+            this.completedVehicleIds.delete(vehicleId);
+            
+            // Clear any existing errors
+            vehicle.errors = {};
+            Object.keys(vehicle).forEach(key => {
+                if (key.endsWith('Variant')) {
+                    vehicle[key] = '';
+                }
+            });
+            
+            // Force reactivity
+            this.vehicles = [...this.vehicles];
+            this.dispatchVehicleDataChange();
+            
+            this.showToast('Info', 'Vehicle loaded for editing', 'info');
+        }
+    }
+
 }
