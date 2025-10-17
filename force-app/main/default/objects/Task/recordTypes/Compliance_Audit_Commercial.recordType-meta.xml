@@ -246,6 +246,10 @@
             <default>true</default>
         </values>
         <values>
+            <fullName>Reopened</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Waiting on someone else</fullName>
             <default>false</default>
         </values>
