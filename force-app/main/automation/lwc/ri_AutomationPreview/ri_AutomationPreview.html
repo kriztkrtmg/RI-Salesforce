@@ -30,6 +30,16 @@
                             </template>
                             <template if:false={isLoading}>
                                 <div class="email-preview">
+                                    <div class="email-info-grid slds-m-bottom_medium">
+                                        <div class="email-info-item">
+                                            <strong>Recipient:</strong>
+                                            <span>{emailRecipientDisplay}</span>
+                                        </div>
+                                        <div class="email-info-item">
+                                            <strong>Sender:</strong>
+                                            <span>{emailSenderDisplay}</span>
+                                        </div>
+                                    </div>
                                     <div class="email-subject">
                                         <strong>Subject:</strong>
                                         {previewEmailSubject}
@@ -68,10 +78,13 @@
                                     <div class="task-info-item">
                                         <strong>Assignee:</strong>
                                         <span>{taskAssigneeType}</span>
-                                        <template if:true={taskAssigneeQueue}>
-                                            <span class="slds-m-left_x-small">({taskAssigneeQueue})</span>
-                                        </template>
                                     </div>
+                                    <template if:true={taskAssigneeQueue}>
+                                        <div class="task-info-item">
+                                            <strong>Queue:</strong>
+                                            <span>{taskAssigneeQueue}</span>
+                                        </div>
+                                    </template>
                                     <div class="task-info-item">
                                         <strong>Due Date:</strong>
                                         <span>{computedTaskDueDate}</span>

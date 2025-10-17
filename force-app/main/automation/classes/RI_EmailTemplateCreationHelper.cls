@@ -72,9 +72,7 @@ public with sharing class RI_EmailTemplateCreationHelper {
                     WHERE Type = 'Email'
                     LIMIT 1
                 ];
-                if (!folders.isEmpty()) {
-                    return folders[0].Id;
-                }
+                return folders[0].Id;
             }
 
             throw new RI_EmailTemplateException(

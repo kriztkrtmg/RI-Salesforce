@@ -108,7 +108,6 @@ public with sharing class RI_CommAutomationTaskHelper {
         Map<String, Object> bulkData
     ) {
         try {
-            // Debug: Log task automation configuration
             Logger.info(
                 'Task automation config - Assignee Type: ' +
                     taskAuto.Assignee_Type__c +
@@ -266,7 +265,7 @@ public with sharing class RI_CommAutomationTaskHelper {
                 }
             }
         } catch (Exception e) {
-            System.debug('Error fetching Task record types: ' + e.getMessage());
+            Logger.error('Error fetching Task record types: ' + e.getMessage());
         }
         return options;
     }

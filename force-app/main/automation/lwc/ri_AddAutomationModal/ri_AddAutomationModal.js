@@ -1196,7 +1196,8 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.selectedTemplatePreview = await getEmailTemplatePreview({ 
                 templateId: this.emailTemplateId,
                 recordId: this.recordId,
-                recipientType: 'Primary Contact'
+                recipientType: this.emailRecipientType || 'Primary Contact',
+                senderType: this.emailSenderType || 'DoNotReply'
             });
             this.showTemplatePreviewModal = true;
             

@@ -22,6 +22,12 @@ export default class RI_AutomationPreview extends LightningElement {
 
     @track previewEmailSubject = '';
     @track previewEmailContent = '';
+    @track previewRecipientName = '';
+    @track previewRecipientEmail = '';
+    @track previewRecipientType = '';
+    @track previewSenderName = '';
+    @track previewSenderEmail = '';
+    @track previewSenderType = '';
     @track isLoading = false;
 
     get hasEmail() {
@@ -55,7 +61,8 @@ export default class RI_AutomationPreview extends LightningElement {
         // Return a mock object with flattened properties for onboarding sequence data
         return this.automation && this.automation.hasEmail ? {
             Email_Template__c: this.automation.emailTemplateId,
-            Recipient_Type__c: this.automation.recipientType
+            Recipient_Type__c: this.automation.recipientType,
+            Sender_Type__c: this.automation.senderType
         } : null;
     }
 
@@ -169,6 +176,37 @@ export default class RI_AutomationPreview extends LightningElement {
         return this.smsAutomation ? this.smsAutomation.Custom_Message__c : '';
     }
 
+    // Email properties
+    get emailRecipientType() {
+        return this.emailAutomation ? this.emailAutomation.Recipient_Type__c : '';
+    }
+
+    get emailSenderType() {
+        return this.emailAutomation ? this.emailAutomation.Sender_Type__c : '';
+    }
+
+    get emailRecipientDisplay() {
+        if (this.previewRecipientName && this.previewRecipientEmail) {
+            return `${this.previewRecipientName} (${this.previewRecipientEmail})`;
+        } else if (this.previewRecipientName) {
+            return this.previewRecipientName;
+        } else if (this.previewRecipientType) {
+            return this.previewRecipientType;
+        }
+        return 'Unknown';
+    }
+
+    get emailSenderDisplay() {
+        if (this.previewSenderName && this.previewSenderEmail) {
+            return `${this.previewSenderName} (${this.previewSenderEmail})`;
+        } else if (this.previewSenderName) {
+            return this.previewSenderName;
+        } else if (this.previewSenderType) {
+            return this.previewSenderType;
+        }
+        return 'Unknown';
+    }
+
     connectedCallback() {
         // Email preview will be loaded by the setter when automation data is available
         // This ensures we don't load it twice
@@ -202,13 +240,20 @@ export default class RI_AutomationPreview extends LightningElement {
         try {
             const result = await getEmailTemplatePreview({
                 templateId: this.emailAutomation.Email_Template__c,
-                recordId: null, // Use a dummy record ID if none available
-                recipientType: this.emailAutomation.Recipient_Type__c || 'Primary Contact'
+                recordId: this.recordId, // Use the actual record ID for proper recipient resolution
+                recipientType: this.emailAutomation.Recipient_Type__c || 'Primary Contact',
+                senderType: this.emailAutomation.Sender_Type__c || 'DoNotReply'
             });
 
             console.log('Email preview result:', result);
             this.previewEmailSubject = result.subject || '';
             this.previewEmailContent = result.body || '';
+            this.previewRecipientName = result.recipientName || '';
+            this.previewRecipientEmail = result.recipientEmail || '';
+            this.previewRecipientType = result.recipientType || '';
+            this.previewSenderName = result.senderName || '';
+            this.previewSenderEmail = result.senderEmail || '';
+            this.previewSenderType = result.senderType || '';
         } catch (error) {
             console.error('Error loading email preview:', error);
             
