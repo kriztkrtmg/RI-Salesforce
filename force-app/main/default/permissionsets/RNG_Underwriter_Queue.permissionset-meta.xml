@@ -1841,6 +1841,11 @@
         <field>VRNA__Policy__c.Wind_Mitigation_discount__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Schedule__c.Vehicle_Mileage__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Underwriter Queue</label>
     <objectPermissions>

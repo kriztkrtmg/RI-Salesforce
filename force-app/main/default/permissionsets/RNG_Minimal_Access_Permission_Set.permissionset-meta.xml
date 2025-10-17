@@ -11180,6 +11180,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>VRNA__Schedule__c.Vehicle_Mileage__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__Schedule__c.VRNA__Additional_Insured__c</field>
         <readable>true</readable>
     </fieldPermissions>
