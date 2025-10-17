@@ -4,7 +4,7 @@
         <name>Audit_Request_Approval</name>
         <label>Audit Request Approval</label>
         <locationX>182</locationX>
-        <locationY>1271</locationY>
+        <locationY>1163</locationY>
         <actionName>submit</actionName>
         <actionType>submit</actionType>
         <connector>
@@ -43,13 +43,12 @@
         </inputParameters>
         <nameSegment>submit</nameSegment>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Notify_Compliance_About_Audit_Approval_Request</name>
         <label>Notify Compliance About Audit Approval Request</label>
         <locationX>50</locationX>
-        <locationY>1811</locationY>
+        <locationY>1703</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -84,14 +83,13 @@
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
         <name>Assign_AM_as_Submitter</name>
         <label>Assign AM as Submitter</label>
         <locationX>50</locationX>
-        <locationY>1079</locationY>
+        <locationY>971</locationY>
         <assignmentItems>
             <assignToReference>Submitter_Id</assignToReference>
             <operator>Assign</operator>
@@ -116,14 +114,14 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Get_CL_Platform_CSR_Queue</targetReference>
+            <targetReference>Get_Internal_Audit_Queue</targetReference>
         </connector>
     </assignments>
     <assignments>
         <name>Assign_Audit_Request_Approval_Recipients</name>
         <label>Assign Audit Request Approval Recipients</label>
         <locationX>50</locationX>
-        <locationY>1703</locationY>
+        <locationY>1595</locationY>
         <assignmentItems>
             <assignToReference>Notification_Recipients</assignToReference>
             <operator>Add</operator>
@@ -139,7 +137,7 @@
         <name>Assign_Owner_as_Submitter</name>
         <label>Assign Owner as Submitter</label>
         <locationX>314</locationX>
-        <locationY>1079</locationY>
+        <locationY>971</locationY>
         <assignmentItems>
             <assignToReference>Submitter_Id</assignToReference>
             <operator>Assign</operator>
@@ -155,7 +153,7 @@
         <name>Did_we_find_Audit_Request_Approval_Notification_Type</name>
         <label>Did we find Audit Request Approval Notification Type?</label>
         <locationX>182</locationX>
-        <locationY>1595</locationY>
+        <locationY>1487</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_We_Found_Audit_Request_Approval_Notification_Type</name>
@@ -210,24 +208,17 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Is_the_task_owner_the_CL_Platform_CSR_Queue</name>
-        <label>Is the task owner the CL Platform CSR Queue?</label>
+        <name>Internal_Audit_as_TaskOwner</name>
+        <label>Internal Audit as TaskOwner?</label>
         <locationX>182</locationX>
-        <locationY>971</locationY>
+        <locationY>863</locationY>
         <defaultConnector>
             <targetReference>Assign_Owner_as_Submitter</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>Yes_CL_Platform_Queue</name>
-            <conditionLogic>or</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.OwnerId</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <elementReference>Get_CL_Platform_CSR_Queue.Id</elementReference>
-                </rightValue>
-            </conditions>
+            <name>Yes_TaskOwner_Is_Internal_Audit</name>
+            <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.OwnerId</leftValueReference>
                 <operator>EqualTo</operator>
@@ -241,32 +232,18 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description
-	>If Audit Request Task is completed within 5 days by Producer, then “Audit Request Approval“  should be created to Compliance Team and the Compliance Team should be notified.</description>
+    <description>If Audit Request Task is completed within 5 days by Producer, then “Audit Request Approval“  should be created to Compliance Team and the Compliance Team should be notified.</description>
     <environments>Default</environments>
     <formulas>
         <name>Notification_Body</name>
         <dataType>String</dataType>
         <expression>CASE(
     {!$Record.OwnerId},
-    
-    {!Get_CL_Platform_CSR_Queue.Id},
-    &quot;CL Platform CSR Team has requested your approval for the compliance audit.&quot;,
 
     {!Get_Internal_Audit_Queue.Id},
     &quot;Internal Audit Queue has requested your approval for the compliance audit.&quot;,
 
     {!$Record.Owner:User.FirstName} &amp; &quot; &quot; &amp; {!$Record.Owner:User.LastName} &amp; &quot; has requested your approval for the compliance audit.&quot;
-)</expression>
-    </formulas>
-    <formulas>
-        <name>Task_Due_Date</name>
-        <dataType>Date</dataType>
-        <expression>CASE(
-  WEEKDAY(TODAY()), 
-  0, TODAY() + 5,
-  1, TODAY() + 4,
-  TODAY() + 6
 )</expression>
     </formulas>
     <interviewLabel>Task - Create Audit Request Task for Producer {!$Flow.CurrentDateTime}</interviewLabel>
@@ -294,7 +271,7 @@
         <name>Get_Approval_Request_Item</name>
         <label>Get Approval Request Item</label>
         <locationX>182</locationX>
-        <locationY>1487</locationY>
+        <locationY>1379</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_Audit_Request_Approval_Notification_Type</targetReference>
@@ -315,7 +292,7 @@
         <name>Get_Audit_Request_Approval_Notification_Type</name>
         <label>Get Audit Request Approval Notification Type</label>
         <locationX>182</locationX>
-        <locationY>1379</locationY>
+        <locationY>1271</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Approval_Request_Item</targetReference>
@@ -330,34 +307,6 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>CustomNotificationType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_CL_Platform_CSR_Queue</name>
-        <label>Get CL Platform CSR Queue</label>
-        <locationX>182</locationX>
-        <locationY>755</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_Internal_Audit_Queue</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>CL_Platform_CSR</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Type</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Queue</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Group</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -392,10 +341,10 @@
         <name>Get_Internal_Audit_Queue</name>
         <label>Get Internal Audit Queue</label>
         <locationX>182</locationX>
-        <locationY>863</locationY>
+        <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Is_the_task_owner_the_CL_Platform_CSR_Queue</targetReference>
+            <targetReference>Internal_Audit_as_TaskOwner</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -443,7 +392,7 @@
         <connector>
             <targetReference>Get_Policy</targetReference>
         </connector>
-        <filterLogic>1 AND 2 AND (3 OR 4)</filterLogic>
+        <filterLogic>1 AND 2 AND 3</filterLogic>
         <filters>
             <field>Status</field>
             <operator>EqualTo</operator>
@@ -459,17 +408,10 @@
             </value>
         </filters>
         <filters>
-            <field>Subject</field>
-            <operator>Contains</operator>
+            <field>Task_Category__c</field>
+            <operator>EqualTo</operator>
             <value>
                 <stringValue>Audit Request Task</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Subject</field>
-            <operator>Contains</operator>
-            <value>
-                <stringValue>Action Required: Failed Policy Audit</stringValue>
             </value>
         </filters>
         <object>Task</object>
@@ -483,14 +425,6 @@
         <isCollection>true</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>Audit_Request_Approval_Task</name>
-        <dataType>SObject</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <objectType>Task</objectType>
     </variables>
     <variables>
         <name>Notification_Recipients</name>
