@@ -731,7 +731,7 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Obsolete</status>
     <textTemplates>
         <name>AuditRejectionEmailBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
