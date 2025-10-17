@@ -165,17 +165,25 @@
             </div>
             <div class="slider-content">
                 <template if:true={selectedTemplatePreview}>
-                    <div class="template-preview-content">
-                        <div class="template-info">
-                            <h3>{selectedTemplatePreview.name}</h3>
-                            <p class="template-subject">Subject: {selectedTemplatePreview.subject}</p>
+                    <div class="email-preview">
+                        <div class="email-info-grid slds-m-bottom_medium">
+                            <div class="email-info-item">
+                                <strong>Recipient:</strong>
+                                <span>{emailRecipientDisplay}</span>
+                            </div>
+                            <div class="email-info-item">
+                                <strong>Sender:</strong>
+                                <span>{emailSenderDisplay}</span>
+                            </div>
                         </div>
-                        <div class="template-body">
-                            <h4>Email Body:</h4>
-                            <div class="email-content" lwc:dom="manual"></div>
-                            <template if:false={selectedTemplatePreview.body}>
-                                <p class="no-content">No email body content available for this template.</p>
-                            </template>
+                        <div class="email-subject">
+                            <strong>Subject:</strong>
+                            {selectedTemplatePreview.subject}
+                        </div>
+                        <div class="email-body slds-m-top_medium">
+                            <lightning-formatted-rich-text
+                                value={selectedTemplatePreview.body}
+                            ></lightning-formatted-rich-text>
                         </div>
                     </div>
                 </template>

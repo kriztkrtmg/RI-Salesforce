@@ -27,6 +27,7 @@ import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__
 import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';
 import RECIPIENT_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Recipient_Type__c';
 import TASK_PRIORITY_FIELD from '@salesforce/schema/Task_Automation__c.Task_Priority__c';
+import TASK_TYPE_FIELD from '@salesforce/schema/Task.Type';
 import ASSIGNEE_TYPE_FIELD from '@salesforce/schema/Task_Automation__c.Assignee_Type__c';
 
 export default class RI_AddAutomationModal extends LightningElement {
@@ -108,9 +109,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     
     // Primary Producer and Agency filtering
 
-    
-
-    
     // User timezone
     @track userTimezone = '';
     
@@ -121,10 +119,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         communicationTypes: false,
         conditionBuilder: false
     };
-
-
-    
-
 
 
     // Modal title based on mode
@@ -197,12 +191,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         ];
     }
 
-
-
-
-
-
-
     // Watcher for edit mode - use a more reliable approach
     // Note: This functionality is now handled in the main renderedCallback method
 
@@ -216,7 +204,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: RECIPIENT_TYPE_FIELD })
     recipientTypePicklistValues;
 
-    // Task Type picklist values - handled separately due to standard object requirements
     taskTypePicklistValues;
 
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: TASK_PRIORITY_FIELD })
@@ -227,6 +214,9 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     @wire(getQueueOptions)
     wiredQueueOptions;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: TASK_TYPE_FIELD })
+    taskTypePicklistValues;
 
     // Alternative approach: Add a method that can be called from parent
     @api
@@ -252,7 +242,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
             
             // Ensure field options are loaded before populating form
-            await this.loadPolicyFields();
+            await Promise.all([
+                this.loadPolicyFields(),
+                this.loadTaskRecordTypeOptions()
+            ]);
     
             
             await this.populateFormWithAutomationData(automationData);
@@ -268,7 +261,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
             
             // Ensure field options are loaded before populating form
-            await this.loadPolicyFields();
+            await Promise.all([
+                this.loadPolicyFields(),
+                this.loadTaskRecordTypeOptions()
+            ]);
             
             // Modify the data for cloning
             const clonedData = {
@@ -372,6 +368,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.taskPriority = automationData.taskPriority || 'Normal';
             this.taskAssigneeType = automationData.taskAssigneeType || 'Record Owner';
             this.taskAssigneeQueue = automationData.taskAssigneeQueue || '';
+            this.taskRecordType = automationData.taskRecordType || '';
             this.taskDescription = automationData.taskDescription || '';
             this.taskDueDateValue = automationData.taskDueDateValue || '';
             this.taskDueDateLiteral = automationData.taskDueDateLiteral || '';
@@ -790,12 +787,13 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     get taskTypeOptions() {
-        return [
-            { label: 'Call', value: 'Call' },
-            { label: 'Email', value: 'Email' },
-            { label: 'Meeting', value: 'Meeting' },
-            { label: 'Other', value: 'Other' }
-        ];
+        if (this.taskTypePicklistValues && this.taskTypePicklistValues.data) {
+            return this.taskTypePicklistValues.data.values.map(option => ({
+                label: option.label,
+                value: option.value
+            }));
+        }
+        return [];
     }
 
     get taskPriorityOptions() {
@@ -855,6 +853,28 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     get saveButtonLabel() {
         return this.isSaving ? 'Saving...' : 'Save Automation';
+    }
+
+    get emailRecipientDisplay() {
+        if (this.selectedTemplatePreview && this.selectedTemplatePreview.recipientName && this.selectedTemplatePreview.recipientEmail) {
+            return `${this.selectedTemplatePreview.recipientName} (${this.selectedTemplatePreview.recipientEmail})`;
+        } else if (this.selectedTemplatePreview && this.selectedTemplatePreview.recipientName) {
+            return this.selectedTemplatePreview.recipientName;
+        } else if (this.selectedTemplatePreview && this.selectedTemplatePreview.recipientType) {
+            return this.selectedTemplatePreview.recipientType;
+        }
+        return 'Unknown';
+    }
+
+    get emailSenderDisplay() {
+        if (this.selectedTemplatePreview && this.selectedTemplatePreview.senderName && this.selectedTemplatePreview.senderEmail) {
+            return `${this.selectedTemplatePreview.senderName} (${this.selectedTemplatePreview.senderEmail})`;
+        } else if (this.selectedTemplatePreview && this.selectedTemplatePreview.senderName) {
+            return this.selectedTemplatePreview.senderName;
+        } else if (this.selectedTemplatePreview && this.selectedTemplatePreview.senderType) {
+            return this.selectedTemplatePreview.senderType;
+        }
+        return 'Unknown';
     }
 
 
@@ -1214,14 +1234,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
                 if (backdrop) {
                     backdrop.classList.add('show');
-                }
-                
-                // Set the email content HTML
-                if (this.selectedTemplatePreview && this.selectedTemplatePreview.body) {
-                    const emailContent = this.template.querySelector('.email-content');
-                    if (emailContent) {
-                        emailContent.innerHTML = this.selectedTemplatePreview.body;
-                    }
                 }
             }, 10);
         } catch (error) {
@@ -1870,6 +1882,8 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Save automation
     async handleSave() {
+        this.isSaving = true;
+
         const hasErrors = this.validateForm();
         if (hasErrors) {
             // Don't show toast, errors are now displayed inline
@@ -1892,8 +1906,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.computeAutomationName();
 
         // Set saving state early for better UX
-        this.isSaving = true;
-
         // Check for duplicates before saving (skip for edit mode to speed up)
         if (this.whereClause && this.whereClause.trim() !== '' && !this.isEditing) {
             try {
@@ -2187,6 +2199,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskDynamicDays = '';
         this.taskAssigneeType = 'Record Owner';
         this.taskAssigneeQueue = '';
+        this.taskRecordType = '';
         this.taskDescription = '';
 
         this.conditionRows = [
