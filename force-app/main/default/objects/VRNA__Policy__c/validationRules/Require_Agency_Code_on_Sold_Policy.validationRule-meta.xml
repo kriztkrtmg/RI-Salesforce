@@ -14,4 +14,3 @@
     <errorDisplayField>VRNA__Agency_Code__c</errorDisplayField>
     <errorMessage>Agency Code is required for Written (Sold) policies.</errorMessage>
 </ValidationRule>
-
