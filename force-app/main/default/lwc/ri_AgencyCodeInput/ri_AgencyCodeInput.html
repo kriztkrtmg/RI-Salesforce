@@ -16,6 +16,80 @@
 
         <!-- Main Content -->
         <div class="slds-p-around_medium" style="position:relative;">
+            
+            <!-- Billing Company Selector (shown when carrier is missing) -->
+            <template lwc:if={needsCarrier}>
+                <div class="slds-m-bottom_medium" style="position: relative;">
+                    <div class="slds-text-body_small slds-m-bottom_small">
+                        Please select a Billing Company before selecting an Agency Code.
+                    </div>
+                    
+                    <div class="slds-form-element">
+                        <label class="slds-form-element__label" for="carrier-search">
+                            <abbr class="slds-required" title="required">* </abbr>Billing Company
+                        </label>
+                        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
+                            <lightning-icon 
+                                icon-name={carrierIconName} 
+                                size="x-small" 
+                                class="slds-icon slds-input__icon slds-input__icon_left">
+                            </lightning-icon>
+                            <input
+                                id="carrier-search"
+                                type="text"
+                                class="slds-input"
+                                placeholder="Search Billing Company..."
+                                value={carrierInputValue}
+                                onkeyup={handleCarrierSearchChange}
+                                onfocus={handleCarrierFocus}
+                                onblur={handleCarrierBlur}
+                                disabled={loading}
+                                autocomplete="off"
+                            />
+                            <template lwc:if={showCarrierClearButton}>
+                                <button 
+                                    class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" 
+                                    title="Clear" 
+                                    onclick={clearCarrierSearch}
+                                    tabindex="-1">
+                                    <lightning-icon icon-name="utility:clear" size="x-small"></lightning-icon>
+                                    <span class="slds-assistive-text">Clear</span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                    
+                    <!-- Carrier Dropdown Results -->
+                    <template lwc:if={showCarrierDropdown}>
+                        <div class="slds-dropdown slds-dropdown_fluid search-results-container">
+                            <ul class="slds-listbox slds-listbox_vertical" role="listbox">
+                                <template for:each={filteredCarrierOptions} for:item="carrier">
+                                    <li key={carrier.id} role="presentation" class="slds-listbox__item">
+                                        <div 
+                                            class="slds-listbox__option"
+                                            role="option"
+                                            onclick={handleCarrierOptionClick}
+                                            data-id={carrier.id}>
+                                            <span class="slds-media slds-listbox__option_entity">
+                                                <span class="slds-media__figure">
+                                                    <lightning-icon icon-name="standard:account" size="small"></lightning-icon>
+                                                </span>
+                                                <span class="slds-media__body">
+                                                    <span class="slds-listbox__option-text">
+                                                        <strong>{carrier.name}</strong>
+                                                    </span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </template>
+                    
+                </div>
+            </template>
+            
             <template lwc:if={hasOptions}>
                 <div class="slds-form-element">
                     <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
@@ -136,12 +210,22 @@
                                 </template>
                             </div>
                             <div class="slds-p-top_small slds-text-align_right">
-                                <lightning-button 
-                                    variant="brand" 
-                                    label="Update" 
-                                    onclick={handleUpdate}
-                                    disabled={isUpdateDisabled}>
-                                </lightning-button>
+                                <template lwc:if={showCarrierSelector}>
+                                    <lightning-button 
+                                        variant="brand" 
+                                        label="Save Billing Company & Agency Code" 
+                                        onclick={handleSaveBoth}
+                                        disabled={isUpdateDisabled}>
+                                    </lightning-button>
+                                </template>
+                                <template lwc:else>
+                                    <lightning-button 
+                                        variant="brand" 
+                                        label="Update Agency Code" 
+                                        onclick={handleUpdate}
+                                        disabled={isUpdateDisabled}>
+                                    </lightning-button>
+                                </template>
                             </div>
                         </div>
                     </div>

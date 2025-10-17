@@ -3,19 +3,40 @@
  * @author Renegade
  * @date 2025-10-14
  */
-public without sharing class RI_AgencyCodeLookupController {
+@SuppressWarnings( 'PMD.ExcessiveParameterList' )
+ public without sharing class RI_AgencyCodeLookupController {
     
     /**
      * @description Wrapper class for Agency Code options
      */
     public class AgencyCodeOption {
+        /** @description Unique identifier for the option */
         @AuraEnabled public String id { get; set; }
+        
+        /** @description Agency code value */
         @AuraEnabled public String code { get; set; }
+        
+        /** @description Display label for the option */
         @AuraEnabled public String label { get; set; }
-        @AuraEnabled public String source { get; set; } // 'Appointment' or 'Carrier Code'
+        
+        /** @description Source of the code - 'Appointment' or 'Carrier Code' */
+        @AuraEnabled public String source { get; set; }
+        
+        /** @description State associated with the code */
         @AuraEnabled public String state { get; set; }
+        
+        /** @description Name of the carrier */
         @AuraEnabled public String carrierName { get; set; }
         
+        /**
+         * @description Constructor for AgencyCodeOption
+         * @param id Record Id
+         * @param code Agency code value
+         * @param label Display label
+         * @param source Source type
+         * @param state State value
+         * @param carrierName Carrier name
+         */
         public AgencyCodeOption(String id, String code, String label, String source, String state, String carrierName) {
             this.id = id;
             this.code = code;
@@ -23,6 +44,32 @@ public without sharing class RI_AgencyCodeLookupController {
             this.source = source;
             this.state = state;
             this.carrierName = carrierName;
+        }
+    }
+    
+    /**
+     * @description Wrapper class for Carrier options
+     */
+    public class CarrierOption {
+        /** @description Carrier record Id */
+        @AuraEnabled public String id { get; set; }
+        
+        /** @description Carrier name */
+        @AuraEnabled public String name { get; set; }
+        
+        /** @description Display label */
+        @AuraEnabled public String label { get; set; }
+        
+        /**
+         * @description Constructor for CarrierOption
+         * @param id Carrier Id
+         * @param name Carrier name
+         * @param label Display label
+         */
+        public CarrierOption(String id, String name, String label) {
+            this.id = id;
+            this.name = name;
+            this.label = label;
         }
     }
     
@@ -35,55 +82,13 @@ public without sharing class RI_AgencyCodeLookupController {
     public static List<AgencyCodeOption> getAgencyCodeOptions(Id policyId) {
         try {
             // Validate permissions
-            if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-                throw new AuraHandledException('Insufficient permissions to access Policy object');
-            }
-            if (!Schema.sObjectType.Account.isAccessible()) {
-                throw new AuraHandledException('Insufficient permissions to access Account object');
-            }
-            if (!Schema.sObjectType.Appointment__c.isAccessible()) {
-                throw new AuraHandledException('Insufficient permissions to access Appointment object');
-            }
-            if (!Schema.sObjectType.Carrier_Code__c.isAccessible()) {
-                throw new AuraHandledException('Insufficient permissions to access Carrier Code object');
-            }
-            if (!Schema.sObjectType.Agency__c.isAccessible()) {
-                throw new AuraHandledException('Insufficient permissions to access Agency object');
-            }
+            RI_PolicyService.validateReadPermissions();
             
             // Get Policy details
-            VRNA__Policy__c policy;
+            VRNA__Policy__c policy = RI_PolicyService.queryPolicyRecord(policyId);
             
-            try {
-                policy = [
-                    SELECT Id,
-                        VRNA__Primary_Producer__c,
-                        VRNA__Billing_Company__c,
-                        VRNA__House__c,
-                        VRNA__Branch__c,
-                        VRNA__Agency__c,
-                        VRNA__Policy_Issuing_State_picklist__c,
-                        Billed_Via_Broker__c
-                    FROM VRNA__Policy__c
-                    WHERE Id = :policyId
-                    LIMIT 1
-                ];
-            } catch (System.QueryException qe) {
-                throw new AuraHandledException('Unable to access policy record. Please contact your administrator.');
-            }
-            
-            List<AgencyCodeOption> options = new List<AgencyCodeOption>();
-            
-            // If House is checked, get codes from Carrier Code object
-            if (policy.VRNA__House__c == true) {
-                options = getCarrierCodeOptions(policy);
-            } 
-            // Otherwise, get codes from Appointments based on Primary Producer and Billing Carrier
-            else if (policy.VRNA__Primary_Producer__c != null && policy.VRNA__Billing_Company__c != null) {
-                options = getAppointmentCodeOptions(policy);
-            }
-            
-            return options;
+            // Determine which method to use based on policy settings
+            return getOptionsBasedOnPolicyType(policy);
             
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching agency codes: ' + e.getMessage());
@@ -91,154 +96,22 @@ public without sharing class RI_AgencyCodeLookupController {
     }
     
     /**
-     * @description Get agency codes from Appointment records based on Primary Producer and Billing Carrier
+     * @description Get options based on policy type (House vs Non-House)
      * @param policy The Policy record
-     * @return List of agency code options from appointments
+     * @return List of agency code options
      */
-    private static List<AgencyCodeOption> getAppointmentCodeOptions(VRNA__Policy__c policy) {
-        List<AgencyCodeOption> options = new List<AgencyCodeOption>();
-        
-        try {
-            // Get Employee Account linked to Primary Producer
-            List<Account> employeeAccounts = [
-                SELECT Id, Name
-                FROM Account
-                WHERE RecordType.DeveloperName = 'Employee'
-                AND VRNA__Producers_User_Record__c = :policy.VRNA__Primary_Producer__c
-                LIMIT 1
-            ];
-            
-            if (employeeAccounts.isEmpty()) {
-                return options;
-            }
-            
-            Id employeeAccountId = employeeAccounts[0].Id;
-            Id billingCarrierId = policy.VRNA__Billing_Company__c;
-            
-            // Get Appointments for this Agent, Billing Carrier, and Risk State
-            String policyState = policy.VRNA__Policy_Issuing_State_picklist__c;
-            
-            String query = 'SELECT Id, Code__c, Name, State__c, Agent__r.Name, Carrier__r.Name, Carrier_Code__r.Name ' +
-                           'FROM Appointment__c ' +
-                           'WHERE Agent__c = :employeeAccountId ' +
-                           'AND Carrier__c = :billingCarrierId ' +
-                           'AND Carrier_Code__r.Name != null';
-            
-            // Only add state filter if policy state is not null
-            if (String.isNotBlank(policyState)) {
-                query += ' AND (State__c = null OR State__c INCLUDES (:policyState))';
-            }
-            
-            List<Appointment__c> appointments = Database.query(query);
-            
-            for (Appointment__c apt : appointments) {
-                String label = apt.Carrier_Code__r.Name;
-                String carrierName = apt.Carrier__r.Name;
-                String state = apt.State__c;
-                
-                if (String.isNotBlank(carrierName)) {
-                    label += ' - ' + carrierName;
-                }
-                
-                options.add(new AgencyCodeOption(
-                    apt.Id,
-                    apt.Carrier_Code__r.Name,
-                    label,
-                    'Appointment',
-                    state,
-                    carrierName
-                ));
-            }
-            
-            return options;
-            
-        } catch (Exception e) {
-            System.debug('Error in getAppointmentCodeOptions: ' + e.getMessage());
-            throw e;
-        }
-    }
-    
-    /**
-     * @description Get agency codes from Carrier Code object based on Agency and Billing Carrier
-     * @param policy The Policy record
-     * @return List of agency code options from carrier codes
-     */
-    private static List<AgencyCodeOption> getCarrierCodeOptions(VRNA__Policy__c policy) {
-        List<AgencyCodeOption> options = new List<AgencyCodeOption>();
-        
-        // Find Agency__c record based on VRNA__Branch__c (preferred) or VRNA__Agency__c
-        List<Agency__c> agencies = new List<Agency__c>();
-        
-        // First try to find by Branch (this is the specific agency/location)
-        if (String.isNotBlank(policy.VRNA__Branch__c) && Schema.sObjectType.Agency__c.isAccessible()) {
-            agencies = [
-                SELECT Id, Name, Agency_Type__c
-                FROM Agency__c
-                WHERE Name = :policy.VRNA__Branch__c
-                LIMIT 1
-            ];
+    private static List<AgencyCodeOption> getOptionsBasedOnPolicyType(VRNA__Policy__c policy) {
+        // If House is checked, get codes from Carrier Code object
+        if (policy.VRNA__House__c == true) {
+            return RI_AgencyCodeCarrierService.getCarrierCodeOptions(policy);
         }
         
-        // If no agency found by branch, try by Agency name
-        if (agencies.isEmpty() && String.isNotBlank(policy.VRNA__Agency__c) && Schema.sObjectType.Agency__c.isAccessible()) {
-            agencies = [
-                SELECT Id, Name, Agency_Type__c
-                FROM Agency__c
-                WHERE Name = :policy.VRNA__Agency__c
-                OR Agency_Type__c = :policy.VRNA__Agency__c
-                LIMIT 1
-            ];
+        // Otherwise, get codes from Appointments
+        if (policy.VRNA__Primary_Producer__c != null && policy.VRNA__Billing_Company__c != null) {
+            return RI_AgencyCodeAppointmentService.getAppointmentCodeOptions(policy);
         }
         
-        if (agencies.isEmpty()) {
-            return options;
-        }
-        
-        Id agencyId = agencies[0].Id;
-        Id billingCarrierId = policy.VRNA__Billing_Company__c;
-        
-        if (billingCarrierId == null) {
-            return options;
-        }
-        
-        // Get Carrier Codes associated with this Agency, Billing Carrier, and Risk State
-        String policyState = policy.VRNA__Policy_Issuing_State_picklist__c;
-        
-        String query = 'SELECT Id, Name, State__c, Agency_code__r.Name, Carrier__r.Name, Code_Type__c, Carrier__c ' +
-                       'FROM Carrier_Code__c ' +
-                       'WHERE Agency_code__c = :agencyId ' +
-                       'AND Carrier__c = :billingCarrierId';
-        
-        // Only add state filter if policy state is not null
-        if (String.isNotBlank(policyState)) {
-            query += ' AND (State__c = null OR State__c INCLUDES (:policyState))';
-        }
-        
-        List<Carrier_Code__c> carrierCodes = Database.query(query);
-        
-        for (Carrier_Code__c cc : carrierCodes) {
-            String label = cc.Name;
-            String carrierName = cc.Carrier__r.Name;
-            String state = cc.State__c;
-            
-            if (String.isNotBlank(carrierName)) {
-                label += ' - ' + carrierName;
-            }
-            if (String.isNotBlank(cc.Code_Type__c)) {
-                label += ' (' + cc.Code_Type__c + ')';
-            }
-            
-            options.add(new AgencyCodeOption(
-                cc.Id,
-                cc.Name,
-                label,
-                'Carrier Code',
-                state,
-                carrierName
-            ));
-        }
-        
-        return options;
+        return new List<AgencyCodeOption>();
     }
     
     /**
@@ -249,19 +122,62 @@ public without sharing class RI_AgencyCodeLookupController {
     @AuraEnabled
     public static void saveAgencyCode(Id policyId, String agencyCode) {
         try {
-            if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
-                throw new AuraHandledException('Insufficient permissions to update Policy records');
-            }
+            RI_PolicyService.validatePolicyUpdatePermission();
             
             VRNA__Policy__c policy = new VRNA__Policy__c(
                 Id = policyId,
                 VRNA__Agency_Code__c = agencyCode
             );
             
-            update policy;
+            // Update with user mode to respect field-level security
+            Database.update(policy, AccessLevel.USER_MODE);
             
         } catch (Exception e) {
             throw new AuraHandledException('Error saving agency code: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Get available carriers for selection based on policy context
+     * @param policyId The Policy record Id
+     * @return List of carrier options
+     */
+    @AuraEnabled(cacheable=false)
+    public static List<CarrierOption> getAvailableCarriers(Id policyId) {
+        try {
+            return RI_BillingCompanyService.getAvailableCarriers(policyId);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching carriers: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Get agency codes for a specific carrier without saving
+     * @param policyId The Policy record Id
+     * @param billingCompanyId The Billing Company Id to preview codes for
+     * @return List of agency code options
+     */
+    @AuraEnabled(cacheable=false)
+    public static List<AgencyCodeOption> getAgencyCodesForCarrier(Id policyId, Id billingCompanyId) {
+        try {
+            return RI_BillingCompanyService.getAgencyCodesForCarrier(policyId, billingCompanyId);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching agency codes: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Save both Billing Company and Agency Code to Policy
+     * @param policyId The Policy record Id
+     * @param billingCompanyId The Billing Company Id to save
+     * @param agencyCode The agency code to save
+     */
+    @AuraEnabled
+    public static void saveBillingCompanyAndAgencyCode(Id policyId, Id billingCompanyId, String agencyCode) {
+        try {
+            RI_BillingCompanyService.saveBillingCompanyAndAgencyCode(policyId, billingCompanyId, agencyCode);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error saving billing company and agency code: ' + e.getMessage());
         }
     }
     
@@ -273,37 +189,9 @@ public without sharing class RI_AgencyCodeLookupController {
     @AuraEnabled(cacheable=true)
     public static Map<String, Object> getPolicyDetails(Id policyId) {
         try {
-            if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-                throw new AuraHandledException('Insufficient permissions to access Policy records');
-            }
-            
-            VRNA__Policy__c policy = [
-                SELECT Id, 
-                    VRNA__Agency_Code__c,
-                    Billed_Via_Broker__c,
-                    VRNA__Primary_Producer__c,
-                    VRNA__Billing_Company__c,
-                    VRNA__House__c,
-                    VRNA__Agency__c,
-                    VRNA__Branch__c
-                FROM VRNA__Policy__c
-                WHERE Id = :policyId
-                LIMIT 1
-            ];
-            
-            Map<String, Object> result = new Map<String, Object>();
-            result.put('agencyCode', policy.VRNA__Agency_Code__c);
-            result.put('billedViaBroker', policy.Billed_Via_Broker__c);
-            result.put('isRequired', !policy.Billed_Via_Broker__c);
-            result.put('hasCarrier', policy.VRNA__Billing_Company__c != null);
-            result.put('hasProducer', policy.VRNA__Primary_Producer__c != null);
-            result.put('isHouse', policy.VRNA__House__c);
-            
-            return result;
-            
+            return RI_PolicyService.getPolicyDetails(policyId);
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching policy details: ' + e.getMessage());
         }
     }
 }
-
