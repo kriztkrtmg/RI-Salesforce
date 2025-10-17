@@ -203,29 +203,6 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Create Compliance Audit task only if House is unchecked while submitting the policy</description>
-        <name>Is_House_field_checked</name>
-        <label>Is House field checked?</label>
-        <locationX>1238</locationX>
-        <locationY>2231</locationY>
-        <defaultConnectorLabel>Yes</defaultConnectorLabel>
-        <rules>
-            <name>No</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__House__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Policy_Create_Compliance_Audit_Task_Flow</targetReference>
-            </connector>
-            <label>No</label>
-        </rules>
-    </decisions>
-    <decisions>
         <name>Is_it_a_Platform_Policy</name>
         <label>What is the Department of the Policy?</label>
         <locationX>385</locationX>
@@ -684,7 +661,7 @@
         <locationX>1238</locationX>
         <locationY>2123</locationY>
         <connector>
-            <targetReference>Is_House_field_checked</targetReference>
+            <targetReference>Policy_Create_Compliance_Audit_Task_Flow</targetReference>
         </connector>
         <inputAssignments>
             <field>Submitted_Date__c</field>
@@ -783,8 +760,8 @@
     <subflows>
         <name>Policy_Create_Compliance_Audit_Task_Flow</name>
         <label>Policy - Create Compliance Audit Task Flow</label>
-        <locationX>1106</locationX>
-        <locationY>2339</locationY>
+        <locationX>1238</locationX>
+        <locationY>2231</locationY>
         <flowName>Create_Compliance_Audit_Task</flowName>
         <inputAssignments>
             <name>PolicyRecord</name>
