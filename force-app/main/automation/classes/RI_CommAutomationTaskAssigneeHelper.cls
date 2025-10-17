@@ -141,18 +141,18 @@ public with sharing class RI_CommAutomationTaskAssigneeHelper {
 
     /**
      * @description Get account manager from bulk data
-     * @param id The account ID
+     * @param userId The account manager user ID
      * @param bulkData Pre-queried data
      * @return Account manager user ID
      */
-    public static Id getAccountManagerFromBulkData(Id id, Map<String, Object> bulkData) {
+    public static Id getAccountManagerFromBulkData(Id userId, Map<String, Object> bulkData) {
         if (bulkData == null || !bulkData.containsKey('accountManagerUserMap')) {
             return null;
         }
 
         Map<Id, User> accountManagerUserMap = (Map<Id, User>) bulkData.get('accountManagerUserMap');
-        if (accountManagerUserMap.containsKey(id)) {
-            return accountManagerUserMap.get(id).Id;
+        if (accountManagerUserMap.containsKey(userId)) {
+            return accountManagerUserMap.get(userId).Id;
         }
 
         return null;
