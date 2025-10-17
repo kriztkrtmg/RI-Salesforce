@@ -115,6 +115,25 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_ComplianceAuditApproval</componentName>
+                <identifier>c_ri_ComplianceAuditApproval</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Compliance_Audit</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Edit_Compliance_Task_Permission_Set}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_serviceCopilot</componentName>
                 <identifier>c_ri_serviceCopilot</identifier>
                 <visibilityRule>
