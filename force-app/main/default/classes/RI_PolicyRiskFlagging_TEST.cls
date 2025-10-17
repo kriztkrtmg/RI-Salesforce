@@ -305,9 +305,19 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
         setupTestData();
 
         System.runAs(testUser) {
+            // Create UW Contact for the billing company
+            Contact uwContact = new Contact(
+                FirstName = 'Test',
+                LastName = 'UW Contact',
+                AccountId = billingCompany.Id,
+                Email = 'test.uw@example.com'
+            );
+            insert uwContact;
+
             // Create policy with broker billing
             VRNA__Policy__c testPolicy = createStandardPolicy('Flood', POLICY_PROSPECTIVE_PL);
             testPolicy.Billed_Via_Broker__c = true;
+            testPolicy.UW_Contact__c = uwContact.Id;
             testPolicy.VRNA__Target_Premium__c = 1000;
             testPolicy.VRNA__Annualized_Premium__c = 1000;
             insert testPolicy;
@@ -546,10 +556,20 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
         setupTestData();
 
         System.runAs(testUser) {
+            // Create UW Contact for the billing company
+            Contact uwContact = new Contact(
+                FirstName = 'Test',
+                LastName = 'UW Contact',
+                AccountId = billingCompany.Id,
+                Email = 'test.uw@example.com'
+            );
+            insert uwContact;
+
             // Create policy with multiple risk factors
             VRNA__Policy__c testPolicy = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
             testPolicy.VRNA__Package_Type__c = 'Monoline';
             testPolicy.Billed_Via_Broker__c = true;
+            testPolicy.UW_Contact__c = uwContact.Id;
             testPolicy.VRNA__Target_Premium__c = 1000;
             testPolicy.VRNA__Annualized_Premium__c = 1000;
             testPolicy.VRNA__Initial_Premium_Amount__c = 1000;
