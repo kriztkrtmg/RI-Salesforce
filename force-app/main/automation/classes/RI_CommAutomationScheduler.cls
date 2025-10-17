@@ -73,76 +73,14 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
      */
     public void execute(Database.BatchableContext context, List<sObject> scope) {
         try {
-            Logger.info(
-                'Execute method called with ' + scope.size() + ' records for automation: ' + this.automation.Name
-            );
-
-            if (scope.isEmpty()) {
-                Logger.info('No records in scope to process');
-                return;
-            }
-
-            // Check if automation is active before processing
-            if (this.automation != null && !this.automation.Is_Active__c) {
-                Logger.info(
-                    'Automation is inactive, skipping processing. Automation: ' +
-                        this.automation.Name +
-                        ', Is_Active__c: ' +
-                        this.automation.Is_Active__c
-                );
-                return;
-            }
-
-            // Check onboarding automation toggle and filter records
-            Date executionDate = Date.today();
-
-            List<sObject> recordsToProcess = RI_SkippedAutomationHandler.processAutomationWithOnboardingCheck(
-                this.automation,
+            RI_CommAutomationSchedulerProcessor.SchedulerProcessingResult result = RI_CommAutomationSchedulerProcessor.processRecords(
                 scope,
-                executionDate
+                this.automation,
+                Date.today()
             );
 
-            Logger.info('After onboarding check: ' + recordsToProcess.size() + ' records remain for processing');
-
-            if (recordsToProcess.isEmpty()) {
-                Logger.info('No records to process after filtering');
-                return;
-            }
-
-            // Pre-collect all IDs and data needed for the entire scope
-            Map<String, Object> bulkData = RI_CommAutomationSchedulerHelper.collectBulkData(
-                recordsToProcess,
-                this.automation
-            );
-
-            // Process each target record with pre-collected data
-            for (sObject targetRecord : recordsToProcess) {
-                try {
-                    String recordId = (String) targetRecord.get('Id');
-                    Logger.info('Processing record: ' + recordId);
-
-                    Boolean success = RI_CommAutomationProcessingHelper.processTargetRecord(
-                        targetRecord,
-                        this.automation,
-                        bulkData
-                    );
-                    if (success) {
-                        this.recordsProcessed++;
-                        Logger.info('Successfully processed record: ' + recordId);
-                    } else {
-                        this.recordsFailed++;
-                        Logger.error('Failed to process record: ' + recordId);
-                    }
-                } catch (Exception e) {
-                    String recordId = (String) targetRecord.get('Id');
-                    this.recordsFailed++;
-                    Logger.error('Exception processing record ' + recordId + ': ' + e.getMessage(), e);
-                }
-            }
-
-            Logger.info(
-                'Execute method completed - Processed: ' + this.recordsProcessed + ', Failed: ' + this.recordsFailed
-            );
+            this.recordsProcessed += result.recordsProcessed;
+            this.recordsFailed += result.recordsFailed;
         } catch (Exception e) {
             Logger.error('Error in execute method: ' + e.getMessage(), e);
             return;

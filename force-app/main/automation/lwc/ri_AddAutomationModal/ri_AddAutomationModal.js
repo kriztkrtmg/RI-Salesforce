@@ -12,6 +12,7 @@ import getEmailTemplates from '@salesforce/apex/RI_CommAutomationOptionsControll
 import getPolicyFieldOptions from '@salesforce/apex/RI_CommAutomationOptionsController.getPolicyFieldOptions';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
 import getQueueOptions from '@salesforce/apex/RI_CommAutomationLoadHelper.getQueueOptions';
+import getTaskRecordTypeOptions from '@salesforce/apex/RI_CommAutomationTaskHelper.getTaskRecordTypeOptions';
 
 // Validation operations
 import validateCondition from '@salesforce/apex/RI_CommAutomationValidationController.validateCondition';
@@ -25,6 +26,9 @@ import getAutomationRecords from '@salesforce/apex/RI_CommAutomationDashboardCon
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
 import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';
 import RECIPIENT_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Recipient_Type__c';
+import TASK_PRIORITY_FIELD from '@salesforce/schema/Task_Automation__c.Task_Priority__c';
+import TASK_TYPE_FIELD from '@salesforce/schema/Task.Type';
+import ASSIGNEE_TYPE_FIELD from '@salesforce/schema/Task_Automation__c.Assignee_Type__c';
 
 export default class RI_AddAutomationModal extends LightningElement {
     @api showModal = false;
@@ -48,6 +52,9 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track showConditionBuilderModal = false;
     @track showTemplatePreviewModal = false;
     @track selectedTemplatePreview = null;
+    @track showTemplateBuilderModal = false;
+    @track templateBuilderRecipientType = 'Primary Contact';
+    @track templateBuilderTargetObjectType = 'VRNA__Policy__c';
     @track conditionRows = [
         { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
             { label: '=', value: '=' },
@@ -84,6 +91,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track taskDueDateValue = '';
     @track taskDueDateLiteral = '';
     @track taskDynamicDays = '';
+    @track taskRecordType = '';
     
     // UI state
     @track isSaving = false;
@@ -91,6 +99,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track isCheckingDuplicates = false;
     @track duplicateCheckResult = null;
     @track recordName = '';
+    @track taskRecordTypeOptions = [];
 
     // Records modal state (reusing same pattern as layout)
     @track showRecordsModal = false;
@@ -100,9 +109,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     
     // Primary Producer and Agency filtering
 
-    
-
-    
     // User timezone
     @track userTimezone = '';
     
@@ -113,10 +119,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         communicationTypes: false,
         conditionBuilder: false
     };
-
-
-    
-
 
 
     // Modal title based on mode
@@ -189,12 +191,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         ];
     }
 
-
-
-
-
-
-
     // Watcher for edit mode - use a more reliable approach
     // Note: This functionality is now handled in the main renderedCallback method
 
@@ -208,8 +204,19 @@ export default class RI_AddAutomationModal extends LightningElement {
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: RECIPIENT_TYPE_FIELD })
     recipientTypePicklistValues;
 
+    taskTypePicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: TASK_PRIORITY_FIELD })
+    taskPriorityPicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: ASSIGNEE_TYPE_FIELD })
+    assigneeTypePicklistValues;
+
     @wire(getQueueOptions)
     wiredQueueOptions;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: TASK_TYPE_FIELD })
+    taskTypePicklistValues;
 
     // Alternative approach: Add a method that can be called from parent
     @api
@@ -235,7 +242,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
             
             // Ensure field options are loaded before populating form
-            await this.loadPolicyFields();
+            await Promise.all([
+                this.loadPolicyFields(),
+                this.loadTaskRecordTypeOptions()
+            ]);
     
             
             await this.populateFormWithAutomationData(automationData);
@@ -251,7 +261,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
             
             // Ensure field options are loaded before populating form
-            await this.loadPolicyFields();
+            await Promise.all([
+                this.loadPolicyFields(),
+                this.loadTaskRecordTypeOptions()
+            ]);
             
             // Modify the data for cloning
             const clonedData = {
@@ -355,6 +368,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.taskPriority = automationData.taskPriority || 'Normal';
             this.taskAssigneeType = automationData.taskAssigneeType || 'Record Owner';
             this.taskAssigneeQueue = automationData.taskAssigneeQueue || '';
+            this.taskRecordType = automationData.taskRecordType || '';
             this.taskDescription = automationData.taskDescription || '';
             this.taskDueDateValue = automationData.taskDueDateValue || '';
             this.taskDueDateLiteral = automationData.taskDueDateLiteral || '';
@@ -773,31 +787,35 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     get taskTypeOptions() {
-        return [
-            { label: 'Call', value: 'Call' },
-            { label: 'Email', value: 'Email' },
-            { label: 'Meeting', value: 'Meeting' },
-            { label: 'Other', value: 'Other' }
-        ];
+        if (this.taskTypePicklistValues && this.taskTypePicklistValues.data) {
+            return this.taskTypePicklistValues.data.values.map(option => ({
+                label: option.label,
+                value: option.value
+            }));
+        }
+        return [];
     }
 
     get taskPriorityOptions() {
-        return [
-            { label: 'Low', value: 'Low' },
-            { label: 'Normal', value: 'Normal' },
-            { label: 'High', value: 'High' }
-        ];
+        if (this.taskPriorityPicklistValues && this.taskPriorityPicklistValues.data) {
+            return this.taskPriorityPicklistValues.data.values.map(option => ({
+                label: option.label,
+                value: option.value
+            }));
+        }
+        return [];
     }
 
     get taskAssigneeTypeOptions() {
-        return [
-            { label: 'Record Owner', value: 'Record Owner' },
-            { label: 'Primary Producer', value: 'Primary Producer' },
-            { label: 'Account Manager', value: 'Account Manager' },
-            { label: 'CSR', value: 'CSR' },
-            { label: 'Queue', value: 'Queue' }
-        ];
+        if (this.assigneeTypePicklistValues && this.assigneeTypePicklistValues.data) {
+            return this.assigneeTypePicklistValues.data.values.map(option => ({
+                label: option.label,
+                value: option.value
+            }));
+        }
+        return [];
     }
+
 
     get taskAssigneeQueueOptions() {
         if (this.wiredQueueOptions.data) {
@@ -835,6 +853,28 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     get saveButtonLabel() {
         return this.isSaving ? 'Saving...' : 'Save Automation';
+    }
+
+    get emailRecipientDisplay() {
+        if (this.selectedTemplatePreview && this.selectedTemplatePreview.recipientName && this.selectedTemplatePreview.recipientEmail) {
+            return `${this.selectedTemplatePreview.recipientName} (${this.selectedTemplatePreview.recipientEmail})`;
+        } else if (this.selectedTemplatePreview && this.selectedTemplatePreview.recipientName) {
+            return this.selectedTemplatePreview.recipientName;
+        } else if (this.selectedTemplatePreview && this.selectedTemplatePreview.recipientType) {
+            return this.selectedTemplatePreview.recipientType;
+        }
+        return 'Unknown';
+    }
+
+    get emailSenderDisplay() {
+        if (this.selectedTemplatePreview && this.selectedTemplatePreview.senderName && this.selectedTemplatePreview.senderEmail) {
+            return `${this.selectedTemplatePreview.senderName} (${this.selectedTemplatePreview.senderEmail})`;
+        } else if (this.selectedTemplatePreview && this.selectedTemplatePreview.senderName) {
+            return this.selectedTemplatePreview.senderName;
+        } else if (this.selectedTemplatePreview && this.selectedTemplatePreview.senderType) {
+            return this.selectedTemplatePreview.senderType;
+        }
+        return 'Unknown';
     }
 
 
@@ -1176,7 +1216,8 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.selectedTemplatePreview = await getEmailTemplatePreview({ 
                 templateId: this.emailTemplateId,
                 recordId: this.recordId,
-                recipientType: 'Primary Contact'
+                recipientType: this.emailRecipientType || 'Primary Contact',
+                senderType: this.emailSenderType || 'DoNotReply'
             });
             this.showTemplatePreviewModal = true;
             
@@ -1194,18 +1235,21 @@ export default class RI_AddAutomationModal extends LightningElement {
                 if (backdrop) {
                     backdrop.classList.add('show');
                 }
-                
-                // Set the email content HTML
-                if (this.selectedTemplatePreview && this.selectedTemplatePreview.body) {
-                    const emailContent = this.template.querySelector('.email-content');
-                    if (emailContent) {
-                        emailContent.innerHTML = this.selectedTemplatePreview.body;
-                    }
-                }
             }, 10);
         } catch (error) {
             console.error('Error loading template preview:', error);
             this.showToast('Error', 'Failed to load template preview', 'error');
+        } finally {
+            // Clear the loading state in the communication types section
+            this.clearPreviewLoadingState();
+        }
+    }
+
+    clearPreviewLoadingState() {
+        // Find the communication types section and clear its loading state
+        const communicationSection = this.template.querySelector('[data-communication-section]');
+        if (communicationSection && communicationSection.clearPreviewLoading) {
+            communicationSection.clearPreviewLoading();
         }
     }
 
@@ -1236,6 +1280,31 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleEmailContactFieldChange(event) {
         this.emailContactField = event.detail.value;
+    }
+
+    handleCreateTemplate(event) {
+        // Get the values from the CommunicationTypesSection
+        const { recipientType, targetObjectType } = event.detail || {};
+        
+        // Set the values for the template builder modal
+        this.templateBuilderRecipientType = recipientType || this.emailRecipientType;
+        this.templateBuilderTargetObjectType = targetObjectType || this.targetObject;
+        
+        this.showTemplateBuilderModal = true;
+    }
+
+    handleCloseTemplateBuilder() {
+        this.showTemplateBuilderModal = false;
+    }
+
+    async handleTemplateRefreshed(event) {
+        // Refresh the email template options when a new template is created
+        await this.loadEmailTemplates();
+        
+        // Optionally select the newly created template
+        if (event.detail && event.detail.templateId) {
+            this.emailTemplateId = event.detail.templateId;
+        }
     }
 
     // Event handlers for SMS configuration
@@ -1288,6 +1357,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskAssigneeQueue = event.detail.value;
     }
 
+    handleTaskRecordTypeChange(event) {
+        this.taskRecordType = event.detail.value;
+    }
 
     handleTaskDescriptionChange(event) {
         this.taskDescription = event.detail.value;
@@ -1810,6 +1882,8 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Save automation
     async handleSave() {
+        this.isSaving = true;
+
         const hasErrors = this.validateForm();
         if (hasErrors) {
             // Don't show toast, errors are now displayed inline
@@ -1832,8 +1906,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.computeAutomationName();
 
         // Set saving state early for better UX
-        this.isSaving = true;
-
         // Check for duplicates before saving (skip for edit mode to speed up)
         if (this.whereClause && this.whereClause.trim() !== '' && !this.isEditing) {
             try {
@@ -1893,6 +1965,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 taskPriority: this.taskPriority,
                 taskAssigneeType: this.taskAssigneeType,
                 taskAssigneeQueue: this.taskAssigneeQueue,
+                taskRecordType: this.taskRecordType,
                 taskDescription: this.taskDescription,
                 taskDueDateValue: this.taskDueDateValue,
                 taskDueDateLiteral: this.taskDueDateLiteral,
@@ -2126,6 +2199,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskDynamicDays = '';
         this.taskAssigneeType = 'Record Owner';
         this.taskAssigneeQueue = '';
+        this.taskRecordType = '';
         this.taskDescription = '';
 
         this.conditionRows = [
@@ -3200,12 +3274,26 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         await Promise.all([
             this.loadEmailTemplates(),
-            this.loadPolicyFields()
+            this.loadPolicyFields(),
+            this.loadTaskRecordTypeOptions()
         ]);
         
         // Load record name if recordId is provided
         if (this.recordId) {
             await this.loadRecordName();
+        }
+    }
+
+    async loadTaskRecordTypeOptions() {
+        try {
+            const options = await getTaskRecordTypeOptions();
+            this.taskRecordTypeOptions = options.map(opt => ({
+                label: opt.label,
+                value: opt.value
+            }));
+        } catch (error) {
+            console.error('Error loading task record type options:', error);
+            this.taskRecordTypeOptions = [];
         }
     }
 

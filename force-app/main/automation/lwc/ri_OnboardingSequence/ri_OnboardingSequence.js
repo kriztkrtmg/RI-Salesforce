@@ -1,7 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import getRecordAutomations from '@salesforce/apex/RI_OnboardingSequenceController.getRecordAutomations';
 import toggleAutomationForRecord from '@salesforce/apex/RI_OnboardingSequenceController.toggleAutomationForRecord';
-import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
 import rescheduleAutomation from '@salesforce/apex/RI_OnboardingSequenceController.rescheduleAutomation';
 import triggerAutomationImmediately from '@salesforce/apex/RI_OnboardingSequenceController.triggerAutomationImmediately';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -12,8 +11,6 @@ export default class RiOnboardingSequence extends LightningElement {
     @track loading = true;
     @track error;
     @track showPreviewModal = false;
-    @track previewEmailContent = '';
-    @track previewEmailSubject = '';
     @track selectedAutomation = null;
     @track showAddAutomationModal = false;
     @track showRescheduleModal = false;
@@ -188,11 +185,9 @@ export default class RiOnboardingSequence extends LightningElement {
             .then(() => {
                 this.showToast('Success', `Automation ${isEnabled ? 'enabled' : 'disabled'} successfully`, 'success');
 
-                // Update the local automation data
+                // Update only the specific automation locally (no full reload)
                 this.updateAutomationStatus(automationId, isEnabled);
                 this.loading = false;
-                // Immediately reload automations to refresh counts/timing
-                this.loadAutomations();
             })
             .catch(error => {
                 this.showToast('Error', error.body?.message || 'Error updating automation', 'error');
@@ -250,6 +245,16 @@ export default class RiOnboardingSequence extends LightningElement {
         updateArray(this.automations);
     }
 
+    // Simply turn off the toggle UI without changing data
+    turnOffToggle(automationId) {
+        setTimeout(() => {
+            const toggleElement = this.template.querySelector(`[data-id="${automationId}"]`);
+            if (toggleElement) {
+                toggleElement.checked = false;
+            }
+        }, 0);
+    }
+
     handlePreview(event) {
         const automationId = event.target.dataset.id;
         const automation = this.allAutomations.find(a => a.id === automationId);
@@ -260,80 +265,12 @@ export default class RiOnboardingSequence extends LightningElement {
         }
 
         this.selectedAutomation = automation;
-        this.loading = true;
-
-        // If automation has email, load email preview
-        if (automation.hasEmail && automation.emailTemplateId) {
-            getEmailTemplatePreview({ 
-                templateId: automation.emailTemplateId, 
-                recordId: this.recordId,
-                recipientType: automation.recipientType || 'Primary Contact'
-            })
-                .then(result => {
-                    this.previewEmailSubject = result.subject || '';
-                    this.previewEmailContent = result.body || '';
-                    this.showPreviewModal = true;
-                    this.loading = false;
-                    
-                    // Add attribute to prevent body scroll and trigger animations
-                    this.template.host.setAttribute('data-modal-open', 'true');
-                    
-                    // Force a reflow to ensure animations work
-                    setTimeout(() => {
-                        const modal = this.template.querySelector('.slds-modal');
-                        if (modal) {
-                        modal.classList.add('slds-fade-in-open');
-                    }
-                }, 10);
-            })
-            .catch(error => {
-                this.showToast('Error', error.body?.message || 'Error loading email preview', 'error');
-                this.loading = false;
-            });
-        } else {
-            // For SMS or Task only automations, show preview modal without email content
-            this.previewEmailSubject = '';
-            this.previewEmailContent = '';
-            this.showPreviewModal = true;
-            this.loading = false;
-            
-            // Add attribute to prevent body scroll and trigger animations
-            this.template.host.setAttribute('data-modal-open', 'true');
-            
-            // Force a reflow to ensure animations work
-            setTimeout(() => {
-                const modal = this.template.querySelector('.slds-modal');
-                if (modal) {
-                    modal.classList.add('slds-fade-in-open');
-                }
-            }, 10);
-        }
+        this.showPreviewModal = true;
     }
 
     handleClosePreview() {
-        // Start closing animation
-        const modal = this.template.querySelector('.slds-modal');
-        if (modal) {
-            modal.classList.remove('slds-fade-in-open');
-        }
-        
-        // Wait for animation to complete before hiding
-        setTimeout(() => {
-            this.showPreviewModal = false;
-            this.previewEmailContent = '';
-            this.previewEmailSubject = '';
-            this.selectedAutomation = null;
-            
-            // Remove attribute to restore body scroll
-            this.template.host.removeAttribute('data-modal-open');
-        }, 300); // Match the CSS transition duration
-    }
-
-    handleBackdropClick(event) {
-        // Close modal when clicking on backdrop
-        if (event.target.classList.contains('slds-backdrop')) {
-            this.handleClosePreview();
-        }
+        this.showPreviewModal = false;
+        this.selectedAutomation = null;
     }
 
     toggleAutomationDetails(event) {
@@ -534,8 +471,13 @@ export default class RiOnboardingSequence extends LightningElement {
 
             console.log('Reschedule result:', result);
             this.showToast('Success', 'Automation rescheduled successfully', 'success');
+            
+            // Store automation ID before closing modal
+            const automationId = this.selectedAutomationForReschedule.id;
             this.handleCloseRescheduleModal();
-            this.loadAutomations(); // Reload to show updated data
+            
+            // Turn OFF the toggle after rescheduling
+            this.turnOffToggle(automationId);
         } catch (error) {
             console.error('Error rescheduling automation:', error);
             console.error('Error details:', {
@@ -571,8 +513,13 @@ export default class RiOnboardingSequence extends LightningElement {
         })
             .then(() => {
                 this.showToast('Success', 'Automation triggered successfully', 'success');
+                
+                // Store automation ID before closing modal
+                const automationId = this.selectedAutomationForTrigger.id;
                 this.handleCloseTriggerModal();
-                this.loadAutomations();
+                
+                // Turn OFF the toggle after immediate trigger
+                this.turnOffToggle(automationId);
             })
             .catch(error => {
                 console.error('Error triggering automation:', error);
@@ -591,7 +538,9 @@ export default class RiOnboardingSequence extends LightningElement {
                 recordId: this.recordId
             });
             this.showToast('Success', 'Automation triggered successfully!', 'success');
-            this.loadAutomations(); // Reload to show updated data
+            
+            // Turn OFF the toggle after immediate trigger
+            this.turnOffToggle(automation.id);
         } catch (error) {
             console.error('Error triggering automation:', error);
             this.showToast('Error', error.body?.message || 'Failed to trigger automation', 'error');

@@ -25,7 +25,7 @@
             <value>
                 <fullName>Account Manager</fullName>
                 <default>false</default>
-                <label>Account Manager (Recipient)</label>
+                <label>Account Manager</label>
             </value>
             <value>
                 <fullName>Owner</fullName>

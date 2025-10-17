@@ -43,27 +43,48 @@ public with sharing class RI_CommEmailAutomations {
         RI_CommAutomationWrapperHelper.AutomationData automationData,
         String automationId
     ) {
-        List<SObject> emailRecords = new List<SObject>();
-
         if (
             !existingEmails.isEmpty() &&
             automationData.enableEmail &&
             (String.isNotBlank(automationData.emailTemplateId) || String.isNotBlank(automationData.emailSenderType))
         ) {
-            // Update existing Email_Automation__c
-            Email_Automation__c existingEmail = existingEmails[0];
-            RI_CommAutoRelatedRecordHandler.updateEmailAutomationFields(existingEmail, automationData);
-            update existingEmail;
+            updateEmailAutomationFields(existingEmails, automationData);
         } else if (
             existingEmails.isEmpty() &&
             automationData.enableEmail &&
             (String.isNotBlank(automationData.emailTemplateId) || String.isNotBlank(automationData.emailSenderType))
         ) {
-            // Create new Email_Automation__c
-            RI_CommAutoRelatedRecordHandler.createEmailAutomation(automationData, automationId, emailRecords);
-            if (!emailRecords.isEmpty()) {
-                insert emailRecords;
-            }
+            createEmailAutomation(automationData, automationId);
+        }
+    }
+
+    private static void updateEmailAutomationFields(
+        List<Email_Automation__c> existingEmails,
+        RI_CommAutomationWrapperHelper.AutomationData automationData
+    ) {
+        if (!Schema.sObjectType.Email_Automation__c.isUpdateable()) {
+            return;
+        }
+        // Update existing Email_Automation__c
+        Email_Automation__c existingEmail = existingEmails[0];
+        RI_CommAutoRelatedRecordHandler.updateEmailAutomationFields(existingEmail, automationData);
+        update existingEmail;
+    }
+
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static void createEmailAutomation(
+        RI_CommAutomationWrapperHelper.AutomationData automationData,
+        String automationId
+    ) {
+        if (!Schema.sObjectType.Email_Automation__c.isCreateable()) {
+            return;
+        }
+        List<SObject> emailRecords = new List<SObject>();
+
+        // Create new Email_Automation__c
+        RI_CommAutoRelatedRecordHandler.createEmailAutomation(automationData, automationId, emailRecords);
+        if (!emailRecords.isEmpty()) {
+            insert emailRecords;
         }
     }
 }

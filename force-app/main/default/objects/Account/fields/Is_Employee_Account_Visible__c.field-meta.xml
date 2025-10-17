@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Employee_Account_Visible__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF(
+OR(
+$Permission.RNG_Service_User_Permission_Set,
+$Permission.RNG_Carrier_Info_Management
+),
+TRUE,
+IF(
+AND(
+RecordType.Name = &quot;Employee&quot;,
+VRNA__Producers_User_Record__c =  $User.Id 
+),
+TRUE,
+FALSE
+)
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Is Employee Account Visible</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>
