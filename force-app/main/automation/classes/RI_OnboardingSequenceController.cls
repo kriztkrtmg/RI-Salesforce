@@ -5,7 +5,7 @@
  * @author Binod Mishra
  * @date 2025-01-27
  */
-@SuppressWarnings('PMD.ExcessivePublicCount')
+@SuppressWarnings('PMD.ExcessivePublicCount, PMD.ExcessiveParameterList')
 public with sharing class RI_OnboardingSequenceController {
     /**
      * @description Gets all active communication automations that apply to a specific record
@@ -66,49 +66,54 @@ public with sharing class RI_OnboardingSequenceController {
      * @param templateId The email template ID
      * @param recordId The record ID
      * @param recipientType The recipient type
+     * @param senderType The sender type
      * @return EmailPreviewData The email preview data
      */
     @AuraEnabled
-    public static EmailPreviewData getEmailTemplatePreview(String templateId, String recordId, String recipientType) {
+    public static EmailPreviewData getEmailTemplatePreview(
+        String templateId,
+        String recordId,
+        String recipientType,
+        String senderType
+    ) {
         try {
             if (String.isBlank(templateId)) {
                 throw new AuraHandledException('Template ID is required');
             }
 
-            // Determine the appropriate contact based on recipient type and record type
-            Id contactId = getContactForEmailTemplate(recordId);
+            // Determine the appropriate recipient based on recipient type and record type
+            Id recipientId = RI_EmailPreviewHelper.getRecipientForEmailTemplate(recordId, recipientType);
 
             // Use renderStoredEmailTemplate to get the rendered email with merge fields replaced
-            Messaging.SingleEmailMessage result = Messaging.renderStoredEmailTemplate(templateId, contactId, recordId);
+            Messaging.SingleEmailMessage result = Messaging.renderStoredEmailTemplate(
+                templateId,
+                recipientId,
+                recordId
+            );
 
             EmailPreviewData preview = new EmailPreviewData();
             preview.subject = result.getSubject();
             preview.body = result.getHtmlBody() != null ? result.getHtmlBody() : result.getPlainTextBody();
 
+            // Get recipient details in a single query
+            Map<String, String> recipientDetails = RI_EmailPreviewHelper.getRecipientDetails(
+                recipientId,
+                recipientType
+            );
+            preview.recipientName = recipientDetails.get('name');
+            preview.recipientEmail = recipientDetails.get('email');
+            preview.recipientType = recipientType;
+
+            // Get sender details in a single query
+            Id senderId = RI_EmailPreviewHelper.getSenderForEmailTemplate(recordId, senderType);
+            Map<String, String> senderDetails = RI_EmailPreviewHelper.getSenderDetails(senderId, senderType);
+            preview.senderName = senderDetails.get('name');
+            preview.senderEmail = senderDetails.get('email');
+            preview.senderType = senderType;
+
             return preview;
         } catch (Exception e) {
             throw new AuraHandledException('Error loading email preview: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Gets the appropriate contact for email template rendering using existing logic
-     * @param recordId The ID of the record (Policy, Account, etc.)
-     * @return Id The contact ID to use for email template rendering
-     */
-    private static Id getContactForEmailTemplate(String recordId) {
-        try {
-            // Use the existing getContacts method from RI_MessagingController
-            List<Contact> contacts = RI_MessagingController.getContacts(recordId);
-
-            if (!contacts.isEmpty()) {
-                // Return the first contact (most relevant for email template rendering)
-                return contacts[0].Id;
-            }
-
-            return null;
-        } catch (Exception e) {
-            return null;
         }
     }
 
@@ -180,6 +185,12 @@ public with sharing class RI_OnboardingSequenceController {
         public String taskAssigneeType;
         @AuraEnabled
         public String taskAssigneeQueue;
+        @AuraEnabled
+        public Date taskDueDateValue;
+        @AuraEnabled
+        public String taskDueDateLiteral;
+        @AuraEnabled
+        public Integer taskDynamicDays;
 
         // Automation types flags
         @AuraEnabled
@@ -198,6 +209,18 @@ public with sharing class RI_OnboardingSequenceController {
         public String subject;
         @AuraEnabled
         public String body;
+        @AuraEnabled
+        public String recipientName;
+        @AuraEnabled
+        public String recipientEmail;
+        @AuraEnabled
+        public String recipientType;
+        @AuraEnabled
+        public String senderName;
+        @AuraEnabled
+        public String senderEmail;
+        @AuraEnabled
+        public String senderType;
     }
 
     /**

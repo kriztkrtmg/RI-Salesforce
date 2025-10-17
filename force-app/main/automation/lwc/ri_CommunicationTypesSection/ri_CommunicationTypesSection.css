@@ -109,24 +109,23 @@
     position: relative;
 }
 
-.template-field-row {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.5rem;
-}
-
 .template-combobox {
-    flex: 1;
+    margin-bottom: 0.75rem;
 }
 
-.preview-icon-button {
+.template-action-buttons {
+    display: flex;
+    gap: 0.75rem;
     margin-bottom: 0.5rem;
-    color: #0176d3;
-    transition: color 0.2s ease;
+    justify-content: flex-end;
 }
 
-.preview-icon-button:hover {
-    color: #014486;
+.preview-button {
+    flex: 0 0 auto;
+}
+
+.create-template-button {
+    flex: 0 0 auto;
 }
 
 /* Date Input Container */
@@ -161,18 +160,8 @@
     width: 100%;
     text-align: left;
     justify-content: flex-start;
-    padding: 0.75rem 1rem;
-    border: 1px solid #dddbda;
-    border-radius: 0.25rem;
-    background: #f8f9fa;
     color: #3e3e3c;
     font-weight: 500;
     transition: all 0.2s ease-in-out;
-}
-
-.due-date-button:hover {
-    background: #eef1f6;
-    border-color: #bee6fb;
-    color: #0176d3;
 }
 

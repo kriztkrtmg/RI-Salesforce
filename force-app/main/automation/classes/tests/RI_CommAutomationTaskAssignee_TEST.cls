@@ -121,7 +121,7 @@ private class RI_CommAutomationTaskAssignee_TEST {
 
         Map<String, Object> bulkData = new Map<String, Object>();
         Map<Id, User> accountManagerUserMap = new Map<Id, User>();
-        accountManagerUserMap.put(policy.VRNA__Account__c, accountManagerUser);
+        accountManagerUserMap.put(policy.VRNA__Account_Manager__c, accountManagerUser);
         bulkData.put('accountManagerUserMap', accountManagerUserMap);
 
         Test.startTest();
@@ -257,7 +257,7 @@ private class RI_CommAutomationTaskAssignee_TEST {
 
         Map<String, Object> bulkData = new Map<String, Object>();
         Map<Id, User> accountManagerUserMap = new Map<Id, User>();
-        accountManagerUserMap.put(policy.VRNA__Account__c, accountManagerUser);
+        accountManagerUserMap.put(policy.VRNA__Account_Manager__c, accountManagerUser);
         bulkData.put('accountManagerUserMap', accountManagerUserMap);
 
         Test.startTest();

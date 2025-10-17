@@ -47,26 +47,36 @@
                     <div class="slds-grid slds-gutters">
                         <div class="slds-col slds-size_1-of-2">
                             <div class="template-selection-container">
-                                <div class="template-field-row">
-                                    <lightning-combobox
-                                        label="Email Template"
-                                        value={emailTemplateId}
-                                        options={emailTemplateOptions}
-                                        onchange={handleEmailTemplateChange}
-                                        required={enableEmail}
-                                        class="template-combobox"
-                                        message-when-value-missing={emailTemplateError}
-                                    ></lightning-combobox>
+                                <lightning-combobox
+                                    label="Email Template"
+                                    value={emailTemplateId}
+                                    options={emailTemplateOptions}
+                                    onchange={handleEmailTemplateChange}
+                                    required={enableEmail}
+                                    class="template-combobox"
+                                    message-when-value-missing={emailTemplateError}
+                                ></lightning-combobox>
+                                
+                                <div class="template-action-buttons">
                                     <template if:true={isTemplateSelected}>
-                                        <lightning-button-icon
-                                            icon-name="utility:preview"
-                                            variant="bare"
+                                        <lightning-button
+                                            label={previewButtonLabel}
+                                            icon-name={previewButtonIcon}
+                                            variant="neutral"
                                             onclick={handlePreviewTemplate}
-                                            class="preview-icon-button"
-                                            alternative-text="Preview Template"
-                                        ></lightning-button-icon>
+                                            class="preview-button"
+                                            disabled={isPreviewLoading}
+                                        ></lightning-button>
                                     </template>
+                                    <lightning-button
+                                        label="Create New Template"
+                                        icon-name="utility:add"
+                                        variant="brand"
+                                        onclick={handleCreateTemplate}
+                                        class="create-template-button"
+                                    ></lightning-button>
                                 </div>
+                                
                                 <template if:true={emailTemplateError}>
                                     <div class="slds-m-top_x-small">
                                         <div class="slds-text-body_small slds-text-color_error">
@@ -75,12 +85,6 @@
                                     </div>
                                 </template>
                             </div>
-                            <lightning-combobox
-                                label="Sender Type"
-                                value={emailSenderType}
-                                options={emailSenderTypeOptions}
-                                onchange={handleEmailSenderTypeChange}
-                            ></lightning-combobox>
                         </div>
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-combobox
@@ -88,6 +92,12 @@
                                 value={emailRecipientType}
                                 options={emailRecipientTypeOptions}
                                 onchange={handleEmailRecipientTypeChange}
+                            ></lightning-combobox>
+                            <lightning-combobox
+                                label="Sender Type"
+                                value={emailSenderType}
+                                options={emailSenderTypeOptions}
+                                onchange={handleEmailSenderTypeChange}
                             ></lightning-combobox>
                             <template if:true={showContactField}>
                                 <lightning-input
@@ -193,6 +203,8 @@
                                 value={taskAssigneeType}
                                 options={taskAssigneeTypeOptions}
                                 onchange={handleTaskAssigneeTypeChange}
+                                required={enableTask}
+                                message-when-value-missing="Please select an assignee type"
                             ></lightning-combobox>
                             <template if:true={showQueueSelection}>
                                 <lightning-combobox
@@ -201,8 +213,17 @@
                                     options={taskAssigneeQueueOptions}
                                     onchange={handleTaskAssigneeQueueChange}
                                     placeholder="Select Queue"
+                                    required={showQueueSelection}
+                                    message-when-value-missing="Please select a queue when Assignee Type is Queue"
                                 ></lightning-combobox>
                             </template>
+                            <lightning-combobox
+                                label="Task Record Type"
+                                value={taskRecordType}
+                                options={taskRecordTypeOptions}
+                                onchange={handleTaskRecordTypeChange}
+                                placeholder="Select Record Type"
+                            ></lightning-combobox>
                             <lightning-textarea
                                 label="Task Description"
                                 value={taskDescription}
@@ -224,4 +245,5 @@
         onapply={handleDueDateModalApply}
         oncancel={handleDueDateModalCancel}
     ></c-ri_-task-due-date-modal>
+
 </template>

@@ -193,7 +193,8 @@ private class RI_OnboardingSequenceController_TEST {
             RI_OnboardingSequenceController.getEmailTemplatePreview(
                 'invalid-template-id',
                 testPolicy.Id,
-                'Primary Contact'
+                'Primary Contact',
+                'DoNotReply'
             );
             System.assert(false, 'Should throw exception for invalid template ID');
         } catch (AuraHandledException e) {
@@ -210,7 +211,7 @@ private class RI_OnboardingSequenceController_TEST {
         Test.startTest();
 
         try {
-            RI_OnboardingSequenceController.getEmailTemplatePreview('', testPolicy.Id, 'Primary Contact');
+            RI_OnboardingSequenceController.getEmailTemplatePreview('', testPolicy.Id, 'Primary Contact', 'DoNotReply');
             System.assert(false, 'Should throw exception for blank template ID');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -224,7 +225,7 @@ private class RI_OnboardingSequenceController_TEST {
         Test.startTest();
 
         try {
-            RI_OnboardingSequenceController.getEmailTemplatePreview('template-id', '', 'Primary Contact');
+            RI_OnboardingSequenceController.getEmailTemplatePreview('template-id', '', 'Primary Contact', 'DoNotReply');
             System.assert(false, 'Should throw exception for blank record ID');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -238,7 +239,7 @@ private class RI_OnboardingSequenceController_TEST {
         Test.startTest();
 
         try {
-            RI_OnboardingSequenceController.getEmailTemplatePreview(null, null, null);
+            RI_OnboardingSequenceController.getEmailTemplatePreview(null, null, null, null);
             System.assert(false, 'Should throw exception for null parameters');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');

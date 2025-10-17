@@ -40,10 +40,12 @@
 
                     <!-- Communication Types Section -->
                     <c-ri-_-communication-types-section
+                        data-communication-section
                         enable-email={enableEmail}
                         enable-sms={enableSMS}
                         enable-task={enableTask}
                         communication-types-error={communicationTypesError}
+                        target-object={targetObject}
                         email-template-id={emailTemplateId}
                         email-sender-type={emailSenderType}
                         email-recipient-type={emailRecipientType}
@@ -61,6 +63,7 @@
                         task-priority={taskPriority}
                         task-assignee-type={taskAssigneeType}
                         task-assignee-queue={taskAssigneeQueue}
+                        task-record-type={taskRecordType}
                         task-description={taskDescription}
                         task-due-date-value={taskDueDateValue}
                         task-due-date-literal={taskDueDateLiteral}
@@ -74,6 +77,7 @@
                         task-priority-options={taskPriorityOptions}
                         task-assignee-type-options={taskAssigneeTypeOptions}
                         task-assignee-queue-options={taskAssigneeQueueOptions}
+                        task-record-type-options={taskRecordTypeOptions}
                         onemailtoggle={handleEmailToggle}
                         onsmstoggle={handleSMSToggle}
                         ontasktoggle={handleTaskToggle}
@@ -90,11 +94,14 @@
                         ontaskprioritychange={handleTaskPriorityChange}
                         ontaskassigneetypechange={handleTaskAssigneeTypeChange}
                         ontaskassigneequeuechange={handleTaskAssigneeQueueChange}
+                        ontaskrecordtypechange={handleTaskRecordTypeChange}
                         ontaskdescriptionchange={handleTaskDescriptionChange}
                         ontaskduedatechange={handleTaskDueDateChange}
                         ontaskduedateliteralchange={handleTaskDueDateLiteralChange}
                         ontaskdynamicdayschange={handleTaskDynamicDaysChange}
                         onpreviewtemplate={handlePreviewTemplate}
+                        ontemplaterefreshed={handleTemplateRefreshed}
+                        oncreatetemplate={handleCreateTemplate}
                     ></c-ri-_-communication-types-section>
 
                                         <!-- Condition Builder Section -->
@@ -158,17 +165,25 @@
             </div>
             <div class="slider-content">
                 <template if:true={selectedTemplatePreview}>
-                    <div class="template-preview-content">
-                        <div class="template-info">
-                            <h3>{selectedTemplatePreview.name}</h3>
-                            <p class="template-subject">Subject: {selectedTemplatePreview.subject}</p>
+                    <div class="email-preview">
+                        <div class="email-info-grid slds-m-bottom_medium">
+                            <div class="email-info-item">
+                                <strong>Recipient:</strong>
+                                <span>{emailRecipientDisplay}</span>
+                            </div>
+                            <div class="email-info-item">
+                                <strong>Sender:</strong>
+                                <span>{emailSenderDisplay}</span>
+                            </div>
                         </div>
-                        <div class="template-body">
-                            <h4>Email Body:</h4>
-                            <div class="email-content" lwc:dom="manual"></div>
-                            <template if:false={selectedTemplatePreview.body}>
-                                <p class="no-content">No email body content available for this template.</p>
-                            </template>
+                        <div class="email-subject">
+                            <strong>Subject:</strong>
+                            {selectedTemplatePreview.subject}
+                        </div>
+                        <div class="email-body slds-m-top_medium">
+                            <lightning-formatted-rich-text
+                                value={selectedTemplatePreview.body}
+                            ></lightning-formatted-rich-text>
                         </div>
                     </div>
                 </template>
@@ -180,6 +195,15 @@
             </div>
         </div>
     </template>
+
+    <!-- Email Template Builder Modal -->
+    <c-ri_-email-template-builder-modal
+        show-modal={showTemplateBuilderModal}
+        recipient-type={templateBuilderRecipientType}
+        target-object-type={templateBuilderTargetObjectType}
+        onclosemodal={handleCloseTemplateBuilder}
+        ontemplaterefreshed={handleTemplateRefreshed}
+    ></c-ri_-email-template-builder-modal>
 
     <!-- Records Modal (sliding panel from right) -->
     <template if:true={showRecordsModal}>

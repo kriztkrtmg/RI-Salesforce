@@ -66,7 +66,10 @@ public with sharing class RI_OnboardingSequenceHelper {
                         Task_Type__c,
                         Task_Priority__c,
                         Assignee_Type__c,
-                        Assignee_Queue__c
+                        Assignee_Queue__c,
+                        Due_Date_Value__c,
+                        Due_Date_Literal__c,
+                        Dynamic_Days__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
@@ -307,6 +310,9 @@ public with sharing class RI_OnboardingSequenceHelper {
             data.taskPriority = taskAuto.Task_Priority__c;
             data.taskAssigneeType = taskAuto.Assignee_Type__c;
             data.taskAssigneeQueue = taskAuto.Assignee_Queue__c;
+            data.taskDueDateValue = taskAuto.Due_Date_Value__c;
+            data.taskDueDateLiteral = taskAuto.Due_Date_Literal__c;
+            data.taskDynamicDays = taskAuto.Dynamic_Days__c != null ? Integer.valueOf(taskAuto.Dynamic_Days__c) : null;
             data.hasTask = true;
         } else {
             data.hasTask = false;

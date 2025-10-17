@@ -65,13 +65,21 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
             List<sObject> records = Database.query(soql);
 
+            // Debug logging
+            Logger.info('SOQL Query: ' + soql);
+            Logger.info('Records found before skipped filter: ' + records.size());
+
             // Filter out records that should be skipped based on Skipped_Automation__c records
+            // Use optimized filtering to avoid individual SOQL queries
             Date currentExecutionDate = Date.today();
-            List<sObject> filteredRecords = RI_SkippedAutomationHandler.filterAlreadySkippedRecords(
+            List<sObject> filteredRecords = RI_SkippedAutomationHandler.filterSkippedRecordsOptimized(
                 automation.Id,
                 records,
                 currentExecutionDate
             );
+
+            // Debug logging
+            Logger.info('Records found after skipped filter: ' + filteredRecords.size());
 
             return buildAutomationRecords(filteredRecords, targetObject, schemaInfo);
         } catch (Exception e) {
@@ -185,42 +193,33 @@ public with sharing class RI_CommAutomationRecordsHelper {
     }
 
     /**
-     * @description Builds the select fields for the SOQL query
+     * @description Builds the select fields for the SOQL query using dynamic field extraction
      * @param schemaInfo The schema information
      * @param targetObject The target object API name
      * @return String The select fields string
      */
     private static String buildSelectFields(SchemaInfo schemaInfo, String targetObject) {
-        List<String> fieldTokens = new List<String>{ 'Id' };
+        // Use the centralized dynamic field extraction
+        String dynamicFields = RI_CommAutomationDataBuilder.buildDynamicFieldList(targetObject);
 
-        if (schemaInfo.hasName) {
-            fieldTokens.add('Name');
-        } else if (schemaInfo.hasSubject) {
-            fieldTokens.add('Subject');
-        }
-
-        // Add additional fields for VRNA__Policy__c records
+        // Add relationship fields for Policy records that are commonly needed in automation records
         if (targetObject == 'VRNA__Policy__c') {
-            fieldTokens.addAll(
-                new List<String>{
-                    'VRNA__Account__r.Name',
-                    'VRNA__Policy_Number__c',
-                    'VRNA__Effective_Date__c',
-                    'VRNA__Cancellation_Date__c',
-                    'VRNA__Status__c',
-                    'VRNA__Policy_Issuing_State_picklist__c',
-                    'VRNA__Initial_Premium_Amount__c',
-                    'VRNA__Issuing_Carrier__r.Name',
-                    'VRNA__Branch__c',
-                    'VRNA__Primary_Producer__r.Name',
-                    'VRNA__House__c',
-                    'VRNA__Account_Manager__r.Name',
-                    'Customer_Service_Representative__c'
+            List<String> additionalFields = new List<String>{
+                'VRNA__Account__r.Name',
+                'VRNA__Issuing_Carrier__r.Name',
+                'VRNA__Primary_Producer__r.Name',
+                'VRNA__Account_Manager__r.Name'
+            };
+
+            // Add relationship fields that aren't already included
+            for (String field : additionalFields) {
+                if (!dynamicFields.contains(field)) {
+                    dynamicFields += ', ' + field;
                 }
-            );
+            }
         }
 
-        return String.join(fieldTokens, ', ');
+        return dynamicFields;
     }
 
     /**

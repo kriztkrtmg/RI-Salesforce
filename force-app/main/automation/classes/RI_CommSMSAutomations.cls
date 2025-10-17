@@ -46,25 +46,25 @@ public with sharing class RI_CommSMSAutomations {
     ) {
         List<SObject> smsRecords = new List<SObject>();
 
-        if (
-            !existingSMS.isEmpty() &&
-            automationData.enableSMS &&
-            (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
-        ) {
-            // Update existing SMS_Automation__c
-            SMS_Automation__c existingSMSRecord = existingSMS[0];
-            RI_CommAutoRelatedRecordHandler.updateSMSAutomationFields(existingSMSRecord, automationData);
-            update existingSMSRecord;
-        } else if (
-            existingSMS.isEmpty() &&
-            automationData.enableSMS &&
-            (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
-        ) {
-            // Create new SMS_Automation__c
-            RI_CommAutoRelatedRecordHandler.createSMSAutomation(automationData, automationId, smsRecords);
-            if (!smsRecords.isEmpty()) {
-                insert smsRecords;
-            }
+        // if (
+        //     !existingSMS.isEmpty() &&
+        //     automationData.enableSMS &&
+        //     (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
+        // ) {
+        //     // Update existing SMS_Automation__c
+        //     SMS_Automation__c existingSMSRecord = existingSMS[0];
+        //     RI_CommAutoRelatedRecordHandler.updateSMSAutomationFields(existingSMSRecord, automationData);
+        //     update existingSMSRecord;
+        // } else if (
+        //     existingSMS.isEmpty() &&
+        //     automationData.enableSMS &&
+        //     (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
+        // ) {
+        //     // Create new SMS_Automation__c
+        //     RI_CommAutoRelatedRecordHandler.createSMSAutomation(automationData, automationId, smsRecords);
+        // }
+        if (!smsRecords.isEmpty()) {
+            insert smsRecords;
         }
     }
 }

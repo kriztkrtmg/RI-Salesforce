@@ -29,7 +29,8 @@ public with sharing class RI_CommTaskAutomations {
                     Assignee_Queue__c,
                     Due_Date_Value__c,
                     Due_Date_Literal__c,
-                    Dynamic_Days__c
+                    Dynamic_Days__c,
+                    Task_Record_Type__c
                 FROM Task_Automation__c
                 WHERE Communication_Automation__c = :automationId
             ];
