@@ -82,6 +82,10 @@
     <finalApprovalRecordLock>true</finalApprovalRecordLock>
     <finalRejectionActions>
         <action>
+            <name>Increment_Rejection_Counter</name>
+            <type>FieldUpdate</type>
+        </action>
+        <action>
             <name>Update_Approval_Status_to_Rejected</name>
             <type>FieldUpdate</type>
         </action>
