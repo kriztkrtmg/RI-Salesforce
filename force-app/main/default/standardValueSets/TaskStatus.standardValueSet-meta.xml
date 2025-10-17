@@ -67,4 +67,10 @@
         <label>Completed - Lost</label>
         <closed>true</closed>
     </standardValue>
+    <standardValue>
+        <fullName>Reopened</fullName>
+        <default>false</default>
+        <label>Reopened</label>
+        <closed>false</closed>
+    </standardValue>
 </StandardValueSet>
