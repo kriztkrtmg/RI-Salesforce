@@ -476,4 +476,3 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         return this.selectedCarrier ? 'standard:account' : 'utility:search';
     }
 }
-
