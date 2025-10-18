@@ -245,7 +245,14 @@
                                         <th scope="col"><div class="slds-truncate">AM</div></th>
                                     </template>
                                     <template if:false={isPolicyObject}>
-                                        <th scope="col"><div class="slds-truncate">Record</div></th>
+                                        <th scope="col"><div class="slds-truncate">Account Name</div></th>
+                                        <th scope="col"><div class="slds-truncate">Type</div></th>
+                                        <th scope="col"><div class="slds-truncate">Industry</div></th>
+                                        <th scope="col"><div class="slds-truncate">Billing State</div></th>
+                                        <th scope="col"><div class="slds-truncate">Producer</div></th>
+                                        <th scope="col"><div class="slds-truncate">Account Manager</div></th>
+                                        <th scope="col"><div class="slds-truncate">Owner</div></th>
+                                        <th scope="col"><div class="slds-truncate">Created Date</div></th>
                                     </template>
                                 </tr>
                             </thead>
@@ -326,8 +333,48 @@
                                             </td>
                                         </template>
                                         <template if:false={isPolicyObject}>
-                                            <td data-label="Record">
-                                                <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.name}</a>
+                                            <td data-label="Account Name">
+                                                <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.AccountName}</a>
+                                            </td>
+                                            <td data-label="Type">
+                                                <div class="slds-truncate">{rec.additionalFields.Type}</div>
+                                            </td>
+                                            <td data-label="Industry">
+                                                <div class="slds-truncate">{rec.additionalFields.Industry}</div>
+                                            </td>
+                                            <td data-label="Billing State">
+                                                <div class="slds-truncate">{rec.additionalFields.BillingState}</div>
+                                            </td>
+                                            <td data-label="Producer">
+                                                <template if:true={rec.additionalFields.ProducerId}>
+                                                    <a href={rec.additionalFields.ProducerUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.Producer}</a>
+                                                </template>
+                                                <template if:false={rec.additionalFields.ProducerId}>
+                                                    <div class="slds-truncate">{rec.additionalFields.Producer}</div>
+                                                </template>
+                                            </td>
+                                            <td data-label="Account Manager">
+                                                <template if:true={rec.additionalFields.AccountManagerId}>
+                                                    <a href={rec.additionalFields.AccountManagerUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.AccountManager}</a>
+                                                </template>
+                                                <template if:false={rec.additionalFields.AccountManagerId}>
+                                                    <div class="slds-truncate">{rec.additionalFields.AccountManager}</div>
+                                                </template>
+                                            </td>
+                                            <td data-label="Owner">
+                                                <template if:true={rec.additionalFields.OwnerId}>
+                                                    <a href={rec.additionalFields.OwnerUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.OwnerName}</a>
+                                                </template>
+                                                <template if:false={rec.additionalFields.OwnerId}>
+                                                    <div class="slds-truncate">{rec.additionalFields.OwnerName}</div>
+                                                </template>
+                                            </td>
+                                            <td data-label="Created Date">
+                                                <div class="slds-truncate">
+                                                    <template if:true={rec.additionalFields.CreatedDate}>
+                                                        <lightning-formatted-date-time value={rec.additionalFields.CreatedDate}></lightning-formatted-date-time>
+                                                    </template>
+                                                </div>
                                             </td>
                                         </template>
                                     </tr>

@@ -158,25 +158,61 @@ public with sharing class RI_CommAutomationFieldDefinitions {
      * Key: Field API Name, Value: Field Label
      */
     public static final Map<String, String> ACCOUNT_FIELDS = new Map<String, String>{
+        // Standard fields
         'Id' => 'ID',
         'Name' => 'Account Name',
         'Phone' => 'Phone',
         'Website' => 'Website',
         'Industry' => 'Industry',
         'Type' => 'Account Type',
+        'OwnerId' => 'Owner ID',
+        'IsDeleted' => 'Deleted',
+        'LastActivityDate' => 'Last Activity Date',
+        'CreatedDate' => 'Created Date',
+        'LastModifiedDate' => 'Last Modified Date',
+        // Billing address fields
         'BillingStreet' => 'Billing Street',
         'BillingCity' => 'Billing City',
         'BillingState' => 'Billing State',
         'BillingPostalCode' => 'Billing Postal Code',
         'BillingCountry' => 'Billing Country',
+        // Shipping address fields
         'ShippingStreet' => 'Shipping Street',
         'ShippingCity' => 'Shipping City',
         'ShippingState' => 'Shipping State',
         'ShippingPostalCode' => 'Shipping Postal Code',
         'ShippingCountry' => 'Shipping Country',
+        // Custom fields
         'VRNA__Email__c' => 'Email',
-        'CreatedDate' => 'Created Date',
-        'LastModifiedDate' => 'Last Modified Date'
+        'VRNA__First_Name__c' => 'First Name',
+        'VRNA__Last_Name__c' => 'Last Name',
+        // Account-specific lookup fields
+        'VRNA__Primary_Producer__c' => 'Primary Producer',
+        'CL_Account_Manager__c' => 'CL Account Manager',
+        'Trucking_Account_Manager__c' => 'Trucking Account Manager',
+        'VRNA__Primary_EB_Producer__c' => 'Primary EB Producer',
+        'VRNA__Sub_Producer__c' => 'Sub Producer',
+        'Field_Marketing_Representative__c' => 'Field Marketing Representative',
+        // Automation fields
+        'Automated_Insured_Communication__c' => 'Automated Insured Communication',
+        // Account relationship fields for merge fields
+        'VRNA__Primary_Producer__r.Id' => 'Primary Producer ID',
+        'VRNA__Primary_Producer__r.Name' => 'Primary Producer Name',
+        'VRNA__Primary_Producer__r.FirstName' => 'Primary Producer First Name',
+        'VRNA__Primary_Producer__r.LastName' => 'Primary Producer Last Name',
+        'VRNA__Primary_Producer__r.Email' => 'Primary Producer Email',
+        'VRNA__Primary_Producer__r.Phone' => 'Primary Producer Phone',
+        'VRNA__Primary_Producer__r.Title' => 'Primary Producer Title',
+        'CL_Account_Manager__r.Id' => 'CL Account Manager ID',
+        'CL_Account_Manager__r.Name' => 'CL Account Manager Name',
+        'CL_Account_Manager__r.FirstName' => 'CL Account Manager First Name',
+        'CL_Account_Manager__r.LastName' => 'CL Account Manager Last Name',
+        'CL_Account_Manager__r.Email' => 'CL Account Manager Email',
+        'CL_Account_Manager__r.Phone' => 'CL Account Manager Phone',
+        'CL_Account_Manager__r.Title' => 'CL Account Manager Title',
+        'VRNA__Sub_Producer__r.Name' => 'Sub Producer Name',
+        'VRNA__Sub_Producer__r.Email' => 'Sub Producer Email',
+        'VRNA__Sub_Producer__r.Phone' => 'Sub Producer Phone'
     };
 
     /**
@@ -238,7 +274,7 @@ public with sharing class RI_CommAutomationFieldDefinitions {
 
     /**
      * @description Gets Policy relationship fields for use in merge templates
-     * Returns all Policy fields (includes both regular and relationship fields)
+     * Returns all Policy fields (includes both regular and relationship fields)`q
      * @return Set<String> Set of Policy field names
      */
     public static Set<String> getPolicyRelationshipFields() {

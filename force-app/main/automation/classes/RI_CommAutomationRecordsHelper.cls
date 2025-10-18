@@ -293,9 +293,11 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
             Map<String, Object> additionalFields = new Map<String, Object>();
 
-            // Populate additional fields for VRNA__Policy__c records
+            // Populate additional fields based on target object type
             if (targetObject == 'VRNA__Policy__c') {
                 additionalFields = RI_PolicyFieldExtractor.extractPolicyFields(record);
+            } else if (targetObject == 'Account') {
+                additionalFields = RI_AccountFieldExtractor.extractAccountFields(record);
             }
 
             automationRecords.add(

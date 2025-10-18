@@ -11,19 +11,6 @@ private class RI_CommAutomationTaskAssignee_TEST {
         Group testQueue = new Group(Name = 'Test Task Queue', Type = 'Queue');
         insert testQueue;
 
-        // Create test account
-        Account testAccount = new Account(Name = 'Test Account', Automated_Insured_Communication__c = true);
-        insert testAccount;
-
-        // Create test contact
-        Contact testContact = new Contact(
-            AccountId = testAccount.Id,
-            FirstName = 'Test',
-            LastName = 'Contact',
-            Email = 'test@example.com'
-        );
-        insert testContact;
-
         // Create test users
         Profile producerProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
 
@@ -72,6 +59,25 @@ private class RI_CommAutomationTaskAssignee_TEST {
             LocaleSidKey = 'en_US'
         );
         insert csrUser;
+
+        // Create test account with producer and account manager
+        Account testAccount = new Account(
+            Name = 'Test Account',
+            Automated_Insured_Communication__c = true,
+            VRNA__Primary_Producer__c = producerUser.Id,
+            CL_Account_Manager__c = accountManagerUser.Id,
+            OwnerId = UserInfo.getUserId()
+        );
+        insert testAccount;
+
+        // Create test contact
+        Contact testContact = new Contact(
+            AccountId = testAccount.Id,
+            FirstName = 'Test',
+            LastName = 'Contact',
+            Email = 'test@example.com'
+        );
+        insert testContact;
 
         // Create test policy with account manager and CSR
         VRNA__Policy__c testPolicy = new VRNA__Policy__c(
@@ -151,11 +157,16 @@ private class RI_CommAutomationTaskAssignee_TEST {
     @IsTest
     static void testGetTaskAssigneeWithQueue() {
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        Group testQueue = [SELECT Id FROM Group WHERE Name = 'Test Task Queue' LIMIT 1];
+        Group testQueue = [SELECT Id, Name, DeveloperName FROM Group WHERE Name = 'Test Task Queue' LIMIT 1];
         Map<String, Object> bulkData = new Map<String, Object>();
 
         Test.startTest();
-        Id assigneeId = RI_CommAutomationTaskAssignee.getTaskAssignee(policy, 'Queue', 'Test_Task_Queue', bulkData);
+        Id assigneeId = RI_CommAutomationTaskAssignee.getTaskAssignee(
+            policy,
+            'Queue',
+            testQueue.DeveloperName,
+            bulkData
+        );
         Test.stopTest();
 
         System.assertEquals(testQueue.Id, assigneeId, 'Should return queue as assignee');
@@ -293,12 +304,12 @@ private class RI_CommAutomationTaskAssignee_TEST {
     @IsTest
     static void testQueueResolver() {
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        Group testQueue = [SELECT Id FROM Group WHERE Name = 'Test Task Queue' LIMIT 1];
+        Group testQueue = [SELECT Id, Name, DeveloperName FROM Group WHERE Name = 'Test Task Queue' LIMIT 1];
         Map<String, Object> bulkData = new Map<String, Object>();
 
         Test.startTest();
         RI_CommAutomationTaskAssignee.QueueResolver resolver = new RI_CommAutomationTaskAssignee.QueueResolver(
-            'Test_Task_Queue'
+            testQueue.DeveloperName
         );
         Id assigneeId = resolver.resolve(policy, bulkData);
         Test.stopTest();
@@ -319,5 +330,134 @@ private class RI_CommAutomationTaskAssignee_TEST {
         Test.stopTest();
 
         System.assertEquals(null, assigneeId, 'Queue resolver should return null for invalid queue');
+    }
+
+    // ==================== ACCOUNT RECORD TESTS ====================
+
+    @IsTest
+    static void testGetTaskAssigneeWithAccountRecordOwner() {
+        Account account = [SELECT Id, OwnerId FROM Account LIMIT 1];
+        Map<String, Object> bulkData = new Map<String, Object>();
+
+        Test.startTest();
+        Id assigneeId = RI_CommAutomationTaskAssignee.getTaskAssignee(account, 'Record Owner', null, bulkData);
+        Test.stopTest();
+
+        System.assertEquals(account.OwnerId, assigneeId, 'Should return account record owner as assignee');
+    }
+
+    @IsTest
+    static void testGetTaskAssigneeWithAccountPrimaryProducer() {
+        Account account = [SELECT Id, VRNA__Primary_Producer__c FROM Account LIMIT 1];
+        User producerUser = [SELECT Id FROM User WHERE LastName = 'Producer' LIMIT 1];
+
+        Map<String, Object> bulkData = new Map<String, Object>();
+        Map<Id, User> producerUserMap = new Map<Id, User>();
+        producerUserMap.put(producerUser.Id, producerUser);
+        bulkData.put('producerUserMap', producerUserMap);
+
+        Test.startTest();
+        Id assigneeId = RI_CommAutomationTaskAssignee.getTaskAssignee(account, 'Primary Producer', null, bulkData);
+        Test.stopTest();
+
+        System.assertEquals(producerUser.Id, assigneeId, 'Should return account primary producer as assignee');
+    }
+
+    @IsTest
+    static void testGetTaskAssigneeWithAccountAccountManager() {
+        Account account = [SELECT Id, CL_Account_Manager__c FROM Account LIMIT 1];
+        User accountManagerUser = [SELECT Id FROM User WHERE LastName = 'AccountManager' LIMIT 1];
+
+        Map<String, Object> bulkData = new Map<String, Object>();
+        Map<Id, User> accountManagerUserMap = new Map<Id, User>();
+        accountManagerUserMap.put(account.CL_Account_Manager__c, accountManagerUser);
+        bulkData.put('accountManagerUserMap', accountManagerUserMap);
+
+        Test.startTest();
+        Id assigneeId = RI_CommAutomationTaskAssignee.getTaskAssignee(account, 'Account Manager', null, bulkData);
+        Test.stopTest();
+
+        System.assertEquals(accountManagerUser.Id, assigneeId, 'Should return account manager as assignee for Account');
+    }
+
+    @IsTest
+    static void testGetTaskAssigneeWithAccountCSR() {
+        Account account = [SELECT Id FROM Account LIMIT 1];
+        Map<String, Object> bulkData = new Map<String, Object>();
+
+        Test.startTest();
+        Id assigneeId = RI_CommAutomationTaskAssignee.getTaskAssignee(account, 'CSR', null, bulkData);
+        Test.stopTest();
+
+        // CSR should return null for Account records as they don't have a direct CSR field
+        System.assertEquals(null, assigneeId, 'Should return null for CSR on Account records');
+    }
+
+    @IsTest
+    static void testAccountManagerResolverWithAccount() {
+        Account account = [SELECT Id, CL_Account_Manager__c FROM Account LIMIT 1];
+        User accountManagerUser = [SELECT Id FROM User WHERE LastName = 'AccountManager' LIMIT 1];
+
+        Map<String, Object> bulkData = new Map<String, Object>();
+        Map<Id, User> accountManagerUserMap = new Map<Id, User>();
+        accountManagerUserMap.put(account.CL_Account_Manager__c, accountManagerUser);
+        bulkData.put('accountManagerUserMap', accountManagerUserMap);
+
+        Test.startTest();
+        RI_CommAutomationTaskAssignee.AccountManagerResolver resolver = new RI_CommAutomationTaskAssignee.AccountManagerResolver();
+        Id assigneeId = resolver.resolve(account, bulkData);
+        Test.stopTest();
+
+        System.assertEquals(
+            accountManagerUser.Id,
+            assigneeId,
+            'Account manager resolver should work with Account records'
+        );
+    }
+
+    @IsTest
+    static void testPrimaryProducerResolverWithAccount() {
+        Account account = [SELECT Id, VRNA__Primary_Producer__c FROM Account LIMIT 1];
+        User producerUser = [SELECT Id FROM User WHERE LastName = 'Producer' LIMIT 1];
+
+        Map<String, Object> bulkData = new Map<String, Object>();
+        Map<Id, User> producerUserMap = new Map<Id, User>();
+        producerUserMap.put(producerUser.Id, producerUser);
+        bulkData.put('producerUserMap', producerUserMap);
+
+        Test.startTest();
+        RI_CommAutomationTaskAssignee.PrimaryProducerResolver resolver = new RI_CommAutomationTaskAssignee.PrimaryProducerResolver();
+        Id assigneeId = resolver.resolve(account, bulkData);
+        Test.stopTest();
+
+        System.assertEquals(producerUser.Id, assigneeId, 'Primary producer resolver should work with Account records');
+    }
+
+    @IsTest
+    static void testIsAccountRecordHelper() {
+        Account account = [SELECT Id FROM Account LIMIT 1];
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        Test.startTest();
+        Boolean isAccount = RI_CommAutomationTaskAssigneeHelper.isAccountRecord(account);
+        Boolean isPolicyAccount = RI_CommAutomationTaskAssigneeHelper.isAccountRecord(policy);
+        Test.stopTest();
+
+        System.assertEquals(true, isAccount, 'Should identify Account record correctly');
+        System.assertEquals(false, isPolicyAccount, 'Should not identify Policy as Account');
+    }
+
+    @IsTest
+    static void testIsPolicyRecordHelper() {
+        Account account = [SELECT Id FROM Account LIMIT 1];
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        Test.startTest();
+        Boolean isPolicy = RI_CommAutomationTaskAssigneeHelper.isPolicyRecord(policy);
+        Boolean isAccountPolicy = RI_CommAutomationTaskAssigneeHelper.isPolicyRecord(account);
+        Test.stopTest();
+
+        System.assertEquals(true, isPolicy, 'Should identify Policy record correctly');
+        System.assertEquals(false, isAccountPolicy, 'Should not identify Account as Policy');
     }
 }
