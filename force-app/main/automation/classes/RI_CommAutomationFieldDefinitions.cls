@@ -186,7 +186,9 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         // Account-specific lookup fields
         'Trucking_Account_Manager__c' => 'Trucking Account Manager',
         'VRNA__Primary_EB_Producer__c' => 'Primary EB Producer',
-        'VRNA__Sub_Producer__c' => 'Sub Producer',
+        'VRNA__Sub_Producer__r.Name' => 'Sub Producer',
+        'VRNA__Sub_Producer__r.VRNA__Email__c' => 'Sub Producer Email',
+        'VRNA__Sub_Producer__r.Phone' => 'Sub Producer Phone',
         'Field_Marketing_Representative__c' => 'Field Marketing Representative',
         // Automation fields
         'Automated_Insured_Communication__c' => 'Automated Insured Communication',
