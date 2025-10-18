@@ -32,7 +32,7 @@ private class RI_PrimaryProducerAssignee_TEST {
         insert policy;
 
         Map<String, Object> bulkData = new Map<String, Object>{
-            'users' => new Map<String, Object>{ producer.Id => new Map<String, Object>{ 'IsActive' => true } }
+            'producerUserMap' => new Map<Id, User>{ producer.Id => producer }
         };
 
         Test.startTest();
@@ -64,7 +64,7 @@ private class RI_PrimaryProducerAssignee_TEST {
         insert account;
 
         Map<String, Object> bulkData = new Map<String, Object>{
-            'users' => new Map<String, Object>{ producer.Id => new Map<String, Object>{ 'IsActive' => true } }
+            'producerUserMap' => new Map<Id, User>{ producer.Id => producer }
         };
 
         Test.startTest();
