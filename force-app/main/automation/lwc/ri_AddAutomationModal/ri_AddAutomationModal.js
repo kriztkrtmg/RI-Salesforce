@@ -50,6 +50,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track isValidatingCondition = false;
     @track policyFieldOptions = [];
     @track showConditionBuilderModal = false;
+    @track isLoadingAutomationData = false;
     @track showTemplatePreviewModal = false;
     @track selectedTemplatePreview = null;
     @track showTemplateBuilderModal = false;
@@ -237,6 +238,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Load automation data for editing
     async loadAutomationForEditing() {
         try {
+            this.isLoadingAutomationData = true;
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
             
             // Ensure field options are loaded before populating form
@@ -250,12 +252,15 @@ export default class RI_AddAutomationModal extends LightningElement {
         } catch (error) {
             console.error('Error loading automation data:', error);
             this.showToast('Error', error.body?.message || 'Failed to load automation data', 'error');
+        } finally {
+            this.isLoadingAutomationData = false;
         }
     }
 
     // Load automation data for cloning
     async loadAutomationForCloning() {
         try {
+            this.isLoadingAutomationData = true;
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
             
             // Ensure field options are loaded before populating form
@@ -276,6 +281,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         } catch (error) {
             console.error('Error loading automation data for cloning:', error);
             this.showToast('Error', error.body?.message || 'Failed to load automation data for cloning', 'error');
+        } finally {
+            this.isLoadingAutomationData = false;
         }
     }
 

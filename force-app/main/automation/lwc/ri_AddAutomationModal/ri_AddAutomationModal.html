@@ -11,6 +11,24 @@
                 </header>
                 
                 <div class="slds-modal__content slds-p-around_medium">
+                    <!-- Loading indicator -->
+                    <template if:true={isLoadingAutomationData}>
+                        <div class="slds-is-relative slds-p-around_large">
+                            <div class="slds-spinner_container">
+                                <div class="slds-spinner slds-spinner_medium" role="status">
+                                    <span class="slds-assistive-text">Loading automation data...</span>
+                                    <div class="slds-spinner__dot-a"></div>
+                                    <div class="slds-spinner__dot-b"></div>
+                                </div>
+                            </div>
+                            <div class="slds-text-align_center slds-m-top_medium">
+                                <p class="slds-text-body_regular">Loading automation data...</p>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <!-- Form content (hidden during loading) -->
+                    <template if:false={isLoadingAutomationData}>
                     <!-- Basic Information Section -->
                     <c-ri-_-basic-info-section
                         target-object={targetObject}
@@ -132,6 +150,7 @@
                         onvalidatecondition={handleValidateCondition}
                         onconditioncountclick={handleConditionCountClick}
                     ></c-ri-_-condition-builder-section>
+                    </template>
 
                 </div>
 
