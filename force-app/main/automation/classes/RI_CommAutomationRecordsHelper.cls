@@ -219,6 +219,22 @@ public with sharing class RI_CommAutomationRecordsHelper {
             }
         }
 
+        // Add relationship fields for Account records that are commonly needed in automation records
+        if (targetObject == 'Account') {
+            List<String> additionalFields = new List<String>{
+                'VRNA__Primary_Producer__r.Name',
+                'VRNA__Account_Manager__r.Name',
+                'Owner.Name'
+            };
+
+            // Add relationship fields that aren't already included
+            for (String field : additionalFields) {
+                if (!dynamicFields.contains(field)) {
+                    dynamicFields += ', ' + field;
+                }
+            }
+        }
+
         return dynamicFields;
     }
 

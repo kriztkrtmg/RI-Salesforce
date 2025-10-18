@@ -211,7 +211,7 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'CL_Account_Manager__r.Phone' => 'CL Account Manager Phone',
         'CL_Account_Manager__r.Title' => 'CL Account Manager Title',
         'VRNA__Sub_Producer__r.Name' => 'Sub Producer Name',
-        'VRNA__Sub_Producer__r.Email' => 'Sub Producer Email',
+        'VRNA__Sub_Producer__r.VRNA__Email__c' => 'Sub Producer Email',
         'VRNA__Sub_Producer__r.Phone' => 'Sub Producer Phone'
     };
 

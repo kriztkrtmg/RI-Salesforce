@@ -21,7 +21,6 @@ import checkDuplicateAutomation from '@salesforce/apex/RI_CommAutomationValidati
 
 // Dashboard operations
 import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController.getRecordName';
-import getAutomationRecords from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordsForValidation';
 
 // Import field references
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
@@ -102,11 +101,9 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track recordName = '';
     @track taskRecordTypeOptions = [];
 
-    // Records modal state (reusing same pattern as layout)
+    // Records modal state
     @track showRecordsModal = false;
     @track recordsModalAutomationName = '';
-    @track recordsList = [];
-    @track isLoadingRecords = false;
     
     // Primary Producer and Agency filtering
 
@@ -1096,47 +1093,19 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     // Handle click on condition validation count to show records
-    async handleConditionCountClick() {
+    handleConditionCountClick() {
         if (this.conditionValidationVariant !== 'success') {
             return; // Only show records if validation was successful
         }
 
-        try {
-            this.isLoadingRecords = true;
-            this.recordsModalAutomationName = `Records Matching Condition: ${this.targetObject}`;
-            this.showRecordsModal = true;
-            this.recordsList = [];
-
-            // Build the final whereClause with record ID if available
-            let finalWhereClause = this.whereClause;
-            if (this.recordId) {
-                if (finalWhereClause && finalWhereClause.trim() !== '') {
-                    finalWhereClause = `Id = '${this.recordId}' AND ${finalWhereClause}`;
-                } else {
-                    finalWhereClause = `Id = '${this.recordId}'`;
-                }
-            }
-
-            const records = await getAutomationRecords({ 
-                targetObject: this.targetObject, 
-                whereClause: finalWhereClause,
-                maxRecords: 200
-            });
-            
-            this.recordsList = Array.isArray(records) ? records : [];
-        } catch (error) {
-            this.showToast('Error', error.body?.message || 'Failed to load matching records', 'error');
-            this.recordsList = [];
-        } finally {
-            this.isLoadingRecords = false;
-        }
+        this.recordsModalAutomationName = `Records Matching Condition: ${this.targetObject}`;
+        this.showRecordsModal = true;
     }
 
-    // Close records modal (reusing same pattern as layout)
+    // Close records modal
     handleCloseRecordsModal() {
         this.showRecordsModal = false;
         this.recordsModalAutomationName = '';
-        this.recordsList = [];
     }
 
     // Auto-validate condition without updating UI (for save process)
@@ -3436,9 +3405,5 @@ export default class RI_AddAutomationModal extends LightningElement {
         return `${year}-${month}-${day}`;
     }
 
-    // Computed property to determine if current automation targets VRNA__Policy__c
-    get isPolicyObject() {
-        return this.targetObject === 'VRNA__Policy__c';
-    }
 }
 

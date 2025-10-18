@@ -24,6 +24,17 @@ public with sharing class RI_AccountFieldExtractor {
             // Billing State
             fields.put('BillingState', record.get('BillingState'));
 
+            // Email
+            fields.put('Email', record.get('VRNA__Email__c'));
+
+            // Phone
+            fields.put('Phone', record.get('Phone'));
+
+            // Billing Address fields
+            fields.put('BillingStreet', record.get('BillingStreet'));
+            fields.put('BillingCity', record.get('BillingCity'));
+            fields.put('BillingPostalCode', record.get('BillingPostalCode'));
+
             // Created Date
             fields.put('CreatedDate', record.get('CreatedDate'));
 
@@ -36,9 +47,9 @@ public with sharing class RI_AccountFieldExtractor {
             }
 
             // Account Manager Name and URL
-            if (record.getSObject('CL_Account_Manager__r') != null) {
-                fields.put('AccountManager', record.getSObject('CL_Account_Manager__r').get('Name'));
-                String accountManagerId = (String) record.get('CL_Account_Manager__c');
+            if (record.getSObject('VRNA__Account_Manager__r') != null) {
+                fields.put('AccountManager', record.getSObject('VRNA__Account_Manager__r').get('Name'));
+                String accountManagerId = (String) record.get('VRNA__Account_Manager__c');
                 fields.put('AccountManagerId', accountManagerId);
                 fields.put('AccountManagerUrl', '/lightning/r/User/' + accountManagerId + '/view');
             }
