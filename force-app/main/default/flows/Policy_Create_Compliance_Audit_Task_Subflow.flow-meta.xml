@@ -151,6 +151,12 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Task_Category__c</field>
+            <value>
+                <stringValue>Compliance Audit</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Type</field>
             <value>
                 <stringValue>Internal Audit</stringValue>
@@ -220,6 +226,12 @@
             </value>
         </inputAssignments>
         <inputAssignments>
+            <field>Task_Category__c</field>
+            <value>
+                <stringValue>Compliance Audit</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
             <field>Type</field>
             <value>
                 <stringValue>Internal Audit</stringValue>
@@ -245,17 +257,17 @@
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>Subject</field>
-            <operator>Contains</operator>
-            <value>
-                <stringValue>Compliance</stringValue>
-            </value>
-        </filters>
-        <filters>
             <field>WhatId</field>
             <operator>EqualTo</operator>
             <value>
                 <elementReference>TriggeringPolicyRecord.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Task_Category__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Compliance Audit</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
