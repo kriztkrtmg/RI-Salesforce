@@ -450,7 +450,7 @@
             <field>Task_Category__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Audit Request Task</stringValue>
+                <stringValue>Failed Policy Audit</stringValue>
             </value>
         </filters>
         <object>Task</object>

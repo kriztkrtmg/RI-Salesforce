@@ -124,7 +124,7 @@
             <assignToReference>Record_Variable_Task.Task_Category__c</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Audit Request Task</stringValue>
+                <stringValue>Failed Policy Audit</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -497,7 +497,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
             <field>Task_Category__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Audit Request Task</stringValue>
+                <stringValue>Failed Policy Audit</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -606,7 +606,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
             <field>Task_Category__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Audit Request Task</stringValue>
+                <stringValue>Failed Policy Audit</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
