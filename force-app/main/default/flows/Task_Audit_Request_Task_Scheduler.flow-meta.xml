@@ -829,7 +829,7 @@
         <connector>
             <targetReference>Decision_9</targetReference>
         </connector>
-        <filterLogic>1 AND (2 OR 3)</filterLogic>
+        <filterLogic>1 AND 2</filterLogic>
         <filters>
             <field>Status</field>
             <operator>NotEqualTo</operator>
@@ -838,17 +838,10 @@
             </value>
         </filters>
         <filters>
-            <field>Subject</field>
+            <field>Task_Category__c</field>
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Audit Request Task</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Subject</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Action Required: Failed Policy Audit</stringValue>
             </value>
         </filters>
         <object>Task</object>
