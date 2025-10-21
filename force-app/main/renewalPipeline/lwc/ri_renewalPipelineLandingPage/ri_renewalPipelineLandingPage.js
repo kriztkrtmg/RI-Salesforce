@@ -66,6 +66,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	@track activeFilterSections = [];
 	@track filters = { ...DEFAULT_FILTERS };
 	@track isQuickFiltersCollapsed = false;
+	@track bulkActionResult = null;
+	@track showBulkResultModal = false;
 	@track counterData = {};
 	@track selectedRows = [];
 	@track modals = { bulkAction: false };
@@ -697,12 +699,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				this.showToast('Warning', 'Please select at least one policy to send portal links.', 'warning');
 				return;
 			}
-			await sendPortalLinks({ policyIds: policyIds });
-			this.showToast(
-				'Success',
-				`Portal links sent successfully.`,
-				'success'
-			);
+			const result = await sendPortalLinks({ policyIds: policyIds });
+			this.bulkActionResult = result;
+			this.showBulkResultModal = true;
 			this.selectedRows = [];
 			this.clearTableSelection();
 		} catch (error) {
@@ -736,5 +735,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				variant
 			})
 		);
+	}
+
+	handleBulkResultModalClose() {
+		this.showBulkResultModal = false;
+		this.bulkActionResult = null;
 	}
 }
