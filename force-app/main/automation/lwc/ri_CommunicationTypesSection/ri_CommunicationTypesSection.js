@@ -20,7 +20,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     // SMS configuration
     @api smsTemplate = '';
     @api smsRecipientType = 'Primary Contact Mobile';
-    @api smsPhoneField = '';
     @api smsCustomMessage = '';
     @api smsTemplateError = '';
     @api isSmsTemplateSelected = false;
@@ -92,10 +91,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
 
     get smsPreviewButtonIcon() {
         return this.isSmsPreviewLoading ? 'utility:spinner' : 'utility:preview';
-    }
-
-    get showSmsPhoneField() {
-        return this.smsRecipientType === 'Custom Field';
     }
 
     get showDynamicDays() {
@@ -231,12 +226,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             detail: { value: event.detail.value }
         }));
     }
-    
-    handleSMSPhoneFieldChange(event) {
-        this.dispatchEvent(new CustomEvent('smsphonefieldchange', {
-            detail: { value: event.detail.value }
-        }));
-    }
+
 
     handlePreviewSmsTemplate() {
         this.isSmsPreviewLoading = true;

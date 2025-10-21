@@ -52,10 +52,6 @@
                         ondescriptionchange={handleDescriptionChange}
                     ></c-ri-_-basic-info-section>
 
-
-
-
-
                     <!-- Communication Types Section -->
                     <c-ri-_-communication-types-section
                         data-communication-section
@@ -75,7 +71,6 @@
                         sms-template-options={smsTemplateOptions}
                         is-sms-template-selected={isSmsTemplateSelected}
                         sms-recipient-type={smsRecipientType}
-                        sms-phone-field={smsPhoneField}
                         sms-custom-message={smsCustomMessage}
                         sms-template-error={smsTemplateError}
                         task-subject={taskSubject}
@@ -107,7 +102,6 @@
                         onemailcontactfieldchange={handleEmailContactFieldChange}
                         onsmstemplatechange={handleSMSTemplateChange}
                         onsmsrecipienttypechange={handleSMSRecipientTypeChange}
-                        onsmsphonefieldchange={handleSMSPhoneFieldChange}
                         onsmscustommessagechange={handleSMSCustomMessageChange}
                         ontasksubjectchange={handleTaskSubjectChange}
                         ontasktypechange={handleTaskTypeChange}
@@ -126,7 +120,7 @@
                         oncreatesmstemplate={handleOpenSmsTemplateBuilder}
                     ></c-ri-_-communication-types-section>
 
-                                        <!-- Condition Builder Section -->
+                    <!-- Condition Builder Section -->
                     <c-ri-_-condition-builder-section
                         where-clause={whereClause}
                         condition-validation-message={conditionValidationMessage}

@@ -30,7 +30,6 @@ private class RI_CommAutomationWrapperHelper_TEST {
         System.assertEquals(null, data.enableSMS, 'Enable SMS should be null by default');
         System.assertEquals(null, data.smsTemplate, 'SMS template should be null by default');
         System.assertEquals(null, data.smsRecipientType, 'SMS recipient type should be null by default');
-        System.assertEquals(null, data.smsPhoneField, 'SMS phone field should be null by default');
         System.assertEquals(null, data.smsCustomMessage, 'SMS custom message should be null by default');
         System.assertEquals(null, data.enableTask, 'Enable task should be null by default');
         System.assertEquals(null, data.taskSubject, 'Task subject should be null by default');
@@ -68,7 +67,6 @@ private class RI_CommAutomationWrapperHelper_TEST {
         data.enableSMS = false;
         data.smsTemplate = 'Test SMS Template';
         data.smsRecipientType = 'Primary Contact Mobile';
-        data.smsPhoneField = 'Phone';
         data.smsCustomMessage = 'Test SMS Message';
         data.enableTask = true;
         data.taskSubject = 'Test Task Subject';
@@ -106,7 +104,6 @@ private class RI_CommAutomationWrapperHelper_TEST {
             data.smsRecipientType,
             'SMS recipient type should be set correctly'
         );
-        System.assertEquals('Phone', data.smsPhoneField, 'SMS phone field should be set correctly');
         System.assertEquals('Test SMS Message', data.smsCustomMessage, 'SMS custom message should be set correctly');
         System.assertEquals(true, data.enableTask, 'Enable task should be set correctly');
         System.assertEquals('Test Task Subject', data.taskSubject, 'Task subject should be set correctly');

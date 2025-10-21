@@ -170,8 +170,6 @@ public with sharing class RI_OnboardingSequenceController {
         @AuraEnabled
         public String smsRecipientType;
         @AuraEnabled
-        public String smsPhoneField;
-        @AuraEnabled
         public String smsCustomMessage;
 
         // Task configuration

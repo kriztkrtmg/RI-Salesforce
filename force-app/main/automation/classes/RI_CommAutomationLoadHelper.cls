@@ -99,7 +99,6 @@ public with sharing class RI_CommAutomationLoadHelper {
         data.emailContactField = '';
         data.smsTemplate = '';
         data.smsRecipientType = '';
-        data.smsPhoneField = '';
         data.smsCustomMessage = '';
         data.taskSubject = '';
         data.taskDescription = '';

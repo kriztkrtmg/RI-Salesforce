@@ -68,9 +68,6 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description SMS recipient type */
         @AuraEnabled
         public String smsRecipientType { get; set; }
-        /** @description SMS phone field */
-        @AuraEnabled
-        public String smsPhoneField { get; set; }
         /** @description SMS custom message */
         @AuraEnabled
         public String smsCustomMessage { get; set; }

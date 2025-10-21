@@ -166,15 +166,6 @@
                                 options={smsRecipientTypeOptions}
                                 onchange={handleSMSRecipientTypeChange}
                             ></lightning-combobox>
-                            <template if:true={showSmsPhoneField}>
-                                <lightning-input
-                                    label="Phone Field"
-                                    value={smsPhoneField}
-                                    onchange={handleSMSPhoneFieldChange}
-                                    placeholder="Enter field API name"
-                                    required={showSmsPhoneField}
-                                ></lightning-input>
-                            </template>
                         </div>
                     </div>
                 </div>
