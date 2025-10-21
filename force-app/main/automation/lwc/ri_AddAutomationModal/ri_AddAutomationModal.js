@@ -82,7 +82,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     // SMS configuration
     @track smsTemplate = '';
     @track smsRecipientType = 'Primary Contact Mobile';
-    @track smsPhoneField = '';
     @track smsCustomMessage = '';
     
     // Task configuration
@@ -362,7 +361,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.enableEmail = automationData.enableEmail || false;
         this.enableSMS = automationData.enableSMS || false;
         this.enableTask = automationData.enableTask || false;
-        console.log('Parent: After loading - enableSMS set to:', this.enableSMS);
 
         // Email configuration
         this.emailTemplateId = automationData.emailTemplateId || '';
@@ -373,7 +371,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         // SMS configuration
         this.smsTemplate = automationData.smsTemplate || '';
         this.smsRecipientType = automationData.smsRecipientType || 'Primary Contact Mobile';
-        this.smsPhoneField = automationData.smsPhoneField || '';
         this.smsCustomMessage = automationData.smsCustomMessage || '';
 
                     // Task configuration
@@ -707,11 +704,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
     }
 
-
-
-
-
-    
     // Field-level error tracking
     @track fieldErrors = {
         lifecycleStage: '',
@@ -1362,9 +1354,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.smsRecipientType = event.detail.value;
     }
 
-    handleSMSPhoneFieldChange(event) {
-        this.smsPhoneField = event.detail.value;
-    }
 
     handleSMSCustomMessageChange(event) {
         this.smsCustomMessage = event.detail.value;
@@ -2000,7 +1989,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 enableSMS: this.enableSMS,
                 smsTemplate: this.smsTemplate,
                 smsRecipientType: this.smsRecipientType,
-                smsPhoneField: this.smsPhoneField,
                 smsCustomMessage: this.smsCustomMessage,
                 enableTask: this.enableTask,
                 taskSubject: this.taskSubject,
@@ -2137,7 +2125,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 enableSMS: this.enableSMS,
                 smsTemplate: this.smsTemplate,
                 smsRecipientType: this.smsRecipientType,
-                smsPhoneField: this.smsPhoneField,
                 smsCustomMessage: this.smsCustomMessage,
                 enableTask: this.enableTask,
                 taskSubject: this.taskSubject,
@@ -2232,7 +2219,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.emailContactField = '';
         this.smsTemplate = '';
         this.smsRecipientType = 'Primary Contact Mobile';
-        this.smsPhoneField = '';
         this.smsCustomMessage = '';
         this.taskSubject = '';
         this.taskType = 'Call';

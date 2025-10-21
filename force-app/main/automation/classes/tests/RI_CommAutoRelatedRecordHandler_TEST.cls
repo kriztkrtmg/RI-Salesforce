@@ -115,7 +115,6 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         automationData.enableSMS = true;
         automationData.smsTemplate = smsTemplate.Id;
         automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
         automationData.smsCustomMessage = 'Test SMS message';
 
         List<SObject> relatedRecords = new List<SObject>();
@@ -145,7 +144,6 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         automationData.enableSMS = true;
         automationData.smsTemplate = smsTemplate.Id; // Use valid template ID since field is required
         automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
         automationData.smsCustomMessage = 'Test SMS message';
 
         List<SObject> relatedRecords = new List<SObject>();
@@ -169,7 +167,6 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         automationData.enableSMS = false;
         automationData.smsTemplate = 'test-sms-template';
         automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
         automationData.smsCustomMessage = 'Test SMS message';
 
         List<SObject> relatedRecords = new List<SObject>();
@@ -324,7 +321,6 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.smsTemplate = smsTemplate.Id; // Use valid template ID since field is required
         automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
         automationData.smsCustomMessage = 'New message';
 
         Test.startTest();
