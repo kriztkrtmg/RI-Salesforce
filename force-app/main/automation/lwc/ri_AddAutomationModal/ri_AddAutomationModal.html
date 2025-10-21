@@ -72,6 +72,8 @@
                         show-contact-field={showContactField}
                         is-template-selected={isTemplateSelected}
                         sms-template={smsTemplate}
+                        sms-template-options={smsTemplateOptions}
+                        is-sms-template-selected={isSmsTemplateSelected}
                         sms-recipient-type={smsRecipientType}
                         sms-phone-field={smsPhoneField}
                         sms-custom-message={smsCustomMessage}
@@ -120,6 +122,8 @@
                         onpreviewtemplate={handlePreviewTemplate}
                         ontemplaterefreshed={handleTemplateRefreshed}
                         oncreatetemplate={handleCreateTemplate}
+                        onpreviewsmstemplate={handlePreviewSmsTemplate}
+                        oncreatesmstemplate={handleOpenSmsTemplateBuilder}
                     ></c-ri-_-communication-types-section>
 
                                         <!-- Condition Builder Section -->
@@ -175,7 +179,7 @@
         <div class="template-preview-backdrop" onclick={handleCloseTemplatePreview}></div>
         <div class="template-preview-slider">
             <div class="slider-header">
-                <h2>Email Template Preview</h2>
+                <h2>{previewTitle}</h2>
                 <lightning-button-icon
                     icon-name="utility:close"
                     onclick={handleCloseTemplatePreview}
@@ -184,27 +188,52 @@
             </div>
             <div class="slider-content">
                 <template if:true={selectedTemplatePreview}>
-                    <div class="email-preview">
-                        <div class="email-info-grid slds-m-bottom_medium">
-                            <div class="email-info-item">
-                                <strong>Recipient:</strong>
-                                <span>{emailRecipientDisplay}</span>
+                    <!-- Email Preview -->
+                    <template if:true={isEmailPreview}>
+                        <div class="email-preview">
+                            <div class="email-info-grid slds-m-bottom_medium">
+                                <div class="email-info-item">
+                                    <strong>Recipient:</strong>
+                                    <span>{emailRecipientDisplay}</span>
+                                </div>
+                                <div class="email-info-item">
+                                    <strong>Sender:</strong>
+                                    <span>{emailSenderDisplay}</span>
+                                </div>
                             </div>
-                            <div class="email-info-item">
-                                <strong>Sender:</strong>
-                                <span>{emailSenderDisplay}</span>
+                            <div class="email-subject">
+                                <strong>Subject:</strong>
+                                {selectedTemplatePreview.subject}
+                            </div>
+                            <div class="email-body slds-m-top_medium">
+                                <lightning-formatted-rich-text
+                                    value={selectedTemplatePreview.body}
+                                ></lightning-formatted-rich-text>
                             </div>
                         </div>
-                        <div class="email-subject">
-                            <strong>Subject:</strong>
-                            {selectedTemplatePreview.subject}
+                    </template>
+                    
+                    <!-- SMS Preview -->
+                    <template if:true={isSmsPreview}>
+                        <div class="sms-preview">
+                            <div class="sms-info-grid slds-m-bottom_medium">
+                                <div class="sms-info-item">
+                                    <strong>Template:</strong>
+                                    <span>{selectedTemplatePreview.templateName}</span>
+                                </div>
+                                <div class="sms-info-item">
+                                    <strong>Recipient:</strong>
+                                    <span>{selectedTemplatePreview.recipientType}</span>
+                                </div>
+                            </div>
+                            <div class="sms-content">
+                                <strong>Message:</strong>
+                                <div class="sms-message-content">
+                                    {selectedTemplatePreview.body}
+                                </div>
+                            </div>
                         </div>
-                        <div class="email-body slds-m-top_medium">
-                            <lightning-formatted-rich-text
-                                value={selectedTemplatePreview.body}
-                            ></lightning-formatted-rich-text>
-                        </div>
-                    </div>
+                    </template>
                 </template>
                 <template if:false={selectedTemplatePreview}>
                     <div class="loading-content">
@@ -223,6 +252,16 @@
         onclosemodal={handleCloseTemplateBuilder}
         ontemplaterefreshed={handleTemplateRefreshed}
     ></c-ri_-email-template-builder-modal>
+
+    <!-- SMS Template Builder Modal -->
+    <c-ri_-sms-template-builder-modal
+        show-modal={showSmsTemplateBuilderModal}
+        recipient-type={smsTemplateBuilderRecipientType}
+        target-object-type={smsTemplateBuilderTargetObjectType}
+        lifecycle-stage={lifecycleStage}
+        onclosemodal={handleCloseSmsTemplateBuilder}
+        ontemplaterefreshed={handleSmsTemplateRefreshed}
+    ></c-ri_-sms-template-builder-modal>
 
     
     <!-- New Records Modal Component -->

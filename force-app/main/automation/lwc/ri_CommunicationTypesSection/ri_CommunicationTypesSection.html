@@ -15,14 +15,14 @@
                     <lightning-icon icon-name="utility:email" size="small"></lightning-icon>
                     Email
                 </button>
-                <!-- <button 
+                <button 
                     class={smsButtonClass}
                     onclick={handleSMSToggle}
                     type="button"
                 >
-                    <lightning-icon icon-name="utility:phone_portrait" size="small"></lightning-icon>
+                    <lightning-icon icon-name="utility:sms" size="small"></lightning-icon>
                     SMS
-                </button> -->
+                </button>
                 <button 
                     class={taskButtonClass}
                     onclick={handleTaskToggle}
@@ -114,43 +114,67 @@
             </template>
 
             <!-- SMS Configuration -->
-            <template if:true={enableSMS}>
-                <div class="slds-m-top_medium">
+            <template if:true={_internalSMS}>
+                <div class="slds-m-top_medium sms-configuration-section">
                     <h4 class="slds-text-heading_small">SMS Configuration</h4>
                     <div class="slds-grid slds-gutters">
                         <div class="slds-col slds-size_1-of-2">
-                            <lightning-input
-                                label="SMS Template"
-                                value={smsTemplate}
-                                onchange={handleSMSTemplateChange}
-                                required={enableSMS}
-                                message-when-value-missing={smsTemplateError}
-                            ></lightning-input>
-                            <template if:true={smsTemplateError}>
-                                <div class="slds-m-top_x-small">
-                                    <div class="slds-text-body_small slds-text-color_error">
-                                        {smsTemplateError}
-                                    </div>
+                            <div class="template-selection-container">
+                                <lightning-combobox
+                                    label="SMS Template"
+                                    value={smsTemplate}
+                                    options={smsTemplateOptions}
+                                    onchange={handleSMSTemplateChange}
+                                    required={enableSMS}
+                                    class="template-combobox"
+                                    message-when-value-missing={smsTemplateError}
+                                ></lightning-combobox>
+                                
+                                <div class="template-action-buttons">
+                                    <template if:true={isSmsTemplateSelected}>
+                                        <lightning-button
+                                            label={smsPreviewButtonLabel}
+                                            icon-name={smsPreviewButtonIcon}
+                                            variant="neutral"
+                                            onclick={handlePreviewSmsTemplate}
+                                            class="preview-button"
+                                            disabled={isSmsPreviewLoading}
+                                        ></lightning-button>
+                                    </template>
+                                    <lightning-button
+                                        label="Create New Template"
+                                        icon-name="utility:add"
+                                        variant="brand"
+                                        onclick={handleCreateSmsTemplate}
+                                        class="create-template-button"
+                                    ></lightning-button>
                                 </div>
-                            </template>
+                                
+                                <template if:true={smsTemplateError}>
+                                    <div class="slds-m-top_x-small">
+                                        <div class="slds-text-body_small slds-text-color_error">
+                                            {smsTemplateError}
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
                             <lightning-combobox
                                 label="Recipient Type"
                                 value={smsRecipientType}
                                 options={smsRecipientTypeOptions}
                                 onchange={handleSMSRecipientTypeChange}
                             ></lightning-combobox>
-                        </div>
-                        <div class="slds-col slds-size_1-of-2">
-                            <lightning-input
-                                label="Phone Field"
-                                value={smsPhoneField}
-                                onchange={handleSMSPhoneFieldChange}
-                            ></lightning-input>
-                            <lightning-textarea
-                                label="Custom Message"
-                                value={smsCustomMessage}
-                                onchange={handleSMSCustomMessageChange}
-                            ></lightning-textarea>
+                            <template if:true={showSmsPhoneField}>
+                                <lightning-input
+                                    label="Phone Field"
+                                    value={smsPhoneField}
+                                    onchange={handleSMSPhoneFieldChange}
+                                    placeholder="Enter field API name"
+                                    required={showSmsPhoneField}
+                                ></lightning-input>
+                            </template>
                         </div>
                     </div>
                 </div>
