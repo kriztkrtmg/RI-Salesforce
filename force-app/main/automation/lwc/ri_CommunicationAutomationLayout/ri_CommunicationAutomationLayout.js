@@ -708,7 +708,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         
         const filteredAutomations = this.allAutomations.filter(automation => {
             const automationSection = this.getAutomationSection(automation);
-            console.log('Automation:', automation.Name, 'Section:', automationSection, 'Matches:', automationSection === sectionName);
             return automationSection === sectionName;
         });
         

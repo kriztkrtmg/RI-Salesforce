@@ -91,10 +91,6 @@ export default class RI_TaskDueDateModal extends LightningElement {
         if (this.dueDateValue !== this.previousDueDateValue ||
             this.dueDateLiteral !== this.previousDueDateLiteral ||
             this.dynamicDays !== this.previousDynamicDays) {
-            console.log('Due date modal: API properties changed, updating internal values');
-            console.log('dueDateValue:', this.dueDateValue);
-            console.log('dueDateLiteral:', this.dueDateLiteral);
-            console.log('dynamicDays:', this.dynamicDays);
             this.initializeValues();
         }
     }
@@ -149,10 +145,6 @@ export default class RI_TaskDueDateModal extends LightningElement {
 
     // Public method to refresh values when modal opens
     @api refreshValues() {
-        console.log('Due date modal: refreshValues called');
-        console.log('dueDateValue:', this.dueDateValue);
-        console.log('dueDateLiteral:', this.dueDateLiteral);
-        console.log('dynamicDays:', this.dynamicDays);
         this.initializeValues();
     }
 }

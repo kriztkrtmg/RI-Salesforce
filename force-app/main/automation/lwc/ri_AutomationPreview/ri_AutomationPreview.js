@@ -265,15 +265,8 @@ export default class RI_AutomationPreview extends LightningElement {
     }
 
     async loadEmailPreview() {
-        console.log('Loading email preview...');
-        console.log('Automation data:', this.automation);
-        console.log('Email automation:', this.emailAutomation);
-        console.log('Template ID:', this.emailAutomation?.Email_Template__c);
-        console.log('Has email flag:', this.automation?.hasEmail);
-        console.log('Email template ID from automation:', this.automation?.emailTemplateId);
         
         if (!this.emailAutomation || !this.emailAutomation.Email_Template__c) {
-            console.log('No email template ID found');
             this.previewEmailSubject = 'No email template configured';
             this.previewEmailContent = 'This automation does not have an email template configured.';
             return;
@@ -282,7 +275,6 @@ export default class RI_AutomationPreview extends LightningElement {
         // Check if template ID looks valid (should be 18 characters)
         const templateId = this.emailAutomation.Email_Template__c;
         if (templateId.length < 15) {
-            console.log('Invalid template ID format:', templateId);
             this.previewEmailSubject = 'Invalid email template';
             this.previewEmailContent = 'The email template ID is invalid or corrupted.';
             return;
@@ -297,7 +289,6 @@ export default class RI_AutomationPreview extends LightningElement {
                 senderType: this.emailAutomation.Sender_Type__c || 'DoNotReply'
             });
 
-            console.log('Email preview result:', result);
             this.previewEmailSubject = result.subject || '';
             this.previewEmailContent = result.body || '';
             this.previewRecipientName = result.recipientName || '';
