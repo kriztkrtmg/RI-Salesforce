@@ -133,7 +133,6 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         System.assertEquals(automation.Id, smsAuto.Communication_Automation__c, 'Should set correct automation ID');
         System.assertEquals(smsTemplate.Id, smsAuto.SMS_Template__c, 'Should set correct SMS template ID');
         System.assertEquals('Primary Contact Mobile', smsAuto.Recipient_Type__c, 'Should set correct recipient type');
-        System.assertEquals('Phone', smsAuto.Phone_Field__c, 'Should set correct phone field');
         System.assertEquals('Test SMS message', smsAuto.Custom_Message__c, 'Should set correct custom message');
     }
 
@@ -318,7 +317,6 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
             Communication_Automation__c = automation.Id,
             SMS_Template__c = smsTemplate.Id, // Use valid template ID since field is required
             Recipient_Type__c = 'Account Phone',
-            Phone_Field__c = 'Other_Phone__c',
             Custom_Message__c = 'Old message'
         );
         insert existingSMS;
@@ -337,7 +335,6 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
 
         System.assertEquals(smsTemplate.Id, existingSMS.SMS_Template__c, 'Should update SMS template ID');
         System.assertEquals('Primary Contact Mobile', existingSMS.Recipient_Type__c, 'Should update recipient type');
-        System.assertEquals('Phone', existingSMS.Phone_Field__c, 'Should update phone field');
         System.assertEquals('New message', existingSMS.Custom_Message__c, 'Should update custom message');
     }
 

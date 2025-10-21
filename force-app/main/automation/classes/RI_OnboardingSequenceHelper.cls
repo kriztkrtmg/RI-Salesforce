@@ -55,7 +55,7 @@ public with sharing class RI_OnboardingSequenceHelper {
                     FROM Email_Automations__r
                 ),
                 (
-                    SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                    SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
                     FROM SMS_Automations__r
                 ),
                 (
@@ -293,8 +293,11 @@ public with sharing class RI_OnboardingSequenceHelper {
             SMS_Automation__c smsAuto = automation.SMS_Automations__r[0];
             data.smsTemplateId = smsAuto.SMS_Template__c;
             data.smsTemplateName = RI_OnboardingSequenceUtils.getSMSTemplateName(smsAuto.SMS_Template__c);
+            data.smsTemplateBody = RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview(
+                smsAuto.SMS_Template__c,
+                record.Id
+            );
             data.smsRecipientType = smsAuto.Recipient_Type__c;
-            data.smsPhoneField = smsAuto.Phone_Field__c;
             data.smsCustomMessage = smsAuto.Custom_Message__c;
             data.hasSMS = true;
         } else {

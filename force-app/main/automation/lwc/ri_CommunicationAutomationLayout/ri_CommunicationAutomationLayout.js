@@ -12,6 +12,10 @@ import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleControl
 
 // Dashboard operations
 import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
+
+// SMS template operations
+import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
+import getSMSTemplateById from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplateById';
 import getAutomationSummaryCounts from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationSummaryCounts';
 
 // Import field reference
@@ -852,7 +856,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     }
 
     // Preview automation handler
-    handlePreviewAutomation(event) {
+    async handlePreviewAutomation(event) {
         const automationId = event.currentTarget.dataset.id;
         const automation = this.allAutomations.find(a => a.Id === automationId);
         
@@ -861,8 +865,43 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             return;
         }
 
+        // Load SMS template data if SMS automation exists
+        if (automation.SMS_Automations__r && automation.SMS_Automations__r.length > 0) {
+            await this.loadSMSTemplateData(automation);
+        }
+
         this.selectedAutomation = automation;
         this.showPreviewModal = true;
+    }
+
+    // Load SMS template data for preview
+    async loadSMSTemplateData(automation) {
+        try {
+            const smsAuto = automation.SMS_Automations__r[0];
+            const templateId = smsAuto.SMS_Template__c;
+            
+            if (templateId) {
+                // Get template name and body
+                const templateData = await getSMSTemplateById({ templateId: templateId });
+                
+                // Get template preview with merge fields resolved
+                let templatePreview = '';
+                if (this.recordId) {
+                    templatePreview = await getSMSTemplatePreview({ 
+                        templateId: templateId, 
+                        recordId: this.recordId 
+                    });
+                }
+                
+                // Add SMS template data to automation object
+                automation.smsTemplateName = templateData.name || '';
+                automation.smsTemplateBody = templatePreview || templateData.body || '';
+                automation.smsRecipientType = smsAuto.Recipient_Type__c;
+                automation.smsCustomMessage = smsAuto.Custom_Message__c;
+            }
+        } catch (error) {
+            console.error('Error loading SMS template data:', error);
+        }
     }
 
     // Close preview modal handler
