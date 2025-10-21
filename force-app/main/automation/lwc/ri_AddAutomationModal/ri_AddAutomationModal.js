@@ -2487,23 +2487,6 @@ export default class RI_AddAutomationModal extends LightningElement {
             'VRNA__Policy_Number__c'
         ];
         
-        fieldsToCheck.forEach(fieldName => {
-            const field = this.policyFieldOptions.find(f => f.value === fieldName);
-            if (field) {
-                console.log(`${fieldName}:`, {
-                    label: field.label,
-                    dataType: field.dataType,
-                    inputType: field.inputType,
-                    isPicklist: field.isPicklist,
-                    isBoolean: field.isBoolean,
-                    isDate: field.isDate,
-                    isCurrency: field.isCurrency,
-                    picklistValues: field.picklistValues
-                });
-            } else {
-                console.warn(`${fieldName}: NOT FOUND in field options`);
-            }
-        });
         
     }
 

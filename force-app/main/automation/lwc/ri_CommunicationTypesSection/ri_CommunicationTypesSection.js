@@ -3,7 +3,6 @@ import { LightningElement, track, api } from 'lwc';
 export default class RI_CommunicationTypesSection extends LightningElement {
     @api enableEmail = false;
     @api enableSMS = false;
-    @track _internalSMS = false;
     @api enableTask = false;
     @api communicationTypesError = '';
     @api targetObject;
@@ -70,7 +69,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     }
     
     get smsButtonClass() {
-        return this._internalSMS ? 'communication-type-button active' : 'communication-type-button';
+        return this.enableSMS ? 'communication-type-button active' : 'communication-type-button';
     }
     
     get taskButtonClass() {
@@ -168,9 +167,8 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     }
     
     handleSMSToggle() {
-        this._internalSMS = !this._internalSMS;
         this.dispatchEvent(new CustomEvent('smstoggle', {
-            detail: { value: this._internalSMS }
+            detail: { value: !this.enableSMS }
         }));
     }
 

@@ -557,10 +557,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
         // Store the range if we found a valid position
         if (range) {
-            console.log('Captured drop position successfully');
             this.dropPosition = range;
         } else {
-            console.log('Could not capture drop position');
         }
     }
 
@@ -632,13 +630,11 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         
         // Use the captured drop position if available
         if (this.dropPosition) {
-            console.log('Using drop position for merge field insertion');
             range = this.dropPosition;
             selection.removeAllRanges();
             selection.addRange(range);
             this.dropPosition = null; // Clear after use
         } else if (selection.rangeCount > 0) {
-            console.log('Using current selection for merge field insertion');
             range = selection.getRangeAt(0);
             // Check if the selection is actually in the editor
             if (!editor.contains(range.commonAncestorContainer)) {
