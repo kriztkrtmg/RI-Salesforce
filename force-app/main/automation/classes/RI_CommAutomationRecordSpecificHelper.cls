@@ -104,7 +104,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                     FROM Email_Automations__r
                 ),
                 (
-                    SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                    SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
                     FROM SMS_Automations__r
                 ),
                 (
@@ -263,7 +263,6 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                 Communication_Automation__c = newAutomationId,
                 SMS_Template__c = smsAuto.SMS_Template__c,
                 Recipient_Type__c = smsAuto.Recipient_Type__c,
-                Phone_Field__c = smsAuto.Phone_Field__c,
                 Custom_Message__c = smsAuto.Custom_Message__c
             );
             relatedRecords.add(newSmsAuto);

@@ -104,7 +104,7 @@
                     <template if:true={hasSMS}>
                         <div class="preview-section slds-m-top_large">
                             <h3 class="slds-text-heading_small slds-m-bottom_medium">
-                                <lightning-icon icon-name="utility:message" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                <lightning-icon icon-name="utility:app_web_messaging" size="x-small" class="slds-m-right_x-small"></lightning-icon>
                                 SMS Preview
                             </h3>
                             <div class="sms-preview">
@@ -118,9 +118,15 @@
                                         <span>{smsRecipientType}</span>
                                     </div>
                                 </div>
-                                <template if:true={smsCustomMessage}>
+                                <template if:true={smsTemplateBody}>
                                     <div class="sms-message slds-m-top_medium">
                                         <strong>Message:</strong>
+                                        <div class="slds-m-top_x-small">{smsTemplateBody}</div>
+                                    </div>
+                                </template>
+                                <template if:true={smsCustomMessage}>
+                                    <div class="sms-message slds-m-top_medium">
+                                        <strong>Custom Message:</strong>
                                         <div class="slds-m-top_x-small">{smsCustomMessage}</div>
                                     </div>
                                 </template>

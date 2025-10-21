@@ -166,6 +166,8 @@ public with sharing class RI_OnboardingSequenceController {
         @AuraEnabled
         public String smsTemplateName;
         @AuraEnabled
+        public String smsTemplateBody;
+        @AuraEnabled
         public String smsRecipientType;
         @AuraEnabled
         public String smsPhoneField;
