@@ -66,7 +66,7 @@ private class RI_CommAutomationWrapperHelper_TEST {
         data.emailContactField = 'Email';
         data.enableSMS = false;
         data.smsTemplate = 'Test SMS Template';
-        data.smsRecipientType = 'Primary Contact Mobile';
+        data.smsRecipientType = 'Contact Mobile';
         data.smsCustomMessage = 'Test SMS Message';
         data.enableTask = true;
         data.taskSubject = 'Test Task Subject';
@@ -99,11 +99,7 @@ private class RI_CommAutomationWrapperHelper_TEST {
         System.assertEquals('Email', data.emailContactField, 'Email contact field should be set correctly');
         System.assertEquals(false, data.enableSMS, 'Enable SMS should be set correctly');
         System.assertEquals('Test SMS Template', data.smsTemplate, 'SMS template should be set correctly');
-        System.assertEquals(
-            'Primary Contact Mobile',
-            data.smsRecipientType,
-            'SMS recipient type should be set correctly'
-        );
+        System.assertEquals('Contact Mobile', data.smsRecipientType, 'SMS recipient type should be set correctly');
         System.assertEquals('Test SMS Message', data.smsCustomMessage, 'SMS custom message should be set correctly');
         System.assertEquals(true, data.enableTask, 'Enable task should be set correctly');
         System.assertEquals('Test Task Subject', data.taskSubject, 'Task subject should be set correctly');

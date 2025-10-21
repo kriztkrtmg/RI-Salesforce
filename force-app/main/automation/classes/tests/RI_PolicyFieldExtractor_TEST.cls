@@ -7,46 +7,42 @@
 private class RI_PolicyFieldExtractor_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
-        User testUser = RI_TestUtility.createAdminUser();
-        System.runAs(testUser) {
-            // Create test account first
-            Account testAccount = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
-            testAccount.Name = 'Test Account for Policy';
-            insert testAccount;
+        // Create test account first
+        Account testAccount = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
+        testAccount.Name = 'Test Account for Policy';
+        insert testAccount;
 
-            // Create issuing carrier account
-            Account issuingCarrier = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
-            issuingCarrier.Name = 'Test Issuing Carrier';
-            insert issuingCarrier;
+        // Create issuing carrier account
+        Account issuingCarrier = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
+        issuingCarrier.Name = 'Test Issuing Carrier';
+        insert issuingCarrier;
 
-            // Create primary producer contact
-            Contact primaryProducer = new Contact(
-                FirstName = 'Test',
-                LastName = 'Producer',
-                AccountId = testAccount.Id,
-                Email = 'producer@test.com'
-            );
-            insert primaryProducer;
+        // Create primary producer contact
+        Contact primaryProducer = new Contact(
+            FirstName = 'Test',
+            LastName = 'Producer',
+            AccountId = testAccount.Id,
+            Email = 'producer@test.com'
+        );
+        insert primaryProducer;
 
-            // Create account manager contact
-            Contact accountManager = new Contact(
-                FirstName = 'Test',
-                LastName = 'Manager',
-                AccountId = testAccount.Id,
-                Email = 'manager@test.com'
-            );
-            insert accountManager;
+        // Create account manager contact
+        Contact accountManager = new Contact(
+            FirstName = 'Test',
+            LastName = 'Manager',
+            AccountId = testAccount.Id,
+            Email = 'manager@test.com'
+        );
+        insert accountManager;
 
-            // Create test policy with only required fields
-            VRNA__Policy__c testPolicy = new VRNA__Policy__c();
-            testPolicy.VRNA__Account__c = testAccount.Id;
-            testPolicy.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_RT_ID;
-            testPolicy.Name = 'Test Policy Name';
-            testPolicy.VRNA__Policy_Number__c = 'POL-001';
-            testPolicy.VRNA__Effective_Date__c = Date.today();
-            insert testPolicy;
-        }
+        // Create test policy with only required fields
+        VRNA__Policy__c testPolicy = new VRNA__Policy__c();
+        testPolicy.VRNA__Account__c = testAccount.Id;
+        testPolicy.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_RT_ID;
+        testPolicy.Name = 'Test Policy Name';
+        testPolicy.VRNA__Policy_Number__c = 'POL-001';
+        testPolicy.VRNA__Effective_Date__c = Date.today();
+        insert testPolicy;
     }
 
     @IsTest

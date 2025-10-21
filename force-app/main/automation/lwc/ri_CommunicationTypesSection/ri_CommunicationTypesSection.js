@@ -18,7 +18,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     
     // SMS configuration
     @api smsTemplate = '';
-    @api smsRecipientType = 'Primary Contact Mobile';
+    @api smsRecipientType = 'Contact Mobile';
     @api smsCustomMessage = '';
     @api smsTemplateError = '';
     @api isSmsTemplateSelected = false;
