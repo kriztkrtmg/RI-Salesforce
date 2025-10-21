@@ -17,6 +17,7 @@ public with sharing class RI_CommAutomationDataBuilder {
         Set<Id> accountIds = new Set<Id>();
         Set<Id> csrIds = new Set<Id>();
         Set<Id> emailTemplateIds = new Set<Id>();
+        Set<Id> smsTemplateIds = new Set<Id>();
 
         // Collect email template IDs from automation
         Logger.info('Collecting email template IDs from automation');
@@ -36,6 +37,24 @@ public with sharing class RI_CommAutomationDataBuilder {
 
         Logger.info('Total email template IDs collected: ' + emailTemplateIds.size() + ' - ' + emailTemplateIds);
 
+        // Collect SMS template IDs from automation
+        Logger.info('Collecting SMS template IDs from automation');
+        if (automation.SMS_Automations__r != null) {
+            Logger.info('Found ' + automation.SMS_Automations__r.size() + ' SMS automations');
+            for (SMS_Automation__c smsAuto : automation.SMS_Automations__r) {
+                if (smsAuto.SMS_Template__c != null) {
+                    smsTemplateIds.add(smsAuto.SMS_Template__c);
+                    Logger.info('Added SMS template ID: ' + smsAuto.SMS_Template__c);
+                } else {
+                    Logger.warn('SMS automation has null template ID');
+                }
+            }
+        } else {
+            Logger.info('No SMS automations found in automation');
+        }
+
+        Logger.info('Total SMS template IDs collected: ' + smsTemplateIds.size() + ' - ' + smsTemplateIds);
+
         for (sObject targetRecord : scope) {
             switch on automation.Target_Object__c {
                 when 'VRNA__Policy__c' {
@@ -47,7 +66,7 @@ public with sharing class RI_CommAutomationDataBuilder {
             }
         }
 
-        return new BulkDataIds(producerIds, accountManagerIds, accountIds, csrIds, emailTemplateIds);
+        return new BulkDataIds(producerIds, accountManagerIds, accountIds, csrIds, emailTemplateIds, smsTemplateIds);
     }
 
     /**
@@ -149,7 +168,7 @@ public with sharing class RI_CommAutomationDataBuilder {
         String query =
             'SELECT ' +
             String.escapeSingleQuotes(fieldList) +
-            ' FROM Contact WHERE AccountId IN :accountIds AND Email != NULL ORDER BY AccountId, CreatedDate ASC';
+            ' FROM Contact WHERE AccountId IN :accountIds ORDER BY AccountId, CreatedDate ASC';
 
         Logger.info('buildAccountContactsMap: Executing query: ' + query);
 
@@ -203,6 +222,46 @@ public with sharing class RI_CommAutomationDataBuilder {
     }
 
     /**
+     * @description Builds SMS template map from collected IDs
+     * @param smsTemplateIds Set of SMS template IDs
+     * @return Map<Id, SMS_Template__c> Map of SMS templates by ID
+     */
+    public static Map<Id, SMS_Template__c> buildSMSTemplateMap(Set<Id> smsTemplateIds) {
+        Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
+
+        if (smsTemplateIds == null || smsTemplateIds.isEmpty()) {
+            Logger.info('No SMS template IDs to query');
+            return smsTemplateMap;
+        }
+
+        if (!Schema.sObjectType.SMS_Template__c.isAccessible()) {
+            Logger.error('User does not have access to SMS_Template__c');
+            return smsTemplateMap;
+        }
+
+        Logger.info('Querying ' + smsTemplateIds.size() + ' SMS templates');
+
+        try {
+            List<SMS_Template__c> templates = [
+                SELECT Id, Name, Body__c, IsActive__c, Category__c
+                FROM SMS_Template__c
+                WHERE Id IN :smsTemplateIds
+                WITH USER_MODE
+            ];
+
+            for (SMS_Template__c template : templates) {
+                smsTemplateMap.put(template.Id, template);
+            }
+
+            Logger.info('Created SMS template map with ' + smsTemplateMap.size() + ' templates');
+        } catch (Exception e) {
+            Logger.error('Error querying SMS templates: ' + e.getMessage());
+        }
+
+        return smsTemplateMap;
+    }
+
+    /**
      * @description Builds recipient records map for email automations
      * @param scope The list of target records
      * @param automation The automation configuration
@@ -241,6 +300,8 @@ public with sharing class RI_CommAutomationDataBuilder {
         public Set<Id> csrIds;
         /** @description Set of email template IDs */
         public Set<Id> emailTemplateIds;
+        /** @description Set of SMS template IDs */
+        public Set<Id> smsTemplateIds;
 
         /**
          * @description Constructor for BulkDataIds
@@ -249,19 +310,23 @@ public with sharing class RI_CommAutomationDataBuilder {
          * @param accountIds Set of account IDs
          * @param csrIds Set of CSR IDs
          * @param emailTemplateIds Set of email template IDs
+         * @param smsTemplateIds Set of SMS template IDs
          */
+        @SuppressWarnings('PMD.ExcessiveParameterList')
         public BulkDataIds(
             Set<Id> producerIds,
             Set<Id> accountManagerIds,
             Set<Id> accountIds,
             Set<Id> csrIds,
-            Set<Id> emailTemplateIds
+            Set<Id> emailTemplateIds,
+            Set<Id> smsTemplateIds
         ) {
             this.producerIds = producerIds;
             this.accountManagerIds = accountManagerIds;
             this.accountIds = accountIds;
             this.csrIds = csrIds;
             this.emailTemplateIds = emailTemplateIds;
+            this.smsTemplateIds = smsTemplateIds;
         }
     }
 }

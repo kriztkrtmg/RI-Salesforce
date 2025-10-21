@@ -28,6 +28,7 @@ import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
 import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';
 import RECIPIENT_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Recipient_Type__c';
+import SMS_RECIPIENT_TYPE_FIELD from '@salesforce/schema/SMS_Automation__c.Recipient_Type__c';
 import TASK_PRIORITY_FIELD from '@salesforce/schema/Task_Automation__c.Task_Priority__c';
 import TASK_TYPE_FIELD from '@salesforce/schema/Task.Type';
 import ASSIGNEE_TYPE_FIELD from '@salesforce/schema/Task_Automation__c.Assignee_Type__c';
@@ -81,7 +82,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     
     // SMS configuration
     @track smsTemplate = '';
-    @track smsRecipientType = 'Primary Contact Mobile';
+    @track smsRecipientType = '';
     @track smsCustomMessage = '';
     
     // Task configuration
@@ -208,6 +209,9 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: RECIPIENT_TYPE_FIELD })
     recipientTypePicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: SMS_RECIPIENT_TYPE_FIELD })
+    smsRecipientTypePicklistValues;
 
     taskTypePicklistValues;
 
@@ -370,7 +374,7 @@ export default class RI_AddAutomationModal extends LightningElement {
 
         // SMS configuration
         this.smsTemplate = automationData.smsTemplate || '';
-        this.smsRecipientType = automationData.smsRecipientType || 'Primary Contact Mobile';
+        this.smsRecipientType = automationData.smsRecipientType || this.defaultSmsRecipientType;
         this.smsCustomMessage = automationData.smsCustomMessage || '';
 
                     // Task configuration
@@ -797,10 +801,26 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     get smsRecipientTypeOptions() {
-        return [
-            { label: 'Primary Contact Mobile', value: 'Primary Contact Mobile' },
-            { label: 'Secondary Contact Mobile', value: 'Secondary Contact Mobile' }
-        ];
+        if (this.smsRecipientTypePicklistValues && this.smsRecipientTypePicklistValues.data) {
+            return this.smsRecipientTypePicklistValues.data.values.map(option => ({
+                label: option.label,
+                value: option.value
+            }));
+        }
+        return [];
+    }
+
+    get defaultSmsRecipientType() {
+        if (this.smsRecipientTypePicklistValues && this.smsRecipientTypePicklistValues.data) {
+            const defaultValue = this.smsRecipientTypePicklistValues.data.defaultValue;
+            if (defaultValue) {
+                return defaultValue.value;
+            }
+            // If no default, return the first active value
+            const firstActive = this.smsRecipientTypePicklistValues.data.values.find(option => option.active);
+            return firstActive ? firstActive.value : '';
+        }
+        return '';
     }
 
     get taskTypeOptions() {
@@ -2218,7 +2238,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.emailRecipientType = 'Primary Contact';
         this.emailContactField = '';
         this.smsTemplate = '';
-        this.smsRecipientType = 'Primary Contact Mobile';
+        this.smsRecipientType = this.defaultSmsRecipientType;
         this.smsCustomMessage = '';
         this.taskSubject = '';
         this.taskType = 'Call';

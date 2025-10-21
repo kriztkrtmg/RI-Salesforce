@@ -336,7 +336,7 @@ Automatically sends text messages to customers for urgent or time-sensitive comm
 4. **Automatic Sending**: SMS messages are sent when conditions are met
 
 ### SMS Recipient Types
-- **Primary Contact Mobile**: SMS sent to the primary contact's mobile phone number
+- **Contact Mobile**: SMS sent to the primary account's mobile phone number
 - **Account Phone**: SMS sent to the account's main phone number
 - **Custom Field**: SMS sent to a phone number specified in a custom field
 

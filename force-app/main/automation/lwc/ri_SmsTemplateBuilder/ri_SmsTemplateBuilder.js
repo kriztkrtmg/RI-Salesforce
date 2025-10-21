@@ -640,33 +640,67 @@ export default class RiSmsTemplateBuilder extends LightningElement {
         const editor = this.template.querySelector('.sms-editor');
         if (!editor) return;
         
-        // Extract text content from the editor, including merge field pills
-        let content = '';
-        const walker = document.createTreeWalker(
-            editor,
-            NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
-            null,
-            false
-        );
-        
-        let node;
-        while (node = walker.nextNode()) {
-            if (node.nodeType === Node.TEXT_NODE) {
-                content += node.textContent;
-            } else if (node.classList && node.classList.contains('merge-field-pill')) {
-                // Extract the merge field value from the pill's data attribute
-                const fieldValue = node.getAttribute('data-field');
-                if (fieldValue) {
-                    content += `{${fieldValue}}`;
+        try {
+            // Extract text content from the editor, including merge field pills
+            let content = '';
+            const walker = document.createTreeWalker(
+                editor,
+                NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+                null,
+                false
+            );
+            
+            let node;
+            while (node = walker.nextNode()) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    // Skip text nodes that are inside merge field pills
+                    let parentElement = node.parentElement;
+                    let shouldSkip = false;
+                    
+                    // Check if any parent element is a merge field pill
+                    while (parentElement) {
+                        if (parentElement.classList && 
+                            (parentElement.classList.contains('merge-field-pill') || parentElement.classList.contains('merge-field'))) {
+                            shouldSkip = true;
+                            break;
+                        }
+                        parentElement = parentElement.parentElement;
+                    }
+                    
+                    if (shouldSkip) {
+                        console.log('Skipping text node inside merge field pill:', node.textContent);
+                        continue; // Skip this text node
+                    }
+                    
+                    console.log('Adding text node:', node.textContent);
+                    content += node.textContent;
+                } else if (node.nodeType === Node.ELEMENT_NODE && node.classList && node.classList.contains('merge-field-pill')) {
+                    // Extract the merge field value from the pill's data attribute
+                    const fieldValue = node.getAttribute('data-field');
+                    if (fieldValue) {
+                        console.log('Processing merge field pill with fieldValue:', fieldValue);
+                        // Check if field value already contains merge field syntax
+                        if (fieldValue.startsWith('{!') && fieldValue.endsWith('}')) {
+                            // Already has merge field syntax, use as-is
+                            content += fieldValue;
+                        } else {
+                            // Convert field value to proper merge field syntax {!Object.Field__c}
+                            content += `{!${fieldValue}}`;
+                        }
+                    }
                 }
             }
+            
+            this.smsContent = content;
+            
+            // Trigger input event to update the content
+            const inputEvent = new Event('input', { bubbles: true });
+            editor.dispatchEvent(inputEvent);
+        } catch (error) {
+            console.error('Error updating SMS content:', error);
+            // Fallback to simple text content
+            this.smsContent = editor.textContent || '';
         }
-        
-        this.smsContent = content;
-        
-        // Trigger input event to update the content
-        const inputEvent = new Event('input', { bubbles: true });
-        editor.dispatchEvent(inputEvent);
     }
 
     get characterCount() {
@@ -705,10 +739,13 @@ export default class RiSmsTemplateBuilder extends LightningElement {
             // Use 'General' as default if lifecycle stage is empty
             const folder = this.lifecycleStage || 'General';
             
+            // Process the SMS content to convert merge field pills to proper syntax
+            const processedSmsContent = this.getProcessedSmsContent();
+            
             const templateId = await createSmsTemplate({
                 templateName: this.templateName,
                 templateDescription: this.templateDescription,
-                smsBody: this.smsContent,
+                smsBody: processedSmsContent,
                 folder: folder,
                 category: folder
             });
@@ -720,7 +757,7 @@ export default class RiSmsTemplateBuilder extends LightningElement {
                 detail: { 
                     templateId: templateId,
                     templateName: this.templateName,
-                    body: this.smsContent
+                    body: processedSmsContent
                 }
             }));
 
@@ -729,6 +766,74 @@ export default class RiSmsTemplateBuilder extends LightningElement {
             this.showToast('Error', 'Failed to create SMS template: ' + (error.body?.message || error.message || 'Unknown error'), 'error');
         } finally {
             this.isLoading = false;
+        }
+    }
+
+    getProcessedSmsContent() {
+        // Get content directly from the editor to ensure we have the HTML structure with pills
+        const editor = this.template.querySelector('.sms-editor');
+        if (!editor) {
+            return this.smsContent;
+        }
+        
+        try {
+            // Use a safer approach to avoid weak map issues
+            let content = '';
+            const walker = document.createTreeWalker(
+                editor,
+                NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+                null,
+                false
+            );
+            
+            let node;
+            while (node = walker.nextNode()) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    // Skip text nodes that are inside merge field pills
+                    let parentElement = node.parentElement;
+                    let shouldSkip = false;
+                    
+                    // Check if any parent element is a merge field pill
+                    while (parentElement) {
+                        if (parentElement.classList && 
+                            (parentElement.classList.contains('merge-field-pill') || parentElement.classList.contains('merge-field'))) {
+                            shouldSkip = true;
+                            break;
+                        }
+                        parentElement = parentElement.parentElement;
+                    }
+                    
+                    if (shouldSkip) {
+                        console.log('Skipping text node inside merge field pill:', node.textContent);
+                        continue; // Skip this text node
+                    }
+                    
+                    console.log('Adding text node:', node.textContent);
+                    content += node.textContent;
+                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                    if (node.classList && (node.classList.contains('merge-field-pill') || node.classList.contains('merge-field'))) {
+                        // Extract the merge field value from the pill's data attribute
+                        const fieldValue = node.getAttribute('data-field');
+                        if (fieldValue) {
+                            console.log('Processing merge field pill with fieldValue:', fieldValue);
+                            // Check if field value already contains merge field syntax
+                            if (fieldValue.startsWith('{!') && fieldValue.endsWith('}')) {
+                                // Already has merge field syntax, use as-is
+                                content += fieldValue;
+                            } else {
+                                // Convert field value to proper merge field syntax {!Object.Field__c}
+                                content += `{!${fieldValue}}`;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            return content;
+        } catch (error) {
+            console.error('Error processing SMS content:', error);
+            // Fallback to simple text content
+            return editor.textContent || this.smsContent;
         }
     }
 

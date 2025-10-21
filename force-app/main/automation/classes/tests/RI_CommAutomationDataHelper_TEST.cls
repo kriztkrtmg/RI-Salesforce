@@ -71,7 +71,7 @@ private class RI_CommAutomationDataHelper_TEST {
 
         automationData.enableSMS = true;
         automationData.smsTemplate = 'new-sms-template';
-        automationData.smsRecipientType = 'Primary Contact Mobile';
+        automationData.smsRecipientType = 'Contact Mobile';
         automationData.smsCustomMessage = 'New SMS message';
 
         automationData.enableTask = true;
@@ -183,7 +183,7 @@ private class RI_CommAutomationDataHelper_TEST {
 
         automationData.enableSMS = true;
         automationData.smsTemplate = 'sms-only-template';
-        automationData.smsRecipientType = 'Primary Contact Mobile';
+        automationData.smsRecipientType = 'Contact Mobile';
         automationData.smsCustomMessage = 'SMS only message';
 
         automationData.enableTask = false;

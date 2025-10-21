@@ -114,7 +114,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableSMS = true;
         automationData.smsTemplate = smsTemplate.Id;
-        automationData.smsRecipientType = 'Primary Contact Mobile';
+        automationData.smsRecipientType = 'Contact Mobile';
         automationData.smsCustomMessage = 'Test SMS message';
 
         List<SObject> relatedRecords = new List<SObject>();
@@ -131,7 +131,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         SMS_Automation__c smsAuto = (SMS_Automation__c) relatedRecords[0];
         System.assertEquals(automation.Id, smsAuto.Communication_Automation__c, 'Should set correct automation ID');
         System.assertEquals(smsTemplate.Id, smsAuto.SMS_Template__c, 'Should set correct SMS template ID');
-        System.assertEquals('Primary Contact Mobile', smsAuto.Recipient_Type__c, 'Should set correct recipient type');
+        System.assertEquals('Contact Mobile', smsAuto.Recipient_Type__c, 'Should set correct recipient type');
         System.assertEquals('Test SMS message', smsAuto.Custom_Message__c, 'Should set correct custom message');
     }
 
@@ -143,7 +143,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableSMS = true;
         automationData.smsTemplate = smsTemplate.Id; // Use valid template ID since field is required
-        automationData.smsRecipientType = 'Primary Contact Mobile';
+        automationData.smsRecipientType = 'Contact Mobile';
         automationData.smsCustomMessage = 'Test SMS message';
 
         List<SObject> relatedRecords = new List<SObject>();
@@ -166,7 +166,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableSMS = false;
         automationData.smsTemplate = 'test-sms-template';
-        automationData.smsRecipientType = 'Primary Contact Mobile';
+        automationData.smsRecipientType = 'Contact Mobile';
         automationData.smsCustomMessage = 'Test SMS message';
 
         List<SObject> relatedRecords = new List<SObject>();
@@ -310,17 +310,29 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         // Create existing SMS automation record
         Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
         SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c LIMIT 1];
+
+        // Get recipient type values dynamically
+        Schema.DescribeFieldResult fieldDescribe = SMS_Automation__c.Recipient_Type__c.getDescribe();
+        List<Schema.PicklistEntry> picklistValues = fieldDescribe.getPicklistValues();
+        String contactPhoneValue = null;
+        for (Schema.PicklistEntry entry : picklistValues) {
+            if (entry.isActive() && entry.getValue() == 'Contact Phone') {
+                contactPhoneValue = entry.getValue();
+                break;
+            }
+        }
+
         SMS_Automation__c existingSMS = new SMS_Automation__c(
             Communication_Automation__c = automation.Id,
             SMS_Template__c = smsTemplate.Id, // Use valid template ID since field is required
-            Recipient_Type__c = 'Account Phone',
+            Recipient_Type__c = contactPhoneValue,
             Custom_Message__c = 'Old message'
         );
         insert existingSMS;
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.smsTemplate = smsTemplate.Id; // Use valid template ID since field is required
-        automationData.smsRecipientType = 'Primary Contact Mobile';
+        automationData.smsRecipientType = 'Contact Mobile';
         automationData.smsCustomMessage = 'New message';
 
         Test.startTest();
@@ -330,7 +342,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         Test.stopTest();
 
         System.assertEquals(smsTemplate.Id, existingSMS.SMS_Template__c, 'Should update SMS template ID');
-        System.assertEquals('Primary Contact Mobile', existingSMS.Recipient_Type__c, 'Should update recipient type');
+        System.assertEquals('Contact Mobile', existingSMS.Recipient_Type__c, 'Should update recipient type');
         System.assertEquals('New message', existingSMS.Custom_Message__c, 'Should update custom message');
     }
 

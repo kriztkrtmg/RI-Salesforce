@@ -340,7 +340,8 @@ private class RI_CommAutomationDataBuilder_TEST {
             accountManagerIds,
             accountIds,
             csrIds,
-            emailTemplateIds
+            emailTemplateIds,
+            new Set<Id>()
         );
         Test.stopTest();
 
