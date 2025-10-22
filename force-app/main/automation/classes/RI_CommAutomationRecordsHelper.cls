@@ -219,6 +219,22 @@ public with sharing class RI_CommAutomationRecordsHelper {
             }
         }
 
+        // Add relationship fields for Account records that are commonly needed in automation records
+        if (targetObject == 'Account') {
+            List<String> additionalFields = new List<String>{
+                'VRNA__Primary_Producer__r.Name',
+                'VRNA__Account_Manager__r.Name',
+                'Owner.Name'
+            };
+
+            // Add relationship fields that aren't already included
+            for (String field : additionalFields) {
+                if (!dynamicFields.contains(field)) {
+                    dynamicFields += ', ' + field;
+                }
+            }
+        }
+
         return dynamicFields;
     }
 
@@ -293,9 +309,11 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
             Map<String, Object> additionalFields = new Map<String, Object>();
 
-            // Populate additional fields for VRNA__Policy__c records
+            // Populate additional fields based on target object type
             if (targetObject == 'VRNA__Policy__c') {
                 additionalFields = RI_PolicyFieldExtractor.extractPolicyFields(record);
+            } else if (targetObject == 'Account') {
+                additionalFields = RI_AccountFieldExtractor.extractAccountFields(record);
             }
 
             automationRecords.add(

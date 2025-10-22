@@ -10,6 +10,7 @@ import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loa
 // Options operations
 import getEmailTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplates';
 import getPolicyFieldOptions from '@salesforce/apex/RI_CommAutomationOptionsController.getPolicyFieldOptions';
+import getFieldOptions from '@salesforce/apex/RI_CommAutomationOptionsController.getFieldOptions';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
 import getQueueOptions from '@salesforce/apex/RI_CommAutomationLoadHelper.getQueueOptions';
 import getTaskRecordTypeOptions from '@salesforce/apex/RI_CommAutomationTaskHelper.getTaskRecordTypeOptions';
@@ -20,7 +21,6 @@ import checkDuplicateAutomation from '@salesforce/apex/RI_CommAutomationValidati
 
 // Dashboard operations
 import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController.getRecordName';
-import getAutomationRecords from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordsForValidation';
 
 // Import field references
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
@@ -50,6 +50,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track isValidatingCondition = false;
     @track policyFieldOptions = [];
     @track showConditionBuilderModal = false;
+    @track isLoadingAutomationData = false;
     @track showTemplatePreviewModal = false;
     @track selectedTemplatePreview = null;
     @track showTemplateBuilderModal = false;
@@ -71,7 +72,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     
     // Email configuration
     @track emailTemplateId = '';
-    @track emailSenderType = 'NoReply';
+    @track emailSenderType = 'DoNotReply';
     @track emailRecipientType = 'Primary Contact';
     @track emailContactField = '';
     
@@ -101,11 +102,9 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track recordName = '';
     @track taskRecordTypeOptions = [];
 
-    // Records modal state (reusing same pattern as layout)
+    // Records modal state
     @track showRecordsModal = false;
     @track recordsModalAutomationName = '';
-    @track recordsList = [];
-    @track isLoadingRecords = false;
     
     // Primary Producer and Agency filtering
 
@@ -239,6 +238,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Load automation data for editing
     async loadAutomationForEditing() {
         try {
+            this.isLoadingAutomationData = true;
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
             
             // Ensure field options are loaded before populating form
@@ -252,12 +252,15 @@ export default class RI_AddAutomationModal extends LightningElement {
         } catch (error) {
             console.error('Error loading automation data:', error);
             this.showToast('Error', error.body?.message || 'Failed to load automation data', 'error');
+        } finally {
+            this.isLoadingAutomationData = false;
         }
     }
 
     // Load automation data for cloning
     async loadAutomationForCloning() {
         try {
+            this.isLoadingAutomationData = true;
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
             
             // Ensure field options are loaded before populating form
@@ -278,6 +281,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         } catch (error) {
             console.error('Error loading automation data for cloning:', error);
             this.showToast('Error', error.body?.message || 'Failed to load automation data for cloning', 'error');
+        } finally {
+            this.isLoadingAutomationData = false;
         }
     }
 
@@ -310,8 +315,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Populate form with automation data
     async populateFormWithAutomationData(automationData) {
         
-        // Field options should already be loaded by the calling method
-        
         // Basic automation fields
         this.automationName = automationData.automationName || '';
         this.targetObject = automationData.targetObject || 'VRNA__Policy__c';
@@ -321,6 +324,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.isActive = automationData.isActive || false;
         this.description = automationData.description || '';
         this.whereClause = automationData.whereClause || '';
+        
+        // Reload field options for the target object (in case it's different from default)
+        await this.loadPolicyFields(this.targetObject);
 
         // Parse whereClause into condition rows for the condition builder
         
@@ -352,7 +358,7 @@ export default class RI_AddAutomationModal extends LightningElement {
 
         // Email configuration
         this.emailTemplateId = automationData.emailTemplateId || '';
-        this.emailSenderType = automationData.emailSenderType || 'NoReply';
+        this.emailSenderType = automationData.emailSenderType || 'DoNotReply';
         this.emailRecipientType = automationData.emailRecipientType || 'Primary Contact';
         this.emailContactField = automationData.emailContactField || '';
 
@@ -711,12 +717,13 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Options for picklists
     get targetObjectOptions() {
         return [
-            { label: 'Policy', value: 'VRNA__Policy__c' }
+            { label: 'Policy', value: 'VRNA__Policy__c' },
+            { label: 'Account', value: 'Account' }
         ];
     }
 
     get lifecycleStageOptions() {
-        const options = [{ label: 'Select Lifecycle Stage', value: '' }];
+        const options = [];
         
         if (this.lifecycleStagePicklistValues.data) {
             this.lifecycleStagePicklistValues.data.values.forEach(option => {
@@ -749,12 +756,17 @@ export default class RI_AddAutomationModal extends LightningElement {
             });
         }
         
-        if (this.targetObject === 'VRNA__Policy__c') {
-            return options;
-        } else {
-            // Filter to only show DoNotReply for non-Policy objects
-            return options.filter(option => option.value === 'DoNotReply');
+        // If no picklist values are available, provide default options
+        if (options.length === 0) {
+            options.push(
+                { label: 'Do Not Reply', value: 'DoNotReply' },
+                { label: 'Primary Producer', value: 'PrimaryProducer' },
+                { label: 'Account Manager', value: 'AccountManager' },
+                { label: 'Owner', value: 'Owner' }
+            );
         }
+        
+        return options;
     }
 
     get emailRecipientTypeOptions() {
@@ -769,14 +781,19 @@ export default class RI_AddAutomationModal extends LightningElement {
             });
         }
         
-        if (this.targetObject === 'VRNA__Policy__c') {
-            return options;
-        } else {
-            // Filter to only show Primary Contact for non-Policy objects
-            return options.filter(option => 
-                option.value === 'Primary Contact'
+        // If no picklist values are available, provide default options
+        if (options.length === 0) {
+            options.push(
+                { label: 'Primary Contact', value: 'Primary Contact' },
+                { label: 'Account Manager', value: 'Account Manager' },
+                { label: 'Primary Producer', value: 'Primary Producer' },
+                { label: 'CSR', value: 'CSR' },
+                { label: 'Owner', value: 'Owner' },
+                { label: 'Custom Field', value: 'Custom Field' }
             );
         }
+        
+        return options;
     }
 
     get smsRecipientTypeOptions() {
@@ -843,7 +860,6 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     get emailTemplateOptions() {
         return [
-            { label: 'Select Template', value: '' },
             ...this.emailTemplates.map(template => ({
                 label: template.label,
                 value: template.value
@@ -920,6 +936,22 @@ export default class RI_AddAutomationModal extends LightningElement {
     handleTargetObjectChange(event) {
         this.targetObject = event.detail.value;
         this.computeAutomationName();
+        
+        // Reload field options for the new target object
+        this.loadPolicyFields(this.targetObject);
+        
+        // Clear conditions when target object changes
+        this.conditionRows = [
+            { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
+                { label: '=', value: '=' },
+                { label: '!=', value: '!=' },
+                { label: 'LIKE', value: 'LIKE' },
+                { label: 'NOT LIKE', value: 'NOT LIKE' }
+            ], logicalOperator: 'AND' }
+        ];
+        this.whereClause = '';
+        this.conditionValidationMessage = '';
+        this.conditionValidationVariant = '';
     }
 
     handleLifecycleStageChange(event) {
@@ -1068,47 +1100,19 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     // Handle click on condition validation count to show records
-    async handleConditionCountClick() {
+    handleConditionCountClick() {
         if (this.conditionValidationVariant !== 'success') {
             return; // Only show records if validation was successful
         }
 
-        try {
-            this.isLoadingRecords = true;
-            this.recordsModalAutomationName = `Records Matching Condition: ${this.targetObject}`;
-            this.showRecordsModal = true;
-            this.recordsList = [];
-
-            // Build the final whereClause with record ID if available
-            let finalWhereClause = this.whereClause;
-            if (this.recordId) {
-                if (finalWhereClause && finalWhereClause.trim() !== '') {
-                    finalWhereClause = `Id = '${this.recordId}' AND ${finalWhereClause}`;
-                } else {
-                    finalWhereClause = `Id = '${this.recordId}'`;
-                }
-            }
-
-            const records = await getAutomationRecords({ 
-                targetObject: this.targetObject, 
-                whereClause: finalWhereClause,
-                maxRecords: 200
-            });
-            
-            this.recordsList = Array.isArray(records) ? records : [];
-        } catch (error) {
-            this.showToast('Error', error.body?.message || 'Failed to load matching records', 'error');
-            this.recordsList = [];
-        } finally {
-            this.isLoadingRecords = false;
-        }
+        this.recordsModalAutomationName = `Records Matching Condition: ${this.targetObject}`;
+        this.showRecordsModal = true;
     }
 
-    // Close records modal (reusing same pattern as layout)
+    // Close records modal
     handleCloseRecordsModal() {
         this.showRecordsModal = false;
         this.recordsModalAutomationName = '';
-        this.recordsList = [];
     }
 
     // Auto-validate condition without updating UI (for save process)
@@ -1886,6 +1890,7 @@ export default class RI_AddAutomationModal extends LightningElement {
 
         const hasErrors = this.validateForm();
         if (hasErrors) {
+            this.isSaving = false;
             // Don't show toast, errors are now displayed inline
             return;
         }
@@ -2184,7 +2189,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.enableSMS = false;
         this.enableTask = false;
         this.emailTemplateId = '';
-        this.emailSenderType = 'NoReply';
+        this.emailSenderType = 'DoNotReply';
         this.emailRecipientType = 'Primary Contact';
         this.emailContactField = '';
         this.smsTemplate = '';
@@ -2226,11 +2231,21 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
-    // Load policy field options
-    async loadPolicyFields() {
+    // Load field options for the target object
+    async loadPolicyFields(targetObject = 'VRNA__Policy__c') {
         try {
-            this.policyFieldOptions = await getPolicyFieldOptions();
-            console.log('Dynamic policy field options loaded:', this.policyFieldOptions);
+            console.log('Loading field options for target object:', targetObject);
+            
+            // Clear existing options first to ensure fresh data
+            this.policyFieldOptions = [];
+            
+            // Call the Apex method with the target object
+            const fieldOptions = await getFieldOptions({ targetObject: targetObject });
+            console.log('Raw field options from Apex:', fieldOptions);
+            
+            this.policyFieldOptions = fieldOptions;
+            console.log('Dynamic field options loaded for ' + targetObject + ':', this.policyFieldOptions);
+            console.log('Number of fields loaded:', this.policyFieldOptions.length);
             
             // The server now provides all field information dynamically
             // We only need to add specific configurations for special field types
@@ -2246,6 +2261,22 @@ export default class RI_AddAutomationModal extends LightningElement {
                     lookupObject: 'User'
                 },
                 'Customer_Service_Representative__c': {
+                    isUserField: true,
+                    lookupObject: 'User'
+                },
+                'CL_Account_Manager__c': {
+                    isUserField: true,
+                    lookupObject: 'User'
+                },
+                'Trucking_Account_Manager__c': {
+                    isUserField: true,
+                    lookupObject: 'User'
+                },
+                'VRNA__Primary_EB_Producer__c': {
+                    isUserField: true,
+                    lookupObject: 'User'
+                },
+                'OwnerId': {
                     isUserField: true,
                     lookupObject: 'User'
                 }
@@ -3121,7 +3152,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             // Quote string-like values for SOQL
             const selectedField = this.policyFieldOptions.find(f => f.value === row.field);
             const typeLabel = row.dataType || (selectedField ? selectedField.dataType : 'String');
-            const needsQuotes = (typeLabel === 'String' || typeLabel === 'Picklist' || typeLabel === 'Record Type' || typeLabel === 'Email' || typeLabel === 'Phone' || row.isRecordType);
+            const needsQuotes = (typeLabel === 'String' || typeLabel === 'STRING' || typeLabel === 'Picklist' || typeLabel === 'PICKLIST' || typeLabel === 'Record Type' || typeLabel === 'Email' || typeLabel === 'EMAIL' || typeLabel === 'Phone' || typeLabel === 'PHONE' || row.isRecordType);
 
             let valForSoql = rawVal;
             
@@ -3274,7 +3305,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         await Promise.all([
             this.loadEmailTemplates(),
-            this.loadPolicyFields(),
+            this.loadPolicyFields(this.targetObject),
             this.loadTaskRecordTypeOptions()
         ]);
         
@@ -3381,12 +3412,5 @@ export default class RI_AddAutomationModal extends LightningElement {
         return `${year}-${month}-${day}`;
     }
 
-    // Computed property to determine if current automation targets VRNA__Policy__c
-    get isPolicyObject() {
-        if (!this.recordsList || this.recordsList.length === 0) {
-            return false;
-        }
-        return this.recordsList[0].objectApiName === 'VRNA__Policy__c';
-    }
 }
 
