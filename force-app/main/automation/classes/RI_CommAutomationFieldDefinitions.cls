@@ -18,11 +18,9 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'OwnerId' => 'Owner ID',
         'IsDeleted' => 'Deleted',
         // Policy-specific lookup fields that are commonly accessed
-        'VRNA__Primary_Producer__c' => 'Primary Producer',
-        'VRNA__Account_Manager__c' => 'Account Manager',
         'VRNA__Account__c' => 'Account',
         'Customer_Service_Representative__c' => 'Customer Service Representative',
-        'VRNA__Sub_Producer__c' => 'Sub Producer',
+        'VRNA__Sub_Producer__r.Name' => 'Sub Producer',
         'Remarketing_Specialist__c' => 'Remarketing Specialist',
         'Quote_Requestor__c' => 'Quote Requestor',
         'Quote_Specialist__c' => 'Quote Specialist',
@@ -41,8 +39,8 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__Initial_Premium_Amount__c' => 'Initial Premium Amount',
         'VRNA__Annualized_Premium__c' => 'Annualized Premium',
         // Additional Policy fields found in email templates
-        'VRNA__Billing_Company__c' => 'Billing Company',
-        'VRNA__Issuing_Carrier__c' => 'Issuing Carrier',
+        'VRNA__Billing_Company__r.Name' => 'Billing Company',
+        'VRNA__Issuing_Carrier__r.Name' => 'Issuing Carrier',
         'VRNA__Department__c' => 'Department',
         'VRNA__Branch__c' => 'Branch',
         'VRNA__House__c' => 'House',
@@ -122,7 +120,6 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'MailingCountry' => 'Mailing Country',
         'AccountId' => 'Account ID',
         'Title' => 'Title',
-        'Department' => 'Department',
         'MobilePhone' => 'Mobile Phone',
         'HomePhone' => 'Home Phone',
         'OtherPhone' => 'Other Phone',
@@ -158,25 +155,82 @@ public with sharing class RI_CommAutomationFieldDefinitions {
      * Key: Field API Name, Value: Field Label
      */
     public static final Map<String, String> ACCOUNT_FIELDS = new Map<String, String>{
+        // Standard fields
         'Id' => 'ID',
         'Name' => 'Account Name',
         'Phone' => 'Phone',
         'Website' => 'Website',
         'Industry' => 'Industry',
         'Type' => 'Account Type',
+        'OwnerId' => 'Owner ID',
+        'IsDeleted' => 'Deleted',
+        'LastActivityDate' => 'Last Activity Date',
+        'CreatedDate' => 'Created Date',
+        'LastModifiedDate' => 'Last Modified Date',
+        // Billing address fields
         'BillingStreet' => 'Billing Street',
         'BillingCity' => 'Billing City',
         'BillingState' => 'Billing State',
         'BillingPostalCode' => 'Billing Postal Code',
         'BillingCountry' => 'Billing Country',
+        // Shipping address fields
         'ShippingStreet' => 'Shipping Street',
         'ShippingCity' => 'Shipping City',
         'ShippingState' => 'Shipping State',
         'ShippingPostalCode' => 'Shipping Postal Code',
         'ShippingCountry' => 'Shipping Country',
+        // Custom fields
         'VRNA__Email__c' => 'Email',
-        'CreatedDate' => 'Created Date',
-        'LastModifiedDate' => 'Last Modified Date'
+        'VRNA__First_Name__c' => 'First Name',
+        'VRNA__Last_Name__c' => 'Last Name',
+        // Account-specific lookup fields
+        'Trucking_Account_Manager__c' => 'Trucking Account Manager',
+        'VRNA__Primary_EB_Producer__c' => 'Primary EB Producer',
+        'VRNA__Sub_Producer__r.Name' => 'Sub Producer',
+        'VRNA__Sub_Producer__r.VRNA__Email__c' => 'Sub Producer Email',
+        'VRNA__Sub_Producer__r.Phone' => 'Sub Producer Phone',
+        'Field_Marketing_Representative__c' => 'Field Marketing Representative',
+        // Automation fields
+        'Automated_Insured_Communication__c' => 'Automated Insured Communication',
+        // Account relationship fields for merge fields
+        'VRNA__Primary_Producer__r.Id' => 'Primary Producer ID',
+        'VRNA__Primary_Producer__r.Name' => 'Primary Producer Name',
+        'VRNA__Primary_Producer__r.FirstName' => 'Primary Producer First Name',
+        'VRNA__Primary_Producer__r.LastName' => 'Primary Producer Last Name',
+        'VRNA__Primary_Producer__r.Email' => 'Primary Producer Email',
+        'VRNA__Primary_Producer__r.Phone' => 'Primary Producer Phone',
+        'VRNA__Primary_Producer__r.Title' => 'Primary Producer Title',
+        'CL_Account_Manager__r.Id' => 'CL Account Manager ID',
+        'CL_Account_Manager__r.Name' => 'CL Account Manager Name',
+        'CL_Account_Manager__r.FirstName' => 'CL Account Manager First Name',
+        'CL_Account_Manager__r.LastName' => 'CL Account Manager Last Name',
+        'CL_Account_Manager__r.Email' => 'CL Account Manager Email',
+        'CL_Account_Manager__r.Phone' => 'CL Account Manager Phone',
+        'CL_Account_Manager__r.Title' => 'CL Account Manager Title',
+        'VRNA__Account_Manager__r.Id' => 'Account Manager ID',
+        'VRNA__Account_Manager__r.Name' => 'Account Manager Name',
+        'VRNA__Account_Manager__r.FirstName' => 'Account Manager First Name',
+        'VRNA__Account_Manager__r.LastName' => 'Account Manager Last Name',
+        'VRNA__Account_Manager__r.Email' => 'Account Manager Email',
+        'VRNA__Account_Manager__r.Phone' => 'Account Manager Phone',
+        'VRNA__Account_Manager__r.Title' => 'Account Manager Title',
+        'Customer_Service_Rep__r.Id' => 'CSR ID',
+        'Customer_Service_Rep__r.Name' => 'CSR Name',
+        'Customer_Service_Rep__r.FirstName' => 'CSR First Name',
+        'Customer_Service_Rep__r.LastName' => 'CSR Last Name',
+        'Customer_Service_Rep__r.Email' => 'CSR Email',
+        'Customer_Service_Rep__r.Phone' => 'CSR Phone',
+        'Customer_Service_Rep__r.Title' => 'CSR Title',
+        'CL_Customer_Service_Rep__r.Id' => 'CL CSR ID',
+        'CL_Customer_Service_Rep__r.Name' => 'CL CSR Name',
+        'CL_Customer_Service_Rep__r.FirstName' => 'CL CSR First Name',
+        'CL_Customer_Service_Rep__r.LastName' => 'CL CSR Last Name',
+        'CL_Customer_Service_Rep__r.Email' => 'CL CSR Email',
+        'CL_Customer_Service_Rep__r.Phone' => 'CL CSR Phone',
+        'CL_Customer_Service_Rep__r.Title' => 'CL CSR Title',
+        'VRNA__Sub_Producer__r.Name' => 'Sub Producer Name',
+        'VRNA__Sub_Producer__r.VRNA__Email__c' => 'Sub Producer Email',
+        'VRNA__Sub_Producer__r.Phone' => 'Sub Producer Phone'
     };
 
     /**
@@ -238,7 +292,7 @@ public with sharing class RI_CommAutomationFieldDefinitions {
 
     /**
      * @description Gets Policy relationship fields for use in merge templates
-     * Returns all Policy fields (includes both regular and relationship fields)
+     * Returns all Policy fields (includes both regular and relationship fields)`q
      * @return Set<String> Set of Policy field names
      */
     public static Set<String> getPolicyRelationshipFields() {

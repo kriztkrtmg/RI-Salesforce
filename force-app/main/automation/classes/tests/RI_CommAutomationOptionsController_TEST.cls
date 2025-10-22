@@ -88,4 +88,27 @@ private class RI_CommAutomationOptionsController_TEST {
             System.assertEquals(fieldOptions1.size(), fieldOptions2.size(), 'Cached results should be the same');
         }
     }
+
+    @IsTest
+    static void testGetFieldOptionsWithValidObject() {
+        User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+
+        System.runAs(testUser) {
+            Test.startTest();
+            List<Map<String, Object>> fieldOptions = RI_CommAutomationOptionsController.getFieldOptions(
+                'VRNA__Policy__c'
+            );
+            Test.stopTest();
+
+            // Verify field options were retrieved
+            System.assertNotEquals(null, fieldOptions, 'Field options should not be null');
+            System.assert(fieldOptions.size() > 0, 'Should have field options for Policy object');
+
+            // Verify field option structure
+            Map<String, Object> firstField = fieldOptions[0];
+            System.assert(firstField.containsKey('label'), 'Field should have label');
+            System.assert(firstField.containsKey('value'), 'Field should have value');
+            System.assert(firstField.containsKey('dataType'), 'Field should have dataType');
+        }
+    }
 }

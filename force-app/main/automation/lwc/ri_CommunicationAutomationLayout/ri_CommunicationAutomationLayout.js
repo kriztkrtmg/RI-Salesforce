@@ -11,7 +11,6 @@ import stopAutomation from '@salesforce/apex/RI_CommAutomationLifecycleControlle
 import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.deleteAutomation';
 
 // Dashboard operations
-import getAutomationRecords from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecords';
 import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
 import getAutomationSummaryCounts from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationSummaryCounts';
 
@@ -44,8 +43,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     @track showRecordsModal = false;
     @track recordsModalAutomationId = null;
     @track recordsModalAutomationName = '';
-    @track recordsList = [];
-    @track isLoadingRecords = false;
     
     // Loading states
     @track isLoadingAutomations = false;
@@ -61,41 +58,17 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     // Preview modal state
     @track showPreviewModal = false;
 
-    // Computed property to determine if current automation targets VRNA__Policy__c
-    get isPolicyObject() {
-        if (!this.recordsList || this.recordsList.length === 0) {
-            return false;
-        }
-        return this.recordsList[0].objectApiName === 'VRNA__Policy__c';
-    }
-
     // Open modal with records for an automation
-    async handleOpenRecordsModal(event) {
-        const automationId = event.currentTarget.dataset.id;
-        const automationName = event.currentTarget.dataset.name || '';
-
-        this.recordsModalAutomationId = automationId;
-        this.recordsModalAutomationName = automationName;
+    handleOpenRecordsModal(event) {
+        this.recordsModalAutomationId = event.currentTarget.dataset.id;
+        this.recordsModalAutomationName = event.currentTarget.dataset.name || '';
         this.showRecordsModal = true;
-        this.isLoadingRecords = true;
-        this.recordsList = [];
-
-        try {
-            const records = await getAutomationRecords({ automationId: automationId, maxRecords: 200 });
-            this.recordsList = Array.isArray(records) ? records : [];
-        } catch (error) {
-            this.showToast('Error', error.body?.message || 'Failed to load records', 'error');
-            this.recordsList = [];
-        } finally {
-            this.isLoadingRecords = false;
-        }
     }
 
     handleCloseRecordsModal() {
         this.showRecordsModal = false;
         this.recordsModalAutomationId = null;
         this.recordsModalAutomationName = '';
-        this.recordsList = [];
     }
 
     // Handle lifecycle section expansion to load record counts

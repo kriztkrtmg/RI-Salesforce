@@ -91,7 +91,7 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
      * @return Id The producer user ID if found, null otherwise
      */
     private static Id getPrimaryProducerRecipient(sObject targetRecord, String targetObject) {
-        if (targetObject == 'VRNA__Policy__c') {
+        if (targetObject == 'VRNA__Policy__c' || targetObject == 'Account') {
             Id producerId = (Id) targetRecord.get('VRNA__Primary_Producer__c');
             if (producerId != null) {
                 return producerId; // Return User ID
@@ -107,7 +107,7 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
      * @return Id The account manager user ID if found, null otherwise
      */
     private static Id getAccountManagerRecipient(sObject targetRecord, String targetObject) {
-        if (targetObject == 'VRNA__Policy__c') {
+        if (targetObject == 'VRNA__Policy__c' || targetObject == 'Account') {
             Id accountManagerId = (Id) targetRecord.get('VRNA__Account_Manager__c');
             if (accountManagerId != null) {
                 return accountManagerId; // Return User ID
