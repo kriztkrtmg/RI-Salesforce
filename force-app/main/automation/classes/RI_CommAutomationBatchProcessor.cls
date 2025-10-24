@@ -52,100 +52,28 @@ public with sharing class RI_CommAutomationBatchProcessor {
         Communication_Automation__c automation,
         Map<String, Object> bulkData
     ) {
-        List<Messaging.SingleEmailMessage> emailMessages = new List<Messaging.SingleEmailMessage>();
-        List<Task> tasksToInsert = new List<Task>();
-        List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers = new List<RI_CommAutomationSMSHelper.SMSDetailWrapper>();
-        Set<String> processedRecordIds = new Set<String>();
-
         Logger.info('Starting to process ' + scope.size() + ' records');
 
-        for (sObject targetRecord : scope) {
-            String recordId = (String) targetRecord.get('Id');
-            Logger.info('Processing record: ' + recordId);
+        // Use common processing method for all records
+        RI_CommAutomationProcessingHelper.BatchRecordProcessingResult result = RI_CommAutomationProcessingHelper.processMultipleRecords(
+            scope,
+            automation,
+            bulkData
+        );
 
-            // Process email automation
-            Messaging.SingleEmailMessage emailMessage = processEmailAutomation(targetRecord, automation, bulkData);
-            if (emailMessage != null) {
-                emailMessages.add(emailMessage);
-            }
-
-            // Process task automation
-            List<Task> recordTasks = processTaskAutomation(targetRecord, automation, bulkData);
-            if (!recordTasks.isEmpty()) {
-                tasksToInsert.addAll(recordTasks);
-            }
-
-            // Process SMS automation (collect for bulk sending)
-            List<TwilioSF.TwilioSendSMS.SmsDetail> recordSMSDetails = processSMSAutomation(
-                targetRecord,
-                automation,
-                bulkData
-            );
-            if (!recordSMSDetails.isEmpty()) {
-                // Create wrapper objects with target record ID
-                for (TwilioSF.TwilioSendSMS.SmsDetail smsDetail : recordSMSDetails) {
-                    smsDetailWrappers.add(new RI_CommAutomationSMSHelper.SMSDetailWrapper(smsDetail, (Id) recordId));
-                }
-            }
-
-            // Add record to successfully processed list
-            processedRecordIds.add(recordId);
-        }
-
-        return new BatchProcessingResult(emailMessages, tasksToInsert, smsDetailWrappers, processedRecordIds);
-    }
-
-    /**
-     * @description Processes email automation for a single record
-     * @param targetRecord The target record
-     * @param automation The automation configuration
-     * @param bulkData Pre-collected bulk data
-     * @return Messaging.SingleEmailMessage Prepared email message or null
-     */
-    private static Messaging.SingleEmailMessage processEmailAutomation(
-        sObject targetRecord,
-        Communication_Automation__c automation,
-        Map<String, Object> bulkData
-    ) {
-        return RI_CommAutomationProcessingHelper.prepareEmailMessageForRecord(targetRecord, automation, bulkData);
-    }
-
-    /**
-     * @description Processes task automation for a single record
-     * @param targetRecord The target record
-     * @param automation The automation configuration
-     * @param bulkData Pre-collected bulk data
-     * @return List<Task> List of tasks to create
-     */
-    private static List<Task> processTaskAutomation(
-        sObject targetRecord,
-        Communication_Automation__c automation,
-        Map<String, Object> bulkData
-    ) {
-        return RI_CommAutomationProcessingHelper.prepareTasksForRecord(targetRecord, automation, bulkData);
-    }
-
-    /**
-     * @description Processes SMS automation for a single record
-     * @param targetRecord The target record
-     * @param automation The automation configuration
-     * @param bulkData Pre-collected bulk data
-     * @return List<TwilioSF.TwilioSendSMS.SmsDetail> List of SMS details for bulk sending
-     */
-    private static List<TwilioSF.TwilioSendSMS.SmsDetail> processSMSAutomation(
-        sObject targetRecord,
-        Communication_Automation__c automation,
-        Map<String, Object> bulkData
-    ) {
-        return RI_CommAutomationSMSHelper.prepareSMSMessagesForRecord(targetRecord, automation, bulkData);
+        return new BatchProcessingResult(
+            result.emailMessages,
+            result.tasks,
+            result.smsDetailWrappers,
+            result.processedRecordIds
+        );
     }
 
     /**
      * @description Executes bulk operations for emails, tasks, and SMS messages
      * @param emailMessages List of email messages to send
      * @param tasksToInsert List of tasks to insert
-     * @param smsDetailsToSend List of SMS details to send
-     * @param targetRecordIds Map of account IDs to target record IDs
+     * @param smsDetailWrappers List of SMS detail wrappers to send
      */
     private static void executeBulkOperations(
         List<Messaging.SingleEmailMessage> emailMessages,
@@ -206,8 +134,7 @@ public with sharing class RI_CommAutomationBatchProcessor {
 
     /**
      * @description Sends bulk SMS messages using Twilio service
-     * @param smsDetailsToSend List of SMS details to send
-     * @param targetRecordIds Map of account IDs to target record IDs
+     * @param smsDetailWrappers List of SMS detail wrappers to send
      */
     private static void sendBulkSMSMessages(List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers) {
         try {
@@ -241,6 +168,7 @@ public with sharing class RI_CommAutomationBatchProcessor {
          * @param smsDetailWrappers List of SMS detail wrappers to send
          * @param processedRecordIds Set of successfully processed record IDs
          */
+        @SuppressWarnings('PMD.ExcessiveParameterList')
         public BatchProcessingResult(
             List<Messaging.SingleEmailMessage> emailMessages,
             List<Task> tasksToInsert,

@@ -21,16 +21,14 @@ public with sharing class RI_CommAutomationDataBuilder {
 
         // Collect email template IDs from automation
         Logger.info('Collecting email template IDs from automation');
-        if (automation.Email_Automations__r != null) {
+        if (
+            automation.Email_Automations__r != null &&
+            !automation.Email_Automations__r.isEmpty() &&
+            automation.Email_Automations__r[0].Email_Template__c != null
+        ) {
             Logger.info('Found ' + automation.Email_Automations__r.size() + ' email automations');
-            for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
-                if (emailAuto.Email_Template__c != null) {
-                    emailTemplateIds.add(emailAuto.Email_Template__c);
-                    Logger.info('Added email template ID: ' + emailAuto.Email_Template__c);
-                } else {
-                    Logger.warn('Email automation has null template ID');
-                }
-            }
+            emailTemplateIds.add(automation.Email_Automations__r[0].Email_Template__c);
+            Logger.info('Added email template ID: ' + automation.Email_Automations__r[0].Email_Template__c);
         } else {
             Logger.info('No email automations found in automation');
         }
@@ -39,16 +37,14 @@ public with sharing class RI_CommAutomationDataBuilder {
 
         // Collect SMS template IDs from automation
         Logger.info('Collecting SMS template IDs from automation');
-        if (automation.SMS_Automations__r != null) {
+        if (
+            automation.SMS_Automations__r != null &&
+            !automation.SMS_Automations__r.isEmpty() &&
+            automation.SMS_Automations__r[0].SMS_Template__c != null
+        ) {
             Logger.info('Found ' + automation.SMS_Automations__r.size() + ' SMS automations');
-            for (SMS_Automation__c smsAuto : automation.SMS_Automations__r) {
-                if (smsAuto.SMS_Template__c != null) {
-                    smsTemplateIds.add(smsAuto.SMS_Template__c);
-                    Logger.info('Added SMS template ID: ' + smsAuto.SMS_Template__c);
-                } else {
-                    Logger.warn('SMS automation has null template ID');
-                }
-            }
+            smsTemplateIds.add(automation.SMS_Automations__r[0].SMS_Template__c);
+            Logger.info('Added SMS template ID: ' + automation.SMS_Automations__r[0].SMS_Template__c);
         } else {
             Logger.info('No SMS automations found in automation');
         }
@@ -142,9 +138,8 @@ public with sharing class RI_CommAutomationDataBuilder {
             WHERE Address = 'donotreply@renegadeinsurance.com' AND IsVerified = TRUE
         ];
 
-        if (!orgWideEmails.isEmpty()) {
-            orgWideEmailMap.put('donotreply@renegadeinsurance.com', orgWideEmails[0].Id);
-        }
+        orgWideEmailMap.put('donotreply@renegadeinsurance.com', orgWideEmails[0].Id);
+
         return orgWideEmailMap;
     }
 
@@ -208,13 +203,6 @@ public with sharing class RI_CommAutomationDataBuilder {
             WITH SECURITY_ENFORCED
         ];
 
-        Logger.info('Retrieved ' + emailTemplates.size() + ' email templates from database');
-        for (EmailTemplate template : emailTemplates) {
-            Logger.info(
-                'Template: ' + template.Name + ' (ID: ' + template.Id + ', Type: ' + template.TemplateType + ')'
-            );
-        }
-
         emailTemplateMap = new Map<Id, EmailTemplate>(emailTemplates);
         Logger.info('Created email template map with ' + emailTemplateMap.size() + ' templates');
 
@@ -242,16 +230,14 @@ public with sharing class RI_CommAutomationDataBuilder {
         Logger.info('Querying ' + smsTemplateIds.size() + ' SMS templates');
 
         try {
-            List<SMS_Template__c> templates = [
-                SELECT Id, Name, Body__c, IsActive__c, Category__c
-                FROM SMS_Template__c
-                WHERE Id IN :smsTemplateIds
-                WITH USER_MODE
-            ];
-
-            for (SMS_Template__c template : templates) {
-                smsTemplateMap.put(template.Id, template);
-            }
+            smsTemplateMap = new Map<Id, SMS_Template__c>(
+                [
+                    SELECT Id, Name, Body__c, IsActive__c, Category__c
+                    FROM SMS_Template__c
+                    WHERE Id IN :smsTemplateIds
+                    WITH USER_MODE
+                ]
+            );
 
             Logger.info('Created SMS template map with ' + smsTemplateMap.size() + ' templates');
         } catch (Exception e) {

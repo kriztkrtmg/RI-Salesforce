@@ -118,116 +118,30 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
         Communication_Automation__c automation,
         Map<String, Object> bulkData
     ) {
-        List<Messaging.SingleEmailMessage> emailMessages = new List<Messaging.SingleEmailMessage>();
-        List<Task> tasksToInsert = new List<Task>();
-        List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers = new List<RI_CommAutomationSMSHelper.SMSDetailWrapper>();
-        Integer recordsProcessed = 0;
-        Integer recordsFailed = 0;
-
         // Process each target record with pre-collected data
-        for (sObject targetRecord : recordsToProcess) {
-            try {
-                String recordId = (String) targetRecord.get('Id');
-                Logger.info('Processing record: ' + recordId);
-
-                // Process email automation
-                Messaging.SingleEmailMessage emailMessage = processEmailAutomation(targetRecord, automation, bulkData);
-                if (emailMessage != null) {
-                    emailMessages.add(emailMessage);
-                }
-
-                // Process task automation
-                List<Task> recordTasks = processTaskAutomation(targetRecord, automation, bulkData);
-                if (!recordTasks.isEmpty()) {
-                    tasksToInsert.addAll(recordTasks);
-                }
-
-                // Process SMS automation (collect for bulk sending)
-                List<TwilioSF.TwilioSendSMS.SmsDetail> recordSMSDetails = processSMSAutomation(
-                    targetRecord,
-                    automation,
-                    bulkData
-                );
-                if (!recordSMSDetails.isEmpty()) {
-                    // Create wrapper objects with target record ID
-                    for (TwilioSF.TwilioSendSMS.SmsDetail smsDetail : recordSMSDetails) {
-                        smsDetailWrappers.add(
-                            new RI_CommAutomationSMSHelper.SMSDetailWrapper(smsDetail, (Id) recordId)
-                        );
-                    }
-                }
-
-                // Record processed successfully if we got this far
-                recordsProcessed++;
-                Logger.info('Successfully processed record: ' + recordId);
-            } catch (Exception e) {
-                String recordId = (String) targetRecord.get('Id');
-                recordsFailed++;
-                Logger.error('Exception processing record ' + recordId + ': ' + e.getMessage(), e);
-            }
-        }
+        RI_CommAutomationProcessingHelper.BatchRecordProcessingResult result = RI_CommAutomationProcessingHelper.processMultipleRecords(
+            recordsToProcess,
+            automation,
+            bulkData
+        );
 
         return new SchedulerProcessingResult(
-            recordsProcessed,
-            recordsFailed,
-            emailMessages,
-            tasksToInsert,
-            smsDetailWrappers
+            result.recordsProcessed,
+            result.recordsFailed,
+            result.emailMessages,
+            result.tasks,
+            result.smsDetailWrappers
         );
-    }
-
-    /**
-     * @description Processes email automation for a single record
-     * @param targetRecord The target record
-     * @param automation The automation configuration
-     * @param bulkData Pre-collected bulk data
-     * @return Messaging.SingleEmailMessage Prepared email message or null
-     */
-    private static Messaging.SingleEmailMessage processEmailAutomation(
-        sObject targetRecord,
-        Communication_Automation__c automation,
-        Map<String, Object> bulkData
-    ) {
-        return RI_CommAutomationProcessingHelper.prepareEmailMessageForRecord(targetRecord, automation, bulkData);
-    }
-
-    /**
-     * @description Processes task automation for a single record
-     * @param targetRecord The target record
-     * @param automation The automation configuration
-     * @param bulkData Pre-collected bulk data
-     * @return List<Task> List of tasks to create
-     */
-    private static List<Task> processTaskAutomation(
-        sObject targetRecord,
-        Communication_Automation__c automation,
-        Map<String, Object> bulkData
-    ) {
-        return RI_CommAutomationProcessingHelper.prepareTasksForRecord(targetRecord, automation, bulkData);
-    }
-
-    /**
-     * @description Processes SMS automation for a single record
-     * @param targetRecord The target record
-     * @param automation The automation configuration
-     * @param bulkData Pre-collected bulk data
-     * @return List<TwilioSF.TwilioSendSMS.SmsDetail> List of SMS details for bulk sending
-     */
-    private static List<TwilioSF.TwilioSendSMS.SmsDetail> processSMSAutomation(
-        sObject targetRecord,
-        Communication_Automation__c automation,
-        Map<String, Object> bulkData
-    ) {
-        return RI_CommAutomationSMSHelper.prepareSMSMessagesForRecord(targetRecord, automation, bulkData);
     }
 
     /**
      * @description Executes bulk operations for emails, tasks, and SMS messages
      * @param emailMessages List of email messages to send
      * @param tasksToInsert List of tasks to insert
-     * @param smsDetailsToSend List of SMS details to send
+     * @param smsDetailWrappers List of SMS detail wrappers to send
      * @param result Processing result to update with failure counts
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private static void executeBulkOperations(
         List<Messaging.SingleEmailMessage> emailMessages,
         List<Task> tasksToInsert,
@@ -351,6 +265,7 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
          * @param tasksToInsert List of tasks to insert
          * @param smsDetailWrappers List of SMS detail wrappers to send
          */
+        @SuppressWarnings('PMD.ExcessiveParameterList')
         public SchedulerProcessingResult(
             Integer recordsProcessed,
             Integer recordsFailed,
