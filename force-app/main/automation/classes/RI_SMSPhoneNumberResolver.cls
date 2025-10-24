@@ -119,17 +119,29 @@ public with sharing class RI_SMSPhoneNumberResolver {
      */
     private static String validateAndCleanPhoneNumber(String phoneNumber) {
         if (String.isBlank(phoneNumber)) {
+            Logger.warn('Phone number is blank');
             return null;
         }
 
+        Logger.info('Raw phone number: "' + phoneNumber + '"');
+
         // Clean phone number
         String cleanedNumber = cleanPhoneNumber(phoneNumber);
+        Logger.info(
+            'Cleaned phone number: "' +
+                cleanedNumber +
+                '" (length: ' +
+                (cleanedNumber != null ? cleanedNumber.length() : 0) +
+                ')'
+        );
 
         // Validate phone number
         if (isValidPhoneNumber(cleanedNumber)) {
+            Logger.info('Phone number validation passed');
             return cleanedNumber;
         }
 
+        Logger.warn('Phone number validation failed for: "' + cleanedNumber + '"');
         return null;
     }
 
@@ -179,11 +191,14 @@ public with sharing class RI_SMSPhoneNumberResolver {
      */
     private static Boolean isValidPhoneNumber(String phoneNumber) {
         if (String.isBlank(phoneNumber)) {
+            Logger.warn('Phone number validation: number is blank');
             return false;
         }
 
-        // Basic validation: should be 10-15 digits
-        return phoneNumber.length() >= 10 && phoneNumber.length() <= 15;
+        // Basic validation: should be 9-15 digits (9 to support various international formats)
+        Boolean isValid = phoneNumber.length() >= 9 && phoneNumber.length() <= 15;
+        Logger.info('Phone number validation: length=' + phoneNumber.length() + ', valid=' + isValid);
+        return isValid;
     }
 
     /**
