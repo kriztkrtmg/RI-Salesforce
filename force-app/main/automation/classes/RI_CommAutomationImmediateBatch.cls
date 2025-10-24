@@ -178,50 +178,7 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
     }
 
     private Set<String> processRecords(List<sObject> scope) {
-        Set<String> successfullyProcessedRecordIds = new Set<String>();
-        Logger.info('Processing ' + scope.size() + ' records for immediate execution');
-
-        // Pre-collect all IDs and data needed for the entire scope
-        Logger.info('Collecting bulk data for ' + scope.size() + ' records');
-        Map<String, Object> bulkData = RI_CommAutomationSchedulerHelper.collectBulkData(scope, this.automation);
-
-        // Process each target record with pre-collected data
-        Logger.info('Starting to process ' + scope.size() + ' records');
-
-        for (sObject targetRecord : scope) {
-            String recordId = processSingleRecord(targetRecord, bulkData);
-            if (String.isNotBlank(recordId)) {
-                successfullyProcessedRecordIds.add(recordId);
-            }
-        }
-        return successfullyProcessedRecordIds;
-    }
-
-    private String processSingleRecord(sObject targetRecord, Map<String, Object> bulkData) {
-        try {
-            String recordId = (String) targetRecord.get('Id');
-            Logger.info('Processing record: ' + recordId);
-
-            Boolean success = RI_CommAutomationProcessingHelper.processTargetRecord(
-                targetRecord,
-                this.automation,
-                bulkData
-            );
-            if (success) {
-                this.recordsProcessed++;
-                Logger.info('Successfully processed record: ' + recordId);
-                return recordId;
-            } else {
-                this.recordsFailed++;
-                Logger.error('Failed to process record: ' + recordId);
-                return null;
-            }
-        } catch (Exception e) {
-            String recordId = (String) targetRecord.get('Id');
-            this.recordsFailed++;
-            Logger.error('Exception processing record ' + recordId + ': ' + e.getMessage(), e);
-            return null;
-        }
+        return RI_CommAutomationBatchProcessor.processRecords(scope, this.automation);
     }
 
     private void createSkippedAutomationRecords(Set<String> successfullyProcessedRecordIds) {

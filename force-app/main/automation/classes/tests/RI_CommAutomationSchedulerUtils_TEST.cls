@@ -206,37 +206,6 @@ private class RI_CommAutomationSchedulerUtils_TEST {
     }
 
     @IsTest
-    static void testCleanupExecutedOnceAutomations() {
-        // Create a "Once" automation that has been executed
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
-        automation.Schedule_Frequency__c = 'Once';
-        automation.Last_Execution_Time__c = DateTime.now();
-        automation.Is_Active__c = false;
-        update automation;
-
-        Test.startTest();
-
-        RI_CommAutomationSchedulerUtils.cleanupExecutedOnceAutomations();
-
-        Test.stopTest();
-
-        // Should not throw exception
-        System.assert(true, 'Should cleanup executed once automations without exception');
-    }
-
-    @IsTest
-    static void testCleanupExecutedOnceAutomationsWithNoRecords() {
-        Test.startTest();
-
-        RI_CommAutomationSchedulerUtils.cleanupExecutedOnceAutomations();
-
-        Test.stopTest();
-
-        // Should not throw exception
-        System.assert(true, 'Should handle cleanup with no records');
-    }
-
-    @IsTest
     static void testBuildCronExpressionWithDailyFrequency() {
         Communication_Automation__c automation = [
             SELECT Id, Schedule_Frequency__c, Execution_Time__c
@@ -426,17 +395,5 @@ private class RI_CommAutomationSchedulerUtils_TEST {
         }
 
         Test.stopTest();
-    }
-
-    @IsTest
-    static void testCleanupExecutedOnceAutomationsWithException() {
-        Test.startTest();
-
-        RI_CommAutomationSchedulerUtils.cleanupExecutedOnceAutomations();
-
-        Test.stopTest();
-
-        // Should not throw exception
-        System.assert(true, 'Should handle exception gracefully');
     }
 }

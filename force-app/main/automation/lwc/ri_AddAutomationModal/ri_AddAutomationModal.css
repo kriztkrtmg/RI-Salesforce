@@ -9,6 +9,42 @@
     background: #f3f2f2;
 }
 
+.email-preview {
+    background: white;
+    padding: 1rem;
+    border-radius: 0.25rem;
+    border: 1px solid #dddbda;
+}
+
+.email-subject {
+    font-weight: 600;
+    color: #16325c;
+    margin-bottom: 0.5rem;
+}
+
+.email-body {
+    color: #3e3e3c;
+    line-height: 1.5;
+}
+
+.email-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.email-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.email-info-item strong {
+    font-weight: 600;
+    color: #16325c;
+    font-size: 0.875rem;
+}
+
 .slider-backdrop {
     position: fixed;
     top: 0;

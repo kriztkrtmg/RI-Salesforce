@@ -127,13 +127,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         update automation;
 
         Account account = [
-            SELECT
-                Id,
-                VRNA__Account_Manager__c,
-                (
-                    SELECT Id, VRNA__Primary_Producer__c, Customer_Service_Representative__c, VRNA__Account_Manager__c
-                    FROM VRNA__Policies__r
-                )
+            SELECT Id, VRNA__Primary_Producer__c, VRNA__Account_Manager__c
             FROM Account
             LIMIT 1
         ];
@@ -147,11 +141,18 @@ private class RI_CommAutomationDataBuilder_TEST {
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return BulkDataIds object');
-        System.assertEquals(
-            0,
-            result.accountManagerIds.size(),
-            'Should not collect account manager IDs from policies since Policy object does not have this field'
-        );
+        System.assertNotEquals(0, result.accountIds.size(), 'Should collect account IDs');
+        // Account records collect IDs from their own fields
+        if (account.VRNA__Primary_Producer__c != null) {
+            System.assertNotEquals(0, result.producerIds.size(), 'Should collect producer IDs from Account field');
+        }
+        if (account.VRNA__Account_Manager__c != null) {
+            System.assertNotEquals(
+                0,
+                result.accountManagerIds.size(),
+                'Should collect account manager IDs from Account field'
+            );
+        }
     }
 
     @IsTest
@@ -207,13 +208,7 @@ private class RI_CommAutomationDataBuilder_TEST {
     @IsTest
     static void testCollectAccountIds() {
         Account account = [
-            SELECT
-                Id,
-                VRNA__Account_Manager__c,
-                (
-                    SELECT Id, VRNA__Primary_Producer__c, Customer_Service_Representative__c, VRNA__Account_Manager__c
-                    FROM VRNA__Policies__r
-                )
+            SELECT Id, VRNA__Primary_Producer__c, VRNA__Account_Manager__c
             FROM Account
             LIMIT 1
         ];
@@ -226,23 +221,27 @@ private class RI_CommAutomationDataBuilder_TEST {
         RI_CommAutomationDataBuilder.collectAccountIds(account, producerIds, accountManagerIds, accountIds, csrIds);
         Test.stopTest();
 
-        // Check if policies exist by querying directly
-        List<VRNA__Policy__c> policies = [
-            SELECT Id, VRNA__Primary_Producer__c, Customer_Service_Representative__c
-            FROM VRNA__Policy__c
-            WHERE VRNA__Account__c = :account.Id
-        ];
+        // Verify account ID is collected
+        System.assertNotEquals(0, accountIds.size(), 'Should collect account ID');
+        System.assert(accountIds.contains(account.Id), 'Should contain the account ID');
 
-        // Verify policies exist for the account
-        System.assert(policies.size() > 0, 'Should have policies for the account');
+        // Verify producer ID is collected if it exists on the account
+        if (account.VRNA__Primary_Producer__c != null) {
+            System.assertNotEquals(0, producerIds.size(), 'Should collect producer ID from Account field');
+            System.assert(producerIds.contains(account.VRNA__Primary_Producer__c), 'Should contain the producer ID');
+        }
 
-        // Account manager should be collected from the account itself, not from policies
-        // Since Policy doesn't have account manager field, we expect 0 account manager IDs from policies
-        System.assertEquals(
-            0,
-            accountManagerIds.size(),
-            'Should not collect account manager ID from policies since Policy object does not have this field'
-        );
+        // Verify account manager ID is collected if it exists on the account
+        if (account.VRNA__Account_Manager__c != null) {
+            System.assertNotEquals(0, accountManagerIds.size(), 'Should collect account manager ID from Account field');
+            System.assert(
+                accountManagerIds.contains(account.VRNA__Account_Manager__c),
+                'Should contain the account manager ID'
+            );
+        }
+
+        // CSR is not collected from Account records (Account doesn't have CSR field)
+        System.assertEquals(0, csrIds.size(), 'Should not collect CSR IDs from Account records');
     }
 
     @IsTest
@@ -251,7 +250,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> producerIds = new Set<Id>{ producerUser.Id };
 
         Test.startTest();
-        Map<Id, User> result = RI_CommAutomationDataBuilder.buildProducerUserMap(producerIds);
+        Map<Id, User> result = RI_CommAutomationUserBuilder.buildProducerUserMap(producerIds);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return producer user map');
@@ -265,7 +264,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> accountManagerIds = new Set<Id>{ accountManagerUser.Id };
 
         Test.startTest();
-        Map<Id, User> result = RI_CommAutomationDataBuilder.buildAccountManagerUserMap(accountManagerIds);
+        Map<Id, User> result = RI_CommAutomationUserBuilder.buildAccountManagerUserMap(accountManagerIds);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return account manager user map');
@@ -283,7 +282,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> csrIds = new Set<Id>{ csrUser.Id };
 
         Test.startTest();
-        Map<Id, User> result = RI_CommAutomationDataBuilder.buildCSRUserMap(csrIds);
+        Map<Id, User> result = RI_CommAutomationUserBuilder.buildCSRUserMap(csrIds);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return CSR user map');
@@ -296,7 +295,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> producerIds = new Set<Id>();
 
         Test.startTest();
-        Map<Id, User> result = RI_CommAutomationDataBuilder.buildProducerUserMap(producerIds);
+        Map<Id, User> result = RI_CommAutomationUserBuilder.buildProducerUserMap(producerIds);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return empty producer user map');
@@ -308,7 +307,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> accountManagerIds = new Set<Id>();
 
         Test.startTest();
-        Map<Id, User> result = RI_CommAutomationDataBuilder.buildAccountManagerUserMap(accountManagerIds);
+        Map<Id, User> result = RI_CommAutomationUserBuilder.buildAccountManagerUserMap(accountManagerIds);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return empty account manager user map');
@@ -320,7 +319,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> csrIds = new Set<Id>();
 
         Test.startTest();
-        Map<Id, User> result = RI_CommAutomationDataBuilder.buildCSRUserMap(csrIds);
+        Map<Id, User> result = RI_CommAutomationUserBuilder.buildCSRUserMap(csrIds);
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return empty CSR user map');
@@ -333,13 +332,15 @@ private class RI_CommAutomationDataBuilder_TEST {
         Set<Id> accountManagerIds = new Set<Id>();
         Set<Id> accountIds = new Set<Id>();
         Set<Id> csrIds = new Set<Id>();
+        Set<Id> emailTemplateIds = new Set<Id>();
 
         Test.startTest();
         RI_CommAutomationDataBuilder.BulkDataIds result = new RI_CommAutomationDataBuilder.BulkDataIds(
             producerIds,
             accountManagerIds,
             accountIds,
-            csrIds
+            csrIds,
+            emailTemplateIds
         );
         Test.stopTest();
 

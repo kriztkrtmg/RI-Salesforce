@@ -1866,6 +1866,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Account.Agency_Height_Appointment_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Account.Agent_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2457,6 +2462,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Renegade_Appointment_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Quote_TAT__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -4647,6 +4657,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Carrier_Attribute__c.Accepting_Appointment__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Carrier_Attribute__c.Agency_Height_Appointment__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
