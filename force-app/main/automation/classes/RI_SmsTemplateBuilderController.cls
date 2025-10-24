@@ -87,26 +87,14 @@ public with sharing class RI_SmsTemplateBuilderController {
      * @description Checks if user has required permissions
      */
     private static void checkPermissions() {
-        if (!Schema.sObjectType.SMS_Template__c.isCreateable()) {
-            throw new AuraHandledException('You do not have permission to create SMS templates');
-        }
-
         if (
+            !Schema.sObjectType.SMS_Template__c.isCreateable() ||
             !Schema.sObjectType.SMS_Template__c.fields.Name.isCreateable() ||
             !Schema.sObjectType.SMS_Template__c.fields.Body__c.isCreateable() ||
             !Schema.sObjectType.SMS_Template__c.fields.Category__c.isCreateable() ||
             !Schema.sObjectType.SMS_Template__c.fields.IsActive__c.isCreateable()
         ) {
             throw new AuraHandledException('You do not have permission to create SMS template fields');
-        }
-
-        // Check Folder__c if it exists
-        Map<String, Schema.SObjectField> fieldMap = Schema.sObjectType.SMS_Template__c.fields.getMap();
-        if (fieldMap.containsKey('Folder__c')) {
-            Schema.SObjectField folderField = fieldMap.get('Folder__c');
-            if (folderField != null && !folderField.getDescribe().isCreateable()) {
-                throw new AuraHandledException('You do not have permission to create SMS template fields');
-            }
         }
     }
 
