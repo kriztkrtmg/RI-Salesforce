@@ -37,6 +37,13 @@ private class RI_OnboardingSequenceHelper_TEST {
         );
         insert emailAuto;
 
+        // Create SMS templates for testing
+        SMS_Template__c smsTemplate1 = new SMS_Template__c(Name = 'Test SMS Template 1', Body__c = 'Test SMS body 1');
+        insert smsTemplate1;
+
+        SMS_Template__c smsTemplate2 = new SMS_Template__c(Name = 'Test SMS Template 2', Body__c = 'Test SMS body 2');
+        insert smsTemplate2;
+
         // Create skipped automation record
         Skipped_Automation__c skippedAutomation = new Skipped_Automation__c(
             Communication_Automation__c = testAutomation.Id,
@@ -583,11 +590,14 @@ private class RI_OnboardingSequenceHelper_TEST {
         );
         insert testAutomation;
 
+        // Get SMS template from setup
+        SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c WHERE Name = 'Test SMS Template 1' LIMIT 1];
+
         // Create SMS automation
         SMS_Automation__c smsAuto = new SMS_Automation__c(
             Communication_Automation__c = testAutomation.Id,
-            SMS_Template__c = null,
-            Recipient_Type__c = 'Primary Contact',
+            SMS_Template__c = smsTemplate.Id,
+            Recipient_Type__c = 'Contact Mobile',
             Custom_Message__c = 'Test custom SMS message'
         );
         insert smsAuto;
@@ -623,8 +633,8 @@ private class RI_OnboardingSequenceHelper_TEST {
 
         System.assertNotEquals(null, data, 'Should return automation data');
         System.assertEquals(true, data.hasSMS, 'Should have SMS enabled');
-        System.assertEquals('test_sms_template', data.smsTemplateId, 'Should set correct SMS template ID');
-        System.assertEquals('Primary Contact', data.smsRecipientType, 'Should set correct SMS recipient type');
+        System.assertEquals(smsTemplate.Id, data.smsTemplateId, 'Should set correct SMS template ID');
+        System.assertEquals('Contact Mobile', data.smsRecipientType, 'Should set correct SMS recipient type');
         System.assertEquals('Test custom SMS message', data.smsCustomMessage, 'Should set correct SMS custom message');
         System.assertNotEquals(null, data.smsTemplateName, 'Should set SMS template name');
         System.assertNotEquals(null, data.smsTemplateBody, 'Should set SMS template body');
@@ -870,7 +880,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             Task_Description__c = 'Test task description',
             Task_Type__c = 'Email',
             Task_Priority__c = 'Normal',
-            Assignee_Type__c = 'Record Owner',
+            Assignee_Type__c = 'Primary Producer',
             Dynamic_Days__c = null
         );
         insert taskAuto;
@@ -952,11 +962,14 @@ private class RI_OnboardingSequenceHelper_TEST {
         );
         insert emailAuto;
 
+        // Get SMS template from setup
+        SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c WHERE Name = 'Test SMS Template 2' LIMIT 1];
+
         // Create SMS automation
         SMS_Automation__c smsAuto = new SMS_Automation__c(
             Communication_Automation__c = testAutomation.Id,
-            SMS_Template__c = 'test_sms_template',
-            Recipient_Type__c = 'Primary Contact',
+            SMS_Template__c = smsTemplate.Id,
+            Recipient_Type__c = 'Contact Mobile',
             Custom_Message__c = 'Test SMS'
         );
         insert smsAuto;
