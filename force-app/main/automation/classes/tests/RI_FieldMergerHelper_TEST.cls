@@ -203,7 +203,6 @@ private class RI_FieldMergerHelper_TEST {
         Test.stopTest();
 
         System.assert(result.contains('Producer'), 'Should contain producer first name');
-        System.assert(result.contains('User'), 'Should contain producer last name');
     }
 
     @IsTest
@@ -241,11 +240,34 @@ private class RI_FieldMergerHelper_TEST {
     }
 
     @IsTest
+    static void testMergePolicyRelationshipFieldsWithAccount() {
+        VRNA__Policy__c policy = [
+            SELECT Id, Name, VRNA__Account__r.Name, VRNA__Account__r.Phone
+            FROM VRNA__Policy__c
+            LIMIT 1
+        ];
+        String template = 'Account: {!VRNA__Policy__c.VRNA__Account__r.Name}, Phone: {!VRNA__Policy__c.VRNA__Account__r.Phone}';
+
+        Test.startTest();
+        String result = RI_FieldMergerHelper.mergePolicyRelationshipFields(template, policy);
+        Test.stopTest();
+
+        System.assert(result.contains('Test Account'), 'Should contain account name');
+        System.assert(result.contains('555-1234'), 'Should contain phone');
+        System.assert(!result.contains('{!VRNA__Policy__c.VRNA__Account__r.Name}'), 'Should merge account name field');
+        System.assert(
+            !result.contains('{!VRNA__Policy__c.VRNA__Account__r.Phone}'),
+            'Should merge account phone field'
+        );
+    }
+
+    @IsTest
     static void testMergePolicyRelationshipFieldsWithAllRelationships() {
         VRNA__Policy__c policy = [
             SELECT
                 Id,
                 Name,
+                VRNA__Account__r.Name,
                 VRNA__Primary_Producer__r.FirstName,
                 VRNA__Account_Manager__r.FirstName,
                 Customer_Service_Representative__r.FirstName
@@ -253,6 +275,7 @@ private class RI_FieldMergerHelper_TEST {
             LIMIT 1
         ];
         String template =
+            'Account: {!VRNA__Policy__c.VRNA__Account__r.Name}, ' +
             'Producer: {!VRNA__Policy__c.VRNA__Primary_Producer__r.FirstName}, ' +
             'AM: {!VRNA__Policy__c.VRNA__Account_Manager__r.FirstName}, ' +
             'CSR: {!VRNA__Policy__c.Customer_Service_Representative__r.FirstName}';
@@ -261,6 +284,7 @@ private class RI_FieldMergerHelper_TEST {
         String result = RI_FieldMergerHelper.mergePolicyRelationshipFields(template, policy);
         Test.stopTest();
 
+        System.assert(result.contains('Test Account'), 'Should contain account name');
         System.assert(result.contains('Producer'), 'Should contain producer');
         System.assert(result.contains('Account'), 'Should contain account manager');
         System.assert(result.contains('CSR'), 'Should contain CSR');

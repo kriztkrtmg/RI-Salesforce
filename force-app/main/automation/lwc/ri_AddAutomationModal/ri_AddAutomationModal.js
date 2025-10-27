@@ -372,10 +372,25 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.emailRecipientType = automationData.emailRecipientType || 'Primary Contact';
         this.emailContactField = automationData.emailContactField || '';
 
-        // SMS configuration
+        // Load SMS templates filtered by lifecycle stage BEFORE setting the template value
+        // This ensures the template list is properly filtered and the saved template
+        // will only persist if it belongs to the current lifecycle stage folder
+        await this.loadSMSTemplates();
+
+        // SMS configuration - set AFTER templates are loaded
         this.smsTemplate = automationData.smsTemplate || '';
         this.smsRecipientType = automationData.smsRecipientType || this.defaultSmsRecipientType;
         this.smsCustomMessage = automationData.smsCustomMessage || '';
+
+        // Validate that the selected SMS template exists in the filtered list
+        // If not, clear it (this enforces lifecycle-based filtering)
+        if (this.smsTemplate) {
+            const templateExists = this.smsTemplates.some(t => t.value === this.smsTemplate);
+            if (!templateExists) {
+                console.log('Clearing SMS template - not found in lifecycle folder:', this.smsTemplate);
+                this.smsTemplate = '';
+            }
+        }
 
                     // Task configuration
         this.taskSubject = automationData.taskSubject || '';
@@ -2279,8 +2294,8 @@ export default class RI_AddAutomationModal extends LightningElement {
     async loadSMSTemplates() {
         try {
             // Filter SMS templates by lifecycle stage (folder)
-            // Use 'General' as default if lifecycle stage is empty
-            const folder = this.lifecycleStage || 'General';
+            // Use 'Custom' as default if lifecycle stage is empty
+            const folder = this.lifecycleStage || 'Custom';
             const templates = await getSMSTemplates({ folder: folder });
             
             // Force reactivity update

@@ -736,8 +736,8 @@ export default class RiSmsTemplateBuilder extends LightningElement {
         this.isLoading = true;
         try {
             
-            // Use 'General' as default if lifecycle stage is empty
-            const folder = this.lifecycleStage || 'General';
+            // Use 'Custom' as default if lifecycle stage is empty
+            const folder = this.lifecycleStage || 'Custom';
             
             // Process the SMS content to convert merge field pills to proper syntax
             const processedSmsContent = this.getProcessedSmsContent();
