@@ -135,6 +135,21 @@
                 <h2 class="section-title">Billing Details</h2>
                 <div class="billing-grid">
                     <div class="info-item">
+                        <span class="info-label">BILLING COMPANY</span>
+                        <span class="info-value">
+                            <template if:true={billingCompanyId}>
+                                <c-ri_object-field
+                                    record-id={billingCompanyId}
+                                    object-type="Account"
+                                    field-api-name="Name">
+                                </c-ri_object-field>
+                            </template>
+                            <template if:false={billingCompanyId}>
+                                -
+                            </template>
+                        </span>
+                    </div>
+                    <div class="info-item">
                         <span class="info-label">BILLING TYPE</span>
                         <span class="info-value">{billingType}</span>
                     </div>
