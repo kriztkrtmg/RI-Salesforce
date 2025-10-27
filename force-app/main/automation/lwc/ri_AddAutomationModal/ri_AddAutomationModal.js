@@ -1072,6 +1072,10 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.description = event.detail.value;
     }
 
+    handleAutomationNameChange(event) {
+        this.automationName = event.detail.value;
+    }
+
     handleWhereClauseChange(event) {
         this.whereClause = event.detail.value;
         this.conditionValidationMessage = '';
@@ -1928,17 +1932,20 @@ export default class RI_AddAutomationModal extends LightningElement {
         return hasErrors;
     }
 
-    // Auto-generate automation name
+    // Auto-generate automation name (only if not manually provided)
     async computeAutomationName() {
-        if (this.lifecycleStage && this.targetObject) {
-            const objectLabel = this.targetObjectOptions.find(opt => opt.value === this.targetObject)?.label || 'Policy';
-            let baseName = `${this.lifecycleStage} ${objectLabel} Communication`;
-            
-            // Add record name if we have a record ID
-            if (this.recordId && this.recordName) {
-                this.automationName = `${baseName} - ${this.recordName}`;
-            } else {
-                this.automationName = baseName;
+        // Only auto-generate if automation name is not manually provided
+        if (!this.automationName || this.automationName.trim() === '') {
+            if (this.lifecycleStage && this.targetObject) {
+                const objectLabel = this.targetObjectOptions.find(opt => opt.value === this.targetObject)?.label || 'Policy';
+                let baseName = `${this.lifecycleStage} ${objectLabel} Communication`;
+                
+                // Add record name if we have a record ID
+                if (this.recordId && this.recordName) {
+                    this.automationName = `${baseName} - ${this.recordName}`;
+                } else {
+                    this.automationName = baseName;
+                }
             }
         }
     }

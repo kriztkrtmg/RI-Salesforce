@@ -31,6 +31,7 @@
                     <template if:false={isLoadingAutomationData}>
                     <!-- Basic Information Section -->
                     <c-ri-_-basic-info-section
+                        automation-name={automationName}
                         target-object={targetObject}
                         lifecycle-stage={lifecycleStage}
                         schedule-frequency={scheduleFrequency}
@@ -44,6 +45,7 @@
                         target-object-options={targetObjectOptions}
                         lifecycle-stage-options={lifecycleStageOptions}
                         schedule-frequency-options={scheduleFrequencyOptions}
+                        onautomationnamechange={handleAutomationNameChange}
                         ontargetobjectchange={handleTargetObjectChange}
                         onlifecyclestagechange={handleLifecycleStageChange}
                         onschedulefrequencychange={handleScheduleFrequencyChange}

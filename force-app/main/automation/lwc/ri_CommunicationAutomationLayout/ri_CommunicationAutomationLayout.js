@@ -408,6 +408,10 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.showToast('Error', 'Automation not found', 'error');
             return;
         }
+        if (automation.Is_Active__c) {
+            this.showToast('Warning', 'Please deactivate the automation before deleting. Active automations cannot be deleted.', 'warning');
+            return;
+        }
         
         // Show detailed deletion confirmation
         const confirmed = await this.showDeleteConfirmation(automation);

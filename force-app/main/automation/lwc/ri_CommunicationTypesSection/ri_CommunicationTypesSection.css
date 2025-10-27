@@ -96,7 +96,7 @@
 .communication-type-button.active {
     border-color: #bee6fb;
     background: #bee6fb;
-    color: white;
+    color: #767271;
 }
 
 .communication-type-button.active:hover {
