@@ -37,9 +37,34 @@
                 <label>Renewal</label>
             </value>
             <value>
-                <fullName>General</fullName>
-                <default>true</default>
-                <label>General</label>
+                <fullName>Cross-Sell</fullName>
+                <default>false</default>
+                <label>Cross-Sell</label>
+            </value>
+            <value>
+                <fullName>Non-Renewal</fullName>
+                <default>false</default>
+                <label>Non-Renewal</label>
+            </value>
+            <value>
+                <fullName>Rewrite/Remarket</fullName>
+                <default>false</default>
+                <label>Rewrite/Remarket</label>
+            </value>
+            <value>
+                <fullName>Lost</fullName>
+                <default>false</default>
+                <label>Lost</label>
+            </value>
+            <value>
+                <fullName>Winback</fullName>
+                <default>false</default>
+                <label>Winback</label>
+            </value>
+            <value>
+                <fullName>Custom</fullName>
+                <default>false</default>
+                <label>Custom</label>
             </value>
         </valueSetDefinition>
     </valueSet>

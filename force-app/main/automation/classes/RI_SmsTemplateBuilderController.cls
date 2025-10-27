@@ -45,7 +45,7 @@ public with sharing class RI_SmsTemplateBuilderController {
 
             // Set Folder__c if it exists as a field
             if (Schema.sObjectType.SMS_Template__c.fields.getMap().containsKey('Folder__c')) {
-                smsTemplate.put('Folder__c', String.isBlank(folder) ? 'General' : folder);
+                smsTemplate.put('Folder__c', String.isBlank(folder) ? 'Custom' : folder);
             }
 
             // Note: Description field is not available on SMS_Template__c object
