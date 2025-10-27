@@ -166,11 +166,7 @@ public class RI_BrizaService {
             RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
             String endpoint = settings.Api_Url__c + '/brokerages/' + brokerageId + '/credentials/' + credentialId;
             Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
-
-            // Clean the request body by removing carrier-specific fields that shouldn't be sent to API
-            Map<String, Object> cleanedRequestBody = cleanRequestBody(requestBody);
-
-            RI_BrizaCalloutUtility.doPatch(endpoint, headers, JSON.serialize(cleanedRequestBody));
+            RI_BrizaCalloutUtility.doPatch(endpoint, headers, JSON.serialize(requestBody));
             Logger.info('RI_BrizaService.updateCredential Completed:');
             Logger.saveLog();
             return true;
@@ -218,11 +214,7 @@ public class RI_BrizaService {
             RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
             String endpoint = settings.Api_Url__c + '/brokerages/' + brokerageId + '/credentials';
             Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
-
-            // Clean the request body by removing carrier-specific fields that shouldn't be sent to API
-            Map<String, Object> cleanedRequestBody = cleanRequestBody(requestBody);
-
-            RI_BrizaCalloutUtility.doPost(endpoint, headers, JSON.serialize(cleanedRequestBody));
+            RI_BrizaCalloutUtility.doPost(endpoint, headers, JSON.serialize(requestBody));
             Logger.info('RI_BrizaService.createCredential Completed:');
             Logger.saveLog();
             return true;
