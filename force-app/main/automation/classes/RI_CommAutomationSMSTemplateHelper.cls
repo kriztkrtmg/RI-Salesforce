@@ -169,16 +169,26 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
      * @param policyId The policy ID
      * @return VRNA__Policy__c policy record
      */
-    private static VRNA__Policy__c queryPolicyWithRelationships(Id policyId) {
+    @SuppressWarnings('PMD.ApexSOQLInjection')
+    public static VRNA__Policy__c queryPolicyWithRelationships(Id policyId) {
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
             return null;
         }
-        return [
-            SELECT Id, Name, VRNA__Account__c, VRNA__Policy_Number__c, VRNA__Account__r.Name, VRNA__Account__r.Phone
-            FROM VRNA__Policy__c
-            WHERE Id = :policyId
-            LIMIT 1
-        ];
+
+        // Get field list from the same source as merge fields
+        Map<String, String> policyFields = RI_CommAutomationFieldDefinitions.getFieldsForObject('VRNA__Policy__c');
+        Set<String> fieldNames = policyFields.keySet();
+
+        // Build dynamic query with all fields from field definitions
+        // Note: Field names come from schema metadata, not user input
+        List<String> queryFields = new List<String>(fieldNames);
+        String query =
+            'SELECT ' +
+            String.join(queryFields, ', ') +
+            ' FROM VRNA__Policy__c WHERE Id = :policyId LIMIT 1';
+
+        List<VRNA__Policy__c> policies = Database.query(query);
+        return policies.isEmpty() ? null : policies[0];
     }
 
     /**
@@ -186,16 +196,23 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
      * @param accountId The account ID
      * @return Account record
      */
-    private static Account queryAccountWithFields(Id accountId) {
+    @SuppressWarnings('PMD.ApexSOQLInjection')
+    public static Account queryAccountWithFields(Id accountId) {
         if (!Schema.sObjectType.Account.isAccessible()) {
             return null;
         }
-        return [
-            SELECT Id, Name, Phone
-            FROM Account
-            WHERE Id = :accountId
-            LIMIT 1
-        ];
+
+        // Get field list from the same source as merge fields
+        Map<String, String> accountFields = RI_CommAutomationFieldDefinitions.getFieldsForObject('Account');
+        Set<String> fieldNames = accountFields.keySet();
+
+        // Build dynamic query with all fields from field definitions
+        // Note: Field names come from schema metadata, not user input
+        List<String> queryFields = new List<String>(fieldNames);
+        String query = 'SELECT ' + String.join(queryFields, ', ') + ' FROM Account WHERE Id = :accountId LIMIT 1';
+
+        List<Account> accounts = Database.query(query);
+        return accounts.isEmpty() ? null : accounts[0];
     }
 
     /**
@@ -203,17 +220,26 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
      * @param accountId The account ID
      * @return Contact record or null
      */
-    private static Contact queryPrimaryContact(Id accountId) {
+    @SuppressWarnings('PMD.ApexSOQLInjection')
+    public static Contact queryPrimaryContact(Id accountId) {
         if (!Schema.sObjectType.Contact.isAccessible()) {
             return null;
         }
-        List<Contact> contacts = [
-            SELECT Id, Name, FirstName, LastName, Email, Phone, MobilePhone
-            FROM Contact
-            WHERE AccountId = :accountId AND Email != NULL
-            ORDER BY CreatedDate ASC
-            LIMIT 1
-        ];
+
+        // Get field list from the same source as merge fields
+        Map<String, String> contactFields = RI_CommAutomationFieldDefinitions.getFieldsForObject('Contact');
+        Set<String> fieldNames = contactFields.keySet();
+
+        // Build dynamic query with all fields from field definitions
+        // Note: Field names come from schema metadata, not user input
+        List<String> queryFields = new List<String>(fieldNames);
+        String query =
+            'SELECT ' +
+            String.join(queryFields, ', ') +
+            ' FROM Contact WHERE AccountId = :accountId AND Email != NULL ' +
+            'ORDER BY CreatedDate ASC LIMIT 1';
+
+        List<Contact> contacts = Database.query(query);
         return contacts.isEmpty() ? null : contacts[0];
     }
 }
