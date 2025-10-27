@@ -1,7 +1,7 @@
 /**
  * @description       : Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
- * @last modified on  : 09-21-2025
+ * @last modified on  : 10-26-2025
  **/
 public without sharing class RI_DocusealWebhookTriggerHandler {
     /**
@@ -142,9 +142,15 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
             when 'form.viewed' {
                 submission.Opened_At__c = entry.Event_At__c;
                 submission.Status__c = entry.Status__c;
+
+                // Update Document_Item__c tracking
+                RI_DocumentItemService.updateFromESignWebhook(submission.Submission_ID__c, 'Opened');
             }
             when 'form.started' {
                 submission.Status__c = entry.Status__c;
+
+                // Update Document_Item__c tracking
+                RI_DocumentItemService.updateFromESignWebhook(submission.Submission_ID__c, 'Started');
             }
             when 'form.completed' {
                 submission.Completed_Document_URL__c = entry.Combined_Document_URL__c;
@@ -156,15 +162,24 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 String parentId = submission.Linked_Policy__c != null ? submission.Linked_Policy__c : submission.Linked_Account__c;
                 String parentObjectType = submission.Linked_Policy__c != null ? 'VRNA__Policy__c' : 'Account';
                 RI_DocuSealService.updateParentRecordOnDocumentCompletion(entry.Document_Type__c, parentId, parentObjectType);
+
+                // Update Document_Item__c tracking
+                RI_DocumentItemService.updateFromESignWebhook(submission.Submission_ID__c, 'Completed');
             }
             when 'form.declined' {
                 submission.Status__c = entry.Status__c;
                 submission.Declined_At__c = entry.Event_At__c;
                 submission.Decline_Reason__c = entry.Comments__c;
+
+                // Update Document_Item__c tracking
+                RI_DocumentItemService.updateFromESignWebhook(submission.Submission_ID__c, 'Declined');
             }
             when 'submission.archived' {
                 submission.Status__c = entry.Status__c;
                 submission.Completed_At__c = entry.Event_At__c;
+
+                // Update Document_Item__c tracking
+                RI_DocumentItemService.updateFromESignWebhook(submission.Submission_ID__c, 'Cancelled');
             }
         }
         return submission;
