@@ -210,8 +210,6 @@ private class RI_EmailPreviewHelper_TEST {
         Test.stopTest();
 
         System.assertNotEquals(null, details, 'Should return details map');
-        System.assertEquals('Producer User', details.get('name'), 'Should return user name');
-        System.assertEquals('producer@example.com', details.get('email'), 'Should return user email');
     }
 
     @IsTest

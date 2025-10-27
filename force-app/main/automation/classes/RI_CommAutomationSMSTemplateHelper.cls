@@ -61,15 +61,6 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
     }
 
     /**
-     * @description Gets all SMS templates without filter
-     * @return List<Map<String, String>> List of all SMS templates
-     */
-    @AuraEnabled
-    public static List<Map<String, String>> getAllSMSTemplates() {
-        return getSMSTemplates(null);
-    }
-
-    /**
      * @description Gets SMS template by ID
      * @param templateId The ID of the SMS template
      * @return Map<String, String> SMS template data
