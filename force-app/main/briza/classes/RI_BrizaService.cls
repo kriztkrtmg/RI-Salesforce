@@ -166,7 +166,11 @@ public class RI_BrizaService {
             RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
             String endpoint = settings.Api_Url__c + '/brokerages/' + brokerageId + '/credentials/' + credentialId;
             Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
-            RI_BrizaCalloutUtility.doPatch(endpoint, headers, JSON.serialize(requestBody));
+
+            // Clean the request body by removing carrier-specific fields that shouldn't be sent to API
+            Map<String, Object> cleanedRequestBody = cleanRequestBody(requestBody);
+
+            RI_BrizaCalloutUtility.doPatch(endpoint, headers, JSON.serialize(cleanedRequestBody));
             Logger.info('RI_BrizaService.updateCredential Completed:');
             Logger.saveLog();
             return true;
@@ -214,7 +218,11 @@ public class RI_BrizaService {
             RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
             String endpoint = settings.Api_Url__c + '/brokerages/' + brokerageId + '/credentials';
             Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
-            RI_BrizaCalloutUtility.doPost(endpoint, headers, JSON.serialize(requestBody));
+
+            // Clean the request body by removing carrier-specific fields that shouldn't be sent to API
+            Map<String, Object> cleanedRequestBody = cleanRequestBody(requestBody);
+
+            RI_BrizaCalloutUtility.doPost(endpoint, headers, JSON.serialize(cleanedRequestBody));
             Logger.info('RI_BrizaService.createCredential Completed:');
             Logger.saveLog();
             return true;
@@ -223,5 +231,22 @@ public class RI_BrizaService {
             Logger.saveLog();
             throw RI_BrizaCalloutUtility.throwException(e.getMessage());
         }
+    }
+
+    /**
+     * @description Cleans the request body by removing carrier-specific fields that shouldn't be sent to the Briza API.
+     * This method removes fields like 'underwriterSlug' and 'underwriterId' which are used internally
+     * for carrier identification but are not expected by the Briza API.
+     *
+     * @param requestBody The original request body containing all fields
+     * @return Map<String, Object> Cleaned request body with only API-expected fields
+     */
+    private static Map<String, Object> cleanRequestBody(Map<String, Object> requestBody) {
+        Map<String, Object> cleanedBody = new Map<String, Object>(requestBody);
+
+        // Remove carrier identification fields that shouldn't be sent to API
+        cleanedBody.remove('underwriterSlug');
+
+        return cleanedBody;
     }
 }
