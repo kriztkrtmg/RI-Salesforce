@@ -3,63 +3,80 @@
     <fullName>Tag__c</fullName>
     <description>Returns a tag based on key engagement conditions:
 
-1. Win-back: VRNA__Status__c = &quot;Not Written (Not Sold)&quot; and VRNA__Next_X_Date__c is not blank, falls on today or within the next 7 days, policies with a superseding shell are excluded
-2. Follow-up: When a policy has a Follow_Up_Task_Id__c, has an active status, and the Follow_Up_Task_Due_Date__c is in the future or today
-3. Late: Policy with Follow_Up_Task_Id__c and Follow_Up_Task_Due_Date__c earlier than today (overdue)
-4. Cross-sell: For records created within the last 24 hours with active status and Cross_sell__c = TRUE
-5. Fresh: For records created within the last 24 hours with active status and Cross_sell__c = FALSE
-6. Late: For records created more than 24 hours ago with active status
+1. Recently Sold: Written policies with Status = 'New', EffectiveDate within last 30 days, ABT = 'New Business'
+2. Win-back: VRNA__Status__c = "Not Written (Not Sold)" and VRNA__Next_X_Date__c is not blank, falls on today or within the next 7 days, policies with a superseding shell are excluded
+3. Follow-up: When a policy has a Follow_Up_Task_Id__c, has an active status, and the Follow_Up_Task_Due_Date__c is in the future or today
+4. Late: Policy with Follow_Up_Task_Id__c and Follow_Up_Task_Due_Date__c earlier than today (overdue)
+5. Cross-sell: For records created within the last 24 hours with active status and Cross_sell__c = TRUE
+6. Fresh: For records created within the last 24 hours with active status and Cross_sell__c = FALSE
+7. Late: For records created more than 24 hours ago with active status
 
 The conditions are prioritized in the above order. If none match, the field returns a blank value.
-
-Active status values are: &apos;Pre-Qualification&apos;, &apos;Quoting&apos;, &apos;Submission to Carrier(s)&apos;, &apos;Proposal&apos;, or &apos;Pending&apos;</description>
+    </description>
     <externalId>false</externalId>
-    <formula>/* Check Win-back condition first */
+    <formula>/* Check Recently Sold condition first */
 IF(
     AND(
-        ISPICKVAL(VRNA__Status__c, &quot;Not Written (Not Sold)&quot;),
-        ISBLANK(VRNA__Superseded_By__c),
-        NOT(ISBLANK(VRNA__Next_X_Date__c)),
-        VRNA__Next_X_Date__c &gt;= TODAY(),
-        VRNA__Next_X_Date__c &lt;= (TODAY() + 7)
-    ),
-    &quot;Win-back&quot;,
-    
-    /* Check if policy has active status */
-    IF(
         OR(
-            ISPICKVAL(VRNA__Status__c, &quot;Pre-Qualification&quot;),
-            ISPICKVAL(VRNA__Status__c, &quot;Quoting&quot;),
-            ISPICKVAL(VRNA__Status__c, &quot;Submission to Carrier(s)&quot;),
-            ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
-            ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
+            RecordType.DeveloperName = &quot;Written_PL&quot;,
+            RecordType.DeveloperName = &quot;Written_P_and_C&quot;, 
+            RecordType.DeveloperName = &quot;Written_Benefits&quot;
         ),
-        /* Policy has active status, now check for follow-up task */
+        ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
+        ISPICKVAL(VRNA__Agency_Business_Type__c, &quot;New Business&quot;),
+        VRNA__Effective_Date__c &lt;= TODAY(),
+        VRNA__Effective_Date__c &gt;= (TODAY() - 30),
+        CCV_Policy__c = false
+    ),
+    &quot;Recently Sold&quot;,
+    
+    /* Check Win-back condition */
+    IF(
+        AND(
+            ISPICKVAL(VRNA__Status__c, &quot;Not Written (Not Sold)&quot;),
+            ISBLANK(VRNA__Superseded_By__c),
+            NOT(ISBLANK(VRNA__Next_X_Date__c)),
+            VRNA__Next_X_Date__c &gt;= TODAY(),
+            VRNA__Next_X_Date__c &lt;= (TODAY() + 7)
+        ),
+        &quot;Win-back&quot;,
+        
+        /* Check if policy has active status */
         IF(
-            NOT(ISBLANK(Follow_Up_Task_Id__c)),
-            /* Has follow-up task, check due date */
+            OR(
+                ISPICKVAL(VRNA__Status__c, &quot;Pre-Qualification&quot;),
+                ISPICKVAL(VRNA__Status__c, &quot;Quoting&quot;),
+                ISPICKVAL(VRNA__Status__c, &quot;Submission to Carrier(s)&quot;),
+                ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
+                ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
+            ),
+            /* Policy has active status, now check for follow-up task */
             IF(
-                Follow_Up_Task_Due_Date__c &gt;= TODAY(),
-                &quot;Follow-up&quot;,
-                /* Overdue follow-up */
+                NOT(ISBLANK(Follow_Up_Task_Id__c)),
+                /* Has follow-up task, check due date */
                 IF(
-                    Follow_Up_Task_Due_Date__c &lt; TODAY(),
-                    &quot;Late&quot;,
-                    &quot;&quot; /* Fallback for tasks with no due date */
+                    Follow_Up_Task_Due_Date__c &gt;= TODAY(),
+                    &quot;Follow-up&quot;,
+                    /* Overdue follow-up */
+                    IF(
+                        Follow_Up_Task_Due_Date__c &lt; TODAY(),
+                        &quot;Late&quot;,
+                        &quot;&quot; /* Fallback for tasks with no due date */
+                    )
+                ),
+                /* No follow-up task, check creation date */
+                IF(
+                    CreatedDate &gt;= (NOW() - 1),
+                    IF(
+                        Cross_Sell__c = TRUE,
+                        &quot;Cross-sell&quot;,
+                        &quot;Fresh&quot;
+                    ),
+                    &quot;Late&quot;
                 )
             ),
-            /* No follow-up task, check creation date */
-            IF(
-                CreatedDate &gt;= (NOW() - 1),
-                IF(
-                    Cross_Sell__c = TRUE,
-                    &quot;Cross-sell&quot;,
-                    &quot;Fresh&quot;
-                ),
-                &quot;Late&quot;
-            )
-        ),
-        &quot;&quot; /* Not an active status, return blank */
+            &quot;&quot; /* Not an active status, return blank */
+        )
     )
 )</formula>
     <label>Tag</label>

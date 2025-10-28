@@ -1,8 +1,8 @@
 /**
  * @description       : Table component for the Renewal Pipeline
  * @author            : Sumee
- * @group             :
- * @last modified on  : 09-29-2025
+ * @group             : Renewal Pipeline
+ * @last modified on  : 09-30-2025
  * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track } from 'lwc';
@@ -21,7 +21,8 @@ export default class RenewalPipelineTable extends LightningElement {
         markAsLost: false,
         renewalPrep: false,
         productOfferings: false,
-        communication: false
+        communication: false,
+        remarket: false
     };
     @track actionRow;
     @track selectedPolicies = [];
@@ -65,6 +66,9 @@ export default class RenewalPipelineTable extends LightningElement {
             'Pending': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
+            ],
+            'Non-Renewed': [
+                { label: 'Remarket', eventName: 'remarket' }
             ]
         };
     }
@@ -187,8 +191,15 @@ export default class RenewalPipelineTable extends LightningElement {
             let changeClass = 'neutral';
             let premiumAmountClass = '';
 
+            // Handle Non-Renewed status - show empty(-)
+            if (policy.VRNA__Status__c === 'Non-Renewed') {
+                formattedPremium = '-';
+                premiumAmountClass = 'na';
+                formattedChange = '';
+                changeClass = 'na';
+            }
             // Handle renewal premium (new value)
-            if (premiumAmount !== null && premiumAmount !== undefined && premiumAmount !== 0) {
+            else if (premiumAmount !== null && premiumAmount !== undefined && premiumAmount !== 0) {
                 formattedPremium = new Intl.NumberFormat('en-US', {
                     style: 'currency',
                     currency: 'USD',
@@ -272,6 +283,9 @@ export default class RenewalPipelineTable extends LightningElement {
             case 'communication':
                 this.handleOpenCommunicationModal();
                 break;
+            case 'remarket':
+                this.handleOpenRemarketModal();
+                break;
         }
     }
 
@@ -322,7 +336,6 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseProductOfferingsModal() {
         this.modals.productOfferings = false;
-        this.refreshTable();
     }
 
     handleOpenRenewalPrepModal() {
@@ -342,6 +355,15 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseCommunicationModal() {
         this.modals.communication = false;
+    }
+
+    handleOpenRemarketModal() {
+        this.modals.remarket = true;
+        logInteraction({ actionName: 'Remarket Button', apiPath: 'Renewal_Pipeline', description: 'Remarket button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseRemarketModal() {
+        this.modals.remarket = false;
         this.refreshTable();
     }
 

@@ -1,8 +1,8 @@
 /**
  * @description       : Cancellation Pipeline Table
  * @author            : Sumee
- * @group             :
- * @last modified on  : 09-29-2025
+ * @group             : Cancellation Pipeline
+ * @last modified on  : 09-30-2025
  * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -534,7 +534,6 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     handleCloseCommunicationModal() {
         this.modals.communication = false;
-        this.refreshTable();
     }
 
     refreshTable() {

@@ -14,7 +14,7 @@ public with sharing class RI_LookupPersistVehicleHelper {
         String accountId
     ) {
         List<Vehicle__c> listVehicles = buildVehicleRecord(response, accountId);
-        checkDuplicateAndInsertVehicles(listVehicles, accountId);
+        updateAndInsertVehicles(listVehicles, accountId);
     }
 
     /**
@@ -133,36 +133,22 @@ public with sharing class RI_LookupPersistVehicleHelper {
      * @param listVehicles
      * @param accountId
      */
-    private static void checkDuplicateAndInsertVehicles(List<Vehicle__c> listVehicles, String accountId) {
+    private static void updateAndInsertVehicles(List<Vehicle__c> listVehicles, String accountId) {
         if (listVehicles.isEmpty() || !Schema.sObjectType.Vehicle__c.isCreateable()) {
             return;
         }
 
-        // Build a set of vin
-        Set<String> vinSet = new Set<String>();
-        for (Vehicle__c vehicle : listVehicles) {
-            if (String.isNotBlank(vehicle.VIN__c)) {
-                vinSet.add(vehicle.VIN__c);
-            }
-        }
+        Map<String, Vehicle__c> existingVehicles = getExistingVehicles(listVehicles, accountId);
 
-        // Query existing vehicles in SF
-        List<Vehicle__c> existingVehicles = [
-            SELECT Id, VIN__c
-            FROM Vehicle__c
-            WHERE VIN__c IN :vinSet AND Account__c = :accountId
-        ];
-
-        Set<String> existingVins = new Set<String>();
-        for (Vehicle__c existingVehicle : existingVehicles) {
-            existingVins.add(existingVehicle.VIN__c);
-        }
-
-        // Filter new vehicles to insert
+        // Filter vehicles to insert and update
         List<Vehicle__c> vehiclesToInsert = new List<Vehicle__c>();
+        List<Vehicle__c> vehiclesToUpdate = new List<Vehicle__c>();
         for (Vehicle__c vehicle : listVehicles) {
-            if (!existingVins.contains(vehicle.VIN__c)) {
+            if (!existingVehicles.containsKey(vehicle.VIN__c)) {
                 vehiclesToInsert.add(vehicle);
+            } else {
+                vehicle.Id = existingVehicles.get(vehicle.VIN__c).Id;
+                vehiclesToUpdate.add(vehicle);
             }
         }
 
@@ -170,6 +156,41 @@ public with sharing class RI_LookupPersistVehicleHelper {
         if (!vehiclesToInsert.isEmpty()) {
             insert vehiclesToInsert;
         }
+
+        // Update vehicles if they exist
+        if (!vehiclesToUpdate.isEmpty() && Schema.sObjectType.Vehicle__c.isUpdateable()) {
+            update vehiclesToUpdate;
+        }
+    }
+
+    /**
+     * @description get existing vehicles
+     * @param listVehicles
+     * @param accountId
+     * @return Map<String, Vehicle__c>
+     */
+    private static Map<String, Vehicle__c> getExistingVehicles(List<Vehicle__c> listVehicles, String accountId) {
+        Map<String, Vehicle__c> existingVehicleMap = new Map<String, Vehicle__c>();
+        Set<String> vinSet = new Set<String>();
+        if (listVehicles.isEmpty()) {
+            return existingVehicleMap;
+        }
+
+        for (Vehicle__c vehicle : listVehicles) {
+            if (String.isNotBlank(vehicle.VIN__c)) {
+                vinSet.add(vehicle.VIN__c);
+            }
+        }
+        // Query existing vehicles in SF
+        List<Vehicle__c> existingVehicles = [
+            SELECT Id, VIN__c
+            FROM Vehicle__c
+            WHERE VIN__c IN :vinSet AND Account__c = :accountId
+        ];
+        for (Vehicle__c existingVehicle : existingVehicles) {
+            existingVehicleMap.put(existingVehicle.VIN__c, existingVehicle);
+        }
+        return existingVehicleMap;
     }
 
     /**

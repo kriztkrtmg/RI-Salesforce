@@ -1,0 +1,402 @@
+.email-template-builder {
+    padding: 1rem;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+    min-width: 1000;
+}
+
+.sidebar-container {
+    position: sticky;
+    top: 1rem;
+}
+
+.merge-fields-container {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.merge-field-category {
+    margin-bottom: 1rem;
+}
+
+.category-header {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #dddbda;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #181818;
+    background-color: #f8f9fa;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    border-radius: 0.25rem;
+    transition: background-color 0.2s ease;
+}
+
+.category-header:hover {
+    background-color: #e5e5e5;
+}
+
+.category-title {
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025rem;
+}
+
+.category-fields {
+    padding-left: 0.5rem;
+}
+
+.merge-field-item {
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    background-color: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    cursor: grab;
+    transition: all 0.2s ease;
+}
+
+.merge-field-item:hover {
+    background-color: #f3f2f2;
+    border-color: #1589ee;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.merge-field-item:active {
+    cursor: grabbing;
+}
+
+.drag-handle {
+    color: #706e6b;
+}
+
+.email-editor-container {
+    background-color: #ffffff;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.rich-text-toolbar {
+    padding: 0.75rem;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dddbda;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.rich-text-toolbar .slds-button-group {
+    margin-right: 0.5rem;
+}
+
+.rich-text-toolbar .slds-button {
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dddbda;
+    background-color: #ffffff;
+}
+
+.rich-text-toolbar .slds-button:hover {
+    background-color: #f3f2f2;
+    border-color: #1589ee;
+}
+
+.rich-text-toolbar .slds-button:active,
+.rich-text-toolbar .slds-button.slds-is-selected {
+    background-color: #1589ee;
+    border-color: #1589ee;
+    color: #ffffff;
+}
+
+.rich-text-toolbar .slds-button:active .lightning-icon,
+.rich-text-toolbar .slds-button.slds-is-selected .lightning-icon {
+    color: #ffffff !important;
+}
+
+
+.email-content-area {
+    min-height: 500px;
+    position: relative;
+}
+
+.rich-text-editor {
+    min-height: 500px;
+    padding: 1rem;
+    border: none;
+    outline: none;
+    font-family: 'Salesforce Sans', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #181818;
+    background-color: #ffffff;
+}
+
+.rich-text-editor:empty:before {
+    content: attr(data-placeholder);
+    color: #706e6b;
+    font-style: italic;
+}
+
+.rich-text-editor:focus {
+    outline: none;
+}
+
+.email-preview {
+    padding: 1rem;
+    min-height: 500px;
+    background-color: #ffffff;
+}
+
+.preview-content {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    padding: 1rem;
+    background-color: #ffffff;
+    min-height: 400px;
+}
+
+/* Drag and Drop Styles */
+.rich-text-editor.drag-over {
+    background-color: #e8f4fd;
+    border: 2px dashed #1589ee;
+}
+
+.merge-field-item.dragging {
+    opacity: 0.5;
+    transform: rotate(5deg);
+}
+
+/* Global drag restrictions */
+body.dragging-merge-field {
+    cursor: not-allowed !important;
+}
+
+body.dragging-merge-field .rich-text-editor {
+    cursor: copy !important;
+}
+
+/* Visual feedback for invalid drop zones */
+.invalid-drop-zone {
+    background-color: #fef7f7 !important;
+    border: 2px dashed #ea001e !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .slds-grid.slds-gutters {
+        flex-direction: column;
+    }
+    
+    .slds-col.slds-size_1-of-4,
+    .slds-col.slds-size_3-of-4 {
+        width: 100%;
+    }
+    
+    .sidebar-container {
+        position: static;
+        margin-bottom: 1rem;
+    }
+    
+    .rich-text-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .rich-text-toolbar .slds-button-group {
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Custom scrollbar for merge fields */
+.merge-fields-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.merge-fields-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.merge-fields-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.merge-fields-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Loading overlay */
+.slds-spinner_container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Form validation styles */
+.slds-form-element__control .slds-input:invalid,
+.slds-form-element__control .slds-textarea:invalid {
+    border-color: #ea001e;
+}
+
+.slds-form-element__control .slds-input:valid,
+.slds-form-element__control .slds-textarea:valid {
+    border-color: #dddbda;
+}
+
+/* Custom validation error styles */
+.slds-has-error .slds-input,
+.slds-has-error .slds-textarea,
+.slds-has-error .rich-text-editor {
+    border-color: #ea001e !important;
+    box-shadow: 0 0 0 1px #ea001e !important;
+}
+
+.slds-form-element__help {
+    color: #ea001e !important;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    display: block;
+    font-weight: 500;
+}
+
+/* Rich text editor error styling */
+.rich-text-editor[data-error="true"] {
+    border: 2px solid #ea001e !important;
+    background-color: #fef7f7 !important;
+}
+
+.rich-text-editor[data-error="true"]:focus {
+    border-color: #ea001e !important;
+    box-shadow: 0 0 0 1px #ea001e !important;
+}
+
+/* Badge styles for field types */
+.slds-badge_lightest {
+    background-color: #f3f2f2;
+    color: #514f4d;
+    font-size: 0.75rem;
+    padding: 0.125rem 0.375rem;
+}
+
+/* Icon colors */
+.lightning-icon {
+    color: #181818 !important;
+}
+
+.rich-text-toolbar .lightning-icon {
+    color: #181818 !important;
+}
+
+.merge-field-item:hover .lightning-icon {
+    color: #1589ee !important;
+}
+
+/* Merge field pill styles in the editor */
+.merge-field-pill {
+    background-color: #e8f4fd !important;
+    color: #0176d3 !important;
+    padding: 2px 4px !important;
+    border-radius: 12px !important;
+    border: 1px solid #1589ee !important;
+    font-weight: bold !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    cursor: default !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    pointer-events: auto !important;
+    font-family: 'Salesforce Sans', Arial, sans-serif !important;
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+    margin: 0 2px !important;
+    position: relative !important;
+    transition: all 0.2s ease !important;
+}
+
+.merge-field-pill:hover {
+    background-color: #d8eafd !important;
+    border-color: #0176d3 !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Remove button styles */
+.merge-field-pill .remove-button {
+    color: #706e6b !important;
+    cursor: pointer !important;
+    font-size: 14px !important;
+    font-weight: bold !important;
+    margin-left: 2px !important;
+    padding: 0 2px !important;
+    border-radius: 50% !important;
+    width: 16px !important;
+    height: 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    transition: all 0.2s ease !important;
+}
+
+.merge-field-pill .remove-button:hover {
+    background-color: #ea001e !important;
+    color: #ffffff !important;
+}
+
+/* Prevent editing of merge field pills */
+.merge-field-pill[contenteditable="false"] {
+    -webkit-user-modify: read-only !important;
+    -moz-user-modify: read-only !important;
+    user-modify: read-only !important;
+}
+
+/* Legacy merge field styles for backward compatibility */
+.merge-field {
+    background-color: #e8f4fd !important;
+    color: #0176d3 !important;
+    padding: 2px 4px !important;
+    border-radius: 3px !important;
+    border: 1px solid #1589ee !important;
+    font-weight: bold !important;
+    display: inline-block !important;
+    cursor: default !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    pointer-events: none !important;
+    font-family: 'Salesforce Sans', Arial, sans-serif !important;
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+    margin: 0 1px !important;
+    position: relative !important;
+}
+
+.merge-field:hover {
+    background-color: #d8eafd !important;
+    border-color: #0176d3 !important;
+}
+
+/* Prevent editing of merge fields */
+.merge-field[contenteditable="false"] {
+    -webkit-user-modify: read-only !important;
+    -moz-user-modify: read-only !important;
+    user-modify: read-only !important;
+}
+

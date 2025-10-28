@@ -90,7 +90,7 @@ private class RI_CommAutomationEmailHelper_TEST {
     }
 
     @IsTest
-    static void testProcessEmailAutomationWithValidData() {
+    static void testProcessEmailAutomationWithDualMergeValidData() {
         Communication_Automation__c automation = [
             SELECT
                 Id,
@@ -114,14 +114,26 @@ private class RI_CommAutomationEmailHelper_TEST {
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
         accountContactsMap.put(policy.VRNA__Account__c, new List<Contact>{ contact });
 
+        // Create bulk data for dual merge
+        Map<String, Object> bulkData = new Map<String, Object>();
+        bulkData.put('policyMap', new Map<Id, VRNA__Policy__c>{ policy.Id => policy });
+        bulkData.put(
+            'accountMap',
+            new Map<Id, Account>{
+                policy.VRNA__Account__c => [SELECT Id, Name FROM Account WHERE Id = :policy.VRNA__Account__c LIMIT 1]
+            }
+        );
+        bulkData.put('recipientContact', contact);
+
         Test.startTest();
-        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomation(
+        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomationWithDualMerge(
             policy,
             automation,
             orgWideEmailMap,
             producerUserMap,
             accountManagerUserMap,
-            accountContactsMap
+            accountContactsMap,
+            bulkData
         );
         Test.stopTest();
 
@@ -134,7 +146,7 @@ private class RI_CommAutomationEmailHelper_TEST {
     }
 
     @IsTest
-    static void testProcessEmailAutomationWithNullRecipient() {
+    static void testProcessEmailAutomationWithDualMergeNullRecipient() {
         Communication_Automation__c automation = [
             SELECT
                 Id,
@@ -153,14 +165,17 @@ private class RI_CommAutomationEmailHelper_TEST {
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
         // Don't add any contacts to simulate null recipient
 
+        Map<String, Object> bulkData = new Map<String, Object>();
+
         Test.startTest();
-        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomation(
+        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomationWithDualMerge(
             policy,
             automation,
             orgWideEmailMap,
             producerUserMap,
             accountManagerUserMap,
-            accountContactsMap
+            accountContactsMap,
+            bulkData
         );
         Test.stopTest();
 
@@ -168,7 +183,7 @@ private class RI_CommAutomationEmailHelper_TEST {
     }
 
     @IsTest
-    static void testProcessEmailAutomationWithException() {
+    static void testProcessEmailAutomationWithDualMergeException() {
         Communication_Automation__c automation = [
             SELECT
                 Id,
@@ -179,24 +194,22 @@ private class RI_CommAutomationEmailHelper_TEST {
             FROM Communication_Automation__c
             LIMIT 1
         ];
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-
-        // Verify policy exists
-        System.assertNotEquals(null, policy.Id, 'Policy should exist for testing');
 
         Map<String, Id> orgWideEmailMap = new Map<String, Id>();
         Map<Id, User> producerUserMap = new Map<Id, User>();
         Map<Id, User> accountManagerUserMap = new Map<Id, User>();
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
+        Map<String, Object> bulkData = new Map<String, Object>();
 
         Test.startTest();
-        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomation(
+        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomationWithDualMerge(
             null, // Pass null to trigger exception
             automation,
             orgWideEmailMap,
             producerUserMap,
             accountManagerUserMap,
-            accountContactsMap
+            accountContactsMap,
+            bulkData
         );
         Test.stopTest();
 
@@ -204,7 +217,7 @@ private class RI_CommAutomationEmailHelper_TEST {
     }
 
     @IsTest
-    static void testProcessEmailAutomationWithNoEmailAutomations() {
+    static void testProcessEmailAutomationWithDualMergeNoEmailAutomations() {
         Communication_Automation__c automation = [
             SELECT Id
             FROM Communication_Automation__c
@@ -216,15 +229,17 @@ private class RI_CommAutomationEmailHelper_TEST {
         Map<Id, User> producerUserMap = new Map<Id, User>();
         Map<Id, User> accountManagerUserMap = new Map<Id, User>();
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
+        Map<String, Object> bulkData = new Map<String, Object>();
 
         Test.startTest();
-        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomation(
+        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomationWithDualMerge(
             policy,
             automation,
             orgWideEmailMap,
             producerUserMap,
             accountManagerUserMap,
-            accountContactsMap
+            accountContactsMap,
+            bulkData
         );
         Test.stopTest();
 
@@ -232,7 +247,7 @@ private class RI_CommAutomationEmailHelper_TEST {
     }
 
     @IsTest
-    static void testProcessEmailAutomationWithAccountRecord() {
+    static void testProcessEmailAutomationWithDualMergeAccountRecord() {
         Communication_Automation__c automation = [
             SELECT
                 Id,
@@ -252,14 +267,19 @@ private class RI_CommAutomationEmailHelper_TEST {
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
         accountContactsMap.put(account.Id, new List<Contact>{ contact });
 
+        Map<String, Object> bulkData = new Map<String, Object>();
+        bulkData.put('accountMap', new Map<Id, Account>{ account.Id => account });
+        bulkData.put('recipientContact', contact);
+
         Test.startTest();
-        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomation(
+        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomationWithDualMerge(
             account,
             automation,
             orgWideEmailMap,
             producerUserMap,
             accountManagerUserMap,
-            accountContactsMap
+            accountContactsMap,
+            bulkData
         );
         Test.stopTest();
 
@@ -267,7 +287,7 @@ private class RI_CommAutomationEmailHelper_TEST {
     }
 
     @IsTest
-    static void testProcessEmailAutomationWithContactRecord() {
+    static void testProcessEmailAutomationWithDualMergeWithProducerAndAccountManager() {
         Communication_Automation__c automation = [
             SELECT
                 Id,
@@ -278,29 +298,79 @@ private class RI_CommAutomationEmailHelper_TEST {
             FROM Communication_Automation__c
             LIMIT 1
         ];
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c, VRNA__Primary_Producer__c FROM VRNA__Policy__c LIMIT 1];
         Contact contact = [SELECT Id FROM Contact LIMIT 1];
+        User producerUser = [SELECT Id FROM User WHERE LastName = 'Producer' LIMIT 1];
+        User accountManagerUser = [SELECT Id FROM User WHERE LastName = 'AccountManager' LIMIT 1];
+
+        Map<String, Id> orgWideEmailMap = new Map<String, Id>();
+        Map<Id, User> producerUserMap = new Map<Id, User>{ policy.Id => producerUser };
+        Map<Id, User> accountManagerUserMap = new Map<Id, User>{ policy.Id => accountManagerUser };
+        Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
+        accountContactsMap.put(policy.VRNA__Account__c, new List<Contact>{ contact });
+
+        Map<String, Object> bulkData = new Map<String, Object>();
+        bulkData.put('policyMap', new Map<Id, VRNA__Policy__c>{ policy.Id => policy });
+        bulkData.put(
+            'accountMap',
+            new Map<Id, Account>{
+                policy.VRNA__Account__c => [SELECT Id, Name FROM Account WHERE Id = :policy.VRNA__Account__c LIMIT 1]
+            }
+        );
+        bulkData.put('recipientContact', contact);
+
+        Test.startTest();
+        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomationWithDualMerge(
+            policy,
+            automation,
+            orgWideEmailMap,
+            producerUserMap,
+            accountManagerUserMap,
+            accountContactsMap,
+            bulkData
+        );
+        Test.stopTest();
+
+        System.assertEquals(false, result, 'Should return false when email template is invalid');
+    }
+
+    @IsTest
+    static void testProcessEmailAutomationWithDualMergeEmptyBulkData() {
+        Communication_Automation__c automation = [
+            SELECT
+                Id,
+                (
+                    SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
+                    FROM Email_Automations__r
+                )
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Map<String, Id> orgWideEmailMap = new Map<String, Id>();
         Map<Id, User> producerUserMap = new Map<Id, User>();
         Map<Id, User> accountManagerUserMap = new Map<Id, User>();
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
+        Map<String, Object> bulkData = new Map<String, Object>(); // Empty bulk data
 
         Test.startTest();
-        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomation(
-            contact,
+        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomationWithDualMerge(
+            policy,
             automation,
             orgWideEmailMap,
             producerUserMap,
             accountManagerUserMap,
-            accountContactsMap
+            accountContactsMap,
+            bulkData
         );
         Test.stopTest();
 
-        System.assertEquals(false, result, 'Should return false for contact record processing');
+        System.assertEquals(false, result, 'Should return false when bulk data is empty');
     }
 
     @IsTest
-    static void testProcessEmailAutomationWithEmptyMaps() {
+    static void testProcessEmailAutomationWithDualMergeNullBulkData() {
         Communication_Automation__c automation = [
             SELECT
                 Id,
@@ -319,21 +389,22 @@ private class RI_CommAutomationEmailHelper_TEST {
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
 
         Test.startTest();
-        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomation(
+        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomationWithDualMerge(
             policy,
             automation,
             orgWideEmailMap,
             producerUserMap,
             accountManagerUserMap,
-            accountContactsMap
+            accountContactsMap,
+            null // Null bulk data
         );
         Test.stopTest();
 
-        System.assertEquals(false, result, 'Should return false when maps are empty');
+        System.assertEquals(false, result, 'Should return false when bulk data is null');
     }
 
     @IsTest
-    static void testProcessEmailAutomationWithNullMaps() {
+    static void testProcessEmailAutomationWithDualMergePrimaryProducerRecipient() {
         Communication_Automation__c automation = [
             SELECT
                 Id,
@@ -344,19 +415,77 @@ private class RI_CommAutomationEmailHelper_TEST {
             FROM Communication_Automation__c
             LIMIT 1
         ];
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c, VRNA__Primary_Producer__c FROM VRNA__Policy__c LIMIT 1];
+        User producerUser = [SELECT Id FROM User WHERE LastName = 'Producer' LIMIT 1];
+
+        // Update email automation to use Primary Producer as recipient
+        automation.Email_Automations__r[0].Recipient_Type__c = 'Primary Producer';
+        update automation.Email_Automations__r[0];
+
+        Map<String, Id> orgWideEmailMap = new Map<String, Id>();
+        Map<Id, User> producerUserMap = new Map<Id, User>{ policy.Id => producerUser };
+        Map<Id, User> accountManagerUserMap = new Map<Id, User>();
+        Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
+
+        Map<String, Object> bulkData = new Map<String, Object>();
+        bulkData.put('policyMap', new Map<Id, VRNA__Policy__c>{ policy.Id => policy });
+        bulkData.put('recipientUser', producerUser);
 
         Test.startTest();
-        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomation(
+        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomationWithDualMerge(
             policy,
             automation,
-            null,
-            null,
-            null,
-            null
+            orgWideEmailMap,
+            producerUserMap,
+            accountManagerUserMap,
+            accountContactsMap,
+            bulkData
         );
         Test.stopTest();
 
-        System.assertEquals(false, result, 'Should return false when maps are null');
+        System.assertEquals(false, result, 'Should return false when email template is invalid');
+    }
+
+    @IsTest
+    static void testProcessEmailAutomationWithDualMergeAccountManagerRecipient() {
+        Communication_Automation__c automation = [
+            SELECT
+                Id,
+                (
+                    SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
+                    FROM Email_Automations__r
+                )
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c LIMIT 1];
+        User accountManagerUser = [SELECT Id FROM User WHERE LastName = 'AccountManager' LIMIT 1];
+
+        // Update email automation to use Account Manager as recipient
+        automation.Email_Automations__r[0].Recipient_Type__c = 'Account Manager';
+        update automation.Email_Automations__r[0];
+
+        Map<String, Id> orgWideEmailMap = new Map<String, Id>();
+        Map<Id, User> producerUserMap = new Map<Id, User>();
+        Map<Id, User> accountManagerUserMap = new Map<Id, User>{ policy.Id => accountManagerUser };
+        Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
+
+        Map<String, Object> bulkData = new Map<String, Object>();
+        bulkData.put('policyMap', new Map<Id, VRNA__Policy__c>{ policy.Id => policy });
+        bulkData.put('recipientUser', accountManagerUser);
+
+        Test.startTest();
+        Boolean result = RI_CommAutomationEmailHelper.processEmailAutomationWithDualMerge(
+            policy,
+            automation,
+            orgWideEmailMap,
+            producerUserMap,
+            accountManagerUserMap,
+            accountContactsMap,
+            bulkData
+        );
+        Test.stopTest();
+
+        System.assertEquals(false, result, 'Should return false when email template is invalid');
     }
 }

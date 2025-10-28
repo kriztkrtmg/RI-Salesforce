@@ -3,23 +3,26 @@
 # =============================================================================
 # codeScanner.sh
 # =============================================================================
-# This script runs the Salesforce Code Scanner on specified files and formats
-# the output in a readable, color-coded format. It can scan either all files
-# or just the files changed in a pull request.
+# This script runs the Salesforce Code Scanner on files that need code quality
+# scanning and formats the output in a readable, color-coded format.
 #
 # Usage:
 #   ./codeScanner.sh [file_list]
 #
 # Parameters:
 #   file_list        - Optional. Space-separated list of files to scan.
-#                      If not provided, scans files changed in the PR.
+#                      If not provided, reads files from diffGenerator.sh output.
 #
 # Examples:
-#   # Scan all files changed in the PR
+#   # Scan files from diffGenerator.sh output
 #   ./codeScanner.sh
 #
-#   # Scan specific files
+#   # Scan specific files (override)
 #   ./codeScanner.sh "force-app/main/classes/*.cls force-app/main/lwc/*.js"
+#
+# Input:
+#   - manifest/changed-files-scan.txt (created by diffGenerator.sh)
+#   - manifest/no-scan-flag.txt (if no files need scanning)
 #
 # Output:
 #   - Generates scanner-results.json with raw scan results
@@ -33,6 +36,7 @@
 #   - Requires sf CLI with scanner plugin installed
 #   - Uses jq for JSON processing
 #   - Color-coded output for better readability
+#   - Skips scanning if no-scan-flag.txt exists
 # =============================================================================
 
 # SF Scanner Results Parser
@@ -75,99 +79,22 @@ if [ "$RUN_SCAN" = "false" ]; then
     exit 0
 fi
 
-# If a path or file list is provided as the first argument, use it for CHANGED_FILES
+# If a path or file list is provided as the first argument, use it for CHANGED_FILES (override)
 if [ -n "$1" ]; then
     CHANGED_FILES="$1"
 else
-    # Robust detection of changed files across PRs and same-branch merges
-    git fetch --all > /dev/null 2>&1 || true
-
-    CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
-    BASE_BRANCH="$BITBUCKET_PR_DESTINATION_BRANCH"
-
-    # Debug logging
-    echo "Debug: CURRENT_BRANCH=$CURRENT_BRANCH, BITBUCKET_PR_DESTINATION_BRANCH=$BITBUCKET_PR_DESTINATION_BRANCH" >&2
-
-    # Fallback order if PR destination is not available
-    if [ -z "$BASE_BRANCH" ]; then
-        for candidate in develop dev main master qa uat; do
-            if git ls-remote --heads origin "$candidate" > /dev/null 2>&1; then
-                BASE_BRANCH="$candidate"
-                break
-            fi
-        done
+    # Check if we should skip scanning
+    if [ -f "manifest/no-scan-flag.txt" ]; then
+        echo -e "${GREEN}No files need scanning. Skipping scan.${NC}"
+        exit 0
     fi
 
-    # As a last resort, try the current branch's upstream
-    if [ -z "$BASE_BRANCH" ]; then
-        BASE_BRANCH=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null | sed 's#^.*/##')
-    fi
-
-    echo "Debug: Selected BASE_BRANCH=$BASE_BRANCH" >&2
-
-    # Compute a stable base ref
-    BASE_REF=""
-    if [ -n "$BASE_BRANCH" ]; then
-        # Try origin/branch first
-        if git rev-parse --verify "origin/$BASE_BRANCH" > /dev/null 2>&1; then
-            MERGE_BASE=$(git merge-base HEAD "origin/$BASE_BRANCH" 2>/dev/null)
-            if [ -n "$MERGE_BASE" ]; then
-                BASE_REF="$MERGE_BASE"
-                echo "Debug: Using merge-base $MERGE_BASE from origin/$BASE_BRANCH" >&2
-            fi
-        fi
-
-        # If origin/branch doesn't work, try just the branch name
-        if [ -z "$BASE_REF" ] && git rev-parse --verify "$BASE_BRANCH" > /dev/null 2>&1; then
-            MERGE_BASE=$(git merge-base HEAD "$BASE_BRANCH" 2>/dev/null)
-            if [ -n "$MERGE_BASE" ]; then
-                BASE_REF="$MERGE_BASE"
-                echo "Debug: Using merge-base $MERGE_BASE from $BASE_BRANCH" >&2
-            fi
-        fi
-    fi
-
-    # If merge-base not available, fall back to upstream ref
-    if [ -z "$BASE_REF" ]; then
-        UPSTREAM_REF=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null)
-        if [ -n "$UPSTREAM_REF" ]; then
-            BASE_REF="$UPSTREAM_REF"
-            echo "Debug: Using upstream ref $UPSTREAM_REF" >&2
-        fi
-    fi
-
-    echo "Debug: Final BASE_REF=$BASE_REF" >&2
-
-    # Compute changed files using the best available base
-    if [ -n "$BASE_REF" ] && [ "$BASE_REF" != "origin/" ] && [ "$BASE_REF" != "" ]; then
-        echo "Debug: Attempting git diff $BASE_REF...HEAD" >&2
-        ALL_CHANGED_FILES=$(git diff --name-only "$BASE_REF"...HEAD 2>/dev/null | tr '\n' ' ')
-        CHANGED_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
-        if [ -n "$CHANGED_FILES" ]; then
-            echo "Files to scan: $CHANGED_FILES" >&2
-        else
-            if [ -n "$ALL_CHANGED_FILES" ]; then
-                echo "Changed files are non-Salesforce (skipping scan): $ALL_CHANGED_FILES" >&2
-            else
-                echo "No files changed since base." >&2
-            fi
-        fi
-    fi
-
-    # Fallback to last commit if still empty
-    if [ -z "$CHANGED_FILES" ]; then
-        echo "Debug: Falling back to HEAD~1 HEAD diff" >&2
-        ALL_CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | tr '\n' ' ')
-        CHANGED_FILES=$(echo "$ALL_CHANGED_FILES" | tr ' ' '\n' | grep -E '\\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
-        if [ -n "$CHANGED_FILES" ]; then
-            echo "Files to scan (HEAD~1..HEAD): $CHANGED_FILES" >&2
-        else
-            if [ -n "$ALL_CHANGED_FILES" ]; then
-                echo "Changed files are non-Salesforce in HEAD~1..HEAD (skipping scan): $ALL_CHANGED_FILES" >&2
-            else
-                echo "No files changed in HEAD~1..HEAD." >&2
-            fi
-        fi
+    # Check if we have the changed files list from diffGenerator.sh
+    if [ -f "manifest/changed-files-scan.txt" ]; then
+        CHANGED_FILES=$(cat "manifest/changed-files-scan.txt")
+    else
+        log_error "Changed files list not found. Make sure diffGenerator.sh runs before codeScanner.sh"
+        exit 1
     fi
 fi
 
@@ -181,7 +108,8 @@ if [ -z "$CHANGED_FILES" ]; then
 fi
 
 echo -e "${BLUE}🔍 Running Salesforce Code Scanner on changed files:${NC}"
-echo "$CHANGED_FILES"
+CHANGED_FILES_LINES=$(echo "$CHANGED_FILES" | tr ' ' '\n' | sed '/^$/d')
+echo -e "${BLUE}${CHANGED_FILES_LINES}${NC}"
 
 # Check if the sfdx-scanner plugin is installed
 if ! sf plugins inspect @salesforce/sfdx-scanner > /dev/null 2>&1; then

@@ -151,50 +151,6 @@
     align-items: center;
 }
 
-/* Preview Modal Styles */
-.preview-section {
-    border-bottom: 1px solid #dddbda;
-    padding-bottom: 1rem;
-}
-
-.preview-section:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-}
-
-.task-info-grid,
-.sms-info-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-}
-
-.task-info-item,
-.sms-info-item {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-}
-
-.task-info-item strong,
-.sms-info-item strong {
-    font-weight: 600;
-    color: #16325c;
-    font-size: 0.875rem;
-}
-
-.task-description,
-.sms-message {
-    border-top: 1px solid #dddbda;
-    padding-top: 1rem;
-}
-
-.task-description strong,
-.sms-message strong {
-    font-weight: 600;
-    color: #16325c;
-    font-size: 0.875rem;
-}
 
 /* Dropdown styles */
 .dropdown-trigger {
@@ -299,26 +255,6 @@
     color: transparent !important;
 }
 
-/* Email Preview Modal Styles */
-.email-preview {
-    max-height: 60vh;
-    overflow-y: auto;
-}
-
-.email-subject {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #16325c;
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid #dddbda;
-}
-
-.email-body {
-    line-height: 1.6;
-    color: #16325c;
-}
-
 /* Smooth Modal Animations */
 .slds-modal {
     position: fixed;
@@ -417,21 +353,6 @@
     background-color: rgba(255, 255, 255, 0.1);
 }
 
-/* Email preview content animation */
-.email-preview {
-    animation: fadeInUp 0.4s ease-out;
-}
-
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
 
 /* Ensure modal doesn't affect page layout */
 .slds-modal {

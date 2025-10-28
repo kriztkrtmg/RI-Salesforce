@@ -122,12 +122,9 @@ public with sharing class RI_CommunicationAutomationUtils {
             if (String.isNotBlank(numberStr)) {
                 Integer days = Integer.valueOf(numberStr);
                 Date calculatedDate = Date.today().addDays(days);
+                String formattedDate = formatDateToISO(calculatedDate);
 
-                String year = String.valueOf(calculatedDate.year());
-                String month = String.valueOf(calculatedDate.month()).leftPad(2, '0');
-                String day = String.valueOf(calculatedDate.day()).leftPad(2, '0');
-
-                whereClause = whereClause.replace('TODAY_PLUS_' + numberStr, year + '-' + month + '-' + day);
+                whereClause = whereClause.replace('TODAY_PLUS_' + numberStr, formattedDate);
             }
         }
         return whereClause;
@@ -147,11 +144,9 @@ public with sharing class RI_CommunicationAutomationUtils {
             if (String.isNotBlank(numberStr)) {
                 Integer days = Integer.valueOf(numberStr);
                 Date calculatedDate = Date.today().addDays(days);
-                String year = String.valueOf(calculatedDate.year());
-                String month = String.valueOf(calculatedDate.month()).leftPad(2, '0');
-                String day = String.valueOf(calculatedDate.day()).leftPad(2, '0');
+                String formattedDate = formatDateToISO(calculatedDate);
 
-                whereClause = whereClause.replace('TODAY +' + numberStr, year + '-' + month + '-' + day);
+                whereClause = whereClause.replace('TODAY +' + numberStr, formattedDate);
             }
         }
         return whereClause;
@@ -171,14 +166,24 @@ public with sharing class RI_CommunicationAutomationUtils {
             if (String.isNotBlank(numberStr)) {
                 Integer days = Integer.valueOf(numberStr);
                 Date calculatedDate = Date.today().addDays(-days); // Subtract days
-                String year = String.valueOf(calculatedDate.year());
-                String month = String.valueOf(calculatedDate.month()).leftPad(2, '0');
-                String day = String.valueOf(calculatedDate.day()).leftPad(2, '0');
+                String formattedDate = formatDateToISO(calculatedDate);
 
-                whereClause = whereClause.replace('TODAY -' + numberStr, year + '-' + month + '-' + day);
+                whereClause = whereClause.replace('TODAY -' + numberStr, formattedDate);
             }
         }
         return whereClause;
+    }
+
+    /**
+     * @description Formats a date to ISO format (yyyy-MM-dd)
+     * @param dateValue The date to format
+     * @return String The formatted date string
+     */
+    private static String formatDateToISO(Date dateValue) {
+        String year = String.valueOf(dateValue.year());
+        String month = String.valueOf(dateValue.month()).leftPad(2, '0');
+        String day = String.valueOf(dateValue.day()).leftPad(2, '0');
+        return year + '-' + month + '-' + day;
     }
 
     /**

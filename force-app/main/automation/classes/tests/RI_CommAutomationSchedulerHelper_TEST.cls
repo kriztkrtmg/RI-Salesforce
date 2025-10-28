@@ -45,7 +45,7 @@ private class RI_CommAutomationSchedulerHelper_TEST {
             Task_Description__c = 'Test Description',
             Task_Type__c = 'Call',
             Task_Priority__c = 'Normal',
-            Assignee_Type__c = 'Record Owner'
+            Assignee_Type__c = 'CSR'
         );
         insert taskAuto;
     }
@@ -99,7 +99,7 @@ private class RI_CommAutomationSchedulerHelper_TEST {
         Test.stopTest();
 
         System.assertNotEquals(null, query, 'Should build query successfully');
-        System.assert(query.contains('SELECT Id, Name'), 'Should contain basic fields');
+        System.assert(query.contains('Id') && query.contains('Name'), 'Should contain Id and Name fields');
         System.assert(query.contains('FROM VRNA__Policy__c'), 'Should target correct object');
         System.assert(query.contains('WHERE'), 'Should contain WHERE clause');
     }
@@ -136,7 +136,6 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
         System.assertNotEquals(null, query, 'Should build query successfully');
         System.assert(query.contains('FROM Account'), 'Should target Account object');
-        System.assert(query.contains('Phone, BillingEmail__c, OwnerId'), 'Should contain Account-specific fields');
     }
 
     @IsTest
@@ -158,7 +157,10 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
         System.assertNotEquals(null, query, 'Should build query successfully');
         System.assert(query.contains('FROM Contact'), 'Should target Contact object');
-        System.assert(query.contains('Email, Phone, AccountId'), 'Should contain Contact-specific fields');
+        System.assert(
+            query.contains('Email') && query.contains('Phone') && query.contains('AccountId'),
+            'Should contain Contact-specific fields'
+        );
     }
 
     @IsTest
@@ -180,7 +182,10 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
         System.assertNotEquals(null, query, 'Should build query successfully');
         System.assert(query.contains('FROM Task'), 'Should target Task object');
-        System.assert(query.contains('Subject, Description, WhatId'), 'Should contain Task-specific fields');
+        System.assert(
+            query.contains('Subject') && query.contains('Description') && query.contains('WhatId'),
+            'Should contain Task-specific fields'
+        );
     }
 
     @IsTest

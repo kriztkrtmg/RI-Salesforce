@@ -13,6 +13,7 @@ public without sharing class RI_AccountSelector {
         'VRNA__First_Name__c',
         'VRNA__Last_Name__c',
         'VRNA__Email__c',
+        'VRNA__Birthdate__c',
         'Inbound_Lead_Form__c',
         'Phone',
         'OwnerId',

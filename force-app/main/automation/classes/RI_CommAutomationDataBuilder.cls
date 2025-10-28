@@ -16,6 +16,25 @@ public with sharing class RI_CommAutomationDataBuilder {
         Set<Id> accountManagerIds = new Set<Id>();
         Set<Id> accountIds = new Set<Id>();
         Set<Id> csrIds = new Set<Id>();
+        Set<Id> emailTemplateIds = new Set<Id>();
+
+        // Collect email template IDs from automation
+        Logger.info('Collecting email template IDs from automation');
+        if (automation.Email_Automations__r != null) {
+            Logger.info('Found ' + automation.Email_Automations__r.size() + ' email automations');
+            for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
+                if (emailAuto.Email_Template__c != null) {
+                    emailTemplateIds.add(emailAuto.Email_Template__c);
+                    Logger.info('Added email template ID: ' + emailAuto.Email_Template__c);
+                } else {
+                    Logger.warn('Email automation has null template ID');
+                }
+            }
+        } else {
+            Logger.info('No email automations found in automation');
+        }
+
+        Logger.info('Total email template IDs collected: ' + emailTemplateIds.size() + ' - ' + emailTemplateIds);
 
         for (sObject targetRecord : scope) {
             switch on automation.Target_Object__c {
@@ -28,7 +47,7 @@ public with sharing class RI_CommAutomationDataBuilder {
             }
         }
 
-        return new BulkDataIds(producerIds, accountManagerIds, accountIds, csrIds);
+        return new BulkDataIds(producerIds, accountManagerIds, accountIds, csrIds, emailTemplateIds);
     }
 
     /**
@@ -75,19 +94,15 @@ public with sharing class RI_CommAutomationDataBuilder {
         Set<Id> accountIds,
         Set<Id> csrIds
     ) {
-        if (targetRecord.getSObjects('VRNA__Policies__r') != null) {
-            for (sObject policy : targetRecord.getSObjects('VRNA__Policies__r')) {
-                if (policy.get('VRNA__Primary_Producer__c') != null) {
-                    producerIds.add((Id) policy.get('VRNA__Primary_Producer__c'));
-                }
-                if (policy.get('VRNA__Account_Manager__c') != null) {
-                    accountManagerIds.add((Id) policy.get('VRNA__Account_Manager__c'));
-                }
-                if (policy.get('Customer_Service_Representative__c') != null) {
-                    csrIds.add((Id) policy.get('Customer_Service_Representative__c'));
-                }
-            }
+        // For Account records, collect IDs directly from Account fields
+        if (targetRecord.get('VRNA__Primary_Producer__c') != null) {
+            producerIds.add((Id) targetRecord.get('VRNA__Primary_Producer__c'));
         }
+        if (targetRecord.get('VRNA__Account_Manager__c') != null) {
+            accountManagerIds.add((Id) targetRecord.get('VRNA__Account_Manager__c'));
+        }
+        // Note: Account records don't have CSR field
+
         accountIds.add(targetRecord.Id);
     }
 
@@ -115,63 +130,6 @@ public with sharing class RI_CommAutomationDataBuilder {
     }
 
     /**
-     * @description Builds producer user map
-     * @param producerIds Set of producer user IDs
-     * @return Map<Id, User> Map of producer user IDs to User records
-     */
-    public static Map<Id, User> buildProducerUserMap(Set<Id> producerIds) {
-        if (producerIds.isEmpty() || !Schema.sObjectType.User.isAccessible()) {
-            return new Map<Id, User>();
-        }
-
-        return new Map<Id, User>(
-            [
-                SELECT Id, Email
-                FROM User
-                WHERE Id IN :producerIds AND Email != NULL
-            ]
-        );
-    }
-
-    /**
-     * @description Builds account manager user map
-     * @param accountManagerIds Set of account manager user IDs
-     * @return Map<Id, User> Map of account manager user IDs to User records
-     */
-    public static Map<Id, User> buildAccountManagerUserMap(Set<Id> accountManagerIds) {
-        if (accountManagerIds.isEmpty() || !Schema.sObjectType.User.isAccessible()) {
-            return new Map<Id, User>();
-        }
-
-        return new Map<Id, User>(
-            [
-                SELECT Id, Email
-                FROM User
-                WHERE Id IN :accountManagerIds AND Email != NULL
-            ]
-        );
-    }
-
-    /**
-     * @description Builds CSR user map
-     * @param csrIds Set of CSR user IDs
-     * @return Map<Id, User> Map of CSR user IDs to User records
-     */
-    public static Map<Id, User> buildCSRUserMap(Set<Id> csrIds) {
-        if (csrIds.isEmpty() || !Schema.sObjectType.User.isAccessible()) {
-            return new Map<Id, User>();
-        }
-
-        return new Map<Id, User>(
-            [
-                SELECT Id, Email
-                FROM User
-                WHERE Id IN :csrIds AND Email != NULL
-            ]
-        );
-    }
-
-    /**
      * @description Builds account contacts map
      * @param accountIds Set of account IDs
      * @return Map<Id, List<Contact>> Map of account IDs to their contacts
@@ -183,12 +141,19 @@ public with sharing class RI_CommAutomationDataBuilder {
             return accountContactsMap;
         }
 
-        List<Contact> allContacts = [
-            SELECT Id, AccountId, Email
-            FROM Contact
-            WHERE AccountId IN :accountIds AND Email != NULL
-            ORDER BY AccountId, CreatedDate ASC
-        ];
+        String fieldList = buildDynamicFieldList('Contact');
+        // Ensure AccountId is always included for the query logic
+        if (!fieldList.contains('AccountId')) {
+            fieldList += ', AccountId';
+        }
+        String query =
+            'SELECT ' +
+            String.escapeSingleQuotes(fieldList) +
+            ' FROM Contact WHERE AccountId IN :accountIds AND Email != NULL ORDER BY AccountId, CreatedDate ASC';
+
+        Logger.info('buildAccountContactsMap: Executing query: ' + query);
+
+        List<Contact> allContacts = Database.query(query);
 
         for (Contact contact : allContacts) {
             if (!accountContactsMap.containsKey(contact.AccountId)) {
@@ -198,6 +163,67 @@ public with sharing class RI_CommAutomationDataBuilder {
         }
 
         return accountContactsMap;
+    }
+
+    /**
+     * @description Builds email template map
+     * @param emailTemplateIds Set of email template IDs
+     * @return Map<Id, EmailTemplate> Map of email template IDs to EmailTemplate records
+     */
+    public static Map<Id, EmailTemplate> buildEmailTemplateMap(Set<Id> emailTemplateIds) {
+        Map<Id, EmailTemplate> emailTemplateMap = new Map<Id, EmailTemplate>();
+
+        Logger.info(
+            'Building email template map for ' + emailTemplateIds.size() + ' template IDs: ' + emailTemplateIds
+        );
+
+        if (emailTemplateIds.isEmpty() || !Schema.sObjectType.EmailTemplate.isAccessible()) {
+            Logger.info('Email template IDs is empty or not accessible, returning empty map');
+            return emailTemplateMap;
+        }
+
+        List<EmailTemplate> emailTemplates = [
+            SELECT Id, Subject, HtmlValue, Body, Name, Markup, TemplateType
+            FROM EmailTemplate
+            WHERE Id IN :emailTemplateIds
+            WITH SECURITY_ENFORCED
+        ];
+
+        Logger.info('Retrieved ' + emailTemplates.size() + ' email templates from database');
+        for (EmailTemplate template : emailTemplates) {
+            Logger.info(
+                'Template: ' + template.Name + ' (ID: ' + template.Id + ', Type: ' + template.TemplateType + ')'
+            );
+        }
+
+        emailTemplateMap = new Map<Id, EmailTemplate>(emailTemplates);
+        Logger.info('Created email template map with ' + emailTemplateMap.size() + ' templates');
+
+        return emailTemplateMap;
+    }
+
+    /**
+     * @description Builds recipient records map for email automations
+     * @param scope The list of target records
+     * @param automation The automation configuration
+     * @param accountContactsMap Map of account IDs to their contacts
+     * @return Map<String, Object> Map containing recipientContact and recipientUser records
+     */
+    public static Map<String, Object> buildRecipientRecordsMap(
+        List<sObject> scope,
+        Communication_Automation__c automation,
+        Map<Id, List<Contact>> accountContactsMap
+    ) {
+        return RI_CommAutomationRecipientBuilder.buildRecipientRecordsMap(scope, automation, accountContactsMap);
+    }
+
+    /**
+     * @description Dynamically builds a comma-separated list of all accessible fields for an object
+     * @param objectName The API name of the object (e.g., 'User', 'Contact', 'VRNA__Policy__c')
+     * @return String Comma-separated list of field names
+     */
+    public static String buildDynamicFieldList(String objectName) {
+        return RI_CommAutomationFieldBuilder.buildDynamicFieldList(objectName);
     }
 
     /**
@@ -213,6 +239,8 @@ public with sharing class RI_CommAutomationDataBuilder {
         public Set<Id> accountIds;
         /** @description Set of CSR IDs */
         public Set<Id> csrIds;
+        /** @description Set of email template IDs */
+        public Set<Id> emailTemplateIds;
 
         /**
          * @description Constructor for BulkDataIds
@@ -220,12 +248,20 @@ public with sharing class RI_CommAutomationDataBuilder {
          * @param accountManagerIds Set of account manager IDs
          * @param accountIds Set of account IDs
          * @param csrIds Set of CSR IDs
+         * @param emailTemplateIds Set of email template IDs
          */
-        public BulkDataIds(Set<Id> producerIds, Set<Id> accountManagerIds, Set<Id> accountIds, Set<Id> csrIds) {
+        public BulkDataIds(
+            Set<Id> producerIds,
+            Set<Id> accountManagerIds,
+            Set<Id> accountIds,
+            Set<Id> csrIds,
+            Set<Id> emailTemplateIds
+        ) {
             this.producerIds = producerIds;
             this.accountManagerIds = accountManagerIds;
             this.accountIds = accountIds;
             this.csrIds = csrIds;
+            this.emailTemplateIds = emailTemplateIds;
         }
     }
 }
