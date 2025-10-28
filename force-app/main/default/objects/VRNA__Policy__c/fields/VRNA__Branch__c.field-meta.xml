@@ -38,6 +38,11 @@
                 <label>Bellwether Risk Management, LLC</label>
             </value>
             <value>
+                <fullName>Blue Anchor Ventures LLC</fullName>
+                <default>false</default>
+                <label>Blue Anchor Ventures LLC</label>
+            </value>
+            <value>
                 <fullName>Bonham &amp; Associates LLC</fullName>
                 <default>false</default>
                 <label>Bonham &amp; Associates LLC</label>
@@ -46,6 +51,11 @@
                 <fullName>Charleston</fullName>
                 <default>false</default>
                 <label>Charleston</label>
+            </value>
+            <value>
+                <fullName>Chowdhury Coverage Services LLC</fullName>
+                <default>false</default>
+                <label>Chowdhury Coverage Services LLC</label>
             </value>
             <value>
                 <fullName>Durbin Creek Insurance</fullName>
@@ -86,6 +96,11 @@
                 <fullName>Hello Insurance LLC</fullName>
                 <default>false</default>
                 <label>Hello Insurance LLC</label>
+            </value>
+            <value>
+                <fullName>HIG Advisors LLC</fullName>
+                <default>false</default>
+                <label>HIG Advisors LLC</label>
             </value>
             <value>
                 <fullName>HIG Insurance</fullName>
@@ -286,6 +301,14 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Blue Anchor Ventures LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Chowdhury Coverage Services LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Galaxy Quote LLC</valueName>
         </valueSettings>
         <valueSettings>
@@ -295,6 +318,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Hello Insurance LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>HIG Advisors LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
