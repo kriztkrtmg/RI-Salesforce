@@ -8,6 +8,7 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 export default class RenewalPipelineTable extends LightningElement {
@@ -47,24 +48,29 @@ export default class RenewalPipelineTable extends LightningElement {
                 { label: 'Review Renewal', eventName: 'renewalpreparation' },
                 { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Policy Review': [
                 { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
                 { label: 'Add a Proposal', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Non-Renewed': [
@@ -74,7 +80,7 @@ export default class RenewalPipelineTable extends LightningElement {
     }
 
     get defaultActions() {
-        return [{ label: 'No Actions Available', eventName: 'noaction', disabled: true }];
+        return [{ label: 'Send Portal Link', eventName: 'sendportallink' }];
     }
 
     get columns() {
@@ -274,6 +280,9 @@ export default class RenewalPipelineTable extends LightningElement {
             case 'renew':
                 this.handleOpenRenewModal();
                 break;
+            case 'sendportallink':
+                this.handleSendPortalLink();
+                break;
             case 'productofferings':
                 this.handleOpenProductOfferingsModal();
                 break;
@@ -407,6 +416,49 @@ export default class RenewalPipelineTable extends LightningElement {
                 (error?.message || error?.body?.message || 'unknown error'),
                 'error'
             );
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    async handleSendPortalLink() {
+        this.loading = true;
+        try {
+            // Call the Apex method to send portal link for the single policy
+            const result = await sendPortalLinks({ policyIds: [this.rowId] });            
+            // Show toast based on result
+            if (result.success) {
+                this.showToast(
+                    'Success',
+                    `Portal link sent successfully.`,
+                    'success'
+                );
+            } else {
+                this.showToast(
+                    'Error',
+                    result.policyResults[0].reason || 'Failed to send portal link',
+                    'error'
+                );
+            }
+            
+            // Log interaction
+            logInteraction({ 
+                actionName: 'Send Portal Link Button', 
+                apiPath: 'Renewal_Pipeline', 
+                description: 'Send Portal Link button clicked on the renewal pipeline table.', 
+                policyId: this.rowId 
+            });
+            
+            // Refresh the table to show updated data
+            this.refreshTable();
+            
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error sending portal link: ' + (error?.body?.message || error?.message || 'Unknown error'),
+                'error'
+            );
+            console.error('Error sending portal link:', error);
         } finally {
             this.loading = false;
         }
