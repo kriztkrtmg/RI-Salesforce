@@ -1,5 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import getVRNABaseURL from '@salesforce/apex/RI_VehicleAPIService.getVRNABaseURL';
 
 const VIN_LENGTH = 17;
 const DEFAULT_DELAY = 200;
@@ -16,11 +17,9 @@ export default class Ri_VehicleDetails extends LightningElement {
     @track vehicleModels = [];
     @track vehicleBodies = [];
     @track isLoading = false;
+    @track baseUrl = '';
 
     vehicleCounter = 0;
-    
-    // VRNA API Base URL - using QA environment
-    baseUrl = 'https://qa.api.vrna.renegadeinsurance.com';
     
     // Vehicle entry method options
     vehicleEntryMethodOptions = [
@@ -28,9 +27,20 @@ export default class Ri_VehicleDetails extends LightningElement {
         { label: 'VIN', value: 'vin' }
     ];
 
-    connectedCallback() {
+    async connectedCallback() {
+        await this.loadBaseURL();
         this.addVehicle();
         this.loadVehicleYears();
+    }
+
+    async loadBaseURL() {
+        try {
+            this.baseUrl = await getVRNABaseURL();
+        } catch (error) {
+            console.error('Error loading base URL:', error);
+            // Fallback to QA URL if service fails
+            this.baseUrl = 'https://qa.api.vrna.renegadeinsurance.com';
+        }
     }
 
     async loadVehicleYears() {

@@ -218,6 +218,15 @@ public with sharing class RI_VehicleAPIService {
     }
 
     /**
+     * @description Get the base URL from custom settings (public method for LWC)
+     * @return String The base URL for VRNA API
+     */
+    @AuraEnabled(cacheable=true)
+    public static String getVRNABaseURL() {
+        return getBaseUrl();
+    }
+
+    /**
      * @description Get the base URL from custom settings
      * @return String The base URL for VRNA API
      */
