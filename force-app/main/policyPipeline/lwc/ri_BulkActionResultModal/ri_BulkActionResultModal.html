@@ -40,7 +40,7 @@
                                     <div class="account-name">{policy.accountName}</div>
                                 </div>
                                 <div class="policy-status">
-                                    <lightning-icon icon-name={policy.statusIcon} size="x-small" class="status-icon"></lightning-icon>
+                                    <lightning-icon icon-name={policy.statusIcon} size="x-small" class={policy.iconClass}></lightning-icon>
                                     <span class="status-text">{policy.statusText}</span>
                                 </div>
                                 <template if:true={policy.errorMessage}>

@@ -46,7 +46,8 @@ export default class Ri_BulkActionResultModal extends LightningElement {
             ...policy,
             resultClass: policy.success ? 'success' : 'error',
             statusIcon: policy.success ? 'utility:success' : 'utility:error',
-            statusText: policy.success ? 'Success' : 'Failed'
+            statusText: policy.success ? 'Success' : 'Failed',
+            iconClass: policy.success ? 'status-icon success-icon' : 'status-icon error-icon'
         }));
     }
     

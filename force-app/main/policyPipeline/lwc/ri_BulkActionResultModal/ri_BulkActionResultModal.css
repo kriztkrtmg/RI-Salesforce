@@ -143,8 +143,23 @@
     --slds-c-icon-color-foreground-default: #4bca81;
 }
 
-.policy-result-item.error .status-icon {
-    --slds-c-icon-color-foreground-default: #ea001e;
+.success-icon {
+    --slds-c-icon-color-foreground-default: #4bca81 !important;
+    --slds-c-icon-color-foreground: #4bca81 !important;
+}
+
+.error-icon {
+    --slds-c-icon-color-foreground-default: #ea001e !important;
+    --slds-c-icon-color-foreground: #ea001e !important;
+}
+
+/* Direct SVG override for error icons */
+.error-icon svg {
+    fill: #ea001e !important;
+}
+
+.success-icon svg {
+    fill: #4bca81 !important;
 }
 
 .status-text {

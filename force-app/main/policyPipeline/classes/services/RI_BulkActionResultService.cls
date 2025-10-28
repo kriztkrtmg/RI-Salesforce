@@ -118,19 +118,39 @@ public without sharing class RI_BulkActionResultService {
     }
 
     /**
-     * @description Processes email sending for all accounts
+     * @description Processes email sending for all policies
      * @param context ProcessingContext containing all necessary data
      */
     public static void processEmailSending(ProcessingContext context) {
-        for (Account acc : context.emailData.updatedAccounts) {
-            for (VRNA__Policy__c policy : context.policyMap.values()) {
-                if (policy.VRNA__Account__c == acc.Id) {
-                    RI_PolicyResult policyResult = context.policyResults.get(policy.Id);
-                    processAccountEmail(acc, context, policyResult);
-                    break;
-                }
+        // Process each policy individually
+        for (VRNA__Policy__c policy : context.policyMap.values()) {
+            Account account = findAccountForPolicy(policy, context.emailData.updatedAccounts);
+            if (account != null) {
+                RI_PolicyResult policyResult = context.policyResults.get(policy.Id);
+                processAccountEmail(account, context, policyResult);
+            } else {
+                // Account not found in updated accounts (shouldn't happen, but handle gracefully)
+                RI_PolicyResult policyResult = context.policyResults.get(policy.Id);
+                policyResult.success = false;
+                policyResult.reason = 'Account not found for processing';
+                context.result.failed++;
             }
         }
+    }
+
+    /**
+     * @description Finds the account for a given policy
+     * @param policy Policy record
+     * @param updatedAccounts List of updated accounts
+     * @return Account record or null if not found
+     */
+    private static Account findAccountForPolicy(VRNA__Policy__c policy, List<Account> updatedAccounts) {
+        for (Account acc : updatedAccounts) {
+            if (acc.Id == policy.VRNA__Account__c) {
+                return acc;
+            }
+        }
+        return null;
     }
 
     /**
@@ -142,14 +162,26 @@ public without sharing class RI_BulkActionResultService {
     private static void processAccountEmail(Account acc, ProcessingContext context, RI_PolicyResult policyResult) {
         if (RI_PortalEmailService.shouldSendEmail(acc, context.emailData.accountToContactMap, context.emailData)) {
             try {
-                Contact receiver = context.emailData.accountToContactMap.get(acc.Id);
-                context.emailData.emailsToSend.add(
-                    RI_PortalEmailService.createEmailMessage(acc, receiver, context.emailData)
-                );
+                // Check if we've already processed this account for email sending
+                Boolean accountAlreadyProcessed = false;
+                for (Account processedAcc : context.emailData.accountsToUpdate) {
+                    if (processedAcc.Id == acc.Id) {
+                        accountAlreadyProcessed = true;
+                        break;
+                    }
+                }
 
-                acc.Is_Insured_App_Link_Sent__c = true;
-                context.emailData.accountsToUpdate.add(acc);
+                // Only send email if we haven't already processed this account
+                if (!accountAlreadyProcessed) {
+                    Contact receiver = context.emailData.accountToContactMap.get(acc.Id);
+                    context.emailData.emailsToSend.add(
+                        RI_PortalEmailService.createEmailMessage(acc, receiver, context.emailData)
+                    );
+                    acc.Is_Insured_App_Link_Sent__c = true;
+                    context.emailData.accountsToUpdate.add(acc);
+                }
 
+                // Always mark policy as successful if account has valid email
                 policyResult.success = true;
                 policyResult.reason = 'Portal link sent successfully';
                 context.result.successful++;
