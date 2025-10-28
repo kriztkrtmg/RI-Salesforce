@@ -401,8 +401,7 @@
                 class="slds-m-right_small"
             ></lightning-button>
         </template>
-        <lightning-button variant="brand" label={submitButtonLabel} onclick={submitForm}></lightning-button>
-        <lightning-button variant="brand" label="Save" onclick={submitForm} disabled={isLoading}></lightning-button>
+        <lightning-button variant="brand" label={submitButtonLabel} onclick={submitForm} disabled={isLoading}></lightning-button>
     </footer>
     <template if:true={isLoading}>
         <div class="ri-loader__overlay">
