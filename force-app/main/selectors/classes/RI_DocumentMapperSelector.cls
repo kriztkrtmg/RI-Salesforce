@@ -2,7 +2,7 @@
  * @description       : Selector class for querying `Document_Mapper__c` records.
  *                      Provides various methods to fetch records based on different criteria.
  * @author            : Ranjan
- * @last modified on  : 01-12-2025
+ * @last modified on  : 10-27-2025
  **/
 
 @SuppressWarnings('PMD.ApexSOQLInjection') // Suppresses warnings for dynamic SOQL (validated with safe practices).
@@ -25,7 +25,11 @@ public with sharing class RI_DocumentMapperSelector {
         'Is_Applicable_For_All_Types__c',
         'Corresponding_Field_API_Name__c',
         'Esign_Requested__c',
-        'Customer_Facing__c'
+        'Customer_Facing__c',
+        'Is_Required__c',
+        'Parent_Field_API_Name__c',
+        'Agent_Document_Label__c',
+        'Customer_Document_Label__c'
     };
 
     /**

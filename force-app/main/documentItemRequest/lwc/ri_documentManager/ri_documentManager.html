@@ -1,0 +1,186 @@
+<!--
+  @description       : Document Manager Component for Policy, Account, and Submission objects
+  @author            : Arijeet
+  @group             : Document Manager
+  @last modified on  : 10-28-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <lightning-card>
+        <div slot="title">
+            <lightning-icon icon-name="doctype:attachment" size="small" class="slds-m-right_x-small"></lightning-icon>
+            Related Documents ({totalDocumentsCount})
+        </div>
+
+        <div slot="actions">
+            <template if:true={showBackButton}>
+                <lightning-button
+                    label="Back"
+                    onclick={handleBackClick}
+                    class="slds-m-right_x-small">
+                </lightning-button>
+            </template>
+        </div>
+
+        <div class="slds-card__body slds-card__body_inner">
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading documents..."></lightning-spinner>
+            </template>
+
+            <!-- All Documents in Single Table -->
+            <template if:true={allDocumentTypes.length}>
+                <div class="document-section">
+                    <div class="document-table-container">
+                        <table class="document-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-select">
+                                        <span class="slds-assistive-text">Select</span>
+                                    </th>
+                                    <th class="col-type">Document Type</th>
+                                    <th class="col-status">Status</th>
+                                    <th class="col-last-action">Last Updated</th>
+                                    <th class="col-next-step">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={allDocumentTypes} for:item="doc">
+                                    <tr key={doc._tempId} class="document-row" data-customer-facing={doc.isCustomerFacing}>
+                                        <td class="checkbox-cell">
+                                            <template if:true={doc.isSelectable}>
+                                                <input
+                                                    type="checkbox"
+                                                    data-id={doc._tempId}
+                                                    checked={doc.isSelected}
+                                                    onchange={handleDocumentSelection}
+                                                />
+                                            </template>
+                                        </td>
+                                        <td class="document-name">
+                                            <template if:true={doc.isCustomerFacing}>
+                                                <lightning-icon
+                                                    icon-name="utility:info"
+                                                    size="x-small"
+                                                    variant="inverse"
+                                                    class="customer-facing-icon"
+                                                    title="This document should be requested from the customer">
+                                                </lightning-icon>
+                                            </template>
+                                            {doc.name}
+                                            <template if:true={doc.isRequired}>
+                                                <span class="required-indicator">*</span>
+                                            </template>
+                                        </td>
+                                        <td class="document-status">
+                                            <span class={doc.statusClass}>
+                                                {doc.statusText}
+                                            </span>
+                                        </td>
+                                        <td class="document-date">{doc.formattedDate}</td>
+                                        <td class="next-step-column">
+                                        <template if:true={doc.isUploaded}>
+                                            <div class="completed-actions">
+                                                <span
+                                                    class="slds-badge clickable-pill preview-pill"
+                                                    data-id={doc._tempId}
+                                                    onclick={handlePreviewDocument}>
+                                                    Preview
+                                                </span>
+                                                <span
+                                                    class="slds-badge clickable-pill delete-pill"
+                                                    data-id={doc._tempId}
+                                                    onclick={handleDeleteDocument}>
+                                                    Delete
+                                                </span>
+                                            </div>
+                                        </template>
+                                            <template if:true={doc.isRequested}>
+                                                <span class="slds-badge slds-badge_warning">
+                                                    Await Customer
+                                                </span>
+                                            </template>
+                                            <template if:true={doc.showActionButtons}>
+                                                <template if:true={doc.needsESign}>
+                                                    <c-ri-_-compliance-documents-e-sign
+                                                        record-id={recordId}
+                                                        object-api-name={objectApiName}
+                                                        document-type={doc.name}
+                                                        onesignrequested={handleESignRequested}>
+                                                        <span class="slds-badge clickable-pill esign-button-pill">
+                                                            Request for e-Sign
+                                                        </span>
+                                                    </c-ri-_-compliance-documents-e-sign>
+                                                </template>
+                                            <template if:true={doc.isCustomerFacing}>
+                                                <span
+                                                    class="slds-badge clickable-pill"
+                                                    data-id={doc._tempId}
+                                                    onclick={handleRequestDocument}>
+                                                    Request for Upload
+                                                </span>
+                                            </template>
+                                                <label class="slds-badge slds-badge_lightest clickable-upload-pill slds-m-left_none">
+                                                    <input
+                                                        type="file"
+                                                        hidden
+                                                        accept={fileAccept}
+                                                        onchange={handleFileChange}
+                                                        data-id={doc._tempId}
+                                                    />
+                                                    Upload
+                                                </label>
+                                            </template>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Footer Actions -->
+            <div class="slds-grid slds-grid_align-spread slds-m-top_medium">
+                <template if:true={canRequestDocuments}>
+                    <div class="slds-col">
+                        <lightning-button
+                            label="Request Selected Documents"
+                            variant="brand"
+                            onclick={handleRequestSelectedDocuments}
+>
+                        </lightning-button>
+                    </div>
+                </template>
+                <div class="slds-col slds-text-align_right">
+                    <lightning-button
+                        label="Upload Additional Documents"
+                        variant="brand"
+                        onclick={handleOpenUploadModal}>
+                    </lightning-button>
+                </div>
+            </div>
+        </div>
+    </lightning-card>
+
+    <template if:true={showUploadModal}>
+        <c-popup-modal
+            size="medium"
+            is-open={showUploadModal}
+            onclosemodal={handleCloseUploadModal}>
+            <div class="upload-modal">
+                <h2 class="modal-title">Upload New Document</h2>
+                <c-ri_document-uploader
+                    record-id={recordId}
+                    document-type="OTH"
+                    show-document-type={falseValue}
+                    show-upload-button="true"
+                    show-uploaded-documents={falseValue}
+                    show-error-and-ommission-toggle={falseValue}
+                    is-upload-required="true"
+                    onuploadsuccess={handleUploadSuccess}>
+                </c-ri_document-uploader>
+            </div>
+        </c-popup-modal>
+    </template>
+</template>
+

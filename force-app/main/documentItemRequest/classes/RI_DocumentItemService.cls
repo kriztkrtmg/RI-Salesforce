@@ -12,14 +12,26 @@ public with sharing class RI_DocumentItemService {
      * @description Wrapper class for document item creation request
      */
     public class DocumentItemRequest {
-        @AuraEnabled public Id mapperId;              // Optional - for audit trail
-        @AuraEnabled public String documentType;      // Required - document name
-        @AuraEnabled public String vdocsGenCode;      // Required - e.g., 'ACORD125', 'OTH'
-        @AuraEnabled public String description;       // Optional
-        @AuraEnabled public Boolean isInternal;       // Required
-        @AuraEnabled public Boolean needsESign;       // Required
-        @AuraEnabled public String parentFieldApiName; // Optional - field to update on parent
-        @AuraEnabled public Boolean isRequired;       // Required
+        /** @description Mapper ID - Optional - for audit trail */
+        @AuraEnabled public Id mapperId {get; set; }
+        /** @description Document Type - Required - document name */
+        @AuraEnabled public String documentType {get; set; }
+        /** @description VDocs Gen Code - Required - e.g., 'ACORD125', 'OTH' */
+        @AuraEnabled public String vdocsGenCode {get; set; }
+        /** @description Description - Optional */
+        @AuraEnabled public String description {get; set; }
+        /** @description Is Internal - Required */
+        @AuraEnabled public Boolean isInternal {get; set; }
+        /** @description Needs E-Sign - Required */
+        @AuraEnabled public Boolean needsESign {get; set; }
+        /** @description Parent Field API Name - Optional - field to update on parent */
+        @AuraEnabled public String parentFieldApiName {get; set; }
+        /** @description Agent Label - Optional - label shown to agents (defaults to documentType) */
+        @AuraEnabled public String agentLabel {get; set; }
+        /** @description Customer Label - Optional - label shown to customers */
+        @AuraEnabled public String customerLabel {get; set; }
+        /** @description Is Required - Required */
+        @AuraEnabled public Boolean isRequired {get; set; }
     }
 
     /**
@@ -43,8 +55,6 @@ public with sharing class RI_DocumentItemService {
         }
 
         try {
-            Logger.debug('@@Creating document items for parent: ' + parentId + ', type: ' + parentType);
-
             List<Document_Item__c> itemsToInsert = new List<Document_Item__c>();
 
             for (DocumentItemRequest req : requests) {
@@ -62,6 +72,8 @@ public with sharing class RI_DocumentItemService {
                 item.Needs_ESign__c = req.needsESign;
                 item.Is_Required__c = req.isRequired;
                 item.Parent_Field_API_Name__c = req.parentFieldApiName;
+                item.Agent_Document_Label__c = req.agentLabel;
+                item.Customer_Document_Label__c = req.customerLabel;
 
                 // Always set initial status to Pending to avoid validation rule issues
                 // Status will be updated to 'E-Sign Requested' or 'Requested' when actually processed
@@ -99,8 +111,9 @@ public with sharing class RI_DocumentItemService {
     public static List<DocumentItemRequest> createRequestsFromMappers(List<Id> mapperIds) {
         List<Document_Mapper__c> mappers = [
             SELECT Id, Document_Label__c, VDocs_GenCode__c, Description__c,
-                Customer_Facing__c, Esign_Requested__c,
-                Parent_Field_API_Name__c, Corresponding_Field_API_Name__c
+                Customer_Facing__c, Esign_Requested__c, Is_Required__c,
+                Parent_Field_API_Name__c, Corresponding_Field_API_Name__c,
+                Agent_Document_Label__c, Customer_Document_Label__c
             FROM Document_Mapper__c
             WHERE Id IN :mapperIds
         ];
@@ -113,10 +126,15 @@ public with sharing class RI_DocumentItemService {
             req.documentType = mapper.Document_Label__c;
             req.vdocsGenCode = mapper.VDocs_GenCode__c;
             req.description = mapper.Description__c;
-            req.isInternal = !mapper.Customer_Facing__c;
-            req.needsESign = mapper.Esign_Requested__c;
+            req.isInternal = mapper.Customer_Facing__c == true ? false : true;
+            req.needsESign = mapper.Esign_Requested__c == true ? true : false;
             req.parentFieldApiName = mapper.Parent_Field_API_Name__c;
-            req.isRequired = false; // Default - caller can override
+            // Use Agent_Document_Label__c if provided, otherwise fallback to Document_Label__c
+            req.agentLabel = String.isNotBlank(mapper.Agent_Document_Label__c)
+                ? mapper.Agent_Document_Label__c
+                : mapper.Document_Label__c;
+            req.customerLabel = mapper.Customer_Document_Label__c;
+            req.isRequired = mapper.Is_Required__c;
 
             requests.add(req);
         }
@@ -125,54 +143,33 @@ public with sharing class RI_DocumentItemService {
     }
 
     /**
-     * @description Update Document_Item__c status when file is uploaded
-     * @param itemId ID of the Document_Item__c record
+     * @description Mark document as uploaded (convenience wrapper)
+     * @param itemId Document_Item__c ID
      * @param vdocsDocId VDocs document ID
-     * @param fileName Name of the uploaded file
+     * @param fileName Uploaded file name
      * @return Updated Document_Item__c record
      */
     @AuraEnabled
-    public static Document_Item__c markAsUploaded(
-        Id itemId,
-        String vdocsDocId,
-        String fileName
-    ) {
-        if (!Schema.sObjectType.Document_Item__c.isUpdateable()) {
-            Logger.debug('Insufficient permissions to update Document Item record: ' + itemId);
-            Logger.saveLog();
-            throw new AuraHandledException('Insufficient permissions to update Document Item record: ' + itemId);
-        }
-        try {
-            Logger.debug('@@Marking document item as uploaded: ' + itemId);
+    public static Document_Item__c markAsUploaded(Id itemId, String vdocsDocId, String fileName) {
+        return updateDocumentStatus(itemId, 'Uploaded', vdocsDocId, fileName, null);
+    }
 
-            Document_Item__c item = [
-                SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
-                       Parent_Field_API_Name__c
-                FROM Document_Item__c
-                WHERE Id = :itemId
-                LIMIT 1
-            ];
+    /**
+     * @description Mark document as requested from customer (convenience wrapper)
+     * @param itemId ID of the Document_Item__c record
+     */
+    @AuraEnabled
+    public static void markAsRequested(Id itemId) {
+        updateDocumentStatus(itemId, 'Requested', null, null, null);
+    }
 
-            item.Status__c = 'Uploaded';
-            item.VDocs_Document_ID__c = vdocsDocId;
-            item.Uploaded_File_Name__c = fileName;
-            item.Upload_Date__c = DateTime.now();
-            item.Completed_Date__c = DateTime.now();
-
-            update item;
-
-            // Update parent record field if specified
-            updateParentRecordField(item);
-
-            Logger.debug('@@Document item marked as uploaded');
-            return item;
-
-        } catch (Exception e) {
-            Logger.error('@@Error marking document as uploaded: ' + e.getMessage());
-            throw new AuraHandledException('Failed to update document status: ' + e.getMessage());
-        } finally {
-            Logger.saveLog();
-        }
+    /**
+     * @description Mark document as cancelled (convenience wrapper)
+     * @param itemId ID of the Document_Item__c record
+     */
+    @AuraEnabled
+    public static void markAsCancelled(Id itemId) {
+        updateDocumentStatus(itemId, 'Cancelled', null, null, null);
     }
 
     /**
@@ -209,6 +206,7 @@ public with sharing class RI_DocumentItemService {
 
             // For 'Sent' status, query by itemId, otherwise by submission ID
             if (status == 'Sent' && itemId != null) {
+                Logger.debug('@@Querying document item by ID: ' + itemId);
                 items = [
                     SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
                            Parent_Field_API_Name__c, ESign_Submission_ID__c
@@ -217,6 +215,7 @@ public with sharing class RI_DocumentItemService {
                     LIMIT 1
                 ];
             } else {
+                Logger.debug('@@Querying document item by submission ID: ' + eSignSubmissionId);
                 items = [
                     SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
                            Parent_Field_API_Name__c
@@ -253,6 +252,73 @@ public with sharing class RI_DocumentItemService {
 
         } catch (Exception e) {
             Logger.error('@@Error updating e-sign status: ' + e.getMessage());
+            Logger.error('@@Stack trace: ' + e.getStackTraceString());
+        } finally {
+            Logger.saveLog();
+        }
+    }
+
+    /**
+     * @description Update document status with appropriate timestamps and fields
+     * @param itemId ID of the Document_Item__c record
+     * @param status New status to set
+     * @param vdocsDocId Optional VDocs document ID (for Uploaded status)
+     * @param fileName Optional uploaded file name (for Uploaded status)
+     * @param eSignSubmissionId Optional e-sign submission ID (for E-Sign Requested status)
+     * @return Updated Document_Item__c record (or null for simple status updates)
+     */
+    @AuraEnabled
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static Document_Item__c updateDocumentStatus(
+        Id itemId,
+        String status,
+        String vdocsDocId,
+        String fileName,
+        String eSignSubmissionId
+    ) {
+        try {
+            Logger.debug('Updating document status to: ' + status);
+
+            Document_Item__c item = [
+                SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
+                       Parent_Field_API_Name__c
+                FROM Document_Item__c
+                WHERE Id = :itemId
+                LIMIT 1
+            ];
+
+            item.Status__c = status;
+
+            // Set appropriate fields based on status
+            switch on status {
+                when 'Requested' {
+                    item.Request_Date__c = DateTime.now();
+                    item.Requested_By__c = UserInfo.getUserId();
+                }
+                when 'Uploaded' {
+                    item.VDocs_Document_ID__c = vdocsDocId;
+                    item.Uploaded_File_Name__c = fileName;
+                    item.Upload_Date__c = DateTime.now();
+                    item.Completed_Date__c = DateTime.now();
+                }
+                when 'Cancelled' {
+                    item.Cancelled_Date__c = DateTime.now();
+                    item.Cancelled_By__c = UserInfo.getUserId();
+                }
+            }
+
+            update item;
+
+            // Update parent record field for completion statuses
+            if (status == 'Uploaded' || status == 'E-Sign Completed') {
+                updateParentRecordField(item);
+            }
+
+            return item;
+
+        } catch (Exception e) {
+            Logger.error('Error updating document status: ' + e.getMessage());
+            throw new AuraHandledException('Failed to update document status: ' + e.getMessage());
         } finally {
             Logger.saveLog();
         }
@@ -289,6 +355,7 @@ public with sharing class RI_DocumentItemService {
 
         } catch (Exception e) {
             Logger.error('@@Error getting document items: ' + e.getMessage());
+            Logger.error('@@Stack trace: ' + e.getStackTraceString());
             throw new AuraHandledException('Failed to get document items: ' + e.getMessage());
         } finally {
             Logger.saveLog();
@@ -330,6 +397,7 @@ public with sharing class RI_DocumentItemService {
 
         } catch (Exception e) {
             Logger.error('@@Error updating parent field: ' + e.getMessage());
+            Logger.error('@@Stack trace: ' + e.getStackTraceString());
             // Don't throw - parent field update is optional
         } finally {
             Logger.saveLog();
