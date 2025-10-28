@@ -466,11 +466,11 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         this.isExploreMarketsOpen = true;
     }
 
-    handleCloseExploreMarketsModal() {
+    handleCloseExploreMarketsModal(event) {
         this.isExploreMarketsOpen = false;
-
-        // Refresh the table data in case changes were made in the explore markets modal
-        this.refreshTable();
+        if (event && event.detail && event.detail.refresh) {
+            this.refreshTable();
+        }
     }
 
     handleOpenRewriteModal(rowId) {
