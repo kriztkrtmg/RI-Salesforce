@@ -238,8 +238,13 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         logInteraction({ actionName: 'Explore Markets Button', description: 'Explore Markets button clicked.', policyId: this.rowId });
     }
 
-    handleCloseExploreMarketsModal() {
+    handleCloseExploreMarketsModal(event) {
         this.modals.exploreMarkets = false;
+        
+        // Check if refresh is needed
+        if (event && event.detail && event.detail.refresh) {
+            this.refreshTable();
+        }
     }
 
     handleOpenEsignModal() {
