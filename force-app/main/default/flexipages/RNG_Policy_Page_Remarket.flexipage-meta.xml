@@ -313,10 +313,16 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Submit_to_Underwriters_Smart</value>
                             <visibilityRule>
+                                <booleanFilter>1 AND 2</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
                                     <operator>CONTAINS</operator>
                                     <rightValue>Remarket CL</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Trucking</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
