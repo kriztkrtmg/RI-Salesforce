@@ -344,8 +344,20 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
         } else {
             // Schedule the new automation
             if (newAutomation.Is_Active__c) {
-                String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(newAutomation);
-                Logger.info('New automation scheduled with job ID: ' + jobId);
+                Logger.info(
+                    'RecordSpecificHelper.createRecordSpecificAutomation - ' +
+                        newAutomation.Name +
+                        ' (ID: ' +
+                        newAutomation.Id +
+                        ', Active: ' +
+                        newAutomation.Is_Active__c +
+                        ', Frequency: ' +
+                        newAutomation.Schedule_Frequency__c +
+                        ', Execution Time: ' +
+                        newAutomation.Execution_Time__c +
+                        ')'
+                );
+                RI_CommAutomationSchedulerUtils.scheduleAutomation(newAutomation);
             }
         }
     }
