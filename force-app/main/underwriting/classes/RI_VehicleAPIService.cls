@@ -10,43 +10,7 @@ public with sharing class RI_VehicleAPIService {
      */
     @AuraEnabled(cacheable=true)
     public static List<Map<String, String>> getVehicleYears() {
-        try {
-            String baseUrl = getBaseUrl();
-            String endpoint = baseUrl + '/precis/impl/api/v1/vehicles/years';
-
-            HttpRequest request = new HttpRequest();
-            request.setEndpoint(endpoint);
-            request.setMethod('GET');
-            request.setHeader('Content-Type', 'application/json');
-            request.setTimeout(30000);
-
-            Http http = new Http();
-            HttpResponse response = http.send(request);
-
-            if (response.getStatusCode() == 200) {
-                Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(response.getBody());
-                List<Object> dataList = (List<Object>) responseMap.get('data');
-
-                List<Map<String, String>> yearOptions = new List<Map<String, String>>();
-                for (Object item : dataList) {
-                    Map<String, Object> yearData = (Map<String, Object>) item;
-                    yearOptions.add(
-                        new Map<String, String>{
-                            'label' => (String) yearData.get('name'),
-                            'value' => (String) yearData.get('code')
-                        }
-                    );
-                }
-
-                return yearOptions;
-            } else {
-                // Error logged via Logger.error below
-                throw new AuraHandledException('Failed to fetch vehicle years: ' + response.getStatusCode());
-            }
-        } catch (Exception e) {
-            // Log error and rethrow
-            throw new AuraHandledException('Error fetching vehicle years: ' + e.getMessage());
-        }
+        return fetchVehicleData('/precis/impl/api/v1/vehicles/years', 'vehicle years');
     }
 
     /**
@@ -56,50 +20,12 @@ public with sharing class RI_VehicleAPIService {
      */
     @AuraEnabled(cacheable=true)
     public static List<Map<String, String>> getVehicleMakes(String year) {
-        try {
-            if (String.isBlank(year)) {
-                return new List<Map<String, String>>();
-            }
-
-            String baseUrl = getBaseUrl();
-            String endpoint =
-                baseUrl +
-                '/precis/impl/api/v1/vehicles/makes?year=' +
-                EncodingUtil.urlEncode(year, 'UTF-8');
-
-            HttpRequest request = new HttpRequest();
-            request.setEndpoint(endpoint);
-            request.setMethod('GET');
-            request.setHeader('Content-Type', 'application/json');
-            request.setTimeout(30000);
-
-            Http http = new Http();
-            HttpResponse response = http.send(request);
-
-            if (response.getStatusCode() == 200) {
-                Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(response.getBody());
-                List<Object> dataList = (List<Object>) responseMap.get('data');
-
-                List<Map<String, String>> makeOptions = new List<Map<String, String>>();
-                for (Object item : dataList) {
-                    Map<String, Object> makeData = (Map<String, Object>) item;
-                    makeOptions.add(
-                        new Map<String, String>{
-                            'label' => (String) makeData.get('name'),
-                            'value' => (String) makeData.get('code')
-                        }
-                    );
-                }
-
-                return makeOptions;
-            } else {
-                // Error logged via Logger.error below
-                throw new AuraHandledException('Failed to fetch vehicle makes: ' + response.getStatusCode());
-            }
-        } catch (Exception e) {
-            // Log error and rethrow
-            throw new AuraHandledException('Error fetching vehicle makes: ' + e.getMessage());
+        if (String.isBlank(year)) {
+            return new List<Map<String, String>>();
         }
+
+        String endpoint = '/precis/impl/api/v1/vehicles/makes?year=' + EncodingUtil.urlEncode(year, 'UTF-8');
+        return fetchVehicleData(endpoint, 'vehicle makes');
     }
 
     /**
@@ -110,52 +36,16 @@ public with sharing class RI_VehicleAPIService {
      */
     @AuraEnabled(cacheable=true)
     public static List<Map<String, String>> getVehicleModels(String year, String make) {
-        try {
-            if (String.isBlank(year) || String.isBlank(make)) {
-                return new List<Map<String, String>>();
-            }
-
-            String baseUrl = getBaseUrl();
-            String endpoint =
-                baseUrl +
-                '/precis/impl/api/v1/vehicles/models?year=' +
-                EncodingUtil.urlEncode(year, 'UTF-8') +
-                '&make=' +
-                EncodingUtil.urlEncode(make, 'UTF-8');
-
-            HttpRequest request = new HttpRequest();
-            request.setEndpoint(endpoint);
-            request.setMethod('GET');
-            request.setHeader('Content-Type', 'application/json');
-            request.setTimeout(30000);
-
-            Http http = new Http();
-            HttpResponse response = http.send(request);
-
-            if (response.getStatusCode() == 200) {
-                Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(response.getBody());
-                List<Object> dataList = (List<Object>) responseMap.get('data');
-
-                List<Map<String, String>> modelOptions = new List<Map<String, String>>();
-                for (Object item : dataList) {
-                    Map<String, Object> modelData = (Map<String, Object>) item;
-                    modelOptions.add(
-                        new Map<String, String>{
-                            'label' => (String) modelData.get('name'),
-                            'value' => (String) modelData.get('code')
-                        }
-                    );
-                }
-
-                return modelOptions;
-            } else {
-                // Error logged via Logger.error below
-                throw new AuraHandledException('Failed to fetch vehicle models: ' + response.getStatusCode());
-            }
-        } catch (Exception e) {
-            // Log error and rethrow
-            throw new AuraHandledException('Error fetching vehicle models: ' + e.getMessage());
+        if (String.isBlank(year) || String.isBlank(make)) {
+            return new List<Map<String, String>>();
         }
+
+        String endpoint =
+            '/precis/impl/api/v1/vehicles/models?year=' +
+            EncodingUtil.urlEncode(year, 'UTF-8') +
+            '&make=' +
+            EncodingUtil.urlEncode(make, 'UTF-8');
+        return fetchVehicleData(endpoint, 'vehicle models');
     }
 
     /**
@@ -167,23 +57,33 @@ public with sharing class RI_VehicleAPIService {
      */
     @AuraEnabled(cacheable=true)
     public static List<Map<String, String>> getVehicleBodyTypes(String year, String make, String model) {
-        try {
-            if (String.isBlank(year) || String.isBlank(make) || String.isBlank(model)) {
-                return new List<Map<String, String>>();
-            }
+        if (String.isBlank(year) || String.isBlank(make) || String.isBlank(model)) {
+            return new List<Map<String, String>>();
+        }
 
+        String endpoint =
+            '/precis/impl/api/v1/vehicles/body-types?year=' +
+            EncodingUtil.urlEncode(year, 'UTF-8') +
+            '&make=' +
+            EncodingUtil.urlEncode(make, 'UTF-8') +
+            '&model=' +
+            EncodingUtil.urlEncode(model, 'UTF-8');
+        return fetchVehicleData(endpoint, 'vehicle body types');
+    }
+
+    /**
+     * @description Common method to fetch vehicle data from VRNA API
+     * @param endpoint The API endpoint path (without base URL)
+     * @param operationName The name of the operation for error messages
+     * @return List<Map<String, String>> List of options with label and value
+     */
+    private static List<Map<String, String>> fetchVehicleData(String endpoint, String operationName) {
+        try {
             String baseUrl = getBaseUrl();
-            String endpoint =
-                baseUrl +
-                '/precis/impl/api/v1/vehicles/body-types?year=' +
-                EncodingUtil.urlEncode(year, 'UTF-8') +
-                '&make=' +
-                EncodingUtil.urlEncode(make, 'UTF-8') +
-                '&model=' +
-                EncodingUtil.urlEncode(model, 'UTF-8');
+            String fullEndpoint = baseUrl + endpoint;
 
             HttpRequest request = new HttpRequest();
-            request.setEndpoint(endpoint);
+            request.setEndpoint(fullEndpoint);
             request.setMethod('GET');
             request.setHeader('Content-Type', 'application/json');
             request.setTimeout(30000);
@@ -195,25 +95,23 @@ public with sharing class RI_VehicleAPIService {
                 Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(response.getBody());
                 List<Object> dataList = (List<Object>) responseMap.get('data');
 
-                List<Map<String, String>> bodyTypeOptions = new List<Map<String, String>>();
+                List<Map<String, String>> options = new List<Map<String, String>>();
                 for (Object item : dataList) {
-                    Map<String, Object> bodyTypeData = (Map<String, Object>) item;
-                    bodyTypeOptions.add(
+                    Map<String, Object> itemData = (Map<String, Object>) item;
+                    options.add(
                         new Map<String, String>{
-                            'label' => (String) bodyTypeData.get('name'),
-                            'value' => (String) bodyTypeData.get('code')
+                            'label' => (String) itemData.get('name'),
+                            'value' => (String) itemData.get('code')
                         }
                     );
                 }
 
-                return bodyTypeOptions;
+                return options;
             } else {
-                // Error logged via Logger.error below
-                throw new AuraHandledException('Failed to fetch vehicle body types: ' + response.getStatusCode());
+                throw new AuraHandledException('Failed to fetch ' + operationName + ': ' + response.getStatusCode());
             }
         } catch (Exception e) {
-            // Log error and rethrow
-            throw new AuraHandledException('Error fetching vehicle body types: ' + e.getMessage());
+            throw new AuraHandledException('Error fetching ' + operationName + ': ' + e.getMessage());
         }
     }
 
