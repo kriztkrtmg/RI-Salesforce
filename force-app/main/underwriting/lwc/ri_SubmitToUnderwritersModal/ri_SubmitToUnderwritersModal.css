@@ -1,3 +1,25 @@
+.ri-loader__overlay {
+    position: fixed;
+    inset: 0; /* top:0; right:0; bottom:0; left:0 */
+    z-index: 9999; /* above modal content */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+}
+
+.ri-loader__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(2px);
+}
+
+.ri-loader__message {
+    font-size: 0.875rem;
+    color: #1f2f3b; /* SLDS text default */
+}
+
 .risk-locations-container {
     max-height: 400px;
     overflow-y: auto;

@@ -94,19 +94,15 @@ public with sharing class RI_CommAutomationDataBuilder {
         Set<Id> accountIds,
         Set<Id> csrIds
     ) {
-        if (targetRecord.getSObjects('VRNA__Policies__r') != null) {
-            for (sObject policy : targetRecord.getSObjects('VRNA__Policies__r')) {
-                if (policy.get('VRNA__Primary_Producer__c') != null) {
-                    producerIds.add((Id) policy.get('VRNA__Primary_Producer__c'));
-                }
-                if (policy.get('VRNA__Account_Manager__c') != null) {
-                    accountManagerIds.add((Id) policy.get('VRNA__Account_Manager__c'));
-                }
-                if (policy.get('Customer_Service_Representative__c') != null) {
-                    csrIds.add((Id) policy.get('Customer_Service_Representative__c'));
-                }
-            }
+        // For Account records, collect IDs directly from Account fields
+        if (targetRecord.get('VRNA__Primary_Producer__c') != null) {
+            producerIds.add((Id) targetRecord.get('VRNA__Primary_Producer__c'));
         }
+        if (targetRecord.get('VRNA__Account_Manager__c') != null) {
+            accountManagerIds.add((Id) targetRecord.get('VRNA__Account_Manager__c'));
+        }
+        // Note: Account records don't have CSR field
+
         accountIds.add(targetRecord.Id);
     }
 

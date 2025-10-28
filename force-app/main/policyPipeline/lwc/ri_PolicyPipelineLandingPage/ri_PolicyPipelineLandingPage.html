@@ -58,7 +58,7 @@
          <template if:true={policies}>
             <c-ri-_-policy-pipeline-table policies={policies} loading={loading} onrowselected={handleRowSelection}
                onsavedocumentrequest={handleDocumentRequest} onsortchange={handleSortChange} class="table"
-               is-quick-filters-collapsed={isQuickFiltersCollapsed}></c-ri-_-policy-pipeline-table>
+               is-quick-filters-collapsed={isQuickFiltersCollapsed} onrefresh={init} ></c-ri-_-policy-pipeline-table>
 
             <div class="slds-p-around_medium slds-align_absolute-center">
                <lightning-button

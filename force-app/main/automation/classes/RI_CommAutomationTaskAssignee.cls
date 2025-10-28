@@ -29,7 +29,7 @@ public with sharing class RI_CommAutomationTaskAssignee {
          * @return Record owner ID
          */
         public Id resolve(sObject targetRecord, Map<String, Object> bulkData) {
-            return RI_CommAutomationTaskAssigneeHelper.getRecordOwner(targetRecord);
+            return RI_OwnerAssignee.getAssignee(targetRecord);
         }
     }
 
@@ -44,7 +44,7 @@ public with sharing class RI_CommAutomationTaskAssignee {
          * @return Primary producer ID
          */
         public Id resolve(sObject targetRecord, Map<String, Object> bulkData) {
-            return RI_CommAutomationTaskAssigneeHelper.getPrimaryProducerAssignee(targetRecord, bulkData);
+            return RI_PrimaryProducerAssignee.getAssignee(targetRecord, bulkData);
         }
     }
 
@@ -59,7 +59,7 @@ public with sharing class RI_CommAutomationTaskAssignee {
          * @return Account manager ID
          */
         public Id resolve(sObject targetRecord, Map<String, Object> bulkData) {
-            return RI_CommAutomationTaskAssigneeHelper.getAccountManagerAssignee(targetRecord, bulkData);
+            return RI_AccountManagerAssignee.getAssignee(targetRecord, bulkData);
         }
     }
 
@@ -74,7 +74,7 @@ public with sharing class RI_CommAutomationTaskAssignee {
          * @return CSR ID
          */
         public Id resolve(sObject targetRecord, Map<String, Object> bulkData) {
-            return RI_CommAutomationTaskAssigneeHelper.getCSRAssignee(targetRecord, bulkData);
+            return RI_CSRAssignee.getAssignee(targetRecord, bulkData);
         }
     }
 
@@ -99,7 +99,7 @@ public with sharing class RI_CommAutomationTaskAssignee {
          * @return Queue ID
          */
         public Id resolve(sObject targetRecord, Map<String, Object> bulkData) {
-            return RI_CommAutomationTaskAssigneeHelper.getQueueAssignee(this.queueName);
+            return RI_QueueAssignee.getAssignee(this.queueName);
         }
     }
 
@@ -134,6 +134,6 @@ public with sharing class RI_CommAutomationTaskAssignee {
         }
 
         // Default fallback
-        return RI_CommAutomationTaskAssigneeHelper.getRecordOwner(targetRecord);
+        return RI_OwnerAssignee.getAssignee(targetRecord);
     }
 }

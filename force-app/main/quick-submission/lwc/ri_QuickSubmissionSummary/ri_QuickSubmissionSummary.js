@@ -43,6 +43,7 @@ import PAYMENT_TYPE from '@salesforce/schema/VRNA__Policy__c.Payment_Type__c';
 import BILLING_TYPE from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Type__c';
 import INITIAL_AMOUNT_COLLECTED from '@salesforce/schema/VRNA__Policy__c.Initial_Amount_Collected__c';
 import BILLED_VIA_BROKER from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
+import BILLING_COMPANY from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__c';
 import AGENCY_CODE from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
 import PAY_MODE from '@salesforce/schema/VRNA__Policy__c.Pay_Mode__c';
 
@@ -83,6 +84,7 @@ export default class RiQuickSubmissionSummary extends NavigationMixin(LightningE
         BILLING_TYPE,
         INITIAL_AMOUNT_COLLECTED,
         BILLED_VIA_BROKER,
+        BILLING_COMPANY,
         AGENCY_CODE,
         PAY_MODE
     ]})
@@ -224,6 +226,10 @@ export default class RiQuickSubmissionSummary extends NavigationMixin(LightningE
 
     get billedViaBroker() {
         return getFieldValue(this.policyRecord.data, BILLED_VIA_BROKER) ? 'Yes' : 'No';
+    }
+
+    get billingCompanyId() {
+        return getFieldValue(this.policyRecord.data, BILLING_COMPANY) || null;
     }
 
     get agencyCode() {

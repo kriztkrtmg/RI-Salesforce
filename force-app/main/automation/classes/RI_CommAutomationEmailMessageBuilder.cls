@@ -45,28 +45,25 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
                 return null;
             }
 
-            // Create email message with Salesforce merge
-            Messaging.SingleEmailMessage sfEmail = createSalesforceMergedEmail(
-                targetRecord,
-                emailTemplate,
-                recipientId,
-                automation
-            );
-
-            // Apply custom merge
-            Messaging.SingleEmailMessage finalEmail = applyCustomMerge(sfEmail, targetRecord, bulkData, automation);
-
-            // Set org-wide email address
-            setOrgWideEmailAddress(finalEmail, orgWideEmailMap, automation);
-
-            // Only set target object ID if this is a new email (custom merge succeeded)
-            // If custom merge failed, sfEmail already has the recipient set
-            if (finalEmail != sfEmail) {
-                finalEmail.setTargetObjectId(recipientId);
-                finalEmail.setWhatId(targetRecord.Id);
+            Messaging.SingleEmailMessage emailMessage = new Messaging.SingleEmailMessage();
+            emailMessage.setHtmlBody(emailTemplate.HtmlValue);
+            emailMessage.setSubject(emailTemplate.Subject);
+            // Check if this is a custom template that needs custom merge
+            if (emailTemplate.TemplateType == 'custom') {
+                emailMessage = applyCustomMerge(emailMessage, targetRecord, bulkData, automation);
+            } else {
+                emailMessage.setTemplateId(emailTemplate.Id);
             }
 
-            return finalEmail;
+            // Set org-wide email address
+            setOrgWideEmailAddress(emailMessage, orgWideEmailMap, automation);
+
+            // Only set target object ID if this is a new email (custom merge succeeded)
+            emailMessage.setTargetObjectId(recipientId);
+            emailMessage.setWhatId(targetRecord.Id);
+            emailMessage.setSaveAsActivity(true);
+
+            return emailMessage;
         } catch (Exception e) {
             Logger.Error('Error in prepareEmailMessageWithDualMerge: ' + e.getMessage());
             return null;
@@ -156,38 +153,8 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
     }
 
     /**
-     * @description Creates email message with Salesforce merge
-     * @param targetRecord The target record
-     * @param emailTemplate The email template
-     * @param recipientId The recipient ID
-     * @param automation The automation configuration
-     * @return Messaging.SingleEmailMessage The email message
-     */
-    @SuppressWarnings('PMD.ExcessiveParameterList')
-    private static Messaging.SingleEmailMessage createSalesforceMergedEmail(
-        sObject targetRecord,
-        EmailTemplate emailTemplate,
-        Id recipientId,
-        Communication_Automation__c automation
-    ) {
-        Messaging.SingleEmailMessage sfEmail = new Messaging.SingleEmailMessage();
-        sfEmail.setTemplateId(emailTemplate.Id);
-        sfEmail.setTargetObjectId(recipientId);
-        sfEmail.setWhatId(targetRecord.Id);
-        sfEmail.setSaveAsActivity(false);
-
-        // Manually merge the template content
-        sfEmail.setSubject(emailTemplate.Subject);
-        sfEmail.setHtmlBody(emailTemplate.HtmlValue);
-        sfEmail.setPlainTextBody(emailTemplate.Body);
-
-        Logger.info('Created Salesforce merged email for recipient: ' + recipientId);
-        return sfEmail;
-    }
-
-    /**
-     * @description Applies custom merge to email message
-     * @param sfEmail The Salesforce merged email
+     * @description Applies custom merge to email message (only for custom templates)
+     * @param emailMessage The Salesforce merged email
      * @param targetRecord The target record
      * @param bulkData Map containing all related SObject data
      * @param automation The automation configuration
@@ -195,7 +162,7 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
      */
     @SuppressWarnings('PMD.ExcessiveParameterList')
     private static Messaging.SingleEmailMessage applyCustomMerge(
-        Messaging.SingleEmailMessage sfEmail,
+        Messaging.SingleEmailMessage emailMessage,
         sObject targetRecord,
         Map<String, Object> bulkData,
         Communication_Automation__c automation
@@ -205,12 +172,12 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
 
         if (recipientRecordsMap == null || recipientRecordsMap.isEmpty()) {
             Logger.warn('No recipient records found for custom merge');
-            return sfEmail;
+            return emailMessage;
         }
 
         // Apply custom merge using RI_FieldMerger
-        String originalBody = sfEmail.getHtmlBody();
-        String originalSubject = sfEmail.getSubject();
+        String originalBody = emailMessage.getHtmlBody();
+        String originalSubject = emailMessage.getSubject();
 
         Logger.info('Original body length: ' + (originalBody != null ? String.valueOf(originalBody.length()) : 'null'));
         Logger.info('Original subject: ' + originalSubject);
@@ -218,21 +185,14 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
         String customMergedBody = applyFieldMerger(originalBody, recipientRecordsMap, targetRecord);
         String customMergedSubject = applyFieldMerger(originalSubject, recipientRecordsMap, targetRecord);
 
-        Logger.info(
-            'Merged body length: ' + (customMergedBody != null ? String.valueOf(customMergedBody.length()) : 'null')
-        );
         Logger.info('Merged subject: ' + customMergedSubject);
 
         // Create final email message
-        Messaging.SingleEmailMessage finalEmail = new Messaging.SingleEmailMessage();
-
-        // Set email content
-        finalEmail.setSubject(customMergedSubject);
-        finalEmail.setHtmlBody(customMergedBody);
-        finalEmail.setSaveAsActivity(true);
+        emailMessage.setSubject(customMergedSubject);
+        emailMessage.setHtmlBody(customMergedBody);
 
         Logger.info('Applied custom merge to email message');
-        return finalEmail;
+        return emailMessage;
     }
 
     /**
@@ -259,13 +219,18 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
         Logger.info('Merging template with recipient user: ' + recipientUser);
         Logger.info('Merging template with target record: ' + targetRecord);
 
-        return RI_FieldMerger.mergeTemplate(
-            content,
-            recipientContact,
-            recipientUser,
-            (VRNA__Policy__c) targetRecord,
-            (Account) targetRecord.getSObject('VRNA__Account__r')
-        );
+        // Handle different target record types
+        VRNA__Policy__c policyRecord = null;
+        Account accountRecord = null;
+
+        if (targetRecord.getSObjectType() == VRNA__Policy__c.sObjectType) {
+            policyRecord = (VRNA__Policy__c) targetRecord;
+            accountRecord = (Account) targetRecord.getSObject('VRNA__Account__r');
+        } else if (targetRecord.getSObjectType() == Account.sObjectType) {
+            accountRecord = (Account) targetRecord;
+        }
+
+        return RI_FieldMerger.mergeTemplate(content, recipientContact, recipientUser, policyRecord, accountRecord);
     }
 
     /**
