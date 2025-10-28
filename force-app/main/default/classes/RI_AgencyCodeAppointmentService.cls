@@ -67,25 +67,34 @@ public without sharing class RI_AgencyCodeAppointmentService {
     private static List<Appointment__c> queryAppointments(Id employeeAccountId, Id billingCarrierId, String policyState) {
         List<Appointment__c> appointments = new List<Appointment__c>();
         
+        // Define valid appointment statuses - Successfully completed appointments
+        Set<String> validStatuses = new Set<String>{
+            'Completed; Appointed',
+            'Completed; Just in Time Appointment',
+            'Completed; Login Only Sent'
+        };
+        
         if (String.isNotBlank(policyState)) {
             // Query with state filter
             appointments = [
-                SELECT Id, Code__c, Name, State__c, Agent__r.Name, Carrier__r.Name, Carrier_Code__r.Name
+                SELECT Id, Code__c, Name, State__c, Agent__r.Name, Carrier__r.Name, Carrier_Code__r.Name, Carrier_Appointment_Status__c
                 FROM Appointment__c
                 WHERE Agent__c = :employeeAccountId
                 AND Carrier__c = :billingCarrierId
                 AND Carrier_Code__r.Name != null
+                AND Carrier_Appointment_Status__c IN :validStatuses
                 AND (State__c = null OR State__c INCLUDES (:policyState))
                 WITH SECURITY_ENFORCED
             ];
         } else {
             // Query without state filter
             appointments = [
-                SELECT Id, Code__c, Name, State__c, Agent__r.Name, Carrier__r.Name, Carrier_Code__r.Name
+                SELECT Id, Code__c, Name, State__c, Agent__r.Name, Carrier__r.Name, Carrier_Code__r.Name, Carrier_Appointment_Status__c
                 FROM Appointment__c
                 WHERE Agent__c = :employeeAccountId
                 AND Carrier__c = :billingCarrierId
                 AND Carrier_Code__r.Name != null
+                AND Carrier_Appointment_Status__c IN :validStatuses
                 WITH SECURITY_ENFORCED
             ];
         }
@@ -132,4 +141,3 @@ public without sharing class RI_AgencyCodeAppointmentService {
         return label;
     }
 }
-

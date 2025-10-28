@@ -56,6 +56,7 @@ private class RI_AgencyCodeLookupController_TEST {
             Appointment__c appointment = RI_RNQTestUtility.createCarrierAppointment('GA', carrierAccount.Id, employeeAccount.Id);
             appointment.Carrier_Code__c = carrierCode1.Id;
             appointment.State__c = 'CA;TX;GA';
+            appointment.Carrier_Appointment_Status__c = 'Completed; Appointed';
             insert appointment;
             
             // Create Account for Policy
