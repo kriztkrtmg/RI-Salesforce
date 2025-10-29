@@ -224,21 +224,4 @@ public class RI_BrizaService {
             throw RI_BrizaCalloutUtility.throwException(e.getMessage());
         }
     }
-
-    /**
-     * @description Cleans the request body by removing carrier-specific fields that shouldn't be sent to the Briza API.
-     * This method removes fields like 'underwriterSlug' and 'underwriterId' which are used internally
-     * for carrier identification but are not expected by the Briza API.
-     *
-     * @param requestBody The original request body containing all fields
-     * @return Map<String, Object> Cleaned request body with only API-expected fields
-     */
-    private static Map<String, Object> cleanRequestBody(Map<String, Object> requestBody) {
-        Map<String, Object> cleanedBody = new Map<String, Object>(requestBody);
-
-        // Remove carrier identification fields that shouldn't be sent to API
-        cleanedBody.remove('underwriterSlug');
-
-        return cleanedBody;
-    }
 }

@@ -151,7 +151,7 @@ public with sharing class RI_BrizaCredentialController {
      */
     @AuraEnabled
     public static Boolean updateCredential(String brokerageId, String credentialId, Map<String, Object> requestBody) {
-        Map<String, Object> mergedRequestBody = mergeCredentialsWithPrivateFields(requestBody);
+        Map<String, Object> mergedRequestBody = RI_BrizaCredentialService.mergePrivateCredentials(requestBody);
         return RI_BrizaService.updateCredential(brokerageId, credentialId, mergedRequestBody);
     }
 
@@ -178,49 +178,7 @@ public with sharing class RI_BrizaCredentialController {
         User user = RI_BrizaUserHelper.getUserDetails(UserInfo.getUserId());
         String brokerageId = user.Briza_BrokerageId__c;
 
-        Map<String, Object> mergedRequestBody = mergeCredentialsWithPrivateFields(requestBody);
+        Map<String, Object> mergedRequestBody = RI_BrizaCredentialService.mergePrivateCredentials(requestBody);
         return RI_BrizaService.createCredential(brokerageId, mergedRequestBody);
-    }
-
-    /**
-     * @description Helper method that merges public credential fields with private fields from metadata.
-     * This method extracts the carrier slug from the request body, checks if the carrier has private
-     * credential fields configured, retrieves them from metadata if available, and merges them with
-     * the public fields to create a complete credential payload.
-     *
-     * @param requestBody The request body containing public credentials and carrier identification
-     * @return Map<String, Object> Merged request body with both public and private credential fields
-     * @throws CalloutException If carrier slug is missing or invalid
-     */
-    private static Map<String, Object> mergeCredentialsWithPrivateFields(Map<String, Object> requestBody) {
-        String carrierSlug = (String) requestBody.get('underwriterSlug');
-        if (String.isBlank(carrierSlug)) {
-            throw RI_BrizaCalloutUtility.throwException('Carrier slug is required for credential operation');
-        }
-
-        Map<String, Object> mergedRequestBody = new Map<String, Object>(requestBody);
-
-        Map<String, List<String>> privateCredentialKeys = RI_BrizaConfig.PRIVATE_CREDENTIAL_KEYS;
-        if (privateCredentialKeys.containsKey(carrierSlug)) {
-            Map<String, String> privateFields = RI_BrizaCredentialMapper.getPrivateCredentials(carrierSlug);
-
-            Object credentialsObj = mergedRequestBody.get('credentials');
-            Map<String, Object> credentials = new Map<String, Object>();
-
-            if (credentialsObj != null) {
-                // Convert to proper Map<String, Object> safely
-                credentials = (Map<String, Object>) JSON.deserializeUntyped(JSON.serialize(credentialsObj));
-            }
-
-            // Append private fields
-            credentials.putAll(privateFields);
-
-            // Put updated map back
-            mergedRequestBody.put('credentials', credentials);
-            // Remove the carrier slug from the request body
-            mergedRequestBody.remove('underwriterSlug');
-        }
-
-        return mergedRequestBody;
     }
 }
