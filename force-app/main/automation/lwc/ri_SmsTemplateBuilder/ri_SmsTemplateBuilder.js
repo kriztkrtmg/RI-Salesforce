@@ -742,9 +742,6 @@ export default class RiSmsTemplateBuilder extends LightningElement {
             // Process the SMS content to convert merge field pills to proper syntax
             const processedSmsContent = this.getProcessedSmsContent();
             
-            // Process the SMS content to convert merge field pills to proper syntax
-            const processedSmsContent = this.getProcessedSmsContent();
-            
             const templateId = await createSmsTemplate({
                 templateName: this.templateName,
                 templateDescription: this.templateDescription,
