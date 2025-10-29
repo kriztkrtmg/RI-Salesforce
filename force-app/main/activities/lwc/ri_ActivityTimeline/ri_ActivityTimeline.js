@@ -1,4 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
 import getActivities from '@salesforce/apex/RI_ActivityTimelineController.getActivities';
 import getPriorPolicyActivities from '@salesforce/apex/RI_ActivityTimelineController.getPriorPolicyActivities';
 
@@ -13,7 +14,7 @@ const TYPE_ICONS = {
 };
 const PAGE_SIZE = 5;
 
-export default class ActivityTimeline extends LightningElement {
+export default class ActivityTimeline extends NavigationMixin(LightningElement) {
     @api recordId;
     @api objectApiName;
     @track groupedActivities = [];
@@ -27,8 +28,6 @@ export default class ActivityTimeline extends LightningElement {
     lastRefreshTime = 0; // Track last refresh time
     
     // Modal flags
-    @track showTaskModal = false;
-    @track showEventModal = false;
     @track showCallModal = false;
     @track showEmailModal = false;
     @track showNoteModal = false;
@@ -302,10 +301,10 @@ export default class ActivityTimeline extends LightningElement {
         
         switch(selectedValue) {
             case 'task':
-                this.showTaskModal = true;
+                this.navigateToNewTask();
                 break;
             case 'event':
-                this.showEventModal = true;
+                this.navigateToNewEvent();
                 break;
             case 'call':
                 this.showCallModal = true;
@@ -321,21 +320,35 @@ export default class ActivityTimeline extends LightningElement {
         }
     }
 
+    navigateToNewTask() {
+        this[NavigationMixin.Navigate]({
+            type: 'standard__objectPage',
+            attributes: {
+                objectApiName: 'Task',
+                actionName: 'new'
+            },
+            state: {
+                defaultFieldValues: `WhatId=${this.recordId}`
+            }
+        });
+    }
+
+    navigateToNewEvent() {
+        this[NavigationMixin.Navigate]({
+            type: 'standard__objectPage',
+            attributes: {
+                objectApiName: 'Event',
+                actionName: 'new'
+            },
+            state: {
+                defaultFieldValues: `WhatId=${this.recordId}`
+            }
+        });
+    }
+
     closeModal() {
-        this.showTaskModal = false;
-        this.showEventModal = false;
         this.showCallModal = false;
         this.showEmailModal = false;
         this.showNoteModal = false;
-    }
-
-    handleTaskSuccess() {
-        this.closeModal();
-        this.loadActivities();
-    }
-
-    handleEventSuccess() {
-        this.closeModal();
-        this.loadActivities();
     }
 }
