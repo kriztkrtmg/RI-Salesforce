@@ -41,7 +41,6 @@
                                 <c-ri-_-basic-info-section
                                     is-editing={isEditing}
                                     automation-name={automationName}
-                                    target-object={targetObject}
                                     lifecycle-stage={lifecycleStage}
                                     schedule-frequency={scheduleFrequency}
                                     execution-time={executionTime}
@@ -51,11 +50,9 @@
                                     lifecycle-stage-error={lifecycleStageError}
                                     execution-time-error={executionTimeError}
                                     show-execution-time={showExecutionTime}
-                                    target-object-options={targetObjectOptions}
                                     lifecycle-stage-options={lifecycleStageOptions}
                                     schedule-frequency-options={scheduleFrequencyOptions}
                                     onautomationnamechange={handleAutomationNameChange}
-                                    ontargetobjectchange={handleTargetObjectChange}
                                     onlifecyclestagechange={handleLifecycleStageChange}
                                     onschedulefrequencychange={handleScheduleFrequencyChange}
                                     onexecutiontimechange={handleExecutionTimeChange}
@@ -71,6 +68,9 @@
                             <div class="workflow-section">
                                 <c-ri-_-condition-builder-section
                                     is-editing={isEditing}
+                                    target-object={targetObject}
+                                    target-object-options={targetObjectOptions}
+                                    ontargetobjectchange={handleTargetObjectChange}
                                     where-clause={whereClause}
                                     condition-validation-message={conditionValidationMessage}
                                     condition-validation-variant={conditionValidationVariant}

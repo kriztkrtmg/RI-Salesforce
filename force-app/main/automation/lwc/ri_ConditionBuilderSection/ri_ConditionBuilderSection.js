@@ -2,6 +2,8 @@ import { LightningElement, track, api } from 'lwc';
 import hasGeneratedConditionAccess from "@salesforce/customPermission/Bypass_Object_Validation_Rules";
 
 export default class RI_ConditionBuilderSection extends LightningElement {
+    @api targetObject = 'VRNA__Policy__c';
+    @api targetObjectOptions = [];
     @api whereClause = '';
     @api conditionValidationMessage = '';
     @api conditionValidationVariant = '';
@@ -64,6 +66,12 @@ export default class RI_ConditionBuilderSection extends LightningElement {
                 }
             }, 150);
         }
+    }
+    
+    handleTargetObjectChange(event) {
+        this.dispatchEvent(new CustomEvent('targetobjectchange', {
+            detail: { value: event.detail.value }
+        }));
     }
     
     handleConditionFieldChange(event) {

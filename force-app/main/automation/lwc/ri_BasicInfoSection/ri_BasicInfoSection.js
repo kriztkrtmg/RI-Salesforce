@@ -2,7 +2,6 @@ import { LightningElement, track, api } from 'lwc';
 
 export default class RI_BasicInfoSection extends LightningElement {
     @api automationName = '';
-    @api targetObject = 'VRNA__Policy__c';
     @api lifecycleStage = '';
     @api scheduleFrequency = 'Daily';
     @api executionTime = '';
@@ -17,7 +16,6 @@ export default class RI_BasicInfoSection extends LightningElement {
     @api isEditing = false; // Track if we're in edit/clone mode
     
     // Options for comboboxes
-    @api targetObjectOptions = [];
     @api lifecycleStageOptions = [];
     @api scheduleFrequencyOptions = [];
     
@@ -45,12 +43,6 @@ export default class RI_BasicInfoSection extends LightningElement {
     
     handleAutomationNameChange(event) {
         this.dispatchEvent(new CustomEvent('automationnamechange', {
-            detail: { value: event.detail.value }
-        }));
-    }
-    
-    handleTargetObjectChange(event) {
-        this.dispatchEvent(new CustomEvent('targetobjectchange', {
             detail: { value: event.detail.value }
         }));
     }

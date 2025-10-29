@@ -5,6 +5,18 @@
             <lightning-icon icon-name={accordionIcon} size="small" class="accordion-icon"></lightning-icon>
         </div>
         <div class={contentClass} data-section="conditionBuilder">
+            <!-- Target Object Field -->
+            <div class="target-object-field slds-m-bottom_medium">
+                <lightning-combobox
+                    label="Target Object"
+                    value={targetObject}
+                    options={targetObjectOptions}
+                    placeholder="Select target object"
+                    onchange={handleTargetObjectChange}
+                    required
+                ></lightning-combobox>
+            </div>
+            
             <template for:each={conditionRows} for:item="row" for:index="index">
                 <div key={row.id} class="condition-row">
                     <div class="field-selector">

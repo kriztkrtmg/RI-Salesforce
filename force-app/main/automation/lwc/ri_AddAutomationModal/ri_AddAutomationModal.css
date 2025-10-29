@@ -152,7 +152,6 @@
 }
 
 .cancel-button {
-    padding: 10px 24px;
     border: none;
     background: transparent;
     border-radius: 50px;
@@ -162,15 +161,10 @@
     color: #6b7280;
 }
 
-.cancel-button:hover {
-    color: #2563eb;
-    background: #f3f4f6;
-}
-
 .save-button {
-    padding: 10px 24px;
     border-radius: 50px;
     font-weight: 500;
+    padding-right: 0.5rem;
 }
 
 
