@@ -273,12 +273,9 @@ export default class Ri_DriverDetails extends LightningElement {
         const errors = {};
         let isValid = true;
 
-        console.log('Starting validation for driver:', driver);
-
         if (!driver.firstName) {
             errors.firstName = 'First Name is required';
             isValid = false;
-            console.log('First name validation failed');
         }
         if (!driver.lastName) {
             errors.lastName = 'Last Name is required';
