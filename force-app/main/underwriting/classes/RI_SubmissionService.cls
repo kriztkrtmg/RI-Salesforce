@@ -25,6 +25,8 @@ public with sharing class RI_SubmissionService {
             }
             updatePolicy(request.policy, request.data);
             RI_SubmissionServiceHelper.createRiskLocationRecords(request.policy, request.data);
+            RI_VehicleScheduleCreationHelper.createVehicleScheduleRecords(request.policy, request.data);
+            RI_DriverScheduleCreationHelper.createDriverScheduleRecords(request.policy, request.data);
 
             SubmissionData submissionData = createSubmissionData(request.policy, request.data, user, queueId);
             return createSubmissionRecord(submissionData);
