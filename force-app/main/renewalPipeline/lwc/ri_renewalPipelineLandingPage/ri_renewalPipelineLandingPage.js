@@ -1,8 +1,8 @@
 /**
  * @description       : Landing page for the Renewal Pipeline
  * @author            : Sumee
- * @group             : 
- * @last modified on  : 09-23-2025
+ * @group             :
+ * @last modified on  : 10-27-2025
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, track } from "lwc";
@@ -487,7 +487,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	transformPolicyData(data) {
 		return data.map(policy => {
-			const expiringPremium = policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c || 0;
+			const expiringPremium = policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Current_Annual_Premium__c || 0;
 			const renewalPremium = policy?.VRNA__Initial_Premium_Amount__c || 0;
 
 			// Calculate percentage increase using formula: (RP-EP)/EP * 100
