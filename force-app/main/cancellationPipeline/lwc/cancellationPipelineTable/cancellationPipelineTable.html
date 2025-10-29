@@ -33,7 +33,7 @@
         <!-- Explore Markets Modal -->
         <template if:true={actionRow}>
             <c-sliding-modal is-open={isExploreMarketsOpen} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
-                <c-ri-_-policy-pipeline-market-access record-id={supersedingPolicyId} action-row={actionRow}>
+                <c-ri-_-policy-pipeline-market-access record-id={supersedingPolicyId} action-row={actionRow} onclosemodal={handleCloseExploreMarketsModal}>
                 </c-ri-_-policy-pipeline-market-access>
             </c-sliding-modal>
         </template>
