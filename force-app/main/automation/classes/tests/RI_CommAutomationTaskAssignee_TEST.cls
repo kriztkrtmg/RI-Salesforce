@@ -460,4 +460,123 @@ private class RI_CommAutomationTaskAssignee_TEST {
         System.assertEquals(true, isPolicy, 'Should identify Policy record correctly');
         System.assertEquals(false, isAccountPolicy, 'Should not identify Account as Policy');
     }
+
+    // ==================== HELPER METHOD TESTS ====================
+
+    @IsTest
+    static void testGetRecordOwnerHelper() {
+        VRNA__Policy__c policy = [SELECT Id, OwnerId FROM VRNA__Policy__c LIMIT 1];
+
+        Test.startTest();
+        Id ownerId = RI_CommAutomationTaskAssigneeHelper.getRecordOwner(policy);
+        Test.stopTest();
+
+        System.assertEquals(policy.OwnerId, ownerId, 'Helper should return record owner ID');
+    }
+
+    @IsTest
+    static void testGetPrimaryProducerAssigneeHelper() {
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c LIMIT 1];
+        User producerUser = [SELECT Id FROM User WHERE LastName = 'Producer' LIMIT 1];
+
+        Map<String, Object> bulkData = new Map<String, Object>();
+        Map<Id, User> producerUserMap = new Map<Id, User>();
+        producerUserMap.put(producerUser.Id, producerUser);
+        bulkData.put('producerUserMap', producerUserMap);
+
+        Test.startTest();
+        Id assigneeId = RI_CommAutomationTaskAssigneeHelper.getPrimaryProducerAssignee(policy, bulkData);
+        Test.stopTest();
+
+        System.assertEquals(producerUser.Id, assigneeId, 'Helper should return primary producer ID');
+    }
+
+    @IsTest
+    static void testGetAccountManagerAssigneeHelper() {
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Account_Manager__c, VRNA__Account__c FROM VRNA__Policy__c LIMIT 1];
+        User accountManagerUser = [SELECT Id FROM User WHERE LastName = 'AccountManager' LIMIT 1];
+
+        Map<String, Object> bulkData = new Map<String, Object>();
+        Map<Id, User> accountManagerUserMap = new Map<Id, User>();
+        accountManagerUserMap.put(policy.VRNA__Account_Manager__c, accountManagerUser);
+        bulkData.put('accountManagerUserMap', accountManagerUserMap);
+
+        Test.startTest();
+        Id assigneeId = RI_CommAutomationTaskAssigneeHelper.getAccountManagerAssignee(policy, bulkData);
+        Test.stopTest();
+
+        System.assertEquals(accountManagerUser.Id, assigneeId, 'Helper should return account manager ID');
+    }
+
+    @IsTest
+    static void testGetCSRAssigneeHelper() {
+        VRNA__Policy__c policy = [SELECT Id, Customer_Service_Representative__c FROM VRNA__Policy__c LIMIT 1];
+        User csrUser = [SELECT Id FROM User WHERE LastName = 'CSR' LIMIT 1];
+
+        Map<String, Object> bulkData = new Map<String, Object>();
+        Map<Id, User> csrUserMap = new Map<Id, User>();
+        csrUserMap.put(policy.Customer_Service_Representative__c, csrUser);
+        bulkData.put('csrUserMap', csrUserMap);
+
+        Test.startTest();
+        Id assigneeId = RI_CommAutomationTaskAssigneeHelper.getCSRAssignee(policy, bulkData);
+        Test.stopTest();
+
+        System.assertEquals(csrUser.Id, assigneeId, 'Helper should return CSR ID');
+    }
+
+    @IsTest
+    static void testGetQueueAssigneeHelper() {
+        Group testQueue = [SELECT Id, Name, DeveloperName FROM Group WHERE Name = 'Test Task Queue' LIMIT 1];
+
+        Test.startTest();
+        Id queueId = RI_CommAutomationTaskAssigneeHelper.getQueueAssignee(testQueue.DeveloperName);
+        Test.stopTest();
+
+        System.assertEquals(testQueue.Id, queueId, 'Helper should return queue ID');
+    }
+
+    @IsTest
+    static void testGetQueueAssigneeHelperWithInvalidQueue() {
+        Test.startTest();
+        Id queueId = RI_CommAutomationTaskAssigneeHelper.getQueueAssignee('Invalid_Queue_Name');
+        Test.stopTest();
+
+        System.assertEquals(null, queueId, 'Helper should return null for invalid queue name');
+    }
+
+    @IsTest
+    static void testGetPrimaryProducerAssigneeHelperWithNullBulkData() {
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c LIMIT 1];
+
+        Test.startTest();
+        Id assigneeId = RI_CommAutomationTaskAssigneeHelper.getPrimaryProducerAssignee(policy, null);
+        Test.stopTest();
+
+        System.assertEquals(null, assigneeId, 'Helper should handle null bulk data gracefully');
+    }
+
+    @IsTest
+    static void testGetAccountManagerAssigneeHelperWithEmptyBulkData() {
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Account_Manager__c FROM VRNA__Policy__c LIMIT 1];
+        Map<String, Object> bulkData = new Map<String, Object>();
+
+        Test.startTest();
+        Id assigneeId = RI_CommAutomationTaskAssigneeHelper.getAccountManagerAssignee(policy, bulkData);
+        Test.stopTest();
+
+        System.assertEquals(null, assigneeId, 'Helper should return null when bulk data is empty');
+    }
+
+    @IsTest
+    static void testGetCSRAssigneeHelperWithAccount() {
+        Account account = [SELECT Id FROM Account LIMIT 1];
+        Map<String, Object> bulkData = new Map<String, Object>();
+
+        Test.startTest();
+        Id assigneeId = RI_CommAutomationTaskAssigneeHelper.getCSRAssignee(account, bulkData);
+        Test.stopTest();
+
+        System.assertEquals(null, assigneeId, 'Helper should return null for CSR on Account records');
+    }
 }

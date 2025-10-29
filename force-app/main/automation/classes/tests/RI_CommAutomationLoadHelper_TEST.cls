@@ -290,7 +290,6 @@ private class RI_CommAutomationLoadHelper_TEST {
         // SMS automation was not created in setup due to SMS_Template__c requirement
         // System.assertEquals('test-sms-template', result.smsTemplate, 'Should return correct SMS template');
         // System.assertEquals('Primary Contact', result.smsRecipientType, 'Should return correct SMS recipient type');
-        // System.assertEquals('Phone', result.smsPhoneField, 'Should return correct SMS phone field');
         // System.assertEquals('Test SMS message', result.smsCustomMessage, 'Should return correct SMS custom message');
     }
 

@@ -28,17 +28,34 @@ public with sharing class RI_CommAutomationSchedulingHelper {
         update automation;
 
         // Handle scheduling changes
+        Logger.info(
+            'SchedulingHelper.updateScheduling - ' +
+                automation.Name +
+                ' (ID: ' +
+                automation.Id +
+                ', Active: ' +
+                automation.Is_Active__c +
+                ', Frequency: ' +
+                automationData.scheduleFrequency +
+                ', Execution Time: ' +
+                parsedExecutionTime +
+                ')'
+        );
+
         if (automation.Is_Active__c && automationData.scheduleFrequency != 'Once') {
             try {
                 RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
             } catch (Exception e) {
-                Logger.error('Error scheduling automation: ' + e.getMessage(), e);
+                Logger.error(
+                    'SchedulingHelper.updateScheduling - Error: ' + e.getMessage() + ' | ' + e.getStackTraceString(),
+                    e
+                );
             }
         } else if (!automation.Is_Active__c) {
             try {
                 RI_CommAutomationSchedulerUtils.removeAutomationSchedule(automation.Id);
             } catch (Exception e) {
-                Logger.error('Error removing automation schedule: ' + e.getMessage(), e);
+                Logger.error('SchedulingHelper.updateScheduling - Error removing schedule: ' + e.getMessage(), e);
             }
         }
     }
