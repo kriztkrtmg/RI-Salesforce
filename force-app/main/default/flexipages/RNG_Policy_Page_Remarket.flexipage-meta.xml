@@ -313,10 +313,16 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Submit_to_Underwriters_Smart</value>
                             <visibilityRule>
+                                <booleanFilter>1 AND 2</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
                                     <operator>CONTAINS</operator>
                                     <rightValue>Remarket CL</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Trucking</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -3356,6 +3362,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentInstanceProperties>
+                    <name>showBackButton</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentName>ri_documentManager</componentName>
+                <identifier>c_ri_documentManager</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_DocumentsDetailPage</componentName>
                 <identifier>c_ri_DocumentsDetailPage</identifier>
             </componentInstance>
@@ -6037,6 +6053,16 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>showBackButton</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentName>ri_documentManager</componentName>
+                <identifier>c_ri_documentManager2</identifier>
+            </componentInstance>
+        </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentName>ri_DocumentsDetailPage</componentName>

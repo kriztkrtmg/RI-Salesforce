@@ -250,6 +250,13 @@
                         </valueListItems>
                         <valueListItems>
                             <value>VRNA__Policy__c.Submit_to_UW</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Trucking</rightValue>
+                                </criteria>
+                            </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>VRNA__Policy__c.Policy_Submission_Request</value>
@@ -2894,6 +2901,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentInstanceProperties>
+                    <name>showBackButton</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentName>ri_documentManager</componentName>
+                <identifier>c_ri_documentManager</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_DocumentsDetailPage</componentName>
                 <identifier>c_ri_DocumentsDetailPage</identifier>
             </componentInstance>
@@ -5369,6 +5386,16 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>showBackButton</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentName>ri_documentManager</componentName>
+                <identifier>c_ri_documentManager2</identifier>
+            </componentInstance>
+        </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentName>ri_DocumentsDetailPage</componentName>

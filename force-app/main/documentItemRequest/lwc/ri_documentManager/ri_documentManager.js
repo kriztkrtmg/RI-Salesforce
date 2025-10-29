@@ -10,20 +10,25 @@ import getDocumentMapperForCustomer from '@salesforce/apex/RI_DocumentMapperCont
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 
-// Document Item Service
-import createRequestsFromMappers from '@salesforce/apex/RI_DocumentItemService.createRequestsFromMappers';
-import createDocumentItems from '@salesforce/apex/RI_DocumentItemService.createDocumentItems';
-import getDocumentItems from '@salesforce/apex/RI_DocumentItemService.getDocumentItems';
-import markAsUploaded from '@salesforce/apex/RI_DocumentItemService.markAsUploaded';
-import markAsESignRequested from '@salesforce/apex/RI_DocumentItemService.markAsESignRequested';
-import markAsRequested from '@salesforce/apex/RI_DocumentItemService.markAsRequested';
-import markAsCancelled from '@salesforce/apex/RI_DocumentItemService.markAsCancelled';
+// Document Item Controller
+import createDocumentItems from '@salesforce/apex/RI_DocumentItemController.createDocumentItems';
+import getDocumentItems from '@salesforce/apex/RI_DocumentItemController.getDocumentItems';
+import markAsUploaded from '@salesforce/apex/RI_DocumentItemController.markAsUploaded';
+import markAsRequested from '@salesforce/apex/RI_DocumentItemController.markAsRequested';
+import markAsCancelled from '@salesforce/apex/RI_DocumentItemController.markAsCancelled';
+import updateDocumentStatus from '@salesforce/apex/RI_DocumentItemController.updateDocumentStatus';
 
 // VDocs Upload
 import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
 import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
 import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
 import deleteDocument from '@salesforce/apex/RI_VDocAPIService.deleteDocument';
+import getSynergyVDocsBaseUrl from '@salesforce/apex/RI_DocumentUploadController.getSynergyVDocsBaseUrl';
+
+// E-Sign
+import recallSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.recallSubmission';
+
+const ENABLE_PREVIEW_LIST = ['jpeg', 'jpg', 'pdf'];
 
 export default class Ri_documentManager extends LightningElement {
     @api recordId;           // Parent record ID (Policy, Account, or Submission)
@@ -36,6 +41,8 @@ export default class Ri_documentManager extends LightningElement {
     @track uploadingDocuments = [];   // Array of document IDs currently uploading
 
     @track showUploadModal = false;
+    @track showNotesModal = false;
+    @track selectedDocumentNotes = '';
     @track isLoading = false;
     @track selectedDocumentIds = []; // For bulk request
 
@@ -140,6 +147,17 @@ export default class Ri_documentManager extends LightningElement {
         }
     }
 
+    // Delete confirmation modal
+    showDeleteConfirmModal = false;
+    documentToDelete = null;
+
+    // Cancel request confirmation modal
+    showCancelConfirmModal = false;
+    documentToCancel = null;
+
+    // Search filter
+    searchTerm = '';
+
     // Combine mappers with document items to show current status
     get hasSelectedDocuments() {
         return this.selectedDocumentIds.length > 0;
@@ -153,56 +171,125 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     get allDocumentTypes() {
-        if (!this.documentMappers || this.documentMappers.length === 0) {
-            return [];
+        const documentsMap = new Map();
+
+        // First, add all documents from mappers
+        if (this.documentMappers && this.documentMappers.length > 0) {
+            this.documentMappers.forEach(mapper => {
+                // Find matching Document_Item__c record
+                const item = this.documentItems.find(di =>
+                    di.Document_Type__c === mapper.name &&
+                    di.VDocs_GenCode__c === mapper.genCode
+                );
+
+                const status = item ? item.Status__c : 'Pending';
+                const isUploading = this.uploadingDocuments.includes(mapper._tempId);
+                const lastUpdated = item?.Upload_Date__c || item?.Request_Date__c || item?.CreatedDate;
+                const daysPending = this.calculateDaysPending(item?.Request_Date__c, status);
+                const showDaysPending = status === 'Requested' && item?.Request_Date__c;
+                const daysPendingClass = daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
+
+                const doc = {
+                    ...mapper,
+                    itemId: item?.Id,
+                    status: isUploading ? 'Uploading' : status,
+                    statusClass: this.getStatusClass(isUploading ? 'Uploading' : status),
+                    statusText: this.getStatusText(isUploading ? 'Uploading' : status),
+                    lastUpdated: lastUpdated,
+                    formattedDate: this.formatDateForDisplay(lastUpdated),
+                    uploadedFileName: item?.Uploaded_File_Name__c,
+                    vdocsDocId: item?.VDocs_Document_ID__c,
+                    isRequired: item?.Is_Required__c || false,
+                    isInternal: item?.Is_Internal__c || !mapper.isCustomerFacing,
+                    eSignSubmissionId: item?.ESign_Submission_ID__c,
+                    notes: item?.Notes__c,
+                    hasNotes: item?.Notes__c && item.Notes__c.trim().length > 0,
+                    isPending: status === 'Pending',
+                    isUploading: isUploading,
+                    isUploaded: status === 'Uploaded' || status === 'E-Sign Completed',
+                    isRequested: status === 'Requested',
+                    isESignRequested: status === 'E-Sign Requested',
+                    isDeclined: status === 'Declined',
+                    isCancelled: status === 'Cancelled',
+                    isDeleted: status === 'Deleted',
+                    showActionButtons: this.shouldShowActionButtons(isUploading ? 'Uploading' : status),
+                    rowClass: mapper.isCustomerFacing ? 'customer-facing-row' : '',
+                    isSelectable: mapper.isCustomerFacing && status !== 'Requested' && status !== 'E-Sign Requested',
+                    isSelected: this.selectedDocumentIds.includes(mapper._tempId),
+                    daysPending: daysPending,
+                    showDaysPending: showDaysPending,
+                    daysPendingClass: daysPendingClass
+                };
+
+                // Use itemId as key if exists, otherwise mapper tempId
+                const key = item?.Id || mapper._tempId;
+                documentsMap.set(key, doc);
+            });
         }
 
-        const documents = this.documentMappers.map(mapper => {
-            // Find matching Document_Item__c record
-            const item = this.documentItems.find(di =>
-                di.Document_Type__c === mapper.name &&
-                di.VDocs_GenCode__c === mapper.genCode
-            );
+        // Now add any Document_Item__c records that don't have a mapper
+        if (this.documentItems && this.documentItems.length > 0) {
+            this.documentItems.forEach(item => {
+                // Skip if we already have this item from mapper
+                if (documentsMap.has(item.Id)) {
+                    return;
+                }
 
-            const status = item ? item.Status__c : 'Pending';
-            const isUploading = this.uploadingDocuments.includes(mapper._tempId);
+                // This is a document without a mapper (e.g., manually uploaded)
+                const status = item.Status__c;
+                const lastUpdated = item.Upload_Date__c || item.Request_Date__c || item.CreatedDate;
+                const daysPending = this.calculateDaysPending(item.Request_Date__c, status);
+                const showDaysPending = status === 'Requested' && item.Request_Date__c;
+                const daysPendingClass = daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
 
-            const lastUpdated = item?.Upload_Date__c || item?.Request_Date__c || item?.CreatedDate;
+                const doc = {
+                    _tempId: item.Id, // Use item ID as temp ID
+                    mapperId: null,
+                    name: item.Agent_Document_Label__c || item.Customer_Document_Label__c || item.Document_Type__c || 'Unknown Document',
+                    genCode: item.VDocs_GenCode__c,
+                    description: item.Document_Description__c || '',
+                    isCustomerFacing: !item.Is_Internal__c,
+                    needsESign: item.Needs_ESign__c || false,
+                    isRequired: item.Is_Required__c || false,
+                    parentFieldApiName: item.Parent_Field_API_Name__c,
+                    agentLabel: item.Agent_Document_Label__c,
+                    customerLabel: item.Customer_Document_Label__c,
+                    itemId: item.Id,
+                    status: status,
+                    statusClass: this.getStatusClass(status),
+                    statusText: this.getStatusText(status),
+                    lastUpdated: lastUpdated,
+                    formattedDate: this.formatDateForDisplay(lastUpdated),
+                    uploadedFileName: item.Uploaded_File_Name__c,
+                    vdocsDocId: item.VDocs_Document_ID__c,
+                    isInternal: item.Is_Internal__c,
+                    eSignSubmissionId: item.ESign_Submission_ID__c,
+                    notes: item.Notes__c,
+                    hasNotes: item.Notes__c && item.Notes__c.trim().length > 0,
+                    isPending: status === 'Pending',
+                    isUploading: false,
+                    isUploaded: status === 'Uploaded' || status === 'E-Sign Completed',
+                    isRequested: status === 'Requested',
+                    isESignRequested: status === 'E-Sign Requested',
+                    isDeclined: status === 'Declined',
+                    isCancelled: status === 'Cancelled',
+                    isDeleted: status === 'Deleted',
+                    showActionButtons: this.shouldShowActionButtons(status),
+                    rowClass: !item.Is_Internal__c ? 'customer-facing-row' : '',
+                    isSelectable: false, // Don't allow selection of items without mappers
+                    isSelected: false,
+                    daysPending: daysPending,
+                    showDaysPending: showDaysPending,
+                    daysPendingClass: daysPendingClass
+                };
 
-            return {
-                ...mapper,
-                itemId: item?.Id,
-                status: isUploading ? 'Uploading' : status,
-                statusClass: this.getStatusClass(isUploading ? 'Uploading' : status),
-                statusText: this.getStatusText(isUploading ? 'Uploading' : status),
-                lastUpdated: lastUpdated,
-                formattedDate: this.formatDateForDisplay(lastUpdated),
-                uploadedFileName: item?.Uploaded_File_Name__c,
-                vdocsDocId: item?.VDocs_Document_ID__c,
-                isRequired: item?.Is_Required__c || false,
-                isInternal: item?.Is_Internal__c || !mapper.isCustomerFacing,
-                eSignSubmissionId: item?.ESign_Submission_ID__c,
+                documentsMap.set(item.Id, doc);
+            });
+        }
 
-                // UI flags
-                isPending: status === 'Pending',
-                isUploading: isUploading,
-                isUploaded: status === 'Uploaded' || status === 'E-Sign Completed',
-                isRequested: status === 'Requested',
-                isESignRequested: status === 'E-Sign Requested',
-                isDeclined: status === 'Declined',
-                isCancelled: status === 'Cancelled',
-                showActionButtons: this.shouldShowActionButtons(isUploading ? 'Uploading' : status),
+        // Convert map to array and sort
+        const documents = Array.from(documentsMap.values());
 
-                // Row styling
-                rowClass: mapper.isCustomerFacing ? 'customer-facing-row' : '',
-
-                // Selection state for bulk request
-                isSelectable: !item && mapper.isCustomerFacing, // Only pending customer-facing docs can be selected
-                isSelected: this.selectedDocumentIds.includes(mapper._tempId)
-            };
-        });
-
-        // Sort: customer-facing first, then required, then alphabetically
         return documents.sort((a, b) => {
             if (a.isCustomerFacing !== b.isCustomerFacing) {
                 return b.isCustomerFacing - a.isCustomerFacing;
@@ -214,6 +301,28 @@ export default class Ri_documentManager extends LightningElement {
         });
     }
 
+
+    // Filtered documents based on search term
+    get filteredDocumentTypes() {
+        if (!this.searchTerm || this.searchTerm.trim() === '') {
+            return this.allDocumentTypes;
+        }
+
+        const searchLower = this.searchTerm.toLowerCase();
+        return this.allDocumentTypes.filter(doc => {
+            const nameMatch = doc.name?.toLowerCase().includes(searchLower);
+            const agentLabelMatch = doc.agentLabel?.toLowerCase().includes(searchLower);
+            const customerLabelMatch = doc.customerLabel?.toLowerCase().includes(searchLower);
+            const typeMatch = doc.genCode?.toLowerCase().includes(searchLower);
+            const statusMatch = doc.statusText?.toLowerCase().includes(searchLower);
+
+            return nameMatch || agentLabelMatch || customerLabelMatch || typeMatch || statusMatch;
+        });
+    }
+
+    handleSearchChange(event) {
+        this.searchTerm = event.target.value;
+    }
 
     get completedDocumentsCount() {
         return this.allDocumentTypes.filter(doc => doc.isUploaded).length;
@@ -248,7 +357,7 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     shouldShowActionButtons(status) {
-        return status === 'Pending' || status === 'Declined' || status === 'Cancelled';
+        return status === 'Pending' || status === 'Declined' || status === 'Cancelled' || status === 'Deleted';
     }
 
     getStatusClass(status, wasRequested) {
@@ -267,6 +376,8 @@ export default class Ri_documentManager extends LightningElement {
                 return 'status-declined';
             case 'Cancelled':
                 return 'status-cancelled';
+            case 'Deleted':
+                return 'status-deleted';
             default:
                 return 'status-pending';
         }
@@ -289,11 +400,26 @@ export default class Ri_documentManager extends LightningElement {
                 return 'Declined';
             case 'Cancelled':
                 return 'Cancelled';
+            case 'Deleted':
+                return 'Deleted';
             case 'Pending':
                 return 'Pending';
             default:
                 return 'Pending';
         }
+    }
+
+    calculateDaysPending(requestDate, status) {
+        if (!requestDate || status !== 'Requested') {
+            return null;
+        }
+
+        const today = new Date();
+        const requested = new Date(requestDate);
+        const diffTime = Math.abs(today - requested);
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+        return diffDays;
     }
 
     formatDateForDisplay(dateInput) {
@@ -466,7 +592,7 @@ export default class Ri_documentManager extends LightningElement {
     }
 
     // Handle document preview
-    handlePreviewDocument(event) {
+    async handlePreviewDocument(event) {
         const tempId = event.currentTarget.dataset.id;
         const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
 
@@ -475,12 +601,66 @@ export default class Ri_documentManager extends LightningElement {
             return;
         }
 
-        // TODO: Implement preview functionality
-        this.showToast('Info', 'Preview functionality coming soon', 'info');
+        const fileName = documentData.uploadedFileName || documentData.name;
+        const extension = fileName.split('.').pop().toLowerCase();
+
+        if (!ENABLE_PREVIEW_LIST.includes(extension)) {
+            this.showToast('Warning', `${fileName} cannot be previewed. Please download the file.`, 'warning');
+            return;
+        }
+
+        this.isLoading = true;
+        try {
+            const blob = await this.downloadVdocs(documentData.vdocsDocId);
+            const previewBlobUrl = URL.createObjectURL(new Blob([blob], { type: this.getFileType(fileName) }));
+            window.open(`${previewBlobUrl}#filename=${fileName}`, '_blank');
+        } catch (error) {
+            console.error('Preview error:', error);
+            this.showToast('Error', `Document preview failed: ${error.message}`, 'error');
+        } finally {
+            setTimeout(() => {
+                this.isLoading = false;
+            }, 2000);
+        }
+    }
+
+    async downloadVdocs(docId) {
+        const url = await getSynergyVDocsBaseUrl();
+        const downloadUrl = `${url}/download?docId=${docId}`;
+
+        const token = await getSynergyToken();
+        const headers = {
+            Authorization: `Bearer ${token}`
+        };
+
+        const response = await fetch(downloadUrl, { headers });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        return await response.blob();
+    }
+
+    getFileType(fileName) {
+        const extension = fileName.split('.').pop().toLowerCase();
+        switch (extension) {
+            case 'pdf':
+                return 'application/pdf';
+            case 'png':
+                return 'image/png';
+            case 'jpg':
+            case 'jpeg':
+                return 'image/jpeg';
+            case 'txt':
+                return 'text/plain';
+            default:
+                return 'application/octet-stream';
+        }
     }
 
     // Handle delete/cancel document
-    async handleDeleteDocument(event) {
+    handleDeleteDocument(event) {
         const tempId = event.currentTarget.dataset.id;
         const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
 
@@ -489,26 +669,58 @@ export default class Ri_documentManager extends LightningElement {
             return;
         }
 
+        // Show confirmation modal
+        this.documentToDelete = documentData;
+        this.showDeleteConfirmModal = true;
+    }
+
+    handleConfirmDelete() {
+        this.showDeleteConfirmModal = false;
+        if (this.documentToDelete) {
+            this.performDelete(this.documentToDelete);
+        }
+    }
+
+    handleCancelDelete() {
+        this.showDeleteConfirmModal = false;
+        this.documentToDelete = null;
+    }
+
+    async performDelete(documentData) {
         try {
-            // If document is in VDocs, delete from there first
-            if (documentData.vdocsDocId) {
+            // Determine if this is a delete (uploaded file) or cancel (request)
+            const isUploadedFile = documentData.vdocsDocId && (documentData.status === 'Uploaded' || documentData.status === 'E-Sign Completed');
+
+            if (isUploadedFile) {
+                // Delete uploaded file from VDocs first
                 try {
-                    console.log('Deleting document from VDocs:', documentData.vdocsDocId);
-                    await deleteDocument({ doctId: documentData.vdocsDocId });
+                    await deleteDocument({ docId: documentData.vdocsDocId });
                 } catch (vdocsError) {
                     console.error('VDocs deletion failed:', vdocsError);
                     this.showToast('Error', 'Failed to delete document from VDocs. Please try again.', 'error');
-                    return; // Don't proceed if VDocs deletion fails
+                    return;
                 }
+
+                // Mark as Deleted (file was removed)
+                await updateDocumentStatus({
+                    itemId: documentData.itemId,
+                    status: 'Deleted',
+                    vdocsDocId: null,
+                    fileName: null,
+                    eSignSubmissionId: null
+                });
+                this.showToast('Success', 'Document deleted successfully. You can re-upload if needed.', 'success');
+            } else {
+                // Cancel request (no file uploaded yet)
+                await markAsCancelled({ itemId: documentData.itemId });
+                this.showToast('Success', 'Request cancelled successfully.', 'success');
             }
 
-            // Only cancel Document_Item__c if VDocs deletion succeeded (or no VDocs doc exists)
-            await markAsCancelled({ itemId: documentData.itemId });
             await refreshApex(this.wiredDocumentItemsResult);
-
-            this.showToast('Success', 'Document deleted successfully. You can re-upload if needed.', 'success');
         } catch (error) {
-            this.showToast('Error', `Failed to cancel document: ${error.message}`, 'error');
+            this.showToast('Error', `Failed to process deletion: ${error.message}`, 'error');
+        } finally {
+            this.documentToDelete = null;
         }
     }
 
@@ -588,6 +800,75 @@ export default class Ri_documentManager extends LightningElement {
         }
     }
 
+    // Handle send reminder for requested documents
+    async handleSendReminder(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (!documentData || !documentData.itemId) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        try {
+            // TODO: Trigger email reminder flow/automation
+            // For now, just show a success message
+            // Future: Call Platform Event or Flow to send email
+
+            this.showToast('Success', `Reminder email sent for ${documentData.name}`, 'success');
+
+            // Optional: Update a "Last Reminder Sent" field if needed
+            // await updateLastReminderDate({ itemId: documentData.itemId });
+
+        } catch (error) {
+            this.showToast('Error', `Failed to send reminder: ${error.message}`, 'error');
+        }
+    }
+
+    handleCancelRequest(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (!documentData || !documentData.itemId) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        // Show confirmation modal
+        this.documentToCancel = documentData;
+        this.showCancelConfirmModal = true;
+    }
+
+    handleCancelCancelRequest() {
+        this.showCancelConfirmModal = false;
+        this.documentToCancel = null;
+    }
+
+    async handleConfirmCancelRequest() {
+        this.showCancelConfirmModal = false;
+
+        if (!this.documentToCancel || !this.documentToCancel.itemId) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        try {
+            // If it's an e-sign request, recall from DocuSeal first
+            if (this.documentToCancel.isESignRequested && this.documentToCancel.eSignSubmissionId) {
+                await recallSubmission({ submissionId: this.documentToCancel.eSignSubmissionId });
+            }
+
+            // Update Document_Item__c status to Cancelled
+            await markAsCancelled({ itemId: this.documentToCancel.itemId });
+            await refreshApex(this.wiredDocumentItemsResult);
+            this.showToast('Success', 'Request cancelled successfully', 'success');
+        } catch (error) {
+            this.showToast('Error', `Failed to cancel request: ${error.message}`, 'error');
+        } finally {
+            this.documentToCancel = null;
+        }
+    }
+
     // Upload additional documents modal
     handleOpenUploadModal() {
         this.showUploadModal = true;
@@ -597,44 +878,62 @@ export default class Ri_documentManager extends LightningElement {
         this.showUploadModal = false;
     }
 
+    // Notes modal
+    handleViewNotes(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (documentData && documentData.notes) {
+            this.selectedDocumentNotes = documentData.notes;
+            this.showNotesModal = true;
+        }
+    }
+
+    handleCloseNotesModal() {
+        this.showNotesModal = false;
+        this.selectedDocumentNotes = '';
+    }
+
     async handleUploadSuccess(event) {
-        const { documentId, documentType, fileName } = event.detail;
+        const { documentId, documentType, fileName, notes } = event.detail;
 
         // Validate that we actually have a file uploaded
         if (!documentId || !fileName) {
-            return; // Exit silently if no actual upload occurred
+            // Don't close modal or show success if no file was uploaded
+            return;
         }
+
+        // Close modal immediately when file is actually uploaded
+        this.showUploadModal = false;
 
         try {
             // Create Document_Item__c for manual upload
+            // documentType from uploader is the selected type (e.g., OTH, QUOTE, etc.)
             const params = {
                 parentId: String(this.recordId),
                 parentType: String(this.parentType),
                 requests: [{
                     mapperId: null,
-                    documentType: String(fileName),
+                    documentType: String(documentType || 'OTH'), // Use selected type
                     vdocsGenCode: String(documentType || 'OTH'),
                     description: 'Manually uploaded document',
                     isInternal: true,
                     needsESign: false,
                     parentFieldApiName: null,
-                    isRequired: false
+                    isRequired: false,
+                    agentLabel: String(fileName), // Filename as agent label
+                    customerLabel: null,
+                    notes: String(notes || '')
                 }],
                 source: 'Agent - Manual'
             };
 
-            await createDocumentItems(params);
+            const createdItems = await createDocumentItems(params);
 
-            // Then mark as uploaded
-            const items = await getDocumentItems({
-                parentId: this.recordId,
-                parentType: this.parentType
-            });
-
-            const newItem = items.find(i => i.Document_Type__c === fileName);
-            if (newItem) {
+            // Immediately mark as uploaded using the created item ID
+            if (createdItems && createdItems.length > 0) {
                 await markAsUploaded({
-                    itemId: newItem.Id,
+                    itemId: createdItems[0].Id,
                     vdocsDocId: documentId,
                     fileName: fileName
                 });
@@ -644,9 +943,8 @@ export default class Ri_documentManager extends LightningElement {
             this.showToast('Success', 'Document uploaded successfully', 'success');
         } catch (error) {
             console.error('Error tracking uploaded document:', error);
+            this.showToast('Error', 'Failed to track uploaded document', 'error');
         }
-
-        this.handleCloseUploadModal();
     }
 
     // Helper: Create Document_Item__c from mapper

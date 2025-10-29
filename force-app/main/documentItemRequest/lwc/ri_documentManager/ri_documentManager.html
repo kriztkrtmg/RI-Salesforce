@@ -2,7 +2,7 @@
   @description       : Document Manager Component for Policy, Account, and Submission objects
   @author            : Arijeet
   @group             : Document Manager
-  @last modified on  : 10-28-2025
+  @last modified on  : 10-29-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -27,10 +27,23 @@
                 <lightning-spinner alternative-text="Loading documents..."></lightning-spinner>
             </template>
 
-            <!-- All Documents in Single Table -->
+            <!-- Search Filter -->
             <template if:true={allDocumentTypes.length}>
+                <div class="slds-m-bottom_medium">
+                    <lightning-input
+                        type="search"
+                        placeholder="Search by document name, type, or status..."
+                        value={searchTerm}
+                        onchange={handleSearchChange}
+                        variant="label-hidden">
+                    </lightning-input>
+                </div>
+            </template>
+
+            <!-- All Documents in Single Table -->
+            <template if:true={filteredDocumentTypes.length}>
                 <div class="document-section">
-                    <div class="document-table-container">
+                    <div class="document-table-container scrollable-table">
                         <table class="document-table">
                             <thead>
                                 <tr>
@@ -40,11 +53,12 @@
                                     <th class="col-type">Document Type</th>
                                     <th class="col-status">Status</th>
                                     <th class="col-last-action">Last Updated</th>
+                                    <th class="col-days-pending">Days Since Request</th>
                                     <th class="col-next-step">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <template for:each={allDocumentTypes} for:item="doc">
+                                <template for:each={filteredDocumentTypes} for:item="doc">
                                     <tr key={doc._tempId} class="document-row" data-customer-facing={doc.isCustomerFacing}>
                                         <td class="checkbox-cell">
                                             <template if:true={doc.isSelectable}>
@@ -77,9 +91,28 @@
                                             </span>
                                         </td>
                                         <td class="document-date">{doc.formattedDate}</td>
+                                        <td class="days-pending-cell">
+                                            <template if:true={doc.showDaysPending}>
+                                                <span class={doc.daysPendingClass}>{doc.daysPending}</span>
+                                            </template>
+                                            <template if:false={doc.showDaysPending}>
+                                                <span class="days-pending-na">N/A</span>
+                                            </template>
+                                        </td>
                                         <td class="next-step-column">
                                         <template if:true={doc.isUploaded}>
                                             <div class="completed-actions">
+                                                <template if:true={doc.hasNotes}>
+                                                    <lightning-button-icon
+                                                        icon-name="utility:note"
+                                                        alternative-text="View Notes"
+                                                        title="View Notes"
+                                                        variant="border-filled"
+                                                        data-id={doc._tempId}
+                                                        onclick={handleViewNotes}
+                                                        class="slds-m-right_xx-small">
+                                                    </lightning-button-icon>
+                                                </template>
                                                 <span
                                                     class="slds-badge clickable-pill preview-pill"
                                                     data-id={doc._tempId}
@@ -95,8 +128,25 @@
                                             </div>
                                         </template>
                                             <template if:true={doc.isRequested}>
-                                                <span class="slds-badge slds-badge_warning">
-                                                    Await Customer
+                                                <span
+                                                    class="slds-badge clickable-pill reminder-pill"
+                                                    data-id={doc._tempId}
+                                                    onclick={handleSendReminder}>
+                                                    Send Reminder
+                                                </span>
+                                                <span
+                                                    class="slds-badge clickable-pill cancel-request-pill slds-m-left_none"
+                                                    data-id={doc._tempId}
+                                                    onclick={handleCancelRequest}>
+                                                    Cancel Request
+                                                </span>
+                                            </template>
+                                            <template if:true={doc.isESignRequested}>
+                                                <span
+                                                    class="slds-badge clickable-pill cancel-request-pill slds-m-left_none"
+                                                    data-id={doc._tempId}
+                                                    onclick={handleCancelRequest}>
+                                                    Cancel E-Sign
                                                 </span>
                                             </template>
                                             <template if:true={doc.showActionButtons}>
@@ -139,28 +189,24 @@
                 </div>
             </template>
 
-            <!-- Footer Actions -->
-            <div class="slds-grid slds-grid_align-spread slds-m-top_medium">
-                <template if:true={canRequestDocuments}>
-                    <div class="slds-col">
-                        <lightning-button
-                            label="Request Selected Documents"
-                            variant="brand"
-                            onclick={handleRequestSelectedDocuments}
->
-                        </lightning-button>
-                    </div>
-                </template>
-                <div class="slds-col slds-text-align_right">
-                    <lightning-button
-                        label="Upload Additional Documents"
-                        variant="brand"
-                        onclick={handleOpenUploadModal}>
-                    </lightning-button>
-                </div>
-            </div>
         </div>
     </lightning-card>
+
+    <!-- Action Buttons (Outside card, always visible) -->
+    <div class="action-buttons-container slds-m-top_medium">
+        <template if:true={hasSelectedDocuments}>
+            <span
+                class="slds-badge clickable-pill action-pill brand-pill slds-m-right_small"
+                onclick={handleRequestSelectedDocuments}>
+                Request Selected Documents
+            </span>
+        </template>
+        <span
+            class="slds-badge clickable-pill action-pill upload-pill"
+            onclick={handleOpenUploadModal}>
+            Upload Additional Documents
+        </span>
+    </div>
 
     <template if:true={showUploadModal}>
         <c-popup-modal
@@ -172,13 +218,91 @@
                 <c-ri_document-uploader
                     record-id={recordId}
                     document-type="OTH"
-                    show-document-type={falseValue}
+                    show-document-type="true"
                     show-upload-button="true"
                     show-uploaded-documents={falseValue}
                     show-error-and-ommission-toggle={falseValue}
                     is-upload-required="true"
                     onuploadsuccess={handleUploadSuccess}>
                 </c-ri_document-uploader>
+            </div>
+        </c-popup-modal>
+    </template>
+
+    <!-- Notes Modal -->
+    <template if:true={showNotesModal}>
+        <c-popup-modal
+            size="small"
+            is-open={showNotesModal}
+            onclosemodal={handleCloseNotesModal}>
+            <div class="notes-modal">
+                <h2 class="modal-title">Document Notes</h2>
+                <div class="notes-content">
+                    {selectedDocumentNotes}
+                </div>
+                <div class="notes-footer">
+                    <lightning-button
+                        label="Close"
+                        variant="neutral"
+                        onclick={handleCloseNotesModal}>
+                    </lightning-button>
+                </div>
+            </div>
+        </c-popup-modal>
+    </template>
+
+    <!-- Delete Confirmation Modal -->
+    <template if:true={showDeleteConfirmModal}>
+        <c-popup-modal
+            size="x-small"
+            is-open={showDeleteConfirmModal}
+            onclosemodal={handleCancelDelete}>
+            <div class="delete-confirm-modal">
+                <h2 class="modal-title-small">Confirm Deletion</h2>
+                <div class="modal-content-compact">
+                    <p>Are you sure you want to remove <strong>{documentToDelete.name}</strong> from this {parentType}?</p>
+                    <p class="slds-text-color_weak slds-m-top_x-small">This will delete the document from the system. You can re-upload it later if needed.</p>
+                </div>
+                <div class="modal-footer-compact">
+                    <lightning-button
+                        label="Cancel"
+                        variant="neutral"
+                        onclick={handleCancelDelete}>
+                    </lightning-button>
+                    <lightning-button
+                        label="Yes, Delete"
+                        variant="destructive"
+                        onclick={handleConfirmDelete}>
+                    </lightning-button>
+                </div>
+            </div>
+        </c-popup-modal>
+    </template>
+
+    <!-- Cancel Request Confirmation Modal -->
+    <template if:true={showCancelConfirmModal}>
+        <c-popup-modal
+            size="x-small"
+            is-open={showCancelConfirmModal}
+            onclosemodal={handleCancelCancelRequest}>
+            <div class="delete-confirm-modal">
+                <h2 class="modal-title-small">Cancel Request</h2>
+                <div class="modal-content-compact">
+                    <p>Are you sure you want to cancel the request for <strong>{documentToCancel.name}</strong>?</p>
+                    <p class="slds-text-color_weak slds-m-top_x-small">This will rescind the request. You can re-request it later if needed.</p>
+                </div>
+                <div class="modal-footer-compact">
+                    <lightning-button
+                        label="No, Keep the Request"
+                        variant="neutral"
+                        onclick={handleCancelCancelRequest}>
+                    </lightning-button>
+                    <lightning-button
+                        label="Yes, Cancel"
+                        variant="destructive"
+                        onclick={handleConfirmCancelRequest}>
+                    </lightning-button>
+                </div>
             </div>
         </c-popup-modal>
     </template>

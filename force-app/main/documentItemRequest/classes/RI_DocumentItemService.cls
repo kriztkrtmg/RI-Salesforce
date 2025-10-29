@@ -32,6 +32,8 @@ public with sharing class RI_DocumentItemService {
         @AuraEnabled public String customerLabel {get; set; }
         /** @description Is Required - Required */
         @AuraEnabled public Boolean isRequired {get; set; }
+        /** @description Notes - Optional - additional notes about the document */
+        @AuraEnabled public String notes {get; set; }
     }
 
     /**
@@ -42,7 +44,6 @@ public with sharing class RI_DocumentItemService {
      * @param source Source of the request (e.g., 'Agent - Manual', 'E-Sign', 'Customer Request')
      * @return List of created Document_Item__c records
      */
-    @AuraEnabled
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static List<Document_Item__c> createDocumentItems(
         Id parentId,
@@ -74,6 +75,7 @@ public with sharing class RI_DocumentItemService {
                 item.Parent_Field_API_Name__c = req.parentFieldApiName;
                 item.Agent_Document_Label__c = req.agentLabel;
                 item.Customer_Document_Label__c = req.customerLabel;
+                item.Notes__c = req.notes;
 
                 // Always set initial status to Pending to avoid validation rule issues
                 // Status will be updated to 'E-Sign Requested' or 'Requested' when actually processed
@@ -106,7 +108,6 @@ public with sharing class RI_DocumentItemService {
      * @param mapperIds List of Document_Mapper__c record IDs
      * @return List of DocumentItemRequest objects
      */
-    @AuraEnabled
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static List<DocumentItemRequest> createRequestsFromMappers(List<Id> mapperIds) {
         List<Document_Mapper__c> mappers = [
@@ -149,7 +150,6 @@ public with sharing class RI_DocumentItemService {
      * @param fileName Uploaded file name
      * @return Updated Document_Item__c record
      */
-    @AuraEnabled
     public static Document_Item__c markAsUploaded(Id itemId, String vdocsDocId, String fileName) {
         return updateDocumentStatus(itemId, 'Uploaded', vdocsDocId, fileName, null);
     }
@@ -158,7 +158,6 @@ public with sharing class RI_DocumentItemService {
      * @description Mark document as requested from customer (convenience wrapper)
      * @param itemId ID of the Document_Item__c record
      */
-    @AuraEnabled
     public static void markAsRequested(Id itemId) {
         updateDocumentStatus(itemId, 'Requested', null, null, null);
     }
@@ -167,7 +166,6 @@ public with sharing class RI_DocumentItemService {
      * @description Mark document as cancelled (convenience wrapper)
      * @param itemId ID of the Document_Item__c record
      */
-    @AuraEnabled
     public static void markAsCancelled(Id itemId) {
         updateDocumentStatus(itemId, 'Cancelled', null, null, null);
     }
@@ -177,7 +175,6 @@ public with sharing class RI_DocumentItemService {
      * @param itemId Document_Item__c ID
      * @param eSignSubmissionId E-Sign submission ID from DocuSeal
      */
-    @AuraEnabled
     public static void markAsESignRequested(Id itemId, String eSignSubmissionId) {
         updateESignStatus(itemId, eSignSubmissionId, 'Sent');
     }
@@ -267,7 +264,6 @@ public with sharing class RI_DocumentItemService {
      * @param eSignSubmissionId Optional e-sign submission ID (for E-Sign Requested status)
      * @return Updated Document_Item__c record (or null for simple status updates)
      */
-    @AuraEnabled
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static Document_Item__c updateDocumentStatus(
         Id itemId,
@@ -330,7 +326,6 @@ public with sharing class RI_DocumentItemService {
      * @param parentType Type of parent ('Policy', 'Account', or 'Submission')
      * @return List of Document_Item__c records
      */
-    @AuraEnabled(cacheable=true)
     @SuppressWarnings('PMD.ApexSOQLInjection')
     public static List<Document_Item__c> getDocumentItems(Id parentId, String parentType) {
         if (!Schema.sObjectType.Document_Item__c.isAccessible()) {

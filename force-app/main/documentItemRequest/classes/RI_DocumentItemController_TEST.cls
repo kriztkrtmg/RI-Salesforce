@@ -1,11 +1,11 @@
 /**
- * @description Test class for RI_DocumentItemService
+ * @description Test class for RI_DocumentItemController
  * @author Arijeet
  * @group Document Management
- * @last modified on 10-26-2025
+ * @last modified on 10-29-2025
  */
 @isTest
-private class RI_DocumentItemService_TEST {
+private class RI_DocumentItemController_TEST {
     private static final String TEST_ACCOUNT_NAME = 'Test Account for Document Items';
     private static final String TEST_POLICY_NAME = 'Test Policy for Document Items';
     private static final String TEST_DOC_TYPE = 'Signed Application';
@@ -88,7 +88,7 @@ private class RI_DocumentItemService_TEST {
 
     // Helper to create requests from mapper
     private static List<RI_DocumentItemService.DocumentItemRequest> createRequestsFromMapper(Id mapperId) {
-        return RI_DocumentItemService.createRequestsFromMappers(new List<Id>{ mapperId });
+        return RI_DocumentItemController.createRequestsFromMappers(new List<Id>{ mapperId });
     }
 
     /**
@@ -103,7 +103,7 @@ private class RI_DocumentItemService_TEST {
         System.runAs(testUser) {
             Test.startTest();
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-            List<Document_Item__c> items = RI_DocumentItemService.createDocumentItems(
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 requests,
@@ -132,7 +132,7 @@ private class RI_DocumentItemService_TEST {
         System.runAs(testUser) {
             Test.startTest();
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-            List<Document_Item__c> items = RI_DocumentItemService.createDocumentItems(
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testAccount.Id,
                 'Account',
                 requests,
@@ -158,7 +158,7 @@ private class RI_DocumentItemService_TEST {
         System.runAs(testUser) {
             Test.startTest();
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-            List<Document_Item__c> items = RI_DocumentItemService.createDocumentItems(
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testSubmission.Id,
                 'Submission',
                 requests,
@@ -185,7 +185,7 @@ private class RI_DocumentItemService_TEST {
             Test.startTest();
             try {
                 List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-                RI_DocumentItemService.createDocumentItems(
+                RI_DocumentItemController.createDocumentItems(
                     testPolicy.Id,
                     'InvalidType',
                     requests,
@@ -211,7 +211,7 @@ private class RI_DocumentItemService_TEST {
         System.runAs(testUser) {
             // First create a document item
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-            List<Document_Item__c> items = RI_DocumentItemService.createDocumentItems(
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 requests,
@@ -219,7 +219,7 @@ private class RI_DocumentItemService_TEST {
             );
 
             Test.startTest();
-            Document_Item__c updatedItem = RI_DocumentItemService.markAsUploaded(
+            Document_Item__c updatedItem = RI_DocumentItemController.markAsUploaded(
                 items[0].Id,
                 'VD-12345',
                 'signed_app.pdf'
@@ -246,7 +246,7 @@ private class RI_DocumentItemService_TEST {
         System.runAs(testUser) {
             // First create a document item
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-            List<Document_Item__c> items = RI_DocumentItemService.createDocumentItems(
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 requests,
@@ -254,7 +254,7 @@ private class RI_DocumentItemService_TEST {
             );
 
             Test.startTest();
-            RI_DocumentItemService.markAsESignRequested(items[0].Id, 'ES-TEST-MARK-001');
+            RI_DocumentItemController.markAsESignRequested(items[0].Id, 'ES-TEST-MARK-001');
             Test.stopTest();
 
             Document_Item__c updatedItem = [
@@ -281,9 +281,9 @@ private class RI_DocumentItemService_TEST {
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
 
             // Setup: Create and mark as e-sign requested BEFORE Test.startTest
-            List<Document_Item__c> items = RI_DocumentItemService.createDocumentItems(testPolicy.Id, 'Policy', requests, 'E-Sign');
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(testPolicy.Id, 'Policy', requests, 'E-Sign');
             Id itemId = items[0].Id;
-            RI_DocumentItemService.markAsESignRequested(itemId, 'ES-ISOLATED-TEST');
+            RI_DocumentItemController.markAsESignRequested(itemId, 'ES-ISOLATED-TEST');
 
             // Verify setup
             Document_Item__c beforeWebhook = [SELECT Status__c, ESign_Submission_ID__c FROM Document_Item__c WHERE Id = :itemId];
@@ -293,6 +293,7 @@ private class RI_DocumentItemService_TEST {
             Test.startTest();
 
             // Test webhook update to Completed (most critical path)
+            // Note: Webhook calls service directly, not through controller
             RI_DocumentItemService.updateFromESignWebhook('ES-ISOLATED-TEST', 'Completed');
 
             Test.stopTest();
@@ -323,14 +324,14 @@ private class RI_DocumentItemService_TEST {
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
 
             // Create items for each parent type
-            RI_DocumentItemService.createDocumentItems(testPolicy.Id, 'Policy', requests, 'Agent - Manual');
-            RI_DocumentItemService.createDocumentItems(testAccount.Id, 'Account', requests, 'Agent - Manual');
-            RI_DocumentItemService.createDocumentItems(testSubmission.Id, 'Submission', requests, 'Agent - Bulk');
+            RI_DocumentItemController.createDocumentItems(testPolicy.Id, 'Policy', requests, 'Agent - Manual');
+            RI_DocumentItemController.createDocumentItems(testAccount.Id, 'Account', requests, 'Agent - Manual');
+            RI_DocumentItemController.createDocumentItems(testSubmission.Id, 'Submission', requests, 'Agent - Bulk');
 
             Test.startTest();
-            List<Document_Item__c> policyItems = RI_DocumentItemService.getDocumentItems(testPolicy.Id, 'Policy');
-            List<Document_Item__c> accountItems = RI_DocumentItemService.getDocumentItems(testAccount.Id, 'Account');
-            List<Document_Item__c> submissionItems = RI_DocumentItemService.getDocumentItems(testSubmission.Id, 'Submission');
+            List<Document_Item__c> policyItems = RI_DocumentItemController.getDocumentItems(testPolicy.Id, 'Policy');
+            List<Document_Item__c> accountItems = RI_DocumentItemController.getDocumentItems(testAccount.Id, 'Account');
+            List<Document_Item__c> submissionItems = RI_DocumentItemController.getDocumentItems(testSubmission.Id, 'Submission');
             Test.stopTest();
 
             System.assertEquals(1, policyItems.size(), 'Should retrieve 1 policy item');
@@ -371,8 +372,8 @@ private class RI_DocumentItemService_TEST {
             }
 
             Test.startTest();
-            List<RI_DocumentItemService.DocumentItemRequest> requests = RI_DocumentItemService.createRequestsFromMappers(mapperIds);
-            List<Document_Item__c> items = RI_DocumentItemService.createDocumentItems(
+            List<RI_DocumentItemService.DocumentItemRequest> requests = RI_DocumentItemController.createRequestsFromMappers(mapperIds);
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 requests,
@@ -406,8 +407,8 @@ private class RI_DocumentItemService_TEST {
             insert mapper;
 
             Test.startTest();
-            List<RI_DocumentItemService.DocumentItemRequest> requests = RI_DocumentItemService.createRequestsFromMappers(new List<Id>{ mapper.Id });
-            List<Document_Item__c> items = RI_DocumentItemService.createDocumentItems(
+            List<RI_DocumentItemService.DocumentItemRequest> requests = RI_DocumentItemController.createRequestsFromMappers(new List<Id>{ mapper.Id });
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 requests,
@@ -436,7 +437,7 @@ private class RI_DocumentItemService_TEST {
         System.runAs(testUser) {
             // Create items with different statuses
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-            RI_DocumentItemService.createDocumentItems(
+            RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 requests,
@@ -444,7 +445,7 @@ private class RI_DocumentItemService_TEST {
             );
 
             List<RI_DocumentItemService.DocumentItemRequest> requests2 = createRequestsFromMapper(mapper.Id);
-            RI_DocumentItemService.createDocumentItems(
+            RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 requests2,
@@ -452,7 +453,7 @@ private class RI_DocumentItemService_TEST {
             );
 
             Test.startTest();
-            List<Document_Item__c> items = RI_DocumentItemService.getDocumentItems(
+            List<Document_Item__c> items = RI_DocumentItemController.getDocumentItems(
                 testPolicy.Id,
                 'Policy'
             );
@@ -472,7 +473,7 @@ private class RI_DocumentItemService_TEST {
         System.runAs(testUser) {
             Test.startTest();
             try {
-                RI_DocumentItemService.markAsUploaded(
+                RI_DocumentItemController.markAsUploaded(
                     RI_TestUtility.getFakeId(Document_Item__c.SObjectType),
                     'VD-12345',
                     'test.pdf'
@@ -499,27 +500,27 @@ private class RI_DocumentItemService_TEST {
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
 
             // Item 1: Pending state
-            List<Document_Item__c> items1 = RI_DocumentItemService.createDocumentItems(
+            List<Document_Item__c> items1 = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id, 'Policy', requests, 'Agent - Manual'
             );
 
             // Item 2: E-Sign Requested state
-            List<Document_Item__c> items2 = RI_DocumentItemService.createDocumentItems(
+            List<Document_Item__c> items2 = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id, 'Policy', requests, 'E-Sign'
             );
-            RI_DocumentItemService.markAsESignRequested(items2[0].Id, 'ES-CANCEL-001');
+            RI_DocumentItemController.markAsESignRequested(items2[0].Id, 'ES-CANCEL-001');
 
             // Item 3: Uploaded state
-            List<Document_Item__c> items3 = RI_DocumentItemService.createDocumentItems(
+            List<Document_Item__c> items3 = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id, 'Policy', requests, 'Agent - Manual'
             );
-            RI_DocumentItemService.markAsUploaded(items3[0].Id, 'VD-CANCEL-001', 'test.pdf');
+            RI_DocumentItemController.markAsUploaded(items3[0].Id, 'VD-CANCEL-001', 'test.pdf');
 
             Test.startTest();
             // Cancel all three items
-            RI_DocumentItemService.markAsCancelled(items1[0].Id);
-            RI_DocumentItemService.markAsCancelled(items2[0].Id);
-            RI_DocumentItemService.markAsCancelled(items3[0].Id);
+            RI_DocumentItemController.markAsCancelled(items1[0].Id);
+            RI_DocumentItemController.markAsCancelled(items2[0].Id);
+            RI_DocumentItemController.markAsCancelled(items3[0].Id);
             Test.stopTest();
 
             // Verify all are cancelled with proper audit fields
@@ -555,7 +556,7 @@ private class RI_DocumentItemService_TEST {
         System.runAs(testUser) {
             Test.startTest();
             try {
-                RI_DocumentItemService.markAsCancelled(RI_TestUtility.getFakeId(Document_Item__c.SObjectType));
+                RI_DocumentItemController.markAsCancelled(RI_TestUtility.getFakeId(Document_Item__c.SObjectType));
                 System.assert(false, 'Should have thrown exception for invalid ID');
             } catch (Exception ex) {
                 System.assert(true, 'Should throw exception for invalid ID');
@@ -607,8 +608,8 @@ private class RI_DocumentItemService_TEST {
 
             Test.startTest();
             List<Id> mapperIds = new List<Id>{ mapper1.Id, mapper2.Id, mapper3.Id };
-            List<RI_DocumentItemService.DocumentItemRequest> requests = RI_DocumentItemService.createRequestsFromMappers(mapperIds);
-            List<Document_Item__c> items = RI_DocumentItemService.createDocumentItems(
+            List<RI_DocumentItemService.DocumentItemRequest> requests = RI_DocumentItemController.createRequestsFromMappers(mapperIds);
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 requests,
@@ -653,19 +654,19 @@ private class RI_DocumentItemService_TEST {
         System.runAs(testUser) {
             // Create and cancel a document item
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-            List<Document_Item__c> items = RI_DocumentItemService.createDocumentItems(
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 requests,
                 'Agent - Manual'
             );
 
-            RI_DocumentItemService.markAsCancelled(items[0].Id);
+            RI_DocumentItemController.markAsCancelled(items[0].Id);
 
             Test.startTest();
             // Re-create the same document type
             List<RI_DocumentItemService.DocumentItemRequest> newRequests = createRequestsFromMapper(mapper.Id);
-            RI_DocumentItemService.createDocumentItems(
+            RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 newRequests,
@@ -674,7 +675,7 @@ private class RI_DocumentItemService_TEST {
             Test.stopTest();
 
             // Should have 2 items total (1 cancelled, 1 new pending)
-            List<Document_Item__c> allItems = RI_DocumentItemService.getDocumentItems(testPolicy.Id, 'Policy');
+            List<Document_Item__c> allItems = RI_DocumentItemController.getDocumentItems(testPolicy.Id, 'Policy');
             System.assertEquals(2, allItems.size(), 'Should have 2 items (1 cancelled, 1 new)');
 
             Integer cancelledCount = 0;
@@ -709,7 +710,7 @@ private class RI_DocumentItemService_TEST {
             req.customerLabel = 'Other Doc (Customer View)';
 
             Test.startTest();
-            List<Document_Item__c> items = RI_DocumentItemService.createDocumentItems(
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 new List<RI_DocumentItemService.DocumentItemRequest>{ req },
@@ -737,7 +738,7 @@ private class RI_DocumentItemService_TEST {
         System.runAs(testUser) {
             // Create document item in pending state
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-            List<Document_Item__c> items = RI_DocumentItemService.createDocumentItems(
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 requests,
@@ -749,14 +750,14 @@ private class RI_DocumentItemService_TEST {
             Test.startTest();
 
             // Test markAsRequested first
-            RI_DocumentItemService.markAsRequested(items[0].Id);
+            RI_DocumentItemController.markAsRequested(items[0].Id);
             Document_Item__c requestedItem = [SELECT Status__c, Request_Date__c, Requested_By__c FROM Document_Item__c WHERE Id = :items[0].Id];
             System.assertEquals('Requested', requestedItem.Status__c, 'Status should be Requested');
             System.assertNotEquals(null, requestedItem.Request_Date__c, 'Request date should be set');
             System.assertNotEquals(null, requestedItem.Requested_By__c, 'Requested by should be set');
 
             // Then upload the file
-            Document_Item__c uploadedItem = RI_DocumentItemService.markAsUploaded(
+            Document_Item__c uploadedItem = RI_DocumentItemController.markAsUploaded(
                 items[0].Id,
                 'VD-UPLOAD-789',
                 'application.pdf'
@@ -780,7 +781,7 @@ private class RI_DocumentItemService_TEST {
 
         System.runAs(testUser) {
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-            RI_DocumentItemService.createDocumentItems(
+            RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
                 requests,
@@ -788,7 +789,7 @@ private class RI_DocumentItemService_TEST {
             );
 
             Test.startTest();
-            List<Document_Item__c> items = RI_DocumentItemService.getDocumentItems(
+            List<Document_Item__c> items = RI_DocumentItemController.getDocumentItems(
                 testPolicy.Id,
                 'Policy'
             );
