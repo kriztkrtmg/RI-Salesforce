@@ -380,3 +380,39 @@
     align-items: center;
     justify-content: center;
 }
+
+/* Field validation errors */
+.slds-has-error .slds-input,
+.slds-has-error .slds-textarea,
+.slds-has-error .sms-editor {
+    border-color: #c23934;
+    box-shadow: 0 0 0 1px #c23934 inset;
+}
+
+.slds-form-element__help {
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    min-height: 1rem;
+}
+
+/* Character warning */
+.character-warning {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: #fef7e5;
+    border: 1px solid #f9c649;
+    border-radius: 0.25rem;
+    padding: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.character-warning .warning-icon {
+    color: #fe9339;
+    flex-shrink: 0;
+}
+
+.character-warning .warning-text {
+    font-size: 0.875rem;
+    color: #3e3e1c;
+}
