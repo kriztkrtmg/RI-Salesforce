@@ -1532,6 +1532,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>All Coverage Insurance Solutions, Inc.</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>All-Star Insurance</fullName>
             <default>false</default>
         </values>
@@ -1540,11 +1544,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Blue Anchor Ventures LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Bonham &amp; Associates LLC</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Charleston</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Chowdhury Coverage Services LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1576,27 +1588,15 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Hello Insurance LLC</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>JTB INSURANCE SERVICES LLC</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Lawrence Golden Agency</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Pari Business Group</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Torch Insurance Group</fullName>
+            <fullName>HIG Advisors LLC</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>HIG Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hello Insurance LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1612,6 +1612,18 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>JTB INSURANCE SERVICES LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lauderdale Lakes</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lawrence Golden Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Leon Insurance</fullName>
             <default>false</default>
         </values>
@@ -1624,6 +1636,14 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Nic Schwarz</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pari Business Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Peacock Insurance Agency</fullName>
             <default>false</default>
         </values>
@@ -1632,7 +1652,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Lauderdale Lakes</fullName>
+            <fullName>RLP Insurance Inc</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1641,6 +1661,18 @@
         </values>
         <values>
             <fullName>Savannah</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>The Ace Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Torch Insurance Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vest Agency</fullName>
             <default>false</default>
         </values>
         <values>

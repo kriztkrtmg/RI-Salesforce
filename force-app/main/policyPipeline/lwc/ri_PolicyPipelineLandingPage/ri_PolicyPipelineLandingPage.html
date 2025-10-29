@@ -57,9 +57,24 @@
          <!-- Content -->
          <template if:true={policies}>
             <c-ri-_-policy-pipeline-table policies={policies} loading={loading} onrowselected={handleRowSelection}
-               onsavedocumentrequest={handleDocumentRequest} onloadmore={handleLoadMore} onsortchange={handleSortChange} class="table"
-               is-appending={isAppending}
-               is-quick-filters-collapsed={isQuickFiltersCollapsed}></c-ri-_-policy-pipeline-table>
+               onsavedocumentrequest={handleDocumentRequest} onsortchange={handleSortChange} class="table"
+               is-quick-filters-collapsed={isQuickFiltersCollapsed} onrefresh={init} ></c-ri-_-policy-pipeline-table>
+
+            <div class="slds-p-around_medium slds-align_absolute-center">
+               <lightning-button
+                  label="Previous"
+                  onclick={handlePreviousPage}
+                  disabled={isPreviousPageDisabled}
+                  class="slds-m-right_small">
+               </lightning-button>
+               <span>Page {pageNumber} of {totalPages}</span>
+               <lightning-button
+                  label="Next"
+                  onclick={handleNextPage}
+                  disabled={isNextPageDisabled}
+                  class="slds-m-left_small">
+               </lightning-button>
+            </div>
          </template>
          <!-- Error -->
          <template if:true={error}>
@@ -77,7 +92,7 @@
          <!-- Bulk Action Modal -->
          <c-sliding-modal is-open={modals.bulkAction} onclosemodal={handleCloseBulkActionModal}>
             <c-ri-_-policy-pipeline-bulk-actions onopenfollowupmodal={handleOpenFollowUpModal}
-               onopenmarkaslostmodal={handleOpenMarkAsLostModal}>
+               onopenmarkaslostmodal={handleOpenMarkAsLostModal} onsendportallink={handleSendPortalLink}>
             </c-ri-_-policy-pipeline-bulk-actions>
          </c-sliding-modal>
          <!-- Follow Up Modal -->
@@ -98,5 +113,14 @@
       <div class="image-container">
          <img src={stayTunedImageUrl} alt="Stay Tuned!" class="image-style" />
       </div>
+   </template>
+
+   <!-- Bulk Action Result Modal -->
+   <template if:true={showBulkResultModal}>
+      <c-ri-_-bulk-action-result-modal 
+         is-open={showBulkResultModal} 
+         result={bulkActionResult}
+         onclose={handleBulkResultModalClose}>
+      </c-ri-_-bulk-action-result-modal>
    </template>
 </template>

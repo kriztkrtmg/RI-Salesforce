@@ -1,0 +1,267 @@
+/**
+ * @description Helper class for building and collecting automation data
+ *              Contains methods for data collection, ID gathering, and map building
+ * @author Binod Mishra
+ */
+@SuppressWarnings('PMD.ExcessiveParameterList')
+public with sharing class RI_CommAutomationDataBuilder {
+    /**
+     * @description Collects IDs from scope based on target object
+     * @param scope The list of target records
+     * @param automation The automation configuration
+     * @return BulkDataIds The collected IDs
+     */
+    public static BulkDataIds collectIdsFromScope(List<sObject> scope, Communication_Automation__c automation) {
+        Set<Id> producerIds = new Set<Id>();
+        Set<Id> accountManagerIds = new Set<Id>();
+        Set<Id> accountIds = new Set<Id>();
+        Set<Id> csrIds = new Set<Id>();
+        Set<Id> emailTemplateIds = new Set<Id>();
+
+        // Collect email template IDs from automation
+        Logger.info('Collecting email template IDs from automation');
+        if (automation.Email_Automations__r != null) {
+            Logger.info('Found ' + automation.Email_Automations__r.size() + ' email automations');
+            for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
+                if (emailAuto.Email_Template__c != null) {
+                    emailTemplateIds.add(emailAuto.Email_Template__c);
+                    Logger.info('Added email template ID: ' + emailAuto.Email_Template__c);
+                } else {
+                    Logger.warn('Email automation has null template ID');
+                }
+            }
+        } else {
+            Logger.info('No email automations found in automation');
+        }
+
+        Logger.info('Total email template IDs collected: ' + emailTemplateIds.size() + ' - ' + emailTemplateIds);
+
+        for (sObject targetRecord : scope) {
+            switch on automation.Target_Object__c {
+                when 'VRNA__Policy__c' {
+                    collectPolicyIds(targetRecord, producerIds, accountManagerIds, accountIds, csrIds);
+                }
+                when 'Account' {
+                    collectAccountIds(targetRecord, producerIds, accountManagerIds, accountIds, csrIds);
+                }
+            }
+        }
+
+        return new BulkDataIds(producerIds, accountManagerIds, accountIds, csrIds, emailTemplateIds);
+    }
+
+    /**
+     * @description Collects IDs from policy record
+     * @param targetRecord The policy record
+     * @param producerIds Set to collect producer IDs
+     * @param accountManagerIds Set to collect account manager IDs
+     * @param accountIds Set to collect account IDs
+     * @param csrIds Set to collect CSR IDs
+     */
+    public static void collectPolicyIds(
+        sObject targetRecord,
+        Set<Id> producerIds,
+        Set<Id> accountManagerIds,
+        Set<Id> accountIds,
+        Set<Id> csrIds
+    ) {
+        if (targetRecord.get('VRNA__Primary_Producer__c') != null) {
+            producerIds.add((Id) targetRecord.get('VRNA__Primary_Producer__c'));
+        }
+        if (targetRecord.get('VRNA__Account_Manager__c') != null) {
+            accountManagerIds.add((Id) targetRecord.get('VRNA__Account_Manager__c'));
+        }
+        if (targetRecord.get('VRNA__Account__c') != null) {
+            accountIds.add((Id) targetRecord.get('VRNA__Account__c'));
+        }
+        if (targetRecord.get('Customer_Service_Representative__c') != null) {
+            csrIds.add((Id) targetRecord.get('Customer_Service_Representative__c'));
+        }
+    }
+
+    /**
+     * @description Collects IDs from account record
+     * @param targetRecord The account record
+     * @param producerIds Set to collect producer IDs
+     * @param accountManagerIds Set to collect account manager IDs
+     * @param accountIds Set to collect account IDs
+     * @param csrIds Set to collect CSR IDs
+     */
+    public static void collectAccountIds(
+        sObject targetRecord,
+        Set<Id> producerIds,
+        Set<Id> accountManagerIds,
+        Set<Id> accountIds,
+        Set<Id> csrIds
+    ) {
+        // For Account records, collect IDs directly from Account fields
+        if (targetRecord.get('VRNA__Primary_Producer__c') != null) {
+            producerIds.add((Id) targetRecord.get('VRNA__Primary_Producer__c'));
+        }
+        if (targetRecord.get('VRNA__Account_Manager__c') != null) {
+            accountManagerIds.add((Id) targetRecord.get('VRNA__Account_Manager__c'));
+        }
+        // Note: Account records don't have CSR field
+
+        accountIds.add(targetRecord.Id);
+    }
+
+    /**
+     * @description Builds org-wide email map
+     * @return Map<String, Id> Map of email addresses to org-wide email IDs
+     */
+    public static Map<String, Id> buildOrgWideEmailMap() {
+        Map<String, Id> orgWideEmailMap = new Map<String, Id>();
+
+        if (!Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
+            return orgWideEmailMap;
+        }
+
+        List<OrgWideEmailAddress> orgWideEmails = [
+            SELECT Id, Address
+            FROM OrgWideEmailAddress
+            WHERE Address = 'donotreply@renegadeinsurance.com' AND IsVerified = TRUE
+        ];
+
+        if (!orgWideEmails.isEmpty()) {
+            orgWideEmailMap.put('donotreply@renegadeinsurance.com', orgWideEmails[0].Id);
+        }
+        return orgWideEmailMap;
+    }
+
+    /**
+     * @description Builds account contacts map
+     * @param accountIds Set of account IDs
+     * @return Map<Id, List<Contact>> Map of account IDs to their contacts
+     */
+    public static Map<Id, List<Contact>> buildAccountContactsMap(Set<Id> accountIds) {
+        Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
+
+        if (accountIds.isEmpty() || !Schema.sObjectType.Contact.isAccessible()) {
+            return accountContactsMap;
+        }
+
+        String fieldList = buildDynamicFieldList('Contact');
+        // Ensure AccountId is always included for the query logic
+        if (!fieldList.contains('AccountId')) {
+            fieldList += ', AccountId';
+        }
+        String query =
+            'SELECT ' +
+            String.escapeSingleQuotes(fieldList) +
+            ' FROM Contact WHERE AccountId IN :accountIds AND Email != NULL ORDER BY AccountId, CreatedDate ASC';
+
+        Logger.info('buildAccountContactsMap: Executing query: ' + query);
+
+        List<Contact> allContacts = Database.query(query);
+
+        for (Contact contact : allContacts) {
+            if (!accountContactsMap.containsKey(contact.AccountId)) {
+                accountContactsMap.put(contact.AccountId, new List<Contact>());
+            }
+            accountContactsMap.get(contact.AccountId).add(contact);
+        }
+
+        return accountContactsMap;
+    }
+
+    /**
+     * @description Builds email template map
+     * @param emailTemplateIds Set of email template IDs
+     * @return Map<Id, EmailTemplate> Map of email template IDs to EmailTemplate records
+     */
+    public static Map<Id, EmailTemplate> buildEmailTemplateMap(Set<Id> emailTemplateIds) {
+        Map<Id, EmailTemplate> emailTemplateMap = new Map<Id, EmailTemplate>();
+
+        Logger.info(
+            'Building email template map for ' + emailTemplateIds.size() + ' template IDs: ' + emailTemplateIds
+        );
+
+        if (emailTemplateIds.isEmpty() || !Schema.sObjectType.EmailTemplate.isAccessible()) {
+            Logger.info('Email template IDs is empty or not accessible, returning empty map');
+            return emailTemplateMap;
+        }
+
+        List<EmailTemplate> emailTemplates = [
+            SELECT Id, Subject, HtmlValue, Body, Name, Markup, TemplateType
+            FROM EmailTemplate
+            WHERE Id IN :emailTemplateIds
+            WITH SECURITY_ENFORCED
+        ];
+
+        Logger.info('Retrieved ' + emailTemplates.size() + ' email templates from database');
+        for (EmailTemplate template : emailTemplates) {
+            Logger.info(
+                'Template: ' + template.Name + ' (ID: ' + template.Id + ', Type: ' + template.TemplateType + ')'
+            );
+        }
+
+        emailTemplateMap = new Map<Id, EmailTemplate>(emailTemplates);
+        Logger.info('Created email template map with ' + emailTemplateMap.size() + ' templates');
+
+        return emailTemplateMap;
+    }
+
+    /**
+     * @description Builds recipient records map for email automations
+     * @param scope The list of target records
+     * @param automation The automation configuration
+     * @param accountContactsMap Map of account IDs to their contacts
+     * @return Map<String, Object> Map containing recipientContact and recipientUser records
+     */
+    public static Map<String, Object> buildRecipientRecordsMap(
+        List<sObject> scope,
+        Communication_Automation__c automation,
+        Map<Id, List<Contact>> accountContactsMap
+    ) {
+        return RI_CommAutomationRecipientBuilder.buildRecipientRecordsMap(scope, automation, accountContactsMap);
+    }
+
+    /**
+     * @description Dynamically builds a comma-separated list of all accessible fields for an object
+     * @param objectName The API name of the object (e.g., 'User', 'Contact', 'VRNA__Policy__c')
+     * @return String Comma-separated list of field names
+     */
+    public static String buildDynamicFieldList(String objectName) {
+        return RI_CommAutomationFieldBuilder.buildDynamicFieldList(objectName);
+    }
+
+    /**
+     * @description Inner class to hold bulk data IDs
+     * @author Binod Mishra
+     */
+    public class BulkDataIds {
+        /** @description Set of producer IDs */
+        public Set<Id> producerIds;
+        /** @description Set of account manager IDs */
+        public Set<Id> accountManagerIds;
+        /** @description Set of account IDs */
+        public Set<Id> accountIds;
+        /** @description Set of CSR IDs */
+        public Set<Id> csrIds;
+        /** @description Set of email template IDs */
+        public Set<Id> emailTemplateIds;
+
+        /**
+         * @description Constructor for BulkDataIds
+         * @param producerIds Set of producer IDs
+         * @param accountManagerIds Set of account manager IDs
+         * @param accountIds Set of account IDs
+         * @param csrIds Set of CSR IDs
+         * @param emailTemplateIds Set of email template IDs
+         */
+        public BulkDataIds(
+            Set<Id> producerIds,
+            Set<Id> accountManagerIds,
+            Set<Id> accountIds,
+            Set<Id> csrIds,
+            Set<Id> emailTemplateIds
+        ) {
+            this.producerIds = producerIds;
+            this.accountManagerIds = accountManagerIds;
+            this.accountIds = accountIds;
+            this.csrIds = csrIds;
+            this.emailTemplateIds = emailTemplateIds;
+        }
+    }
+}

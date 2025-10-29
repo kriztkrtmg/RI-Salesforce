@@ -50,7 +50,7 @@ private class RI_UnderwriterPipelineUtil_TEST {
         Underwriting_Submission__c testSubmission = new Underwriting_Submission__c(
             Policy__c = testPolicy.Id,
             Status__c = 'Reviewing',
-            Reason_for_Submitting_to_Underwriter__c = 'Test submission',
+            Submission_Reason__c = 'Agent Needs Guidance',
             Submitted_By__c = testUser.Id
         );
         insert testSubmission;
@@ -165,7 +165,7 @@ private class RI_UnderwriterPipelineUtil_TEST {
                 Name,
                 Policy__c,
                 Status__c,
-                Reason_for_Submitting_to_Underwriter__c,
+                Submission_Reason__c,
                 Submitted_By__c,
                 OwnerId,
                 Policy__r.Name,
@@ -252,7 +252,7 @@ private class RI_UnderwriterPipelineUtil_TEST {
         // Test with records that have null relationships
         Underwriting_Submission__c submission = new Underwriting_Submission__c(
             Status__c = 'Reviewing',
-            Reason_for_Submitting_to_Underwriter__c = 'Test submission'
+            Submission_Reason__c = 'Agent Needs Guidance'
         );
         insert submission;
 
@@ -399,7 +399,7 @@ private class RI_UnderwriterPipelineUtil_TEST {
                 Name,
                 Policy__c,
                 Status__c,
-                Reason_for_Submitting_to_Underwriter__c,
+                Submission_Reason__c,
                 Submitted_By__c,
                 OwnerId,
                 Policy__r.Name,

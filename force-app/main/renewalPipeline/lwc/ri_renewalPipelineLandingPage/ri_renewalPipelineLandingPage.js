@@ -1,14 +1,16 @@
 /**
  * @description       : Landing page for the Renewal Pipeline
  * @author            : Sumee
- * @group             : 
- * @last modified on  : 07-22-2025
- * @last modified by  : Sumee
+ * @group             :
+ * @last modified on  : 10-27-2025
+ * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, track } from "lwc";
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getRenewalPipelineData from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineData";
 import getRenewalPipelineCount from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCount";
 import getRenewalPipelineCounterData from '@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCounterData';
+import sendPortalLinks from '@salesforce/apex/RI_RenewalPipelineExtractor.sendPortalLinks';
 import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 import { createCacheUtils, getCurrentUserId } from 'c/genericCacheUtils';
@@ -64,7 +66,11 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	@track activeFilterSections = [];
 	@track filters = { ...DEFAULT_FILTERS };
 	@track isQuickFiltersCollapsed = false;
+	@track bulkActionResult = null;
+	@track showBulkResultModal = false;
 	@track counterData = {};
+	@track selectedRows = [];
+	@track modals = { bulkAction: false };
 	timeoutId;
 
 	// Lifecycle methods
@@ -101,7 +107,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	get quickFiltersToggleLabel() {
-		return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+		return 'Quick Filters';
 	}
 
 	get quickFiltersStyle() {
@@ -110,6 +116,19 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 	get quickFiltersContainerStyle() {
 		return `justify-content: ${this.isQuickFiltersCollapsed ? 'flex-start' : 'space-between'};`;
+	}
+
+	// Bulk action getters
+	get selectedPoliciesLength() {
+		return this.selectedRows.length;
+	}
+
+	get isActionButtonDisabled() {
+		return this.selectedRows.length === 0;
+	}
+
+	get totalPolicies() {
+		return this.policies ? this.policies.length : 0;
 	}
 
 	handleToggleQuickFilters() {
@@ -383,6 +402,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			expirationDateFromFilter: filters?.expirationDateFromFilter || '',
 			expirationDateToFilter: filters?.expirationDateToFilter || '',
 			lobFilter: filters?.lobFilter || [],
+			branchFilter: filters?.branchFilter || [],
+			departmentFilter: filters?.departmentFilter || [],
+			csrFilter: filters?.csrFilter || [],
 			// Add sorting parameters
 			sortBy: filters?.sortBy || 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
 			sortDirection: filters?.sortDirection || 'ASC',
@@ -465,7 +487,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	transformPolicyData(data) {
 		return data.map(policy => {
-			const expiringPremium = policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c || 0;
+			const expiringPremium = policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Current_Annual_Premium__c || 0;
 			const renewalPremium = policy?.VRNA__Initial_Premium_Amount__c || 0;
 
 			// Calculate percentage increase using formula: (RP-EP)/EP * 100
@@ -474,8 +496,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				premiumIncrease = ((renewalPremium - expiringPremium) / expiringPremium);
 			}
 
-			// Collect all risk flag fields from prior expired policy and map API values to labels
-			const prior = policy?.VRNA__Prior_Expired_Policy__r || {};
+			// Collect all risk flag fields from prior expired policy or current policy and map API values to labels
+			const prior = policy?.VRNA__Status__c === 'Non-Renewed' 
+				? policy 
+				: (policy?.VRNA__Prior_Expired_Policy__r || {});
 			let allFlags = [];
 			this.riskFlagFields.forEach(field => {
 				if (prior[field]) {
@@ -508,20 +532,27 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				email,
 				phone,
 				name,
+				accountLink: policy?.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '',
+				accountName: policy?.VRNA__Account__r?.Name || '',
 				policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
-				priorExpiredPolicyExpirationDate: this.formatDate(policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c),
+				priorExpiredPolicyExpirationDate: policy?.VRNA__Status__c === 'Non-Renewed' 
+					? this.formatDate(policy?.VRNA__Expiration_Date__c)
+					: this.formatDate(policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c),
 				priorExpiredPolicyPremium: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c,
 				premiumIncrease: premiumIncrease.toFixed(2),
 				priorRiskFlags,
 				riskCategory: policy?.VRNA__Prior_Expired_Policy__r?.Risk_Category__c || "",
 				tagValue,
-				primaryProducer: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || "",
+				primaryProducer: policy?.VRNA__Status__c === 'Non-Renewed' 
+					? (policy?.VRNA__Primary_Producer__r?.Name || "")
+					: (policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || ""),
 				policySummary: policy?.VRNA__Prior_Expired_Policy__r?.Policy_Summary__c || "",
 				comparisonSummary: policy?.Comparison_Summary__c || "",
 				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false,
 				carrierDisplay,
 				carrierPortalUrl,
-				policyNumber
+				policyNumber,
+				payMode: policy?.Pay_Mode__c || ""
 			};
 		});
 	}
@@ -632,5 +663,82 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		} catch (error) {
 			console.error('Error clearing persisted filters:', error);
 		}
+	}
+
+	// Bulk action event handlers
+	handleRowSelection(event) {
+		try {
+			if (event.detail && event.detail.dispatchedRows) {
+				this.selectedRows = event.detail.dispatchedRows.map(row => row.Id);
+			} else {
+				console.error('Invalid row selection event structure in landing page:', event.detail);
+			}
+		} catch (error) {
+			console.error('Error in handleRowSelection:', error);
+		}
+	}
+
+	handleOpenBulkActionModal() {
+		this.modals.bulkAction = true;
+	}
+
+	handleCloseBulkActionModal() {
+		this.modals.bulkAction = false;
+	}
+
+	handleSendPortalLink() {
+		this.handleCloseBulkActionModal();
+		this.sendPortalLinks();
+	}
+
+	async sendPortalLinks() {
+		try {
+			this.loading = true;
+			const policyIds = this.selectedRows; // selectedRows already contains policy IDs
+			if (policyIds.length === 0) {
+				this.showToast('Warning', 'Please select at least one policy to send portal links.', 'warning');
+				return;
+			}
+			const result = await sendPortalLinks({ policyIds: policyIds });
+			this.bulkActionResult = result;
+			this.showBulkResultModal = true;
+			this.selectedRows = [];
+			this.clearTableSelection();
+		} catch (error) {
+			this.showToast(
+				'Error',
+				'Error sending portal links: ' + (error?.body?.message || error?.message || 'Unknown error'),
+				'error'
+			);
+			console.error('Error sending portal links:', error);
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	clearTableSelection() {
+		try {
+			const tableComponent = this.template.querySelector('c-ri-_renewal-pipeline-table');
+			if (tableComponent && typeof tableComponent.clearSelection === 'function') {
+				tableComponent.clearSelection();
+			}
+		} catch (error) {
+			console.error('Error clearing table selection:', error);
+		}
+	}
+
+	showToast(title, message, variant) {
+		this.dispatchEvent(
+			new ShowToastEvent({
+				title,
+				message,
+				variant
+			})
+		);
+	}
+
+	handleBulkResultModalClose() {
+		this.showBulkResultModal = false;
+		this.bulkActionResult = null;
 	}
 }

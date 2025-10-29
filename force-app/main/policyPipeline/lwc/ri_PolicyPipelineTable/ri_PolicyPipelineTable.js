@@ -1,7 +1,8 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import { logInteraction } from 'c/ri_PolicyPipelineUtils';
+import { logInteraction, formatPolicyLabel } from 'c/ri_PolicyPipelineUtils';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 
 export default class Ri_PolicyPipelineTable extends LightningElement {
     @api policies;
@@ -32,6 +33,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     }
 
     _selectedRows = [];
+    @track selectedRows = [];
 
     get tableHeightStyle() {
         return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 420px)'}; position: relative;`;
@@ -43,24 +45,29 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 { label: 'Explore Markets', eventName: 'exploremarkets' },
                 { label: 'Create Proposal', eventName: 'addquote' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
                 { label: 'Create Proposal', eventName: 'addquote' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Submission to Carrier(s)': [
                 { label: 'Create Proposal', eventName: 'addquote' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ]
         };
@@ -76,7 +83,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 label: 'Tag',
                 fieldName: 'tag',
                 type: 'customTag',
-                initialWidth: 120,
+                initialWidth: 130,
                 typeAttributes: {
                     tagValue: { fieldName: 'tag' }
                 }
@@ -85,35 +92,44 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 label: 'Status',
                 fieldName: 'VRNA__Status__c',
                 type: 'customStatus',
-                initialWidth: 170,
+                initialWidth: 200,
                 sortable: true,
                 typeAttributes: {
                     statusValue: { fieldName: 'VRNA__Status__c' }
                 }
             },
             {
+                label: 'Account',
+                fieldName: 'accountLink',
+                type: 'url',
+                initialWidth: 250,
+                wrapText: true,
+                sortable: true,
+                typeAttributes: { label: { fieldName: 'accountName' }, target: '_self' }
+            },
+            {
                 label: 'Policy',
                 fieldName: 'policyLink',
                 type: 'url',
-                initialWidth: 320,
+                initialWidth: 350,
                 wrapText: true,
                 sortable: true,
                 typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
             },
-            { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', sortable: true },
-            { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', sortable: true },
-            { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, cellAttributes: { alignment: 'left' } },
+            { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', sortable: true, initialWidth: 120 },
+            { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', sortable: true, initialWidth: 130 },
+            { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', sortable: true, initialWidth: 120 },
             {
                 label: 'Source',
                 fieldName: 'ReferralSource',
                 type: 'text',
-                initialWidth: 160,
+                initialWidth: 180,
                 wrapText: true
             },
             {
                 label: 'Activities',
                 type: 'communicationButton',
-                initialWidth: 102,
+                initialWidth: 110,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' }
@@ -123,7 +139,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 label: "Next Actions",
                 type: "customAction",
                 wrapText: true,
-                initialWidth: 200,
+                initialWidth: 220,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' },
@@ -138,7 +154,9 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
         const processed = this.policies.map(policy => ({
             ...policy,
-            nextBestActions: this.getNextBestActions(policy.VRNA__Status__c)
+            nextBestActions: this.getNextBestActions(policy.VRNA__Status__c),
+            // Format policy label with Account Name and Coverage Type (consistent with Renewals pipeline)
+            formattedPolicyLabel: formatPolicyLabel(policy.accountName, policy.VRNA__Policy_Type__c)
         }));
 
         return processed;
@@ -162,7 +180,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             try {
                 datatable.selectedRows = [];
             } catch (error) {
-                console.error('Error resetting datatable selection:', error);
+                // Error resetting datatable selection - silently continue
             }
         }
 
@@ -174,6 +192,10 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     }
 
     handleRowSelection(event) {
+        // Update selectedRows for the datatable
+        this.selectedRows = event.detail.selectedRows.map(row => row.Id);
+
+        // Update _selectedRows for parent communication
         this._selectedRows = event.detail.selectedRows.map(row => ({
             Id: row.Id,
             Name: row.Name,
@@ -183,10 +205,29 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
         this.dispatchEvent(new CustomEvent('rowselected', {
             detail: {
-                dispatchedRows: this._selectedRows,
+                dispatchedRows: this._selectedRows
             }
         }));
+    }
 
+    /**
+     * @description Clears the table selection
+     */
+    @api
+    clearSelection() {
+        try {
+            // Clear both arrays
+            this.selectedRows = [];
+            this._selectedRows = [];
+
+            // Dispatch event to parent to clear selection
+            this.dispatchEvent(new CustomEvent('rowselected', {
+                detail: { dispatchedRows: [] }
+            }));
+            console.log('Policy pipeline table selection cleared');
+        } catch (error) {
+            console.error('Error clearing policy pipeline table selection:', error);
+        }
     }
 
     handleCloseDocumentRequestModal() {
@@ -203,8 +244,13 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         logInteraction({ actionName: 'Explore Markets Button', description: 'Explore Markets button clicked.', policyId: this.rowId });
     }
 
-    handleCloseExploreMarketsModal() {
+    handleCloseExploreMarketsModal(event) {
         this.modals.exploreMarkets = false;
+        
+        // Check if refresh is needed
+        if (event && event.detail && event.detail.refresh) {
+            this.refreshTable();
+        }
     }
 
     handleOpenEsignModal() {
@@ -245,6 +291,9 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 break;
             case 'addquote':
                 this.handleOpenAddQuoteModal();
+                break;
+            case 'sendportallink':
+                this.handleSendPortalLink();
                 break;
             case 'markaslost':
                 this.handleOpenMarkAsLostModal();
@@ -337,6 +386,49 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         );
     }
 
+    async handleSendPortalLink() {
+        this.loading = true;
+        try {
+            // Call the Apex method to send portal link for the single policy
+            const result = await sendPortalLinks({ policyIds: [this.rowId] });            
+            // Show toast based on result
+            if (result.success) {
+                this.showToast(
+                    'Success',
+                    `Portal link sent successfully.`,
+                    'success'
+                );
+            } else {
+                this.showToast(
+                    'Error',
+                    result.policyResults[0].reason || 'Failed to send portal link',
+                    'error'
+                );
+            }
+            
+            // Log interaction
+            logInteraction({ 
+                actionName: 'Send Portal Link Button', 
+                apiPath: 'Policy_Pipeline', 
+                description: 'Send Portal Link button clicked on the policy pipeline table.', 
+                policyId: this.rowId 
+            });
+            
+            // Refresh the table to show updated data
+            this.refreshTable();
+            
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error sending portal link: ' + (error?.body?.message || error?.message || 'Unknown error'),
+                'error'
+            );
+            console.error('Error sending portal link:', error);
+        } finally {
+            this.loading = false;
+        }
+    }
+
     refreshTable() {
         this.dispatchEvent(new CustomEvent('refresh', { bubbles: true, composed: true }));
     }
@@ -351,17 +443,18 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
      */
     handleSort(event) {
         const { fieldName, sortDirection } = event.detail;
-        
+
         // Map field names to actual database field names for server-side sorting
         const fieldMapping = {
             'policyLink': 'Name',
+            'accountLink': 'VRNA__Account__r.Name'
         };
-        
+
         const mappedField = fieldMapping[fieldName] || fieldName;
-        
+
         this.sortBy = fieldName;
         this.sortDirection = sortDirection;
-        
+
         // Dispatch sort event to parent component
         const sortEvent = new CustomEvent('sortchange', {
             detail: {

@@ -2,16 +2,22 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-27-2025
- * @last modified by  : Sumee
+ * @last modified on  : 10-16-2025
+ * @last modified by  : Sankalpa KC
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import getPolicyData       from '@salesforce/apex/RI_SubmitToUnderwriterController.getPolicyData';
 import saveUnderwriterInfo from '@salesforce/apex/RI_SubmitToUnderwriterController.saveUnderwriterInfo';
+import getRiskLocationsByPolicy from '@salesforce/apex/RI_SubmitToUnderwriterController.getRiskLocationsByPolicy';
 import { ShowToastEvent }  from 'lightning/platformShowToastEvent';
 import { CurrentPageReference }      from 'lightning/navigation';
 import { CloseActionScreenEvent } from 'lightning/actions';
 import { getRecordNotifyChange } from 'lightning/uiRecordApi';
+import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
+import UNDERWRITING_SUBMISSION_OBJECT from '@salesforce/schema/Underwriting_Submission__c';
+import SUBMISSION_REASON_FIELD from '@salesforce/schema/Underwriting_Submission__c.Submission_Reason__c';
+import ACCOUNT_OBJECT from '@salesforce/schema/Account';
+import EXPERIENCE_FIELD from '@salesforce/schema/Account.Experience__c';
 
 export default class RI_SubmitToUnderwritersModal extends LightningElement {
   @api recordId;
@@ -57,7 +63,20 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   federalTaxID = '';
   dateBusinessStarted = '';
   submissionId = null;
-  @wire(CurrentPageReference) pageRef; // what’s in the URL/state
+  @wire(CurrentPageReference) pageRef; // what's in the URL/state
+
+  // Risk locations management
+  @track riskLocations = [];
+  @track existingRiskLocations = [];
+  riskLocationCounter = 0;
+
+  // Dynamic picklist options for submission reason
+  @track submissionReasonOptions = [];
+  defaultRecordTypeId;
+  
+  // Dynamic picklist options for years of experience
+  @track yearsOfExperienceOptions = [];
+  accountDefaultRecordTypeId;
 
   get computedRecordId() {
     // The Quick Action injection, or fallback to URL param
@@ -73,18 +92,31 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     return this.submissionId || this.computedRecordId;
   }
 
-  yearsOfExperienceOptions = [
-    { label: '1', value: '1' },
-    { label: '2', value: '2' },
-    { label: '3', value: '3' },
-    { label: '4', value: '4' },
-    { label: '5', value: '5' },
-    { label: '6', value: '6' },
-    { label: '7', value: '7' },
-    { label: '8', value: '8' },
-    { label: '9', value: '9' },
-    { label: '10+', value: '10+'}
-  ];
+  get hasRiskLocations() {
+    return this.riskLocations && this.riskLocations.length > 0;
+  }
+
+  get hasExistingRiskLocations() {
+    return this.existingRiskLocations && this.existingRiskLocations.length > 0;
+  }
+
+  get nextLocationNumber() {
+    if (!this.existingRiskLocations || this.existingRiskLocations.length === 0) {
+      return 1;
+    }
+    
+    // Find the highest location number from existing locations
+    let maxNumber = 0;
+    this.existingRiskLocations.forEach(location => {
+      const locationNum = parseInt(location.locationNumber) || 0;
+      if (locationNum > maxNumber) {
+        maxNumber = locationNum;
+      }
+    });
+    
+    return maxNumber + 1;
+  }
+
 
   // Document uploader configuration
   showUploadButton = false;
@@ -96,6 +128,59 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
 
   connectedCallback() {
    this.loadPolicy(this.computedRecordId);
+   this.loadExistingRiskLocations();
+  }
+
+  // Wire service to get object info for default record type
+  @wire(getObjectInfo, { objectApiName: UNDERWRITING_SUBMISSION_OBJECT })
+  objectInfo({ data, error }) {
+    if (data) {
+      this.defaultRecordTypeId = data.defaultRecordTypeId;
+    } else if (error) {
+      console.error('Error fetching object info:', error);
+    }
+  }
+
+  // Wire service to get picklist values for submission reason
+  @wire(getPicklistValues, { 
+    recordTypeId: '$defaultRecordTypeId', 
+    fieldApiName: SUBMISSION_REASON_FIELD 
+  })
+  picklistValues({ data, error }) {
+    if (data) {
+      this.submissionReasonOptions = data.values.map(item => ({
+        label: item.label,
+        value: item.value
+      }));
+    } else if (error) {
+      console.error('Error fetching picklist values:', error);
+    }
+  }
+
+  // Wire service to get Account object info for default record type
+  @wire(getObjectInfo, { objectApiName: ACCOUNT_OBJECT })
+  accountObjectInfo({ data, error }) {
+    if (data) {
+      this.accountDefaultRecordTypeId = data.defaultRecordTypeId;
+    } else if (error) {
+      console.error('Error fetching Account object info:', error);
+    }
+  }
+
+  // Wire service to get picklist values for years of experience
+  @wire(getPicklistValues, { 
+    recordTypeId: '$accountDefaultRecordTypeId', 
+    fieldApiName: EXPERIENCE_FIELD 
+  })
+  experiencePicklistValues({ data, error }) {
+    if (data) {
+      this.yearsOfExperienceOptions = data.values.map(item => ({
+        label: item.label,
+        value: item.value
+      }));
+    } else if (error) {
+      console.error('Error fetching experience picklist values:', error);
+    }
   }
 
   // Helper method to format date for HTML date input
@@ -137,7 +222,22 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       });
   }
 
+  async loadExistingRiskLocations() {
+    if (!this.computedRecordId) {
+      return;
+    }
+    
+    try {
+      // Load risk locations directly from the policy
+      const riskLocations = await getRiskLocationsByPolicy({ policyId: this.computedRecordId });
+      this.existingRiskLocations = riskLocations || [];
+    } catch (error) {
+      this.existingRiskLocations = [];
+    }
+  }
+
   closeModal() {
+    this.dispatchEvent(new CustomEvent('closemodal', {bubbles: true}));
     this.dispatchEvent(new CloseActionScreenEvent());
   }
 
@@ -179,6 +279,53 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     }
   }
 
+  // Risk Location Management Methods
+  addRiskLocation() {
+    this.riskLocationCounter++;
+    const newLocation = {
+      id: `risk-location-${this.riskLocationCounter}`,
+      locationNumber: this.nextLocationNumber + this.riskLocations.length,
+      street: '',
+      city: '',
+      state: '',
+      country: 'United States',
+      postalCode: ''
+    };
+    this.riskLocations = [...this.riskLocations, newLocation];
+  }
+
+  removeRiskLocation(event) {
+    const index = parseInt(event.target.dataset.index);
+    this.riskLocations = this.riskLocations.filter((_, i) => i !== index);
+    // Update location numbers with smart numbering
+    this.riskLocations = this.riskLocations.map((location, i) => ({
+      ...location,
+      locationNumber: this.nextLocationNumber + i
+    }));
+  }
+
+  handleRiskLocationChange(event) {
+    const index = parseInt(event.target.dataset.index);
+    
+    // For lightning-input-address, we need to get all the address fields
+    const addressData = event.detail;
+    
+    this.riskLocations = this.riskLocations.map((location, i) => {
+      if (i === index) {
+        const updatedLocation = {
+          ...location,
+          street: addressData.street || '',
+          city: addressData.city || '',
+          state: addressData.province || addressData.state || '',
+          country: addressData.country === 'US' ? 'United States' : (addressData.country || 'United States'),
+          postalCode: addressData.postalCode || ''
+        };
+        return updatedLocation;
+      }
+      return location;
+    });
+  }
+
   async submitForm() {
     if (!this.validateForm()) {
       return;
@@ -198,6 +345,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       dba              : this.dba,
       federalTaxID     : this.federalTaxID,
       dateBusinessStarted: this.dateBusinessStarted || null,
+      riskLocations    : this.riskLocations
     };
 
     try {
@@ -232,6 +380,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
          this.showToast('Success', 'Underwriting submission created successfully', 'success');
       }
       
+      this.dispatchEvent(new CustomEvent('underwritersubmissionsuccess'));
       this.closeModal();
       this.refreshPolicyDetail();
     } catch (err) {
@@ -406,7 +555,6 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
 
   get accountId() {
-    console.log('accountId', this.policy?.VRNA__Account__c);
     return this.policy?.VRNA__Account__c ?? '';
   }
   // Field error getters

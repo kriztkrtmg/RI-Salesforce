@@ -2,8 +2,8 @@
  * @description       : Constants class for Policy Pipeline
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 06-16-2025
- * @last modified by  : Sankalpa KC
+ * @last modified on  : 10-06-2025
+ * @last modified by  : Ranjan Koirala
  **/
 public class RI_PolicyPipelineConstants {
     /**
@@ -15,7 +15,8 @@ public class RI_PolicyPipelineConstants {
         'Submission to Carrier(s)',
         'Proposal',
         'Pending',
-        'Not Written (Not Sold)'
+        'Not Written (Not Sold)',
+        'New'
     };
 
     /**
@@ -28,9 +29,13 @@ public class RI_PolicyPipelineConstants {
     };
 
     /**
-     * @description List of valid LOBs for pipeline
+     * @description List of valid record types for written policies (recently sold)
      */
-    public static final List<String> VALID_LOBS = new List<String>{ 'Personal', 'Commercial', 'Trucking', 'Benefits' };
+    public static final List<String> VALID_WRITTEN_RECORD_TYPES = new List<String>{
+        'Written_PL',
+        'Written_P_and_C',
+        'Written_Benefits'
+    };
 
     /**
      * @description List of valid tag types for policy tags, ordered by priority
@@ -40,7 +45,8 @@ public class RI_PolicyPipelineConstants {
         'Cross-sell',
         'Follow-up',
         'Win-back',
-        'Late'
+        'Late',
+        'Recently Sold'
     };
 
     /**
@@ -50,5 +56,5 @@ public class RI_PolicyPipelineConstants {
         'Id, CreatedDate, Name, VRNA__Status__c, VRNA__Effective_Date__c, ' +
         'VRNA__Initial_Premium_Amount__c, VRNA__Account__r.Id, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Referral_Source__c,' +
         'VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, Tag__c, VRNA__Expiration_Date__c, ' +
-        'VRNA__Policy_Type__c, VRNA__Department__c, VRNA__Branch__c, VRNA__Policy_Issuing_State_picklist__c';
+        'VRNA__Policy_Type__c, VRNA__Department__c, VRNA__Branch__c, VRNA__Policy_Issuing_State_picklist__c, VRNA__House__c';
 }

@@ -1,11 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Whenever renewal shell is created, invokes the lookup service to get the assets like property(s), vehicle(s), drivers(s).</description>
+        <name>Asset_Lookup_Service</name>
+        <label>Asset Lookup Service</label>
+        <locationX>666</locationX>
+        <locationY>384</locationY>
+        <actionName>RI_Lookup_Service</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>policyIds</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>RI_Lookup_Service</nameSegment>
+    </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
         <name>Assign_ABT_and_CBT_fields</name>
         <label>Assign ABT and CBT fields</label>
         <locationX>50</locationX>
-        <locationY>755</locationY>
+        <locationY>708</locationY>
         <assignmentItems>
             <assignToReference>$Record.VRNA__Agency_Business_Type__c</assignToReference>
             <operator>Assign</operator>
@@ -28,7 +45,7 @@
         <name>Field_Updates_on_Renewal_Policy_Shell</name>
         <label>Field Updates on Renewal Policy Shell</label>
         <locationX>336</locationX>
-        <locationY>323</locationY>
+        <locationY>276</locationY>
         <assignmentItems>
             <assignToReference>$Record.Active_Policy__c</assignToReference>
             <operator>Assign</operator>
@@ -113,6 +130,13 @@
             <assignToReference>$Record.Latest_PCH_Type__c</assignToReference>
             <operator>Assign</operator>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Is_Rewrite_Policy__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
         <connector>
             <targetReference>Is_prior_policy_canceled</targetReference>
         </connector>
@@ -121,7 +145,7 @@
         <name>More_Field_Updates_on_Renewal_Shell</name>
         <label>More Field Updates on Renewal Shell</label>
         <locationX>182</locationX>
-        <locationY>539</locationY>
+        <locationY>492</locationY>
         <assignmentItems>
             <assignToReference>$Record.Approval_Status__c</assignToReference>
             <operator>Assign</operator>
@@ -161,15 +185,56 @@
             <assignToReference>$Record.VRNA__Policy_Number__c</assignToReference>
             <operator>Assign</operator>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Initial_Amount_Collected__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
         <connector>
             <targetReference>Is_the_policy_commercial</targetReference>
         </connector>
     </assignments>
     <decisions>
+        <description>Asset lookup is eligible for Homeowners, Flood and Personal Auto policies.</description>
+        <name>Eligible_for_Asset_lookup</name>
+        <label>Eligible for Asset lookup?</label>
+        <locationX>798</locationX>
+        <locationY>276</locationY>
+        <defaultConnectorLabel>Not Eligible</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Eligible</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Flood</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Homeowners</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Policy_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Personal Auto</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Asset_Lookup_Service</targetReference>
+            </connector>
+            <label>Yes Eligible</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Is_prior_policy_canceled</name>
         <label>Is prior policy canceled?</label>
         <locationX>336</locationX>
-        <locationY>431</locationY>
+        <locationY>384</locationY>
         <defaultConnector>
             <targetReference>Update_the_renewal_policy</targetReference>
         </defaultConnector>
@@ -222,7 +287,7 @@
         <name>Is_the_policy_commercial</name>
         <label>Is the policy commercial?</label>
         <locationX>182</locationX>
-        <locationY>647</locationY>
+        <locationY>600</locationY>
         <defaultConnector>
             <targetReference>Update_the_renewal_policy</targetReference>
         </defaultConnector>
@@ -243,6 +308,7 @@
             <label>Yes</label>
         </rules>
     </decisions>
+    <description>Asset Lookup for renewal shell</description>
     <environments>Default</environments>
     <interviewLabel>Policy - General Updates on the renewal policy shell {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - General Updates on the renewal policy shell</label>
@@ -269,7 +335,7 @@
         <name>Update_prior_policy_s_superseded_by_field</name>
         <label>Update prior policy&apos;s superseded by field</label>
         <locationX>336</locationX>
-        <locationY>1139</locationY>
+        <locationY>1092</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -297,19 +363,19 @@
         <name>Update_the_renewal_policy</name>
         <label>Update the renewal policy</label>
         <locationX>336</locationX>
-        <locationY>1031</locationY>
+        <locationY>984</locationY>
         <connector>
             <targetReference>Update_prior_policy_s_superseded_by_field</targetReference>
         </connector>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>210</locationX>
+        <locationX>441</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Field_Updates_on_Renewal_Policy_Shell</targetReference>
         </connector>
-        <filterLogic>1 AND (2 OR 3)</filterLogic>
+        <filterLogic>1 AND (2 OR 3 OR 4)</filterLogic>
         <filters>
             <field>VRNA__Prior_Expired_Policy__c</field>
             <operator>IsNull</operator>
@@ -331,8 +397,21 @@
                 <stringValue>Pre-Renewal</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Renewal Prep</stringValue>
+            </value>
+        </filters>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Create</recordTriggerType>
+        <scheduledPaths>
+            <connector>
+                <targetReference>Eligible_for_Asset_lookup</targetReference>
+            </connector>
+            <pathType>AsyncAfterCommit</pathType>
+        </scheduledPaths>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>

@@ -1,17 +1,18 @@
 /**
  * @description       : Datatable component for the Renewal Pipeline
  * @author            : Sumee
- * @group             : 
- * @last modified on  : 07-22-2025
- * @last modified by  : Sumee
+ * @group             :
+ * @last modified on  : 09-27-2025
+ * @last modified by  : Arijeet
 **/
 import LightningDatatable from 'lightning/datatable';
 import renewalPipelineTag from './ri_renewalPipelineTag.html';
-import quickActionCell from './ri_quickActionCell.html';
 import policySummaryCell from './ri_renewalPipelinePolicySummaryCell.html';
 import nextActionCell from './ri_nextActionCell.html';
 import customStage from './ri_customStage.html';
 import carrierLink from './ri_carrierLink.html';
+import communicationCell from './ri_communicationCell.html';
+import premiumCell from './ri_premiumCell.html';
 
 export default class RI_RenewalPipelineDatatable extends LightningDatatable {
     static get customTypes() {
@@ -23,12 +24,10 @@ export default class RI_RenewalPipelineDatatable extends LightningDatatable {
                     'tagValue'
                 ]
             },
-            quickActionCell: {
-                template: quickActionCell,
-                standardCellLayout: true,
-                typeAttributes: [
-                    'rowId'
-                ]
+            communicationButton: {
+                template: communicationCell,
+                standardCellLayout: false,
+                typeAttributes: ['rowId']
             },
             policySummaryCell: {
                 template: policySummaryCell,
@@ -61,6 +60,16 @@ export default class RI_RenewalPipelineDatatable extends LightningDatatable {
                     'carrierPortalUrl',
                     'carrierDisplay',
                     'policyNumber'
+                ]
+            },
+            premiumCell: {
+                template: premiumCell,
+                standardCellLayout: true,
+                typeAttributes: [
+                    'premiumAmount',
+                    'premiumChange',
+                    'changeClass',
+                    'premiumAmountClass'
                 ]
             }
         };

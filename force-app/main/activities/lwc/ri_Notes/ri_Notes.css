@@ -54,3 +54,24 @@
     color: #16325c;
     line-height: 1.5;
 }
+
+/* Simple spacing improvements for compact modal */
+.visibility-section {
+    margin: 1.5rem 0;
+    padding-top: 1rem;
+    border-top: 1px solid #e1e1e1;
+}
+
+.document-section {
+    margin: 1.5rem 0;
+    padding-top: 1rem;
+    border-top: 1px solid #e1e1e1;
+}
+
+.help-text {
+    font-size: 0.875rem;
+    color: #706e6b;
+    font-style: italic;
+    margin-top: 0.5rem;
+    padding-left: 0.5rem;
+}

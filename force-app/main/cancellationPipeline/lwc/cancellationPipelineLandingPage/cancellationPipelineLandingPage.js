@@ -2,13 +2,15 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 09-16-2025
+ * @last modified on  : 09-23-2025
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, track } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getCancellationPipelineData from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineData';
 import getCancellationPipelineCount from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineCount';
 import getCancellationPipelineCounterData from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineCounterData';
+import sendPortalLinks from '@salesforce/apex/RI_CancellationPipelineExtractor.sendPortalLinks';
 import { createCacheUtils, getCurrentUserId } from 'c/genericCacheUtils';
 import saveUserFilters from '@salesforce/apex/RI_PipelineCacheController.saveUserFilters';
 import loadUserFilters from '@salesforce/apex/RI_PipelineCacheController.loadUserFilters';
@@ -49,6 +51,12 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     @track filters = { ...DEFAULT_FILTERS };
     @track isQuickFiltersCollapsed = false;
     @track counterData = {};
+    @track selectedRows = [];
+    @track modals = {
+        bulkAction: false
+    };
+    @track bulkActionResult = null;
+    @track showBulkResultModal = false;
     timeoutId;
 
     async connectedCallback() {
@@ -82,7 +90,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     }
 
     get quickFiltersToggleLabel() {
-        return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+        return 'Quick Filters';
     }
 
     get quickFiltersStyle() {
@@ -91,6 +99,18 @@ export default class CancellationPipelineLandingPage extends LightningElement {
 
     get quickFiltersContainerStyle() {
         return `justify-content: ${this.isQuickFiltersCollapsed ? 'flex-start' : 'space-between'};`;
+    }
+
+    get selectedPoliciesLength() {
+        return this.selectedRows?.length || 0;
+    }
+
+    get isActionButtonDisabled() {
+        return this.selectedPoliciesLength < 1;
+    }
+
+    get totalPolicies() {
+        return this.policies.length;
     }
 
     handleToggleQuickFilters() {
@@ -396,6 +416,8 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                 return {
                     ...policy,
                     policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : '',
+                    accountLink: policy?.VRNA__Account__c ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` : '',
+                    accountName: policy?.VRNA__Account__r?.Name || '',
                     Superseded_By_Deep_Link__c: policy?.VRNA__Superseded_By__r &&
                         !policy?.VRNA__Superseded_By__r?.CCV_Policy__c ?
                         `/lightning/r/VRNA__Policy__c/${policy.VRNA__Superseded_By__r.Id}/view` :
@@ -431,7 +453,10 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                     remarketBillingCompany: policy?.VRNA__Superseded_By__r &&
                         !policy.VRNA__Superseded_By__r.CCV_Policy__c
                         ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || ""
-                        : ""
+                        : "",
+                    // Ensure Pay_Mode__c and VRNA__Initial_Premium_Amount__c are properly included
+                    Pay_Mode__c: policy?.Pay_Mode__c || '',
+                    VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || '0'
                 };
             });
         } catch (err) {
@@ -551,6 +576,31 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         this.isModalOpen = false;
     }
 
+    handleRowSelection(event) {
+        try {            
+            if (event.detail && event.detail.dispatchedRows) {
+                this.selectedRows = event.detail.dispatchedRows;
+            } else {
+                console.error('Invalid row selection event structure in landing page:', event.detail);
+            }
+        } catch (error) {
+            console.error('Error in landing page handleRowSelection:', error);
+        }
+    }
+
+    handleOpenBulkActionModal() {
+        this.modals.bulkAction = true;
+    }
+
+    handleCloseBulkActionModal() {
+        this.modals.bulkAction = false;
+    }
+
+    handleSendPortalLink() {
+        this.handleCloseBulkActionModal();
+        this.sendPortalLinks();
+    }
+
     async handlePreviousPage() {
         if (this.pageNumber > 1) {
             this.pageNumber--;
@@ -625,6 +675,77 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         } catch (error) {
             console.error('Error clearing persisted filters:', error);
         }
+    }
+
+    /**
+     * @description Sends portal links to selected policies
+     */
+    async sendPortalLinks() {
+        try {
+            this.loading = true;
+            
+            // Extract policy IDs from selected policies
+            const policyIds = this.selectedRows.map((policy) => policy.Id);
+            
+            if (policyIds.length === 0) {
+                this.showToast('Warning', 'Please select at least one policy to send portal links.', 'warning');
+                return;
+            }
+
+            // Call the Apex method to send portal links
+            const result = await sendPortalLinks({ policyIds: policyIds });
+            this.bulkActionResult = result;
+            this.showBulkResultModal = true;
+            
+            // Clear selection after successful operation
+            this.selectedRows = [];
+            this.clearTableSelection();
+            
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error sending portal links: ' + (error?.body?.message || error?.message || 'Unknown error'),
+                'error'
+            );
+            console.error('Error sending portal links:', error);
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    /**
+     * @description Clears the table selection by calling the table component's clearSelection method
+     */
+    clearTableSelection() {
+        try {
+            const tableComponent = this.template.querySelector('c-cancellation-pipeline-table');
+            if (tableComponent && typeof tableComponent.clearSelection === 'function') {
+                tableComponent.clearSelection();
+            }
+        } catch (error) {
+            console.error('Error clearing table selection:', error);
+        }
+    }
+
+    /**
+     * @description Shows a toast message
+     * @param {String} title - Toast title
+     * @param {String} message - Toast message
+     * @param {String} variant - Toast variant (success, error, warning, info)
+     */
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title: title,
+                message: message,
+                variant: variant
+            })
+        );
+    }
+
+    handleBulkResultModalClose() {
+        this.showBulkResultModal = false;
+        this.bulkActionResult = null;
     }
 
 }

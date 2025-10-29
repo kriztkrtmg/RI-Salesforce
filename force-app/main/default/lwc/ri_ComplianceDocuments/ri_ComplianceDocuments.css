@@ -63,12 +63,10 @@
 
 .document-table-container {
   flex: 1;
-  max-height: 140px; /* Show ~3 rows with tighter padding */
+  max-height: 640px; /* Show ~3 rows with tighter padding */
   overflow-y: auto; /* Re-enabled with proper modal z-index */
   border: 1px solid #e5e5e5;
   border-radius: 4px;
-  /* Reserve space for scrollbar even when not present */
-  scrollbar-gutter: stable;
 }
 
 /* Custom scrollbar styling */
@@ -97,22 +95,22 @@
   box-shadow: 0 0 1px rgba(0, 0, 0, 0.5);
 }
 
-/* Consistent column widths across all tables */
+/* Flexible column widths - auto-sizing based on content */
 .document-table .col-type {
-  width: 45%;
+  width: auto;
   text-align: left;
 }
 .document-table .col-status {
-  width: 18%;
+  width: auto;
   text-align: center;
 }
 .document-table .col-last-action {
-  width: 12%;
+  width: auto;
   text-align: center;
 }
 .document-table .col-next-step {
   text-align: center;
-  width: 20%;
+  width: auto;
 }
 
 /* Apply fixed layout directly to document-table class */
@@ -154,8 +152,24 @@
 /* Next Step column styling */
 .document-table .next-step-column {
   text-align: center;
-  width: 200px;
-  max-width: 200px;
+  white-space: nowrap;
+}
+
+/* Ensure buttons display inline in action column */
+.document-table .next-step-column label,
+.document-table .next-step-column span,
+.document-table .next-step-column c-ri-_-compliance-documents-e-sign {
+  display: inline-block !important;
+  vertical-align: middle;
+}
+
+/* Ensure the action column content flows horizontally */
+.document-table .next-step-column {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
 }
 
 /* Center align headers */

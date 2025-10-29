@@ -3,7 +3,7 @@
  * 						template retrieval, and email sending.
  * @author            : Binod Mishra
  * @group             : Email Management
- * @last modified on  : 09-18-2025
+ * @last modified on  : 10-17-2025
  * @last modified by  : Sankalpa KC
  **/
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
@@ -114,7 +114,7 @@ public with sharing class RI_EmailController {
      * @param recordId The Id of the record (e.g., Policy) to fetch contacts for.
      * @return List<Contact> - List of contacts associated with the record.
      */
-    @AuraEnabled
+    @AuraEnabled(cacheable=true)
     public static List<Contact> getContactsForRecord(Id recordId) {
         if (recordId == null) {
             return new List<Contact>();

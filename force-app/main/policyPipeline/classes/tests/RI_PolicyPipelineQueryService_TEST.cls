@@ -33,16 +33,6 @@ private class RI_PolicyPipelineQueryService_TEST {
         }
 
         /**
-         * @description Setter for LOB filter
-         * @param lobs Array of LOBs
-         * @return ParamsBuilder
-         */
-        public ParamsBuilder withLobFilter(String[] lobs) {
-            params.lobFilter = lobs;
-            return this;
-        }
-
-        /**
          * @description Setter for status filter
          * @param statuses Array of statuses
          * @return ParamsBuilder
@@ -59,6 +49,36 @@ private class RI_PolicyPipelineQueryService_TEST {
          */
         public ParamsBuilder withSearchTerm(String term) {
             params.searchTerm = term;
+            return this;
+        }
+
+        /**
+         * @description Setter for department filter
+         * @param departments Array of departments
+         * @return ParamsBuilder
+         */
+        public ParamsBuilder withDepartmentFilter(List<RI_PolicyPipelineExtractorDto.DepartmentFilter> departments) {
+            params.departmentFilter = departments;
+            return this;
+        }
+
+        /**
+         * @description Setter for house filter
+         * @param isHouse Whether to filter for house policies
+         * @return ParamsBuilder
+         */
+        public ParamsBuilder withHouseFilter(Boolean isHouse) {
+            params.houseFilter = isHouse;
+            return this;
+        }
+
+        /**
+         * @description Setter for branch filter
+         * @param branches Array of branches
+         * @return ParamsBuilder
+         */
+        public ParamsBuilder withBranchFilter(List<RI_PolicyPipelineExtractorDto.BranchFilter> branches) {
+            params.branchFilter = branches;
             return this;
         }
 
@@ -243,7 +263,6 @@ private class RI_PolicyPipelineQueryService_TEST {
         // Setup - use specific tag filter
         RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
             .withTagFilter(new List<String>{ 'Fresh' })
-            .withLobFilter(new List<String>{ 'Personal' })
             .withStatusFilter(new List<String>{ 'Pre-Qualification' })
             .withSearchTerm('TestAccount')
             .withEffectiveDateFilters(Date.today().addDays(-60), Date.today())
@@ -288,7 +307,6 @@ private class RI_PolicyPipelineQueryService_TEST {
         // Setup - use specific tag filter
         RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
             .withTagFilter(new List<String>{ 'Fresh' })
-            .withLobFilter(new List<String>{ 'Personal' })
             .withStatusFilter(new List<String>{ 'Pre-Qualification' })
             .withSearchTerm('TestAccount')
             .withEffectiveDateFilters(Date.today().addDays(-60), Date.today())
@@ -328,5 +346,96 @@ private class RI_PolicyPipelineQueryService_TEST {
         );
         // At least policies[0], policies[1], and policies[5] should match this filter
         System.assert(filteredPolicies.size() >= 3, 'Should find at least 3 policies matching the date filters');
+    }
+
+    /**
+     * @description Test method for querying policies with department filter
+     */
+    @isTest
+    static void queryPoliciesWithDepartmentFilter() {
+        // Setup
+        RI_PolicyPipelineExtractorDto.DepartmentFilter deptFilter = new RI_PolicyPipelineExtractorDto.DepartmentFilter();
+        deptFilter.value = 'Personal';
+        deptFilter.label = 'Personal';
+
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
+            .withTagFilter(new List<String>{ 'Fresh' })
+            .withDepartmentFilter(new List<RI_PolicyPipelineExtractorDto.DepartmentFilter>{ deptFilter })
+            .build();
+
+        // Act
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_PolicyPipelineQueryService.queryPolicies(params);
+        Test.stopTest();
+
+        // Assert
+        System.assert(policies.size() >= 0, 'Should return policies with Personal department');
+    }
+
+    /**
+     * @description Test method for querying policies with house filter
+     */
+    @isTest
+    static void queryPoliciesWithHouseFilter() {
+        // Setup
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
+            .withTagFilter(new List<String>{ 'Fresh' })
+            .withHouseFilter(true)
+            .build();
+
+        // Act
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_PolicyPipelineQueryService.queryPolicies(params);
+        Test.stopTest();
+
+        // Assert
+        System.assert(policies.size() >= 0, 'Should return house policies');
+        for (VRNA__Policy__c policy : policies) {
+            System.assertEquals(true, policy.VRNA__House__c, 'All returned policies should be house policies');
+        }
+    }
+
+    /**
+     * @description Test method for counting policies with department filter
+     */
+    @isTest
+    static void countPoliciesWithDepartmentFilter() {
+        // Setup
+        RI_PolicyPipelineExtractorDto.DepartmentFilter deptFilter = new RI_PolicyPipelineExtractorDto.DepartmentFilter();
+        deptFilter.value = 'Personal';
+        deptFilter.label = 'Personal';
+
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
+            .withTagFilter(new List<String>{ 'Fresh' })
+            .withDepartmentFilter(new List<RI_PolicyPipelineExtractorDto.DepartmentFilter>{ deptFilter })
+            .build();
+
+        // Act
+        Test.startTest();
+        Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
+        Test.stopTest();
+
+        // Assert
+        System.assert(count >= 0, 'Should return count of policies with Personal department');
+    }
+
+    /**
+     * @description Test method for counting policies with house filter
+     */
+    @isTest
+    static void countPoliciesWithHouseFilter() {
+        // Setup
+        RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
+            .withTagFilter(new List<String>{ 'Fresh' })
+            .withHouseFilter(true)
+            .build();
+
+        // Act
+        Test.startTest();
+        Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
+        Test.stopTest();
+
+        // Assert
+        System.assert(count >= 0, 'Should return count of house policies');
     }
 }

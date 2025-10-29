@@ -1,0 +1,237 @@
+<template>
+    <!-- Add Automation Modal -->
+    <template if:true={showModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal">
+            <div class="slds-modal__container" style="max-width: 95vw; width: 95vw;">
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium">{modalTitle}</h2>
+                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCancel}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                </header>
+                
+                <div class="slds-modal__content slds-p-around_medium">
+                    <!-- Loading indicator -->
+                    <template if:true={isLoadingAutomationData}>
+                        <div class="slds-is-relative slds-p-around_large">
+                            <div class="slds-spinner_container">
+                                <div class="slds-spinner slds-spinner_medium" role="status">
+                                    <span class="slds-assistive-text">Loading automation data...</span>
+                                    <div class="slds-spinner__dot-a"></div>
+                                    <div class="slds-spinner__dot-b"></div>
+                                </div>
+                            </div>
+                            <div class="slds-text-align_center slds-m-top_medium">
+                                <p class="slds-text-body_regular">Loading automation data...</p>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <!-- Form content (hidden during loading) -->
+                    <template if:false={isLoadingAutomationData}>
+                    <!-- Basic Information Section -->
+                    <c-ri-_-basic-info-section
+                        target-object={targetObject}
+                        lifecycle-stage={lifecycleStage}
+                        schedule-frequency={scheduleFrequency}
+                        execution-time={executionTime}
+                        is-active={isActive}
+                        description={description}
+                        user-timezone={userTimezone}
+                        lifecycle-stage-error={lifecycleStageError}
+                        execution-time-error={executionTimeError}
+                        show-execution-time={showExecutionTime}
+                        target-object-options={targetObjectOptions}
+                        lifecycle-stage-options={lifecycleStageOptions}
+                        schedule-frequency-options={scheduleFrequencyOptions}
+                        ontargetobjectchange={handleTargetObjectChange}
+                        onlifecyclestagechange={handleLifecycleStageChange}
+                        onschedulefrequencychange={handleScheduleFrequencyChange}
+                        onexecutiontimechange={handleExecutionTimeChange}
+                        onisactivechange={handleIsActiveChange}
+                        ondescriptionchange={handleDescriptionChange}
+                    ></c-ri-_-basic-info-section>
+
+
+
+
+
+                    <!-- Communication Types Section -->
+                    <c-ri-_-communication-types-section
+                        data-communication-section
+                        enable-email={enableEmail}
+                        enable-sms={enableSMS}
+                        enable-task={enableTask}
+                        communication-types-error={communicationTypesError}
+                        target-object={targetObject}
+                        email-template-id={emailTemplateId}
+                        email-sender-type={emailSenderType}
+                        email-recipient-type={emailRecipientType}
+                        email-contact-field={emailContactField}
+                        email-template-error={emailTemplateError}
+                        show-contact-field={showContactField}
+                        is-template-selected={isTemplateSelected}
+                        sms-template={smsTemplate}
+                        sms-recipient-type={smsRecipientType}
+                        sms-phone-field={smsPhoneField}
+                        sms-custom-message={smsCustomMessage}
+                        sms-template-error={smsTemplateError}
+                        task-subject={taskSubject}
+                        task-type={taskType}
+                        task-priority={taskPriority}
+                        task-assignee-type={taskAssigneeType}
+                        task-assignee-queue={taskAssigneeQueue}
+                        task-record-type={taskRecordType}
+                        task-description={taskDescription}
+                        task-due-date-value={taskDueDateValue}
+                        task-due-date-literal={taskDueDateLiteral}
+                        task-dynamic-days={taskDynamicDays}
+                        task-subject-error={taskSubjectError}
+                        email-template-options={emailTemplateOptions}
+                        email-sender-type-options={emailSenderTypeOptions}
+                        email-recipient-type-options={emailRecipientTypeOptions}
+                        sms-recipient-type-options={smsRecipientTypeOptions}
+                        task-type-options={taskTypeOptions}
+                        task-priority-options={taskPriorityOptions}
+                        task-assignee-type-options={taskAssigneeTypeOptions}
+                        task-assignee-queue-options={taskAssigneeQueueOptions}
+                        task-record-type-options={taskRecordTypeOptions}
+                        onemailtoggle={handleEmailToggle}
+                        onsmstoggle={handleSMSToggle}
+                        ontasktoggle={handleTaskToggle}
+                        onemailtemplatechange={handleEmailTemplateChange}
+                        onemailsendertypechange={handleEmailSenderTypeChange}
+                        onemailrecipienttypechange={handleEmailRecipientTypeChange}
+                        onemailcontactfieldchange={handleEmailContactFieldChange}
+                        onsmstemplatechange={handleSMSTemplateChange}
+                        onsmsrecipienttypechange={handleSMSRecipientTypeChange}
+                        onsmsphonefieldchange={handleSMSPhoneFieldChange}
+                        onsmscustommessagechange={handleSMSCustomMessageChange}
+                        ontasksubjectchange={handleTaskSubjectChange}
+                        ontasktypechange={handleTaskTypeChange}
+                        ontaskprioritychange={handleTaskPriorityChange}
+                        ontaskassigneetypechange={handleTaskAssigneeTypeChange}
+                        ontaskassigneequeuechange={handleTaskAssigneeQueueChange}
+                        ontaskrecordtypechange={handleTaskRecordTypeChange}
+                        ontaskdescriptionchange={handleTaskDescriptionChange}
+                        ontaskduedatechange={handleTaskDueDateChange}
+                        ontaskduedateliteralchange={handleTaskDueDateLiteralChange}
+                        ontaskdynamicdayschange={handleTaskDynamicDaysChange}
+                        onpreviewtemplate={handlePreviewTemplate}
+                        ontemplaterefreshed={handleTemplateRefreshed}
+                        oncreatetemplate={handleCreateTemplate}
+                    ></c-ri-_-communication-types-section>
+
+                                        <!-- Condition Builder Section -->
+                    <c-ri-_-condition-builder-section
+                        where-clause={whereClause}
+                        condition-validation-message={conditionValidationMessage}
+                        condition-validation-variant={conditionValidationVariant}
+                        is-validating-condition={isValidatingCondition}
+                        policy-field-options={policyFieldOptions}
+                        condition-rows={conditionRows}
+                        date-literal-options={dateLiteralOptions}
+                        logical-operator-options={logicalOperatorOptions}
+                        user-filters={userFilters}
+                        onconditionfieldchange={handleConditionFieldChange}
+                        onconditionoperatorchange={handleConditionOperatorChange}
+                        onconditionvaluechange={handleConditionValueChange}
+                        ondateliteralchange={handleDateLiteralChange}
+                        ondynamicdayschange={handleDynamicDaysChange}
+                        onlogicaloperatorchange={handleLogicalOperatorChange}
+                        onaddpicklistvaluetocondition={handleAddPicklistValueToCondition}
+                        onremovepicklistvaluefromcondition={handleRemovePicklistValueFromCondition}
+                        onaddusertocondition={handleAddUserToCondition}
+                        onremoveuserfromcondition={handleRemoveUserFromCondition}
+                        onaddlookuprecordtocondition={handleAddLookupRecordToCondition}
+                        onremovelookuprecordfromcondition={handleRemoveLookupRecordFromCondition}
+                        onaddconditionrow={addConditionRow}
+                        onremoveconditionrow={removeConditionRow}
+                        onvalidatecondition={handleValidateCondition}
+                        onconditioncountclick={handleConditionCountClick}
+                    ></c-ri-_-condition-builder-section>
+                    </template>
+
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_x-small"></lightning-button>
+                    <lightning-button 
+                        variant="brand" 
+                        label={saveButtonLabel} 
+                        onclick={handleSave}
+                        disabled={isSaving}
+                    ></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" onclick={handleCancel}></div>
+    </template>
+
+
+
+    <!-- Template Preview Modal -->
+    <template if:true={showTemplatePreviewModal}>
+        <div class="template-preview-backdrop" onclick={handleCloseTemplatePreview}></div>
+        <div class="template-preview-slider">
+            <div class="slider-header">
+                <h2>Email Template Preview</h2>
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    onclick={handleCloseTemplatePreview}
+                    alternative-text="Close"
+                ></lightning-button-icon>
+            </div>
+            <div class="slider-content">
+                <template if:true={selectedTemplatePreview}>
+                    <div class="email-preview">
+                        <div class="email-info-grid slds-m-bottom_medium">
+                            <div class="email-info-item">
+                                <strong>Recipient:</strong>
+                                <span>{emailRecipientDisplay}</span>
+                            </div>
+                            <div class="email-info-item">
+                                <strong>Sender:</strong>
+                                <span>{emailSenderDisplay}</span>
+                            </div>
+                        </div>
+                        <div class="email-subject">
+                            <strong>Subject:</strong>
+                            {selectedTemplatePreview.subject}
+                        </div>
+                        <div class="email-body slds-m-top_medium">
+                            <lightning-formatted-rich-text
+                                value={selectedTemplatePreview.body}
+                            ></lightning-formatted-rich-text>
+                        </div>
+                    </div>
+                </template>
+                <template if:false={selectedTemplatePreview}>
+                    <div class="loading-content">
+                        <lightning-spinner alternative-text="Loading template preview..."></lightning-spinner>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </template>
+
+    <!-- Email Template Builder Modal -->
+    <c-ri_-email-template-builder-modal
+        show-modal={showTemplateBuilderModal}
+        recipient-type={templateBuilderRecipientType}
+        target-object-type={templateBuilderTargetObjectType}
+        onclosemodal={handleCloseTemplateBuilder}
+        ontemplaterefreshed={handleTemplateRefreshed}
+    ></c-ri_-email-template-builder-modal>
+
+    
+    <!-- New Records Modal Component -->
+    <c-ri_-automation-records-modal
+        show-modal={showRecordsModal}
+        automation-name={recordsModalAutomationName}
+        target-object={targetObject}
+        where-clause={whereClause}
+        record-id={recordId}
+        onclose={handleCloseRecordsModal}>
+    </c-ri_-automation-records-modal>
+</template>

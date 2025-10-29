@@ -7,7 +7,8 @@ import checkPolicyAndRedirect from '@salesforce/apex/RI_Policy_Check_Duplicate_R
 import createTaskForPolicy from '@salesforce/apex/RI_RemarketController.createTaskForPolicy';
 
 export default class RemarketAction extends NavigationMixin(LightningElement) {
-    recordId;
+    @api recordId;
+    @api isModalContext = false;
     isModalOpen = true;
     isLoading = false;
     comments = '';
@@ -16,7 +17,8 @@ export default class RemarketAction extends NavigationMixin(LightningElement) {
 
     @wire(CurrentPageReference)
     setRecordId({ state }) {
-        if (state?.recordId) {
+        // Only set recordId from page reference if not already set via @api
+        if (state?.recordId && !this.recordId) {
             this.recordId = state.recordId;
         }
     }
@@ -36,7 +38,12 @@ export default class RemarketAction extends NavigationMixin(LightningElement) {
     }
 
     handleCancel() {
-        this.dispatchEvent(new CloseActionScreenEvent());
+        // Check if we're in a modal context
+        if (this.isModalContext) {
+            this.dispatchEvent(new CustomEvent('close'));
+        } else {
+            this.dispatchEvent(new CloseActionScreenEvent());
+        }
     }
 
     handleRemarket() {
@@ -85,7 +92,12 @@ export default class RemarketAction extends NavigationMixin(LightningElement) {
             } else {
                 console.warn('No URL returned from checkPolicyAndRedirect.');
             }
-            this.dispatchEvent(new CloseActionScreenEvent());
+            // Check if we're in a modal context
+            if (this.isModalContext) {
+                this.dispatchEvent(new CustomEvent('close'));
+            } else {
+                this.dispatchEvent(new CloseActionScreenEvent());
+            }
         } catch (error) {
             console.error('Navigation error:', error);
             this.showToast('Error', 'Failed to navigate to the policy record.', 'error');
@@ -120,7 +132,12 @@ export default class RemarketAction extends NavigationMixin(LightningElement) {
             await this.createTask(renewalShellId, remarketingSpecialist);
             this.navigateToShell(renewalShellId);
             this.showToast('Success', 'Remarketing shell created successfully.', 'success');
-            this.dispatchEvent(new CloseActionScreenEvent());
+            // Check if we're in a modal context
+            if (this.isModalContext) {
+                this.dispatchEvent(new CustomEvent('close'));
+            } else {
+                this.dispatchEvent(new CloseActionScreenEvent());
+            }
 
         } catch (error) {
             console.error('Submission error:', error);

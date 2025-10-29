@@ -1,0 +1,64 @@
+.ri-loader__overlay {
+    position: fixed;
+    inset: 0; /* top:0; right:0; bottom:0; left:0 */
+    z-index: 9999; /* above modal content */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+}
+
+.ri-loader__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(2px);
+}
+
+.ri-loader__message {
+    font-size: 0.875rem;
+    color: #1f2f3b; /* SLDS text default */
+}
+
+.risk-locations-container {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.risk-location-item {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    background-color: #fafaf9;
+}
+
+.risk-location-item:hover {
+    border-color: #1589ee;
+    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.1);
+}
+
+.risk-location-item h4 {
+    color: #181818;
+    font-weight: 600;
+}
+
+/* Add some spacing for better visual separation */
+.slds-m-top_medium {
+    margin-top: 1rem;
+}
+
+.slds-m-bottom_small {
+    margin-bottom: 0.5rem;
+}
+
+/* Style for empty state */
+.slds-text-align_center {
+    text-align: center;
+}
+
+.slds-text-color_weak {
+    color: #706e6b;
+}
+
+.slds-p-around_medium {
+    padding: 1rem;
+}

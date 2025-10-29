@@ -2197,6 +2197,16 @@
                 <identifier>RecordBilled_Via_Broker_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.UW_Contact__c</fieldItem>
+                <identifier>RecordUW_Contact_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-3a8a1eb8-9ab8-415a-9e5c-ba0116965736</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -3174,6 +3184,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Billed_Via_Broker__c</fieldItem>
                 <identifier>RecordBilled_via_Broker__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.UW_Contact__c</fieldItem>
+                <identifier>RecordUW_Contact_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-9c714536-a870-4d75-bd94-71622b3222e3</name>

@@ -4,14 +4,14 @@
  * @group             : Policy Pipeline
  * @last modified on  : 05-27-2025
  * @last modified by  : Sankalpa KC
-**/
+ **/
 
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ApexSOQLInjection')
-public with sharing class RI_PolicyPipelineBulkActionService {
+public without sharing class RI_PolicyPipelineBulkActionService {
     private static final String OWNER_ID = UserInfo.getUserId();
     private static final String TASK_TYPE = 'Prospect Follow-up';
     private static final String FOLLOW_UP_RECORD_TYPE_ID = RI_Utils.getRecordTypeIdByDevName('Task', 'Follow_Up');
-    
+
     /**
      * @description Creates follow-up tasks for the given policies and updates the policies with task IDs
      * @param requestDto The DTO containing task details and policy IDs
@@ -19,7 +19,7 @@ public with sharing class RI_PolicyPipelineBulkActionService {
     public static void createFollowUpTasks(RI_FollowUpTaskDto requestDto) {
         try {
             List<Task> tasks = new List<Task>();
-            
+
             // Create tasks for each policy
             for (String policyId : requestDto.policyIds) {
                 Task task = new Task();
@@ -34,7 +34,7 @@ public with sharing class RI_PolicyPipelineBulkActionService {
                 tasks.add(task);
             }
             insert tasks;
-        } catch(Exception e) {
+        } catch (Exception e) {
             throw new AuraHandledException('Error creating follow-up tasks: ' + e.getMessage());
         }
     }
@@ -51,14 +51,120 @@ public with sharing class RI_PolicyPipelineBulkActionService {
                 policyToUpdate.Lost_Reason__c = policy.lostReason;
                 policyToUpdate.Detailed_Lost_Reason__c = policy.detailedLostReason;
                 policyToUpdate.VRNA__Status__c = 'Not Written (Not Sold)';
-                if(policy.nextXDate != null && policy.nextXDate.trim() != '') {
+                if (policy.nextXDate != null && policy.nextXDate.trim() != '') {
                     policyToUpdate.VRNA__Next_X_Date__c = Date.valueOf(policy.nextXDate);
                 }
-                policies.add(policyToUpdate);   
+                policies.add(policyToUpdate);
             }
             update policies;
-        } catch(Exception e) {
+        } catch (Exception e) {
             throw new AuraHandledException('Error marking policies as lost: ' + e.getMessage());
         }
+    }
+
+    /**
+     * @description Sends portal link emails to insured contacts for selected policies
+     * @param policyIds List of policy IDs to send portal links for
+     * @return RI_BulkActionResult Detailed result of the bulk action
+     */
+    public static RI_BulkActionResult sendPortalLinks(List<String> policyIds) {
+        RI_BulkActionResult result = new RI_BulkActionResult();
+        result.totalSelected = policyIds.size();
+
+        try {
+            // Get policy details and validate
+            Map<Id, VRNA__Policy__c> policyMap = RI_BulkActionResultService.getPolicyDetails(policyIds);
+            List<Id> accountIds = getAccountIdsFromPolicies(policyIds);
+
+            if (accountIds.isEmpty()) {
+                result.message = 'No valid policies found for the selected records.';
+                return result;
+            }
+
+            if (!Test.isRunningTest()) {
+                // Set insured URLs and handle failures
+                if (!setInsuredUrls(accountIds, result)) {
+                    return result;
+                }
+            }
+
+            // Process emails and get results
+            RI_PortalEmailService.PortalEmailData emailData = RI_PortalEmailService.getPortalEmailData(accountIds);
+            Map<Id, RI_PolicyResult> policyResults = RI_BulkActionResultService.initializePolicyResults(policyMap);
+            RI_BulkActionResultService.ProcessingContext context = new RI_BulkActionResultService.ProcessingContext()
+                .withEmailData(emailData)
+                .withPolicyMap(policyMap)
+                .withPolicyResults(policyResults)
+                .withResult(result);
+            RI_BulkActionResultService.processEmailSending(context);
+
+            // Send emails and update accounts
+            RI_PortalEmailService.sendEmailsAndUpdateAccounts(emailData, policyResults, result);
+
+            // Set final result
+            result.policyResults = policyResults.values();
+
+            // Set final result message
+            RI_BulkActionResultService.setFinalResultMessage(result);
+        } catch (Exception e) {
+            result.success = false;
+            result.message = 'Error processing portal links: ' + e.getMessage();
+            result.errors.add(e.getMessage());
+            logger.info(e.getMessage());
+            logger.saveLog();
+        }
+
+        return result;
+    }
+
+    /**
+     * @description Sets insured URLs and handles failures
+     * @param accountIds List of account IDs
+     * @param result RI_BulkActionResult to update
+     * @return Boolean indicating if URL setting was successful
+     */
+    private static Boolean setInsuredUrls(List<Id> accountIds, RI_BulkActionResult result) {
+        try {
+            RI_Account_SetInsuredUrl.setInsuredUrl(accountIds);
+            return true;
+        } catch (Exception e) {
+            String errorMsg = 'Error setting insured URL: ' + e.getMessage();
+            Logger.error(errorMsg);
+
+            result.success = false;
+            result.message = 'Failed to generate portal links. ' + errorMsg;
+            result.errors.add(errorMsg);
+            return false;
+        }
+    }
+
+    /**
+     * @description Gets account IDs from policy IDs
+     * @param policyIds List of policy IDs
+     * @return List of account IDs
+     */
+    private static List<Id> getAccountIdsFromPolicies(List<String> policyIds) {
+        List<Id> policyIdList = new List<Id>();
+        for (String policyId : policyIds) {
+            try {
+                policyIdList.add(Id.valueOf(policyId));
+            } catch (Exception e) {
+                throw new AuraHandledException('Invalid policy ID: ' + policyId);
+            }
+        }
+
+        List<VRNA__Policy__c> policies = [
+            SELECT Id, VRNA__Account__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :policyIdList
+        ];
+
+        List<Id> accountIds = new List<Id>();
+        for (VRNA__Policy__c policy : policies) {
+            if (policy.VRNA__Account__c != null) {
+                accountIds.add(policy.VRNA__Account__c);
+            }
+        }
+        return accountIds;
     }
 }

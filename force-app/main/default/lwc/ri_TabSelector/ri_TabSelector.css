@@ -5,9 +5,9 @@
     border: 1px solid #d1d6e5;
     border-radius: 12px;
     padding: 8px;
-    width: max-content;
-    box-shadow: 0 2px 8px 0 rgb a(0, 0, 0, 0.02);
-    gap: 10px;
+    width: 100%;
+    box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.02);
+    gap: 0;
 }
 
 .tab-button {
@@ -16,13 +16,27 @@
     outline: none;
     font-size: 14px;
     color: #6b7280;
-    padding: 8px 36px;
+    padding: 8px 16px;
     border-radius: 8px;
     font-weight: 600;
     cursor: pointer;
+    flex: 1;
+    text-align: center;
+    position: relative;
     transition:
         background 0.2s,
         color 0.2s;
+}
+
+.tab-button:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 60%;
+    background-color: #d1d6e5;
 }
 
 .tab-button.active {

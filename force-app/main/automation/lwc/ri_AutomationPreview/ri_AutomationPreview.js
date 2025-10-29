@@ -1,0 +1,283 @@
+import { LightningElement, api, track } from 'lwc';
+import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
+
+export default class RI_AutomationPreview extends LightningElement {
+    @api showModal = false;
+    @api recordId = null;
+    
+    _automation = null;
+    
+    @api
+    get automation() {
+        return this._automation;
+    }
+    
+    set automation(value) {
+        this._automation = value;
+        // Load email preview when automation data changes
+        if (this.automation && this.hasEmail) {
+            this.loadEmailPreview();
+        }
+    }
+
+    @track previewEmailSubject = '';
+    @track previewEmailContent = '';
+    @track previewRecipientName = '';
+    @track previewRecipientEmail = '';
+    @track previewRecipientType = '';
+    @track previewSenderName = '';
+    @track previewSenderEmail = '';
+    @track previewSenderType = '';
+    @track isLoading = false;
+
+    get hasEmail() {
+        // Check for both data structures: relationship fields or flattened properties
+        if (this.automation && this.automation.Email_Automations__r && this.automation.Email_Automations__r.length > 0) {
+            return true;
+        }
+        return this.automation && this.automation.hasEmail === true;
+    }
+
+    get hasTask() {
+        // Check for both data structures: relationship fields or flattened properties
+        if (this.automation && this.automation.Task_Automations__r && this.automation.Task_Automations__r.length > 0) {
+            return true;
+        }
+        return this.automation && this.automation.hasTask === true;
+    }
+
+    get hasSMS() {
+        // Check for both data structures: relationship fields or flattened properties
+        if (this.automation && this.automation.SMS_Automations__r && this.automation.SMS_Automations__r.length > 0) {
+            return true;
+        }
+        return this.automation && this.automation.hasSMS === true;
+    }
+
+    get emailAutomation() {
+        if (this.automation && this.automation.Email_Automations__r && this.automation.Email_Automations__r.length > 0) {
+            return this.automation.Email_Automations__r[0];
+        }
+        // Return a mock object with flattened properties for onboarding sequence data
+        return this.automation && this.automation.hasEmail ? {
+            Email_Template__c: this.automation.emailTemplateId,
+            Recipient_Type__c: this.automation.recipientType,
+            Sender_Type__c: this.automation.senderType
+        } : null;
+    }
+
+    get taskAutomation() {
+        if (this.automation && this.automation.Task_Automations__r && this.automation.Task_Automations__r.length > 0) {
+            return this.automation.Task_Automations__r[0];
+        }
+        // Return a mock object with flattened properties for onboarding sequence data
+        return this.automation && this.automation.hasTask ? {
+            Task_Subject__c: this.automation.taskSubject,
+            Task_Description__c: this.automation.taskDescription,
+            Task_Type__c: this.automation.taskType,
+            Task_Priority__c: this.automation.taskPriority,
+            Assignee_Type__c: this.automation.taskAssigneeType,
+            Assignee_Queue__c: this.automation.taskAssigneeQueue,
+            Due_Date_Value__c: this.automation.taskDueDateValue,
+            Due_Date_Literal__c: this.automation.taskDueDateLiteral,
+            Dynamic_Days__c: this.automation.taskDynamicDays
+        } : null;
+    }
+
+    get smsAutomation() {
+        if (this.automation && this.automation.SMS_Automations__r && this.automation.SMS_Automations__r.length > 0) {
+            return this.automation.SMS_Automations__r[0];
+        }
+        // Return a mock object with flattened properties for onboarding sequence data
+        return this.automation && this.automation.hasSMS ? {
+            SMS_Template__c: this.automation.smsTemplateName,
+            Recipient_Type__c: this.automation.smsRecipientType,
+            Custom_Message__c: this.automation.smsCustomMessage
+        } : null;
+    }
+
+    get automationName() {
+        return this.automation ? (this.automation.Name || this.automation.name) : '';
+    }
+
+    // Task properties
+    get taskSubject() {
+        return this.taskAutomation ? this.taskAutomation.Task_Subject__c : '';
+    }
+
+    get taskDescription() {
+        return this.taskAutomation ? this.taskAutomation.Task_Description__c : '';
+    }
+
+    get taskType() {
+        return this.taskAutomation ? this.taskAutomation.Task_Type__c : '';
+    }
+
+    get taskPriority() {
+        return this.taskAutomation ? this.taskAutomation.Task_Priority__c : '';
+    }
+
+    get taskAssigneeType() {
+        return this.taskAutomation ? this.taskAutomation.Assignee_Type__c : '';
+    }
+
+    get taskAssigneeQueue() {
+        return this.taskAutomation ? this.taskAutomation.Assignee_Queue__c : '';
+    }
+
+    get taskDueDateValue() {
+        return this.taskAutomation ? this.taskAutomation.Due_Date_Value__c : null;
+    }
+
+    get taskDueDateLiteral() {
+        return this.taskAutomation ? this.taskAutomation.Due_Date_Literal__c : '';
+    }
+
+    get taskDynamicDays() {
+        return this.taskAutomation ? this.taskAutomation.Dynamic_Days__c : null;
+    }
+
+    get computedTaskDueDate() {
+        // If there's a specific due date value, show it
+        if (this.taskDueDateValue) {
+            return this.taskDueDateValue;
+        }
+        
+        // If there's no due date value, show literal + dynamic days
+        if (this.taskDueDateLiteral) {
+            let displayText = this.taskDueDateLiteral;
+            
+            // Add dynamic days if available
+            if (this.taskDynamicDays !== null && this.taskDynamicDays !== undefined) {
+                const dynamicDays = this.taskDynamicDays;
+                if (dynamicDays > 0) {
+                    displayText += ` + ${dynamicDays} days`;
+                } else if (dynamicDays < 0) {
+                    displayText += ` ${dynamicDays} days`; // Negative already has the minus sign
+                }
+            }
+            
+            return displayText;
+        }
+        
+        return 'No due date set';
+    }
+
+    // SMS properties
+    get smsTemplateName() {
+        return this.smsAutomation ? this.smsAutomation.SMS_Template__c : '';
+    }
+
+    get smsRecipientType() {
+        return this.smsAutomation ? this.smsAutomation.Recipient_Type__c : '';
+    }
+
+    get smsCustomMessage() {
+        return this.smsAutomation ? this.smsAutomation.Custom_Message__c : '';
+    }
+
+    // Email properties
+    get emailRecipientType() {
+        return this.emailAutomation ? this.emailAutomation.Recipient_Type__c : '';
+    }
+
+    get emailSenderType() {
+        return this.emailAutomation ? this.emailAutomation.Sender_Type__c : '';
+    }
+
+    get emailRecipientDisplay() {
+        if (this.previewRecipientName && this.previewRecipientEmail) {
+            return `${this.previewRecipientName} (${this.previewRecipientEmail})`;
+        } else if (this.previewRecipientName) {
+            return this.previewRecipientName;
+        } else if (this.previewRecipientType) {
+            return this.previewRecipientType;
+        }
+        return 'Unknown';
+    }
+
+    get emailSenderDisplay() {
+        if (this.previewSenderName && this.previewSenderEmail) {
+            return `${this.previewSenderName} (${this.previewSenderEmail})`;
+        } else if (this.previewSenderName) {
+            return this.previewSenderName;
+        } else if (this.previewSenderType) {
+            return this.previewSenderType;
+        }
+        return 'Unknown';
+    }
+
+    connectedCallback() {
+        // Email preview will be loaded by the setter when automation data is available
+        // This ensures we don't load it twice
+    }
+
+    async loadEmailPreview() {
+        console.log('Loading email preview...');
+        console.log('Automation data:', this.automation);
+        console.log('Email automation:', this.emailAutomation);
+        console.log('Template ID:', this.emailAutomation?.Email_Template__c);
+        console.log('Has email flag:', this.automation?.hasEmail);
+        console.log('Email template ID from automation:', this.automation?.emailTemplateId);
+        
+        if (!this.emailAutomation || !this.emailAutomation.Email_Template__c) {
+            console.log('No email template ID found');
+            this.previewEmailSubject = 'No email template configured';
+            this.previewEmailContent = 'This automation does not have an email template configured.';
+            return;
+        }
+        
+        // Check if template ID looks valid (should be 18 characters)
+        const templateId = this.emailAutomation.Email_Template__c;
+        if (templateId.length < 15) {
+            console.log('Invalid template ID format:', templateId);
+            this.previewEmailSubject = 'Invalid email template';
+            this.previewEmailContent = 'The email template ID is invalid or corrupted.';
+            return;
+        }
+
+        this.isLoading = true;
+        try {
+            const result = await getEmailTemplatePreview({
+                templateId: this.emailAutomation.Email_Template__c,
+                recordId: this.recordId, // Use the actual record ID for proper recipient resolution
+                recipientType: this.emailAutomation.Recipient_Type__c || 'Primary Contact',
+                senderType: this.emailAutomation.Sender_Type__c || 'DoNotReply'
+            });
+
+            console.log('Email preview result:', result);
+            this.previewEmailSubject = result.subject || '';
+            this.previewEmailContent = result.body || '';
+            this.previewRecipientName = result.recipientName || '';
+            this.previewRecipientEmail = result.recipientEmail || '';
+            this.previewRecipientType = result.recipientType || '';
+            this.previewSenderName = result.senderName || '';
+            this.previewSenderEmail = result.senderEmail || '';
+            this.previewSenderType = result.senderType || '';
+        } catch (error) {
+            console.error('Error loading email preview:', error);
+            
+            // Check if it's an invalid cross reference error
+            if (error.body?.message && error.body.message.includes('INVALID_CROSS_REFERENCE_KEY')) {
+                this.previewEmailSubject = 'Email template not found';
+                this.previewEmailContent = 'The email template associated with this automation could not be found. The template may have been deleted or the automation configuration is corrupted.';
+            } else {
+                this.previewEmailSubject = 'Preview not available';
+                this.previewEmailContent = 'Email template preview could not be loaded: ' + (error.body?.message || error.message);
+            }
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    handleClose() {
+        this.dispatchEvent(new CustomEvent('close'));
+    }
+
+    handleBackdropClick(event) {
+        // Close modal when clicking on backdrop
+        if (event.target === event.currentTarget) {
+            this.handleClose();
+        }
+    }
+}

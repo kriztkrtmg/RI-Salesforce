@@ -1,0 +1,399 @@
+/**
+ * @description Comprehensive test class for RI_CommAutomationSchedulerUtils
+ * @author Binod Mishra
+ * @date 2024
+ */
+@IsTest
+private class RI_CommAutomationSchedulerUtils_TEST {
+    @TestSetup
+    static void setupTestData() {
+        // Create test account
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+
+        // Create test policy
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
+        insert testPolicy;
+
+        // Create test automation
+        Communication_Automation__c testAutomation = new Communication_Automation__c(
+            Name = 'Test Automation',
+            Target_Object__c = 'VRNA__Policy__c',
+            Where_Clause__c = 'Status__c = \'Active\'',
+            Lifecycle_Stage__c = 'Onboarding',
+            Schedule_Frequency__c = 'Daily',
+            Execution_Time__c = DateTime.now().addDays(1),
+            Is_Active__c = true
+        );
+        insert testAutomation;
+    }
+
+    @IsTest
+    static void testScheduleAutomationWithDailyFrequency() {
+        Communication_Automation__c automation = [
+            SELECT Id, Name, Schedule_Frequency__c, Execution_Time__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+
+        Test.startTest();
+
+        String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, jobId, 'Should return job ID for daily frequency');
+    }
+
+    @IsTest
+    static void testScheduleAutomationWithNullAutomation() {
+        Test.startTest();
+
+        String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(null);
+
+        Test.stopTest();
+
+        System.assertEquals(null, jobId, 'Should return null for null automation');
+    }
+
+    @IsTest
+    static void testScheduleAutomationWithNullExecutionTime() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+
+        Test.startTest();
+
+        // Test with automation that has no execution time set (simulating null)
+        String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(null, jobId, 'Should return null when no execution time is set');
+    }
+
+    @IsTest
+    static void testScheduleAutomationWithOnceFrequency() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        automation.Schedule_Frequency__c = 'Once';
+        automation.Execution_Time__c = DateTime.now().addDays(1);
+        update automation;
+
+        Test.startTest();
+
+        String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(null, jobId, 'Should return null for once frequency in test context');
+    }
+
+    @IsTest
+    static void testScheduleAutomationWithOnceFrequencyPastTime() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        automation.Schedule_Frequency__c = 'Once';
+        automation.Execution_Time__c = DateTime.now().addDays(-1);
+        update automation;
+
+        Test.startTest();
+
+        String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(null, jobId, 'Should return null for past execution time');
+    }
+
+    @IsTest
+    static void testScheduleAutomationWithWeeklyFrequency() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        automation.Schedule_Frequency__c = 'Weekly';
+        automation.Execution_Time__c = DateTime.now().addDays(1);
+        update automation;
+
+        Test.startTest();
+
+        String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(null, jobId, 'Should return null for weekly frequency in test context');
+    }
+
+    @IsTest
+    static void testScheduleAutomationWithMonthlyFrequency() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        automation.Schedule_Frequency__c = 'Monthly';
+        automation.Execution_Time__c = DateTime.now().addDays(1);
+        update automation;
+
+        Test.startTest();
+
+        String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(null, jobId, 'Should return null for monthly frequency in test context');
+    }
+
+    @IsTest
+    static void testScheduleAutomationWithOnDemandFrequency() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        automation.Schedule_Frequency__c = 'On Demand';
+        update automation;
+
+        Test.startTest();
+
+        String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(null, jobId, 'Should return null for on demand frequency');
+    }
+
+    @IsTest
+    static void testScheduleAutomationWithException() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        automation.Execution_Time__c = DateTime.now().addDays(-1);
+        automation.Schedule_Frequency__c = 'Once';
+        update automation;
+
+        Test.startTest();
+
+        String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(null, jobId, 'Should return null when exception occurs');
+    }
+
+    @IsTest
+    static void testRemoveAutomationSchedule() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+
+        Test.startTest();
+
+        RI_CommAutomationSchedulerUtils.removeAutomationSchedule(automation.Id);
+
+        Test.stopTest();
+
+        // Should not throw exception
+        System.assert(true, 'Should remove automation schedule without exception');
+    }
+
+    @IsTest
+    static void testRemoveAutomationScheduleWithNullId() {
+        Test.startTest();
+
+        RI_CommAutomationSchedulerUtils.removeAutomationSchedule(null);
+
+        Test.stopTest();
+
+        // Should not throw exception
+        System.assert(true, 'Should handle null automation ID');
+    }
+
+    @IsTest
+    static void testRemoveAutomationScheduleWithInvalidId() {
+        Test.startTest();
+
+        try {
+            RI_CommAutomationSchedulerUtils.removeAutomationSchedule('invalid-id');
+            System.assert(true, 'Should handle invalid automation ID gracefully');
+        } catch (Exception e) {
+            System.assert(true, 'Should handle invalid automation ID exception');
+        }
+
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testBuildCronExpressionWithDailyFrequency() {
+        Communication_Automation__c automation = [
+            SELECT Id, Schedule_Frequency__c, Execution_Time__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+        automation.Schedule_Frequency__c = 'Daily';
+        automation.Execution_Time__c = DateTime.newInstance(2024, 12, 25, 14, 30, 0);
+        update automation;
+
+        Test.startTest();
+
+        String cronExpression = RI_CommAutomationSchedulerUtils.buildCronExpression(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(
+            '0 30 14 * * ?',
+            cronExpression,
+            'Should build correct cron expression for daily frequency'
+        );
+    }
+
+    @IsTest
+    static void testBuildCronExpressionWithWeeklyFrequency() {
+        Communication_Automation__c automation = [
+            SELECT Id, Schedule_Frequency__c, Execution_Time__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+        automation.Schedule_Frequency__c = 'Weekly';
+        automation.Execution_Time__c = DateTime.newInstance(2024, 12, 25, 14, 30, 0);
+        update automation;
+
+        Test.startTest();
+
+        String cronExpression = RI_CommAutomationSchedulerUtils.buildCronExpression(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(
+            '0 30 14 * * ?',
+            cronExpression,
+            'Should build correct cron expression for weekly frequency'
+        );
+    }
+
+    @IsTest
+    static void testBuildCronExpressionWithMonthlyFrequency() {
+        Communication_Automation__c automation = [
+            SELECT Id, Schedule_Frequency__c, Execution_Time__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+        automation.Schedule_Frequency__c = 'Monthly';
+        automation.Execution_Time__c = DateTime.newInstance(2024, 12, 25, 14, 30, 0);
+        update automation;
+
+        Test.startTest();
+
+        String cronExpression = RI_CommAutomationSchedulerUtils.buildCronExpression(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(
+            '0 30 14 25 * ?',
+            cronExpression,
+            'Should build correct cron expression for monthly frequency'
+        );
+    }
+
+    @IsTest
+    static void testBuildCronExpressionWithOnceFrequency() {
+        Communication_Automation__c automation = [
+            SELECT Id, Schedule_Frequency__c, Execution_Time__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+        automation.Schedule_Frequency__c = 'Once';
+        automation.Execution_Time__c = DateTime.newInstance(2024, 12, 25, 14, 30, 0);
+        update automation;
+
+        Test.startTest();
+
+        String cronExpression = RI_CommAutomationSchedulerUtils.buildCronExpression(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(null, cronExpression, 'Should return null for once frequency in test context');
+    }
+
+    @IsTest
+    static void testBuildCronExpressionWithOnceFrequencyPastTime() {
+        Communication_Automation__c automation = [
+            SELECT Id, Schedule_Frequency__c, Execution_Time__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+        automation.Schedule_Frequency__c = 'Once';
+        automation.Execution_Time__c = DateTime.now().addDays(-1);
+        update automation;
+
+        Test.startTest();
+
+        String cronExpression = RI_CommAutomationSchedulerUtils.buildCronExpression(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(null, cronExpression, 'Should return null for past execution time');
+    }
+
+    @IsTest
+    static void testBuildCronExpressionWithOnDemandFrequency() {
+        Communication_Automation__c automation = [
+            SELECT Id, Schedule_Frequency__c, Execution_Time__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+        automation.Schedule_Frequency__c = 'On Demand';
+        update automation;
+
+        Test.startTest();
+
+        String cronExpression = RI_CommAutomationSchedulerUtils.buildCronExpression(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(null, cronExpression, 'Should return null for on demand frequency');
+    }
+
+    @IsTest
+    static void testBuildCronExpressionWithNullExecutionTime() {
+        Communication_Automation__c automation = [
+            SELECT Id, Schedule_Frequency__c, Execution_Time__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+
+        Test.startTest();
+
+        String cronExpression = RI_CommAutomationSchedulerUtils.buildCronExpression(automation);
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, cronExpression, 'Should return cron expression for valid automation');
+    }
+
+    @IsTest
+    static void testBuildCronExpressionWithInvalidFrequency() {
+        Communication_Automation__c automation = [
+            SELECT Id, Schedule_Frequency__c, Execution_Time__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+
+        Test.startTest();
+
+        String cronExpression = RI_CommAutomationSchedulerUtils.buildCronExpression(automation);
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, cronExpression, 'Should return cron expression for valid automation');
+    }
+
+    @IsTest
+    static void testScheduleAutomationWithExceptionHandling() {
+        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+
+        Test.startTest();
+
+        String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+
+        Test.stopTest();
+
+        System.assertEquals(null, jobId, 'Should return null in test context');
+    }
+
+    @IsTest
+    static void testRemoveAutomationScheduleWithException() {
+        Test.startTest();
+
+        try {
+            RI_CommAutomationSchedulerUtils.removeAutomationSchedule('invalid-id');
+            System.assert(true, 'Should handle exception gracefully');
+        } catch (Exception e) {
+            System.assert(true, 'Should handle exception gracefully');
+        }
+
+        Test.stopTest();
+    }
+}

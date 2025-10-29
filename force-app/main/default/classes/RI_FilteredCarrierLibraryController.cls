@@ -39,7 +39,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
                 Appointed_LOBs__c,
                 State__c,
                 Rating__c,
-                Accepting_Appointments__c,
+                Accepting_Appointment__c,
                 Rater_Available__c,
                 Commission_Percent__c,
                 Promotions__c
@@ -101,7 +101,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
             'Appointed_LOBs__c',
             'State__c',
             'Rating__c',
-            'Accepting_Appointments__c',
+            'Accepting_Appointment__c',
             'Rater_Available__c',
             'Commission_Percent__c',
             'Promotions__c'

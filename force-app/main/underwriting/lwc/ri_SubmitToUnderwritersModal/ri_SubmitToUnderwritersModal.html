@@ -2,8 +2,8 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 08-27-2025
-  @last modified by  : Sumee
+  @last modified on  : 10-16-2025
+  @last modified by  : Sankalpa KC
 -->
 <template>
     <!-- HEADER -->
@@ -16,7 +16,6 @@
         ></lightning-button-icon>
         <h2 class="slds-text-heading_medium">Please provide additional information</h2>
     </header>
-    <c-loading-status is-loading={isLoading} message="Loading policy data..."></c-loading-status>
     <!-- BODY -->
     <div class="slds-modal__content slds-p-around_medium">
         <lightning-accordion allow-multiple-sections-open active-section-name={activeSections}>
@@ -267,6 +266,98 @@
                         ></lightning-input>
                     </div>
                 </div>
+                
+                <!-- Multiple Risk Locations Section -->
+                <div class="slds-m-top_medium">
+                    <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+                        <h3 class="slds-text-heading_small">Additional Risk Locations</h3>
+                        <lightning-button
+                            label="Add Risk Location"
+                            variant="neutral"
+                            onclick={addRiskLocation}
+                            icon-name="utility:add"
+                            size="small"
+                        ></lightning-button>
+                    </div>
+                    
+                    <!-- Existing Risk Locations -->
+                    <template if:true={hasExistingRiskLocations}>
+                        <div class="slds-m-bottom_medium">
+                            <h4 class="slds-text-heading_x-small slds-m-bottom_small">Existing Risk Locations:</h4>
+                            <div class="slds-box slds-theme_shade">
+                                <template for:each={existingRiskLocations} for:item="existingLocation">
+                                    <div key={existingLocation.id} class="slds-m-bottom_x-small">
+                                        <div class="slds-text-body_small slds-text-color_weak">
+                                            Risk Location {existingLocation.locationNumber}:
+                                        </div>
+                                        <div class="slds-text-body_regular slds-m-top_xx-small">
+                                            {existingLocation.fullAddress}
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <template if:true={hasRiskLocations}>
+                        <div class="risk-locations-container">
+                            <template for:each={riskLocations} for:item="location" for:index="index">
+                                <div key={location.id} class="slds-box slds-m-bottom_small risk-location-item">
+                                    <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+                                        <h4 class="slds-text-heading_x-small">Risk Location {location.locationNumber}</h4>
+                                        <lightning-button
+                                            label="Remove"
+                                            variant="destructive-text"
+                                            onclick={removeRiskLocation}
+                                            data-index={index}
+                                            icon-name="utility:delete"
+                                            size="small"
+                                        ></lightning-button>
+                                    </div>
+                                    
+                                    <div class="slds-grid slds-wrap slds-gutters">
+                                        <div class="slds-col slds-size_1-of-1">
+                                            <lightning-input-address
+                                                label="Full Address"
+                                                name="riskLocationAddress"
+                                                address-label="Address"
+                                                street-label="Street"
+                                                city-label="City"
+                                                province-label="State/Province"
+                                                country-label="Country"
+                                                postal-code-label="ZIP Code"
+                                                street={location.street}
+                                                city={location.city}
+                                                state={location.state}
+                                                province={location.state}
+                                                country={location.country}
+                                                postal-code={location.postalCode}
+                                                onchange={handleRiskLocationChange}
+                                                data-index={index}
+                                                show-address-lookup
+                                                required
+                                                message-when-value-missing="Address is required"
+                                            ></lightning-input-address>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    
+                    <template if:false={hasRiskLocations}>
+                        <div class="slds-text-align_center slds-p-around_medium">
+                            <template if:true={hasExistingRiskLocations}>
+                                <p class="slds-text-color_weak">No new risk locations added in this session.</p>
+                                <p class="slds-text-color_weak slds-text-body_small">Click "Add Risk Location" to add additional risk locations.</p>
+                            </template>
+                            <template if:false={hasExistingRiskLocations}>
+                                <p class="slds-text-color_weak">No additional risk locations added yet.</p>
+                                <p class="slds-text-color_weak slds-text-body_small">Click "Add Risk Location" to add multiple risk locations.</p>
+                            </template>
+                        </div>
+                    </template>
+                </div>
             </lightning-accordion-section>
 
             <!-- PRIOR CARRIER INFO -->
@@ -293,16 +384,18 @@
             <lightning-accordion-section name="additional" label="Additional Information">
                 <div class="slds-grid slds-wrap slds-gutters">
                     <div class="slds-col slds-size_1-of-2">
-                        <lightning-textarea
+                        <lightning-combobox
                             name="submissionReason"
                             label="Underwriter Submission Reason"
                             value={submissionReason}
+                            placeholder="Select a submission reason"
+                            options={submissionReasonOptions}
                             required
                             onchange={handleFieldChange}
-                            field-level-help="Please provide a detailed reason for submitting to underwriters"
+                            field-level-help="Please select the reason for submitting to underwriters"
                             message-when-value-missing={submissionReasonError}
                             variant={submissionReasonHasError}
-                        ></lightning-textarea>
+                        ></lightning-combobox>
                         <template if:true={submissionReasonHasError}>
                             <div
                                 class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
@@ -380,7 +473,16 @@
             label="Cancel"
             onclick={closeModal}
             class="slds-m-right_small"
+            disabled={isLoading}
         ></lightning-button>
-        <lightning-button variant="brand" label="Save" onclick={submitForm}></lightning-button>
+        <lightning-button variant="brand" label="Save" onclick={submitForm} disabled={isLoading}></lightning-button>
     </footer>
+    <template if:true={isLoading}>
+        <div class="ri-loader__overlay">
+            <div class="ri-loader__backdrop"></div>
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                <div class="ri-loader__message">Loading policy data...</div>
+        </div>
+    </template>
+
 </template>

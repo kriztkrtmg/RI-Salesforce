@@ -1,0 +1,629 @@
+<template>
+    <div class="slds-grid slds-gutters">
+        <c-loading-status
+            is-loading={isLoadingAutomations}
+            message="Loading automations..."
+        ></c-loading-status>
+        <!-- Single Column: Automation List with Enhanced Information -->
+        <div class="slds-col slds-size_1-of-1">
+            <!-- Header Section with Status and Add Button -->
+            <div class="automation-header slds-p-around_medium slds-border_bottom">
+                <div class="slds-grid slds-gutters slds-grid_vertical-align-center">
+                    <!-- Left Side: Icon, Title, and Status -->
+                    <div class="slds-col slds-size_2-of-3">
+                        <div class="slds-grid slds-gutters slds-grid_vertical-align-center">
+                            <!-- Icon -->
+                            <div class="slds-col slds-size_1-of-12">
+                                <div class="automation-icon">
+                                    <lightning-icon
+                                        icon-name="standard:messaging_user"
+                                        size="large"
+                                        variant="inverse"
+                                    ></lightning-icon>
+                                </div>
+                            </div>
+                            <!-- Title and Status -->
+                            <div class="slds-col slds-size_11-of-12">
+                                <div class="slds-text-heading_medium slds-text-color_default">
+                                    Communication Automations
+                                </div>
+                                <div class="slds-m-top_x-small">
+                                    <span class="status-indicator active">
+                                        <span class="status-text">{activeCount} Active</span>
+                                    </span>
+                                    <span class="status-separator">|</span>
+                                    <span class="status-indicator inactive">
+                                        <span class="status-text">{inactiveCount} Inactive</span>
+                                    </span>
+                                    <span class="status-separator">|</span>
+                                    <span class="status-indicator daily">
+                                        <span class="status-text">{dailyCount} Daily</span>
+                                    </span>
+                                    <span class="status-separator">|</span>
+                                    <span class="status-indicator today">
+                                        <span class="status-text">{todayCount} Today</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <br />
+                    <!-- Right Side: Add Button and Refresh -->
+                    <div class="slds-col slds-size_1-of-3 slds-text-align_right">
+                        <lightning-button
+                            label="Refresh"
+                            variant="neutral"
+                            icon-name="utility:refresh"
+                            onclick={refreshRecord}
+                            class="slds-m-right_small"
+                        ></lightning-button>
+                        <lightning-button
+                            label="Add new automation"
+                            variant="brand"
+                            icon-name="utility:add"
+                            onclick={handleNewAutomation}
+                        ></lightning-button>
+                    </div>
+                </div>
+            </div>
+            <!-- Combined Filter and Automation List -->
+            <div class="automation-container">
+                <!-- Filter Tags and Search -->
+                <div class="filter-section">
+                    <div class="slds-grid slds-gutters slds-grid_vertical-align-center">
+                        <!-- Filter Tags -->
+                        <div class="slds-col slds-size_2-of-3">
+                            <div class="filter-tags">
+                                <button
+                                    class={filterAllButtonClass}
+                                    data-filter="all"
+                                    onclick={handleFilterChange}
+                                >
+                                    All
+                                </button>
+                                <button
+                                    class={filterTodayButtonClass}
+                                    data-filter="triggering-today"
+                                    onclick={handleFilterChange}
+                                >
+                                    Triggering Today
+                                </button>
+                                
+                                <button
+                                    class={filterActiveButtonClass}
+                                    data-filter="active"
+                                    onclick={handleFilterChange}
+                                >
+                                    Active
+                                </button>
+                                <button
+                                    class={filterInactiveButtonClass}
+                                    data-filter="inactive"
+                                    onclick={handleFilterChange}
+                                >
+                                    Inactive
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Search Bar -->
+                        <div class="slds-col slds-size_1-of-3">
+                            <div class="search-container">
+                                <lightning-input
+                                    type="search"
+                                    placeholder="Search automations..."
+                                    onchange={handleSearchChange}
+                                    class="search-input"
+                                ></lightning-input>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Automation List with Accordion by Lifecycle -->
+                <div class="automation-list scrollable-column">
+<lightning-accordion allow-multiple-sections-open active-section-name={activeSectionNames} onsectiontoggle={handleSectionToggle}>
+                        <template for:each={groupedAutomations} for:item="lifecycleGroup">
+                            <lightning-accordion-section 
+                                key={lifecycleGroup.lifecycle} 
+                                name={lifecycleGroup.lifecycle} 
+                                label={lifecycleGroup.label}
+                                class="lifecycle-accordion-section"
+                                data-lifecycle={lifecycleGroup.lifecycle}>
+                                
+                                <template if:true={lifecycleGroup.automations.length}>
+                                    <template for:each={lifecycleGroup.automations} for:item="automation">
+                                        <div key={automation.Id} class="automation-card">
+                                            <div class="automation-card-content">
+                                                <!-- Left Side - Toggle Switch -->
+                                                <div class="toggle-section">
+                                                    <lightning-input
+                                                        type="toggle"
+                                                        checked={automation.Is_Active__c}
+                                                        onchange={handleToggleAutomation}
+                                                        data-id={automation.Id}
+                                                        variant="label-hidden"
+                                                        class="automation-toggle"
+                                                        disabled={isAutomationLoading}
+                                                    ></lightning-input>
+                                                    <div class="toggle-separator"></div>
+                                                </div>
+
+                                                <!-- Middle Section - Name and Description -->
+                                                <div class="content-section">
+                                                    <div class="automation-name">{automation.Name}</div>
+                                                    <div class="automation-description">
+                                                        <template if:true={automation.displayDescription}>
+                                                            {automation.displayDescription}
+                                                        </template>
+                                                        <template if:false={automation.displayDescription}>
+                                                            No description available.
+                                                        </template>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Right Side - Key Details -->
+                                                <div class="details-section">
+                                                    <!-- Frequency -->
+                                                    <div class="detail-column">
+                                                        <div class="detail-label">Frequency</div>
+                                                        <div class="detail-value">
+                                                            {automation.Schedule_Frequency__c}
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Channel -->
+                                                    <div class="detail-column">
+                                                        <div class="detail-label">Channel</div>
+                                                        <div class="channel-badges">
+                                                            <template
+                                                                for:each={automation.channels}
+                                                                for:item="channel"
+                                                            >
+                                                                <span
+                                                                    key={channel}
+                                                                    class="channel-badge {channel.toLowerCase()}-channel"
+                                                                >
+                                                                    {channel}
+                                                                </span>
+                                                            </template>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Next Schedule -->
+                                                    <div class="detail-column">
+                                                        <div class="detail-label">Next Schedule</div>
+                                                        <template if:true={automation.Next_Execution_Time__c}>
+                                                            <div class="detail-value date-field" data-full-date={automation.formattedNextExecutionFull} title={automation.formattedNextExecutionFull}>
+                                                                {automation.formattedNextExecution}
+                                                            </div>
+                                                        </template>
+                                                        <template if:false={automation.Next_Execution_Time__c}>
+                                                            <div class="detail-value not-scheduled">
+                                                                Not scheduled
+                                                            </div>
+                                                        </template>
+                                                    </div>
+
+                                                    <!-- Last Execution -->
+                                                    <div class="detail-column">
+                                                        <div class="detail-label">Last Execution</div>
+                                                        <template if:true={automation.Last_Execution_Time__c}>
+                                                            <div class="detail-value date-field" data-full-date={automation.formattedLastExecutionFull} title={automation.formattedLastExecutionFull}>
+                                                                {automation.formattedLastExecution}
+                                                            </div>
+                                                        </template>
+                                                        <template if:false={automation.Last_Execution_Time__c}>
+                                                            <div class="detail-value never">Never</div>
+                                                        </template>
+                                                    </div>
+
+                                                    <!-- Record Count -->
+                                                    <div class="detail-column">
+                                                        <div class="detail-label">Record Count</div>
+                                                        <template if:true={automation.Is_Active__c}>
+                                                            <div class="record-count-column" data-id={automation.Id} data-name={automation.Name} onclick={handleOpenRecordsModal}>
+                                                                <div class="detail-value slds-text-link">{automation.recordCount}</div>
+                                                                <div class="detail-value target-object slds-text-link">{automation.targetObjectLabel}</div>
+                                                            </div>
+                                                        </template>
+                                                        <template if:false={automation.Is_Active__c}>
+                                                            <div class="detail-value not-scheduled">-</div>
+                                                        </template>
+                                                    </div>
+
+                                                    <!-- Action Buttons -->
+                                                    <div class="action-section">
+                                                        <!-- Edit Button - Always visible -->
+                                                        <lightning-button-icon
+                                                            icon-name="utility:edit"
+                                                            variant="bare"
+                                                            alternative-text="Edit Automation"
+                                                            onclick={handleEditAutomation}
+                                                            data-id={automation.Id}
+                                                            class="edit-button"
+                                                        ></lightning-button-icon>
+                                                        
+                                                        <!-- Clone Button - Always visible -->
+                                                        <lightning-button-icon
+                                                            icon-name="utility:copy"
+                                                            variant="bare"
+                                                            alternative-text="Clone Automation"
+                                                            onclick={handleCloneAutomation}
+                                                            data-id={automation.Id}
+                                                            class="clone-button"
+                                                        ></lightning-button-icon>
+                                                        
+                                                        <!-- Preview Button - Always visible -->
+                                                        <lightning-button-icon
+                                                            icon-name="utility:preview"
+                                                            variant="bare"
+                                                            alternative-text="Preview Automation"
+                                                            onclick={handlePreviewAutomation}
+                                                            data-id={automation.Id}
+                                                            class="preview-button"
+                                                        ></lightning-button-icon>
+                                                        
+                                                        <!-- Delete Button - Only for Inactive Automations -->
+                                                        <template if:false={automation.Is_Active__c}>
+                                                            <lightning-button-icon
+                                                                icon-name="action:delete"
+                                                                variant="bare"
+                                                                alternative-text="Delete Automation"
+                                                                onclick={handleDeleteAutomation}
+                                                                data-id={automation.Id}
+                                                                class="delete-button-large"
+                                                            ></lightning-button-icon>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </template>
+                                
+                                <template if:false={lifecycleGroup.automations.length}>
+                                    <div class="no-automations-message">
+                                        <div class="slds-text-align_center slds-p-around_medium">
+                                            <lightning-icon 
+                                                icon-name="utility:info" 
+                                                size="medium" 
+                                                variant="inverse"
+                                                class="slds-m-bottom_small">
+                                            </lightning-icon>
+                                            <div class="slds-text-heading_small slds-text-color_weak">
+                                                No {lifecycleGroup.lifecycle} automations
+                                            </div>
+                                            <div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
+                                                Create your first automation for this lifecycle stage
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </lightning-accordion-section>
+                        </template>
+                    </lightning-accordion>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Automation Form Modal -->
+    <template if:true={showAutomationForm}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container" style="max-width: 95vw; width: 95vw;">
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium">{modalTitle}</h2>
+                    <button
+                        class="slds-button slds-button_icon slds-modal__close"
+                        onclick={handleCancel}
+                    >
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_large">
+                    <!-- Automation Form Content -->
+                    <div class="slds-grid slds-gutters">
+                        <div class="slds-col slds-size_1-of-2">
+                            <!-- Automation Name removed from layout; it will be auto-generated from Lifecycle + Target Object -->
+
+                            <lightning-combobox
+                                label="Target Object"
+                                value={targetObject}
+                                options={targetObjectOptions}
+                                onchange={handleTargetObjectChange}
+                                required
+                            ></lightning-combobox>
+
+                            <lightning-combobox
+                                label="Lifecycle Stage"
+                                value={lifecycleStage}
+                                options={lifecycleStageOptions}
+                                onchange={handleLifecycleStageChange}
+                                required
+                            ></lightning-combobox>
+
+                            <lightning-combobox
+                                label="Schedule Frequency"
+                                value={scheduleFrequency}
+                                options={scheduleFrequencyOptions}
+                                onchange={handleScheduleFrequencyChange}
+                                required
+                            ></lightning-combobox>
+
+                            <div class="execution-time-container">
+                                <div class="execution-time-row">
+                                    <lightning-input
+                                        type="datetime-local"
+                                        label="Execution Time"
+                                        value={executionTime}
+                                        onchange={handleExecutionTimeChange}
+                                        required
+                                        class="execution-time-input"
+                                    ></lightning-input>
+                                    <div class="timezone-info">
+                                        <span class="slds-text-body_small slds-text-color_weak">
+                                            Timezone: {userTimezone}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input
+                                type="checkbox"
+                                label="Is Active"
+                                checked={isActive}
+                                onchange={handleIsActiveChange}
+                            ></lightning-input>
+
+                            <lightning-textarea
+                                label="Description"
+                                value={description}
+                                onchange={handleDescriptionChange}
+                            ></lightning-textarea>
+
+                            <lightning-textarea
+                                label="Condition"
+                                value={whereClause}
+                                onchange={handleWhereClauseChange}
+                                placeholder="e.g., Status__c = 'Active'"
+                            ></lightning-textarea>
+                            <div class="slds-m-top_small inline-actions">
+                                <lightning-button
+                                    label="Open Condition Builder"
+                                    onclick={handleOpenConditionBuilder}
+                                ></lightning-button>
+                                <lightning-button
+                                    label="Validate Condition"
+                                    onclick={handleValidateCondition}
+                                    variant="neutral"
+                                    disabled={isValidatingCondition}
+                                ></lightning-button>
+                            </div>
+                            <template if:true={conditionValidationMessage}>
+                                <div class="slds-m-top_x-small">
+                                    <div class="slds-text-body_small {conditionValidationClass}">
+                                        {conditionValidationMessage}
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Communication Type Toggles -->
+                            <div class="slds-m-top_medium">
+                                <h3 class="slds-text-heading_small">Communication Types</h3>
+                                <lightning-input
+                                    type="checkbox"
+                                    label="Enable Email"
+                                    checked={enableEmail}
+                                    onchange={handleEmailToggle}
+                                ></lightning-input>
+                                <lightning-input
+                                    type="checkbox"
+                                    label="Enable SMS"
+                                    checked={enableSMS}
+                                    onchange={handleSMSToggle}
+                                ></lightning-input>
+                                <lightning-input
+                                    type="checkbox"
+                                    label="Enable Task"
+                                    checked={enableTask}
+                                    onchange={handleTaskToggle}
+                                ></lightning-input>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Communication Configuration -->
+                    <template if:true={enableEmail}>
+                        <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
+                            <h3 class="slds-text-heading_small">Email Configuration</h3>
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        label="Email Template"
+                                        value={emailTemplateId}
+                                        options={emailTemplateOptions}
+                                        onchange={handleEmailTemplateChange}
+                                    ></lightning-combobox>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        label="Recipient Type"
+                                        value={emailRecipientType}
+                                        options={emailRecipientTypeOptions}
+                                        onchange={handleEmailRecipientTypeChange}
+                                    ></lightning-combobox>
+                                    <lightning-combobox
+                                        label="Sender Type"
+                                        value={emailSenderType}
+                                        options={emailSenderTypeOptions}
+                                        onchange={handleEmailSenderTypeChange}
+                                    ></lightning-combobox>
+                                    <lightning-input
+                                        label="Contact Field"
+                                        value={emailContactField}
+                                        onchange={handleEmailContactFieldChange}
+                                    ></lightning-input>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <template if:true={enableSMS}>
+                        <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
+                            <h3 class="slds-text-heading_small">SMS Configuration</h3>
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input
+                                        label="SMS Template"
+                                        value={smsTemplate}
+                                        onchange={handleSMSTemplateChange}
+                                    ></lightning-input>
+                                    <lightning-combobox
+                                        label="Recipient Type"
+                                        value={smsRecipientType}
+                                        options={smsRecipientTypeOptions}
+                                        onchange={handleSMSRecipientTypeChange}
+                                    ></lightning-combobox>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input
+                                        label="Phone Field"
+                                        value={smsPhoneField}
+                                        onchange={handleSMSPhoneFieldChange}
+                                    ></lightning-input>
+                                    <lightning-textarea
+                                        label="Custom Message"
+                                        value={smsCustomMessage}
+                                        onchange={handleSMSCustomMessageChange}
+                                    ></lightning-textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <template if:true={enableTask}>
+                        <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
+                            <h3 class="slds-text-heading_small">Task Configuration</h3>
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input
+                                        label="Task Subject"
+                                        value={taskSubject}
+                                        onchange={handleTaskSubjectChange}
+                                    ></lightning-input>
+                                    <lightning-combobox
+                                        label="Task Type"
+                                        value={taskType}
+                                        options={taskTypeOptions}
+                                        onchange={handleTaskTypeChange}
+                                    ></lightning-combobox>
+                                    <lightning-combobox
+                                        label="Task Priority"
+                                        value={taskPriority}
+                                        options={taskPriorityOptions}
+                                        onchange={handleTaskPriorityChange}
+                                    ></lightning-combobox>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        label="Assignee Type"
+                                        value={taskAssigneeType}
+                                        options={taskAssigneeTypeOptions}
+                                        onchange={handleTaskAssigneeTypeChange}
+                                    ></lightning-combobox>
+                                    <lightning-textarea
+                                        label="Task Description"
+                                        value={taskDescription}
+                                        onchange={handleTaskDescriptionChange}
+                                    ></lightning-textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        label="Cancel"
+                        onclick={handleCancel}
+                        class="slds-m-right_x-small"
+                    ></lightning-button>
+                    <lightning-button
+                        label={saveButtonLabel}
+                        variant="brand"
+                        onclick={handleSave}
+                        disabled={isSaving}
+                    ></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+
+    <!-- Success Toast -->
+    <template if:true={showSuccess}>
+        <div class="slds-notify slds-notify_toast slds-theme_success">
+            <span class="slds-assistive-text">Success</span>
+            <div class="slds-notify__content">
+                <h2 class="slds-text-heading_small">Success</h2>
+                <p>Automation {successMessage} successfully!</p>
+            </div>
+            <div class="slds-notify__close">
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    variant="bare-inverse"
+                    onclick={handleCloseSuccess}
+                ></lightning-button-icon>
+            </div>
+        </div>
+    </template>
+
+
+
+    <!-- Add Automation Modal -->
+    <c-ri-_-add-automation-modal
+        show-modal={showAddAutomationModal}
+        is-editing={isEditing}
+        editing-automation-id={editingAutomationId}
+        onclose={handleCloseAddAutomationModal}
+        onautomationcreated={handleAutomationCreated}
+    ></c-ri-_-add-automation-modal>
+
+    <!-- Error Toast -->
+    <template if:true={showError}>
+        <div class="slds-notify slds-notify_toast slds-theme_error">
+            <span class="slds-assistive-text">Error</span>
+            <div class="slds-notify__content">
+                <h2 class="slds-text-heading_small">Error</h2>
+                <p>{errorMessage}</p>
+            </div>
+            <div class="slds-notify__close">
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    variant="bare-inverse"
+                    onclick={handleCloseError}
+                ></lightning-button-icon>
+            </div>
+        </div>
+    </template>
+
+    <!-- Automation Preview Component -->
+    <c-ri_-automation-preview
+        show-modal={showPreviewModal}
+        automation={selectedAutomation}
+        record-id={recordId}
+        onclose={handleClosePreview}
+    ></c-ri_-automation-preview>
+    
+    <!-- Records Modal Component -->
+    <c-ri_-automation-records-modal
+        show-modal={showRecordsModal}
+        automation-id={recordsModalAutomationId}
+        automation-name={recordsModalAutomationName}
+        onclose={handleCloseRecordsModal}>
+    </c-ri_-automation-records-modal>
+</template>

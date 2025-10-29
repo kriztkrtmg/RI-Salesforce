@@ -5,6 +5,7 @@ import getTotalOpportunityData from '@salesforce/apex/RI_PolicyPipelineExtractor
 import imageUrl from '@salesforce/resourceUrl/RI_Stay_Tuned';
 import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import saveDocumentRequest from '@salesforce/apex/RI_DocumentRequestHandler.saveDocumentRequest';
 import { createCacheUtils, getCurrentUserId } from 'c/genericCacheUtils';
@@ -26,7 +27,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     policies = [];
     error;
     loading = true;
-    @track isAppending = false;
     pageSize = 25;
     pageNumber = 1;
     totalRecords = 0;
@@ -42,13 +42,14 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         markAsLost: false,
         documentRequest: false,
     };
+    @track bulkActionResult = null;
+    @track showBulkResultModal = false;
     @track activeFilterSections = [];
     @track filters = {
         limitSize: null,
         offsetSize: null,
         searchTerm: '',
-        tagFilter: [],
-        lobFilter: [],
+        tagFilter: ['Fresh', 'Cross-sell', 'Follow-up', 'Win-back', 'Late'], // Set default tags (excluding Recently Sold)
         statusFilter: [],
         addedDateFromFilter: '',
         addedDateToFilter: '',
@@ -58,6 +59,13 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         effectiveDateToFilter: '',
         initialPremiumMinimumFilter: '',
         initialPremiumMaximumFilter: '',
+        primaryProducerFilter: [],
+        accountManagerFilter: [],
+        csrFilter: [],
+        houseFilter: false,
+        branchFilter: [],
+        departmentFilter: [],
+        lobFilter: [],
         sortBy: 'CreatedDate',
         sortDirection: 'DESC'
     };
@@ -114,11 +122,13 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     get isActionButtonDisabled() {
         return this.selectedPoliciesLength < 1;
     }
-    get isLoadMoreDisabled() {
-        return this.policies.length >= this.totalRecords || this.isAppending;
+
+    get isPreviousPageDisabled() {
+        return this.pageNumber <= 1 || this.loading;
     }
-    get loadMoreLabel() {
-        return this.isAppending ? 'Loading...' : 'Load More';
+
+    get isNextPageDisabled() {
+        return this.pageNumber >= this.totalPages || this.loading;
     }
 
     get selectedQuickFilters() {
@@ -128,7 +138,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         return this.isQuickFiltersCollapsed ? 'utility:chevronright' : 'utility:chevrondown';
     }
     get quickFiltersToggleLabel() {
-        return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+        return 'Quick Filters';
     }
     
     get quickFiltersStyle() {
@@ -169,8 +179,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 limitSize: null,
                 offsetSize: null,
                 searchTerm: '',
-                tagFilter: [],
-                lobFilter: [],
+                tagFilter: ['Fresh', 'Cross-sell', 'Follow-up', 'Win-back', 'Late'], // Set default tags (excluding Recently Sold)
                 statusFilter: [],
                 addedDateFromFilter: '',
                 addedDateToFilter: '',
@@ -180,6 +189,12 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 effectiveDateToFilter: '',
                 initialPremiumMinimumFilter: '',
                 initialPremiumMaximumFilter: '',
+                primaryProducerFilter: [],
+                accountManagerFilter: [],
+                csrFilter: [],
+                houseFilter: false,
+                branchFilter: [],
+                departmentFilter: [],
             };
         }
     }
@@ -223,9 +238,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         if (this.filters.statusFilter?.length > 0) {
             activeSections.push('status');
         }
-        if (this.filters.lobFilter?.length > 0) {
-            activeSections.push('lob');
-        }
         if (this.filters.addedDateFromFilter || this.filters.addedDateToFilter) {
             activeSections.push('addedDate');
         }
@@ -237,6 +249,24 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         }
         if (this.filters.initialPremiumMinimumFilter || this.filters.initialPremiumMaximumFilter) {
             activeSections.push('premium');
+        }
+        if (this.filters.primaryProducerFilter?.length > 0) {
+            activeSections.push('primaryProducer');
+        }
+        if (this.filters.accountManagerFilter?.length > 0) {
+            activeSections.push('accountManager');
+        }
+        if (this.filters.csrFilter?.length > 0) {
+            activeSections.push('csr');
+        }
+        if (this.filters.houseFilter) {
+            activeSections.push('house');
+        }
+        if (this.filters.branchFilter?.length > 0) {
+            activeSections.push('branch');
+        }
+        if (this.filters.departmentFilter?.length > 0) {
+            activeSections.push('department');
         }
         
         return activeSections;
@@ -272,7 +302,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             const countParams = {
                 searchTerm: this.filters.searchTerm,
                 tagFilter: this.filters.tagFilter,
-                lobFilter: this.filters.lobFilter,
                 statusFilter: this.filters.statusFilter,
                 addedDateFromFilter: this.filters.addedDateFromFilter,
                 addedDateToFilter: this.filters.addedDateToFilter,
@@ -284,6 +313,12 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                     this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter:
                     this.filters.initialPremiumMaximumFilter,
+                primaryProducerFilter: this.filters.primaryProducerFilter,
+                accountManagerFilter: this.filters.accountManagerFilter,
+                csrFilter: this.filters.csrFilter,
+                houseFilter: this.filters.houseFilter,
+                branchFilter: this.filters.branchFilter,
+                departmentFilter: this.filters.departmentFilter,
             };
             const count = await getPolicyPipelineCount({
                 params: countParams,
@@ -304,7 +339,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 offsetSize: offset,
                 tagFilter: this.filters.tagFilter,
                 searchTerm: this.filters.searchTerm,
-                lobFilter: this.filters.lobFilter,
                 statusFilter: this.filters.statusFilter,
                 addedDateFromFilter: this.filters.addedDateFromFilter,
                 addedDateToFilter: this.filters.addedDateToFilter,
@@ -316,6 +350,13 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                     this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter:
                     this.filters.initialPremiumMaximumFilter,
+                primaryProducerFilter: this.filters.primaryProducerFilter,
+                accountManagerFilter: this.filters.accountManagerFilter,
+                csrFilter: this.filters.csrFilter,
+                houseFilter: this.filters.houseFilter,
+                branchFilter: this.filters.branchFilter,
+                departmentFilter: this.filters.departmentFilter,
+                lobFilter: this.filters.lobFilter,
                 // Add sorting parameters
                 sortBy: this.filters.sortBy || 'CreatedDate',
                 sortDirection: this.filters.sortDirection || 'DESC',
@@ -364,12 +405,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 };
             });
 
-            if (this.pageNumber === 1) {
-                this.policies = formattedData;
-            } else {
-                this.policies = [...this.policies, ...formattedData];
-               
-            }
+            this.policies = formattedData;
         } catch (err) {
             console.error('Error loading data:', err);
             throw err;
@@ -419,8 +455,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             limitSize: null,
             offsetSize: null,
             searchTerm: '',
-            tagFilter: [],
-            lobFilter: [],
+            tagFilter: ['Fresh', 'Cross-sell', 'Follow-up', 'Win-back', 'Late'], // Reset to default tags (excluding Recently Sold)
             statusFilter: [],
             addedDateFromFilter: '',
             addedDateToFilter: '',
@@ -430,6 +465,12 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             effectiveDateToFilter: '',
             initialPremiumMinimumFilter: '',
             initialPremiumMaximumFilter: '',
+            primaryProducerFilter: [],
+            accountManagerFilter: [],
+            csrFilter: [],
+            houseFilter: false,
+            branchFilter: [],
+            departmentFilter: [],
         };
         
         // Clear persisted filters
@@ -457,6 +498,40 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         
         this.pageNumber = 1; // Reset to first page when search changes
         await this.init(); // Reload data with new filter
+    }
+
+    /**
+     * @description Navigates to the previous page
+     */
+    async handlePreviousPage() {
+        if (this.isPreviousPageDisabled) return;
+        await this.navigateToPage(this.pageNumber - 1);
+    }
+
+    /**
+     * @description Navigates to the next page
+     */
+    async handleNextPage() {
+        if (this.isNextPageDisabled) return;
+        await this.navigateToPage(this.pageNumber + 1);
+    }
+
+    /**
+     * @description Navigates to a specific page
+     * @param {number} pageNumber - The page number to navigate to
+     */
+    async navigateToPage(pageNumber) {
+        this.loading = true;
+        this.error = null;
+        try {
+            this.pageNumber = pageNumber;
+            await this.loadData();
+        } catch (err) {
+            this.error = err;
+            this.policies = [];
+        } finally {
+            this.loading = false;
+        }
     }
 
     handleOpenFilterModal() {
@@ -494,6 +569,14 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     }
 
     /**
+     * @description Handles sending portal links to selected policies
+     */
+    handleSendPortalLink() {
+        this.handleCloseBulkActionModal();
+        this.sendPortalLinks();
+    }
+
+    /**
      * @description Creates follow-up tasks for selected policies
      * @param {CustomEvent} event - Event with follow-up form data
      */
@@ -523,7 +606,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 'Follow-up tasks created successfully',
                 'success'
             );
-            this.resetTableSelection();
+            this.clearTableSelection();
             await this.init();
         } catch (error) {
             this.showToast(
@@ -550,7 +633,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                 'Policies marked as lost successfully',
                 'success'
             );
-            this.resetTableSelection();
+            this.clearTableSelection();
             await this.init();
         } catch (error) {
             this.showToast(
@@ -620,26 +703,13 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         );
     }
 
+    handleBulkResultModalClose() {
+        this.showBulkResultModal = false;
+        this.bulkActionResult = null;
+    }
+
     handleRowSelection(event) {
         this.selectedRows = event.detail.dispatchedRows;
-    }
-    /**
-     * @description Handles loading more data when the user clicks on the load more button
-     */
-    async handleLoadMore(event) {
-        event.stopPropagation();
-        if (!this.isLoadMoreDisabled && !this.isAppending) {
-            this.error = null;
-            this.isAppending = true;
-            try {
-                this.pageNumber++;
-                await this.loadData();
-            } catch (err) {
-                this.error = err;
-            } finally {
-                this.isAppending = false;
-            }
-        }
     }
 
     /**
@@ -685,5 +755,57 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         // Reset to first page when sorting changes
         this.pageNumber = 1;
         await this.init();
+    }
+
+    /**
+     * @description Sends portal links to selected policies
+     */
+    async sendPortalLinks() {
+        try {
+            this.loading = true;
+            
+            // Extract policy IDs from selected policies
+            const policyIds = this.selectedRows.map((policy) => policy.Id);
+            
+            if (policyIds.length === 0) {
+                this.showToast('Warning', 'Please select at least one policy to send portal links.', 'warning');
+                return;
+            }
+
+            // Call the Apex method to send portal links
+            const result = await sendPortalLinks({ policyIds: policyIds });
+            
+            // Show detailed result modal
+            this.bulkActionResult = result;
+            this.showBulkResultModal = true;
+            
+            // Clear selection after operation
+            this.selectedRows = [];
+            this.clearTableSelection();
+            
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error sending portal links: ' + (error?.body?.message || error?.message || 'Unknown error'),
+                'error'
+            );
+            console.error('Error sending portal links:', error);
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    /**
+     * @description Clears the table selection by calling the table component's clearSelection method
+     */
+    clearTableSelection() {
+        try {
+            const tableComponent = this.template.querySelector('c-ri-_-policy-pipeline-table');
+            if (tableComponent && typeof tableComponent.clearSelection === 'function') {
+                tableComponent.clearSelection();
+            }
+        } catch (error) {
+            console.error('Error clearing policy pipeline table selection:', error);
+        }
     }
 }

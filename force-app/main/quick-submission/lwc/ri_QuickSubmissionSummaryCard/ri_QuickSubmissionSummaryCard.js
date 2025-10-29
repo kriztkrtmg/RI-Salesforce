@@ -66,6 +66,10 @@ export default class RI_QuickSubmissionSummaryCard extends LightningElement {
         return this.policy?.Billed_Via_Broker__c ? 'Yes' : 'No';
     }
 
+    get billingCompanyId() {
+        return this.policy?.VRNA__Billing_Company__c || null;
+    }
+
     get agencyCode() {
         return this.policy?.VRNA__Agency_Code__c || '-';
     }

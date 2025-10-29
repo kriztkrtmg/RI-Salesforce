@@ -377,7 +377,7 @@ public with sharing class RI_RenewalPipelineQueryService {
          */
         public QueryBuilder addBaseConditions() {
             conditions.add('CCV_Policy__c = false');
-            conditions.add('VRNA__Prior_Expired_Policy__c != null');
+            //conditions.add('VRNA__Prior_Expired_Policy__c != null');
             conditions.add('VRNA__Superseded_By__c = null');
             return this;
         }
@@ -407,6 +407,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             RI_RenewalPipelineQueryFilters.addTierFilters(quickFilters.get('Tier'), conditions);
             RI_RenewalPipelineQueryFilters.addRiskFlagFilters(quickFilters.get('Risk Flag'), conditions);
             RI_RenewalPipelineQueryFilters.addExpirationDateFilters(quickFilters.get('Expiration Date'), conditions);
+            RI_RenewalPipelineQueryFilters.addPaymodeFilters(quickFilters.get('Paymode'), conditions);
             return this;
         }
 

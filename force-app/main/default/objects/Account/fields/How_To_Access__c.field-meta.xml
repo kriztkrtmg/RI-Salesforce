@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>How_To_Access__c</fullName>
+    <description>Provides detailed instructions on how to access the policy. 
+This includes:
+1. Which platform or sub-code to use for login (legacy vs. new platforms).
+2. Instructions for policies moved to different codes upon renewal.
+3. Guidance for policies without a carrier/MGA portal, where email or alternate methods are required.</description>
+    <externalId>false</externalId>
+    <label>How To Access</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>TextArea</type>
+</CustomField>

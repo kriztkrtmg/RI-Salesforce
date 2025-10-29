@@ -24,6 +24,7 @@
                     preselected-account-id={selectedAccountId}
                     preselected-account={selectedAccount}
                     preselected-policy-id={preselectedPolicyId}
+                    preserved-policy-form-data={preservedPolicyFormData}
                     onaccountselectioncomplete={handleAccountSelectionComplete}
                     onaccountselected={handleAccountSelected}
                     onaccountdeselected={handleAccountDeselected}
@@ -61,6 +62,7 @@
                         onshowtoast={handleShowToast}
                         onswitchtoaccountselection={handleSwitchToAccountSelection}
                         onduplicatedata={handleDuplicateData}
+                        onlobselected={handleLOBSelected}
                         has-used-existing-account={hasUsedExistingAccount}
                     ></c-ri-_-quick-submission-cao-form>
                 </div>

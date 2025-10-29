@@ -36,6 +36,54 @@
             </div>
         </lightning-accordion-section>
 
+        <!-- Expiration Date Filter -->
+        <lightning-accordion-section name="expirationDate" label="Expiration Date">
+            <div class="slds-grid slds-gutters">
+                <div class="slds-col">
+                    <lightning-input 
+                        type="date" 
+                        name="expirationDateFromFilter" 
+                        label="From" 
+                        value={localFilters.expirationDateFromFilter}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col">
+                    <lightning-input 
+                        type="date" 
+                        name="expirationDateToFilter" 
+                        label="To" 
+                        value={localFilters.expirationDateToFilter}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+            </div>
+        </lightning-accordion-section>
+
+        <!-- Billing Company Filter -->
+        <lightning-accordion-section name="billingCompany" label="Billing Company">
+            <div class="slds-form-element">
+                <lightning-record-picker
+                    class="billing-company-picker"
+                    name="billingCompanyFilter"
+                    label="Select Billing Companies"
+                    placeholder="Search Billing Companies..."
+                    object-api-name="Account"
+                    onchange={handleBillingCompanyChange}
+                    filter={billingCompanyFilter}
+                    multiple>
+                </lightning-record-picker>
+            </div>
+            <!-- Selected Billing Companies Pills -->
+            <template if:true={selectedBillingCompanies.length}>
+                <lightning-pill-container
+                    items={selectedBillingCompanies}
+                    onitemremove={handleRemoveBillingCompany}
+                    class="slds-m-top_small">
+                </lightning-pill-container>
+            </template>
+        </lightning-accordion-section>
+
         <!-- Branch Filter -->
         <lightning-accordion-section name="branch" label="Branch">
             <div class="slds-form-element">
@@ -66,49 +114,58 @@
             </div>
         </lightning-accordion-section>
 
-        <!-- CSR Filter -->
-        <lightning-accordion-section name="csr" label="CSR">
+        <!-- LOB Filter -->
+        <lightning-accordion-section name="lob" label="Line of Business">
             <div class="slds-form-element">
-                <lightning-record-picker
-                    class="csr-picker"
-                    name="csrFilter"
-                    label="Select CSRs"
-                    placeholder="Search CSRs..."
-                    object-api-name="User"
-                    onchange={handleCSRChange}
-                    filter={csrFilter}
-                    multiple>
-                </lightning-record-picker>
+                <lightning-input 
+                    type="search" 
+                    label="Search LOB" 
+                    placeholder="Search LOB..."
+                    onchange={handleLobSearch}>
+                </lightning-input>
+                <lightning-dual-listbox
+                    name="lobFilter"
+                    label="Select Lines of Business"
+                    source-label="Available"
+                    selected-label="Selected"
+                    options={lobOptions}
+                    value={localFilters.lobFilter}
+                    onchange={handleFilterChange}>
+                </lightning-dual-listbox>
             </div>
-            <!-- Selected CSRs Pills -->
-            <template if:true={selectedCSRs.length}>
-                <lightning-pill-container
-                    items={selectedCSRs}
-                    onitemremove={handleRemoveCSR}
-                    class="slds-m-top_small">
-                </lightning-pill-container>
-            </template>
         </lightning-accordion-section>
 
-        <!-- Billing Company Filter -->
-        <lightning-accordion-section name="billingCompany" label="Billing Company">
+        <!-- House Filter -->
+        <lightning-accordion-section name="house" label="House">
+            <div class="slds-form-element">
+                <lightning-input 
+                    type="checkbox" 
+                    name="houseFilter" 
+                    checked={localFilters.houseFilter}
+                    onchange={handleFilterChange}>
+                </lightning-input>
+            </div>
+        </lightning-accordion-section>
+
+        <!-- Account Manager Filter -->
+        <lightning-accordion-section name="accountManager" label="Account Manager">
             <div class="slds-form-element">
                 <lightning-record-picker
-                    class="billing-company-picker"
-                    name="billingCompanyFilter"
-                    label="Select Billing Companies"
-                    placeholder="Search Billing Companies..."
-                    object-api-name="Account"
-                    onchange={handleBillingCompanyChange}
-                    filter={billingCompanyFilter}
+                    class="account-manager-picker"
+                    name="accountManagerFilter"
+                    label="Select Account Managers"
+                    placeholder="Search Account Managers..."
+                    object-api-name="User"
+                    onchange={handleAccountManagerChange}
+                    filter={accountManagerFilter}
                     multiple>
                 </lightning-record-picker>
             </div>
-            <!-- Selected Billing Companies Pills -->
-            <template if:true={selectedBillingCompanies.length}>
+            <!-- Selected Account Managers Pills -->
+            <template if:true={selectedAccountManagers.length}>
                 <lightning-pill-container
-                    items={selectedBillingCompanies}
-                    onitemremove={handleRemoveBillingCompany}
+                    items={selectedAccountManagers}
+                    onitemremove={handleRemoveAccountManager}
                     class="slds-m-top_small">
                 </lightning-pill-container>
             </template>
@@ -138,85 +195,28 @@
             </template>
         </lightning-accordion-section>
 
-        <!-- Account Manager Filter -->
-        <lightning-accordion-section name="accountManager" label="Account Manager">
+        <!-- CSR Filter -->
+        <lightning-accordion-section name="csr" label="CSR">
             <div class="slds-form-element">
                 <lightning-record-picker
-                    class="account-manager-picker"
-                    name="accountManagerFilter"
-                    label="Select Account Managers"
-                    placeholder="Search Account Managers..."
+                    class="csr-picker"
+                    name="csrFilter"
+                    label="Select CSRs"
+                    placeholder="Search CSRs..."
                     object-api-name="User"
-                    onchange={handleAccountManagerChange}
-                    filter={accountManagerFilter}
+                    onchange={handleCSRChange}
+                    filter={csrFilter}
                     multiple>
                 </lightning-record-picker>
             </div>
-            <!-- Selected Account Managers Pills -->
-            <template if:true={selectedAccountManagers.length}>
+            <!-- Selected CSRs Pills -->
+            <template if:true={selectedCSRs.length}>
                 <lightning-pill-container
-                    items={selectedAccountManagers}
-                    onitemremove={handleRemoveAccountManager}
+                    items={selectedCSRs}
+                    onitemremove={handleRemoveCSR}
                     class="slds-m-top_small">
                 </lightning-pill-container>
             </template>
-        </lightning-accordion-section>
-
-        <!-- House Filter -->
-        <lightning-accordion-section name="house" label="House">
-            <div class="slds-form-element">
-                <lightning-input 
-                    type="checkbox" 
-                    name="houseFilter" 
-                    checked={localFilters.houseFilter}
-                    onchange={handleFilterChange}>
-                </lightning-input>
-            </div>
-        </lightning-accordion-section>
-
-        <!-- Expiration Date Filter -->
-        <lightning-accordion-section name="expirationDate" label="Expiration Date">
-            <div class="slds-grid slds-gutters">
-                <div class="slds-col">
-                    <lightning-input 
-                        type="date" 
-                        name="expirationDateFromFilter" 
-                        label="From" 
-                        value={localFilters.expirationDateFromFilter}
-                        onchange={handleFilterChange}>
-                    </lightning-input>
-                </div>
-                <div class="slds-col">
-                    <lightning-input 
-                        type="date" 
-                        name="expirationDateToFilter" 
-                        label="To" 
-                        value={localFilters.expirationDateToFilter}
-                        onchange={handleFilterChange}>
-                    </lightning-input>
-                </div>
-            </div>
-        </lightning-accordion-section>
-
-        <!-- LOB Filter -->
-        <lightning-accordion-section name="lob" label="Line of Business">
-            <div class="slds-form-element">
-                <lightning-input 
-                    type="search" 
-                    label="Search LOB" 
-                    placeholder="Search LOB..."
-                    onchange={handleLobSearch}>
-                </lightning-input>
-                <lightning-dual-listbox
-                    name="lobFilter"
-                    label="Select Lines of Business"
-                    source-label="Available"
-                    selected-label="Selected"
-                    options={lobOptions}
-                    value={localFilters.lobFilter}
-                    onchange={handleFilterChange}>
-                </lightning-dual-listbox>
-            </div>
         </lightning-accordion-section>
 
     </lightning-accordion>

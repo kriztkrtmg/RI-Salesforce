@@ -116,6 +116,7 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Pending</controllingFieldValue>
+            <controllingFieldValue>Closed</controllingFieldValue>
             <valueName>No Response</valueName>
         </valueSettings>
         <valueSettings>

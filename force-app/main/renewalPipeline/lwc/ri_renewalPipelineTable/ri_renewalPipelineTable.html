@@ -1,9 +1,9 @@
 <!--
-  @description       : 
+  @description       :
   @author            : Kishan
-  @group             : 
-  @last modified on  : 07-07-2025
-  @last modified by  : Ranjan Koirala
+  @group             :
+  @last modified on  : 09-27-2025
+  @last modified by  : Arijeet
 -->
 <template>
     <div class="slds-is-relative">
@@ -22,13 +22,14 @@
                 data={processedPolicies}
                 columns={columns}
                 show-row-number-column
+                selected-rows={selectedRows}
+                onrowselection={handleRowSelection}
                 onrowaction={handleRowAction}
                 onactionevent={handleActionEvent}
                 sorted-by={sortBy}
                 sorted-direction={sortDirection}
                 onsort={handleSort}
                 class="slds-p-around_medium"
-                hide-checkbox-column="true"
             ></c-ri-_renewal-pipeline-datatable>
 
             <!-- Renew Modal -->
@@ -140,6 +141,12 @@
                 </div>
             </c-sliding-modal>
 
+            <c-ri-_-pipeline-communication-modal
+                is-open={modals.communication}
+                row-id={rowId}
+                onclose={handleCloseCommunicationModal}>
+            </c-ri-_-pipeline-communication-modal>
+
             <!-- Product Offerings Modal -->
             <c-sliding-modal
                 is-open={modals.productOfferings}
@@ -166,6 +173,38 @@
                             record-id={rowId}
                             onclose={handleCloseProductOfferingsModal}
                         ></c-ri-_-show-product-offerings>
+                    </div>
+                </div>
+            </c-sliding-modal>
+
+            <!-- Remarket Modal -->
+            <c-sliding-modal
+                is-open={modals.remarket}
+                onclosemodal={handleCloseRemarketModal}
+                size="large"
+            >
+                <div
+                    class="slds-modal__content slds-p-around_large"
+                    style="padding: 25px; max-height: 80vh; overflow-y: auto"
+                >
+                    <!-- Header Section -->
+                    <div class="slds-text-align_center slds-m-bottom_medium">
+                        <h2 class="slds-text-heading_large slds-text-color_default">
+                            Remarket Policy
+                        </h2>
+                        <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                            Create a remarketing shell for this non-renewed policy
+                        </p>
+                    </div>
+
+                    <!-- Card Wrapper for Inner Component -->
+                    <div class="slds-card slds-p-around_large slds-m-top_medium">
+                        <c-ri-_-remarket-action
+                            record-id={rowId}
+                            is-modal-context="true"
+                            onclose={handleCloseRemarketModal}
+                            onrefreshview={handleCloseRemarketModal}
+                        ></c-ri-_-remarket-action>
                     </div>
                 </div>
             </c-sliding-modal>

@@ -11,6 +11,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     @track account = null;
     @track policy = null;
     @track documents = null;
+    @track selectedLOB = '';
 
     // Step configuration
     get stepNames() {
@@ -58,9 +59,21 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     @track preselectedAccountId = null;
     @track preselectedAccount = null;
     @track preselectedPolicyId = null;
+    
+    // Store policy form data for navigation persistence
+    @track preservedPolicyFormData = null;
 
     // Track if "Use This Account" has been used to permanently hide duplicate check
     @track hasUsedExistingAccount = false;
+    
+    // Track if an account is currently selected in the CAO controller
+    @track isAccountSelectedInCAO = false;
+    
+    // Store pending prefill data when form is not available yet
+    @track pendingPrefillData = null;
+    
+    // Store document data from prefill event for VDoc upload
+    @track documentData = null;
 
     get isStepCAO() {
         return this.currentStepIndex === 0;
@@ -79,7 +92,7 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     }
 
     get hasSelectedAccount() {
-        return this.preselectedAccountId !== null && this.preselectedAccountId !== undefined;
+        return (this.preselectedAccountId !== null && this.preselectedAccountId !== undefined) || this.isAccountSelectedInCAO;
     }
 
     get shouldShowDuplicateCheck() {
@@ -90,19 +103,39 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
         return this.hasDuplicate && !this.hasSelectedAccount && !this.hasUsedExistingAccount;
     }
 
-    handleCAOComplete(event) {
+    get shouldShowUploadComponents() {
+        // Only show upload components on the first step (Account & Policy Details) and when LOB is selected
+        const shouldShow = this.currentStepIndex === 0 && this.selectedLOB && this.selectedLOB !== '';
+        return shouldShow;
+    }
+
+    handleLOBSelected(event) {
+        this.selectedLOB = event.detail;
+    }
+
+    async handleCAOComplete(event) {
         this.account = event.detail.account;
         this.policy = event.detail.policy;
 
         // Clear preselected account data after CAO completion
         this.preselectedAccountId = null;
         this.preselectedAccount = null;
+        this.preselectedPolicyId = null;
 
         // Clear duplicate check data when account is selected/completed
         this.hasDuplicate = false;
         this.duplicateAccount = null;
         this.duplicatePolicies = [];
         this.hasUsedExistingAccount = false;
+
+        // Clear preserved policy form data after successful completion
+        this.preservedPolicyFormData = null;
+
+        // Upload document to VDoc in the background if document data is available
+        if (this.documentData && this.policy && this.policy.Id) {
+            // Start upload in background without blocking the UI
+            this.uploadDocumentToVDocInBackground();
+        }
 
         this.currentStepIndex = 1; // Move to Billing step
     }
@@ -129,6 +162,8 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
                 this.preselectedPolicyId = null;
                 // Reset the "Use This Account" flag so duplicate check can reappear
                 this.hasUsedExistingAccount = false;
+                // Reset CAO account selection tracking
+                this.isAccountSelectedInCAO = false;
                 // Clear any existing duplicate data when going back
                 this.hasDuplicate = false;
                 this.duplicateAccount = null;
@@ -141,14 +176,24 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     }
 
     handleBillingBackClick() {
-        // When going back from billing to account selection, preserve the policy data
-        // so it can be preselected in the account selection flow
-        if (this.policy) {
-            this.preselectedAccountId = this.account?.Id;
-            this.preselectedAccount = this.account;
-            this.preselectedPolicyId = this.policy.Id;
+        try {
+            // When going back from billing to account selection, preserve the policy data
+            // so it can be preselected in the account selection flow
+            if (this.policy) {
+                this.preselectedAccountId = this.account?.Id;
+                this.preselectedAccount = this.account;
+                this.preselectedPolicyId = this.policy.Id;
+            }
+            
+            // Preserve the current policy data for form restoration
+            this.preservedPolicyFormData = this.policy;
+            
+            this.currentStepIndex = 0;
+        } catch (error) {
+            console.error('Error in handleBillingBackClick:', error);
+            // Still navigate back even if there's an error
+            this.currentStepIndex = 0;
         }
-        this.currentStepIndex = 0;
     }
 
     handleDocumentsBackClick() {
@@ -157,14 +202,15 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     }
 
     handleDocumentsComplete(event) {
-        const { success, message, error, policy, account } = event.detail;
+        const { success, message, error, statusUpdate } = event.detail;
 
         if (success) {
-            if (policy) {
-                this.policy = policy;
-            }
-            if (account) {
-                this.account = account;
+            // Only update the status field, preserve all other fields including billing company
+            if (statusUpdate && this.policy) {
+                this.policy = {
+                    ...this.policy,
+                    VRNA__Status__c: statusUpdate.status
+                };
             }
 
             this.showToast("Success", message, "success");
@@ -217,12 +263,175 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
 
     }
 
-    handleAccountDeselected(event) {
+    handleAccountDeselected() {
         // Clear preselected account data when account is deselected
         this.preselectedAccountId = null;
         this.preselectedAccount = null;
 
         // Reset the "Use This Account" flag so duplicate check can reappear
         this.hasUsedExistingAccount = false;
+        
+        // Reset CAO account selection tracking
+        this.isAccountSelectedInCAO = false;
+        
+        // Reset LOB selection to hide upload section
+        this.selectedLOB = '';
     }
+
+    handleAccountSelectedInCAO() {
+        // Track when an account is selected in the CAO controller
+        this.isAccountSelectedInCAO = true;
+    }
+
+    /**
+     * Handle prefill event from ri_PolicyUploadAndPreview component
+     */
+    handlePrefill(event) {
+        try {
+            const eventDetail = event.detail || {};
+            const { prefillData, documentData, error } = eventDetail;
+            
+            if (error) {
+                console.error('Prefill error received:', error);
+                this.showToast('Error', 'Failed to prefill data: ' + error, 'error');
+                return;
+            }
+            
+            if (!prefillData) {
+                console.error('No prefill data received');
+                this.showToast('Error', 'No prefill data available.', 'error');
+                return;
+            }
+            
+            // Store document data for VDoc upload after CAO completion
+            if (documentData) {
+                this.documentData = documentData;
+            }
+            
+            // Get the current form component based on the step
+            if (this.isStepCAO) {
+                // Prefill the CAO (Account & Policy Details) form
+                this.prefillCAOForm(prefillData);
+            } else {
+                this.showToast('Error', 'Please navigate to the Account & Policy Details step to prefill the form.', 'error');
+            }
+            
+        } catch (error) {
+            console.error('Error in handlePrefill:', error);
+            this.showToast('Error', 'An error occurred while processing prefill data.', 'error');
+        }
+    }
+
+    /**
+     * Prefill the CAO form with extracted data
+     */
+    prefillCAOForm(prefillData) {
+        try {            
+            // Prefill the form fields directly
+            this.prefillFormFields(prefillData);
+            
+        } catch (error) {
+            console.error('Error prefilling CAO form:', error);
+            this.showToast('Error', 'Failed to prefill form.', 'error');
+        }
+    }
+
+    /**
+     * Prefill form fields directly
+     */
+    prefillFormFields(prefillData) {
+        try {
+            // Get the CAO controller to access the form
+            const caoController = this.template.querySelector('c-ri-_-quick-submission-cao-controller');
+
+            if (!caoController) {
+                console.error('CAO controller not found');
+                return;
+            }
+            
+            // Pass the prefill data to the CAO controller
+            if (typeof caoController.handlePrefillData === 'function') {
+                caoController.handlePrefillData(prefillData);
+                this.showToast('Success', 'Form prefilled successfully!', 'success');
+            } else {
+                console.error('handlePrefillData method not available on CAO controller');
+                this.showToast('Error', 'Prefill method not available.', 'error');
+            }
+            
+        } catch (error) {
+            console.error('Error prefilling form fields:', error);
+            this.showToast('Error', 'Failed to prefill form fields.', 'error');
+        }
+    }
+
+    /**
+     * Handle clear form data when reupload is clicked
+     */
+    handleClearFormData() {
+        try {
+            // Get the CAO controller to access the form
+            const caoController = this.template.querySelector('c-ri-_-quick-submission-cao-controller');
+
+            if (!caoController) {
+                console.error('CAO controller not found');
+                return;
+            }
+            
+            // Clear all form data
+            if (typeof caoController.clearAllFormData === 'function') {
+                caoController.clearAllFormData();
+                console.log('Form data cleared successfully');
+            } else {
+                console.error('clearAllFormData method not available on CAO controller');
+            }
+            
+        } catch (error) {
+            console.error('Error clearing form data:', error);
+        }
+    }
+
+    /**
+     * Upload document to VDoc in the background without blocking the UI
+     */
+    uploadDocumentToVDocInBackground() {        
+        // Use Promise.resolve().then() to run upload in background without blocking UI
+        Promise.resolve().then(async () => {
+            try {
+
+                if (!this.documentData || !this.policy || !this.policy.Id) {
+                    console.warn('Missing document data or policy ID for VDoc upload');
+                    return;
+                }
+
+                // Get the document upload component
+                const uploadComponent = this.template.querySelector('c-ri-_-policy-upload-and-preview');
+                if (!uploadComponent) {
+                    console.warn('Document upload component not found');
+                    return;
+                }
+
+                // Call the VDoc upload method on the upload component
+                const uploadResult = await uploadComponent.uploadDocumentToVDocAfterPolicyCreation(
+                    this.policy.Id,
+                    this.documentData
+                );
+
+                if (uploadResult && uploadResult.success) {
+                    // Clear document data after successful upload
+                    this.documentData = null;
+                } else {
+                    const errorMessage = uploadResult?.error || 'Unknown error';
+                    console.error('Background VDoc upload failed:', errorMessage);
+                }
+
+            } catch (error) {
+                console.error('Error in background uploadDocumentToVDoc:', error);
+                // Show error toast but don't block the user
+                this.showToast('Warning', 'Document upload to VDoc failed: ' + error.message, 'warning');
+            }
+        }).catch(error => {
+            console.error('Promise error in background upload:', error);
+        });
+    }
+
 }
