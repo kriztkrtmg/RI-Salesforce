@@ -15,6 +15,7 @@ import { convertToParagraphBasedHtml } from 'c/ri_SendEmailUtils';
 
 export default class EmailSender extends LightningElement {
     @api recordId;
+    @api embeddedMode; // When true, show form directly without modal wrapper
     @track toAddress = '';
     fromAddress = '';
     bccAddress = '';
@@ -156,6 +157,50 @@ export default class EmailSender extends LightningElement {
         this.emailTemplateAlert = '';
     }
 
+    get showStandaloneButton() {
+        return !this.embeddedMode;
+    }
+
+    get showForm() {
+        return this.isModalOpen || this.embeddedMode;
+    }
+
+    get modalSectionClass() {
+        return this.embeddedMode 
+            ? 'embedded-mode' 
+            : 'slds-modal slds-fade-in-open';
+    }
+
+    get modalContainerClass() {
+        return this.embeddedMode 
+            ? 'embedded-container' 
+            : 'slds-modal__container';
+    }
+
+    get modalHeaderClass() {
+        return this.embeddedMode 
+            ? 'hidden' 
+            : 'slds-modal__header';
+    }
+
+    get formContentClass() {
+        return this.embeddedMode 
+            ? 'slds-p-around_medium' 
+            : 'slds-modal__content slds-p-around_medium';
+    }
+
+    get footerClass() {
+        return this.embeddedMode 
+            ? 'slds-m-top_medium slds-text-align_right' 
+            : 'slds-modal__footer';
+    }
+
+    get backdropClass() {
+        return this.embeddedMode 
+            ? 'hidden' 
+            : 'slds-backdrop slds-backdrop_open';
+    }
+
     connectedCallback() {
         getCurrentUserEmail()
             .then(email => {
@@ -173,8 +218,11 @@ export default class EmailSender extends LightningElement {
         this.fetchContacts();
         this.fetchEmailFolders();
         this.emailBodyHtml = 'No preview available.';
-        this.renderEmailBodyPreview();
         this.mergeTemplate();
+    }
+
+    renderedCallback() {
+        this.renderEmailBodyPreview();
     }
 
     fetchContacts() {
@@ -338,6 +386,11 @@ export default class EmailSender extends LightningElement {
             .then(() => {
                 this.showToast('Success', 'Email sent successfully!', 'success');
                 this.clearForm();
+                
+                // If embedded mode, close parent modal
+                if (this.embeddedMode) {
+                    this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
+                }
             })
             .catch(error => {
                 console.error('Error sending email:', error);
@@ -345,7 +398,9 @@ export default class EmailSender extends LightningElement {
             })
             .finally(() => {
                 this.isLoading = false;
-                this.closeModal();
+                if (!this.embeddedMode) {
+                    this.closeModal();
+                }
             });
     }
 

@@ -99,6 +99,12 @@ export default class RI_Notes extends LightningElement {
 
     wiredRecentNotesResult;
 
+    get formWrapperClass() {
+        return this.modalMode 
+            ? 'slds-p-around_medium' 
+            : 'slds-box slds-theme_default slds-m-top_medium';
+    }
+
     connectedCallback() {
         // In modal mode, automatically show the form
         if (this.modalMode) {
