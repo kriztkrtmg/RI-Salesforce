@@ -379,10 +379,13 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             
             console.log('SMS preview loaded successfully:', preview);
             
+            // Get template name from the options
+            const selectedTemplate = this.smsTemplateOptions.find(opt => opt.value === templateId);
+            
             this.smsPreviewData = {
-                templateName: preview.templateName || 'SMS Template',
+                templateName: selectedTemplate ? selectedTemplate.label : 'SMS Template',
                 recipient: this.smsRecipientType || 'Contact Mobile',
-                body: preview.body
+                body: preview // preview is the string itself, not an object
             };
         } catch (error) {
             console.error('Error loading SMS template preview:', error);
