@@ -1,6 +1,28 @@
 import { LightningElement, track, api } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
+import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplatePreview';
 
 export default class RI_CommunicationTypesSection extends LightningElement {
+    _recordId;
+    @api 
+    get recordId() {
+        return this._recordId;
+    }
+    set recordId(value) {
+        this._recordId = value;
+        // When recordId becomes available, check if we have templates to preview
+        // Note: recordId may be undefined in edit/clone mode, which is okay for preview
+        if (this._emailTemplateId && !this._emailTemplateInitialized) {
+            this._emailTemplateInitialized = true;
+            this.loadEmailPreview(this._emailTemplateId);
+        }
+        if (this._smsTemplate && !this._smsTemplateInitialized) {
+            this._smsTemplateInitialized = true;
+            this.loadSmsPreview(this._smsTemplate);
+        }
+    }
+    
     @api enableEmail = false;
     @api enableSMS = false;
     @api enableTask = false;
@@ -8,7 +30,21 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api targetObject;
     
     // Email configuration
-    @api emailTemplateId = '';
+    _emailTemplateId = '';
+    @api 
+    get emailTemplateId() {
+        return this._emailTemplateId;
+    }
+    set emailTemplateId(value) {
+        this._emailTemplateId = value;
+        // Load preview when template is set externally (edit/clone mode)
+        // recordId is optional for preview
+        if (value && !this._emailTemplateInitialized) {
+            this._emailTemplateInitialized = true;
+            this.loadEmailPreview(value);
+        }
+    }
+    
     @api emailSenderType = 'DoNotReply';
     @api emailRecipientType = 'Primary Contact';
     @api emailContactField = '';
@@ -17,7 +53,21 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api isTemplateSelected = false;
     
     // SMS configuration
-    @api smsTemplate = '';
+    _smsTemplate = '';
+    @api 
+    get smsTemplate() {
+        return this._smsTemplate;
+    }
+    set smsTemplate(value) {
+        this._smsTemplate = value;
+        // Load preview when template is set externally (edit/clone mode)
+        // recordId is optional for preview
+        if (value && !this._smsTemplateInitialized) {
+            this._smsTemplateInitialized = true;
+            this.loadSmsPreview(value);
+        }
+    }
+    
     @api smsRecipientType = 'Contact Mobile';
     @api smsCustomMessage = '';
     @api smsTemplateError = '';
@@ -41,6 +91,14 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @track showDueDateModal = false;
     @track isPreviewLoading = false;
     
+    // Preview data
+    @track emailPreviewData = null;
+    @track smsPreviewData = null;
+    
+    // Track if initial preview has been loaded
+    _emailTemplateInitialized = false;
+    _smsTemplateInitialized = false;
+    
     // Options for comboboxes
     @api emailTemplateOptions = [];
     @api emailSenderTypeOptions = [];
@@ -55,6 +113,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api taskRecordTypeOptions = [];
     
     @track isExpanded = false;
+    @api isEditing = false; // Track if we're in edit/clone mode
     
     get accordionIcon() {
         return this.isExpanded ? 'utility:down' : 'utility:right';
@@ -74,22 +133,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     
     get taskButtonClass() {
         return this.enableTask ? 'communication-type-button active' : 'communication-type-button';
-    }
-
-    get previewButtonLabel() {
-        return this.isPreviewLoading ? 'Loading' : 'Preview';
-    }
-
-    get previewButtonIcon() {
-        return this.isPreviewLoading ? 'utility:spinner' : 'utility:preview';
-    }
-
-    get smsPreviewButtonLabel() {
-        return this.isSmsPreviewLoading ? 'Loading' : 'Preview';
-    }
-
-    get smsPreviewButtonIcon() {
-        return this.isSmsPreviewLoading ? 'utility:spinner' : 'utility:preview';
     }
 
     get showDynamicDays() {
@@ -156,43 +199,139 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     }
 
     
+    connectedCallback() {
+        console.log('connectedCallback - emailTemplateId:', this._emailTemplateId, 'smsTemplate:', this._smsTemplate, 'recordId:', this._recordId);
+        
+        // Expand section if in edit/clone mode
+        if (this.isEditing) {
+            this.isExpanded = true;
+        }
+        
+        // Use setTimeout to ensure all @api properties are set before checking
+        setTimeout(() => {
+            console.log('After timeout - emailTemplateId:', this._emailTemplateId, 'smsTemplate:', this._smsTemplate, 'recordId:', this._recordId);
+            console.log('Flags - emailInit:', this._emailTemplateInitialized, 'smsInit:', this._smsTemplateInitialized);
+            
+            // Load email preview if template exists and not yet loaded (recordId is optional)
+            if (this._emailTemplateId && !this._emailTemplateInitialized) {
+                console.log('Loading email preview from connectedCallback');
+                this._emailTemplateInitialized = true;
+                this.loadEmailPreview(this._emailTemplateId);
+            }
+            
+            // Load SMS preview if template exists and not yet loaded (recordId is optional)
+            if (this._smsTemplate && !this._smsTemplateInitialized) {
+                console.log('Loading SMS preview from connectedCallback');
+                this._smsTemplateInitialized = true;
+                this.loadSmsPreview(this._smsTemplate);
+            }
+        }, 100);
+    }
+    
     handleToggle() {
         this.isExpanded = !this.isExpanded;
+        
+        // Scroll into view when expanding
+        if (this.isExpanded) {
+            setTimeout(() => {
+                const section = this.template.querySelector('.modal-section-box');
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 150);
+        }
     }
     
     handleEmailToggle() {
         this.dispatchEvent(new CustomEvent('emailtoggle', {
             detail: { value: !this.enableEmail }
         }));
+        
+        // Scroll to email configuration if enabling
+        if (!this.enableEmail) {
+            setTimeout(() => {
+                const emailSection = this.template.querySelector('.email-configuration-section');
+                if (emailSection) {
+                    emailSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }, 100);
+        }
     }
     
     handleSMSToggle() {
         this.dispatchEvent(new CustomEvent('smstoggle', {
             detail: { value: !this.enableSMS }
         }));
+        
+        // Scroll to SMS configuration if enabling
+        if (!this.enableSMS) {
+            setTimeout(() => {
+                const smsSection = this.template.querySelector('.sms-configuration-section');
+                if (smsSection) {
+                    smsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }, 100);
+        }
     }
 
-    handlePreviewSmsTemplate() {
-        this.isSmsPreviewLoading = true;
-        this.dispatchEvent(new CustomEvent('previewsmstemplate', {
-            detail: { isLoading: true }
-        }));
-    }
-
-    handleCreateSmsTemplate() {
-        this.dispatchEvent(new CustomEvent('createsmstemplate'));
-    }
     
     handleTaskToggle() {
         this.dispatchEvent(new CustomEvent('tasktoggle', {
             detail: { value: !this.enableTask }
         }));
+        
+        // Scroll to task configuration if enabling
+        if (!this.enableTask) {
+            setTimeout(() => {
+                const taskSection = this.template.querySelector('.task-configuration-section');
+                if (taskSection) {
+                    taskSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }, 100);
+        }
     }
     
     handleEmailTemplateChange(event) {
         this.dispatchEvent(new CustomEvent('emailtemplatechange', {
             detail: { value: event.detail.value }
         }));
+        
+        // Mark as initialized to prevent duplicate loading from setter
+        this._emailTemplateInitialized = true;
+        
+        // Automatically load preview when template changes
+        if (event.detail.value) {
+            this.loadEmailPreview(event.detail.value);
+        } else {
+            this.emailPreviewData = null;
+        }
+    }
+    
+    async loadEmailPreview(templateId) {
+        console.log('loadEmailPreview called with templateId:', templateId, 'recordId:', this._recordId);
+        this.isPreviewLoading = true;
+        try {
+            const preview = await getEmailTemplatePreview({ 
+                templateId: templateId,
+                recordId: this._recordId || null, // Pass null if recordId is undefined
+                recipientType: this.emailRecipientType || 'Primary Contact',
+                senderType: this.emailSenderType || 'DoNotReply'
+            });
+            
+            console.log('Email preview loaded successfully:', preview);
+            
+            this.emailPreviewData = {
+                sender: this.emailSenderType || 'DoNotReply',
+                recipient: this.emailRecipientType || 'Primary Contact',
+                subject: preview.subject,
+                body: preview.body
+            };
+        } catch (error) {
+            console.error('Error loading email template preview:', error);
+            this.emailPreviewData = null;
+        } finally {
+            this.isPreviewLoading = false;
+        }
     }
     
     handleEmailSenderTypeChange(event) {
@@ -217,6 +356,40 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         this.dispatchEvent(new CustomEvent('smstemplatechange', {
             detail: { value: event.detail.value }
         }));
+        
+        // Mark as initialized to prevent duplicate loading from setter
+        this._smsTemplateInitialized = true;
+        
+        // Automatically load preview when template changes
+        if (event.detail.value) {
+            this.loadSmsPreview(event.detail.value);
+        } else {
+            this.smsPreviewData = null;
+        }
+    }
+    
+    async loadSmsPreview(templateId) {
+        console.log('loadSmsPreview called with templateId:', templateId, 'recordId:', this._recordId);
+        this.isSmsPreviewLoading = true;
+        try {
+            const preview = await getSMSTemplatePreview({ 
+                templateId: templateId,
+                recordId: this._recordId || null // Pass null if recordId is undefined
+            });
+            
+            console.log('SMS preview loaded successfully:', preview);
+            
+            this.smsPreviewData = {
+                templateName: preview.templateName || 'SMS Template',
+                recipient: this.smsRecipientType || 'Contact Mobile',
+                body: preview.body
+            };
+        } catch (error) {
+            console.error('Error loading SMS template preview:', error);
+            this.smsPreviewData = null;
+        } finally {
+            this.isSmsPreviewLoading = false;
+        }
     }
     
     handleSMSRecipientTypeChange(event) {
@@ -225,13 +398,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         }));
     }
 
-
-    handlePreviewSmsTemplate() {
-        this.isSmsPreviewLoading = true;
-        this.dispatchEvent(new CustomEvent('previewsmstemplate', {
-            detail: { isLoading: true }
-        }));
-    }
 
     handleCreateSmsTemplate() {
         this.dispatchEvent(new CustomEvent('createsmstemplate'));

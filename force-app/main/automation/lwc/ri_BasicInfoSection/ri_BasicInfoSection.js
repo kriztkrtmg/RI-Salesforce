@@ -13,7 +13,8 @@ export default class RI_BasicInfoSection extends LightningElement {
     @api executionTimeError = '';
     @api showExecutionTime = false;
     
-    @track isExpanded = true;
+    @track isExpanded = true; // Always expanded as it's the first section
+    @api isEditing = false; // Track if we're in edit/clone mode
     
     // Options for comboboxes
     @api targetObjectOptions = [];
@@ -30,6 +31,16 @@ export default class RI_BasicInfoSection extends LightningElement {
     
     handleToggle() {
         this.isExpanded = !this.isExpanded;
+        
+        // Scroll into view when expanding
+        if (this.isExpanded) {
+            setTimeout(() => {
+                const section = this.template.querySelector('.modal-section-box');
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 150);
+        }
     }
     
     handleAutomationNameChange(event) {

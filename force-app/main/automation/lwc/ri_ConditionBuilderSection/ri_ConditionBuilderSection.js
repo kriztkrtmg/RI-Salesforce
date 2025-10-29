@@ -21,6 +21,14 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     @api userFilters = [];
     
     @track isExpanded = false;
+    @api isEditing = false; // Track if we're in edit/clone mode
+    
+    connectedCallback() {
+        // Expand section if in edit/clone mode
+        if (this.isEditing) {
+            this.isExpanded = true;
+        }
+    }
     
     get accordionIcon() {
         return this.isExpanded ? 'utility:down' : 'utility:right';
@@ -46,6 +54,16 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     
     handleToggle() {
         this.isExpanded = !this.isExpanded;
+        
+        // Scroll into view when expanding
+        if (this.isExpanded) {
+            setTimeout(() => {
+                const section = this.template.querySelector('.modal-section-box');
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 150);
+        }
     }
     
     handleConditionFieldChange(event) {
