@@ -36,4 +36,5 @@
         )
     </errorConditionFormula>
     <errorDisplayField>Risk_Address__c</errorDisplayField>
+    <errorMessage>These required fields must be completed: Risk Address Street, Risk Address City, Risk Address Postal Code, Risk Address State</errorMessage>
 </ValidationRule>
