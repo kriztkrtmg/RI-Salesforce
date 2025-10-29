@@ -22,7 +22,6 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     @track selectedOption = null;
     @track loading = false;
     @track showDropdown = false;
-    @track isRequired = false;
     @track showSelectedValue = false;
     
     // Billing company fields
@@ -37,6 +36,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     agencyCodeValue = '';
     wiredPolicyResult;
     blurTimeout;
+    billedViaBroker = false;
     
     // Wire to get policy field values for reactive updates
     @wire(getRecord, { 
@@ -58,7 +58,13 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             const billingCompany = result.data.fields.VRNA__Billing_Company__c?.value;
             const isHouse = result.data.fields.VRNA__House__c?.value;
             
-            this.isRequired = !billedViaBroker;
+            // Store billedViaBroker value
+            this.billedViaBroker = billedViaBroker;
+            
+            // If billed via broker, don't perform any operations
+            if (billedViaBroker) {
+                return;
+            }
             
             // Update agencyCodeValue from the record (this is our source of truth)
             this.agencyCodeValue = agencyCode || '';
@@ -81,55 +87,17 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         }
     }
     
-    connectedCallback() {
-        this.loadAgencyCodeOptions();
-    }
-    
     loadAgencyCodeOptions() {
         if (!this.recordId) return;
         
         this.loading = true;
         getAgencyCodeOptions({ policyId: this.recordId })
             .then(data => {
-
-                // Add formatted state for each option
                 this.options = (data || []).map(option => ({
                     ...option,
                     formattedState: this.formatState(option.state)
                 }));
                 this.filteredOptions = this.options;
-                
-                
-                // If only one option, auto-select and auto-save it (only if value is different)
-                if (this.options.length === 1) {
-                    const singleOption = this.options[0];
-                    
-                    // Only auto-save if the value has changed
-                    if (singleOption.code !== this.agencyCodeValue) {
-                        this.selectedOption = singleOption;
-                        this.showSelectedValue = true;
-                        this.agencyCodeValue = singleOption.code;
-                        
-                        // Auto-save silently without toast notification
-                        saveAgencyCode({ 
-                            policyId: this.recordId, 
-                            agencyCode: this.agencyCodeValue 
-                        })
-                        .then(() => {
-                            return refreshApex(this.wiredPolicyResult);
-                        })
-                        .then(() => {
-                            // Clear the selection display after auto-save
-                            this.searchKey = '';
-                            this.selectedOption = null;
-                            this.showSelectedValue = false;
-                            this.showDropdown = false;
-                        })
-                        .catch(error => {
-                            this.showToast('Error', 'Error auto-saving agency code: ' + this.getErrorMessage(error), 'error');
-                        });
-                    }
-                }
             })
             .catch(error => {
                 console.error('Error loading agency codes:', error);
@@ -144,29 +112,23 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     
     handleSearchKeyChange(event) {
         this.searchKey = event.target.value;
+        const searchLower = this.searchKey.toLowerCase();
         
         // Filter options based on search key
-        if (this.searchKey) {
-            const searchLower = this.searchKey.toLowerCase();
-            this.filteredOptions = this.options.filter(option => 
+        this.filteredOptions = this.searchKey 
+            ? this.options.filter(option => 
                 option.code.toLowerCase().includes(searchLower) ||
                 option.label.toLowerCase().includes(searchLower)
-            );
-        } else {
-            this.filteredOptions = this.options;
-        }
+              )
+            : this.options;
         
-        // Show dropdown if we have filtered options
         this.showDropdown = this.filteredOptions.length > 0;
     }
     
     handleKeyDown(event) {
-        // Handle Enter key - if there's a filtered option, select the first one
-        if (event.key === 'Enter') {
+        if (event.key === 'Enter' && this.filteredOptions.length > 0) {
             event.preventDefault();
-            if (this.filteredOptions.length > 0) {
-                this.selectOption(this.filteredOptions[0]);
-            }
+            this.selectOption(this.filteredOptions[0]);
         }
     }
     
@@ -190,18 +152,12 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     handleOptionClick(event) {
-        const selectedId = event.currentTarget.dataset.id;
-        const option = this.options.find(opt => opt.id === selectedId);
-        
-        if (option) {
-            this.selectOption(option);
-        }
+        const option = this.options.find(opt => opt.id === event.currentTarget.dataset.id);
+        if (option) this.selectOption(option);
     }
     
     selectOption(option) {
-        if (this.blurTimeout) {
-            clearTimeout(this.blurTimeout);
-        }
+        clearTimeout(this.blurTimeout);
         this.selectedOption = option;
         this.searchKey = '';
         this.showDropdown = false;
@@ -214,18 +170,22 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         this.showDropdown = false;
     }
     
+    clearSelection() {
+        this.searchKey = '';
+        this.selectedOption = null;
+        this.showSelectedValue = false;
+        this.showDropdown = false;
+    }
+    
     handleUpdate() {
-        if (!this.selectedOption) {
-            return;
-        }
+        if (this.billedViaBroker || !this.selectedOption) return;
         
         const newAgencyCode = this.selectedOption.code;
         
         // Check if the value has actually changed
         if (newAgencyCode === this.agencyCodeValue) {
             this.showToast('Info', 'No changes to save', 'info');
-            this.selectedOption = null;
-            this.showSelectedValue = false;
+            this.clearSelection();
             return;
         }
         
@@ -240,13 +200,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             this.showToast('Success', 'Agency Code updated successfully', 'success');
             return refreshApex(this.wiredPolicyResult);
         })
-        .then(() => {
-            // Clear the selection display after save
-            this.searchKey = '';
-            this.selectedOption = null;
-            this.showSelectedValue = false;
-            this.showDropdown = false;
-        })
+        .then(() => this.clearSelection())
         .catch(error => {
             this.showToast('Error', 'Error saving agency code: ' + this.getErrorMessage(error), 'error');
         })
@@ -255,13 +209,12 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         });
     }
     
-    
-    get isDisabled() {
-        return this.loading || this.options.length === 0;
-    }
-    
     get hasOptions() {
         return this.options.length > 0;
+    }
+    
+    get isDisabled() {
+        return this.loading || !this.hasOptions;
     }
     
     get carrierInputValue() {
@@ -272,20 +225,8 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         return this.selectedCarrier || this.carrierSearchKey;
     }
     
-    get hasNoOptions() {
-        return this.options.length === 0;
-    }
-    
-    get noOptionsMessage() {
-        return 'No agency codes available. Please ensure Primary Producer and Billing Carrier are set.';
-    }
-    
     get isUpdateDisabled() {
         return !this.selectedOption || this.loading;
-    }
-    
-    get needsCarrier() {
-        return this.showCarrierSelector;
     }
     
     // Billing company methods
@@ -315,23 +256,17 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     handleCarrierSearchChange(event) {
         this.carrierSearchKey = event.target.value;
         
-        // If user is typing and we have a selected carrier, clear the selection
+        // Clear selection if user is typing
         if (this.carrierSearchKey && this.selectedCarrier) {
             this.selectedCarrier = null;
             this.selectedCarrierId = null;
         }
         
-        let filtered = [];
-        if (!this.carrierSearchKey) {
-            filtered = this.carrierOptions;
-        } else {
-            const searchLower = this.carrierSearchKey.toLowerCase();
-            filtered = this.carrierOptions.filter(carrier =>
-                carrier.name.toLowerCase().includes(searchLower)
-            );
-        }
+        const searchLower = this.carrierSearchKey.toLowerCase();
+        const filtered = this.carrierSearchKey
+            ? this.carrierOptions.filter(carrier => carrier.name.toLowerCase().includes(searchLower))
+            : this.carrierOptions;
         
-        // Limit to 3 items for display
         this.filteredCarrierOptions = filtered.slice(0, 3);
     }
     
@@ -347,16 +282,13 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     handleCarrierOptionClick(event) {
-        const carrierId = event.currentTarget.dataset.id;
-        const carrier = this.carrierOptions.find(c => c.id === carrierId);
+        const carrier = this.carrierOptions.find(c => c.id === event.currentTarget.dataset.id);
         
         if (carrier) {
-            this.selectedCarrierId = carrierId;
+            this.selectedCarrierId = carrier.id;
             this.selectedCarrier = carrier;
-            this.carrierSearchKey = ''; // Clear search key to show carrier name in input
+            this.carrierSearchKey = '';
             this.showCarrierDropdown = false;
-            
-            // Load agency codes for selected carrier
             this.loadAgencyCodesForCarrier();
         }
     }
@@ -395,6 +327,8 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     handleSaveBoth() {
+        if (this.billedViaBroker) return;
+        
         if (!this.selectedCarrierId) {
             this.showToast('Error', 'Please select a Billing Company', 'error');
             return;
@@ -416,17 +350,13 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             this.showToast('Success', 'Billing Company and Agency Code updated successfully', 'success');
             this.agencyCodeValue = this.selectedOption.code;
             this.showCarrierSelector = false;
-            
             return refreshApex(this.wiredPolicyResult);
         })
         .then(() => {
-            this.searchKey = '';
-            this.selectedOption = null;
+            this.clearSelection();
             this.selectedCarrierId = null;
             this.selectedCarrier = null;
             this.carrierSearchKey = '';
-            this.showSelectedValue = false;
-            this.showDropdown = false;
         })
         .catch(error => {
             this.showToast('Error', 'Error updating policy: ' + this.getErrorMessage(error), 'error');
@@ -437,42 +367,28 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     showToast(title, message, variant) {
-        const event = new ShowToastEvent({
-            title: title,
-            message: message,
-            variant: variant
-        });
-        this.dispatchEvent(event);
+        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
     }
     
     getErrorMessage(error) {
-        if (error.body && error.body.message) {
-            return error.body.message;
-        } else if (error.message) {
-            return error.message;
-        }
-        return 'Unknown error';
+        return error?.body?.message || error?.message || 'Unknown error';
     }
     
     formatState(state) {
-        if (!state) {
-            return '';
-        }
+        if (!state) return 'All States';
         
-        // Handle multiple states - show first few with truncation
         const states = state.split(';');
-        
-        if (states.length > 10) {
-            // Show first 10 states and add "..."
-            const displayStates = states.slice(0, 10).join(', ');
-            return `${displayStates}... (+${states.length - 10} more)`;
-        } else {
-            // Show all states separated by comma
-            return states.join(', ');
-        }
+        return states.length > 10
+            ? `${states.slice(0, 10).join(', ')}... (+${states.length - 10} more)`
+            : states.join(', ');
     }
 
     get carrierIconName() {
         return this.selectedCarrier ? 'standard:account' : 'utility:search';
+    }
+    
+    get shouldShowComponent() {
+        // Hide component if billed via broker
+        return !this.billedViaBroker;
     }
 }

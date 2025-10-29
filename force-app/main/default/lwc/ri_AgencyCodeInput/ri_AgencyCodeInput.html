@@ -4,21 +4,22 @@
   @last modified on  : 10-15-2025
 -->
 <template>
-    <lightning-card title="Agency Code Lookup Utility" icon-name="standard:code_set">
-        <!-- Info/Description Box -->
-        <div class="slds-p-horizontal_small slds-p-top_x-small">
-            <div class="slds-text-color_weak slds-text-body_small slds-box">
-                <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
-                <span><i>Updates the Policy record.<br></i></span>
-                <span><strong>Agency Code is required for policy submission.</strong></span>
+    <template lwc:if={shouldShowComponent}>
+        <lightning-card title="Agency Code Lookup Utility" icon-name="standard:code_set">
+            <!-- Info/Description Box -->
+            <div class="slds-p-horizontal_small slds-p-top_x-small">
+                <div class="slds-text-color_weak slds-text-body_small slds-box">
+                    <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                    <span><i>Updates the Policy record.<br></i></span>
+                    <span><strong>Agency Code is required for policy submission.</strong></span>
+                </div>
             </div>
-        </div>
 
-        <!-- Main Content -->
-        <div class="slds-p-around_medium" style="position:relative;">
+            <!-- Main Content -->
+            <div class="slds-p-around_medium" style="position:relative;">
             
             <!-- Billing Company Selector (shown when carrier is missing) -->
-            <template lwc:if={needsCarrier}>
+            <template lwc:if={showCarrierSelector}>
                 <div class="slds-m-bottom_medium" style="position: relative;">
                     <div class="slds-text-body_small slds-m-bottom_small">
                         Please select a Billing Company before selecting an Agency Code.
@@ -231,14 +232,14 @@
                     </div>
                 </template>
             </template>
-
-            <!-- No Options Message -->
-            <template lwc:if={hasNoOptions}>
+            <template lwc:else>
+                <!-- No Options Message -->
                 <div class="slds-text-color_weak slds-p-around_small slds-box">
                     <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                    {noOptionsMessage}
+                    No agency codes available. Please select correct Billing Company.
                 </div>
             </template>
         </div>
     </lightning-card>
+    </template>
 </template>
