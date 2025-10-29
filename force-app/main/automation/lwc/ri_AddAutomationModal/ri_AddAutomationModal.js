@@ -919,7 +919,14 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     get saveButtonLabel() {
+        if (this.isLoadingAutomationData) {
+            return 'Loading...';
+        }
         return this.isSaving ? 'Saving...' : 'Save Automation';
+    }
+
+    get isSavingOrLoading() {
+        return this.isSaving || this.isLoadingAutomationData;
     }
 
     get emailRecipientDisplay() {
