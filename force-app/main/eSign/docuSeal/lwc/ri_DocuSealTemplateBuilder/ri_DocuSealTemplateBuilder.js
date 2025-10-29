@@ -51,7 +51,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
     @wire(getObjectInfo, { objectApiName: '$folderName' })
     relatedObjectInfo;
 
-    @wire(getRecord,{ recordId: '$recordId', 
+    @wire(getRecord,{ recordId: '$recordId',
         fields: [POLICY_NAME_FIELD, POLICY_ACCOUNT_EMAIL_FIELD, POLICY_ACCOUNT_PHONE_FIELD] })
     relatedPolicyRecord({ error, data }) {
         if (data) {
@@ -92,7 +92,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         }
     }
 
-    @wire(getRecord, { recordId: Id, fields: [userEmailFIELD, userNameFIELD]}) 
+    @wire(getRecord, { recordId: Id, fields: [userEmailFIELD, userNameFIELD]})
     currentUserInfo({error, data}) {
         if (data) {
             this.currentUserEmail = data.fields.Email.value;
@@ -111,7 +111,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             console.error('@@Error fetching object info:', error);
         }
     }
-    
+
     handleFileChange(event) {
         const file = event.target.files[0];
         const maxSize = 50 * 1024 * 1024; //50 MB Limit
@@ -128,8 +128,8 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         reader.onload = () => {
             this.uploadFileToAPI(
                 this.recordId,
-                this.signerName, 
-                (this.documentType === 'Multiple'? file.name.split('.')[0] : this.documentType), 
+                this.signerName,
+                (this.documentType === 'Multiple'? file.name.split('.')[0] : this.documentType),
                 file);
         };
         reader.onerror = () => {
@@ -157,15 +157,15 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             //Getting the synergy token
             const token = await getSynergyToken();
 			console.log('Got Synergy Token: ', token!=null);
-            
+
             // Get upload URL
             const url = await getSynergyUrlforUpload();
-            
+
             //Building the request for Synergy endpoint
             const myHeaders = new Headers();
 			myHeaders.append("Authorization", "Bearer " + token);
 
-            
+
             const requestBody = JSON.stringify({
                 parentId: parentID,
                 templateName : templateName,
@@ -175,7 +175,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             const formData = new FormData();
 			formData.append('file', file);
 			formData.append("uploadRequest", requestBody);
-        
+
             // Configure request options
             const requestOptions = {
 				method: "POST",
@@ -222,7 +222,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             // Load the builder script if not already loaded
             if (this.jwtToken) {
                 const script = document.createElement('script');
-                script.src = docusealScript; 
+                script.src = docusealScript;
                 script.onload = () => {
                     this.createBuilderElement();
                     this.hasScriptLoaded = true;
@@ -235,14 +235,14 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         } catch (error) {
             console.error('@@Error loading builder script:', error);
             this.error = error.message;
-            this.closeModal();  
+            this.closeModal();
         }
     }
 
     createBuilderElement() {
         // Create the docuseal-builder element
         const recipients = JSON.stringify([{
-            "role": "Recipient", 
+            "role": "Recipient",
             "name": this.signerName,
             "email": this.signerEmail,
             "phone": this.signerPhone,
@@ -258,15 +258,15 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         builder.setAttribute('data-submitters', recipients);
         builder.setAttribute('data-email', this.signerEmail);
         builder.setAttribute('data-with-upload-button', this.documentType === 'Multiple');
-        if (subject != '') 
-            builder.setAttribute('data-email-subject', subject);  
-        if (body != '') 
-            builder.setAttribute('data-email-body', body); 
+        if (subject != '')
+            builder.setAttribute('data-email-subject', subject);
+        if (body != '')
+            builder.setAttribute('data-email-body', body);
         builder.addEventListener('send', (e) => {
-            this.handleSignerClose(e.detail, e.detail.submitters[0].status == 'sent',e.detail.error ); 
+            this.handleSignerClose(e.detail, e.detail.submitters[0].status == 'sent',e.detail.error );
             this.sendButtonLog();
         });
-       
+
         // Append to the container
         const container = this.template.querySelector('.builder-container');
         container.innerHTML = ''; // Clear previous content
@@ -282,8 +282,8 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         try{
             const subject =  this.signerName + ', ' +
                 this.currentUserName +
-                ' has sent you a ' + 
-                this.documentType + 
+                ' has sent you a ' +
+                this.documentType +
                 ' for signing';
             return subject;
         }
@@ -295,17 +295,17 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
 
     getEmailBody(){
         try{
-            const body = 
+            const body =
                 'Hi {{submitter.first_name}},\n\n'+
-                'You have been invited to sign the ' + 
-                this.documentType + ' by '+ 
+                'You have been invited to sign the ' +
+                this.documentType + ' by '+
                 this.currentUserName.split(' ')[0] +
-                ', your insurance agent at {{account.name}}.\n' +
-                `Please review and sign [here](${this.customerPortalUrl}/app/action-page/submission/{submitter.slug}). \n` +
+                ', your insurance agent at {{account.name}}.\n\n' +
+                `Please review and sign [here](${this.customerPortalUrl}/app/action-page/submission/{submitter.slug}). \n\n` +
                 'Feel free to contact us by replying to this email if you have any questions.\n\n' +
                 'Thanks,\n' +
                 this.currentUserName;
-            return body;  
+            return body;
         }
         catch(error){
             console.error('@@Error getting email body:', JSON.stringify(error));
@@ -318,17 +318,17 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             new ShowToastEvent({ title, message, variant })
         );
     }
-    
+
     async logSubmission(submissionDetails){
         try{
 
             submissionDetails.submitters[0].phone = this.signerPhone;
             submissionDetails.submitters[0].name = this.signerName;
 
-            const result = await createSubmission({   
-                submissionId:   submissionDetails.id, 
+            const result = await createSubmission({
+                submissionId:   submissionDetails.id,
                 templateName:   submissionDetails.template.name,
-                externalId:     this.recordId, 
+                externalId:     this.recordId,
                 documentType:   this.documentType,
                 submitters:     JSON.stringify(submissionDetails.submitters)}
             );
@@ -336,22 +336,22 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         }
         catch(error){
             console.error('@@Error logging submission:', error);
-            this.showToast('@@Error','Error logging eSign request', 
+            this.showToast('@@Error','Error logging eSign request',
                 'error.message', error? error.message : 'Error occurred while logging the request. Please try again.');
         }
     }
-    handleSignerClose(details, success = false, error = null) {    
+    handleSignerClose(details, success = false, error = null) {
         if(success){
-            this.showToast('Success', 
+            this.showToast('Success',
                 `eSign request for ${details.template.name.split('-')[1]} ${details.submitters[0].status} successfully to ${details.submitters[0].email} .`, 'success');
-            this.logSubmission(details); 
-            this.closeModal();  
+            this.logSubmission(details);
+            this.closeModal();
         }
         else{
-            this.showToast('Error','eSign request failed', 
-                'error.message', error? error.message : 'Error occurred while sending the request. Please try again.'); 
-            this.closeModal();  
-        }     
+            this.showToast('Error','eSign request failed',
+                'error.message', error? error.message : 'Error occurred while sending the request. Please try again.');
+            this.closeModal();
+        }
     }
 
     openModal() {
@@ -361,7 +361,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
 
     closeModal() {
         this.isModalOpen = false;
-        this.jwtToken = null; 
+        this.jwtToken = null;
         this.hasScriptLoaded = false; // Reset script load status
         this.documentType = '';
         this.selectedDocumentType = '';
