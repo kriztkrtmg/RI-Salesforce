@@ -1,4 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
+import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
 
 export default class RI_AutomationPreview extends LightningElement {
@@ -6,6 +7,8 @@ export default class RI_AutomationPreview extends LightningElement {
     @api recordId = null;
     
     _automation = null;
+    @track smsTemplateBody = '';
+    @track smsTemplateName = '';
     
     @api
     get automation() {
@@ -14,6 +17,8 @@ export default class RI_AutomationPreview extends LightningElement {
     
     set automation(value) {
         this._automation = value;
+        // Load SMS template body when automation is set
+        this.loadSMSTemplateBody();
         // Load email preview when automation data changes
         if (this.automation && this.hasEmail) {
             this.loadEmailPreview();
@@ -165,7 +170,12 @@ export default class RI_AutomationPreview extends LightningElement {
 
     // SMS properties
     get smsTemplateName() {
-        return this.smsAutomation ? this.smsAutomation.SMS_Template__c : '';
+        // For onboarding sequence data, use the template name directly
+        if (this.automation && this.automation.smsTemplateName) {
+            return this.automation.smsTemplateName;
+        }
+        // Return the loaded template name
+        return this.smsTemplateName;
     }
 
     get smsRecipientType() {
@@ -174,6 +184,48 @@ export default class RI_AutomationPreview extends LightningElement {
 
     get smsCustomMessage() {
         return this.smsAutomation ? this.smsAutomation.Custom_Message__c : '';
+    }
+
+    get smsTemplateBody() {
+        // For onboarding sequence data, use the template body directly
+        if (this.automation && this.automation.smsTemplateBody) {
+            return this.automation.smsTemplateBody;
+        }
+        // Return the loaded template body
+        return this.smsTemplateBody;
+    }
+
+    // Load SMS template preview
+    async loadSMSTemplateBody() {
+        if (!this.automation || !this.hasSMS) {
+            this.smsTemplateBody = '';
+            this.smsTemplateName = '';
+            return;
+        }
+
+        // For onboarding sequence data, template data is already available
+        if (this.automation.smsTemplateBody) {
+            this.smsTemplateBody = this.automation.smsTemplateBody;
+            this.smsTemplateName = this.automation.smsTemplateName || '';
+            return;
+        }
+
+        // For regular automation data, fetch template preview with merge fields resolved
+        const templateId = this.smsAutomation?.SMS_Template__c;
+        if (templateId && this.recordId) {
+            try {
+                const templatePreview = await getSMSTemplatePreview({ 
+                    templateId: templateId, 
+                    recordId: this.recordId 
+                });
+                this.smsTemplateBody = templatePreview || '';
+                this.smsTemplateName = this.automation.smsTemplateName || '';
+            } catch (error) {
+                console.error('Error loading SMS template preview:', error);
+                this.smsTemplateBody = '';
+                this.smsTemplateName = '';
+            }
+        }
     }
 
     // Email properties
@@ -213,15 +265,8 @@ export default class RI_AutomationPreview extends LightningElement {
     }
 
     async loadEmailPreview() {
-        console.log('Loading email preview...');
-        console.log('Automation data:', this.automation);
-        console.log('Email automation:', this.emailAutomation);
-        console.log('Template ID:', this.emailAutomation?.Email_Template__c);
-        console.log('Has email flag:', this.automation?.hasEmail);
-        console.log('Email template ID from automation:', this.automation?.emailTemplateId);
         
         if (!this.emailAutomation || !this.emailAutomation.Email_Template__c) {
-            console.log('No email template ID found');
             this.previewEmailSubject = 'No email template configured';
             this.previewEmailContent = 'This automation does not have an email template configured.';
             return;
@@ -230,7 +275,6 @@ export default class RI_AutomationPreview extends LightningElement {
         // Check if template ID looks valid (should be 18 characters)
         const templateId = this.emailAutomation.Email_Template__c;
         if (templateId.length < 15) {
-            console.log('Invalid template ID format:', templateId);
             this.previewEmailSubject = 'Invalid email template';
             this.previewEmailContent = 'The email template ID is invalid or corrupted.';
             return;
@@ -245,7 +289,6 @@ export default class RI_AutomationPreview extends LightningElement {
                 senderType: this.emailAutomation.Sender_Type__c || 'DoNotReply'
             });
 
-            console.log('Email preview result:', result);
             this.previewEmailSubject = result.subject || '';
             this.previewEmailContent = result.body || '';
             this.previewRecipientName = result.recipientName || '';

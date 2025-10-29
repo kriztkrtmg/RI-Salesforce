@@ -379,12 +379,15 @@ private class RI_CommAutomationBatchProcessor_TEST {
     static void testBatchProcessingResultConstructor() {
         List<Messaging.SingleEmailMessage> emailMessages = new List<Messaging.SingleEmailMessage>();
         List<Task> tasks = new List<Task>();
+        List<TwilioSF.TwilioSendSMS.SmsDetail> smsDetails = new List<TwilioSF.TwilioSendSMS.SmsDetail>();
         Set<String> recordIds = new Set<String>{ '001000000000001', '001000000000002' };
+        Map<Id, Id> targetRecordIds = new Map<Id, Id>();
 
         Test.startTest();
         RI_CommAutomationBatchProcessor.BatchProcessingResult result = new RI_CommAutomationBatchProcessor.BatchProcessingResult(
             emailMessages,
             tasks,
+            new List<RI_CommAutomationSMSHelper.SMSDetailWrapper>(),
             recordIds
         );
         Test.stopTest();

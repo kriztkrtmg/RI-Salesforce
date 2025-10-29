@@ -18,10 +18,11 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     
     // SMS configuration
     @api smsTemplate = '';
-    @api smsRecipientType = 'Primary Contact Mobile';
-    @api smsPhoneField = '';
+    @api smsRecipientType = 'Contact Mobile';
     @api smsCustomMessage = '';
     @api smsTemplateError = '';
+    @api isSmsTemplateSelected = false;
+    @track isSmsPreviewLoading = false;
     
     // Task configuration
     @api taskSubject = '';
@@ -44,6 +45,8 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api emailTemplateOptions = [];
     @api emailSenderTypeOptions = [];
     @api emailRecipientTypeOptions = [];
+    @api smsTemplateOptions = [];
+
     @api smsRecipientTypeOptions = [];
     @api taskTypeOptions = [];
     @api taskPriorityOptions = [];
@@ -79,6 +82,14 @@ export default class RI_CommunicationTypesSection extends LightningElement {
 
     get previewButtonIcon() {
         return this.isPreviewLoading ? 'utility:spinner' : 'utility:preview';
+    }
+
+    get smsPreviewButtonLabel() {
+        return this.isSmsPreviewLoading ? 'Loading' : 'Preview';
+    }
+
+    get smsPreviewButtonIcon() {
+        return this.isSmsPreviewLoading ? 'utility:spinner' : 'utility:preview';
     }
 
     get showDynamicDays() {
@@ -160,6 +171,17 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             detail: { value: !this.enableSMS }
         }));
     }
+
+    handlePreviewSmsTemplate() {
+        this.isSmsPreviewLoading = true;
+        this.dispatchEvent(new CustomEvent('previewsmstemplate', {
+            detail: { isLoading: true }
+        }));
+    }
+
+    handleCreateSmsTemplate() {
+        this.dispatchEvent(new CustomEvent('createsmstemplate'));
+    }
     
     handleTaskToggle() {
         this.dispatchEvent(new CustomEvent('tasktoggle', {
@@ -202,11 +224,17 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             detail: { value: event.detail.value }
         }));
     }
-    
-    handleSMSPhoneFieldChange(event) {
-        this.dispatchEvent(new CustomEvent('smsphonefieldchange', {
-            detail: { value: event.detail.value }
+
+
+    handlePreviewSmsTemplate() {
+        this.isSmsPreviewLoading = true;
+        this.dispatchEvent(new CustomEvent('previewsmstemplate', {
+            detail: { isLoading: true }
         }));
+    }
+
+    handleCreateSmsTemplate() {
+        this.dispatchEvent(new CustomEvent('createsmstemplate'));
     }
     
     handleSMSCustomMessageChange(event) {
@@ -319,6 +347,11 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api
     clearPreviewLoading() {
         this.isPreviewLoading = false;
+    }
+
+    @api
+    clearSmsPreviewLoading() {
+        this.isSmsPreviewLoading = false;
     }
     
     handleCreateTemplate() {

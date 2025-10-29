@@ -30,7 +30,7 @@ public with sharing class RI_CommAutomationLoadHelper {
                         FROM Email_Automations__r
                     ),
                     (
-                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                        SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
                         FROM SMS_Automations__r
                     ),
                     (
@@ -99,7 +99,6 @@ public with sharing class RI_CommAutomationLoadHelper {
         data.emailContactField = '';
         data.smsTemplate = '';
         data.smsRecipientType = '';
-        data.smsPhoneField = '';
         data.smsCustomMessage = '';
         data.taskSubject = '';
         data.taskDescription = '';
@@ -187,7 +186,6 @@ public with sharing class RI_CommAutomationLoadHelper {
             data.enableSMS = true;
             data.smsTemplate = smsAuto.SMS_Template__c;
             data.smsRecipientType = smsAuto.Recipient_Type__c;
-            data.smsPhoneField = smsAuto.Phone_Field__c;
             data.smsCustomMessage = smsAuto.Custom_Message__c;
         }
         return data;
@@ -261,7 +259,7 @@ public with sharing class RI_CommAutomationLoadHelper {
                         FROM Email_Automations__r
                     ),
                     (
-                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                        SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
                         FROM SMS_Automations__r
                     ),
                     (

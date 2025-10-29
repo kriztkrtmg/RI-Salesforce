@@ -450,13 +450,6 @@ export default class RiOnboardingSequence extends LightningElement {
                 throw new Error('No record ID available');
             }
 
-            console.log('Rescheduling automation with data:', {
-                automationId: this.selectedAutomationForReschedule.id,
-                recordId: this.recordId,
-                newExecutionDateTime: this.newExecutionDateTime,
-                rescheduleReason: this.rescheduleReason
-            });
-
             // Call Apex method to reschedule automation
             if (typeof rescheduleAutomation !== 'function') {
                 throw new Error('rescheduleAutomation method is not available');
@@ -469,7 +462,6 @@ export default class RiOnboardingSequence extends LightningElement {
                 rescheduleReason: this.rescheduleReason
             });
 
-            console.log('Reschedule result:', result);
             this.showToast('Success', 'Automation rescheduled successfully', 'success');
             
             // Store automation ID before closing modal
