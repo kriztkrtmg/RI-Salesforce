@@ -1190,6 +1190,59 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.recordsModalAutomationName = '';
     }
 
+    // Navigation handlers
+    handleNavigateFromBasicInfo() {
+        // Collapse Basic Info and expand Condition Builder
+        const basicInfoSection = this.template.querySelector('c-ri-_-basic-info-section');
+        const conditionBuilderSection = this.template.querySelector('c-ri-_-condition-builder-section');
+        
+        if (basicInfoSection) {
+            basicInfoSection.isExpanded = false;
+        }
+        if (conditionBuilderSection && conditionBuilderSection.expandAndScroll) {
+            conditionBuilderSection.expandAndScroll();
+        }
+    }
+
+    handleNavigateToBasicInfo() {
+        // Collapse Condition Builder and expand Basic Info
+        const basicInfoSection = this.template.querySelector('c-ri-_-basic-info-section');
+        const conditionBuilderSection = this.template.querySelector('c-ri-_-condition-builder-section');
+        
+        if (conditionBuilderSection) {
+            conditionBuilderSection.isExpanded = false;
+        }
+        if (basicInfoSection && basicInfoSection.expandAndScroll) {
+            basicInfoSection.expandAndScroll();
+        }
+    }
+
+    handleNavigateFromConditionBuilder() {
+        // Collapse Condition Builder and expand Communication Types
+        const conditionBuilderSection = this.template.querySelector('c-ri-_-condition-builder-section');
+        const communicationSection = this.template.querySelector('c-ri-_-communication-types-section');
+        
+        if (conditionBuilderSection) {
+            conditionBuilderSection.isExpanded = false;
+        }
+        if (communicationSection && communicationSection.expandAndScroll) {
+            communicationSection.expandAndScroll();
+        }
+    }
+
+    handleNavigateToConditionBuilder() {
+        // Collapse Communication Types and expand Condition Builder
+        const conditionBuilderSection = this.template.querySelector('c-ri-_-condition-builder-section');
+        const communicationSection = this.template.querySelector('c-ri-_-communication-types-section');
+        
+        if (communicationSection) {
+            communicationSection.isExpanded = false;
+        }
+        if (conditionBuilderSection && conditionBuilderSection.expandAndScroll) {
+            conditionBuilderSection.expandAndScroll();
+        }
+    }
+
     // Auto-validate condition without updating UI (for save process)
     async autoValidateCondition() {
         try {

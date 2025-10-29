@@ -87,4 +87,8 @@ export default class RI_BasicInfoSection extends LightningElement {
             detail: { value: event.detail.value }
         }));
     }
+
+    handleNext() {
+        this.dispatchEvent(new CustomEvent('navigatenext'));
+    }
 }

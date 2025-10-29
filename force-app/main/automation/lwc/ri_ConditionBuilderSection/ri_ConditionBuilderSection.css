@@ -295,3 +295,15 @@
     background: rgba(22, 50, 92, 0.1);
     border-radius: 0.125rem;
 }
+
+/* Navigation buttons */
+.section-navigation {
+    border-top: 1px solid #e5e5e5;
+    padding-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+}
+
+.next-button {
+    margin-left: auto;
+}

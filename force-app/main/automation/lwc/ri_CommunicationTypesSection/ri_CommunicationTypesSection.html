@@ -304,6 +304,20 @@
                     </div>
                 </div>
             </template>
+
+            <!-- Navigation Buttons -->
+            <template if:true={isExpanded}>
+                <div class="slds-m-top_medium section-navigation">
+                    <lightning-button 
+                        variant="neutral" 
+                        label="Back" 
+                        icon-name="utility:back"
+                        icon-position="left"
+                        onclick={handleBack}
+                        class="back-button"
+                    ></lightning-button>
+                </div>
+            </template>
         </div>
     </div>
 

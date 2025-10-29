@@ -58,6 +58,7 @@
                                     onexecutiontimechange={handleExecutionTimeChange}
                                     onisactivechange={handleIsActiveChange}
                                     ondescriptionchange={handleDescriptionChange}
+                                    onnavigatenext={handleNavigateFromBasicInfo}
                                 ></c-ri-_-basic-info-section>
                             </div>
 
@@ -96,6 +97,8 @@
                                     onremoveconditionrow={removeConditionRow}
                                     onvalidatecondition={handleValidateCondition}
                                     onconditioncountclick={handleConditionCountClick}
+                                    onnavigatenext={handleNavigateFromConditionBuilder}
+                                    onnavigateback={handleNavigateToBasicInfo}
                                 ></c-ri-_-condition-builder-section>
                             </div>
 
@@ -169,6 +172,7 @@
                                     ontemplaterefreshed={handleTemplateRefreshed}
                                     oncreatetemplate={handleCreateTemplate}
                                     oncreatesmstemplate={handleOpenSmsTemplateBuilder}
+                                    onnavigateback={handleNavigateToConditionBuilder}
                                 ></c-ri-_-communication-types-section>
                             </div>
                         </div>

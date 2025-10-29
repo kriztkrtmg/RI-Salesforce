@@ -542,4 +542,8 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             }
         }));
     }
+
+    handleBack() {
+        this.dispatchEvent(new CustomEvent('navigateback'));
+    }
 }

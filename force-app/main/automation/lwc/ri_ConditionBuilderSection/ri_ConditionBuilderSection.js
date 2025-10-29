@@ -243,4 +243,12 @@ export default class RI_ConditionBuilderSection extends LightningElement {
             this.dispatchEvent(new CustomEvent('conditioncountclick'));
         }
     }
+
+    handleBack() {
+        this.dispatchEvent(new CustomEvent('navigateback'));
+    }
+
+    handleNext() {
+        this.dispatchEvent(new CustomEvent('navigatenext'));
+    }
 }
