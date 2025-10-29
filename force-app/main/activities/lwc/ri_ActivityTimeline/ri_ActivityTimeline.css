@@ -174,3 +174,131 @@
     background-color: #f0baba;
     color: #571118;
 }
+
+/* Search container styles */
+.search-container {
+    width: 100%;
+}
+
+.search-input {
+    width: 100%;
+}
+
+/* Filter icon */
+.filter-icon {
+    margin-right: 0.5rem;
+    color: #555;
+}
+
+/* Filter label */
+.filter-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #333;
+    margin-right: 0.75rem;
+    vertical-align: middle;
+}
+
+/* Filter tags container */
+.filter-tags-container {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+/* Custom Dropdown */
+.custom-dropdown {
+    position: relative;
+    margin-right: 1rem;
+}
+
+.custom-dropdown-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: #bee6f9;
+    border: 1px solid #bee6f9;
+    border-radius: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    color: #4a5568;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.custom-dropdown-button:hover {
+    background-color: #bee6f9;
+    border-color: #bee6f9;
+}
+
+.custom-dropdown-button .button-icon {
+    color: #4a5568;
+}
+
+.custom-dropdown-button .button-text {
+    color: #4a5568;
+}
+
+.custom-dropdown-button .button-divider {
+    width: 1px;
+    height: 1.25rem;
+    background-color: #4a5568;
+    opacity: 0.3;
+}
+
+.custom-dropdown-button .chevron-icon {
+    color: #4a5568;
+}
+
+.custom-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 0.25rem;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.25rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    min-width: 12rem;
+    z-index: 1000;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    font-size: 0.875rem;
+    color: #374151;
+}
+
+.dropdown-item:hover {
+    background-color: #f3f4f6;
+}
+
+.dropdown-item:first-child {
+    border-top-left-radius: 0.25rem;
+    border-top-right-radius: 0.25rem;
+}
+
+.dropdown-item:last-child {
+    border-bottom-left-radius: 0.25rem;
+    border-bottom-right-radius: 0.25rem;
+}
+
+.dropdown-item span {
+    color: #374151;
+}
+
+/* Modal styles */
+.slds-modal__container {
+    max-width: 50rem;
+}
+
+.slds-modal_large .slds-modal__container {
+    max-width: 70rem;
+}

@@ -15,6 +15,7 @@ const PAGE_SIZE = 5;
 
 export default class ActivityTimeline extends LightningElement {
     @api recordId;
+    @api objectApiName;
     @track groupedActivities = [];
     @track error;
     @track searchTerm = '';
@@ -24,6 +25,16 @@ export default class ActivityTimeline extends LightningElement {
     isLoading = false;
     isRefreshing = false; // Flag to prevent multiple rapid refreshes
     lastRefreshTime = 0; // Track last refresh time
+    
+    // Modal flags
+    @track showTaskModal = false;
+    @track showEventModal = false;
+    @track showCallModal = false;
+    @track showEmailModal = false;
+    @track showNoteModal = false;
+    
+    // Dropdown flag
+    @track showDropdown = false;
 
     connectedCallback() {
         this.loadActivities();
@@ -279,5 +290,52 @@ export default class ActivityTimeline extends LightningElement {
             });
             return { ...group, activities: updatedActivities };
         });
+    }
+
+    toggleDropdown() {
+        this.showDropdown = !this.showDropdown;
+    }
+
+    handleMenuSelect(event) {
+        const selectedValue = event.currentTarget.dataset.value;
+        this.showDropdown = false;
+        
+        switch(selectedValue) {
+            case 'task':
+                this.showTaskModal = true;
+                break;
+            case 'event':
+                this.showEventModal = true;
+                break;
+            case 'call':
+                this.showCallModal = true;
+                break;
+            case 'email':
+                this.showEmailModal = true;
+                break;
+            case 'note':
+                this.showNoteModal = true;
+                break;
+            default:
+                break;
+        }
+    }
+
+    closeModal() {
+        this.showTaskModal = false;
+        this.showEventModal = false;
+        this.showCallModal = false;
+        this.showEmailModal = false;
+        this.showNoteModal = false;
+    }
+
+    handleTaskSuccess() {
+        this.closeModal();
+        this.loadActivities();
+    }
+
+    handleEventSuccess() {
+        this.closeModal();
+        this.loadActivities();
     }
 }

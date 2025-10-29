@@ -18,6 +18,7 @@ import { refreshApex } from '@salesforce/apex';
 export default class RI_Notes extends LightningElement {
     @api recordId;
     @api objectApiName;
+    @api modalMode = false; // When true, show only the form without the list
     @track notes = [];
     @track showAddForm = false;
     newNoteTitle = '';
@@ -97,6 +98,13 @@ export default class RI_Notes extends LightningElement {
     formats = ["font", "size", "bold", "italic", "underline", "list", "indent", "align", "link", "table", "color"];
 
     wiredRecentNotesResult;
+
+    connectedCallback() {
+        // In modal mode, automatically show the form
+        if (this.modalMode) {
+            this.showAddForm = true;
+        }
+    }
 
     @wire(getRecentNotes, { recordId: '$recordId' })
     wiredRecentNotes(result) {

@@ -5,19 +5,57 @@
             message="Loading activities..."
         ></c-loading-status>
         <div class="slds-p-around_medium">
-            <div class="slds-grid slds-gutters">
-                <div class="slds-col slds-size_1-of-3">
-                    <!-- Search Input -->
-                    <lightning-input
-                        type="search"
-                        value={searchTerm}
-                        label="Search Activities"
-                        onchange={handleSearch}
-                        class="slds-m-bottom_medium"
-                    ></lightning-input>
+            <!-- Search Bar -->
+            <div class="search-container slds-m-bottom_medium">
+                <lightning-input
+                    type="search"
+                    value={searchTerm}
+                    placeholder="Search activities..."
+                    variant="label-hidden"
+                    onchange={handleSearch}
+                    class="search-input"
+                ></lightning-input>
+            </div>
+
+            <!-- Add New Button and Filter Tags -->
+            <div class="slds-grid slds-gutters slds-m-bottom_medium slds-grid_vertical-align-center">
+                <div class="slds-col slds-no-flex">
+                    <div class="custom-dropdown">
+                        <button class="custom-dropdown-button" onclick={toggleDropdown}>
+                            <lightning-icon icon-name="utility:add" size="x-small" class="button-icon"></lightning-icon>
+                            <span class="button-text">Add New</span>
+                            <span class="button-divider"></span>
+                            <lightning-icon icon-name="utility:chevrondown" size="x-small" class="chevron-icon"></lightning-icon>
+                        </button>
+                        <template if:true={showDropdown}>
+                            <div class="custom-dropdown-menu">
+                                <div class="dropdown-item" data-value="task" onclick={handleMenuSelect}>
+                                    <lightning-icon icon-name="standard:task" size="small"></lightning-icon>
+                                    <span>Task</span>
+                                </div>
+                                <div class="dropdown-item" data-value="event" onclick={handleMenuSelect}>
+                                    <lightning-icon icon-name="standard:event" size="small"></lightning-icon>
+                                    <span>Event</span>
+                                </div>
+                                <div class="dropdown-item" data-value="call" onclick={handleMenuSelect}>
+                                    <lightning-icon icon-name="standard:call" size="small"></lightning-icon>
+                                    <span>Call</span>
+                                </div>
+                                <div class="dropdown-item" data-value="email" onclick={handleMenuSelect}>
+                                    <lightning-icon icon-name="standard:email" size="small"></lightning-icon>
+                                    <span>Email</span>
+                                </div>
+                                <div class="dropdown-item" data-value="note" onclick={handleMenuSelect}>
+                                    <lightning-icon icon-name="standard:note" size="small"></lightning-icon>
+                                    <span>Note</span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
                 </div>
-                <div class="slds-col slds-size_2-of-3 tag-filter-container slds-grid">
-                    <!-- Filter Tags -->
+                <div class="slds-col filter-tags-container">
+                    <lightning-icon icon-name="utility:filterList" size="x-small" class="filter-icon"></lightning-icon>
+                    <span class="filter-label">Filter:</span>
                     <span class="filter-tag task-tag" data-type="Tasks" onclick={filterByTags}>Tasks</span>
                     <span class="filter-tag event-tag" data-type="Events" onclick={filterByTags}>Events</span>
                     <span class="filter-tag call-tag" data-type="Calls" onclick={filterByTags}>Calls</span>
@@ -254,4 +292,122 @@
             </template>
         </div>
     </lightning-card>
+
+    <!-- Modal for Task -->
+    <template if:true={showTaskModal}>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-01" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" onclick={closeModal}>
+                    <lightning-icon icon-name="utility:close" alternative-text="Close" size="small"></lightning-icon>
+                    <span class="slds-assistive-text">Close</span>
+                </button>
+                <div class="slds-modal__header">
+                    <h1 id="modal-heading-01" class="slds-modal__title slds-hyphenate">Add Task</h1>
+                </div>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                    <lightning-record-edit-form object-api-name="Task" onsuccess={handleTaskSuccess} oncancel={closeModal}>
+                        <lightning-input-field field-name="Subject" required></lightning-input-field>
+                        <lightning-input-field field-name="ActivityDate"></lightning-input-field>
+                        <lightning-input-field field-name="Priority"></lightning-input-field>
+                        <lightning-input-field field-name="Status"></lightning-input-field>
+                        <lightning-input-field field-name="Type"></lightning-input-field>
+                        <lightning-input-field field-name="Description"></lightning-input-field>
+                        <input type="hidden" name="WhatId" value={recordId} />
+                        <div class="slds-m-top_medium">
+                            <lightning-button variant="neutral" label="Cancel" onclick={closeModal} class="slds-m-right_small"></lightning-button>
+                            <lightning-button variant="brand" type="submit" label="Save"></lightning-button>
+                        </div>
+                    </lightning-record-edit-form>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+    </template>
+
+    <!-- Modal for Event -->
+    <template if:true={showEventModal}>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-02" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" onclick={closeModal}>
+                    <lightning-icon icon-name="utility:close" alternative-text="Close" size="small"></lightning-icon>
+                    <span class="slds-assistive-text">Close</span>
+                </button>
+                <div class="slds-modal__header">
+                    <h1 id="modal-heading-02" class="slds-modal__title slds-hyphenate">Add Event</h1>
+                </div>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-2">
+                    <lightning-record-edit-form object-api-name="Event" onsuccess={handleEventSuccess} oncancel={closeModal}>
+                        <lightning-input-field field-name="Subject" required></lightning-input-field>
+                        <lightning-input-field field-name="StartDateTime"></lightning-input-field>
+                        <lightning-input-field field-name="EndDateTime"></lightning-input-field>
+                        <lightning-input-field field-name="Location"></lightning-input-field>
+                        <lightning-input-field field-name="Description"></lightning-input-field>
+                        <input type="hidden" name="WhatId" value={recordId} />
+                        <div class="slds-m-top_medium">
+                            <lightning-button variant="neutral" label="Cancel" onclick={closeModal} class="slds-m-right_small"></lightning-button>
+                            <lightning-button variant="brand" type="submit" label="Save"></lightning-button>
+                        </div>
+                    </lightning-record-edit-form>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+    </template>
+
+    <!-- Modal for Call -->
+    <template if:true={showCallModal}>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-03" class="slds-modal slds-fade-in-open slds-modal_large">
+            <div class="slds-modal__container">
+                <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" onclick={closeModal}>
+                    <lightning-icon icon-name="utility:close" alternative-text="Close" size="small"></lightning-icon>
+                    <span class="slds-assistive-text">Close</span>
+                </button>
+                <div class="slds-modal__header">
+                    <h1 id="modal-heading-03" class="slds-modal__title slds-hyphenate">Make a Call</h1>
+                </div>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-3">
+                    <c-ri_-call record-id={recordId} object-api-name={objectApiName} oncloseparentmodal={closeModal}></c-ri_-call>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+    </template>
+
+    <!-- Modal for Email -->
+    <template if:true={showEmailModal}>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-04" class="slds-modal slds-fade-in-open slds-modal_large">
+            <div class="slds-modal__container">
+                <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" onclick={closeModal}>
+                    <lightning-icon icon-name="utility:close" alternative-text="Close" size="small"></lightning-icon>
+                    <span class="slds-assistive-text">Close</span>
+                </button>
+                <div class="slds-modal__header">
+                    <h1 id="modal-heading-04" class="slds-modal__title slds-hyphenate">Compose Email</h1>
+                </div>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-4">
+                    <c-ri_-email record-id={recordId} object-api-name={objectApiName} oncloseparentmodal={closeModal}></c-ri_-email>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+    </template>
+
+    <!-- Modal for Note -->
+    <template if:true={showNoteModal}>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-05" class="slds-modal slds-fade-in-open slds-modal_large">
+            <div class="slds-modal__container">
+                <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" onclick={closeModal}>
+                    <lightning-icon icon-name="utility:close" alternative-text="Close" size="small"></lightning-icon>
+                    <span class="slds-assistive-text">Close</span>
+                </button>
+                <div class="slds-modal__header">
+                    <h1 id="modal-heading-05" class="slds-modal__title slds-hyphenate">Add Note</h1>
+                </div>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-5">
+                    <c-ri_-notes record-id={recordId} object-api-name={objectApiName} modal-mode oncloseparentmodal={closeModal}></c-ri_-notes>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+    </template>
 </template>
