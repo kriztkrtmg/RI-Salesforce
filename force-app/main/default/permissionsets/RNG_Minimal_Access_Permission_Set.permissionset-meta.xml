@@ -993,6 +993,18 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_DriverScheduleCreationHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_DriverScheduleService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_SubmissionService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_SmartProposalTokenService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1257,6 +1269,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_RiskLocationService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_SR_DriverController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1446,6 +1462,18 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_Vehicle</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_VehicleScheduleCreationHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_VehicleScheduleService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_VehicleAPIService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -11168,6 +11196,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Property_Section__c.VRNA__Parent_Schedule_Address_Info__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Schedule__c.Vehicle_Mileage__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -1,0 +1,254 @@
+<template>
+    <div class="slds-box slds-theme_shade">
+        <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+            <h3 class="slds-text-heading_small">Vehicle Details</h3>
+            <lightning-button
+                label={addVehicleButtonLabel}
+                variant="neutral"
+                onclick={addVehicle}
+                icon-name="utility:add"
+                size="small"
+            ></lightning-button>
+        </div>
+        
+        <template if:true={hasVehicles}>
+            <div class="vehicles-container">
+                <template for:each={vehiclesToDisplay} for:item="vehicle" for:index="index">
+                    <div key={vehicle.id} class="slds-box slds-m-bottom_small vehicle-item">
+                        <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+                            <h4 class="slds-text-heading_x-small">Vehicle {vehicle.displayNumber}</h4>
+                            <lightning-button
+                                label="Remove"
+                                variant="destructive-text"
+                                onclick={removeVehicle}
+                                data-id={vehicle.id}
+                                icon-name="utility:delete"
+                                size="small"
+                            ></lightning-button>
+                        </div>
+                        
+                        <div class="slds-grid slds-wrap slds-gutters">
+                            <!-- How do you want to add vehicle? -->
+                            <div class="slds-col slds-size_1-of-1">
+                                <lightning-combobox
+                                    name="vehicleEntryMethod"
+                                    label="How do you want to add vehicle?"
+                                    value={vehicle.vehicleEntryMethod}
+                                    placeholder="Select method"
+                                    options={vehicleEntryMethodOptions}
+                                    required
+                                    data-id={vehicle.id}
+                                    onchange={handleVehicleChange}
+                                    field-level-help="Choose how you want to identify the vehicle"
+                                    message-when-value-missing={vehicle.errors.vehicleEntryMethod}
+                                    variant={vehicle.vehicleEntryMethodVariant}
+                                ></lightning-combobox>
+                                <template if:true={vehicle.errors.vehicleEntryMethod}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {vehicle.errors.vehicleEntryMethod}
+                                    </div>
+                                </template>
+                            </div>
+                            
+                            <!-- Year/Make/Model/Body fields - shown when Year/Make/Model is selected -->
+                            <template if:true={vehicle.showYearMakeModelFields}>
+                                <!-- Year -->
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        name="year"
+                                        label="Year"
+                                        value={vehicle.year}
+                                        placeholder="Select Year"
+                                        options={vehicleYears}
+                                        required
+                                        data-id={vehicle.id}
+                                        onchange={handleVehicleChange}
+                                        field-level-help="Enter year: The model year of the vehicle."
+                                        message-when-value-missing={vehicle.errors.year}
+                                        variant={vehicle.yearVariant}
+                                    ></lightning-combobox>
+                                    <template if:true={vehicle.errors.year}>
+                                        <div class="slds-form-element__help slds-text-color_error">
+                                            {vehicle.errors.year}
+                                        </div>
+                                    </template>
+                                </div>
+                                
+                                <!-- Make -->
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        name="make"
+                                        label="Make"
+                                        value={vehicle.make}
+                                        placeholder="Select Make"
+                                        options={vehicleMakes}
+                                        required
+                                        data-id={vehicle.id}
+                                        onchange={handleVehicleChange}
+                                        field-level-help="Enter Make: The manufacturer of the vehicle (e.g. Ford, Chevy)."
+                                        message-when-value-missing={vehicle.errors.make}
+                                        variant={vehicle.makeVariant}
+                                    ></lightning-combobox>
+                                    <template if:true={vehicle.errors.make}>
+                                        <div class="slds-form-element__help slds-text-color_error">
+                                            {vehicle.errors.make}
+                                        </div>
+                                    </template>
+                                </div>
+                                
+                                <!-- Model -->
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        name="model"
+                                        label="Model"
+                                        value={vehicle.model}
+                                        placeholder="Select Model"
+                                        options={vehicleModels}
+                                        required
+                                        data-id={vehicle.id}
+                                        onchange={handleVehicleChange}
+                                        field-level-help="Enter Model: The manufacturer's model name for the vehicle."
+                                        message-when-value-missing={vehicle.errors.model}
+                                        variant={vehicle.modelVariant}
+                                    ></lightning-combobox>
+                                    <template if:true={vehicle.errors.model}>
+                                        <div class="slds-form-element__help slds-text-color_error">
+                                            {vehicle.errors.model}
+                                        </div>
+                                    </template>
+                                </div>
+                                
+                                <!-- Body -->
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        name="body"
+                                        label="Body"
+                                        value={vehicle.body}
+                                        placeholder="Select Body"
+                                        options={vehicleBodies}
+                                        required
+                                        data-id={vehicle.id}
+                                        onchange={handleVehicleChange}
+                                        field-level-help="Enter code: The body type of the vehicle."
+                                        message-when-value-missing={vehicle.errors.body}
+                                        variant={vehicle.bodyVariant}
+                                    ></lightning-combobox>
+                                    <template if:true={vehicle.errors.body}>
+                                        <div class="slds-form-element__help slds-text-color_error">
+                                            {vehicle.errors.body}
+                                        </div>
+                                    </template>
+                                </div>
+                                
+                                <!-- Optional VIN field for Year/Make/Model -->
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input
+                                        name="vin"
+                                        label="VIN"
+                                        value={vehicle.vin}
+                                        max-length="17"
+                                        data-id={vehicle.id}
+                                        onchange={handleVehicleChange}
+                                        field-level-help="Enter identifier: The vehicle identification number (VIN) or serial number assigned by the manufacturer."
+                                        message-when-value-missing={vehicle.errors.vin}
+                                        variant={vehicle.vinVariant}
+                                    ></lightning-input>
+                                    <template if:true={vehicle.errors.vin}>
+                                        <div class="slds-form-element__help slds-text-color_error">
+                                            {vehicle.errors.vin}
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            
+                            <!-- VIN field - shown when VIN is selected -->
+                            <template if:true={vehicle.showVinField}>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input
+                                        name="vin"
+                                        label="VIN"
+                                        value={vehicle.vin}
+                                        max-length="17"
+                                        required
+                                        data-id={vehicle.id}
+                                        onchange={handleVehicleChange}
+                                        field-level-help="Enter identifier: The vehicle identification number (VIN) or serial number assigned by the manufacturer."
+                                        message-when-value-missing={vehicle.errors.vin}
+                                        variant={vehicle.vinVariant}
+                                    ></lightning-input>
+                                    <template if:true={vehicle.errors.vin}>
+                                        <div class="slds-form-element__help slds-text-color_error">
+                                            {vehicle.errors.vin}
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <!-- Cost New -->
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input
+                                    name="costNew"
+                                    label="Cost New"
+                                    type="currency"
+                                    value={vehicle.costNew}
+                                    required
+                                    data-id={vehicle.id}
+                                    onchange={handleVehicleChange}
+                                    field-level-help="Enter amount: The original cost of the vehicle."
+                                    message-when-value-missing={vehicle.errors.costNew}
+                                    variant={vehicle.costNewVariant}
+                                ></lightning-input>
+                                <template if:true={vehicle.errors.costNew}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {vehicle.errors.costNew}
+                                    </div>
+                                </template>
+                            </div>
+                            
+                            <!-- Mileage -->
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input
+                                    name="mileage"
+                                    label="Mileage"
+                                    type="number"
+                                    value={vehicle.mileage}
+                                    required
+                                    data-id={vehicle.id}
+                                    onchange={handleVehicleChange}
+                                    field-level-help="Enter the current mileage on the vehicle"
+                                    message-when-value-missing={vehicle.errors.mileage}
+                                    variant={vehicle.mileageVariant}
+                                ></lightning-input>
+                                <template if:true={vehicle.errors.mileage}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {vehicle.errors.mileage}
+                                    </div>
+                                </template>
+                            </div>
+                            
+                            
+                        </div>
+                        
+                        <!-- Save Button -->
+                        <div class="slds-m-top_medium slds-text-align_right">
+                            <lightning-button
+                                label="Save"
+                                variant="brand"
+                                onclick={saveVehicle}
+                                data-id={vehicle.id}
+                                class="save-vehicle-btn">
+                            </lightning-button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+        
+        <template if:false={hasVehicles}>
+            <div class="slds-text-align_center slds-p-around_medium">
+                <p class="slds-text-color_weak">No vehicles added yet.</p>
+                <p class="slds-text-color_weak slds-text-body_small">Click "Add Vehicle" to add vehicle details.</p>
+            </div>
+        </template>
+    </div>
+</template>
