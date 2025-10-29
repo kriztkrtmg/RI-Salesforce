@@ -65,10 +65,18 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         this.setupKeyboardShortcuts();
         this.setupDragAndDropRestrictions();
         
-        // Initialize editor state after component is rendered
+        // Initialize editor state and preview after component is rendered
         setTimeout(() => {
             this.updateEditorState();
+            this.updatePreview();
         }, 100);
+    }
+
+    renderedCallback() {
+        // Ensure preview is updated on render
+        if (this.emailContent) {
+            this.updatePreview();
+        }
     }
 
     disconnectedCallback() {
@@ -165,6 +173,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         this.protectMergeFields();
         // Clear validation error when user starts typing
         this.clearFieldErrorByDataId('email-content', 'email-content-error');
+        // Update preview in real-time
+        this.updatePreview();
     }
     
     protectMergeFields() {

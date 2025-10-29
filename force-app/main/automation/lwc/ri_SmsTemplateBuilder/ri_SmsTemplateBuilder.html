@@ -200,41 +200,10 @@
             <!-- Main Content Area -->
             <div class="slds-col slds-size_3-of-4">
                 <div class="sms-editor-container">
-                    <!-- Tabs -->
-                    <div class="slds-tabs_default">
-                        <ul class="slds-tabs_default__nav" role="tablist">
-                            <li class="slds-tabs_default__item" role="presentation" class:slds-is-active={isEditorTabActive}>
-                                <a
-                                    class="slds-tabs_default__link"
-                                    href="#"
-                                    role="tab"
-                                    tabindex="0"
-                                    aria-selected={isEditorTabActive}
-                                    aria-controls="tab-default-1"
-                                    id="tab-default-1__item"
-                                    onclick={handleEditorTab}
-                                >
-                                    <lightning-icon icon-name="utility:edit" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                    Editor
-                                </a>
-                            </li>
-                            <li class="slds-tabs_default__item" role="presentation" class:slds-is-active={isPreviewTabActive}>
-                                <a
-                                    class="slds-tabs_default__link"
-                                    href="#"
-                                    role="tab"
-                                    tabindex="-1"
-                                    aria-selected={isPreviewTabActive}
-                                    aria-controls="tab-default-2"
-                                    id="tab-default-2__item"
-                                    onclick={handlePreviewTab}
-                                >
-                                    <lightning-icon icon-name="utility:preview" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                    Preview
-                                </a>
-                            </li>
-                        </ul>
-                        <div id="tab-default-1" class="slds-tabs_default__content" class:slds-show={isEditorTabActive} class:slds-hide={isPreviewTabActive} role="tabpanel" aria-labelledby="tab-default-1__item">
+                    <!-- Split View: Editor and Preview -->
+                    <div class="split-view-container">
+                        <!-- Editor Section -->
+                        <div class="editor-section">
                             <!-- SMS Content Area -->
                             <div class="sms-content-area" data-id="sms-content-field">
                                 <div
@@ -260,14 +229,18 @@
                                 </template>
                             </div>
                         </div>
-                        <div id="tab-default-2" class="slds-tabs_default__content" class:slds-show={isPreviewTabActive} class:slds-hide={isEditorTabActive} role="tabpanel" aria-labelledby="tab-default-2__item">
-                            <!-- SMS Preview -->
+                        
+                        <!-- Preview Section -->
+                        <div class="preview-section">
+                            <div class="preview-header">
+                                <h3 class="slds-text-heading_small">
+                                    <lightning-icon icon-name="utility:preview" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                    Live Preview
+                                </h3>
+                            </div>
                             <div class="sms-preview-simple">
-                                <div class="slds-box slds-theme_shade slds-m-around_medium">
-                                    <h3 class="slds-text-heading_small slds-m-bottom_small">Preview</h3>
-                                    <div class="preview-content">
-                                        {previewSmsContent}
-                                    </div>
+                                <div class="sms-bubble">
+                                    {previewSmsContent}
                                 </div>
                             </div>
                         </div>

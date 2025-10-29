@@ -217,41 +217,10 @@
             <!-- Main Content Area -->
             <div class="slds-col slds-size_3-of-4">
                 <div class="email-editor-container">
-                    <!-- Tabs -->
-                    <div class="slds-tabs_default">
-                        <ul class="slds-tabs_default__nav" role="tablist">
-                            <li class="slds-tabs_default__item" role="presentation" class:slds-is-active={isEditorTabActive}>
-                                <a
-                                    class="slds-tabs_default__link"
-                                    href="#"
-                                    role="tab"
-                                    tabindex="0"
-                                    aria-selected={isEditorTabActive}
-                                    aria-controls="tab-default-1"
-                                    id="tab-default-1__item"
-                                    onclick={handleEditorTab}
-                                >
-                                    <lightning-icon icon-name="utility:edit" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                    Editor
-                                </a>
-                            </li>
-                            <li class="slds-tabs_default__item" role="presentation" class:slds-is-active={isPreviewTabActive}>
-                                <a
-                                    class="slds-tabs_default__link"
-                                    href="#"
-                                    role="tab"
-                                    tabindex="-1"
-                                    aria-selected={isPreviewTabActive}
-                                    aria-controls="tab-default-2"
-                                    id="tab-default-2__item"
-                                    onclick={handlePreviewTab}
-                                >
-                                    <lightning-icon icon-name="utility:preview" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                    Preview
-                                </a>
-                            </li>
-                        </ul>
-                        <div id="tab-default-1" class="slds-tabs_default__content" class:slds-show={isEditorTabActive} class:slds-hide={isPreviewTabActive} role="tabpanel" aria-labelledby="tab-default-1__item">
+                    <!-- Split View: Editor and Preview -->
+                    <div class="split-view-container">
+                        <!-- Editor Section -->
+                        <div class="editor-section">
                             <!-- Rich Text Editor Toolbar -->
                             <div class="rich-text-toolbar">
                                 <div class="slds-button-group" role="group">
