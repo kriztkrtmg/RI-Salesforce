@@ -32,13 +32,24 @@ export default class RI_BasicInfoSection extends LightningElement {
         
         // Scroll into view when expanding
         if (this.isExpanded) {
-            setTimeout(() => {
-                const section = this.template.querySelector('.modal-section-box');
-                if (section) {
-                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            }, 150);
+            this.scrollToSection();
         }
+    }
+
+    // Public method to expand and scroll to this section
+    @api
+    expandAndScroll() {
+        this.isExpanded = true;
+        this.scrollToSection();
+    }
+
+    scrollToSection() {
+        setTimeout(() => {
+            const section = this.template.querySelector('.modal-section-box');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 150);
     }
     
     handleAutomationNameChange(event) {

@@ -1934,9 +1934,39 @@ export default class RI_AddAutomationModal extends LightningElement {
             const errorTitle = 'Validation Errors';
             const errorMessage = 'Please fix the following issues:\n' + errorMessages.join('\n');
             this.showToast(errorTitle, errorMessage, 'error');
+            
+            // Expand and scroll to sections with errors
+            this.expandErrorSections();
         }
 
         return hasErrors;
+    }
+
+    // Expand and scroll to the first section that has errors
+    expandErrorSections() {
+        setTimeout(() => {
+            // Check which section has the first error and expand it
+            let firstErrorSection = null;
+
+            // Check Basic Info Section (lifecycleStage, executionTime)
+            if (this.fieldErrors.lifecycleStage || this.fieldErrors.executionTime) {
+                firstErrorSection = this.template.querySelector('c-ri-_-basic-info-section');
+                if (firstErrorSection && firstErrorSection.expandAndScroll) {
+                    firstErrorSection.expandAndScroll();
+                }
+                return; // Exit after handling first section
+            }
+
+            // Check Communication Types Section (communicationTypes, emailTemplate, smsTemplate, taskSubject)
+            if (this.fieldErrors.communicationTypes || this.fieldErrors.emailTemplate || 
+                this.fieldErrors.smsTemplate || this.fieldErrors.taskSubject) {
+                firstErrorSection = this.template.querySelector('c-ri-_-communication-types-section');
+                if (firstErrorSection && firstErrorSection.expandAndScroll) {
+                    firstErrorSection.expandAndScroll();
+                }
+                return; // Exit after handling first section
+            }
+        }, 100);
     }
 
     // Auto-generate automation name (only if not manually provided)
