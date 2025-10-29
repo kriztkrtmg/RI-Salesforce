@@ -16,6 +16,40 @@ public with sharing class RI_CommAutomationDataBuilder {
         Set<Id> accountManagerIds = new Set<Id>();
         Set<Id> accountIds = new Set<Id>();
         Set<Id> csrIds = new Set<Id>();
+        Set<Id> emailTemplateIds = new Set<Id>();
+        Set<Id> smsTemplateIds = new Set<Id>();
+
+        // Collect email template IDs from automation
+        Logger.info('Collecting email template IDs from automation');
+        if (
+            automation.Email_Automations__r != null &&
+            !automation.Email_Automations__r.isEmpty() &&
+            automation.Email_Automations__r[0].Email_Template__c != null
+        ) {
+            Logger.info('Found ' + automation.Email_Automations__r.size() + ' email automations');
+            emailTemplateIds.add(automation.Email_Automations__r[0].Email_Template__c);
+            Logger.info('Added email template ID: ' + automation.Email_Automations__r[0].Email_Template__c);
+        } else {
+            Logger.info('No email automations found in automation');
+        }
+
+        Logger.info('Total email template IDs collected: ' + emailTemplateIds.size() + ' - ' + emailTemplateIds);
+
+        // Collect SMS template IDs from automation
+        Logger.info('Collecting SMS template IDs from automation');
+        if (
+            automation.SMS_Automations__r != null &&
+            !automation.SMS_Automations__r.isEmpty() &&
+            automation.SMS_Automations__r[0].SMS_Template__c != null
+        ) {
+            Logger.info('Found ' + automation.SMS_Automations__r.size() + ' SMS automations');
+            smsTemplateIds.add(automation.SMS_Automations__r[0].SMS_Template__c);
+            Logger.info('Added SMS template ID: ' + automation.SMS_Automations__r[0].SMS_Template__c);
+        } else {
+            Logger.info('No SMS automations found in automation');
+        }
+
+        Logger.info('Total SMS template IDs collected: ' + smsTemplateIds.size() + ' - ' + smsTemplateIds);
 
         for (sObject targetRecord : scope) {
             switch on automation.Target_Object__c {
@@ -28,7 +62,7 @@ public with sharing class RI_CommAutomationDataBuilder {
             }
         }
 
-        return new BulkDataIds(producerIds, accountManagerIds, accountIds, csrIds);
+        return new BulkDataIds(producerIds, accountManagerIds, accountIds, csrIds, emailTemplateIds, smsTemplateIds);
     }
 
     /**
@@ -75,19 +109,15 @@ public with sharing class RI_CommAutomationDataBuilder {
         Set<Id> accountIds,
         Set<Id> csrIds
     ) {
-        if (targetRecord.getSObjects('VRNA__Policies__r') != null) {
-            for (sObject policy : targetRecord.getSObjects('VRNA__Policies__r')) {
-                if (policy.get('VRNA__Primary_Producer__c') != null) {
-                    producerIds.add((Id) policy.get('VRNA__Primary_Producer__c'));
-                }
-                if (policy.get('VRNA__Account_Manager__c') != null) {
-                    accountManagerIds.add((Id) policy.get('VRNA__Account_Manager__c'));
-                }
-                if (policy.get('Customer_Service_Representative__c') != null) {
-                    csrIds.add((Id) policy.get('Customer_Service_Representative__c'));
-                }
-            }
+        // For Account records, collect IDs directly from Account fields
+        if (targetRecord.get('VRNA__Primary_Producer__c') != null) {
+            producerIds.add((Id) targetRecord.get('VRNA__Primary_Producer__c'));
         }
+        if (targetRecord.get('VRNA__Account_Manager__c') != null) {
+            accountManagerIds.add((Id) targetRecord.get('VRNA__Account_Manager__c'));
+        }
+        // Note: Account records don't have CSR field
+
         accountIds.add(targetRecord.Id);
     }
 
@@ -108,67 +138,9 @@ public with sharing class RI_CommAutomationDataBuilder {
             WHERE Address = 'donotreply@renegadeinsurance.com' AND IsVerified = TRUE
         ];
 
-        if (!orgWideEmails.isEmpty()) {
-            orgWideEmailMap.put('donotreply@renegadeinsurance.com', orgWideEmails[0].Id);
-        }
+        orgWideEmailMap.put('donotreply@renegadeinsurance.com', orgWideEmails[0].Id);
+
         return orgWideEmailMap;
-    }
-
-    /**
-     * @description Builds producer user map
-     * @param producerIds Set of producer user IDs
-     * @return Map<Id, User> Map of producer user IDs to User records
-     */
-    public static Map<Id, User> buildProducerUserMap(Set<Id> producerIds) {
-        if (producerIds.isEmpty() || !Schema.sObjectType.User.isAccessible()) {
-            return new Map<Id, User>();
-        }
-
-        return new Map<Id, User>(
-            [
-                SELECT Id, Email
-                FROM User
-                WHERE Id IN :producerIds AND Email != NULL
-            ]
-        );
-    }
-
-    /**
-     * @description Builds account manager user map
-     * @param accountManagerIds Set of account manager user IDs
-     * @return Map<Id, User> Map of account manager user IDs to User records
-     */
-    public static Map<Id, User> buildAccountManagerUserMap(Set<Id> accountManagerIds) {
-        if (accountManagerIds.isEmpty() || !Schema.sObjectType.User.isAccessible()) {
-            return new Map<Id, User>();
-        }
-
-        return new Map<Id, User>(
-            [
-                SELECT Id, Email
-                FROM User
-                WHERE Id IN :accountManagerIds AND Email != NULL
-            ]
-        );
-    }
-
-    /**
-     * @description Builds CSR user map
-     * @param csrIds Set of CSR user IDs
-     * @return Map<Id, User> Map of CSR user IDs to User records
-     */
-    public static Map<Id, User> buildCSRUserMap(Set<Id> csrIds) {
-        if (csrIds.isEmpty() || !Schema.sObjectType.User.isAccessible()) {
-            return new Map<Id, User>();
-        }
-
-        return new Map<Id, User>(
-            [
-                SELECT Id, Email
-                FROM User
-                WHERE Id IN :csrIds AND Email != NULL
-            ]
-        );
     }
 
     /**
@@ -183,12 +155,19 @@ public with sharing class RI_CommAutomationDataBuilder {
             return accountContactsMap;
         }
 
-        List<Contact> allContacts = [
-            SELECT Id, AccountId, Email
-            FROM Contact
-            WHERE AccountId IN :accountIds AND Email != NULL
-            ORDER BY AccountId, CreatedDate ASC
-        ];
+        String fieldList = buildDynamicFieldList('Contact');
+        // Ensure AccountId is always included for the query logic
+        if (!fieldList.contains('AccountId')) {
+            fieldList += ', AccountId';
+        }
+        String query =
+            'SELECT ' +
+            String.escapeSingleQuotes(fieldList) +
+            ' FROM Contact WHERE AccountId IN :accountIds ORDER BY AccountId, CreatedDate ASC';
+
+        Logger.info('buildAccountContactsMap: Executing query: ' + query);
+
+        List<Contact> allContacts = Database.query(query);
 
         for (Contact contact : allContacts) {
             if (!accountContactsMap.containsKey(contact.AccountId)) {
@@ -198,6 +177,98 @@ public with sharing class RI_CommAutomationDataBuilder {
         }
 
         return accountContactsMap;
+    }
+
+    /**
+     * @description Builds email template map
+     * @param emailTemplateIds Set of email template IDs
+     * @return Map<Id, EmailTemplate> Map of email template IDs to EmailTemplate records
+     */
+    public static Map<Id, EmailTemplate> buildEmailTemplateMap(Set<Id> emailTemplateIds) {
+        Map<Id, EmailTemplate> emailTemplateMap = new Map<Id, EmailTemplate>();
+
+        Logger.info(
+            'Building email template map for ' + emailTemplateIds.size() + ' template IDs: ' + emailTemplateIds
+        );
+
+        if (emailTemplateIds.isEmpty() || !Schema.sObjectType.EmailTemplate.isAccessible()) {
+            Logger.info('Email template IDs is empty or not accessible, returning empty map');
+            return emailTemplateMap;
+        }
+
+        List<EmailTemplate> emailTemplates = [
+            SELECT Id, Subject, HtmlValue, Body, Name, Markup, TemplateType
+            FROM EmailTemplate
+            WHERE Id IN :emailTemplateIds
+            WITH SECURITY_ENFORCED
+        ];
+
+        emailTemplateMap = new Map<Id, EmailTemplate>(emailTemplates);
+        Logger.info('Created email template map with ' + emailTemplateMap.size() + ' templates');
+
+        return emailTemplateMap;
+    }
+
+    /**
+     * @description Builds SMS template map from collected IDs
+     * @param smsTemplateIds Set of SMS template IDs
+     * @return Map<Id, SMS_Template__c> Map of SMS templates by ID
+     */
+    public static Map<Id, SMS_Template__c> buildSMSTemplateMap(Set<Id> smsTemplateIds) {
+        Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
+
+        if (smsTemplateIds == null || smsTemplateIds.isEmpty()) {
+            Logger.info('No SMS template IDs to query');
+            return smsTemplateMap;
+        }
+
+        if (!Schema.sObjectType.SMS_Template__c.isAccessible()) {
+            Logger.error('User does not have access to SMS_Template__c');
+            return smsTemplateMap;
+        }
+
+        Logger.info('Querying ' + smsTemplateIds.size() + ' SMS templates');
+
+        try {
+            smsTemplateMap = new Map<Id, SMS_Template__c>(
+                [
+                    SELECT Id, Name, Body__c, IsActive__c, Category__c
+                    FROM SMS_Template__c
+                    WHERE Id IN :smsTemplateIds
+                    WITH USER_MODE
+                ]
+            );
+
+            Logger.info('Created SMS template map with ' + smsTemplateMap.size() + ' templates');
+        } catch (Exception e) {
+            Logger.error('Error querying SMS templates: ' + e.getMessage());
+        }
+
+        return smsTemplateMap;
+    }
+
+    /**
+     * @description Builds recipient records map for email automations
+     * @param scope The list of target records
+     * @param automation The automation configuration
+     * @param accountContactsMap Map of account IDs to their contacts
+     * @return Map<String, Object> Map containing recipientContact and recipientUser records
+     */
+    public static Map<String, Object> buildRecipientRecordsMap(
+        List<sObject> scope,
+        Communication_Automation__c automation,
+        Map<Id, List<Contact>> accountContactsMap
+    ) {
+        return RI_CommAutomationRecipientBuilder.buildRecipientRecordsMap(scope, automation, accountContactsMap);
+    }
+
+    /**
+     * @description Dynamically builds a comma-separated list of all accessible fields for an object
+     * @param objectName The API name of the object (e.g., 'User', 'Contact', 'VRNA__Policy__c')
+     * @return String Comma-separated list of field names
+     */
+    public static String buildDynamicFieldList(String objectName) {
+        return RI_CommAutomationFieldBuilder.buildDynamicFieldList(objectName);
     }
 
     /**
@@ -213,6 +284,10 @@ public with sharing class RI_CommAutomationDataBuilder {
         public Set<Id> accountIds;
         /** @description Set of CSR IDs */
         public Set<Id> csrIds;
+        /** @description Set of email template IDs */
+        public Set<Id> emailTemplateIds;
+        /** @description Set of SMS template IDs */
+        public Set<Id> smsTemplateIds;
 
         /**
          * @description Constructor for BulkDataIds
@@ -220,12 +295,24 @@ public with sharing class RI_CommAutomationDataBuilder {
          * @param accountManagerIds Set of account manager IDs
          * @param accountIds Set of account IDs
          * @param csrIds Set of CSR IDs
+         * @param emailTemplateIds Set of email template IDs
+         * @param smsTemplateIds Set of SMS template IDs
          */
-        public BulkDataIds(Set<Id> producerIds, Set<Id> accountManagerIds, Set<Id> accountIds, Set<Id> csrIds) {
+        @SuppressWarnings('PMD.ExcessiveParameterList')
+        public BulkDataIds(
+            Set<Id> producerIds,
+            Set<Id> accountManagerIds,
+            Set<Id> accountIds,
+            Set<Id> csrIds,
+            Set<Id> emailTemplateIds,
+            Set<Id> smsTemplateIds
+        ) {
             this.producerIds = producerIds;
             this.accountManagerIds = accountManagerIds;
             this.accountIds = accountIds;
             this.csrIds = csrIds;
+            this.emailTemplateIds = emailTemplateIds;
+            this.smsTemplateIds = smsTemplateIds;
         }
     }
 }

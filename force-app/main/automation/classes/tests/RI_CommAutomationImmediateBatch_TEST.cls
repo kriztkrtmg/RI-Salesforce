@@ -283,11 +283,29 @@ private class RI_CommAutomationImmediateBatch_TEST {
         Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id, Name, OwnerId FROM VRNA__Policy__c LIMIT 1];
 
-        // Ensure policy has an owner
+        // Create CSR user
+        Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        User csrUser = new User(
+            ProfileId = standardProfile.Id,
+            LastName = 'CSR',
+            Email = 'csr@example.com',
+            Username = 'csr@example.com' + System.currentTimeMillis(),
+            CompanyName = 'Test Company',
+            Title = 'Customer Service Representative',
+            Alias = 'csr',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US'
+        );
+        insert csrUser;
+
+        // Ensure policy has an owner and CSR
         if (policy.OwnerId == null) {
             policy.OwnerId = UserInfo.getUserId();
-            update policy;
         }
+        policy.Customer_Service_Representative__c = csrUser.Id;
+        update policy;
 
         // Create task automation
         Task_Automation__c taskAuto = new Task_Automation__c(
@@ -295,7 +313,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
             Task_Subject__c = 'Test Task',
             Task_Type__c = 'Call',
             Task_Priority__c = 'High',
-            Assignee_Type__c = 'Record Owner',
+            Assignee_Type__c = 'CSR',
             Task_Description__c = 'Test task description',
             Due_Date_Literal__c = 'TODAY',
             Dynamic_Days__c = 1
@@ -353,8 +371,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
         SMS_Automation__c smsAuto = new SMS_Automation__c(
             Communication_Automation__c = automation.Id,
             SMS_Template__c = smsTemplate.Id,
-            Recipient_Type__c = 'Primary Contact Mobile',
-            Phone_Field__c = 'Phone',
+            Recipient_Type__c = 'Contact Mobile',
             Custom_Message__c = 'Test SMS message'
         );
         insert smsAuto;
@@ -402,11 +419,29 @@ private class RI_CommAutomationImmediateBatch_TEST {
         Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id, Name, OwnerId FROM VRNA__Policy__c LIMIT 1];
 
-        // Ensure policy has an owner
+        // Create CSR user
+        Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        User csrUser = new User(
+            ProfileId = standardProfile.Id,
+            LastName = 'CSR',
+            Email = 'csr@example.com',
+            Username = 'csr@example.com' + System.currentTimeMillis(),
+            CompanyName = 'Test Company',
+            Title = 'Customer Service Representative',
+            Alias = 'csr',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US'
+        );
+        insert csrUser;
+
+        // Ensure policy has an owner and CSR
         if (policy.OwnerId == null) {
             policy.OwnerId = UserInfo.getUserId();
-            update policy;
         }
+        policy.Customer_Service_Representative__c = csrUser.Id;
+        update policy;
 
         // Create task automation
         Task_Automation__c taskAuto = new Task_Automation__c(
@@ -414,7 +449,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
             Task_Subject__c = 'Test Task',
             Task_Type__c = 'Call',
             Task_Priority__c = 'High',
-            Assignee_Type__c = 'Record Owner',
+            Assignee_Type__c = 'CSR',
             Task_Description__c = 'Test task description'
         );
         insert taskAuto;
@@ -426,8 +461,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
         SMS_Automation__c smsAuto = new SMS_Automation__c(
             Communication_Automation__c = automation.Id,
             SMS_Template__c = smsTemplate.Id,
-            Recipient_Type__c = 'Primary Contact Mobile',
-            Phone_Field__c = 'Phone',
+            Recipient_Type__c = 'Contact Mobile',
             Custom_Message__c = 'Test SMS message'
         );
         insert smsAuto;

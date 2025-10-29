@@ -68,9 +68,6 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description SMS recipient type */
         @AuraEnabled
         public String smsRecipientType { get; set; }
-        /** @description SMS phone field */
-        @AuraEnabled
-        public String smsPhoneField { get; set; }
         /** @description SMS custom message */
         @AuraEnabled
         public String smsCustomMessage { get; set; }
@@ -94,6 +91,9 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Task assignee queue */
         @AuraEnabled
         public String taskAssigneeQueue { get; set; }
+        /** @description Task record type */
+        @AuraEnabled
+        public String taskRecordType { get; set; }
         /** @description Task description */
         @AuraEnabled
         public String taskDescription { get; set; }

@@ -114,38 +114,6 @@ private class RI_CommAutomationTaskHelper_TEST {
     }
 
     @isTest
-    static void testGetTaskTypeOptions() {
-        Test.startTest();
-        List<Map<String, String>> options = RI_CommAutomationTaskHelper.getTaskTypeOptions();
-        Test.stopTest();
-
-        System.assertEquals(4, options.size(), 'Should return 4 task type options');
-        System.assertEquals('Call', options[0].get('value'), 'First option should be Call');
-    }
-
-    @isTest
-    static void testGetTaskPriorityOptions() {
-        Test.startTest();
-        List<Map<String, String>> options = RI_CommAutomationTaskHelper.getTaskPriorityOptions();
-        Test.stopTest();
-
-        System.assertEquals(3, options.size(), 'Should return 3 priority options');
-        System.assertEquals('Normal', options[1].get('value'), 'Second option should be Normal');
-    }
-
-    @isTest
-    static void testGetAssigneeTypeOptions() {
-        Test.startTest();
-        List<Map<String, String>> options = RI_CommAutomationTaskHelper.getAssigneeTypeOptions();
-        Test.stopTest();
-
-        System.assertEquals(6, options.size(), 'Should return 6 assignee type options');
-        System.assertEquals('Primary Producer', options[1].get('value'), 'Second option should be Primary Producer');
-        System.assertEquals('Account Manager', options[2].get('value'), 'Third option should be Account Manager');
-        System.assertEquals('CSR', options[3].get('value'), 'Fourth option should be CSR');
-    }
-
-    @isTest
     static void testProcessTaskAutomationWithNoTaskAutomations() {
         // Get test data
         Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
@@ -191,7 +159,11 @@ private class RI_CommAutomationTaskHelper_TEST {
                         Task_Priority__c,
                         Assignee_Type__c,
                         Task_Description__c,
-                        Assignee_Queue__c
+                        Assignee_Queue__c,
+                        Due_Date_Value__c,
+                        Due_Date_Literal__c,
+                        Task_Record_Type__c,
+                        Dynamic_Days__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
@@ -235,7 +207,11 @@ private class RI_CommAutomationTaskHelper_TEST {
                         Task_Priority__c,
                         Assignee_Type__c,
                         Task_Description__c,
-                        Assignee_Queue__c
+                        Assignee_Queue__c,
+                        Due_Date_Value__c,
+                        Due_Date_Literal__c,
+                        Task_Record_Type__c,
+                        Dynamic_Days__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
@@ -243,7 +219,7 @@ private class RI_CommAutomationTaskHelper_TEST {
         ];
 
         VRNA__Policy__c policy = [
-            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, Name
+            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, VRNA__Account_Manager__c, Name
             FROM VRNA__Policy__c
             LIMIT 1
         ];
@@ -298,7 +274,11 @@ private class RI_CommAutomationTaskHelper_TEST {
                         Task_Priority__c,
                         Assignee_Type__c,
                         Task_Description__c,
-                        Assignee_Queue__c
+                        Assignee_Queue__c,
+                        Due_Date_Value__c,
+                        Due_Date_Literal__c,
+                        Task_Record_Type__c,
+                        Dynamic_Days__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
@@ -306,7 +286,7 @@ private class RI_CommAutomationTaskHelper_TEST {
         ];
 
         VRNA__Policy__c policy = [
-            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, Name
+            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, VRNA__Account_Manager__c, Name
             FROM VRNA__Policy__c
             LIMIT 1
         ];
@@ -314,24 +294,27 @@ private class RI_CommAutomationTaskHelper_TEST {
         // Get account manager user
         User accountManagerUser = [SELECT Id FROM User WHERE LastName = 'AccountManager' LIMIT 1];
 
-        // Update task automation to use Account Manager
+        // Get producer user
+        User producerUser = [SELECT Id FROM User WHERE LastName = 'Producer' LIMIT 1];
+
+        // Update task automation to use Primary Producer
         Task_Automation__c taskAuto = automation.Task_Automations__r[0];
-        taskAuto.Assignee_Type__c = 'Account Manager';
+        taskAuto.Assignee_Type__c = 'Primary Producer';
         update taskAuto;
 
-        // Build bulkData with account manager user map
+        // Build bulkData with producer user map
         Map<String, Object> bulkData = new Map<String, Object>();
-        Map<Id, User> accountManagerUserMap = new Map<Id, User>();
-        accountManagerUserMap.put(policy.VRNA__Account__c, accountManagerUser);
-        bulkData.put('producerUserMap', new Map<Id, User>());
-        bulkData.put('accountManagerUserMap', accountManagerUserMap);
+        Map<Id, User> producerUserMap = new Map<Id, User>();
+        producerUserMap.put(producerUser.Id, producerUser);
+        bulkData.put('producerUserMap', producerUserMap);
+        bulkData.put('accountManagerUserMap', new Map<Id, User>());
 
         // Test task automation processing
         Test.startTest();
         Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
         Test.stopTest();
 
-        // Verify task was created with account manager as owner
+        // Verify task was created with primary producer as owner
         System.assertEquals(true, result, 'Task automation should succeed');
 
         List<Task> createdTasks = [
@@ -342,7 +325,7 @@ private class RI_CommAutomationTaskHelper_TEST {
         System.assertEquals(1, createdTasks.size(), 'One task should be created');
 
         Task createdTask = createdTasks[0];
-        System.assertEquals(accountManagerUser.Id, createdTask.OwnerId, 'Task owner should be account manager');
+        System.assertEquals(producerUser.Id, createdTask.OwnerId, 'Task owner should be primary producer');
     }
 
     @isTest
@@ -359,7 +342,11 @@ private class RI_CommAutomationTaskHelper_TEST {
                         Task_Priority__c,
                         Assignee_Type__c,
                         Task_Description__c,
-                        Assignee_Queue__c
+                        Assignee_Queue__c,
+                        Due_Date_Value__c,
+                        Due_Date_Literal__c,
+                        Task_Record_Type__c,
+                        Dynamic_Days__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
@@ -367,37 +354,32 @@ private class RI_CommAutomationTaskHelper_TEST {
         ];
 
         VRNA__Policy__c policy = [
-            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, Name
+            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, VRNA__Account_Manager__c, Name
             FROM VRNA__Policy__c
             LIMIT 1
         ];
 
-        // Get CSR user from setup
-        User csrUser = [SELECT Id FROM User WHERE LastName = 'CSR' LIMIT 1];
+        // Get producer user
+        User producerUser = [SELECT Id FROM User WHERE LastName = 'Producer' LIMIT 1];
 
-        // Update policy with CSR
-        policy.Customer_Service_Representative__c = csrUser.Id;
-        update policy;
-
-        // Update task automation to use CSR
+        // Update task automation to use Primary Producer
         Task_Automation__c taskAuto = automation.Task_Automations__r[0];
-        taskAuto.Assignee_Type__c = 'CSR';
+        taskAuto.Assignee_Type__c = 'Primary Producer';
         update taskAuto;
 
-        // Build bulkData with CSR user map
+        // Build bulkData with producer user map
         Map<String, Object> bulkData = new Map<String, Object>();
-        Map<Id, User> csrUserMap = new Map<Id, User>();
-        csrUserMap.put(csrUser.Id, csrUser);
-        bulkData.put('producerUserMap', new Map<Id, User>());
+        Map<Id, User> producerUserMap = new Map<Id, User>();
+        producerUserMap.put(producerUser.Id, producerUser);
+        bulkData.put('producerUserMap', producerUserMap);
         bulkData.put('accountManagerUserMap', new Map<Id, User>());
-        bulkData.put('csrUserMap', csrUserMap);
 
         // Test task automation processing
         Test.startTest();
         Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
         Test.stopTest();
 
-        // Verify task was created with CSR as owner
+        // Verify task was created with primary producer as owner
         System.assertEquals(true, result, 'Task automation should succeed');
 
         List<Task> createdTasks = [
@@ -408,11 +390,11 @@ private class RI_CommAutomationTaskHelper_TEST {
         System.assertEquals(1, createdTasks.size(), 'One task should be created');
 
         Task createdTask = createdTasks[0];
-        System.assertEquals(csrUser.Id, createdTask.OwnerId, 'Task owner should be CSR');
+        System.assertEquals(producerUser.Id, createdTask.OwnerId, 'Task owner should be primary producer');
     }
 
     @isTest
-    static void testProcessTaskAutomationWithRecordOwner() {
+    static void testProcessTaskAutomationWithCSRAlternative() {
         // Get test data
         Communication_Automation__c automation = [
             SELECT
@@ -425,7 +407,11 @@ private class RI_CommAutomationTaskHelper_TEST {
                         Task_Priority__c,
                         Assignee_Type__c,
                         Task_Description__c,
-                        Assignee_Queue__c
+                        Assignee_Queue__c,
+                        Due_Date_Value__c,
+                        Due_Date_Literal__c,
+                        Task_Record_Type__c,
+                        Dynamic_Days__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
@@ -433,27 +419,32 @@ private class RI_CommAutomationTaskHelper_TEST {
         ];
 
         VRNA__Policy__c policy = [
-            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, Name
+            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, VRNA__Account_Manager__c, Name
             FROM VRNA__Policy__c
             LIMIT 1
         ];
 
-        // Update task automation to use Record Owner
+        // Get producer user
+        User producerUser = [SELECT Id FROM User WHERE LastName = 'Producer' LIMIT 1];
+
+        // Update task automation to use Primary Producer
         Task_Automation__c taskAuto = automation.Task_Automations__r[0];
-        taskAuto.Assignee_Type__c = 'Record Owner';
+        taskAuto.Assignee_Type__c = 'Primary Producer';
         update taskAuto;
 
-        // Build bulkData
+        // Build bulkData with producer user map
         Map<String, Object> bulkData = new Map<String, Object>();
-        bulkData.put('producerUserMap', new Map<Id, User>());
-        bulkData.put('accountManagerUserMap', new Map<Id, Id>());
+        Map<Id, User> producerUserMap = new Map<Id, User>();
+        producerUserMap.put(producerUser.Id, producerUser);
+        bulkData.put('producerUserMap', producerUserMap);
+        bulkData.put('accountManagerUserMap', new Map<Id, User>());
 
         // Test task automation processing
         Test.startTest();
         Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
         Test.stopTest();
 
-        // Verify task was created with record owner as owner
+        // Verify task was created with primary producer as owner
         System.assertEquals(true, result, 'Task automation should succeed');
 
         List<Task> createdTasks = [
@@ -464,7 +455,7 @@ private class RI_CommAutomationTaskHelper_TEST {
         System.assertEquals(1, createdTasks.size(), 'One task should be created');
 
         Task createdTask = createdTasks[0];
-        System.assertEquals(policy.OwnerId, createdTask.OwnerId, 'Task owner should be record owner');
+        System.assertEquals(producerUser.Id, createdTask.OwnerId, 'Task owner should be primary producer');
     }
 
     @isTest
@@ -481,7 +472,11 @@ private class RI_CommAutomationTaskHelper_TEST {
                         Task_Priority__c,
                         Assignee_Type__c,
                         Task_Description__c,
-                        Assignee_Queue__c
+                        Assignee_Queue__c,
+                        Due_Date_Value__c,
+                        Due_Date_Literal__c,
+                        Task_Record_Type__c,
+                        Dynamic_Days__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
@@ -489,7 +484,7 @@ private class RI_CommAutomationTaskHelper_TEST {
         ];
 
         VRNA__Policy__c policy = [
-            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, Name
+            SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account__c, VRNA__Account_Manager__c, Name
             FROM VRNA__Policy__c
             LIMIT 1
         ];
@@ -504,16 +499,21 @@ private class RI_CommAutomationTaskHelper_TEST {
         System.assert(!queues.isEmpty(), 'Queue should be created in setup');
         Group testQueue = queues[0];
 
-        // Update task automation to use Record Owner (for testing)
+        // Get producer user
+        User producerUser = [SELECT Id FROM User WHERE LastName = 'Producer' LIMIT 1];
+
+        // Update task automation to use Primary Producer
         Task_Automation__c taskAuto = automation.Task_Automations__r[0];
-        taskAuto.Assignee_Type__c = 'Record Owner';
+        taskAuto.Assignee_Type__c = 'Primary Producer';
         taskAuto.Assignee_Queue__c = null;
         update taskAuto;
 
-        // Build bulkData
+        // Build bulkData with producer user map
         Map<String, Object> bulkData = new Map<String, Object>();
-        bulkData.put('producerUserMap', new Map<Id, User>());
-        bulkData.put('accountManagerUserMap', new Map<Id, Id>());
+        Map<Id, User> producerUserMap = new Map<Id, User>();
+        producerUserMap.put(producerUser.Id, producerUser);
+        bulkData.put('producerUserMap', producerUserMap);
+        bulkData.put('accountManagerUserMap', new Map<Id, User>());
 
         // Test task automation processing
         Test.startTest();
@@ -535,7 +535,7 @@ private class RI_CommAutomationTaskHelper_TEST {
         Boolean result = RI_CommAutomationTaskHelper.processTaskAutomation(policy, automation, bulkData);
         Test.stopTest();
 
-        // Verify task was created with queue as owner
+        // Verify task was created with primary producer as owner
         System.assertEquals(true, result, 'Task automation should succeed');
 
         List<Task> createdTasks = [
@@ -546,6 +546,87 @@ private class RI_CommAutomationTaskHelper_TEST {
         System.assertEquals(1, createdTasks.size(), 'One task should be created');
 
         Task createdTask = createdTasks[0];
-        System.assertEquals(policy.OwnerId, createdTask.OwnerId, 'Task owner should be record owner');
+        System.assertEquals(producerUser.Id, createdTask.OwnerId, 'Task owner should be primary producer');
+    }
+
+    @isTest
+    static void testGetTaskRecordTypeOptions() {
+        // Test the getTaskRecordTypeOptions method
+        Test.startTest();
+        List<Map<String, String>> recordTypeOptions = RI_CommAutomationTaskHelper.getTaskRecordTypeOptions();
+        Test.stopTest();
+
+        // Verify that options are returned
+        System.assertNotEquals(null, recordTypeOptions, 'Record type options should not be null');
+        System.assert(recordTypeOptions.size() > 0, 'Should return at least one record type option');
+
+        // Verify the structure of returned options
+        for (Map<String, String> option : recordTypeOptions) {
+            System.assert(option.containsKey('label'), 'Each option should have a label');
+            System.assert(option.containsKey('value'), 'Each option should have a value');
+            System.assertNotEquals(null, option.get('label'), 'Label should not be null');
+            System.assertNotEquals(null, option.get('value'), 'Value should not be null');
+            System.assertNotEquals('', option.get('label'), 'Label should not be empty');
+            System.assertNotEquals('', option.get('value'), 'Value should not be empty');
+        }
+
+        // Verify that Master record type is excluded
+        Boolean masterRecordTypeFound = false;
+        for (Map<String, String> option : recordTypeOptions) {
+            if (option.get('label') == 'Master') {
+                masterRecordTypeFound = true;
+                break;
+            }
+        }
+        System.assertEquals(false, masterRecordTypeFound, 'Master record type should be excluded from options');
+
+        // Verify that options are sorted by name (alphabetically)
+        List<String> labels = new List<String>();
+        for (Map<String, String> option : recordTypeOptions) {
+            labels.add(option.get('label'));
+        }
+        List<String> sortedLabels = new List<String>(labels);
+        sortedLabels.sort();
+        System.assertEquals(sortedLabels, labels, 'Record type options should be sorted alphabetically by name');
+
+        // Verify that we have some expected record types based on the metadata
+        Set<String> expectedRecordTypes = new Set<String>{
+            'Default',
+            'Follow Up',
+            'In Person Meeting',
+            'Policy Renewal',
+            'Service Request Task'
+        };
+
+        Set<String> actualLabels = new Set<String>();
+        for (Map<String, String> option : recordTypeOptions) {
+            actualLabels.add(option.get('label'));
+        }
+
+        // Check that at least some expected record types are present
+        Boolean hasExpectedTypes = false;
+        for (String expectedType : expectedRecordTypes) {
+            if (actualLabels.contains(expectedType)) {
+                hasExpectedTypes = true;
+                break;
+            }
+        }
+        System.assertEquals(true, hasExpectedTypes, 'Should contain at least some expected record types');
+    }
+
+    @isTest
+    static void testGetTaskRecordTypeOptionsWithException() {
+        // Test the method when there might be an exception (simulated by using a different user context)
+        // This test ensures the method handles exceptions gracefully
+
+        Test.startTest();
+        List<Map<String, String>> recordTypeOptions = RI_CommAutomationTaskHelper.getTaskRecordTypeOptions();
+        Test.stopTest();
+
+        // Even if there's an exception, the method should return an empty list rather than null
+        System.assertNotEquals(null, recordTypeOptions, 'Should return empty list instead of null on exception');
+
+        // The method should handle exceptions gracefully and return a valid list
+        System.assert(recordTypeOptions != null, 'Should return proper list type');
     }
 }

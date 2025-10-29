@@ -55,7 +55,7 @@ public with sharing class RI_OnboardingSequenceHelper {
                     FROM Email_Automations__r
                 ),
                 (
-                    SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                    SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
                     FROM SMS_Automations__r
                 ),
                 (
@@ -66,7 +66,10 @@ public with sharing class RI_OnboardingSequenceHelper {
                         Task_Type__c,
                         Task_Priority__c,
                         Assignee_Type__c,
-                        Assignee_Queue__c
+                        Assignee_Queue__c,
+                        Due_Date_Value__c,
+                        Due_Date_Literal__c,
+                        Dynamic_Days__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
@@ -290,8 +293,11 @@ public with sharing class RI_OnboardingSequenceHelper {
             SMS_Automation__c smsAuto = automation.SMS_Automations__r[0];
             data.smsTemplateId = smsAuto.SMS_Template__c;
             data.smsTemplateName = RI_OnboardingSequenceUtils.getSMSTemplateName(smsAuto.SMS_Template__c);
+            data.smsTemplateBody = RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview(
+                smsAuto.SMS_Template__c,
+                record.Id
+            );
             data.smsRecipientType = smsAuto.Recipient_Type__c;
-            data.smsPhoneField = smsAuto.Phone_Field__c;
             data.smsCustomMessage = smsAuto.Custom_Message__c;
             data.hasSMS = true;
         } else {
@@ -307,6 +313,9 @@ public with sharing class RI_OnboardingSequenceHelper {
             data.taskPriority = taskAuto.Task_Priority__c;
             data.taskAssigneeType = taskAuto.Assignee_Type__c;
             data.taskAssigneeQueue = taskAuto.Assignee_Queue__c;
+            data.taskDueDateValue = taskAuto.Due_Date_Value__c;
+            data.taskDueDateLiteral = taskAuto.Due_Date_Literal__c;
+            data.taskDynamicDays = taskAuto.Dynamic_Days__c != null ? Integer.valueOf(taskAuto.Dynamic_Days__c) : null;
             data.hasTask = true;
         } else {
             data.hasTask = false;

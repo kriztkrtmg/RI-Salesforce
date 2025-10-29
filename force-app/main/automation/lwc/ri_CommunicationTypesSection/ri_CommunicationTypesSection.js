@@ -5,10 +5,11 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api enableSMS = false;
     @api enableTask = false;
     @api communicationTypesError = '';
+    @api targetObject;
     
     // Email configuration
     @api emailTemplateId = '';
-    @api emailSenderType = 'NoReply';
+    @api emailSenderType = 'DoNotReply';
     @api emailRecipientType = 'Primary Contact';
     @api emailContactField = '';
     @api emailTemplateError = '';
@@ -17,10 +18,11 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     
     // SMS configuration
     @api smsTemplate = '';
-    @api smsRecipientType = 'Primary Contact Mobile';
-    @api smsPhoneField = '';
+    @api smsRecipientType = 'Contact Mobile';
     @api smsCustomMessage = '';
     @api smsTemplateError = '';
+    @api isSmsTemplateSelected = false;
+    @track isSmsPreviewLoading = false;
     
     // Task configuration
     @api taskSubject = '';
@@ -28,6 +30,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api taskPriority = 'Normal';
     @api taskAssigneeType = 'Record Owner';
     @api taskAssigneeQueue = '';
+    @api taskRecordType = '';
     @api taskDescription = '';
     @api taskDueDateValue = '';
     @api taskDueDateLiteral = '';
@@ -36,16 +39,20 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     
     // Due date modal
     @track showDueDateModal = false;
+    @track isPreviewLoading = false;
     
     // Options for comboboxes
     @api emailTemplateOptions = [];
     @api emailSenderTypeOptions = [];
     @api emailRecipientTypeOptions = [];
+    @api smsTemplateOptions = [];
+
     @api smsRecipientTypeOptions = [];
     @api taskTypeOptions = [];
     @api taskPriorityOptions = [];
     @api taskAssigneeTypeOptions = [];
     @api taskAssigneeQueueOptions = [];
+    @api taskRecordTypeOptions = [];
     
     @track isExpanded = false;
     
@@ -67,6 +74,22 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     
     get taskButtonClass() {
         return this.enableTask ? 'communication-type-button active' : 'communication-type-button';
+    }
+
+    get previewButtonLabel() {
+        return this.isPreviewLoading ? 'Loading' : 'Preview';
+    }
+
+    get previewButtonIcon() {
+        return this.isPreviewLoading ? 'utility:spinner' : 'utility:preview';
+    }
+
+    get smsPreviewButtonLabel() {
+        return this.isSmsPreviewLoading ? 'Loading' : 'Preview';
+    }
+
+    get smsPreviewButtonIcon() {
+        return this.isSmsPreviewLoading ? 'utility:spinner' : 'utility:preview';
     }
 
     get showDynamicDays() {
@@ -148,6 +171,17 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             detail: { value: !this.enableSMS }
         }));
     }
+
+    handlePreviewSmsTemplate() {
+        this.isSmsPreviewLoading = true;
+        this.dispatchEvent(new CustomEvent('previewsmstemplate', {
+            detail: { isLoading: true }
+        }));
+    }
+
+    handleCreateSmsTemplate() {
+        this.dispatchEvent(new CustomEvent('createsmstemplate'));
+    }
     
     handleTaskToggle() {
         this.dispatchEvent(new CustomEvent('tasktoggle', {
@@ -190,11 +224,17 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             detail: { value: event.detail.value }
         }));
     }
-    
-    handleSMSPhoneFieldChange(event) {
-        this.dispatchEvent(new CustomEvent('smsphonefieldchange', {
-            detail: { value: event.detail.value }
+
+
+    handlePreviewSmsTemplate() {
+        this.isSmsPreviewLoading = true;
+        this.dispatchEvent(new CustomEvent('previewsmstemplate', {
+            detail: { isLoading: true }
         }));
+    }
+
+    handleCreateSmsTemplate() {
+        this.dispatchEvent(new CustomEvent('createsmstemplate'));
     }
     
     handleSMSCustomMessageChange(event) {
@@ -232,7 +272,12 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             detail: { value: event.detail.value }
         }));
     }
-    
+
+    handleTaskRecordTypeChange(event) {
+        this.dispatchEvent(new CustomEvent('taskrecordtypechange', {
+            detail: { value: event.detail.value }
+        }));
+    }
     
     handleTaskDescriptionChange(event) {
         this.dispatchEvent(new CustomEvent('taskdescriptionchange', {
@@ -293,6 +338,28 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     }
     
     handlePreviewTemplate() {
-        this.dispatchEvent(new CustomEvent('previewtemplate'));
+        this.isPreviewLoading = true;
+        this.dispatchEvent(new CustomEvent('previewtemplate', {
+            detail: { isLoading: true }
+        }));
+    }
+
+    @api
+    clearPreviewLoading() {
+        this.isPreviewLoading = false;
+    }
+
+    @api
+    clearSmsPreviewLoading() {
+        this.isSmsPreviewLoading = false;
+    }
+    
+    handleCreateTemplate() {
+        this.dispatchEvent(new CustomEvent('createtemplate', {
+            detail: {
+                recipientType: this.emailRecipientType,
+                targetObjectType: this.targetObject
+            }
+        }));
     }
 }

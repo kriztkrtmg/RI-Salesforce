@@ -1,0 +1,162 @@
+<template>
+    <!-- Automation Preview Modal -->
+    <template if:true={showModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open" onclick={handleBackdropClick}>
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button
+                        class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                        title="Close"
+                        onclick={handleClose}
+                    >
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 class="slds-text-heading_medium slds-hyphenate">Automation Preview: {automationName}</h2>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_medium">
+                    <!-- Email Preview Section -->
+                    <template if:true={hasEmail}>
+                        <div class="preview-section">
+                            <h3 class="slds-text-heading_small slds-m-bottom_medium">
+                                <lightning-icon icon-name="utility:email" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                Email Preview
+                            </h3>
+                            <template if:true={isLoading}>
+                                <div class="slds-text-align_center slds-p-around_medium">
+                                    <lightning-spinner alternative-text="Loading email preview..."></lightning-spinner>
+                                </div>
+                            </template>
+                            <template if:false={isLoading}>
+                                <div class="email-preview">
+                                    <div class="email-info-grid slds-m-bottom_medium">
+                                        <div class="email-info-item">
+                                            <strong>Recipient:</strong>
+                                            <span>{emailRecipientDisplay}</span>
+                                        </div>
+                                        <div class="email-info-item">
+                                            <strong>Sender:</strong>
+                                            <span>{emailSenderDisplay}</span>
+                                        </div>
+                                    </div>
+                                    <div class="email-subject">
+                                        <strong>Subject:</strong>
+                                        {previewEmailSubject}
+                                    </div>
+                                    <div class="email-body slds-m-top_medium">
+                                        <lightning-formatted-rich-text
+                                            value={previewEmailContent}
+                                        ></lightning-formatted-rich-text>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <!-- Task Overview Section -->
+                    <template if:true={hasTask}>
+                        <div class="preview-section slds-m-top_large">
+                            <h3 class="slds-text-heading_small slds-m-bottom_medium">
+                                <lightning-icon icon-name="utility:task" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                Task Overview
+                            </h3>
+                            <div class="task-preview">
+                                <div class="task-info-grid">
+                                    <div class="task-info-item">
+                                        <strong>Subject:</strong>
+                                        <span>{taskSubject}</span>
+                                    </div>
+                                    <div class="task-info-item">
+                                        <strong>Type:</strong>
+                                        <span>{taskType}</span>
+                                    </div>
+                                    <div class="task-info-item">
+                                        <strong>Priority:</strong>
+                                        <span>{taskPriority}</span>
+                                    </div>
+                                    <div class="task-info-item">
+                                        <strong>Assignee:</strong>
+                                        <span>{taskAssigneeType}</span>
+                                    </div>
+                                    <template if:true={taskAssigneeQueue}>
+                                        <div class="task-info-item">
+                                            <strong>Queue:</strong>
+                                            <span>{taskAssigneeQueue}</span>
+                                        </div>
+                                    </template>
+                                    <div class="task-info-item">
+                                        <strong>Due Date:</strong>
+                                        <span>{computedTaskDueDate}</span>
+                                    </div>
+                                </div>
+                                <template if:true={taskDescription}>
+                                    <div class="task-description slds-m-top_medium">
+                                        <strong>Description:</strong>
+                                        <div class="slds-m-top_x-small">{taskDescription}</div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- SMS Preview Section -->
+                    <template if:true={hasSMS}>
+                        <div class="preview-section slds-m-top_large">
+                            <h3 class="slds-text-heading_small slds-m-bottom_medium">
+                                <lightning-icon icon-name="utility:app_web_messaging" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                SMS Preview
+                            </h3>
+                            <div class="sms-preview">
+                                <div class="sms-info-grid">
+                                    <div class="sms-info-item">
+                                        <strong>Template:</strong>
+                                        <span>{smsTemplateName}</span>
+                                    </div>
+                                    <div class="sms-info-item">
+                                        <strong>Recipient:</strong>
+                                        <span>{smsRecipientType}</span>
+                                    </div>
+                                </div>
+                                <template if:true={smsTemplateBody}>
+                                    <div class="sms-message slds-m-top_medium">
+                                        <strong>Message:</strong>
+                                        <div class="slds-m-top_x-small">{smsTemplateBody}</div>
+                                    </div>
+                                </template>
+                                <template if:true={smsCustomMessage}>
+                                    <div class="sms-message slds-m-top_medium">
+                                        <strong>Custom Message:</strong>
+                                        <div class="slds-m-top_x-small">{smsCustomMessage}</div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- No automation types message -->
+                    <template if:false={hasEmail}>
+                        <template if:false={hasTask}>
+                            <template if:false={hasSMS}>
+                                <div class="slds-text-align_center slds-p-around_medium">
+                                    <p class="slds-text-body_regular slds-text-color_weak">
+                                        No email, task, or SMS configurations found for this automation.
+                                    </p>
+                                </div>
+                            </template>
+                        </template>
+                    </template>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        variant="neutral"
+                        label="Close"
+                        onclick={handleClose}
+                    ></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

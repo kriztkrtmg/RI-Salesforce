@@ -202,14 +202,15 @@ export default class Ri_Quick_Submission extends NavigationMixin(LightningElemen
     }
 
     handleDocumentsComplete(event) {
-        const { success, message, error, policy, account } = event.detail;
+        const { success, message, error, statusUpdate } = event.detail;
 
         if (success) {
-            if (policy) {
-                this.policy = policy;
-            }
-            if (account) {
-                this.account = account;
+            // Only update the status field, preserve all other fields including billing company
+            if (statusUpdate && this.policy) {
+                this.policy = {
+                    ...this.policy,
+                    VRNA__Status__c: statusUpdate.status
+                };
             }
 
             this.showToast("Success", message, "success");

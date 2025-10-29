@@ -18,6 +18,7 @@ import CHANGE_REQUEST_ENDORSEMENT_OBJECT from '@salesforce/schema/VRNA__Change_R
 // Import Apex methods
 import createRemarketingShell from '@salesforce/apex/RI_RemarketController.createRemarketingShell';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 
 const COLUMNS = [
     {
@@ -229,16 +230,19 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     get actionMap() {
         return {
             'Saved': [
-                { label: 'Explore Markets', eventName: 'exploremarket' }
+                { label: 'Explore Markets', eventName: 'exploremarket' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' }
             ],
             'Lost': [
-                { label: 'Explore Markets', eventName: 'exploremarket' }
+                { label: 'Explore Markets', eventName: 'exploremarket' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' }
             ],
             'In Progress': [
                 { label: 'Reinstate', eventName: 'reinstate' },
                 { label: 'Rewrite', eventName: 'rewrite' },
                 { label: 'Submit Rewrite', eventName: 'submitrewrite' },
                 { label: 'Explore Markets', eventName: 'exploremarket' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Not Started': [
@@ -246,6 +250,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
                 { label: 'Rewrite', eventName: 'rewrite' },
                 { label: 'Submit Rewrite', eventName: 'submitrewrite' },
                 { label: 'Explore Markets', eventName: 'exploremarket' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ]
         };
@@ -362,6 +367,9 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             case 'exploremarket':
                 this.handleExploreMarket(rowId);
                 break;
+            case 'sendportallink':
+                this.handleSendPortalLink(rowId);
+                break;
             case 'communication':
                 this.handleOpenCommunicationModal(rowId);
                 break;
@@ -466,11 +474,11 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         this.isExploreMarketsOpen = true;
     }
 
-    handleCloseExploreMarketsModal() {
+    handleCloseExploreMarketsModal(event) {
         this.isExploreMarketsOpen = false;
-
-        // Refresh the table data in case changes were made in the explore markets modal
-        this.refreshTable();
+        if (event && event.detail && event.detail.refresh) {
+            this.refreshTable();
+        }
     }
 
     handleOpenRewriteModal(rowId) {
@@ -534,6 +542,49 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     handleCloseCommunicationModal() {
         this.modals.communication = false;
+    }
+
+    async handleSendPortalLink(rowId) {
+        this.loading = true;
+        try {
+            // Call the Apex method to send portal link for the single policy
+            const result = await sendPortalLinks({ policyIds: [rowId] });            
+            // Show toast based on result
+            if (result.success) {
+                this.showToast(
+                    'Success',
+                    `Portal link sent successfully.`,
+                    'success'
+                );
+            } else {
+                this.showToast(
+                    'Error',
+                    result.policyResults[0].reason || 'Failed to send portal link',
+                    'error'
+                );
+            }
+            
+            // Log interaction
+            logInteraction({ 
+                actionName: 'Send Portal Link Button', 
+                apiPath: 'Cancellation_Pipeline', 
+                description: 'Send Portal Link button clicked on the cancellation pipeline table.', 
+                policyId: rowId 
+            });
+            
+            // Refresh the table to show updated data
+            this.refreshTable();
+            
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error sending portal link: ' + (error?.body?.message || error?.message || 'Unknown error'),
+                'error'
+            );
+            console.error('Error sending portal link:', error);
+        } finally {
+            this.loading = false;
+        }
     }
 
     refreshTable() {

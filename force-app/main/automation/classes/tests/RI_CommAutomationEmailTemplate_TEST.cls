@@ -120,4 +120,52 @@ private class RI_CommAutomationEmailTemplate_TEST {
         }
         System.assert(isOrdered, 'Found templates should be ordered alphabetically');
     }
+
+    @IsTest
+    static void testGetEmailTemplatesAllTemplates() {
+        // Get any existing email folder
+        List<Folder> existingFolders = [
+            SELECT Id
+            FROM Folder
+            WHERE Type = 'Email'
+            LIMIT 1
+        ];
+
+        if (!existingFolders.isEmpty()) {
+            // Create a template in an existing folder
+            EmailTemplate testTemplate = new EmailTemplate(
+                Name = 'Test Template',
+                DeveloperName = 'Test_Template',
+                Subject = 'Test Subject',
+                Body = 'Test Body',
+                TemplateType = 'text',
+                IsActive = true,
+                FolderId = existingFolders[0].Id
+            );
+            insert testTemplate;
+
+            Test.startTest();
+            List<Map<String, String>> result = RI_CommAutomationEmailTemplateHelper.getEmailTemplates();
+            Test.stopTest();
+
+            // Verify template is returned (since we're now returning all active templates)
+            Boolean foundTestTemplate = false;
+
+            for (Map<String, String> template : result) {
+                if (template.get('label') == 'Test Template') {
+                    foundTestTemplate = true;
+                    break;
+                }
+            }
+
+            Assert.isTrue(foundTestTemplate, 'Should find the test template');
+        } else {
+            // If no folders exist, just test that the method doesn't throw an exception
+            Test.startTest();
+            List<Map<String, String>> result = RI_CommAutomationEmailTemplateHelper.getEmailTemplates();
+            Test.stopTest();
+
+            Assert.isNotNull(result, 'Should return a list even if no templates exist');
+        }
+    }
 }

@@ -13,19 +13,14 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Account Phone</fullName>
+                <fullName>Contact Phone</fullName>
                 <default>false</default>
-                <label>Account Phone</label>
+                <label>Contact Phone</label>
             </value>
             <value>
-                <fullName>Primary Contact Mobile</fullName>
+                <fullName>Contact Mobile</fullName>
                 <default>true</default>
-                <label>Primary Contact Mobile</label>
-            </value>
-            <value>
-                <fullName>Custom Field</fullName>
-                <default>false</default>
-                <label>Custom Field</label>
+                <label>Contact Mobile</label>
             </value>
         </valueSetDefinition>
     </valueSet>

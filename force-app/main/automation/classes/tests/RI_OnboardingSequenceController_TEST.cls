@@ -8,44 +8,72 @@
 private class RI_OnboardingSequenceController_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test account
-        Account testAccount = RI_TestUtility.createAccount('Test Account');
-        insert testAccount;
+        // Create test user
+        User testUser = RI_TestUtility.createAdminUser();
+        System.runAs(testUser) {
+            // Create custom HTML email template for testing (setup object - must be first)
+            EmailTemplate customTemplate = new EmailTemplate(
+                DeveloperName = 'Test_Custom_Template_' + System.currentTimeMillis(),
+                Name = 'Test Custom Template',
+                TemplateType = 'custom',
+                FolderId = UserInfo.getUserId(),
+                Subject = 'Test Subject - {!VRNA__Policy__c.Name}',
+                HtmlValue = '<html><body>Hi {!VRNA__Policy__c.VRNA__Account__r.Name}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}, Account Type: {!Account.Type}</body></html>',
+                IsActive = true
+            );
+            insert customTemplate;
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
-        insert testPolicy;
+            // Create standard email template for testing (setup object - must be first)
+            EmailTemplate standardTemplate = new EmailTemplate(
+                DeveloperName = 'Test_Standard_Template_' + System.currentTimeMillis(),
+                Name = 'Test Standard Template',
+                TemplateType = 'text',
+                FolderId = UserInfo.getUserId(),
+                Subject = 'Standard Subject',
+                Body = 'Standard body text',
+                IsActive = true
+            );
+            insert standardTemplate;
 
-        // Create test contact
-        Contact testContact = new Contact(
-            FirstName = 'Test',
-            LastName = 'Contact',
-            AccountId = testAccount.Id,
-            Email = 'test@example.com'
-        );
-        insert testContact;
+            // Create test account
+            Account testAccount = RI_TestUtility.createAccount('Test Account');
+            insert testAccount;
 
-        // Create test automation
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
-        );
-        insert testAutomation;
+            // Create test policy
+            VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
+            insert testPolicy;
 
-        // Create email automation
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Email_Template__c = null,
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact',
-            Contact_Field__c = 'Email'
-        );
-        insert emailAuto;
+            // Create test contact
+            Contact testContact = new Contact(
+                FirstName = 'Test',
+                LastName = 'Contact',
+                AccountId = testAccount.Id,
+                Email = 'test@example.com'
+            );
+            insert testContact;
+
+            // Create test automation
+            Communication_Automation__c testAutomation = new Communication_Automation__c(
+                Name = 'Test Automation',
+                Target_Object__c = 'VRNA__Policy__c',
+                Where_Clause__c = 'Status__c = \'Active\'',
+                Lifecycle_Stage__c = 'Onboarding',
+                Schedule_Frequency__c = 'Daily',
+                Execution_Time__c = DateTime.now().addDays(1),
+                Is_Active__c = true
+            );
+            insert testAutomation;
+
+            // Create email automation
+            Email_Automation__c emailAuto = new Email_Automation__c(
+                Communication_Automation__c = testAutomation.Id,
+                Email_Template__c = null,
+                Sender_Type__c = 'DoNotReply',
+                Recipient_Type__c = 'Primary Contact',
+                Contact_Field__c = 'Email'
+            );
+            insert emailAuto;
+        }
     }
 
     @IsTest
@@ -193,7 +221,8 @@ private class RI_OnboardingSequenceController_TEST {
             RI_OnboardingSequenceController.getEmailTemplatePreview(
                 'invalid-template-id',
                 testPolicy.Id,
-                'Primary Contact'
+                'Primary Contact',
+                'DoNotReply'
             );
             System.assert(false, 'Should throw exception for invalid template ID');
         } catch (AuraHandledException e) {
@@ -210,7 +239,7 @@ private class RI_OnboardingSequenceController_TEST {
         Test.startTest();
 
         try {
-            RI_OnboardingSequenceController.getEmailTemplatePreview('', testPolicy.Id, 'Primary Contact');
+            RI_OnboardingSequenceController.getEmailTemplatePreview('', testPolicy.Id, 'Primary Contact', 'DoNotReply');
             System.assert(false, 'Should throw exception for blank template ID');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -224,7 +253,7 @@ private class RI_OnboardingSequenceController_TEST {
         Test.startTest();
 
         try {
-            RI_OnboardingSequenceController.getEmailTemplatePreview('template-id', '', 'Primary Contact');
+            RI_OnboardingSequenceController.getEmailTemplatePreview('template-id', '', 'Primary Contact', 'DoNotReply');
             System.assert(false, 'Should throw exception for blank record ID');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -238,7 +267,7 @@ private class RI_OnboardingSequenceController_TEST {
         Test.startTest();
 
         try {
-            RI_OnboardingSequenceController.getEmailTemplatePreview(null, null, null);
+            RI_OnboardingSequenceController.getEmailTemplatePreview(null, null, null, null);
             System.assert(false, 'Should throw exception for null parameters');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage() != null, 'Should contain error message');
@@ -577,5 +606,125 @@ private class RI_OnboardingSequenceController_TEST {
         }
 
         Test.stopTest();
+    }
+
+    @IsTest
+    static void testGetEmailTemplatePreviewWithCustomTemplateForPolicy() {
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        EmailTemplate customTemplate = [
+            SELECT Id
+            FROM EmailTemplate
+            WHERE DeveloperName LIKE 'Test_Custom_Template_%'
+            LIMIT 1
+        ];
+
+        Test.startTest();
+
+        RI_OnboardingSequenceController.EmailPreviewData result = RI_OnboardingSequenceController.getEmailTemplatePreview(
+            customTemplate.Id,
+            testPolicy.Id,
+            'Primary Contact',
+            'DoNotReply'
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return preview data');
+        System.assertNotEquals(null, result.subject, 'Should have subject');
+        System.assertNotEquals(null, result.body, 'Should have body');
+        // Verify merge fields were resolved (should not contain merge field syntax)
+        System.assert(
+            !result.body.contains('{!VRNA__Policy__c.VRNA__Account__r.Name}'),
+            'Should resolve Account name merge field'
+        );
+        System.assert(!result.subject.contains('{!VRNA__Policy__c.Name}'), 'Should resolve Policy name merge field');
+    }
+
+    @IsTest
+    static void testGetEmailTemplatePreviewWithCustomTemplateForAccount() {
+        Account testAccount = [SELECT Id, Type FROM Account LIMIT 1];
+
+        // Update account type to test the merge field
+        testAccount.Type = 'Customer';
+        update testAccount;
+
+        EmailTemplate customTemplate = [
+            SELECT Id
+            FROM EmailTemplate
+            WHERE DeveloperName LIKE 'Test_Custom_Template_%'
+            LIMIT 1
+        ];
+
+        Test.startTest();
+
+        RI_OnboardingSequenceController.EmailPreviewData result = RI_OnboardingSequenceController.getEmailTemplatePreview(
+            customTemplate.Id,
+            testAccount.Id,
+            'Primary Contact',
+            'DoNotReply'
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return preview data');
+        System.assertNotEquals(null, result.body, 'Should have body');
+        // Verify Account merge fields were resolved
+        System.assert(!result.body.contains('{!Account.Type}'), 'Should resolve Account Type merge field');
+        System.assert(result.body.contains('Customer'), 'Should contain the account type value');
+    }
+
+    @IsTest
+    static void testGetEmailTemplatePreviewWithStandardTemplate() {
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        EmailTemplate standardTemplate = [
+            SELECT Id
+            FROM EmailTemplate
+            WHERE DeveloperName LIKE 'Test_Standard_Template_%'
+            LIMIT 1
+        ];
+
+        Test.startTest();
+
+        RI_OnboardingSequenceController.EmailPreviewData result = RI_OnboardingSequenceController.getEmailTemplatePreview(
+            standardTemplate.Id,
+            testPolicy.Id,
+            'Primary Contact',
+            'DoNotReply'
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return preview data');
+        System.assertEquals('Standard Subject', result.subject, 'Should have standard subject');
+        System.assertNotEquals(null, result.body, 'Should have body');
+    }
+
+    @IsTest
+    static void testGetEmailTemplatePreviewWithCustomTemplateNoRecordId() {
+        EmailTemplate customTemplate = [
+            SELECT Id
+            FROM EmailTemplate
+            WHERE DeveloperName LIKE 'Test_Custom_Template_%'
+            LIMIT 1
+        ];
+
+        Test.startTest();
+
+        RI_OnboardingSequenceController.EmailPreviewData result = RI_OnboardingSequenceController.getEmailTemplatePreview(
+            customTemplate.Id,
+            null,
+            'Primary Contact',
+            'DoNotReply'
+        );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return preview data even without recordId');
+        System.assertNotEquals(null, result.body, 'Should have body');
+        // Without recordId, merge fields should remain unresolved
+        System.assert(
+            result.body.contains('{!VRNA__Policy__c.VRNA__Account__r.Name}'),
+            'Should keep merge field syntax when no recordId'
+        );
     }
 }

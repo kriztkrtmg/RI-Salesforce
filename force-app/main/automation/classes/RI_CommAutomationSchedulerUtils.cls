@@ -15,6 +15,18 @@ public with sharing class RI_CommAutomationSchedulerUtils {
                 return null;
             }
 
+            Logger.info(
+                'scheduleAutomation - Scheduling: ' +
+                    automation.Name +
+                    ' (ID: ' +
+                    automation.Id +
+                    ', Frequency: ' +
+                    automation.Schedule_Frequency__c +
+                    ', Execution Time: ' +
+                    automation.Execution_Time__c +
+                    ')'
+            );
+
             // Special handling for "Once" automations with past execution times
             if (automation.Schedule_Frequency__c == 'Once' && automation.Execution_Time__c <= DateTime.now()) {
                 return null;
@@ -27,13 +39,17 @@ public with sharing class RI_CommAutomationSchedulerUtils {
             String cronExpression = buildCronExpression(automation);
 
             if (String.isBlank(cronExpression) && automation.Schedule_Frequency__c == 'Once') {
+                Logger.error('scheduleAutomation - Could not generate cron expression for "Once" automation');
                 throw new AuraHandledException(
                     'Could not schedule "Once" automation. Please check the execution time.'
                 );
             }
 
-            return scheduleJobAndUpdateAutomation(automation, cronExpression);
+            String jobId = scheduleJobAndUpdateAutomation(automation, cronExpression);
+            return jobId;
         } catch (Exception e) {
+            Logger.error('scheduleAutomation - Exception: ' + e.getMessage() + ' | ' + e.getStackTraceString());
+            Logger.saveLog();
             return null;
         }
     }
@@ -78,32 +94,6 @@ public with sharing class RI_CommAutomationSchedulerUtils {
     }
 
     /**
-     * @description Force cleanup of all "Once" automation jobs that have been executed
-     * This method can be called to clean up any stuck jobs
-     */
-    public static void cleanupExecutedOnceAutomations() {
-        try {
-            if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
-                return;
-            }
-
-            // Get all "Once" automations that have been executed
-            List<Communication_Automation__c> executedOnceAutomations = [
-                SELECT Id, Name, Last_Execution_Time__c
-                FROM Communication_Automation__c
-                WHERE Schedule_Frequency__c = 'Once' AND Last_Execution_Time__c != NULL AND Is_Active__c = FALSE
-            ];
-
-            for (Communication_Automation__c automation : executedOnceAutomations) {
-                removeAutomationSchedule(automation.Id);
-            }
-        } catch (Exception e) {
-            Logger.error('Error cleaning up executed once automations: ' + e.getMessage());
-            Logger.saveLog();
-        }
-    }
-
-    /**
      * @description Builds a cron expression based on automation frequency and execution time
      * @param automation The automation configuration
      * @return String The cron expression
@@ -113,18 +103,18 @@ public with sharing class RI_CommAutomationSchedulerUtils {
             return null;
         }
 
-        Integer hour = automation.Execution_Time__c.hour();
-        Integer minute = automation.Execution_Time__c.minute();
+        Integer hour = automation.Next_Execution_Time__c.hour();
+        Integer minute = automation.Next_Execution_Time__c.minute();
 
         if (automation.Schedule_Frequency__c == 'Once') {
             // For "Once" frequency, we need to schedule it for the specific date and time
-            Integer year = automation.Execution_Time__c.year();
-            Integer month = automation.Execution_Time__c.month();
-            Integer day = automation.Execution_Time__c.day();
+            Integer year = automation.Next_Execution_Time__c.year();
+            Integer month = automation.Next_Execution_Time__c.month();
+            Integer day = automation.Next_Execution_Time__c.day();
 
             // Check if the execution time is in the future
             DateTime now = DateTime.now();
-            if (automation.Execution_Time__c <= now) {
+            if (automation.Next_Execution_Time__c <= now) {
                 return null;
             }
 
@@ -141,7 +131,7 @@ public with sharing class RI_CommAutomationSchedulerUtils {
             return cronExpression;
         } else if (automation.Schedule_Frequency__c == 'Monthly') {
             // Run once per month on the same day
-            Integer day = automation.Execution_Time__c.day();
+            Integer day = automation.Next_Execution_Time__c.day();
             String cronExpression = '0 ' + minute + ' ' + hour + ' ' + day + ' * ?';
             return cronExpression;
         } else if (automation.Schedule_Frequency__c == 'On Demand') {
@@ -162,21 +152,45 @@ public with sharing class RI_CommAutomationSchedulerUtils {
         Communication_Automation__c automation,
         String cronExpression
     ) {
-        // Schedule the job
-        String jobName = 'Communication Automation - ' + automation.Name + ' (' + automation.Id + ')';
+        Logger.info(
+            'scheduleJobAndUpdateAutomation - Job: ' +
+                automation.Name +
+                ' (ID: ' +
+                automation.Id +
+                ', Cron: ' +
+                cronExpression +
+                ', Frequency: ' +
+                automation.Schedule_Frequency__c +
+                ')'
+        );
 
-        String jobId = System.schedule(jobName, cronExpression, new RI_CommAutomationScheduler(automation.Id));
+        try {
+            // Schedule the job
+            String jobName = 'Communication Automation - ' + automation.Name + ' (' + automation.Id + ')';
+            String jobId = System.schedule(jobName, cronExpression, new RI_CommAutomationScheduler(automation.Id));
 
-        // Set the initial next execution time from the scheduled job
-        if (
-            automation.Schedule_Frequency__c != 'Once' && Schema.sObjectType.Communication_Automation__c.isUpdateable()
-        ) {
-            automation.Next_Execution_Time__c = RI_CommAutomationSchedulerHelper.getNextExecutionTimeFromJob(
-                automation.Id
+            // Set the initial next execution time from the scheduled job
+            if (
+                automation.Schedule_Frequency__c != 'Once' &&
+                Schema.sObjectType.Communication_Automation__c.isUpdateable()
+            ) {
+                DateTime nextExecution = RI_CommAutomationSchedulerHelper.getNextExecutionTimeFromJob(automation.Id);
+                automation.Next_Execution_Time__c = nextExecution;
+                update automation;
+            }
+
+            return jobId;
+        } catch (Exception e) {
+            Logger.error(
+                'scheduleJobAndUpdateAutomation - Exception: ' +
+                    e.getTypeName() +
+                    ' | ' +
+                    e.getMessage() +
+                    ' | ' +
+                    e.getStackTraceString()
             );
-            update automation;
+            Logger.saveLog();
+            throw e;
         }
-
-        return jobId;
     }
 }

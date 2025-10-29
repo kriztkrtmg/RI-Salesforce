@@ -104,7 +104,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                     FROM Email_Automations__r
                 ),
                 (
-                    SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                    SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
                     FROM SMS_Automations__r
                 ),
                 (
@@ -263,7 +263,6 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                 Communication_Automation__c = newAutomationId,
                 SMS_Template__c = smsAuto.SMS_Template__c,
                 Recipient_Type__c = smsAuto.Recipient_Type__c,
-                Phone_Field__c = smsAuto.Phone_Field__c,
                 Custom_Message__c = smsAuto.Custom_Message__c
             );
             relatedRecords.add(newSmsAuto);
@@ -345,8 +344,20 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
         } else {
             // Schedule the new automation
             if (newAutomation.Is_Active__c) {
-                String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(newAutomation);
-                Logger.info('New automation scheduled with job ID: ' + jobId);
+                Logger.info(
+                    'RecordSpecificHelper.createRecordSpecificAutomation - ' +
+                        newAutomation.Name +
+                        ' (ID: ' +
+                        newAutomation.Id +
+                        ', Active: ' +
+                        newAutomation.Is_Active__c +
+                        ', Frequency: ' +
+                        newAutomation.Schedule_Frequency__c +
+                        ', Execution Time: ' +
+                        newAutomation.Execution_Time__c +
+                        ')'
+                );
+                RI_CommAutomationSchedulerUtils.scheduleAutomation(newAutomation);
             }
         }
     }

@@ -9,9 +9,13 @@ import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loa
 
 // Options operations
 import getEmailTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplates';
+import getSMSTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplates';
+import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplatePreview';
 import getPolicyFieldOptions from '@salesforce/apex/RI_CommAutomationOptionsController.getPolicyFieldOptions';
+import getFieldOptions from '@salesforce/apex/RI_CommAutomationOptionsController.getFieldOptions';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
 import getQueueOptions from '@salesforce/apex/RI_CommAutomationLoadHelper.getQueueOptions';
+import getTaskRecordTypeOptions from '@salesforce/apex/RI_CommAutomationTaskHelper.getTaskRecordTypeOptions';
 
 // Validation operations
 import validateCondition from '@salesforce/apex/RI_CommAutomationValidationController.validateCondition';
@@ -19,12 +23,15 @@ import checkDuplicateAutomation from '@salesforce/apex/RI_CommAutomationValidati
 
 // Dashboard operations
 import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController.getRecordName';
-import getAutomationRecords from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordsForValidation';
 
 // Import field references
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
 import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';
 import RECIPIENT_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Recipient_Type__c';
+import SMS_RECIPIENT_TYPE_FIELD from '@salesforce/schema/SMS_Automation__c.Recipient_Type__c';
+import TASK_PRIORITY_FIELD from '@salesforce/schema/Task_Automation__c.Task_Priority__c';
+import TASK_TYPE_FIELD from '@salesforce/schema/Task.Type';
+import ASSIGNEE_TYPE_FIELD from '@salesforce/schema/Task_Automation__c.Assignee_Type__c';
 
 export default class RI_AddAutomationModal extends LightningElement {
     @api showModal = false;
@@ -46,8 +53,13 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track isValidatingCondition = false;
     @track policyFieldOptions = [];
     @track showConditionBuilderModal = false;
+    @track isLoadingAutomationData = false;
     @track showTemplatePreviewModal = false;
     @track selectedTemplatePreview = null;
+    @track previewType = 'email'; // 'email' or 'sms'
+    @track showTemplateBuilderModal = false;
+    @track templateBuilderRecipientType = 'Primary Contact';
+    @track templateBuilderTargetObjectType = 'VRNA__Policy__c';
     @track conditionRows = [
         { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
             { label: '=', value: '=' },
@@ -64,14 +76,13 @@ export default class RI_AddAutomationModal extends LightningElement {
     
     // Email configuration
     @track emailTemplateId = '';
-    @track emailSenderType = 'NoReply';
+    @track emailSenderType = 'DoNotReply';
     @track emailRecipientType = 'Primary Contact';
     @track emailContactField = '';
     
     // SMS configuration
     @track smsTemplate = '';
-    @track smsRecipientType = 'Primary Contact Mobile';
-    @track smsPhoneField = '';
+    @track smsRecipientType = '';
     @track smsCustomMessage = '';
     
     // Task configuration
@@ -84,25 +95,26 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track taskDueDateValue = '';
     @track taskDueDateLiteral = '';
     @track taskDynamicDays = '';
+    @track taskRecordType = '';
     
     // UI state
     @track isSaving = false;
     @track emailTemplates = [];
+    @track smsTemplates = [];
     @track isCheckingDuplicates = false;
     @track duplicateCheckResult = null;
     @track recordName = '';
+    @track taskRecordTypeOptions = [];
+    @track showSmsTemplateBuilderModal = false;
+    @track smsTemplateBuilderRecipientType = 'Account';
+    @track smsTemplateBuilderTargetObjectType = 'VRNA__Policy__c';
 
-    // Records modal state (reusing same pattern as layout)
+    // Records modal state
     @track showRecordsModal = false;
     @track recordsModalAutomationName = '';
-    @track recordsList = [];
-    @track isLoadingRecords = false;
     
     // Primary Producer and Agency filtering
 
-    
-
-    
     // User timezone
     @track userTimezone = '';
     
@@ -113,10 +125,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         communicationTypes: false,
         conditionBuilder: false
     };
-
-
-    
-
 
 
     // Modal title based on mode
@@ -189,12 +197,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         ];
     }
 
-
-
-
-
-
-
     // Watcher for edit mode - use a more reliable approach
     // Note: This functionality is now handled in the main renderedCallback method
 
@@ -208,8 +210,22 @@ export default class RI_AddAutomationModal extends LightningElement {
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: RECIPIENT_TYPE_FIELD })
     recipientTypePicklistValues;
 
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: SMS_RECIPIENT_TYPE_FIELD })
+    smsRecipientTypePicklistValues;
+
+    taskTypePicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: TASK_PRIORITY_FIELD })
+    taskPriorityPicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: ASSIGNEE_TYPE_FIELD })
+    assigneeTypePicklistValues;
+
     @wire(getQueueOptions)
     wiredQueueOptions;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: TASK_TYPE_FIELD })
+    taskTypePicklistValues;
 
     // Alternative approach: Add a method that can be called from parent
     @api
@@ -232,26 +248,36 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Load automation data for editing
     async loadAutomationForEditing() {
         try {
+            this.isLoadingAutomationData = true;
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
             
             // Ensure field options are loaded before populating form
-            await this.loadPolicyFields();
+            await Promise.all([
+                this.loadPolicyFields(),
+                this.loadTaskRecordTypeOptions()
+            ]);
     
             
             await this.populateFormWithAutomationData(automationData);
         } catch (error) {
             console.error('Error loading automation data:', error);
             this.showToast('Error', error.body?.message || 'Failed to load automation data', 'error');
+        } finally {
+            this.isLoadingAutomationData = false;
         }
     }
 
     // Load automation data for cloning
     async loadAutomationForCloning() {
         try {
+            this.isLoadingAutomationData = true;
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
             
             // Ensure field options are loaded before populating form
-            await this.loadPolicyFields();
+            await Promise.all([
+                this.loadPolicyFields(),
+                this.loadTaskRecordTypeOptions()
+            ]);
             
             // Modify the data for cloning
             const clonedData = {
@@ -265,6 +291,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         } catch (error) {
             console.error('Error loading automation data for cloning:', error);
             this.showToast('Error', error.body?.message || 'Failed to load automation data for cloning', 'error');
+        } finally {
+            this.isLoadingAutomationData = false;
         }
     }
 
@@ -297,8 +325,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Populate form with automation data
     async populateFormWithAutomationData(automationData) {
         
-        // Field options should already be loaded by the calling method
-        
         // Basic automation fields
         this.automationName = automationData.automationName || '';
         this.targetObject = automationData.targetObject || 'VRNA__Policy__c';
@@ -308,6 +334,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.isActive = automationData.isActive || false;
         this.description = automationData.description || '';
         this.whereClause = automationData.whereClause || '';
+        
+        // Reload field options for the target object (in case it's different from default)
+        await this.loadPolicyFields(this.targetObject);
 
         // Parse whereClause into condition rows for the condition builder
         
@@ -339,26 +368,41 @@ export default class RI_AddAutomationModal extends LightningElement {
 
         // Email configuration
         this.emailTemplateId = automationData.emailTemplateId || '';
-        this.emailSenderType = automationData.emailSenderType || 'NoReply';
+        this.emailSenderType = automationData.emailSenderType || 'DoNotReply';
         this.emailRecipientType = automationData.emailRecipientType || 'Primary Contact';
         this.emailContactField = automationData.emailContactField || '';
 
-        // SMS configuration
+        // Load SMS templates filtered by lifecycle stage BEFORE setting the template value
+        // This ensures the template list is properly filtered and the saved template
+        // will only persist if it belongs to the current lifecycle stage folder
+        await this.loadSMSTemplates();
+
+        // SMS configuration - set AFTER templates are loaded
         this.smsTemplate = automationData.smsTemplate || '';
-        this.smsRecipientType = automationData.smsRecipientType || 'Primary Contact Mobile';
-        this.smsPhoneField = automationData.smsPhoneField || '';
+        this.smsRecipientType = automationData.smsRecipientType || this.defaultSmsRecipientType;
         this.smsCustomMessage = automationData.smsCustomMessage || '';
 
+        // Validate that the selected SMS template exists in the filtered list
+        // If not, clear it (this enforces lifecycle-based filtering)
+        if (this.smsTemplate) {
+            const templateExists = this.smsTemplates.some(t => t.value === this.smsTemplate);
+            if (!templateExists) {
+                console.log('Clearing SMS template - not found in lifecycle folder:', this.smsTemplate);
+                this.smsTemplate = '';
+            }
+        }
+
                     // Task configuration
-            this.taskSubject = automationData.taskSubject || '';
-            this.taskType = automationData.taskType || 'Call';
-            this.taskPriority = automationData.taskPriority || 'Normal';
-            this.taskAssigneeType = automationData.taskAssigneeType || 'Record Owner';
-            this.taskAssigneeQueue = automationData.taskAssigneeQueue || '';
-            this.taskDescription = automationData.taskDescription || '';
-            this.taskDueDateValue = automationData.taskDueDateValue || '';
-            this.taskDueDateLiteral = automationData.taskDueDateLiteral || '';
-            this.taskDynamicDays = automationData.taskDynamicDays || '';
+        this.taskSubject = automationData.taskSubject || '';
+        this.taskType = automationData.taskType || 'Call';
+        this.taskPriority = automationData.taskPriority || 'Normal';
+        this.taskAssigneeType = automationData.taskAssigneeType || 'Record Owner';
+        this.taskAssigneeQueue = automationData.taskAssigneeQueue || '';
+        this.taskRecordType = automationData.taskRecordType || '';
+        this.taskDescription = automationData.taskDescription || '';
+        this.taskDueDateValue = automationData.taskDueDateValue || '';
+        this.taskDueDateLiteral = automationData.taskDueDateLiteral || '';
+        this.taskDynamicDays = automationData.taskDynamicDays || '';
 
         // Primary Producer and Agency filtering
     }
@@ -679,11 +723,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
     }
 
-
-
-
-
-    
     // Field-level error tracking
     @track fieldErrors = {
         lifecycleStage: '',
@@ -697,12 +736,13 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Options for picklists
     get targetObjectOptions() {
         return [
-            { label: 'Policy', value: 'VRNA__Policy__c' }
+            { label: 'Policy', value: 'VRNA__Policy__c' },
+            { label: 'Account', value: 'Account' }
         ];
     }
 
     get lifecycleStageOptions() {
-        const options = [{ label: 'Select Lifecycle Stage', value: '' }];
+        const options = [];
         
         if (this.lifecycleStagePicklistValues.data) {
             this.lifecycleStagePicklistValues.data.values.forEach(option => {
@@ -735,12 +775,17 @@ export default class RI_AddAutomationModal extends LightningElement {
             });
         }
         
-        if (this.targetObject === 'VRNA__Policy__c') {
-            return options;
-        } else {
-            // Filter to only show DoNotReply for non-Policy objects
-            return options.filter(option => option.value === 'DoNotReply');
+        // If no picklist values are available, provide default options
+        if (options.length === 0) {
+            options.push(
+                { label: 'Do Not Reply', value: 'DoNotReply' },
+                { label: 'Primary Producer', value: 'PrimaryProducer' },
+                { label: 'Account Manager', value: 'AccountManager' },
+                { label: 'Owner', value: 'Owner' }
+            );
         }
+        
+        return options;
     }
 
     get emailRecipientTypeOptions() {
@@ -755,49 +800,74 @@ export default class RI_AddAutomationModal extends LightningElement {
             });
         }
         
-        if (this.targetObject === 'VRNA__Policy__c') {
-            return options;
-        } else {
-            // Filter to only show Primary Contact for non-Policy objects
-            return options.filter(option => 
-                option.value === 'Primary Contact'
+        // If no picklist values are available, provide default options
+        if (options.length === 0) {
+            options.push(
+                { label: 'Primary Contact', value: 'Primary Contact' },
+                { label: 'Account Manager', value: 'Account Manager' },
+                { label: 'Primary Producer', value: 'Primary Producer' },
+                { label: 'CSR', value: 'CSR' },
+                { label: 'Owner', value: 'Owner' },
+                { label: 'Custom Field', value: 'Custom Field' }
             );
         }
+        
+        return options;
     }
 
     get smsRecipientTypeOptions() {
-        return [
-            { label: 'Primary Contact Mobile', value: 'Primary Contact Mobile' },
-            { label: 'Secondary Contact Mobile', value: 'Secondary Contact Mobile' }
-        ];
+        if (this.smsRecipientTypePicklistValues && this.smsRecipientTypePicklistValues.data) {
+            return this.smsRecipientTypePicklistValues.data.values.map(option => ({
+                label: option.label,
+                value: option.value
+            }));
+        }
+        return [];
+    }
+
+    get defaultSmsRecipientType() {
+        if (this.smsRecipientTypePicklistValues && this.smsRecipientTypePicklistValues.data) {
+            const defaultValue = this.smsRecipientTypePicklistValues.data.defaultValue;
+            if (defaultValue) {
+                return defaultValue.value;
+            }
+            // If no default, return the first active value
+            const firstActive = this.smsRecipientTypePicklistValues.data.values.find(option => option.active);
+            return firstActive ? firstActive.value : '';
+        }
+        return '';
     }
 
     get taskTypeOptions() {
-        return [
-            { label: 'Call', value: 'Call' },
-            { label: 'Email', value: 'Email' },
-            { label: 'Meeting', value: 'Meeting' },
-            { label: 'Other', value: 'Other' }
-        ];
+        if (this.taskTypePicklistValues && this.taskTypePicklistValues.data) {
+            return this.taskTypePicklistValues.data.values.map(option => ({
+                label: option.label,
+                value: option.value
+            }));
+        }
+        return [];
     }
 
     get taskPriorityOptions() {
-        return [
-            { label: 'Low', value: 'Low' },
-            { label: 'Normal', value: 'Normal' },
-            { label: 'High', value: 'High' }
-        ];
+        if (this.taskPriorityPicklistValues && this.taskPriorityPicklistValues.data) {
+            return this.taskPriorityPicklistValues.data.values.map(option => ({
+                label: option.label,
+                value: option.value
+            }));
+        }
+        return [];
     }
 
     get taskAssigneeTypeOptions() {
-        return [
-            { label: 'Record Owner', value: 'Record Owner' },
-            { label: 'Primary Producer', value: 'Primary Producer' },
-            { label: 'Account Manager', value: 'Account Manager' },
-            { label: 'CSR', value: 'CSR' },
-            { label: 'Queue', value: 'Queue' }
-        ];
+        if (this.assigneeTypePicklistValues && this.assigneeTypePicklistValues.data) {
+            return this.assigneeTypePicklistValues.data.values.map(option => ({
+                label: option.label,
+                value: option.value
+            }));
+        }
+        return [];
     }
+
 
     get taskAssigneeQueueOptions() {
         if (this.wiredQueueOptions.data) {
@@ -825,7 +895,6 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     get emailTemplateOptions() {
         return [
-            { label: 'Select Template', value: '' },
             ...this.emailTemplates.map(template => ({
                 label: template.label,
                 value: template.value
@@ -833,11 +902,59 @@ export default class RI_AddAutomationModal extends LightningElement {
         ];
     }
 
+    get smsTemplateOptions() {
+        const options = [
+            ...this.smsTemplates.map(template => ({
+                label: template.label,
+                value: template.value,
+                body: template.body
+            }))
+        ];
+        
+        return options;
+    }
+
+    get isSmsTemplateSelected() {
+        return this.smsTemplate && this.smsTemplate !== '';
+    }
+
     get saveButtonLabel() {
         return this.isSaving ? 'Saving...' : 'Save Automation';
     }
 
+    get emailRecipientDisplay() {
+        if (this.selectedTemplatePreview && this.selectedTemplatePreview.recipientName && this.selectedTemplatePreview.recipientEmail) {
+            return `${this.selectedTemplatePreview.recipientName} (${this.selectedTemplatePreview.recipientEmail})`;
+        } else if (this.selectedTemplatePreview && this.selectedTemplatePreview.recipientName) {
+            return this.selectedTemplatePreview.recipientName;
+        } else if (this.selectedTemplatePreview && this.selectedTemplatePreview.recipientType) {
+            return this.selectedTemplatePreview.recipientType;
+        }
+        return 'Unknown';
+    }
 
+    get emailSenderDisplay() {
+        if (this.selectedTemplatePreview && this.selectedTemplatePreview.senderName && this.selectedTemplatePreview.senderEmail) {
+            return `${this.selectedTemplatePreview.senderName} (${this.selectedTemplatePreview.senderEmail})`;
+        } else if (this.selectedTemplatePreview && this.selectedTemplatePreview.senderName) {
+            return this.selectedTemplatePreview.senderName;
+        } else if (this.selectedTemplatePreview && this.selectedTemplatePreview.senderType) {
+            return this.selectedTemplatePreview.senderType;
+        }
+        return 'Unknown';
+    }
+
+    get isEmailPreview() {
+        return this.previewType === 'email';
+    }
+
+    get isSmsPreview() {
+        return this.previewType === 'sms';
+    }
+
+    get previewTitle() {
+        return this.isSmsPreview ? 'SMS Template Preview' : 'Email Template Preview';
+    }
 
     get isTemplateSelected() {
         return this.emailTemplateId && this.emailTemplateId.trim() !== '';
@@ -880,15 +997,34 @@ export default class RI_AddAutomationModal extends LightningElement {
     handleTargetObjectChange(event) {
         this.targetObject = event.detail.value;
         this.computeAutomationName();
+        
+        // Reload field options for the new target object
+        this.loadPolicyFields(this.targetObject);
+        
+        // Clear conditions when target object changes
+        this.conditionRows = [
+            { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
+                { label: '=', value: '=' },
+                { label: '!=', value: '!=' },
+                { label: 'LIKE', value: 'LIKE' },
+                { label: 'NOT LIKE', value: 'NOT LIKE' }
+            ], logicalOperator: 'AND' }
+        ];
+        this.whereClause = '';
+        this.conditionValidationMessage = '';
+        this.conditionValidationVariant = '';
     }
 
-    handleLifecycleStageChange(event) {
+    async handleLifecycleStageChange(event) {
         this.lifecycleStage = event.detail.value;
         this.computeAutomationName();
         // Clear error when field is changed
         if (this.fieldErrors.lifecycleStage) {
             this.fieldErrors.lifecycleStage = '';
         }
+        
+        // Reload SMS templates when lifecycle stage changes
+        await this.loadSMSTemplates();
     }
 
     handleScheduleFrequencyChange(event) {
@@ -934,6 +1070,10 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleDescriptionChange(event) {
         this.description = event.detail.value;
+    }
+
+    handleAutomationNameChange(event) {
+        this.automationName = event.detail.value;
     }
 
     handleWhereClauseChange(event) {
@@ -1028,47 +1168,19 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     // Handle click on condition validation count to show records
-    async handleConditionCountClick() {
+    handleConditionCountClick() {
         if (this.conditionValidationVariant !== 'success') {
             return; // Only show records if validation was successful
         }
 
-        try {
-            this.isLoadingRecords = true;
-            this.recordsModalAutomationName = `Records Matching Condition: ${this.targetObject}`;
-            this.showRecordsModal = true;
-            this.recordsList = [];
-
-            // Build the final whereClause with record ID if available
-            let finalWhereClause = this.whereClause;
-            if (this.recordId) {
-                if (finalWhereClause && finalWhereClause.trim() !== '') {
-                    finalWhereClause = `Id = '${this.recordId}' AND ${finalWhereClause}`;
-                } else {
-                    finalWhereClause = `Id = '${this.recordId}'`;
-                }
-            }
-
-            const records = await getAutomationRecords({ 
-                targetObject: this.targetObject, 
-                whereClause: finalWhereClause,
-                maxRecords: 200
-            });
-            
-            this.recordsList = Array.isArray(records) ? records : [];
-        } catch (error) {
-            this.showToast('Error', error.body?.message || 'Failed to load matching records', 'error');
-            this.recordsList = [];
-        } finally {
-            this.isLoadingRecords = false;
-        }
+        this.recordsModalAutomationName = `Records Matching Condition: ${this.targetObject}`;
+        this.showRecordsModal = true;
     }
 
-    // Close records modal (reusing same pattern as layout)
+    // Close records modal
     handleCloseRecordsModal() {
         this.showRecordsModal = false;
         this.recordsModalAutomationName = '';
-        this.recordsList = [];
     }
 
     // Auto-validate condition without updating UI (for save process)
@@ -1176,8 +1288,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.selectedTemplatePreview = await getEmailTemplatePreview({ 
                 templateId: this.emailTemplateId,
                 recordId: this.recordId,
-                recipientType: 'Primary Contact'
+                recipientType: this.emailRecipientType || 'Primary Contact',
+                senderType: this.emailSenderType || 'DoNotReply'
             });
+            this.previewType = 'email';
             this.showTemplatePreviewModal = true;
             
             // Add attribute to prevent body scroll and trigger animations
@@ -1194,18 +1308,21 @@ export default class RI_AddAutomationModal extends LightningElement {
                 if (backdrop) {
                     backdrop.classList.add('show');
                 }
-                
-                // Set the email content HTML
-                if (this.selectedTemplatePreview && this.selectedTemplatePreview.body) {
-                    const emailContent = this.template.querySelector('.email-content');
-                    if (emailContent) {
-                        emailContent.innerHTML = this.selectedTemplatePreview.body;
-                    }
-                }
             }, 10);
         } catch (error) {
             console.error('Error loading template preview:', error);
             this.showToast('Error', 'Failed to load template preview', 'error');
+        } finally {
+            // Clear the loading state in the communication types section
+            this.clearPreviewLoadingState();
+        }
+    }
+
+    clearPreviewLoadingState() {
+        // Find the communication types section and clear its loading state
+        const communicationSection = this.template.querySelector('[data-communication-section]');
+        if (communicationSection && communicationSection.clearPreviewLoading) {
+            communicationSection.clearPreviewLoading();
         }
     }
 
@@ -1238,6 +1355,31 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.emailContactField = event.detail.value;
     }
 
+    handleCreateTemplate(event) {
+        // Get the values from the CommunicationTypesSection
+        const { recipientType, targetObjectType } = event.detail || {};
+        
+        // Set the values for the template builder modal
+        this.templateBuilderRecipientType = recipientType || this.emailRecipientType;
+        this.templateBuilderTargetObjectType = targetObjectType || this.targetObject;
+        
+        this.showTemplateBuilderModal = true;
+    }
+
+    handleCloseTemplateBuilder() {
+        this.showTemplateBuilderModal = false;
+    }
+
+    async handleTemplateRefreshed(event) {
+        // Refresh the email template options when a new template is created
+        await this.loadEmailTemplates();
+        
+        // Optionally select the newly created template
+        if (event.detail && event.detail.templateId) {
+            this.emailTemplateId = event.detail.templateId;
+        }
+    }
+
     // Event handlers for SMS configuration
     handleSMSTemplateChange(event) {
         this.smsTemplate = event.detail.value;
@@ -1251,9 +1393,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.smsRecipientType = event.detail.value;
     }
 
-    handleSMSPhoneFieldChange(event) {
-        this.smsPhoneField = event.detail.value;
-    }
 
     handleSMSCustomMessageChange(event) {
         this.smsCustomMessage = event.detail.value;
@@ -1288,6 +1427,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskAssigneeQueue = event.detail.value;
     }
 
+    handleTaskRecordTypeChange(event) {
+        this.taskRecordType = event.detail.value;
+    }
 
     handleTaskDescriptionChange(event) {
         this.taskDescription = event.detail.value;
@@ -1790,17 +1932,20 @@ export default class RI_AddAutomationModal extends LightningElement {
         return hasErrors;
     }
 
-    // Auto-generate automation name
+    // Auto-generate automation name (only if not manually provided)
     async computeAutomationName() {
-        if (this.lifecycleStage && this.targetObject) {
-            const objectLabel = this.targetObjectOptions.find(opt => opt.value === this.targetObject)?.label || 'Policy';
-            let baseName = `${this.lifecycleStage} ${objectLabel} Communication`;
-            
-            // Add record name if we have a record ID
-            if (this.recordId && this.recordName) {
-                this.automationName = `${baseName} - ${this.recordName}`;
-            } else {
-                this.automationName = baseName;
+        // Only auto-generate if automation name is not manually provided
+        if (!this.automationName || this.automationName.trim() === '') {
+            if (this.lifecycleStage && this.targetObject) {
+                const objectLabel = this.targetObjectOptions.find(opt => opt.value === this.targetObject)?.label || 'Policy';
+                let baseName = `${this.lifecycleStage} ${objectLabel} Communication`;
+                
+                // Add record name if we have a record ID
+                if (this.recordId && this.recordName) {
+                    this.automationName = `${baseName} - ${this.recordName}`;
+                } else {
+                    this.automationName = baseName;
+                }
             }
         }
     }
@@ -1810,8 +1955,11 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Save automation
     async handleSave() {
+        this.isSaving = true;
+
         const hasErrors = this.validateForm();
         if (hasErrors) {
+            this.isSaving = false;
             // Don't show toast, errors are now displayed inline
             return;
         }
@@ -1832,8 +1980,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.computeAutomationName();
 
         // Set saving state early for better UX
-        this.isSaving = true;
-
         // Check for duplicates before saving (skip for edit mode to speed up)
         if (this.whereClause && this.whereClause.trim() !== '' && !this.isEditing) {
             try {
@@ -1885,7 +2031,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 enableSMS: this.enableSMS,
                 smsTemplate: this.smsTemplate,
                 smsRecipientType: this.smsRecipientType,
-                smsPhoneField: this.smsPhoneField,
                 smsCustomMessage: this.smsCustomMessage,
                 enableTask: this.enableTask,
                 taskSubject: this.taskSubject,
@@ -1893,6 +2038,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 taskPriority: this.taskPriority,
                 taskAssigneeType: this.taskAssigneeType,
                 taskAssigneeQueue: this.taskAssigneeQueue,
+                taskRecordType: this.taskRecordType,
                 taskDescription: this.taskDescription,
                 taskDueDateValue: this.taskDueDateValue,
                 taskDueDateLiteral: this.taskDueDateLiteral,
@@ -2021,7 +2167,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 enableSMS: this.enableSMS,
                 smsTemplate: this.smsTemplate,
                 smsRecipientType: this.smsRecipientType,
-                smsPhoneField: this.smsPhoneField,
                 smsCustomMessage: this.smsCustomMessage,
                 enableTask: this.enableTask,
                 taskSubject: this.taskSubject,
@@ -2111,12 +2256,11 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.enableSMS = false;
         this.enableTask = false;
         this.emailTemplateId = '';
-        this.emailSenderType = 'NoReply';
+        this.emailSenderType = 'DoNotReply';
         this.emailRecipientType = 'Primary Contact';
         this.emailContactField = '';
         this.smsTemplate = '';
-        this.smsRecipientType = 'Primary Contact Mobile';
-        this.smsPhoneField = '';
+        this.smsRecipientType = this.defaultSmsRecipientType;
         this.smsCustomMessage = '';
         this.taskSubject = '';
         this.taskType = 'Call';
@@ -2126,6 +2270,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskDynamicDays = '';
         this.taskAssigneeType = 'Record Owner';
         this.taskAssigneeQueue = '';
+        this.taskRecordType = '';
         this.taskDescription = '';
 
         this.conditionRows = [
@@ -2152,11 +2297,152 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
-    // Load policy field options
-    async loadPolicyFields() {
+    // Load SMS templates filtered by lifecycle stage
+    async loadSMSTemplates() {
         try {
-            this.policyFieldOptions = await getPolicyFieldOptions();
-            console.log('Dynamic policy field options loaded:', this.policyFieldOptions);
+            // Filter SMS templates by lifecycle stage (folder)
+            // Use 'Custom' as default if lifecycle stage is empty
+            const folder = this.lifecycleStage || 'Custom';
+            const templates = await getSMSTemplates({ folder: folder });
+            
+            // Force reactivity update
+            this.smsTemplates = [...templates];
+            
+            // Clear the selected template if it's not in the new list
+            if (this.smsTemplate) {
+                const templateExists = this.smsTemplates.some(t => t.value === this.smsTemplate);
+                if (!templateExists) {
+                    this.smsTemplate = '';
+                }
+            }
+        } catch (error) {
+            console.error('Error loading SMS templates:', error);
+            this.smsTemplates = [];
+        }
+    }
+
+    // Open SMS Template Builder Modal
+    handleOpenSmsTemplateBuilder() {
+        this.smsTemplateBuilderRecipientType = this.smsRecipientType || 'Account';
+        this.smsTemplateBuilderTargetObjectType = this.targetObject || 'VRNA__Policy__c';
+        this.showSmsTemplateBuilderModal = true;
+    }
+
+    // Close SMS Template Builder Modal
+    handleCloseSmsTemplateBuilder() {
+        this.showSmsTemplateBuilderModal = false;
+    }
+
+    // Handle SMS template created/updated
+    async handleSmsTemplateRefreshed(event) {
+        
+        // Close the modal first
+        this.showSmsTemplateBuilderModal = false;
+        
+        // If a new template was created, add it to the list immediately
+        if (event.detail && event.detail.templateId && event.detail.templateName) {
+            const newTemplate = {
+                value: event.detail.templateId,
+                label: event.detail.templateName,
+                body: event.detail.body || '' // Include body if available
+            };
+            
+            
+            // Check if template already exists in the list
+            const existingIndex = this.smsTemplates.findIndex(t => t.value === newTemplate.value);
+            
+            if (existingIndex >= 0) {
+                // Update existing template
+                this.smsTemplates[existingIndex] = newTemplate;
+            } else {
+                // Add new template to the list
+                this.smsTemplates = [...this.smsTemplates, newTemplate];
+            }
+            
+            // Sort templates alphabetically by label
+            this.smsTemplates.sort((a, b) => a.label.localeCompare(b.label));
+            
+            // Select the newly created template
+            this.smsTemplate = event.detail.templateId;
+        }
+    }
+
+    // Handle SMS template preview
+    async handlePreviewSmsTemplate() {
+        // Prevent event from bubbling up to accordion header
+        if (event) {
+            event.stopPropagation();
+        }
+        
+        if (!this.smsTemplate) {
+            this.showToast('Error', 'Please select an SMS template to preview', 'error');
+            return;
+        }
+
+        try {
+            const preview = await getSMSTemplatePreview({ 
+                templateId: this.smsTemplate,
+                recordId: this.recordId
+            });
+            
+            // Store the preview data in the same structure as email
+            const selectedTemplate = this.smsTemplates.find(t => t.value === this.smsTemplate);
+            this.selectedTemplatePreview = {
+                templateName: selectedTemplate ? selectedTemplate.label : 'SMS Template',
+                subject: 'SMS Message', // For consistency with email template
+                body: preview,
+                recipientType: this.smsRecipientType || 'Primary Contact',
+                recipientName: '', // Will be populated if needed
+                recipientEmail: '' // Will be populated if needed
+            };
+            
+            this.previewType = 'sms';
+            this.showTemplatePreviewModal = true;
+            
+            // Add attribute to prevent body scroll and trigger animations
+            this.template.host.setAttribute('data-modal-open', 'true');
+            
+            // Force a reflow to ensure animations work
+            setTimeout(() => {
+                const slider = this.template.querySelector('.template-preview-slider');
+                const backdrop = this.template.querySelector('.template-preview-backdrop');
+                
+                if (slider) {
+                    slider.classList.add('show');
+                }
+                if (backdrop) {
+                    backdrop.classList.add('show');
+                }
+            }, 10);
+            
+        } catch (error) {
+            console.error('Error previewing SMS template:', error);
+            this.showToast('Error', 'Failed to preview SMS template', 'error');
+        } finally {
+            // Clear the loading state in the communication types section
+            this.clearSmsPreviewLoadingState();
+        }
+    }
+
+    clearSmsPreviewLoadingState() {
+        // Find the communication types section and clear its SMS loading state
+        const communicationSection = this.template.querySelector('[data-communication-section]');
+        if (communicationSection && communicationSection.clearSmsPreviewLoading) {
+            communicationSection.clearSmsPreviewLoading();
+        }
+    }
+
+    // Load field options for the target object
+    async loadPolicyFields(targetObject = 'VRNA__Policy__c') {
+        try {
+            
+            // Clear existing options first to ensure fresh data
+            this.policyFieldOptions = [];
+            
+            // Call the Apex method with the target object
+            const fieldOptions = await getFieldOptions({ targetObject: targetObject });
+            
+            this.policyFieldOptions = fieldOptions;
             
             // The server now provides all field information dynamically
             // We only need to add specific configurations for special field types
@@ -2172,6 +2458,22 @@ export default class RI_AddAutomationModal extends LightningElement {
                     lookupObject: 'User'
                 },
                 'Customer_Service_Representative__c': {
+                    isUserField: true,
+                    lookupObject: 'User'
+                },
+                'CL_Account_Manager__c': {
+                    isUserField: true,
+                    lookupObject: 'User'
+                },
+                'Trucking_Account_Manager__c': {
+                    isUserField: true,
+                    lookupObject: 'User'
+                },
+                'VRNA__Primary_EB_Producer__c': {
+                    isUserField: true,
+                    lookupObject: 'User'
+                },
+                'OwnerId': {
                     isUserField: true,
                     lookupObject: 'User'
                 }
@@ -2203,8 +2505,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 return field;
             });
             
-            console.log('Final policy field options with configurations:', this.policyFieldOptions);
-            
             // Log specific field configurations for debugging
             this.logFieldConfigurations();
         } catch (error) {
@@ -2215,7 +2515,6 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Debug method to log field configurations
     logFieldConfigurations() {
-        console.log('=== Field Configuration Debug ===');
         
         // Check for specific fields mentioned in the user's issues
         const fieldsToCheck = [
@@ -2230,25 +2529,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             'VRNA__Policy_Number__c'
         ];
         
-        fieldsToCheck.forEach(fieldName => {
-            const field = this.policyFieldOptions.find(f => f.value === fieldName);
-            if (field) {
-                console.log(`${fieldName}:`, {
-                    label: field.label,
-                    dataType: field.dataType,
-                    inputType: field.inputType,
-                    isPicklist: field.isPicklist,
-                    isBoolean: field.isBoolean,
-                    isDate: field.isDate,
-                    isCurrency: field.isCurrency,
-                    picklistValues: field.picklistValues
-                });
-            } else {
-                console.warn(`${fieldName}: NOT FOUND in field options`);
-            }
-        });
         
-        console.log('=== End Field Configuration Debug ===');
     }
 
     // Load record name
@@ -3047,7 +3328,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             // Quote string-like values for SOQL
             const selectedField = this.policyFieldOptions.find(f => f.value === row.field);
             const typeLabel = row.dataType || (selectedField ? selectedField.dataType : 'String');
-            const needsQuotes = (typeLabel === 'String' || typeLabel === 'Picklist' || typeLabel === 'Record Type' || typeLabel === 'Email' || typeLabel === 'Phone' || row.isRecordType);
+            const needsQuotes = (typeLabel === 'String' || typeLabel === 'STRING' || typeLabel === 'Picklist' || typeLabel === 'PICKLIST' || typeLabel === 'Record Type' || typeLabel === 'Email' || typeLabel === 'EMAIL' || typeLabel === 'Phone' || typeLabel === 'PHONE' || row.isRecordType);
 
             let valForSoql = rawVal;
             
@@ -3200,12 +3481,27 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         await Promise.all([
             this.loadEmailTemplates(),
-            this.loadPolicyFields()
+            this.loadSMSTemplates(),
+            this.loadPolicyFields(this.targetObject),
+            this.loadTaskRecordTypeOptions()
         ]);
         
         // Load record name if recordId is provided
         if (this.recordId) {
             await this.loadRecordName();
+        }
+    }
+
+    async loadTaskRecordTypeOptions() {
+        try {
+            const options = await getTaskRecordTypeOptions();
+            this.taskRecordTypeOptions = options.map(opt => ({
+                label: opt.label,
+                value: opt.value
+            }));
+        } catch (error) {
+            console.error('Error loading task record type options:', error);
+            this.taskRecordTypeOptions = [];
         }
     }
 
@@ -3293,12 +3589,5 @@ export default class RI_AddAutomationModal extends LightningElement {
         return `${year}-${month}-${day}`;
     }
 
-    // Computed property to determine if current automation targets VRNA__Policy__c
-    get isPolicyObject() {
-        if (!this.recordsList || this.recordsList.length === 0) {
-            return false;
-        }
-        return this.recordsList[0].objectApiName === 'VRNA__Policy__c';
-    }
 }
 

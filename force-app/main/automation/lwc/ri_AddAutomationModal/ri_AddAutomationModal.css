@@ -9,6 +9,42 @@
     background: #f3f2f2;
 }
 
+.email-preview {
+    background: white;
+    padding: 1rem;
+    border-radius: 0.25rem;
+    border: 1px solid #dddbda;
+}
+
+.email-subject {
+    font-weight: 600;
+    color: #16325c;
+    margin-bottom: 0.5rem;
+}
+
+.email-body {
+    color: #3e3e3c;
+    line-height: 1.5;
+}
+
+.email-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.email-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.email-info-item strong {
+    font-weight: 600;
+    color: #16325c;
+    font-size: 0.875rem;
+}
+
 .slider-backdrop {
     position: fixed;
     top: 0;
@@ -250,6 +286,75 @@
 
 .table-scroll-container::-webkit-scrollbar-thumb:hover {
     background: #a8a8a8;
+}
+
+/* SMS Preview Styles (within shared modal) */
+.sms-preview {
+    max-width: 100%;
+}
+
+.sms-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #dddbda;
+}
+
+.sms-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.sms-info-item strong {
+    font-size: 0.875rem;
+    color: #706e6b;
+    text-transform: uppercase;
+    letter-spacing: 0.025rem;
+}
+
+.sms-info-item span {
+    font-size: 1rem;
+    color: #16325c;
+    font-weight: 500;
+}
+
+.sms-content {
+    margin-bottom: 1.5rem;
+}
+
+.sms-content strong {
+    display: block;
+    font-size: 0.875rem;
+    color: #706e6b;
+    text-transform: uppercase;
+    letter-spacing: 0.025rem;
+    margin-bottom: 0.5rem;
+}
+
+.sms-message-content {
+    background-color: #f8f9fa;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    padding: 1rem;
+    font-family: 'Salesforce Sans', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #181818;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    min-height: 100px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Responsive adjustments for SMS preview */
+@media (max-width: 768px) {
+    .sms-info-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 

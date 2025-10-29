@@ -39,43 +39,7 @@ public with sharing class RI_CommunicationAutomationDataHelper {
      */
     public static Integer getRecordCountForAutomation(Communication_Automation__c automation) {
         try {
-            String targetObject = automation.Target_Object__c;
-            String whereClause = automation.Where_Clause__c;
-
-            // Process dynamic date replacements
-            whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
-
-            // Build the count query
-            String countQuery = 'SELECT COUNT() FROM ' + targetObject;
-
-            List<String> conditions = new List<String>();
-
-            // Add the main where clause if it exists
-            if (String.isNotBlank(whereClause)) {
-                conditions.add('(' + whereClause + ')');
-            }
-
-            // Append communication flags for relevant objects
-            String communicationFlags = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
-                whereClause,
-                targetObject
-            );
-            if (String.isNotBlank(communicationFlags) && communicationFlags != whereClause) {
-                // If communication flags were added, replace the original where clause
-                conditions.clear();
-                conditions.add('(' + communicationFlags + ')');
-            }
-
-            // Combine all conditions
-            if (!conditions.isEmpty()) {
-                countQuery += ' WHERE ' + String.join(conditions, ' AND ');
-            }
-
-            // Get the actual records to filter out skipped ones
-            String recordsQuery = countQuery.replace('SELECT COUNT()', 'SELECT Id');
-            recordsQuery += ' LIMIT 10000'; // Reasonable limit for counting
-
-            List<SObject> allRecords = Database.query(recordsQuery);
+            List<SObject> allRecords = buildRecordsQueryForAutomation(automation);
 
             // Filter out records that should be skipped based on Skipped_Automation__c records
             Date currentExecutionDate = Date.today();
@@ -91,5 +55,77 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         } catch (Exception e) {
             throw e;
         }
+    }
+
+    /**
+     * @description Gets the record count for an automation using pre-fetched skipped records (optimized version)
+     * @param automation The automation record
+     * @param skippedRecordIds Pre-fetched set of skipped record IDs for this automation
+     * @return Integer The record count
+     */
+    public static Integer getRecordCountForAutomationOptimized(
+        Communication_Automation__c automation,
+        Set<String> skippedRecordIds
+    ) {
+        try {
+            List<SObject> allRecords = buildRecordsQueryForAutomation(automation);
+
+            // Filter out records that should be skipped using pre-fetched skipped record IDs
+            List<SObject> filteredRecords = RI_SkippedAutomationHandler.filterSkippedRecordsOptimized(
+                allRecords,
+                skippedRecordIds
+            );
+
+            Integer recordCount = filteredRecords.size();
+
+            return recordCount;
+        } catch (Exception e) {
+            throw e;
+        }
+    }
+
+    /**
+     * @description Builds and executes the query to get records for an automation
+     * @param automation The automation record
+     * @return List<SObject> The queried records
+     */
+    private static List<SObject> buildRecordsQueryForAutomation(Communication_Automation__c automation) {
+        String targetObject = automation.Target_Object__c;
+        String whereClause = automation.Where_Clause__c;
+
+        // Process dynamic date replacements
+        whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
+
+        // Build the count query
+        String countQuery = 'SELECT COUNT() FROM ' + targetObject;
+
+        List<String> conditions = new List<String>();
+
+        // Add the main where clause if it exists
+        if (String.isNotBlank(whereClause)) {
+            conditions.add('(' + whereClause + ')');
+        }
+
+        // Append communication flags for relevant objects
+        String communicationFlags = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
+            whereClause,
+            targetObject
+        );
+        if (String.isNotBlank(communicationFlags) && communicationFlags != whereClause) {
+            // If communication flags were added, replace the original where clause
+            conditions.clear();
+            conditions.add('(' + communicationFlags + ')');
+        }
+
+        // Combine all conditions
+        if (!conditions.isEmpty()) {
+            countQuery += ' WHERE ' + String.join(conditions, ' AND ');
+        }
+
+        // Get the actual records to filter out skipped ones
+        String recordsQuery = countQuery.replace('SELECT COUNT()', 'SELECT Id');
+        recordsQuery += ' LIMIT 10000'; // Reasonable limit for counting
+
+        return Database.query(recordsQuery);
     }
 }

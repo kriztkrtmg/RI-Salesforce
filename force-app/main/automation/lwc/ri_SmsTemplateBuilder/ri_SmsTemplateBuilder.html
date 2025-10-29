@@ -1,0 +1,267 @@
+<template>
+    <div class="sms-template-builder">
+        <!-- Header -->
+        <div class="slds-page-header">
+            <div class="slds-page-header__row">
+                <div class="slds-page-header__col-title">
+                    <div class="slds-media">
+                        <div class="slds-media__figure">
+                            <lightning-icon icon-name="utility:sms" size="small"></lightning-icon>
+                        </div>
+                        <div class="slds-media__body">
+                            <div class="slds-page-header__name">
+                                <div class="slds-page-header__name-title">
+                                    <h1>
+                                        <span class="slds-page-header__title slds-truncate" title="SMS Template Builder">
+                                            SMS Template Builder
+                                        </span>
+                                    </h1>
+                                </div>
+                            </div>
+                            <p class="slds-page-header__name-meta">Create professional SMS templates for Salesforce</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="slds-page-header__col-actions">
+                    <div class="slds-page-header__controls">
+                        <lightning-button
+                            variant="brand"
+                            label="Save Template"
+                            icon-name="utility:save"
+                            onclick={handleSaveTemplate}
+                            disabled={isSaveDisabled}
+                        ></lightning-button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slds-grid slds-gutters slds-m-top_medium">
+            <!-- Left Sidebar -->
+            <div class="slds-col slds-size_1-of-4">
+                <div class="sidebar-container">
+                    <!-- Template Details -->
+                    <div class="slds-card slds-m-bottom_medium">
+                        <div class="slds-card__header">
+                            <h3 class="slds-card__header-title">
+                                <lightning-icon icon-name="utility:page" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                Template Details
+                            </h3>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="slds-form-element">
+                                <label class="slds-form-element__label" for="template-name">
+                                    Template Name <span class="slds-required">*</span>
+                                </label>
+                                <div class="slds-form-element__control">
+                                    <input
+                                        type="text"
+                                        id="template-name"
+                                        class="slds-input"
+                                        placeholder="e.g., Welcome SMS Template"
+                                        value={templateName}
+                                        onchange={handleTemplateNameChange}
+                                    />
+                                </div>
+                            </div>
+                            <div class="slds-form-element slds-m-top_small">
+                                <label class="slds-form-element__label" for="template-description">
+                                    Description
+                                </label>
+                                <div class="slds-form-element__control">
+                                    <textarea
+                                        id="template-description"
+                                        class="slds-textarea"
+                                        placeholder="Describe the purpose and usage of this template..."
+                                        value={templateDescription}
+                                        onchange={handleTemplateDescriptionChange}
+                                    ></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Merge Fields -->
+                    <div class="slds-card">
+                        <div class="slds-card__header">
+                            <h3 class="slds-card__header-title">
+                                <lightning-icon icon-name="utility:database" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                Merge Fields
+                            </h3>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <p class="slds-text-body_small slds-m-bottom_small">
+                                Drag and drop fields into your template
+                            </p>
+                            <div class="slds-form-element slds-m-bottom_small">
+                                <div class="slds-form-element__control">
+                                    <div class="slds-input-has-icon slds-input-has-icon_left-right">
+                                        <lightning-icon icon-name="utility:search" size="x-small" class="slds-input__icon slds-input__icon_left"></lightning-icon>
+                                        <input
+                                            type="text"
+                                            class="slds-input"
+                                            placeholder="Search merge fields..."
+                                            value={searchTerm}
+                                            oninput={handleSearchChange}
+                                        />
+                                        <template if:true={searchTerm}>
+                                            <lightning-icon 
+                                                icon-name="utility:clear" 
+                                                size="x-small" 
+                                                class="slds-input__icon slds-input__icon_right slds-icon-utility-clear"
+                                                onclick={handleClearSearch}
+                                                style="cursor: pointer;"
+                                            ></lightning-icon>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="merge-fields-container">
+                                <template for:each={categorizedMergeFields} for:item="category">
+                                    <div key={category.type} class="merge-field-category">
+                                        <div 
+                                            class="category-header slds-p-around_small slds-border_bottom"
+                                            data-category={category.type}
+                                            onclick={handleCategoryToggle}
+                                            style="cursor: pointer;"
+                                        >
+                                            <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                                <div class="slds-grid slds-grid_vertical-align-center">
+                                                    <lightning-icon
+                                                        icon-name={category.icon}
+                                                        size="x-small"
+                                                        class="slds-m-right_x-small"
+                                                    ></lightning-icon>
+                                                    <span class="category-title slds-text-heading_small">{category.title}</span>
+                                                </div>
+                                                <div class="slds-col slds-no-flex">
+                                                    <lightning-icon
+                                                        icon-name={category.chevronIcon}
+                                                        size="x-small"
+                                                        class="slds-m-left_x-small"
+                                                    ></lightning-icon>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <template if:false={category.isCollapsed}>
+                                            <div class="category-fields">
+                                                <template for:each={category.fields} for:item="field">
+                                                    <div
+                                                        key={field.value}
+                                                        class="merge-field-item"
+                                                        draggable="true"
+                                                        data-field={field.value}
+                                                        data-label={field.label}
+                                                        ondragstart={handleDragStart}
+                                                    >
+                                                        <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                                            <div class="slds-col">
+                                                                <div class="slds-grid slds-grid_vertical-align-center">
+                                                                    <lightning-icon
+                                                                        icon-name={field.icon}
+                                                                        size="x-small"
+                                                                        class="slds-m-right_x-small"
+                                                                    ></lightning-icon>
+                                                                    <div>
+                                                                        <div class="slds-text-body_small slds-text-color_default">
+                                                                            {field.label}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="slds-col slds-no-flex">
+                                                                <lightning-icon
+                                                                    icon-name="utility:drag"
+                                                                    size="x-small"
+                                                                    class="drag-handle"
+                                                                ></lightning-icon>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="slds-col slds-size_3-of-4">
+                <div class="sms-editor-container">
+                    <!-- Tabs -->
+                    <div class="slds-tabs_default">
+                        <ul class="slds-tabs_default__nav" role="tablist">
+                            <li class="slds-tabs_default__item" role="presentation" class:slds-is-active={isEditorTabActive}>
+                                <a
+                                    class="slds-tabs_default__link"
+                                    href="#"
+                                    role="tab"
+                                    tabindex="0"
+                                    aria-selected={isEditorTabActive}
+                                    aria-controls="tab-default-1"
+                                    id="tab-default-1__item"
+                                    onclick={handleEditorTab}
+                                >
+                                    <lightning-icon icon-name="utility:edit" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                    Editor
+                                </a>
+                            </li>
+                            <li class="slds-tabs_default__item" role="presentation" class:slds-is-active={isPreviewTabActive}>
+                                <a
+                                    class="slds-tabs_default__link"
+                                    href="#"
+                                    role="tab"
+                                    tabindex="-1"
+                                    aria-selected={isPreviewTabActive}
+                                    aria-controls="tab-default-2"
+                                    id="tab-default-2__item"
+                                    onclick={handlePreviewTab}
+                                >
+                                    <lightning-icon icon-name="utility:preview" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                    Preview
+                                </a>
+                            </li>
+                        </ul>
+                        <div id="tab-default-1" class="slds-tabs_default__content" class:slds-show={isEditorTabActive} class:slds-hide={isPreviewTabActive} role="tabpanel" aria-labelledby="tab-default-1__item">
+                            <!-- SMS Content Area -->
+                            <div class="sms-content-area">
+                                <div
+                                    class="sms-editor"
+                                    contenteditable="true"
+                                    data-placeholder="Start creating your SMS template..."
+                                    oninput={handleContentChange}
+                                    ondrop={handleDrop}
+                                    ondragover={handleDragOver}
+                                    onclick={handleEditorClick}
+                                    onkeyup={handleEditorKeyUp}
+                                ></div>
+                                <div class="character-counter">
+                                    {characterCount} / 1600 characters ({smsSegments} segments)
+                                </div>
+                            </div>
+                        </div>
+                        <div id="tab-default-2" class="slds-tabs_default__content" class:slds-show={isPreviewTabActive} class:slds-hide={isEditorTabActive} role="tabpanel" aria-labelledby="tab-default-2__item">
+                            <!-- SMS Preview -->
+                            <div class="sms-preview-simple">
+                                <div class="slds-box slds-theme_shade slds-m-around_medium">
+                                    <h3 class="slds-text-heading_small slds-m-bottom_small">Preview</h3>
+                                    <div class="preview-content">
+                                        {previewSmsContent}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <template if:true={isLoading}>
+        <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+    </template>
+</template>

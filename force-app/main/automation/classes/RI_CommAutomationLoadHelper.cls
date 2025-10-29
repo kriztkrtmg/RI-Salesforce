@@ -30,7 +30,7 @@ public with sharing class RI_CommAutomationLoadHelper {
                         FROM Email_Automations__r
                     ),
                     (
-                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                        SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
                         FROM SMS_Automations__r
                     ),
                     (
@@ -44,7 +44,8 @@ public with sharing class RI_CommAutomationLoadHelper {
                             Assignee_Queue__c,
                             Due_Date_Value__c,
                             Due_Date_Literal__c,
-                            Dynamic_Days__c
+                            Dynamic_Days__c,
+                            Task_Record_Type__c
                         FROM Task_Automations__r
                     )
                 FROM Communication_Automation__c
@@ -98,7 +99,6 @@ public with sharing class RI_CommAutomationLoadHelper {
         data.emailContactField = '';
         data.smsTemplate = '';
         data.smsRecipientType = '';
-        data.smsPhoneField = '';
         data.smsCustomMessage = '';
         data.taskSubject = '';
         data.taskDescription = '';
@@ -106,6 +106,7 @@ public with sharing class RI_CommAutomationLoadHelper {
         data.taskPriority = '';
         data.taskAssigneeType = '';
         data.taskAssigneeQueue = '';
+        data.taskRecordType = '';
         data.taskDueDateValue = '';
         data.taskDueDateLiteral = '';
         data.taskDynamicDays = '';
@@ -185,7 +186,6 @@ public with sharing class RI_CommAutomationLoadHelper {
             data.enableSMS = true;
             data.smsTemplate = smsAuto.SMS_Template__c;
             data.smsRecipientType = smsAuto.Recipient_Type__c;
-            data.smsPhoneField = smsAuto.Phone_Field__c;
             data.smsCustomMessage = smsAuto.Custom_Message__c;
         }
         return data;
@@ -210,6 +210,7 @@ public with sharing class RI_CommAutomationLoadHelper {
             data.taskPriority = taskAuto.Task_Priority__c;
             data.taskAssigneeType = taskAuto.Assignee_Type__c;
             data.taskAssigneeQueue = taskAuto.Assignee_Queue__c;
+            data.taskRecordType = taskAuto.Task_Record_Type__c;
             data.taskDueDateValue = taskAuto.Due_Date_Value__c != null
                 ? String.valueOf(taskAuto.Due_Date_Value__c)
                 : '';
@@ -258,7 +259,7 @@ public with sharing class RI_CommAutomationLoadHelper {
                         FROM Email_Automations__r
                     ),
                     (
-                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                        SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
                         FROM SMS_Automations__r
                     ),
                     (
@@ -269,7 +270,11 @@ public with sharing class RI_CommAutomationLoadHelper {
                             Task_Type__c,
                             Task_Priority__c,
                             Assignee_Type__c,
-                            Assignee_Queue__c
+                            Assignee_Queue__c,
+                            Due_Date_Value__c,
+                            Due_Date_Literal__c,
+                            Dynamic_Days__c,
+                            Task_Record_Type__c
                         FROM Task_Automations__r
                     )
                 FROM Communication_Automation__c

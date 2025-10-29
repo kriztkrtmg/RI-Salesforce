@@ -1,0 +1,123 @@
+<template>
+    <div class="slds-box slds-theme_shade">
+        <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+            <h3 class="slds-text-heading_small">Premises</h3>
+            <lightning-button
+                label="Add Premises"
+                variant="neutral"
+                onclick={addPremises}
+                icon-name="utility:add"
+                size="small"
+            ></lightning-button>
+        </div>
+        
+        <!-- Existing Premises -->
+        <template if:true={hasExistingPremises}>
+            <div class="slds-m-bottom_medium">
+                <h4 class="slds-text-heading_x-small slds-m-bottom_small">Existing Premises:</h4>
+                <div class="slds-box slds-theme_shade">
+                    <template for:each={existingPremises} for:item="existingPremises">
+                        <div key={existingPremises.id} class="slds-m-bottom_x-small">
+                            <div class="slds-text-body_small slds-text-color_weak">
+                                Premises {existingPremises.premisesNumber}:
+                            </div>
+                            <div class="slds-text-body_regular slds-m-top_xx-small">
+                                {existingPremises.fullAddress}
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+        
+        <template if:true={hasPremises}>
+            <div class="premises-container">
+                <template for:each={premisesToDisplay} for:item="premises" for:index="index">
+                    <div key={premises.id} class="slds-box slds-m-bottom_small premises-item">
+                        <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+                            <h4 class="slds-text-heading_x-small">Premises {premises.displayNumber}</h4>
+                            <lightning-button
+                                label="Remove"
+                                variant="destructive-text"
+                                onclick={removePremises}
+                                data-id={premises.id}
+                                icon-name="utility:delete"
+                                size="small"
+                            ></lightning-button>
+                        </div>
+                        
+                        <div class="slds-grid slds-wrap slds-gutters">
+                            <div class="slds-col slds-size_1-of-1">
+                                <lightning-input-address
+                                    label="Full Address"
+                                    name="premisesAddress"
+                                    address-label="Address"
+                                    street-label="Street"
+                                    city-label="City"
+                                    province-label="State/Province"
+                                    country-label="Country"
+                                    postal-code-label="ZIP Code"
+                                    street={premises.street}
+                                    city={premises.city}
+                                    state={premises.state}
+                                    province={premises.state}
+                                    country={premises.country}
+                                    postal-code={premises.postalCode}
+                                    onchange={handlePremisesChange}
+                                    data-id={premises.id}
+                                    show-address-lookup
+                                    required
+                                    message-when-value-missing="Address is required"
+                                ></lightning-input-address>
+                                <template if:true={premises.errors.street}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {premises.errors.street}
+                                    </div>
+                                </template>
+                                <template if:true={premises.errors.city}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {premises.errors.city}
+                                    </div>
+                                </template>
+                                <template if:true={premises.errors.state}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {premises.errors.state}
+                                    </div>
+                                </template>
+                                <template if:true={premises.errors.postalCode}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {premises.errors.postalCode}
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        
+                        <!-- Save Button -->
+                        <div class="slds-m-top_medium slds-text-align_right">
+                            <lightning-button
+                                label="Save"
+                                variant="brand"
+                                onclick={savePremises}
+                                data-id={premises.id}
+                                class="save-premises-btn">
+                            </lightning-button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+        
+        <template if:false={hasPremises}>
+            <div class="slds-text-align_center slds-p-around_medium">
+                <template if:true={hasExistingPremises}>
+                    <p class="slds-text-color_weak">No new premises added in this session.</p>
+                    <p class="slds-text-color_weak slds-text-body_small">Click "Add Premises" to add additional premises.</p>
+                </template>
+                <template if:false={hasExistingPremises}>
+                    <p class="slds-text-color_weak">No additional premises added yet.</p>
+                    <p class="slds-text-color_weak slds-text-body_small">Click "Add Premises" to add multiple premises.</p>
+                </template>
+            </div>
+        </template>
+    </div>
+</template>
