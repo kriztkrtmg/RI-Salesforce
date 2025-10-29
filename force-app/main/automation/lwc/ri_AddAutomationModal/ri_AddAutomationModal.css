@@ -6,6 +6,20 @@
     min-height: 500px;
 }
 
+/* Loading Overlay */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 1000;
+    border-radius: 0.5rem;
+}
+
 .agentic-modal-header {
     background: linear-gradient(135deg, #bee6fb 0%, #bee6fb 100%);
     padding: 1rem;
@@ -40,7 +54,9 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(0, 0, 0, 0.6) !important;
+    background-color: rgba(0, 0, 0, 0.5) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     z-index: 8999 !important;
 }
 
@@ -99,6 +115,7 @@
     flex: 1;
     min-height: 400px;
     max-height: calc(90vh - 180px);
+    position: relative;
 }
 
 .workflow-container {

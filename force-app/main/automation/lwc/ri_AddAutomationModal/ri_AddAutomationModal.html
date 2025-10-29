@@ -8,177 +8,164 @@
                         <lightning-icon icon-name="utility:automation" size="small" class="agentic-header-icon"></lightning-icon>
                         <div class="agentic-header-text">
                             <h2 class="agentic-modal-title">{modalTitle}</h2>
-                            <p class="agentic-modal-subtitle">Step-by-step guided workflow for creating automations</p>
+                            <p class="agentic-modal-subtitle">Step-by-step guided workflow for automations</p>
                         </div>
                     </div>
                     <button class="slds-button slds-button_icon agentic-modal-close" onclick={handleCancel}>
                         <lightning-icon icon-name="utility:close" size="small" alternative-text="Close"></lightning-icon>
                     </button>
                 </header>
-                
-                <div class="agentic-modal-content">
-                    <!-- Loading indicator -->
-                    <template if:true={isLoadingAutomationData}>
-                        <div class="slds-is-relative slds-p-around_large">
-                            <div class="slds-spinner_container">
-                                <div class="slds-spinner slds-spinner_medium" role="status">
-                                    <span class="slds-assistive-text">Loading automation data...</span>
-                                    <div class="slds-spinner__dot-a"></div>
-                                    <div class="slds-spinner__dot-b"></div>
-                                </div>
-                            </div>
-                            <div class="slds-text-align_center slds-m-top_medium">
-                                <p class="slds-text-body_regular">Loading automation data...</p>
-                            </div>
-                        </div>
-                    </template>
-                    
-                    <!-- Form content (hidden during loading) -->
-                    <template if:false={isLoadingAutomationData}>
+                <template if:false={isLoadingAutomationData}>
+                    <div class="agentic-modal-content">
+                        <!-- Form content -->
                         <div class="workflow-container">
-                            <!-- Basic Information Section -->
-                            <div class="workflow-section">
-                                <c-ri-_-basic-info-section
-                                    is-editing={isEditing}
-                                    automation-name={automationName}
-                                    lifecycle-stage={lifecycleStage}
-                                    schedule-frequency={scheduleFrequency}
-                                    execution-time={executionTime}
-                                    is-active={isActive}
-                                    description={description}
-                                    user-timezone={userTimezone}
-                                    lifecycle-stage-error={lifecycleStageError}
-                                    execution-time-error={executionTimeError}
-                                    show-execution-time={showExecutionTime}
-                                    lifecycle-stage-options={lifecycleStageOptions}
-                                    schedule-frequency-options={scheduleFrequencyOptions}
-                                    onautomationnamechange={handleAutomationNameChange}
-                                    onlifecyclestagechange={handleLifecycleStageChange}
-                                    onschedulefrequencychange={handleScheduleFrequencyChange}
-                                    onexecutiontimechange={handleExecutionTimeChange}
-                                    onisactivechange={handleIsActiveChange}
-                                    ondescriptionchange={handleDescriptionChange}
-                                    onnavigatenext={handleNavigateFromBasicInfo}
-                                ></c-ri-_-basic-info-section>
-                            </div>
+                                <!-- Basic Information Section -->
+                                <div class="workflow-section">
+                                    <c-ri-_-basic-info-section
+                                        is-editing={isEditing}
+                                        automation-name={automationName}
+                                        lifecycle-stage={lifecycleStage}
+                                        schedule-frequency={scheduleFrequency}
+                                        execution-time={executionTime}
+                                        is-active={isActive}
+                                        description={description}
+                                        user-timezone={userTimezone}
+                                        lifecycle-stage-error={lifecycleStageError}
+                                        execution-time-error={executionTimeError}
+                                        show-execution-time={showExecutionTime}
+                                        lifecycle-stage-options={lifecycleStageOptions}
+                                        schedule-frequency-options={scheduleFrequencyOptions}
+                                        onautomationnamechange={handleAutomationNameChange}
+                                        onlifecyclestagechange={handleLifecycleStageChange}
+                                        onschedulefrequencychange={handleScheduleFrequencyChange}
+                                        onexecutiontimechange={handleExecutionTimeChange}
+                                        onisactivechange={handleIsActiveChange}
+                                        ondescriptionchange={handleDescriptionChange}
+                                        onnavigatenext={handleNavigateFromBasicInfo}
+                                    ></c-ri-_-basic-info-section>
+                                </div>
 
-                            <!-- Connector -->
-                            <div class="workflow-connector"></div>
+                                <!-- Connector -->
+                                <div class="workflow-connector"></div>
 
-                            <!-- Condition Builder Section -->
-                            <div class="workflow-section">
-                                <c-ri-_-condition-builder-section
-                                    is-editing={isEditing}
-                                    target-object={targetObject}
-                                    target-object-options={targetObjectOptions}
-                                    ontargetobjectchange={handleTargetObjectChange}
-                                    where-clause={whereClause}
-                                    condition-validation-message={conditionValidationMessage}
-                                    condition-validation-variant={conditionValidationVariant}
-                                    is-validating-condition={isValidatingCondition}
-                                    policy-field-options={policyFieldOptions}
-                                    condition-rows={conditionRows}
-                                    date-literal-options={dateLiteralOptions}
-                                    logical-operator-options={logicalOperatorOptions}
-                                    user-filters={userFilters}
-                                    onconditionfieldchange={handleConditionFieldChange}
-                                    onconditionoperatorchange={handleConditionOperatorChange}
-                                    onconditionvaluechange={handleConditionValueChange}
-                                    ondateliteralchange={handleDateLiteralChange}
-                                    ondynamicdayschange={handleDynamicDaysChange}
-                                    onlogicaloperatorchange={handleLogicalOperatorChange}
-                                    onaddpicklistvaluetocondition={handleAddPicklistValueToCondition}
-                                    onremovepicklistvaluefromcondition={handleRemovePicklistValueFromCondition}
-                                    onaddusertocondition={handleAddUserToCondition}
-                                    onremoveuserfromcondition={handleRemoveUserFromCondition}
-                                    onaddlookuprecordtocondition={handleAddLookupRecordToCondition}
-                                    onremovelookuprecordfromcondition={handleRemoveLookupRecordFromCondition}
-                                    onaddconditionrow={addConditionRow}
-                                    onremoveconditionrow={removeConditionRow}
-                                    onvalidatecondition={handleValidateCondition}
-                                    onconditioncountclick={handleConditionCountClick}
-                                    onnavigatenext={handleNavigateFromConditionBuilder}
-                                    onnavigateback={handleNavigateToBasicInfo}
-                                ></c-ri-_-condition-builder-section>
-                            </div>
+                                <!-- Condition Builder Section -->
+                                <div class="workflow-section">
+                                    <c-ri-_-condition-builder-section
+                                        is-editing={isEditing}
+                                        target-object={targetObject}
+                                        target-object-options={targetObjectOptions}
+                                        ontargetobjectchange={handleTargetObjectChange}
+                                        where-clause={whereClause}
+                                        condition-validation-message={conditionValidationMessage}
+                                        condition-validation-variant={conditionValidationVariant}
+                                        is-validating-condition={isValidatingCondition}
+                                        policy-field-options={policyFieldOptions}
+                                        condition-rows={conditionRows}
+                                        date-literal-options={dateLiteralOptions}
+                                        logical-operator-options={logicalOperatorOptions}
+                                        user-filters={userFilters}
+                                        onconditionfieldchange={handleConditionFieldChange}
+                                        onconditionoperatorchange={handleConditionOperatorChange}
+                                        onconditionvaluechange={handleConditionValueChange}
+                                        ondateliteralchange={handleDateLiteralChange}
+                                        ondynamicdayschange={handleDynamicDaysChange}
+                                        onlogicaloperatorchange={handleLogicalOperatorChange}
+                                        onaddpicklistvaluetocondition={handleAddPicklistValueToCondition}
+                                        onremovepicklistvaluefromcondition={handleRemovePicklistValueFromCondition}
+                                        onaddusertocondition={handleAddUserToCondition}
+                                        onremoveuserfromcondition={handleRemoveUserFromCondition}
+                                        onaddlookuprecordtocondition={handleAddLookupRecordToCondition}
+                                        onremovelookuprecordfromcondition={handleRemoveLookupRecordFromCondition}
+                                        onaddconditionrow={addConditionRow}
+                                        onremoveconditionrow={removeConditionRow}
+                                        onvalidatecondition={handleValidateCondition}
+                                        onconditioncountclick={handleConditionCountClick}
+                                        onnavigatenext={handleNavigateFromConditionBuilder}
+                                        onnavigateback={handleNavigateToBasicInfo}
+                                    ></c-ri-_-condition-builder-section>
+                                </div>
 
-                            <!-- Connector -->
-                            <div class="workflow-connector"></div>
+                                <!-- Connector -->
+                                <div class="workflow-connector"></div>
 
-                            <!-- Communication Types Section -->
-                            <div class="workflow-section">
-                                <c-ri-_-communication-types-section
-                                    data-communication-section
-                                    is-editing={isEditing}
-                                    record-id={recordId}
-                                    enable-email={enableEmail}
-                                    enable-s-m-s={enableSMS}
-                                    enable-task={enableTask}
-                                    communication-types-error={communicationTypesError}
-                                    target-object={targetObject}
-                                    email-template-id={emailTemplateId}
-                                    email-sender-type={emailSenderType}
-                                    email-recipient-type={emailRecipientType}
-                                    email-contact-field={emailContactField}
-                                    email-template-error={emailTemplateError}
-                                    show-contact-field={showContactField}
-                                    is-template-selected={isTemplateSelected}
-                                    sms-template={smsTemplate}
-                                    sms-template-options={smsTemplateOptions}
-                                    is-sms-template-selected={isSmsTemplateSelected}
-                                    sms-recipient-type={smsRecipientType}
-                                    sms-custom-message={smsCustomMessage}
-                                    sms-template-error={smsTemplateError}
-                                    task-subject={taskSubject}
-                                    task-type={taskType}
-                                    task-priority={taskPriority}
-                                    task-assignee-type={taskAssigneeType}
-                                    task-assignee-queue={taskAssigneeQueue}
-                                    task-record-type={taskRecordType}
-                                    task-description={taskDescription}
-                                    task-due-date-value={taskDueDateValue}
-                                    task-due-date-literal={taskDueDateLiteral}
-                                    task-dynamic-days={taskDynamicDays}
-                                    task-subject-error={taskSubjectError}
-                                    email-template-options={emailTemplateOptions}
-                                    email-sender-type-options={emailSenderTypeOptions}
-                                    email-recipient-type-options={emailRecipientTypeOptions}
-                                    sms-recipient-type-options={smsRecipientTypeOptions}
-                                    task-type-options={taskTypeOptions}
-                                    task-priority-options={taskPriorityOptions}
-                                    task-assignee-type-options={taskAssigneeTypeOptions}
-                                    task-assignee-queue-options={taskAssigneeQueueOptions}
-                                    task-record-type-options={taskRecordTypeOptions}
-                                    onemailtoggle={handleEmailToggle}
-                                    onsmstoggle={handleSMSToggle}
-                                    ontasktoggle={handleTaskToggle}
-                                    onemailtemplatechange={handleEmailTemplateChange}
-                                    onemailsendertypechange={handleEmailSenderTypeChange}
-                                    onemailrecipienttypechange={handleEmailRecipientTypeChange}
-                                    onemailcontactfieldchange={handleEmailContactFieldChange}
-                                    onsmstemplatechange={handleSMSTemplateChange}
-                                    onsmsrecipienttypechange={handleSMSRecipientTypeChange}
-                                    onsmscustommessagechange={handleSMSCustomMessageChange}
-                                    ontasksubjectchange={handleTaskSubjectChange}
-                                    ontasktypechange={handleTaskTypeChange}
-                                    ontaskprioritychange={handleTaskPriorityChange}
-                                    ontaskassigneetypechange={handleTaskAssigneeTypeChange}
-                                    ontaskassigneequeuechange={handleTaskAssigneeQueueChange}
-                                    ontaskrecordtypechange={handleTaskRecordTypeChange}
-                                    ontaskdescriptionchange={handleTaskDescriptionChange}
-                                    ontaskduedatechange={handleTaskDueDateChange}
-                                    ontaskduedateliteralchange={handleTaskDueDateLiteralChange}
-                                    ontaskdynamicdayschange={handleTaskDynamicDaysChange}
-                                    ontemplaterefreshed={handleTemplateRefreshed}
-                                    oncreatetemplate={handleCreateTemplate}
-                                    oncreatesmstemplate={handleOpenSmsTemplateBuilder}
-                                    onnavigateback={handleNavigateToConditionBuilder}
-                                ></c-ri-_-communication-types-section>
-                            </div>
+                                <!-- Communication Types Section -->
+                                <div class="workflow-section">
+                                    <c-ri-_-communication-types-section
+                                        data-communication-section
+                                        is-editing={isEditing}
+                                        record-id={recordId}
+                                        enable-email={enableEmail}
+                                        enable-s-m-s={enableSMS}
+                                        enable-task={enableTask}
+                                        communication-types-error={communicationTypesError}
+                                        target-object={targetObject}
+                                        email-template-id={emailTemplateId}
+                                        email-sender-type={emailSenderType}
+                                        email-recipient-type={emailRecipientType}
+                                        email-contact-field={emailContactField}
+                                        email-template-error={emailTemplateError}
+                                        show-contact-field={showContactField}
+                                        is-template-selected={isTemplateSelected}
+                                        sms-template={smsTemplate}
+                                        sms-template-options={smsTemplateOptions}
+                                        is-sms-template-selected={isSmsTemplateSelected}
+                                        sms-recipient-type={smsRecipientType}
+                                        sms-custom-message={smsCustomMessage}
+                                        sms-template-error={smsTemplateError}
+                                        task-subject={taskSubject}
+                                        task-type={taskType}
+                                        task-priority={taskPriority}
+                                        task-assignee-type={taskAssigneeType}
+                                        task-assignee-queue={taskAssigneeQueue}
+                                        task-record-type={taskRecordType}
+                                        task-description={taskDescription}
+                                        task-due-date-value={taskDueDateValue}
+                                        task-due-date-literal={taskDueDateLiteral}
+                                        task-dynamic-days={taskDynamicDays}
+                                        task-subject-error={taskSubjectError}
+                                        email-template-options={emailTemplateOptions}
+                                        email-sender-type-options={emailSenderTypeOptions}
+                                        email-recipient-type-options={emailRecipientTypeOptions}
+                                        sms-recipient-type-options={smsRecipientTypeOptions}
+                                        task-type-options={taskTypeOptions}
+                                        task-priority-options={taskPriorityOptions}
+                                        task-assignee-type-options={taskAssigneeTypeOptions}
+                                        task-assignee-queue-options={taskAssigneeQueueOptions}
+                                        task-record-type-options={taskRecordTypeOptions}
+                                        onemailtoggle={handleEmailToggle}
+                                        onsmstoggle={handleSMSToggle}
+                                        ontasktoggle={handleTaskToggle}
+                                        onemailtemplatechange={handleEmailTemplateChange}
+                                        onemailsendertypechange={handleEmailSenderTypeChange}
+                                        onemailrecipienttypechange={handleEmailRecipientTypeChange}
+                                        onemailcontactfieldchange={handleEmailContactFieldChange}
+                                        onsmstemplatechange={handleSMSTemplateChange}
+                                        onsmsrecipienttypechange={handleSMSRecipientTypeChange}
+                                        onsmscustommessagechange={handleSMSCustomMessageChange}
+                                        ontasksubjectchange={handleTaskSubjectChange}
+                                        ontasktypechange={handleTaskTypeChange}
+                                        ontaskprioritychange={handleTaskPriorityChange}
+                                        ontaskassigneetypechange={handleTaskAssigneeTypeChange}
+                                        ontaskassigneequeuechange={handleTaskAssigneeQueueChange}
+                                        ontaskrecordtypechange={handleTaskRecordTypeChange}
+                                        ontaskdescriptionchange={handleTaskDescriptionChange}
+                                        ontaskduedatechange={handleTaskDueDateChange}
+                                        ontaskduedateliteralchange={handleTaskDueDateLiteralChange}
+                                        ontaskdynamicdayschange={handleTaskDynamicDaysChange}
+                                        ontemplaterefreshed={handleTemplateRefreshed}
+                                        oncreatetemplate={handleCreateTemplate}
+                                        oncreatesmstemplate={handleOpenSmsTemplateBuilder}
+                                        onnavigateback={handleNavigateToConditionBuilder}
+                                    ></c-ri-_-communication-types-section>
+                                </div>
                         </div>
-                    </template>
-                </div>
-
+                        
+                        <!-- Loading overlay -->
+                        <template if:true={isLoadingAutomationData}>
+                            <div class="loading-overlay"></div>
+                        </template>
+                    </div>
+                </template>
                 <footer class="agentic-modal-footer">
                     <lightning-button label="Cancel" onclick={handleCancel} class="cancel-button"></lightning-button>
                     <lightning-button 
