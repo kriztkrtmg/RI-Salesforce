@@ -4,6 +4,8 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 export default class Ri_SchedulesAccordion extends LightningElement {
     @api recordId;
     @track activeSections = ['vehicles', 'drivers', 'premises'];
+    @track submitError = '';
+    _submitErrorTimer;
     @track vehicleData = [];
     @track driverData = [];
     @track premisesData = [];
@@ -221,7 +223,25 @@ export default class Ri_SchedulesAccordion extends LightningElement {
         }
 
         if (!isValid) {
-            this.showToast('Error', errorMessage.trim(), 'error');
+            this.submitError = errorMessage.trim();
+            this.showToast('Error', this.submitError, 'error');
+            // ensure JIT visibility inside drawer
+            requestAnimationFrame(() => {
+                const el = this.template.querySelector('.submission-error');
+                if (el && typeof el.scrollIntoView === 'function') {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+            // Auto-clear after ~2.5 seconds
+            if (this._submitErrorTimer) {
+                clearTimeout(this._submitErrorTimer);
+            }
+            this._submitErrorTimer = setTimeout(() => {
+                this.submitError = '';
+                this._submitErrorTimer = null;
+            }, 7000);
+        } else {
+            this.submitError = '';
         }
 
         return isValid;
@@ -242,7 +262,12 @@ export default class Ri_SchedulesAccordion extends LightningElement {
     }
 
     showToast(title, message, variant) {
-        this.dispatchEvent(new ShowToastEvent({ message, title, variant }));
+        // Avoid platform toast to prevent duplicate with inline banner; bubble message only
+        this.dispatchEvent(new CustomEvent('uwvalidationerror', {
+            detail: { message },
+            bubbles: true,
+            composed: true
+        }));
     }
 
     // Public method to validate all sections
@@ -334,11 +359,10 @@ export default class Ri_SchedulesAccordion extends LightningElement {
     }
 
     showToast(title, message, variant) {
-        const event = new ShowToastEvent({
-            message,
-            title,
-            variant
-        });
-        this.dispatchEvent(event);
+        this.dispatchEvent(new CustomEvent('uwvalidationerror', {
+            detail: { message },
+            bubbles: true,
+            composed: true
+        }));
     }
 }
