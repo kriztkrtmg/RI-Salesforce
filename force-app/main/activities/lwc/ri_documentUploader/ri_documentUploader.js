@@ -1,9 +1,9 @@
 /**
- * @description       :
+ * @description       : This component is used to upload documents to the VDocs API.
  * @author            : Binod Mishra
- * @group             :
- * @last modified on  : 09-02-2025
- * @last modified by  : Sumee
+ * @group             : Document Management
+ * @last modified on  : 10-29-2025
+ * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';

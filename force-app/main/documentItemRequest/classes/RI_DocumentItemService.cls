@@ -5,7 +5,6 @@
  * @group Document Management
  * @last modified on 10-26-2025
  */
-@SuppressWarnings('PMD.ExcessiveParameterList, PMD.ApexCRUDViolation, PMD.CyclomaticComplexity, PMD.ApexSOQLInjection')
 public with sharing class RI_DocumentItemService {
 
     /**
@@ -44,7 +43,7 @@ public with sharing class RI_DocumentItemService {
      * @param source Source of the request (e.g., 'Agent - Manual', 'E-Sign', 'Customer Request')
      * @return List of created Document_Item__c records
      */
-    @SuppressWarnings('PMD.ApexCRUDViolation')
+    @SuppressWarnings('PMD.ApexCRUDViolation,PMD.ExcessiveParameterList')
     public static List<Document_Item__c> createDocumentItems(
         Id parentId,
         String parentType,
@@ -264,7 +263,7 @@ public with sharing class RI_DocumentItemService {
      * @param eSignSubmissionId Optional e-sign submission ID (for E-Sign Requested status)
      * @return Updated Document_Item__c record (or null for simple status updates)
      */
-    @SuppressWarnings('PMD.ApexCRUDViolation')
+    @SuppressWarnings('PMD.ApexCRUDViolation,PMD.ExcessiveParameterList')
     public static Document_Item__c updateDocumentStatus(
         Id itemId,
         String status,

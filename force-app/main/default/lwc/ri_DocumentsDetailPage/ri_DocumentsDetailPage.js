@@ -6,6 +6,7 @@ import getSynergyVDocsBaseUrl from "@salesforce/apex/RI_DocumentUploadController
 import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
 import isEAndOEvent from "@salesforce/apex/RI_DocumentUploadController.isEAndOEvent";
 import getSanitizedFileName from "@salesforce/apex/RI_Utils.getSanitizedFileName";
+import updateDocumentStatus from "@salesforce/apex/RI_DocumentItemController.updateDocumentStatus";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
 import LightningConfirm from 'lightning/confirm';
@@ -21,8 +22,8 @@ export default class DocumentList extends LightningElement {
 	@track searchKeyword = null;
 	@track documentTypeOptions = [];
 	@track filteredDocuments = [];
-	@api isLoading = false; 
-    @api isSuccess = false; 
+	@api isLoading = false;
+    @api isSuccess = false;
     @api isError = false;
 
 	wiredDocumentResult;
@@ -33,10 +34,10 @@ export default class DocumentList extends LightningElement {
 		{ label: "File Name", fieldName: "fileName", type: "text" },
 		{ label: "Description", fieldName: "description", type: "text" },
 		{ label: "Added By", fieldName: "addWho", type: "text" },
-		{ 
-			label: "Added Date", 
-			fieldName: "addDate", 
-			type: "date", 
+		{
+			label: "Added Date",
+			fieldName: "addDate",
+			type: "date",
 			typeAttributes:{
 				year: "numeric",
 				month: "long",
@@ -44,7 +45,7 @@ export default class DocumentList extends LightningElement {
 				hour: "2-digit",
 				minute: "2-digit",
 				second: "2-digit"
-			} 
+			}
 		},
 		{ label: "Notes", fieldName: "notes", type: "text" },
 		{
@@ -127,7 +128,7 @@ export default class DocumentList extends LightningElement {
     	    console.log("Error while fetching the sanitized file name: ", error);
     	    this.showToast("Error", error.body.message, "error");
     	});
-		
+
 		if (action.name === "download") {
 			this.handleDownload(row);
 		} else if (action.name === "delete") {
@@ -144,7 +145,7 @@ export default class DocumentList extends LightningElement {
 			const blob = await this.downloadVdocs(row);
 			const blobUrl = URL.createObjectURL(blob);
 			this.triggerDownload(blobUrl, row.fileName);
-			
+
 		} catch (error) {
 			console.log("Error while downloading file: ", error);
 			this.showToast("Error", `Document Download Failed error: ${error}`, "error");
@@ -159,6 +160,20 @@ export default class DocumentList extends LightningElement {
 	handleDelete(row) {
 		this.isLoading = true;
 		deleteDocument({ docId: row.docId })
+			.then(() => {
+				// Sync deletion with Document_Item__c if it exists (using vdocsDocId)
+				return updateDocumentStatus({
+					itemId: null,
+					status: 'Deleted',
+					vdocsDocId: row.docId,
+					fileName: null,
+					eSignSubmissionId: null
+				})
+				.catch((error) => {
+					// Log but don't fail - document item may not exist (legacy upload)
+					console.log('@@Document Item sync note: ' + error);
+				});
+			})
 			.then(() => {
 				return refreshApex(this.wiredDocumentResult);
 			})
@@ -232,18 +247,18 @@ export default class DocumentList extends LightningElement {
 	async downloadVdocs(row){
 		const url = await getSynergyVDocsBaseUrl();
 			const downloadUrl = `${url}/download?docId=${row.docId}`;
-			
+
 			const token = await getSynergyToken();
 			const headers = {
 				Authorization: `Bearer ${token}`,
 			};
-			
+
 			const response = await fetch(downloadUrl, { headers });
-			
+
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
-			
+
 			return await response.blob();
 	}
 

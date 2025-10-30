@@ -496,6 +496,8 @@ private class RI_DocumentItemController_TEST {
         Document_Mapper__c mapper = getTestMapper();
 
         System.runAs(testUser) {
+
+            Test.startTest();
             // Create multiple document items in different states
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
 
@@ -516,7 +518,6 @@ private class RI_DocumentItemController_TEST {
             );
             RI_DocumentItemController.markAsUploaded(items3[0].Id, 'VD-CANCEL-001', 'test.pdf');
 
-            Test.startTest();
             // Cancel all three items
             RI_DocumentItemController.markAsCancelled(items1[0].Id);
             RI_DocumentItemController.markAsCancelled(items2[0].Id);
