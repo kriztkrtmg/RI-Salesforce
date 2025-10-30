@@ -5,12 +5,13 @@
  */
 public with sharing class RI_CommAutomationOptionsController {
     /**
-     * @description Gets available email templates
+     * @description Gets available email templates filtered by lifecycle stage
+     * @param lifecycleStage The lifecycle stage to filter templates by
      * @return List<Map<String, String>> List of email templates with ID and name
      */
     @AuraEnabled
-    public static List<Map<String, String>> getEmailTemplates() {
-        return RI_CommAutomationEmailTemplateHelper.getEmailTemplates();
+    public static List<Map<String, String>> getEmailTemplatesByLifecycle(String lifecycleStage) {
+        return RI_CommAutomationEmailTemplateHelper.getEmailTemplates(lifecycleStage);
     }
 
     /**

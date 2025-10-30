@@ -221,6 +221,10 @@
                                 <div class="character-counter">
                                     {characterCount} / 1600 characters ({smsSegments} segments)
                                 </div>
+                                <div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
+                                    <lightning-icon icon-name="utility:info" size="xx-small" class="slds-m-right_xx-small"></lightning-icon>
+                                    160 characters = 1 SMS
+                                </div>
                                 <template if:true={showCharacterWarning}>
                                     <div class="character-warning">
                                         <lightning-icon icon-name="utility:warning" size="x-small" class="warning-icon"></lightning-icon>

@@ -8,6 +8,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     @api recordId;
     @api recipientType;
     @api targetObjectType;
+    @api lifecycleStage;
     
     set recipientType(value) {
         this._recipientType = value;
@@ -61,6 +62,9 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
     connectedCallback() {
         this.connected = true;
+        console.log('EmailTemplateBuilder connected - lifecycleStage:', this.lifecycleStage);
+        console.log('EmailTemplateBuilder connected - recipientType:', this.recipientType);
+        console.log('EmailTemplateBuilder connected - targetObjectType:', this.targetObjectType);
         this.loadMergeFields();
         this.setupKeyboardShortcuts();
         this.setupDragAndDropRestrictions();
@@ -204,6 +208,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         
         // Get the processed email content (with merge field syntax)
         const processedContent = this.getProcessedEmailContent();
+        
+        console.log('Saving template with lifecycleStage:', this.lifecycleStage);
                 
         createEmailTemplate({
             templateName: this.templateName || '',
@@ -211,7 +217,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
             emailContent: processedContent || '',
             emailSubject: this.emailSubject || '',
             recipientType: this.recipientType || 'Contact',
-            targetObjectType: this.targetObjectType || 'VRNA__Policy__c'
+            targetObjectType: this.targetObjectType || 'VRNA__Policy__c',
+            lifecycleStage: this.lifecycleStage || ''
         })
         .then(result => {
             try {

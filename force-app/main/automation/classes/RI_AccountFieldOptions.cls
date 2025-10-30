@@ -23,7 +23,13 @@ public with sharing class RI_AccountFieldOptions extends RI_FieldOptionsBase {
             'CreatedDate',
             'LastModifiedDate',
             'OwnerId',
-            'Automated_Insured_Communication__c'
+            'Automated_Insured_Communication__c',
+            'Branch__c',
+            'Agency__c',
+            'Customer_Tier__c',
+            'VRNA__Referral_Source__c',
+            'Lead_Source__c',
+            'VIP_Account__c'
         };
     }
 
