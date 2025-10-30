@@ -12,9 +12,9 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Account Review Follow-Up (Default)</fullName>
+                <fullName>Account Review Follow-Up</fullName>
                 <default>false</default>
-                <label>Account Review Follow-Up (Default)</label>
+                <label>Account Review Follow-Up</label>
             </value>
             <value>
                 <fullName>Quote Follow-Up</fullName>

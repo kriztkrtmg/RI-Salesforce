@@ -141,7 +141,7 @@
             <assignToReference>$Record.Policy_Follow_Up_Reason__c</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Account Review Follow-Up (Default)</stringValue>
+                <stringValue>Account Review Follow-Up</stringValue>
             </value>
         </assignmentItems>
         <assignmentItems>
