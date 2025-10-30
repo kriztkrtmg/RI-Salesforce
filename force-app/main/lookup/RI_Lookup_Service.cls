@@ -324,19 +324,9 @@ public with sharing class RI_Lookup_Service {
     @InvocableMethod(label='Asset Lookup')
     public static void lookupPolicyDetailsFromFlow(List<String> policyIds) {
         if (policyIds != null && !policyIds.isEmpty()) {
-            lookupPolicyDetailsAsync(policyIds[0]); // Call the future method
+            Boolean result = lookupDetails(policyIds[0]);
+            Logger.info('Lookup Status from lookupPolicyDetailsFromFlow: ' + result);
+            Logger.saveLog();
         }
-    }
-
-    /**
-     * @description lookup policy details asynchronously
-     * @param policyId
-     */
-    @future(callout=true)
-    private static void lookupPolicyDetailsAsync(String policyId) {
-        Logger.info('Asset lookup for renewal policy Started: ' + policyId);
-        Boolean result = lookupDetails(policyId);
-        Logger.info('Lookup Status from lookupPolicyDetailsFromFlow: ' + result);
-        Logger.saveLog();
     }
 }
