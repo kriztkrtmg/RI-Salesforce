@@ -227,7 +227,7 @@ This guide explains how to use the Communication Automation System, who should p
    - Set recipient type (Primary Contact, Account Manager, etc.)
 3. **SMS Configuration**:
    - Enter SMS template or custom message
-   - Select recipient type (Primary Contact Mobile, etc.)
+   - Select recipient type (Contact Mobile, etc.)
 4. **Task Configuration**:
    - Set task subject and description
    - Choose assignee type (Account Owner, Primary Producer, etc.)

@@ -21,7 +21,7 @@ public with sharing class RI_CommAutomationBatchProcessor {
         BatchProcessingResult result = processRecordsWithAutomation(scope, automation, bulkData);
 
         // Execute bulk operations
-        executeBulkOperations(result.emailMessages, result.tasksToInsert);
+        executeBulkOperations(result.emailMessages, result.tasksToInsert, result.smsDetailWrappers);
 
         // Mark records as successfully processed
         successfullyProcessedRecordIds.addAll(result.processedRecordIds);
@@ -52,73 +52,33 @@ public with sharing class RI_CommAutomationBatchProcessor {
         Communication_Automation__c automation,
         Map<String, Object> bulkData
     ) {
-        List<Messaging.SingleEmailMessage> emailMessages = new List<Messaging.SingleEmailMessage>();
-        List<Task> tasksToInsert = new List<Task>();
-        Set<String> processedRecordIds = new Set<String>();
-
         Logger.info('Starting to process ' + scope.size() + ' records');
 
-        for (sObject targetRecord : scope) {
-            String recordId = (String) targetRecord.get('Id');
-            Logger.info('Processing record: ' + recordId);
+        // Use common processing method for all records
+        RI_CommAutomationProcessingHelper.BatchRecordProcessingResult result = RI_CommAutomationProcessingHelper.processMultipleRecords(
+            scope,
+            automation,
+            bulkData
+        );
 
-            // Process email automation
-            Messaging.SingleEmailMessage emailMessage = processEmailAutomation(targetRecord, automation, bulkData);
-            if (emailMessage != null) {
-                emailMessages.add(emailMessage);
-            }
-
-            // Process task automation
-            List<Task> recordTasks = processTaskAutomation(targetRecord, automation, bulkData);
-            if (!recordTasks.isEmpty()) {
-                tasksToInsert.addAll(recordTasks);
-            }
-
-            // Add record to successfully processed list
-            processedRecordIds.add(recordId);
-        }
-
-        return new BatchProcessingResult(emailMessages, tasksToInsert, processedRecordIds);
+        return new BatchProcessingResult(
+            result.emailMessages,
+            result.tasks,
+            result.smsDetailWrappers,
+            result.processedRecordIds
+        );
     }
 
     /**
-     * @description Processes email automation for a single record
-     * @param targetRecord The target record
-     * @param automation The automation configuration
-     * @param bulkData Pre-collected bulk data
-     * @return Messaging.SingleEmailMessage Prepared email message or null
-     */
-    private static Messaging.SingleEmailMessage processEmailAutomation(
-        sObject targetRecord,
-        Communication_Automation__c automation,
-        Map<String, Object> bulkData
-    ) {
-        return RI_CommAutomationProcessingHelper.prepareEmailMessageForRecord(targetRecord, automation, bulkData);
-    }
-
-    /**
-     * @description Processes task automation for a single record
-     * @param targetRecord The target record
-     * @param automation The automation configuration
-     * @param bulkData Pre-collected bulk data
-     * @return List<Task> List of tasks to create
-     */
-    private static List<Task> processTaskAutomation(
-        sObject targetRecord,
-        Communication_Automation__c automation,
-        Map<String, Object> bulkData
-    ) {
-        return RI_CommAutomationProcessingHelper.prepareTasksForRecord(targetRecord, automation, bulkData);
-    }
-
-    /**
-     * @description Executes bulk operations for emails and tasks
+     * @description Executes bulk operations for emails, tasks, and SMS messages
      * @param emailMessages List of email messages to send
      * @param tasksToInsert List of tasks to insert
+     * @param smsDetailWrappers List of SMS detail wrappers to send
      */
     private static void executeBulkOperations(
         List<Messaging.SingleEmailMessage> emailMessages,
-        List<Task> tasksToInsert
+        List<Task> tasksToInsert,
+        List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers
     ) {
         // Send all emails in bulk
         if (!emailMessages.isEmpty()) {
@@ -128,6 +88,11 @@ public with sharing class RI_CommAutomationBatchProcessor {
         // Insert all tasks in bulk
         if (!tasksToInsert.isEmpty()) {
             insertBulkTasks(tasksToInsert);
+        }
+
+        // Send all SMS messages in bulk
+        if (!smsDetailWrappers.isEmpty()) {
+            sendBulkSMSMessages(smsDetailWrappers);
         }
     }
 
@@ -168,27 +133,51 @@ public with sharing class RI_CommAutomationBatchProcessor {
     }
 
     /**
+     * @description Sends bulk SMS messages using Twilio service
+     * @param smsDetailWrappers List of SMS detail wrappers to send
+     */
+    private static void sendBulkSMSMessages(List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers) {
+        try {
+            Logger.info('Sending ' + smsDetailWrappers.size() + ' SMS messages in bulk');
+
+            // Use the SMS helper to send bulk SMS messages with Event creation
+            Integer smsSent = RI_CommAutomationSMSHelper.sendBulkSMSMessages(smsDetailWrappers);
+
+            if (smsSent > 0) {
+                Logger.info('Successfully sent ' + smsSent + ' SMS messages in bulk');
+            }
+        } catch (Exception e) {
+            Logger.error('Exception sending bulk SMS messages: ' + e.getMessage(), e);
+        }
+    }
+
+    /**
      * @description Inner class to hold batch processing results
      * @author Renegade
      */
     public class BatchProcessingResult {
         public List<Messaging.SingleEmailMessage> emailMessages;
         public List<Task> tasksToInsert;
+        public List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers;
         public Set<String> processedRecordIds;
 
         /**
          * @description Constructor for BatchProcessingResult
          * @param emailMessages List of email messages to send
          * @param tasksToInsert List of tasks to insert
+         * @param smsDetailWrappers List of SMS detail wrappers to send
          * @param processedRecordIds Set of successfully processed record IDs
          */
+        @SuppressWarnings('PMD.ExcessiveParameterList')
         public BatchProcessingResult(
             List<Messaging.SingleEmailMessage> emailMessages,
             List<Task> tasksToInsert,
+            List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers,
             Set<String> processedRecordIds
         ) {
             this.emailMessages = emailMessages;
             this.tasksToInsert = tasksToInsert;
+            this.smsDetailWrappers = smsDetailWrappers;
             this.processedRecordIds = processedRecordIds;
         }
     }

@@ -8,6 +8,12 @@
         <div class={contentClass} data-section="basicInfo">
             <div class="slds-grid slds-gutters">
                 <div class="slds-col slds-size_1-of-2">
+                    <lightning-input
+                        label="Name"
+                        value={automationName}
+                        onchange={handleAutomationNameChange}
+                    ></lightning-input>
+                    
                     <lightning-combobox
                         label="Target Object"
                         value={targetObject}
@@ -42,12 +48,6 @@
                 </div>
                 
                 <div class="slds-col slds-size_1-of-2">
-                    <lightning-input
-                        type="checkbox"
-                        label="Active"
-                        checked={isActive}
-                        onchange={handleIsActiveChange}
-                    ></lightning-input>
                     
                     <template if:true={showExecutionTime}>
                         <div class="execution-time-container">
@@ -82,6 +82,13 @@
                         value={description}
                         onchange={handleDescriptionChange}
                     ></lightning-textarea>
+                    <br>
+                    <lightning-input
+                        type="checkbox"
+                        label="Active"
+                        checked={isActive}
+                        onchange={handleIsActiveChange}
+                    ></lightning-input>
                 </div>
             </div>
         </div>

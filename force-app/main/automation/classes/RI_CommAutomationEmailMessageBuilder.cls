@@ -65,7 +65,7 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
 
             return emailMessage;
         } catch (Exception e) {
-            Logger.Error('Error in prepareEmailMessageWithDualMerge: ' + e.getMessage());
+            Logger.error('Error in prepareEmailMessageWithDualMerge: ' + e.getMessage(), e);
             return null;
         }
     }

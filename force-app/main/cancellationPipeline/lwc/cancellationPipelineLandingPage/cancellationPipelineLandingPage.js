@@ -55,6 +55,8 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     @track modals = {
         bulkAction: false
     };
+    @track bulkActionResult = null;
+    @track showBulkResultModal = false;
     timeoutId;
 
     async connectedCallback() {
@@ -691,13 +693,9 @@ export default class CancellationPipelineLandingPage extends LightningElement {
             }
 
             // Call the Apex method to send portal links
-            await sendPortalLinks({ policyIds: policyIds });
-            
-            this.showToast(
-                'Success',
-                `Portal links sent successfully.`,
-                'success'
-            );
+            const result = await sendPortalLinks({ policyIds: policyIds });
+            this.bulkActionResult = result;
+            this.showBulkResultModal = true;
             
             // Clear selection after successful operation
             this.selectedRows = [];
@@ -743,6 +741,11 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                 variant: variant
             })
         );
+    }
+
+    handleBulkResultModalClose() {
+        this.showBulkResultModal = false;
+        this.bulkActionResult = null;
     }
 
 }

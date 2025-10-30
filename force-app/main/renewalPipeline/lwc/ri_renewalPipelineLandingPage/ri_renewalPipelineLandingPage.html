@@ -117,5 +117,14 @@
             <c-ri-_-renewal-pipeline-bulk-actions onsendportallink={handleSendPortalLink}>
             </c-ri-_-renewal-pipeline-bulk-actions>
         </c-sliding-modal>
+
+        <!-- Bulk Action Result Modal -->
+        <template if:true={showBulkResultModal}>
+            <c-ri-_-bulk-action-result-modal 
+                is-open={showBulkResultModal} 
+                result={bulkActionResult}
+                onclose={handleBulkResultModalClose}>
+            </c-ri-_-bulk-action-result-modal>
+        </template>
     </div>
 </template>

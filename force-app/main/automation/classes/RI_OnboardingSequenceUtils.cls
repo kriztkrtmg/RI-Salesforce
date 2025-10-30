@@ -63,9 +63,12 @@ public with sharing class RI_OnboardingSequenceUtils {
         }
 
         try {
-            // SMS templates in Salesforce are typically stored in EmailTemplate with specific criteria
-            // or in a custom SMS template object. For now, return a generic name.
-            return 'SMS Template';
+            if (!Schema.sObjectType.SMS_Template__c.isAccessible()) {
+                return 'SMS Template';
+            }
+
+            SMS_Template__c template = [SELECT Name FROM SMS_Template__c WHERE Id = :templateId LIMIT 1];
+            return template.Name;
         } catch (Exception e) {
             return 'SMS Template not found';
         }

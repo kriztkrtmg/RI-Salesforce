@@ -371,8 +371,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
         SMS_Automation__c smsAuto = new SMS_Automation__c(
             Communication_Automation__c = automation.Id,
             SMS_Template__c = smsTemplate.Id,
-            Recipient_Type__c = 'Primary Contact Mobile',
-            Phone_Field__c = 'Phone',
+            Recipient_Type__c = 'Contact Mobile',
             Custom_Message__c = 'Test SMS message'
         );
         insert smsAuto;
@@ -462,8 +461,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
         SMS_Automation__c smsAuto = new SMS_Automation__c(
             Communication_Automation__c = automation.Id,
             SMS_Template__c = smsTemplate.Id,
-            Recipient_Type__c = 'Primary Contact Mobile',
-            Phone_Field__c = 'Phone',
+            Recipient_Type__c = 'Contact Mobile',
             Custom_Message__c = 'Test SMS message'
         );
         insert smsAuto;

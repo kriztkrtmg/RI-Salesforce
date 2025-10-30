@@ -96,7 +96,7 @@
 .communication-type-button.active {
     border-color: #bee6fb;
     background: #bee6fb;
-    color: white;
+    color: #767271;
 }
 
 .communication-type-button.active:hover {
@@ -189,6 +189,20 @@
 }
 
 .task-configuration-section h4 {
+    color: #2c2c2c;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.sms-configuration-section {
+    background: #f7f8fa;
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+    border: 1px solid #f7f8fa;
+}
+
+.sms-configuration-section h4 {
     color: #2c2c2c;
     margin-bottom: 1rem;
     font-weight: 600;

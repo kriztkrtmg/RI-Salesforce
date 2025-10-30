@@ -38,6 +38,9 @@ public with sharing class RI_CommAutomationBulkDataCollector {
         // Build email templates if needed
         buildEmailTemplates(bulkData, requirements, ids);
 
+        // Build SMS templates if needed
+        buildSMSTemplates(bulkData, requirements, ids);
+
         // Build recipient records if needed
         buildRecipientRecords(bulkData, requirements, scope, automation, ids);
 
@@ -69,6 +72,7 @@ public with sharing class RI_CommAutomationBulkDataCollector {
         requirements.needsAccountContacts = RI_CommAutomationAnalyzer.analyzeNeedsAccountContacts(automation);
         requirements.needsOrgWideEmails = RI_CommAutomationAnalyzer.analyzeNeedsOrgWideEmails(automation);
         requirements.needsEmailTemplates = RI_CommAutomationAnalyzer.analyzeNeedsEmailTemplates(automation);
+        requirements.needsSMSTemplates = RI_CommAutomationAnalyzer.analyzeNeedsSMSTemplates(automation);
 
         return requirements;
     }
@@ -153,6 +157,29 @@ public with sharing class RI_CommAutomationBulkDataCollector {
     }
 
     /**
+     * @description Builds SMS templates if needed
+     * @param bulkData The bulk data map to populate
+     * @param requirements The data requirements
+     * @param ids The collected IDs
+     */
+    private static void buildSMSTemplates(
+        Map<String, Object> bulkData,
+        BulkDataRequirements requirements,
+        RI_CommAutomationDataBuilder.BulkDataIds ids
+    ) {
+        if (requirements.needsSMSTemplates) {
+            Logger.info('Building SMS template map for bulk data with ' + ids.smsTemplateIds.size() + ' template IDs');
+            Map<Id, SMS_Template__c> smsTemplateMap = RI_CommAutomationDataBuilder.buildSMSTemplateMap(
+                ids.smsTemplateIds
+            );
+            bulkData.put('smsTemplateMap', smsTemplateMap);
+            Logger.info('Added SMS template map to bulk data with ' + smsTemplateMap.size() + ' templates');
+        } else {
+            Logger.info('SMS templates not needed for this automation');
+        }
+    }
+
+    /**
      * @description Builds recipient records if needed
      * @param bulkData The bulk data map to populate
      * @param requirements The data requirements
@@ -233,6 +260,7 @@ public with sharing class RI_CommAutomationBulkDataCollector {
         public Boolean needsAccountContacts;
         public Boolean needsOrgWideEmails;
         public Boolean needsEmailTemplates;
+        public Boolean needsSMSTemplates;
 
         /**
          * @description Constructor for BulkDataRequirements
@@ -242,6 +270,7 @@ public with sharing class RI_CommAutomationBulkDataCollector {
             this.needsAccountContacts = false;
             this.needsOrgWideEmails = false;
             this.needsEmailTemplates = false;
+            this.needsSMSTemplates = false;
         }
 
         /**
@@ -249,7 +278,11 @@ public with sharing class RI_CommAutomationBulkDataCollector {
          * @return Boolean True if no requirements are needed
          */
         public Boolean isEmpty() {
-            return requiredUserTypes.isEmpty() && !needsAccountContacts && !needsOrgWideEmails && !needsEmailTemplates;
+            return requiredUserTypes.isEmpty() &&
+                !needsAccountContacts &&
+                !needsOrgWideEmails &&
+                !needsEmailTemplates &&
+                !needsSMSTemplates;
         }
     }
 }

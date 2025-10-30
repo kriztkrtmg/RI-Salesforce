@@ -126,61 +126,6 @@ public with sharing class RI_EmailTemplateBuilderController {
     }
 
     /**
-     * @description Merge template content with actual SObject records
-     * @param body Email body content
-     * @param subject Email subject
-     * @param contactRecord Contact record (optional)
-     * @param userRecord User record (optional)
-     * @param policyRecord VRNA__Policy__c record (optional)
-     * @param accountRecord Account record (optional)
-     * @return String Processed HTML content
-     */
-    @AuraEnabled(cacheable=false)
-    @SuppressWarnings('PMD.ExcessiveParameterList')
-    public static String mergeTemplateWithRecords(
-        String body,
-        String subject,
-        Contact contactRecord,
-        User userRecord,
-        VRNA__Policy__c policyRecord,
-        Account accountRecord
-    ) {
-        try {
-            if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
-                throw new AuraHandledException('You do not have access to EmailTemplate records');
-            }
-
-            // Use the field merger to merge the template with actual records
-            String mergedBody = RI_FieldMerger.mergeTemplate(
-                body,
-                contactRecord,
-                userRecord,
-                policyRecord,
-                accountRecord
-            );
-
-            EmailTemplate defaultTemplate = [
-                SELECT Id, HtmlValue
-                FROM EmailTemplate
-                WHERE DeveloperName = 'Renegade_Email_Template'
-            ];
-            if (defaultTemplate != null) {
-                // Always use the template wrapper for consistent preview
-                String processedBody = mergedBody;
-                Boolean hasImages = Pattern.compile('<img[^>]*>').matcher(mergedBody).find();
-                if (hasImages) {
-                    // Remove images if present
-                    processedBody = mergedBody.replaceAll('<img[^>]*>', '');
-                }
-                return defaultTemplate.HtmlValue.replace('body-here', processedBody).replace('subject-here', subject);
-            }
-            return mergedBody;
-        } catch (Exception e) {
-            throw new AuraHandledException(e.getMessage());
-        }
-    }
-
-    /**
      * @description Merge template with default template wrapper
      * @param body Email body content
      * @param subject Email subject

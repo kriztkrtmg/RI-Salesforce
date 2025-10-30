@@ -1,0 +1,211 @@
+<template>
+    <div class="slds-box slds-theme_shade">
+        <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+            <h3 class="slds-text-heading_small">Driver Details</h3>
+            <lightning-button
+                label={addDriverButtonLabel}
+                variant="neutral"
+                onclick={addDriver}
+                icon-name="utility:add"
+                size="small"
+            ></lightning-button>
+        </div>
+        
+        <template if:true={hasDrivers}>
+            <div class="drivers-container">
+                <template for:each={driversToDisplay} for:item="driver" for:index="index">
+                    <div key={driver.id} class="slds-box slds-m-bottom_small driver-item">
+                        <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+                            <h4 class="slds-text-heading_x-small">Driver {driver.displayNumber}</h4>
+                            <lightning-button
+                                label="Remove"
+                                variant="destructive-text"
+                                onclick={removeDriver}
+                                data-id={driver.id}
+                                icon-name="utility:delete"
+                                size="small"
+                            ></lightning-button>
+                        </div>
+                        
+                        <div class="slds-grid slds-wrap slds-gutters">
+                            <!-- First Name -->
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input
+                                    name="firstName"
+                                    label="First Name"
+                                    value={driver.firstName}
+                                    required
+                                    data-id={driver.id}
+                                    onchange={handleDriverChange}
+                                    field-level-help="Enter text: The driver's first name (given name)."
+                                    message-when-value-missing={driver.errors.firstName}
+                                    variant={driver.firstNameVariant}
+                                ></lightning-input>
+                                <template if:true={driver.errors.firstName}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {driver.errors.firstName}
+                                    </div>
+                                </template>
+                            </div>
+                            
+                            <!-- Middle Name (Optional) -->
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input
+                                    name="middleName"
+                                    label="Middle Name"
+                                    value={driver.middleName}
+                                    data-id={driver.id}
+                                    field-level-help="Enter text: The driver's middle name or initial (other given name)."
+                                    onchange={handleDriverChange}
+                                ></lightning-input>
+                            </div>
+                            
+                            <!-- Last Name -->
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input
+                                    name="lastName"
+                                    label="Last Name"
+                                    value={driver.lastName}
+                                    required
+                                    data-id={driver.id}
+                                    onchange={handleDriverChange}
+                                    field-level-help="Enter text: The driver's last name (surname)."
+                                    message-when-value-missing={driver.errors.lastName}
+                                    variant={driver.lastNameVariant}
+                                ></lightning-input>
+                                <template if:true={driver.errors.lastName}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {driver.errors.lastName}
+                                    </div>
+                                </template>
+                            </div>
+                            
+                            <!-- Gender -->
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-combobox
+                                    name="gender"
+                                    label="Gender"
+                                    value={driver.gender}
+                                    placeholder="Select Gender"
+                                    options={genderOptions}
+                                    required
+                                    data-id={driver.id}
+                                    onchange={handleDriverChange}
+                                    field-level-help="Enter code: The gender of the driver."
+                                    message-when-value-missing={driver.errors.gender}
+                                    variant={driver.genderVariant}
+                                ></lightning-combobox>
+                                <template if:true={driver.errors.gender}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {driver.errors.gender}
+                                    </div>
+                                </template>
+                            </div>
+                            
+                            <!-- Date of Birth -->
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input
+                                    name="dateOfBirth"
+                                    label="Date of Birth"
+                                    type="date"
+                                    value={driver.dateOfBirth}
+                                    required
+                                    data-id={driver.id}
+                                    onchange={handleDriverChange}
+                                    message-when-value-missing={driver.errors.dateOfBirth}
+                                    variant={driver.dateOfBirthVariant}
+                                ></lightning-input>
+                                <template if:true={driver.errors.dateOfBirth}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {driver.errors.dateOfBirth}
+                                    </div>
+                                </template>
+                            </div>
+                            
+                            <!-- Marital Status -->
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-combobox
+                                    name="maritalStatus"
+                                    label="Marital Status"
+                                    value={driver.maritalStatus}
+                                    placeholder="Select Marital Status"
+                                    options={maritalStatusOptions}
+                                    required
+                                    data-id={driver.id}
+                                    onchange={handleDriverChange}
+                                    field-level-help="Enter code: The marital status of the driver."
+                                    message-when-value-missing={driver.errors.maritalStatus}
+                                    variant={driver.maritalStatusVariant}
+                                ></lightning-combobox>
+                                <template if:true={driver.errors.maritalStatus}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {driver.errors.maritalStatus}
+                                    </div>
+                                </template>
+                            </div>
+                            
+                            <!-- Driver's License Number -->
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input
+                                    name="driversLicenseNumber"
+                                    label="Driver's License Number"
+                                    value={driver.driversLicenseNumber}
+                                    required
+                                    data-id={driver.id}
+                                    onchange={handleDriverChange}
+                                    field-level-help="Enter identifier: The driver's license number."
+                                    message-when-value-missing={driver.errors.driversLicenseNumber}
+                                    variant={driver.driversLicenseNumberVariant}
+                                ></lightning-input>
+                                <template if:true={driver.errors.driversLicenseNumber}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {driver.errors.driversLicenseNumber}
+                                    </div>
+                                </template>
+                            </div>
+                            
+                            <!-- State Licensed -->
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-combobox
+                                    name="stateLicensed"
+                                    label="State Licensed"
+                                    value={driver.stateLicensed}
+                                    placeholder="Select State"
+                                    options={stateOptions}
+                                    required
+                                    data-id={driver.id}
+                                    onchange={handleDriverChange}
+                                    message-when-value-missing={driver.errors.stateLicensed}
+                                    variant={driver.stateLicensedVariant}
+                                ></lightning-combobox>
+                                <template if:true={driver.errors.stateLicensed}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {driver.errors.stateLicensed}
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        
+                        <!-- Save Button -->
+                        <div class="slds-m-top_medium slds-text-align_right">
+                            <lightning-button
+                                label="Save"
+                                variant="brand"
+                                onclick={saveDriver}
+                                data-id={driver.id}
+                                class="save-driver-btn">
+                            </lightning-button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+        
+        <template if:false={hasDrivers}>
+            <div class="slds-text-align_center slds-p-around_medium">
+                <p class="slds-text-color_weak">No drivers added yet.</p>
+                <p class="slds-text-color_weak slds-text-body_small">Click "Add Driver" to add driver details.</p>
+            </div>
+        </template>
+    </div>
+</template>
