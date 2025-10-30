@@ -51,19 +51,11 @@ public class RI_EventController_TEST {
     }
 
     /**
-     * @description Get admin user for testing
-     * @return User - System Administrator user
-     */
-    private static User getAdminUser() {
-        return [SELECT Id FROM User WHERE Profile.Name = 'System Administrator' LIMIT 1];
-    }
-
-    /**
      * @description Test getRecentEvents for Account
      */
     @isTest
     static void testGetRecentEventsForAccount() {
-        User adminUser = getAdminUser();
+        User adminUser = RI_TestUtility.createAdminUser();
         System.runAs(adminUser) {
             Account acc = [SELECT Id FROM Account WHERE Name = 'Test Account for Events' LIMIT 1];
             Test.startTest();
@@ -81,7 +73,7 @@ public class RI_EventController_TEST {
      */
     @isTest
     static void testGetRecentEventsForPolicy() {
-        User adminUser = getAdminUser();
+        User adminUser = RI_TestUtility.createAdminUser();
         System.runAs(adminUser) {
             VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
             Test.startTest();
@@ -97,7 +89,7 @@ public class RI_EventController_TEST {
      */
     @isTest
     static void testGetRecentEventsInvalidId() {
-        User adminUser = getAdminUser();
+        User adminUser = RI_TestUtility.createAdminUser();
         System.runAs(adminUser) {
             Id fakeId = RI_TestUtility.getFakeId(Schema.Account.SObjectType);
             Test.startTest();
@@ -112,7 +104,7 @@ public class RI_EventController_TEST {
      */
     @isTest
     static void testRecentEventsLimit() {
-        User adminUser = getAdminUser();
+        User adminUser = RI_TestUtility.createAdminUser();
         System.runAs(adminUser) {
             Account acc = [SELECT Id FROM Account WHERE Name = 'Test Account for Events' LIMIT 1];
             // Create 10 events

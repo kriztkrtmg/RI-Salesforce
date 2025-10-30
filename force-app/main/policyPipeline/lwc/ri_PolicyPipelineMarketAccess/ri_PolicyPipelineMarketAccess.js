@@ -6,6 +6,7 @@ import getSlugToPolicyTypeMap from '@salesforce/apex/Ri_BrizaController.getSlugT
 export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     @api recordId;
     @api actionRow;
+    @api source = 'policyPipeline';
     @track _yesCount = 0;
     @track _totalCount = 0;
     @track isLoading = true;
@@ -25,7 +26,7 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     }
 
     get shouldShowUnderwriterSubmission() {
-        return this.actionRow.VRNA__Department__c === 'Trucking' 
+        return this.actionRow.VRNA__Department__c === 'Trucking' && this.source === 'policyPipeline';
     }
 
     get isBrizaAvailable() {

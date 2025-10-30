@@ -1,0 +1,52 @@
+/* Schedules Display Component Styles */
+.schedules-display {
+    padding: 1rem;
+}
+
+/* Accordion Styles */
+.schedules-display lightning-accordion {
+    border: 1px solid #d8dde6;
+    border-radius: 0.25rem;
+}
+
+.schedules-display lightning-accordion-section {
+    border-bottom: 1px solid #d8dde6;
+    padding-bottom: 20px;
+    margin-bottom: 0;
+}
+
+.schedules-display lightning-accordion-section:last-child {
+    border-bottom: none;
+}
+
+/* Table Styles */
+.schedules-display .vehicle-table,
+.schedules-display .driver-table,
+.schedules-display .premises-table {
+    margin-top: 1rem;
+}
+
+/* Empty State Styles */
+.schedules-display .slds-text-align_center {
+    padding: 2rem;
+    background-color: #f8f9fa;
+    border-radius: 0.25rem;
+    border: 1px dashed #d8dde6;
+    margin-top: 1rem;
+}
+
+.schedules-display .slds-text-color_weak {
+    color: #706e6b;
+    font-style: italic;
+}
+
+/* Error State Styles */
+.schedules-display .slds-notify_alert {
+    margin-bottom: 1rem;
+}
+
+/* Loading State Styles */
+.schedules-display lightning-spinner {
+    display: block;
+    margin: 2rem auto;
+}
