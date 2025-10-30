@@ -4,8 +4,8 @@
         <description>Whenever renewal shell is created, invokes the lookup service to get the assets like property(s), vehicle(s), drivers(s).</description>
         <name>Asset_Lookup_Service</name>
         <label>Asset Lookup Service</label>
-        <locationX>204</locationX>
-        <locationY>1355</locationY>
+        <locationX>666</locationX>
+        <locationY>384</locationY>
         <actionName>RI_Lookup_Service</actionName>
         <actionType>apex</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -22,7 +22,7 @@
         <name>Assign_ABT_and_CBT_fields</name>
         <label>Assign ABT and CBT fields</label>
         <locationX>50</locationX>
-        <locationY>755</locationY>
+        <locationY>708</locationY>
         <assignmentItems>
             <assignToReference>$Record.VRNA__Agency_Business_Type__c</assignToReference>
             <operator>Assign</operator>
@@ -45,7 +45,7 @@
         <name>Field_Updates_on_Renewal_Policy_Shell</name>
         <label>Field Updates on Renewal Policy Shell</label>
         <locationX>336</locationX>
-        <locationY>323</locationY>
+        <locationY>276</locationY>
         <assignmentItems>
             <assignToReference>$Record.Active_Policy__c</assignToReference>
             <operator>Assign</operator>
@@ -138,11 +138,8 @@
             </value>
         </assignmentItems>
         <assignmentItems>
-            <assignToReference>$Record.Policy_Follow_Up_Reason__c</assignToReference>
+            <assignToReference>$Record.Lookup_Source__c</assignToReference>
             <operator>Assign</operator>
-            <value>
-                <stringValue>Account Review Follow-Up</stringValue>
-            </value>
         </assignmentItems>
         <assignmentItems>
             <assignToReference>$Record.Policy_Follow_Up_Date__c</assignToReference>
@@ -152,8 +149,11 @@
             </value>
         </assignmentItems>
         <assignmentItems>
-            <assignToReference>$Record.Lookup_Source__c</assignToReference>
+            <assignToReference>$Record.Policy_Follow_Up_Reason__c</assignToReference>
             <operator>Assign</operator>
+            <value>
+                <stringValue>Account Review Follow-Up</stringValue>
+            </value>
         </assignmentItems>
         <connector>
             <targetReference>Is_prior_policy_canceled</targetReference>
@@ -163,7 +163,7 @@
         <name>More_Field_Updates_on_Renewal_Shell</name>
         <label>More Field Updates on Renewal Shell</label>
         <locationX>182</locationX>
-        <locationY>539</locationY>
+        <locationY>492</locationY>
         <assignmentItems>
             <assignToReference>$Record.Approval_Status__c</assignToReference>
             <operator>Assign</operator>
@@ -215,8 +215,8 @@
         <description>Asset lookup is eligible for Homeowners, Flood and Personal Auto policies.</description>
         <name>Eligible_for_Asset_lookup</name>
         <label>Eligible for Asset lookup?</label>
-        <locationX>336</locationX>
-        <locationY>1247</locationY>
+        <locationX>798</locationX>
+        <locationY>276</locationY>
         <defaultConnectorLabel>Not Eligible</defaultConnectorLabel>
         <rules>
             <name>Yes_Eligible</name>
@@ -252,7 +252,7 @@
         <name>Is_prior_policy_canceled</name>
         <label>Is prior policy canceled?</label>
         <locationX>336</locationX>
-        <locationY>431</locationY>
+        <locationY>384</locationY>
         <defaultConnector>
             <targetReference>Update_the_renewal_policy</targetReference>
         </defaultConnector>
@@ -305,7 +305,7 @@
         <name>Is_the_policy_commercial</name>
         <label>Is the policy commercial?</label>
         <locationX>182</locationX>
-        <locationY>647</locationY>
+        <locationY>600</locationY>
         <defaultConnector>
             <targetReference>Update_the_renewal_policy</targetReference>
         </defaultConnector>
@@ -373,10 +373,7 @@
         <name>Update_prior_policy_s_superseded_by_field</name>
         <label>Update prior policy&apos;s superseded by field</label>
         <locationX>336</locationX>
-        <locationY>1139</locationY>
-        <connector>
-            <targetReference>Eligible_for_Asset_lookup</targetReference>
-        </connector>
+        <locationY>1092</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -404,14 +401,14 @@
         <name>Update_the_renewal_policy</name>
         <label>Update the renewal policy</label>
         <locationX>336</locationX>
-        <locationY>1031</locationY>
+        <locationY>984</locationY>
         <connector>
             <targetReference>Update_prior_policy_s_superseded_by_field</targetReference>
         </connector>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>210</locationX>
+        <locationX>441</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Field_Updates_on_Renewal_Policy_Shell</targetReference>
@@ -447,6 +444,12 @@
         </filters>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Create</recordTriggerType>
+        <scheduledPaths>
+            <connector>
+                <targetReference>Eligible_for_Asset_lookup</targetReference>
+            </connector>
+            <pathType>AsyncAfterCommit</pathType>
+        </scheduledPaths>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
