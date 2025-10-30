@@ -18,8 +18,9 @@
     </header>
     <!-- BODY -->
     <div class="slds-modal__content slds-p-around_medium">
-        <!-- BASIC INFORMATION SECTION -->
-        <template if:true={isBasicStep}>
+
+        <!-- BASIC INFORMATION SECTION (kept mounted; hidden when not active) -->
+        <div class={basicSectionClasses}>
             <lightning-accordion allow-multiple-sections-open active-section-name={activeSections}>
             <!-- BUSINESS INFO -->
             <lightning-accordion-section name="business" label="Business Information">
@@ -374,14 +375,14 @@
                 </div>
             </lightning-accordion-section>
             </lightning-accordion>
-        </template>
+        </div>
 
-        <!-- SCHEDULES SECTION -->
-        <template if:true={isSchedulesStep}>
+        <!-- SCHEDULES SECTION (kept mounted; hidden when not active) -->
+        <div class={schedulesSectionClasses}>
             <div class="slds-m-top_medium">
                 <c-ri_-schedules-accordion record-id={computedRecordId}></c-ri_-schedules-accordion>
             </div>
-        </template>
+        </div>
     </div>
 
     <!-- FOOTER -->

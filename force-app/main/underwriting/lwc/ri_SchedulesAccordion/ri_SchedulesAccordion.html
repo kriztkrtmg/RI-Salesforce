@@ -1,5 +1,14 @@
 <template>
     <div class="schedules-accordion">
+        <!-- Submission Error Display (reuse existing message, shown inside modal) -->
+        <template if:true={submitError}>
+            <div class="submission-error">
+                <div class="error-container">
+                    <lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small error-icon"></lightning-icon>
+                    <span class="error-message">{submitError}</span>
+                </div>
+            </div>
+        </template>
         <lightning-accordion allow-multiple-sections-open active-section-name={activeSections}>
             <!-- Vehicle Details Section -->
             <lightning-accordion-section name="vehicles" label="Vehicle Details">
