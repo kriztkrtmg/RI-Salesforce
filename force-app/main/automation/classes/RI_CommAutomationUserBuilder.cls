@@ -1,6 +1,8 @@
 /**
  * @description Helper class for building user-related maps in communication automation system
  * Handles queries for producer, account manager, and CSR user records
+ * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationUserBuilder {
     /**

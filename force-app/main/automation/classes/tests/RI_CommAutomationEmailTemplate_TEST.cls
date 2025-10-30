@@ -1,7 +1,7 @@
 /**
  * @description Test class for RI_CommAutomationEmailTemplateHelper
  * @author Binod Mishra
- * @date 2024
+ * @date 2025
  */
 @IsTest
 private class RI_CommAutomationEmailTemplate_TEST {

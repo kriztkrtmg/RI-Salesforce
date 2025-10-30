@@ -2,6 +2,7 @@
  * @description Helper class for processing batch automation records
  *              Handles bulk processing of records with email and task automation
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_CommAutomationBatchProcessor {
     /**
@@ -154,6 +155,7 @@ public with sharing class RI_CommAutomationBatchProcessor {
     /**
      * @description Inner class to hold batch processing results
      * @author Renegade
+     * @date 2025
      */
     public class BatchProcessingResult {
         public List<Messaging.SingleEmailMessage> emailMessages;

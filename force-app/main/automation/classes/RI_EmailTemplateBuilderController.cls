@@ -2,6 +2,7 @@
  * @description Controller for Email Template Builder LWC
  *              Handles merge fields retrieval and email template creation
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_EmailTemplateBuilderController {
     /**

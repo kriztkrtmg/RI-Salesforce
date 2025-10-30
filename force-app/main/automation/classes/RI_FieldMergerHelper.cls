@@ -1,6 +1,8 @@
 /**
  * @description Helper class for RI_FieldMerger to reduce complexity
  * Handles field merging, formatting, and relationship processing
+ * @author Binod Mishra
+ * @date 2025
  */
 public class RI_FieldMergerHelper {
     /**

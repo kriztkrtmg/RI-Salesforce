@@ -1,6 +1,7 @@
 /**
  * @description Utility class for Communication Automation date parsing, formatting, and where clause processing
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommunicationAutomationUtils {
     /**

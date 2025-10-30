@@ -2,6 +2,7 @@
  * @description Email processor for communication automation
  *              Handles email preparation, sending, and bulk operations with dual merge capabilities
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_CommAutomationEmailProcessor {
     /**

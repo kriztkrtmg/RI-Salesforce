@@ -2,6 +2,7 @@
  * @description Options controller for Communication Automation operations
  *              Handles template and options-related operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationOptionsController {
     /**

@@ -1,6 +1,7 @@
 /**
  * @description Test class for RI_EmailTemplateBuilderController
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @IsTest
 public class RI_EmailTemplateBuilderController_TEST {

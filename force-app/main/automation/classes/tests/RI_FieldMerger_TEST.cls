@@ -1,6 +1,7 @@
 /**
  * @description Test class for RI_FieldMerger
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @isTest
 public class RI_FieldMerger_TEST {

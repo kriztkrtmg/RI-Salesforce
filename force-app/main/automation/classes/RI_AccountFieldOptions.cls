@@ -1,6 +1,7 @@
 /**
  * @description Contains Account field options for automation condition builder
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_AccountFieldOptions extends RI_FieldOptionsBase {
     /**

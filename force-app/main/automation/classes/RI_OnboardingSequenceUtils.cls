@@ -3,6 +3,7 @@
  * This class contains utility methods extracted from RI_OnboardingSequenceHelper
  * to reduce cyclomatic complexity and improve code organization.
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_OnboardingSequenceUtils {
     /**

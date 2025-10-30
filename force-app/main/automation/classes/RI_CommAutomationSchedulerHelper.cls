@@ -2,6 +2,7 @@
  * @description Helper class for RI_CommAutomationScheduler
  *              Contains methods for automation loading, query building, and data collection
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationSchedulerHelper {

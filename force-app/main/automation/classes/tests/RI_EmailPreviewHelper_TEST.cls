@@ -1,6 +1,7 @@
 /**
  * @description Test class for RI_EmailPreviewHelper
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @IsTest
 private class RI_EmailPreviewHelper_TEST {

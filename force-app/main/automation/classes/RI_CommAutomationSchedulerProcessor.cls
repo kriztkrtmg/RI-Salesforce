@@ -2,6 +2,7 @@
  * @description Helper class for processing scheduler automation records
  *              Handles bulk processing of records with email, task, and other automation types
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_CommAutomationSchedulerProcessor {
     /**
@@ -236,6 +237,7 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
     /**
      * @description Inner class to hold scheduler processing results
      * @author Renegade
+     * @date 2025
      */
     public class SchedulerProcessingResult {
         public Integer recordsProcessed;

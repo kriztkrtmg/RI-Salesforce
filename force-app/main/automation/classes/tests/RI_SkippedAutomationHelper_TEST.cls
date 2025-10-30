@@ -1,6 +1,6 @@
 /**
  * @description Test class for RI_SkippedAutomationHelper
- * @author Renegade
+ * @author Binod Mishra
  * @date 2025
  */
 @IsTest

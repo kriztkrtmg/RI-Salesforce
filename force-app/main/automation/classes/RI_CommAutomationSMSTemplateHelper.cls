@@ -1,6 +1,7 @@
 /**
  * @description Helper class for SMS template operations in Communication Automation
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_CommAutomationSMSTemplateHelper {

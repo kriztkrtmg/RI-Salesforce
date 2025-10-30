@@ -1,6 +1,8 @@
 /**
  * @description Helper class for email template creation logic
  * Handles validation, folder management, and template creation
+ * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_EmailTemplateCreationHelper {
     /**

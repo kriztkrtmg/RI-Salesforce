@@ -2,6 +2,7 @@
  * @description Core controller for Communication Automation operations
  *              Handles save, load, and update operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationCoreController {
     /**

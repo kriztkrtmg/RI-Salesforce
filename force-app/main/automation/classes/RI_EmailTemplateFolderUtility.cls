@@ -1,7 +1,8 @@
 /**
  * @description Shared utility class for email template folder operations
  * Provides common methods for finding and managing email template folders
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_EmailTemplateFolderUtility {
     /**

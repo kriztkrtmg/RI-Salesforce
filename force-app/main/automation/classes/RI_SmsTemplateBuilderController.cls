@@ -2,6 +2,7 @@
  * @description Controller for SMS Template Builder LWC
  *              Handles SMS template creation (reuses email template builder for merge fields)
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_SmsTemplateBuilderController {
     /**

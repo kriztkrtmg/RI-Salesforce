@@ -1,6 +1,7 @@
 /**
  * @description Test class for RI_RecordTypeHelper
  * @author Binod Mishra
+ * @date 2025
  */
 @IsTest
 private class RI_RecordTypeHelper_TEST {
