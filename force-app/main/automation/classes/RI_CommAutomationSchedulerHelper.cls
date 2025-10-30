@@ -141,7 +141,7 @@ public with sharing class RI_CommAutomationSchedulerHelper {
             }
             when 'VRNA__Policy__c' {
                 conditions.add('VRNA__Account__r.Automated_Insured_Communication__c = TRUE');
-                // conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
+                conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
             }
         }
         if (Test.isRunningTest()) {

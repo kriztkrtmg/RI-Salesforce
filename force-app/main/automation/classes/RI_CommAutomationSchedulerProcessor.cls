@@ -60,7 +60,7 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
     }
 
     /**
-     * @description Filters records for processing based on onboarding check
+     * @description Filters records for processing based on onboarding check and producer eligibility
      * @param scope List of records to filter
      * @param automation The automation configuration
      * @param executionDate The execution date
@@ -71,6 +71,7 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
         Communication_Automation__c automation,
         Date executionDate
     ) {
+        // First filter by skipped automation and onboarding check
         List<sObject> recordsToProcess = RI_SkippedAutomationHandler.processAutomationWithOnboardingCheck(
             automation,
             scope,
@@ -78,6 +79,30 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
         );
 
         Logger.info('After onboarding check: ' + recordsToProcess.size() + ' records remain for processing');
+
+        // Apply producer-level communication eligibility check based on target object
+        if (recordsToProcess.isEmpty()) {
+            Logger.info('No records to process after onboarding check');
+            return recordsToProcess;
+        }
+
+        switch on automation.Target_Object__c {
+            when 'VRNA__Policy__c' {
+                List<VRNA__Policy__c> eligiblePolicies = RI_CommAutomationEligibilityHelper.filterPoliciesByProducerEligibility(
+                    (List<VRNA__Policy__c>) recordsToProcess
+                );
+                recordsToProcess = (List<sObject>) eligiblePolicies;
+                Logger.info('After producer eligibility check: ' + recordsToProcess.size() + ' policy records remain');
+            }
+            when 'Account' {
+                List<Account> eligibleAccounts = RI_CommAutomationEligibilityHelper.filterAccountsByProducerEligibility(
+                    (List<Account>) recordsToProcess
+                );
+                recordsToProcess = (List<sObject>) eligibleAccounts;
+                Logger.info('After producer eligibility check: ' + recordsToProcess.size() + ' account records remain');
+            }
+        }
+
         return recordsToProcess;
     }
 
