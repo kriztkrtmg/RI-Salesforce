@@ -87,6 +87,13 @@ public class RI_PolicyActiveFlagScheduler_TEST {
         basePolicy.VRNA__Policy_Type__c = 'Homeowners';
         basePolicy.VRNA__Status__c = 'New';
         basePolicy.VRNA__Initial_Premium_Amount__c = 5000;
+        // Ensure Risk Address composite fields to satisfy validation rules
+        basePolicy.Risk_Address__Street__s = '123 Test St';
+        basePolicy.Risk_Address__City__s = 'Test City';
+        basePolicy.Risk_Address__PostalCode__s = '12345';
+        basePolicy.Risk_Address__StateCode__s = 'CA';
+        basePolicy.VRNA__Policy_Issuing_State_picklist__c = 'CA';
+
         basePolicy.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
             .get('Written_PL')
             .getRecordTypeId();
@@ -146,6 +153,10 @@ public class RI_PolicyActiveFlagScheduler_TEST {
                 VRNA__Postal_Code__c,
                 VRNA__State_txt__c,
                 VRNA__Policy_Issuing_State_picklist__c,
+                Risk_Address__Street__s,
+                Risk_Address__City__s,
+                Risk_Address__PostalCode__s,
+                Risk_Address__StateCode__s,
                 VRNA__Agency_Code__c,
                 VRNA__Billing_Type__c,
                 Payment_Type__c,
