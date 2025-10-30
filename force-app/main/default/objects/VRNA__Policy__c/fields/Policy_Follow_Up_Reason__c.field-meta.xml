@@ -12,24 +12,24 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Account Review</fullName>
+                <fullName>Account Review Follow-Up (Default)</fullName>
                 <default>false</default>
-                <label>Account Review</label>
+                <label>Account Review Follow-Up (Default)</label>
             </value>
             <value>
-                <fullName>Quote</fullName>
+                <fullName>Quote Follow-Up</fullName>
                 <default>false</default>
-                <label>Quote</label>
+                <label>Quote Follow-Up</label>
             </value>
             <value>
-                <fullName>Proposal</fullName>
+                <fullName>Proposal Follow-Up</fullName>
                 <default>false</default>
-                <label>Proposal</label>
+                <label>Proposal Follow-Up</label>
             </value>
             <value>
-                <fullName>Payment</fullName>
+                <fullName>Payment Follow-Up</fullName>
                 <default>false</default>
-                <label>Payment</label>
+                <label>Payment Follow-Up</label>
             </value>
         </valueSetDefinition>
     </valueSet>
