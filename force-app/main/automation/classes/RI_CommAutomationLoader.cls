@@ -1,7 +1,8 @@
 /**
  * @description Helper class for loading automation configurations
  *              Handles complex automation loading with proper error handling
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationLoader {
     /**

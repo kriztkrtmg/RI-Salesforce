@@ -2,7 +2,6 @@ import { LightningElement, track, api } from 'lwc';
 
 export default class RI_BasicInfoSection extends LightningElement {
     @api automationName = '';
-    @api targetObject = 'VRNA__Policy__c';
     @api lifecycleStage = '';
     @api scheduleFrequency = 'Daily';
     @api executionTime = '';
@@ -13,10 +12,10 @@ export default class RI_BasicInfoSection extends LightningElement {
     @api executionTimeError = '';
     @api showExecutionTime = false;
     
-    @track isExpanded = true;
+    @track isExpanded = true; // Always expanded as it's the first section
+    @api isEditing = false; // Track if we're in edit/clone mode
     
     // Options for comboboxes
-    @api targetObjectOptions = [];
     @api lifecycleStageOptions = [];
     @api scheduleFrequencyOptions = [];
     
@@ -30,16 +29,31 @@ export default class RI_BasicInfoSection extends LightningElement {
     
     handleToggle() {
         this.isExpanded = !this.isExpanded;
+        
+        // Scroll into view when expanding
+        if (this.isExpanded) {
+            this.scrollToSection();
+        }
+    }
+
+    // Public method to expand and scroll to this section
+    @api
+    expandAndScroll() {
+        this.isExpanded = true;
+        this.scrollToSection();
+    }
+
+    scrollToSection() {
+        setTimeout(() => {
+            const section = this.template.querySelector('.modal-section-box');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 150);
     }
     
     handleAutomationNameChange(event) {
         this.dispatchEvent(new CustomEvent('automationnamechange', {
-            detail: { value: event.detail.value }
-        }));
-    }
-    
-    handleTargetObjectChange(event) {
-        this.dispatchEvent(new CustomEvent('targetobjectchange', {
             detail: { value: event.detail.value }
         }));
     }
@@ -72,5 +86,9 @@ export default class RI_BasicInfoSection extends LightningElement {
         this.dispatchEvent(new CustomEvent('descriptionchange', {
             detail: { value: event.detail.value }
         }));
+    }
+
+    handleNext() {
+        this.dispatchEvent(new CustomEvent('navigatenext'));
     }
 }

@@ -2,6 +2,7 @@
  * @description Helper class for RI_CommAutomationScheduler
  *              Contains methods for email automation processing
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationEmailHelper {

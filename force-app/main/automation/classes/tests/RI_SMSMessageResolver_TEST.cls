@@ -1,6 +1,7 @@
 /**
  * @description Test class for RI_SMSMessageResolver
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @isTest
 private class RI_SMSMessageResolver_TEST {

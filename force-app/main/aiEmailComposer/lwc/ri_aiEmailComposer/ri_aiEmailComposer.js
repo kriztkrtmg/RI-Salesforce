@@ -9,6 +9,7 @@ export default class AiEmailComposer extends LightningElement {
     @api recordId;
     @api emailDraft;
     @api isImproveMode = false;
+    @api type = 'email'; // 'email' or 'sms'
 
     // ========================================
     // PRIVATE REACTIVE PROPERTIES
@@ -61,11 +62,32 @@ export default class AiEmailComposer extends LightningElement {
         return this.isImproveMode ? 'Retry Improve' : 'Retry';
     }
 
+    get composerTitle() {
+        return this.type === 'sms' ? 'AI SMS Composer' : 'AI Email Composer';
+    }
+
+    get composerSubtitle() {
+        if (this.type === 'sms') {
+            return this.isImproveMode ? 'Let AI improve your existing SMS message' : 'Let AI help you craft the perfect SMS';
+        }
+        return this.isImproveMode ? 'Let AI improve your existing email content' : 'Let AI help you craft the perfect email';
+    }
+
     get loadingText() {
+        if (this.type === 'sms') {
+            return this.isImproveMode ? 'AI is improving your SMS...' : 'AI is crafting your SMS...';
+        }
         return this.isImproveMode ? 'AI is improving your email...' : 'AI is crafting your email...';
     }
 
     get promptPlaceholder() {
+        if (this.type === 'sms') {
+            if (this.isImproveMode) {
+                return 'Describe how you want to improve the SMS. For example: "Make it shorter", "Add more urgency", "Make it more friendly", etc.';
+            }
+            return 'Describe your SMS purpose, tone, and key points. For example: \'Write a friendly reminder SMS about an upcoming policy renewal. Keep it brief and clear.\'';
+        }
+        
         if (this.isImproveMode) {
             return 'Describe how you want to improve the email. For example: "Make it more professional", "Add more details about the policy", "Make it more concise", etc.';
         }
@@ -73,7 +95,27 @@ export default class AiEmailComposer extends LightningElement {
     }
 
     get promptLabel() {
+        if (this.type === 'sms') {
+            return this.isImproveMode ? 'How would you like to improve this SMS?' : 'What is this SMS about?';
+        }
         return this.isImproveMode ? 'How would you like to improve this email?' : 'What is this email about?';
+    }
+
+    get generatedContentTitle() {
+        return this.type === 'sms' ? 'Generated SMS Content' : 'Generated Email Content';
+    }
+
+    get contentBodyLabel() {
+        return this.type === 'sms' ? 'SMS Message' : 'Email Body';
+    }
+
+    get isSmsType() {
+        return this.type === 'sms';
+    }
+
+    get validationMessage() {
+        const contentType = this.type === 'sms' ? 'SMS' : 'email';
+        return `Please describe what this ${contentType} is about.`;
     }
 
     // ========================================

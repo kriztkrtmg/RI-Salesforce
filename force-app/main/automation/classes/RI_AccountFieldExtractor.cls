@@ -1,6 +1,7 @@
 /**
  * @description Helper class for extracting account fields for automation purposes
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_AccountFieldExtractor {
     /**

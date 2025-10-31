@@ -2,6 +2,7 @@
  * @description Controller for Email Template Builder LWC
  *              Handles merge fields retrieval and email template creation
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_EmailTemplateBuilderController {
     /**
@@ -71,6 +72,7 @@ public with sharing class RI_EmailTemplateBuilderController {
      * @param emailSubject Subject line of the email
      * @param recipientType Type of recipient (Contact, User, etc.)
      * @param targetObjectType Type of target object (Policy, Account, etc.)
+     * @param lifecycleStage Lifecycle stage for folder selection (optional)
      * @return String ID of the created template
      */
     @AuraEnabled
@@ -81,7 +83,8 @@ public with sharing class RI_EmailTemplateBuilderController {
         String emailContent,
         String emailSubject,
         String recipientType,
-        String targetObjectType
+        String targetObjectType,
+        String lifecycleStage
     ) {
         try {
             if (!Schema.sObjectType.EmailTemplate.isCreateable()) {
@@ -100,7 +103,7 @@ public with sharing class RI_EmailTemplateBuilderController {
             String developerName = RI_EmailTemplateCreationHelper.generateDeveloperName(templateName);
 
             // Get or create folder
-            Id folderId = RI_EmailTemplateCreationHelper.getOrCreateFolder();
+            Id folderId = RI_EmailTemplateFolderUtility.getFolderByLifecycleStage(lifecycleStage);
 
             // Create template record
             EmailTemplate emailTemplate = RI_EmailTemplateCreationHelper.createTemplateRecord(

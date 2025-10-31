@@ -2,6 +2,7 @@
  * @description Helper class for building dynamic field lists
  *              Handles field collection and formatting for automation queries
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_CommAutomationFieldBuilder {
     /**

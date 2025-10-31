@@ -2,6 +2,7 @@
  * @description Analyzer class for RI_CommAutomationSchedulerHelper
  *              Contains methods for analyzing automation configurations and determining data requirements
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationAnalyzer {
     /**

@@ -1,6 +1,7 @@
 /**
  * @description Helper class for Communication Automation data processing and record counting
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_CommunicationAutomationDataHelper {
@@ -8,6 +9,7 @@ public with sharing class RI_CommunicationAutomationDataHelper {
      * @description Updates related automation records
      * @param automationId The automation ID
      * @param automationData The automation data
+     * @date 2025
      */
     public static void updateRelatedAutomations(
         String automationId,

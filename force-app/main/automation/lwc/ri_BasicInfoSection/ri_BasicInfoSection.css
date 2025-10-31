@@ -1,31 +1,34 @@
 /* Modal Section Box Styles */
 .modal-section-box {
     background: #ffffff;
-    border: 1px solid #dddbda;
-    border-radius: 0.5rem;
-    margin-bottom: 1.5rem;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border: none;
+    border-radius: 10px;
+    margin-bottom: 0;
+    box-shadow: none;
     overflow: hidden;
 }
 
 .section-header {
-    background: #f8f9fa;
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid #dddbda;
+    background-color: #2f374a;
+    padding: 0.5rem 0;
+    border-bottom: none;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.75rem;
+    text-align: center;
 }
 
 .section-icon {
-    --sds-c-icon-color-foreground-default: #706e6b;
+    --sds-c-icon-color-foreground-default: white;
 }
 
 .section-header h3 {
     margin: 0;
     font-weight: 600;
-    color: #3e3e3c;
-    flex: 1;
+    color: white;
+    flex: none;
+    font-size: 0.95rem;
 }
 
 .section-content {
@@ -51,17 +54,18 @@
 }
 
 .accordion-header:hover {
-    background: #eef1f6;
+    background: #3a4255;
 }
 
 .accordion-header:active {
-    background: #e1e5eb;
+    background: #252b3a;
 }
 
 .accordion-icon {
-    margin-left: auto;
+    position: absolute;
+    right: 1rem;
     transition: transform 0.3s ease-in-out;
-    --sds-c-icon-color-foreground-default: #706e6b;
+    --sds-c-icon-color-foreground-default: white;
 }
 
 /* Execution Time Container Styles */
@@ -91,4 +95,14 @@
     color: #706e6b;
     font-style: italic;
     white-space: nowrap;
+}
+
+/* Navigation buttons */
+.section-navigation {
+    border-top: 1px solid #e5e5e5;
+    padding-top: 1rem;
+}
+
+.next-button {
+    float: right;
 }

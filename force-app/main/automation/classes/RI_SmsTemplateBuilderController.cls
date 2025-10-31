@@ -2,6 +2,7 @@
  * @description Controller for SMS Template Builder LWC
  *              Handles SMS template creation (reuses email template builder for merge fields)
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_SmsTemplateBuilderController {
     /**
@@ -45,7 +46,10 @@ public with sharing class RI_SmsTemplateBuilderController {
 
             // Set Folder__c if it exists as a field
             if (Schema.sObjectType.SMS_Template__c.fields.getMap().containsKey('Folder__c')) {
-                smsTemplate.put('Folder__c', String.isBlank(folder) ? 'Custom' : folder);
+                // If no folder specified, use 'Public' instead of 'Custom'
+                String folderValue = String.isBlank(folder) ? 'Public' : folder;
+                smsTemplate.put('Folder__c', folderValue);
+                Logger.info('SMS template folder set to: ' + folderValue);
             }
 
             // Note: Description field is not available on SMS_Template__c object

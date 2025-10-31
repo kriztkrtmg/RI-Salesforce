@@ -25,11 +25,17 @@
                 <div class="slds-page-header__col-actions">
                     <div class="slds-page-header__controls">
                         <lightning-button
+                            variant="neutral"
+                            label="AI Compose"
+                            icon-name="utility:magicwand"
+                            onclick={handleOpenAIComposer}
+                            class="slds-m-right_x-small"
+                        ></lightning-button>
+                        <lightning-button
                             variant="brand"
                             label="Save Template"
                             icon-name="utility:save"
                             onclick={handleSaveTemplate}
-                            disabled={isSaveDisabled}
                         ></lightning-button>
                     </div>
                 </div>
@@ -49,7 +55,7 @@
                             </h3>
                         </div>
                         <div class="slds-card__body slds-card__body_inner">
-                            <div class="slds-form-element">
+                            <div class="slds-form-element" data-id="template-name-field">
                                 <label class="slds-form-element__label" for="template-name">
                                     Template Name <span class="slds-required">*</span>
                                 </label>
@@ -57,12 +63,14 @@
                                     <input
                                         type="text"
                                         id="template-name"
+                                        data-id="template-name"
                                         class="slds-input"
                                         placeholder="e.g., Welcome SMS Template"
                                         value={templateName}
                                         onchange={handleTemplateNameChange}
                                     />
                                 </div>
+                                <div class="slds-form-element__help" data-id="template-name-error"></div>
                             </div>
                             <div class="slds-form-element slds-m-top_small">
                                 <label class="slds-form-element__label" for="template-description">
@@ -192,45 +200,15 @@
             <!-- Main Content Area -->
             <div class="slds-col slds-size_3-of-4">
                 <div class="sms-editor-container">
-                    <!-- Tabs -->
-                    <div class="slds-tabs_default">
-                        <ul class="slds-tabs_default__nav" role="tablist">
-                            <li class="slds-tabs_default__item" role="presentation" class:slds-is-active={isEditorTabActive}>
-                                <a
-                                    class="slds-tabs_default__link"
-                                    href="#"
-                                    role="tab"
-                                    tabindex="0"
-                                    aria-selected={isEditorTabActive}
-                                    aria-controls="tab-default-1"
-                                    id="tab-default-1__item"
-                                    onclick={handleEditorTab}
-                                >
-                                    <lightning-icon icon-name="utility:edit" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                    Editor
-                                </a>
-                            </li>
-                            <li class="slds-tabs_default__item" role="presentation" class:slds-is-active={isPreviewTabActive}>
-                                <a
-                                    class="slds-tabs_default__link"
-                                    href="#"
-                                    role="tab"
-                                    tabindex="-1"
-                                    aria-selected={isPreviewTabActive}
-                                    aria-controls="tab-default-2"
-                                    id="tab-default-2__item"
-                                    onclick={handlePreviewTab}
-                                >
-                                    <lightning-icon icon-name="utility:preview" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                    Preview
-                                </a>
-                            </li>
-                        </ul>
-                        <div id="tab-default-1" class="slds-tabs_default__content" class:slds-show={isEditorTabActive} class:slds-hide={isPreviewTabActive} role="tabpanel" aria-labelledby="tab-default-1__item">
+                    <!-- Split View: Editor and Preview -->
+                    <div class="split-view-container">
+                        <!-- Editor Section -->
+                        <div class="editor-section">
                             <!-- SMS Content Area -->
-                            <div class="sms-content-area">
+                            <div class="sms-content-area" data-id="sms-content-field">
                                 <div
                                     class="sms-editor"
+                                    data-id="sms-content"
                                     contenteditable="true"
                                     data-placeholder="Start creating your SMS template..."
                                     oninput={handleContentChange}
@@ -239,19 +217,34 @@
                                     onclick={handleEditorClick}
                                     onkeyup={handleEditorKeyUp}
                                 ></div>
+                                <div class="slds-form-element__help" data-id="sms-content-error"></div>
                                 <div class="character-counter">
                                     {characterCount} / 1600 characters ({smsSegments} segments)
                                 </div>
+                                <div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
+                                    <lightning-icon icon-name="utility:info" size="xx-small" class="slds-m-right_xx-small"></lightning-icon>
+                                    160 characters = 1 SMS
+                                </div>
+                                <template if:true={showCharacterWarning}>
+                                    <div class="character-warning">
+                                        <lightning-icon icon-name="utility:warning" size="x-small" class="warning-icon"></lightning-icon>
+                                        <span class="warning-text">{characterWarningMessage}</span>
+                                    </div>
+                                </template>
                             </div>
                         </div>
-                        <div id="tab-default-2" class="slds-tabs_default__content" class:slds-show={isPreviewTabActive} class:slds-hide={isEditorTabActive} role="tabpanel" aria-labelledby="tab-default-2__item">
-                            <!-- SMS Preview -->
+                        
+                        <!-- Preview Section -->
+                        <div class="preview-section">
+                            <div class="preview-header">
+                                <h3 class="slds-text-heading_small">
+                                    <lightning-icon icon-name="utility:preview" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                    Live Preview
+                                </h3>
+                            </div>
                             <div class="sms-preview-simple">
-                                <div class="slds-box slds-theme_shade slds-m-around_medium">
-                                    <h3 class="slds-text-heading_small slds-m-bottom_small">Preview</h3>
-                                    <div class="preview-content">
-                                        {previewSmsContent}
-                                    </div>
+                                <div class="sms-bubble">
+                                    {previewSmsContent}
                                 </div>
                             </div>
                         </div>
@@ -264,4 +257,15 @@
     <template if:true={isLoading}>
         <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
     </template>
+
+    <!-- AI Email Composer -->
+    <c-ri_ai-email-composer
+        is-open={showAIComposer}
+        record-id={recordId}
+        email-draft={currentSmsDraft}
+        is-improve-mode={aiImproveMode}
+        type="sms"
+        onclose={handleCloseAIComposer}
+        ongenerate={handleAIGenerate}
+    ></c-ri_ai-email-composer>
 </template>

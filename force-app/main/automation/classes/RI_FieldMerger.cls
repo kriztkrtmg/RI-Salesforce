@@ -2,6 +2,7 @@
  * @description Custom field merger class for HTML email templates
  *              Replaces merge field placeholders with actual data from object maps
  * @author Renegade
+ * @date 2025
  */
 public class RI_FieldMerger {
     /**
