@@ -626,10 +626,8 @@ export default class RI_AddAutomationModal extends LightningElement {
                             // For IN clauses, value is already parsed as comma-separated
                             const userIds = value.split(',').map(v => v.trim());
                             selectedUsers = userIds.map(id => ({ id: id, name: `User ${id.substring(0, 8)}...` }));
-                            // Fetch actual user names asynchronously
-                            userIds.forEach((userId) => {
-                                this.fetchUserNameForCondition(userId, conditions.length);
-                            });
+                            // Note: Actual user names will be fetched after all rows are created
+                            // See the setTimeout block after this.conditionRows is set
                         } else {
                             selectedUsers = [];
                         }
@@ -639,10 +637,8 @@ export default class RI_AddAutomationModal extends LightningElement {
                             // For IN clauses, value is already parsed as comma-separated
                             const recordIds = value.split(',').map(v => v.trim());
                             selectedLookupRecords = recordIds.map(id => ({ id: id, name: `Record ${id.substring(0, 8)}...` }));
-                            // Fetch actual record names asynchronously
-                            recordIds.forEach((recordId) => {
-                                this.fetchLookupRecordNameForCondition(recordId, conditions.length);
-                            });
+                            // Note: Actual record names will be fetched after all rows are created
+                            // See the setTimeout block after this.conditionRows is set
                         } else {
                             selectedLookupRecords = [];
                         }
@@ -709,6 +705,23 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         if (conditions.length > 0) {
             this.conditionRows = conditions;
+            
+            // After setting condition rows, fetch lookup record names
+            // This ensures the rows exist before we try to update them
+            setTimeout(() => {
+                this.conditionRows.forEach((row, rowIndex) => {
+                    if (row.isLookup && row.selectedLookupRecords && row.selectedLookupRecords.length > 0) {
+                        row.selectedLookupRecords.forEach(record => {
+                            this.fetchLookupRecordNameForCondition(record.id, rowIndex);
+                        });
+                    }
+                    if (row.isUserField && row.selectedUsers && row.selectedUsers.length > 0) {
+                        row.selectedUsers.forEach(user => {
+                            this.fetchUserNameForCondition(user.id, rowIndex);
+                        });
+                    }
+                });
+            }, 200);
         } else {
             // Fallback to default
             this.conditionRows = [
@@ -3296,7 +3309,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Get operator options based on field type
     getOperatorOptionsForField(fieldType, isMultiSelect) {
         // For lookup fields, always include = and != regardless of multi-select
-        if (fieldType === 'Lookup') {
+        if (fieldType === 'Lookup' || fieldType === 'Reference') {
             return [
                 { label: '=', value: '=' },
                 { label: '!=', value: '!=' },
@@ -3341,6 +3354,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                     { label: '<=', value: '<=' }
                 ];
             case 'Lookup':
+            case 'Reference':
             case 'Picklist':
             case 'Record Type':
                 return [
@@ -3457,10 +3471,14 @@ export default class RI_AddAutomationModal extends LightningElement {
                 if (op === 'IN' || op === 'NOT IN') {
                     if (rawVal && rawVal.trim() !== '') {
                         // For RecordTypeId, the value should be comma-separated quoted values
-                        if (rawVal.includes(',')) {
-                            valForSoql = `(${rawVal})`;
+                        // Strip any existing quotes first to avoid double-quoting
+                        const cleanedVal = rawVal.replace(/['"]/g, '');
+                        if (cleanedVal.includes(',')) {
+                            // Split by comma, trim each value, quote each, and rejoin
+                            const quotedValues = cleanedVal.split(',').map(v => `'${v.trim()}'`).join(',');
+                            valForSoql = `(${quotedValues})`;
                         } else {
-                            valForSoql = `('${rawVal}')`;
+                            valForSoql = `('${cleanedVal.trim()}')`;
                         }
                     } else {
                         // Empty selection
@@ -3472,7 +3490,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                     }
                 } else if (op === '=' || op === '!=') {
                     // For single value operators, always quote RecordTypeId
-                    valForSoql = `'${rawVal}'`;
+                    // Strip any existing quotes first to avoid double-quoting
+                    const cleanedVal = rawVal.replace(/['"]/g, '');
+                    valForSoql = `'${cleanedVal}'`;
                 }
             } else if (row.isUserField) {
                 if (op === 'IN' || op === 'NOT IN') {
@@ -3535,11 +3555,14 @@ export default class RI_AddAutomationModal extends LightningElement {
             } else if ((typeLabel === 'Lookup' || typeLabel === 'Picklist' || typeLabel === 'Record Type') && (op === 'IN' || op === 'NOT IN')) {
                 if (rawVal && rawVal.trim() !== '') {
                     // For lookup/picklist fields, the value should be comma-separated quoted values
-                    // If it's not already formatted as a list, treat it as a single value
-                    if (rawVal.includes(',')) {
-                        valForSoql = `(${rawVal})`;
+                    // Strip any existing quotes first to avoid double-quoting
+                    const cleanedVal = rawVal.replace(/['"]/g, '');
+                    if (cleanedVal.includes(',')) {
+                        // Split by comma, trim each value, quote each, and rejoin
+                        const quotedValues = cleanedVal.split(',').map(v => `'${v.trim()}'`).join(',');
+                        valForSoql = `(${quotedValues})`;
                     } else {
-                        valForSoql = `('${rawVal}')`;
+                        valForSoql = `('${cleanedVal.trim()}')`;
                     }
                 } else {
                     // Empty selection - for IN, this means no records match
