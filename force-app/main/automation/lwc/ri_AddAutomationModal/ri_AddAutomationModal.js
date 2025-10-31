@@ -2944,8 +2944,19 @@ export default class RI_AddAutomationModal extends LightningElement {
             copy[idx].dynamicDays = days;
             
             // Automatically apply the value when a valid number is entered
-            if (days && !isNaN(days) && parseInt(days) > 0 && parseInt(days) <= 3650) {
-                copy[idx].value = `TODAY_PLUS_${parseInt(days)}`;
+            if (days && !isNaN(days)) {
+                const daysInt = parseInt(days);
+                // Handle both positive and negative values within range
+                if (daysInt >= -3650 && daysInt <= 3650 && daysInt !== 0) {
+                    if (daysInt > 0) {
+                        copy[idx].value = `TODAY_PLUS_${daysInt}`;
+                    } else {
+                        // For negative values, use TODAY_MINUS_ with the absolute value
+                        copy[idx].value = `TODAY_MINUS_${Math.abs(daysInt)}`;
+                    }
+                } else if (daysInt === 0) {
+                    copy[idx].value = 'TODAY';
+                }
             } else if (!days) {
                 // Clear the value if no days entered
                 copy[idx].value = 'TODAY';
@@ -3437,8 +3448,10 @@ export default class RI_AddAutomationModal extends LightningElement {
         // Check for exact matches
         if (dateLiterals.includes(value)) return true;
         
-        // Check for N_DAYS_AGO:n, N_WEEKS_AGO:n, etc. (only "AGO" patterns are valid)
+        // Check for dynamic date patterns
         const patterns = [
+            /^TODAY_PLUS_\d+$/,       // TODAY_PLUS_5
+            /^TODAY_MINUS_\d+$/,      // TODAY_MINUS_5
             /^N_DAYS_AGO:\d+$/,
             /^N_WEEKS_AGO:\d+$/,
             /^N_MONTHS_AGO:\d+$/,
@@ -3581,11 +3594,17 @@ export default class RI_AddAutomationModal extends LightningElement {
                     valForSoql = `'${valForSoql}'`;
                 }
             } else if (typeLabel === 'DateTime') {
-                // Expect input as YYYY-MM-DDTHH:mm; append seconds and Z
-                if (valForSoql && /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(valForSoql)) {
-                    valForSoql = `${valForSoql}:00Z`;
+                // Handle DateTime values - could be static or dynamic
+                if (valForSoql && this.isDateLiteral(valForSoql)) {
+                    // Dynamic date literal - keep as-is, do NOT quote
+                    // Apex will process it before SOQL execution
+                } else if (valForSoql && /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(valForSoql)) {
+                    // Static datetime - append seconds and Z, then quote
+                    valForSoql = `'${valForSoql}:00Z'`;
+                } else if (valForSoql) {
+                    // Other datetime format - quote it
+                    valForSoql = `'${valForSoql}'`;
                 }
-                valForSoql = `'${valForSoql}'`;
             } else if (typeLabel === 'Date') {
                 // Handle date values - could be YYYY-MM-DD or dynamic expressions
                 if (valForSoql && /\d{4}-\d{2}-\d{2}/.test(valForSoql)) {

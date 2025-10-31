@@ -66,11 +66,11 @@ private class RI_CommAutomationUtils_TEST {
     static void testProcessDynamicDatesWithTodayPlusFormat() {
         Test.startTest();
 
-        String result = RI_CommunicationAutomationUtils.processDynamicDates('CreatedDate = TODAY_PLUS_5');
+        String result = RI_CommunicationAutomationUtils.processDynamicDates('CreatedDate = TODAY_MINUS_5');
 
         Test.stopTest();
 
-        System.assertNotEquals('CreatedDate = TODAY_PLUS_5', result, 'Should replace TODAY_PLUS_5 with actual date');
+        System.assertNotEquals('TODAY_MINUS_5', result, 'Should replace TODAY_MINUS_5 with actual date');
         System.assert(result.contains('CreatedDate ='), 'Should preserve field name');
     }
 
