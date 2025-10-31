@@ -1128,7 +1128,7 @@
                 <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
                 <identifier>RecordVRNA_Agency_Code_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1137,24 +1137,17 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
+                        <rightValue>Written (Sold)</rightValue>
                     </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
-                <identifier>RecordVRNA_Agency_Code_cField3</identifier>
-                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Written (Sold)</rightValue>
+                        <rightValue>Payment Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -2382,44 +2375,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Written (Sold)</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.UW_Contact__c</fieldItem>
-                <identifier>RecordUW_Contact__cField2</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Bound / Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Written (Sold)</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Flat Cancelled</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4275,7 +4230,7 @@
                 <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
                 <identifier>RecordVRNA_Agency_Code_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4284,24 +4239,17 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Payment Pending</rightValue>
+                        <rightValue>Written (Sold)</rightValue>
                     </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
-                <identifier>RecordVRNA_Agency_Code_cField4</identifier>
-                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Written (Sold)</rightValue>
+                        <rightValue>Payment Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -5325,6 +5273,44 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Billing_Company__c</fieldItem>
                 <identifier>RecordVRNA_Billing_Company_cField2</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Bound / Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Flat Cancelled</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Payment Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.UW_Contact__c</fieldItem>
+                <identifier>RecordUW_Contact__cField2</identifier>
                 <visibilityRule>
                     <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
                     <criteria>
@@ -7491,12 +7477,6 @@
                         <rightValue>CL</rightValue>
                     </criteria>
                 </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_AgencyCodeInput</componentName>
-                <identifier>c_ri_AgencyCodeInput</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
