@@ -36,7 +36,10 @@ public class RI_QuestionCalloutServiceHelper {
 		RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
 		wrapper.setUrlOrNamedCredential(phoenixBaseUrl);
 		wrapper.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
-		wrapper.setHeaderMap(new Map<String, Object>{ 'Content-Type' => 'application/json' });
+		wrapper.setHeaderMap(new Map<String, Object>{ 
+			'Content-Type' => 'application/json',
+			'Authorization' => getToken()
+		});
 		wrapper.payload = requestPayload;
 		return RI_HttpCalloutUtility.doPost(wrapper);
 	}
@@ -53,7 +56,10 @@ public class RI_QuestionCalloutServiceHelper {
 		//wrapper.setErrorHandlerInterfaceImplName('RI_QuestionCalloutErrorHandlerImpl'); Removed for the time being this needs to be reworked.
 		wrapper.setUrlOrNamedCredential(url);
 		wrapper.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
-		wrapper.setHeaderMap(new Map<String, Object>{ 'Content-Type' => 'application/json' });
+		wrapper.setHeaderMap(new Map<String, Object>{ 
+			'Content-Type' => 'application/json',
+			'Authorization' => getToken()
+		});
 		wrapper.payload = request;
 		return RI_HttpCalloutUtility.doPost(wrapper);
 	}

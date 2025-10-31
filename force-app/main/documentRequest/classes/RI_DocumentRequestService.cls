@@ -11,7 +11,8 @@ public with sharing class RI_DocumentRequestService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive'
+				'Connection' => 'keep-alive',
+				'Authorization' => getToken()
 			}
 		);
 

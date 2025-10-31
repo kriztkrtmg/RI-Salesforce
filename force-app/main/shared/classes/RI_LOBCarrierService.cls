@@ -70,7 +70,11 @@ public with sharing class RI_LOBCarrierService {
 	private static String performGetRequest(String carriersEndpoint) {
 		RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
 		params.setUrlOrNamedCredential(carriersEndpoint);
-		params.setHeaderMap(new Map<String, Object>{ 'Content-Type' => 'application/json', 'Accept' => '*/*' });
+		params.setHeaderMap(new Map<String, Object>{ 
+			'Content-Type' => 'application/json', 
+			'Accept' => '*/*',
+			'Authorization' => getToken()
+		});
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
 
 		String response = (String) RI_HttpCalloutUtility.doGet(params);

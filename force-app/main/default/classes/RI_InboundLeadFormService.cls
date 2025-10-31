@@ -12,7 +12,8 @@ public with sharing class RI_InboundLeadFormService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive'
+				'Connection' => 'keep-alive',
+				'Authorization' => getToken()
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
@@ -39,7 +40,8 @@ public with sharing class RI_InboundLeadFormService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive'
+				'Connection' => 'keep-alive',
+				'Authorization' => getToken()
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);

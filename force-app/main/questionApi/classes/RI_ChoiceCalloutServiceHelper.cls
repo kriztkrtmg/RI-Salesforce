@@ -9,7 +9,10 @@ public class RI_ChoiceCalloutServiceHelper {
 		RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
 		wrapper.setUrlOrNamedCredential(choiceEndpoint);
 		wrapper.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
-		wrapper.setHeaderMap(new Map<String, Object>{ 'Content-Type' => 'application/json' });
+		wrapper.setHeaderMap(new Map<String, Object>{ 
+			'Content-Type' => 'application/json',
+			'Authorization' => getToken()
+		});
 		wrapper.payload = requestPayload;
 		return (String) RI_HttpCalloutUtility.doPost(wrapper);
 	}

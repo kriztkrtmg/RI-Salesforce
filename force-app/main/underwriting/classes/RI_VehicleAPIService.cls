@@ -86,6 +86,7 @@ public with sharing class RI_VehicleAPIService {
             request.setEndpoint(fullEndpoint);
             request.setMethod('GET');
             request.setHeader('Content-Type', 'application/json');
+            request.setHeader('Authorization', getToken());
             request.setTimeout(30000);
 
             Http http = new Http();
@@ -141,5 +142,13 @@ public with sharing class RI_VehicleAPIService {
             // Fallback to QA URL
             return 'https://qa.api.vrna.renegadeinsurance.com';
         }
+    }
+
+    /**
+     * @description Get the Bearer token for API authentication
+     * @return String The Bearer token
+     */
+    private static String getToken() {
+        return 'Bearer ' + RI_RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
     }
 }
