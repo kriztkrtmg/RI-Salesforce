@@ -7,62 +7,54 @@
 private class RI_CommAutoDashboardHelper_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test account
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test account using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(Name = 'Test Policy', VRNA__Account__c = testAccount.Id);
+        // Create test policy using RI_TestUtility
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
+        testPolicy.Name = 'Test Policy';
         insert testPolicy;
 
-        // Create active daily automation with execution today
-        Communication_Automation__c activeDailyToday = new Communication_Automation__c(
-            Name = 'Active Daily Today',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now(),
-            Next_Execution_Time__c = DateTime.now(),
-            Is_Active__c = true
+        // Create active daily automation with execution today using RI_TestUtility
+        Communication_Automation__c activeDailyToday = RI_TestUtility.createCommunicationAutomation(
+            'Active Daily Today',
+            'VRNA__Policy__c'
         );
+        activeDailyToday.Where_Clause__c = 'Id != null';
+        activeDailyToday.Execution_Time__c = DateTime.now();
+        activeDailyToday.Next_Execution_Time__c = DateTime.now();
         insert activeDailyToday;
 
-        // Create active weekly automation
-        Communication_Automation__c activeWeekly = new Communication_Automation__c(
-            Name = 'Active Weekly',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Weekly',
-            Execution_Time__c = DateTime.now().addDays(7),
-            Next_Execution_Time__c = DateTime.now().addDays(7),
-            Is_Active__c = true
+        // Create active weekly automation using RI_TestUtility
+        Communication_Automation__c activeWeekly = RI_TestUtility.createCommunicationAutomation(
+            'Active Weekly',
+            'VRNA__Policy__c'
         );
+        activeWeekly.Where_Clause__c = 'Id != null';
+        activeWeekly.Schedule_Frequency__c = 'Weekly';
+        activeWeekly.Execution_Time__c = DateTime.now().addDays(7);
+        activeWeekly.Next_Execution_Time__c = DateTime.now().addDays(7);
         insert activeWeekly;
 
-        // Create inactive automation
-        Communication_Automation__c inactive = new Communication_Automation__c(
-            Name = 'Inactive Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = false
+        // Create inactive automation using RI_TestUtility
+        Communication_Automation__c inactive = RI_TestUtility.createCommunicationAutomation(
+            'Inactive Automation',
+            'VRNA__Policy__c'
         );
+        inactive.Where_Clause__c = 'Id != null';
+        inactive.Execution_Time__c = DateTime.now().addDays(1);
+        inactive.Is_Active__c = false;
         insert inactive;
 
-        // Create immediate automation (should be excluded)
-        Communication_Automation__c immediate = new Communication_Automation__c(
-            Name = 'Immediate Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Immediate',
-            Execution_Time__c = DateTime.now(),
-            Is_Active__c = true
+        // Create immediate automation (should be excluded) using RI_TestUtility
+        Communication_Automation__c immediate = RI_TestUtility.createCommunicationAutomation(
+            'Immediate Automation',
+            'VRNA__Policy__c'
         );
+        immediate.Where_Clause__c = 'Id != null';
+        immediate.Schedule_Frequency__c = 'Immediate';
+        immediate.Execution_Time__c = DateTime.now();
         insert immediate;
 
         // Create skipped automation record
@@ -219,17 +211,14 @@ private class RI_CommAutoDashboardHelper_TEST {
 
     @IsTest
     static void testGetAutomationSummaryCountsWithFutureExecution() {
-        // Create automation with future execution date (not today)
-        Communication_Automation__c futureAuto = new Communication_Automation__c(
-            Name = 'Future Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(5),
-            Next_Execution_Time__c = DateTime.now().addDays(5),
-            Is_Active__c = true
+        // Create automation with future execution date (not today) using RI_TestUtility
+        Communication_Automation__c futureAuto = RI_TestUtility.createCommunicationAutomation(
+            'Future Automation',
+            'VRNA__Policy__c'
         );
+        futureAuto.Where_Clause__c = 'Id != null';
+        futureAuto.Execution_Time__c = DateTime.now().addDays(5);
+        futureAuto.Next_Execution_Time__c = DateTime.now().addDays(5);
         insert futureAuto;
 
         Test.startTest();
@@ -258,17 +247,14 @@ private class RI_CommAutoDashboardHelper_TEST {
 
     @IsTest
     static void testGetAutomationSummaryCountsWithNullNextExecutionTime() {
-        // Create automation without Next_Execution_Time__c
-        Communication_Automation__c autoWithoutNext = new Communication_Automation__c(
-            Name = 'No Next Execution',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now(),
-            Next_Execution_Time__c = null,
-            Is_Active__c = true
+        // Create automation without Next_Execution_Time__c using RI_TestUtility
+        Communication_Automation__c autoWithoutNext = RI_TestUtility.createCommunicationAutomation(
+            'No Next Execution',
+            'VRNA__Policy__c'
         );
+        autoWithoutNext.Where_Clause__c = 'Id != null';
+        autoWithoutNext.Execution_Time__c = DateTime.now();
+        autoWithoutNext.Next_Execution_Time__c = null;
         insert autoWithoutNext;
 
         Test.startTest();

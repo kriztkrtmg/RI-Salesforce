@@ -7,24 +7,22 @@
 private class RI_SkippedAutomationHelper_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test account
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test account using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(Name = 'Test Policy', VRNA__Account__c = testAccount.Id);
+        // Create test policy using RI_TestUtility
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
+        testPolicy.Name = 'Test Policy';
         insert testPolicy;
 
-        // Create test automation
-        Communication_Automation__c automation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now(),
-            Is_Active__c = true
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
+        automation.Where_Clause__c = 'Id != null';
+        automation.Execution_Time__c = DateTime.now();
         insert automation;
     }
 
@@ -88,13 +86,11 @@ private class RI_SkippedAutomationHelper_TEST {
 
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
-        // Create another policy for testing
-        Account anotherAccount = new Account(Name = 'Another Account');
+        // Create another policy for testing using RI_TestUtility
+        Account anotherAccount = RI_TestUtility.createAccount('Another Account');
         insert anotherAccount;
-        VRNA__Policy__c anotherPolicy = new VRNA__Policy__c(
-            Name = 'Another Policy',
-            VRNA__Account__c = anotherAccount.Id
-        );
+        VRNA__Policy__c anotherPolicy = RI_TestUtility.createPolicy(anotherAccount.Id, 'Active', false);
+        anotherPolicy.Name = 'Another Policy';
         insert anotherPolicy;
 
         // Create existing skipped automation record for first policy
