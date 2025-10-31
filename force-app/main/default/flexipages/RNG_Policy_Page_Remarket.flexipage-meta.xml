@@ -1602,6 +1602,26 @@
                 <identifier>RecordIs_differentiated_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Policy_Follow_Up_Date__c</fieldItem>
+                <identifier>RecordPolicy_Follow_Up_Date_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Policy_Follow_Up_Reason__c</fieldItem>
+                <identifier>RecordPolicy_Follow_Up_Reason_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-7bf7520b-04fa-4ffd-b3c0-b493427ce790</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -4607,6 +4627,26 @@
                         <rightValue>Trucking</rightValue>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Policy_Follow_Up_Date__c</fieldItem>
+                <identifier>RecordPolicy_Follow_Up_Date_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Policy_Follow_Up_Reason__c</fieldItem>
+                <identifier>RecordPolicy_Follow_Up_Reason_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-3gu6ot19mmy</name>
