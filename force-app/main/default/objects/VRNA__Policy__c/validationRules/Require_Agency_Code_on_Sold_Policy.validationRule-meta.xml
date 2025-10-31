@@ -6,11 +6,13 @@
     <errorConditionFormula>AND(
     OR(
         ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;New&quot;)
+        ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;)
+
     ),
     ISBLANK(VRNA__Agency_Code__c),
     NOT(Billed_Via_Broker__c)
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Agency_Code__c</errorDisplayField>
-    <errorMessage>Agency Code is required for Written (Sold) policies.</errorMessage>
+    <errorMessage>Agency Code is required for Written (Sold) or Renewal policies.</errorMessage>
 </ValidationRule>
