@@ -1,6 +1,7 @@
 /**
  * @description Test class for RI_SMSEventCreator
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @isTest
 private class RI_SMSEventCreator_TEST {

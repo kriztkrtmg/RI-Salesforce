@@ -2,6 +2,7 @@
  * @description Validation controller for Communication Automation operations
  *              Handles validation and duplicate checking operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationValidationController {
     /**

@@ -8,6 +8,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     @api recordId;
     @api recipientType;
     @api targetObjectType;
+    @api lifecycleStage;
     
     set recipientType(value) {
         this._recipientType = value;
@@ -45,6 +46,10 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     dropPosition = null; // Store the drop position for merge field insertion
     lastCursorPosition = null; // Store the last cursor position in the editor
     
+    // AI Composer state
+    @track showAIComposer = false;
+    @track aiImproveMode = false;
+    
     // Rich text editor state
     @track editorState = {
         canUndo: false,
@@ -57,14 +62,25 @@ export default class RiEmailTemplateBuilder extends LightningElement {
 
     connectedCallback() {
         this.connected = true;
+        console.log('EmailTemplateBuilder connected - lifecycleStage:', this.lifecycleStage);
+        console.log('EmailTemplateBuilder connected - recipientType:', this.recipientType);
+        console.log('EmailTemplateBuilder connected - targetObjectType:', this.targetObjectType);
         this.loadMergeFields();
         this.setupKeyboardShortcuts();
         this.setupDragAndDropRestrictions();
         
-        // Initialize editor state after component is rendered
+        // Initialize editor state and preview after component is rendered
         setTimeout(() => {
             this.updateEditorState();
+            this.updatePreview();
         }, 100);
+    }
+
+    renderedCallback() {
+        // Ensure preview is updated on render
+        if (this.emailContent) {
+            this.updatePreview();
+        }
     }
 
     disconnectedCallback() {
@@ -134,19 +150,17 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     handleTemplateNameChange(event) {
         this.templateName = event.target.value;
         // Clear validation error when user starts typing
-        this.clearFieldError(event.target);
+        this.clearFieldErrorByDataId('template-name', 'template-name-error');
     }
 
     handleTemplateDescriptionChange(event) {
         this.templateDescription = event.target.value;
-        // Clear validation error when user starts typing
-        this.clearFieldError(event.target);
     }
 
     handleEmailSubjectChange(event) {
         this.emailSubject = event.target.value;
         // Clear validation error when user starts typing
-        this.clearFieldError(event.target);
+        this.clearFieldErrorByDataId('email-subject', 'email-subject-error');
     }
 
     handleSearchChange(event) {
@@ -162,7 +176,9 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         this.updateEditorState();
         this.protectMergeFields();
         // Clear validation error when user starts typing
-        this.clearFieldError(event.target);
+        this.clearFieldErrorByDataId('email-content', 'email-content-error');
+        // Update preview in real-time
+        this.updatePreview();
     }
     
     protectMergeFields() {
@@ -192,6 +208,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         
         // Get the processed email content (with merge field syntax)
         const processedContent = this.getProcessedEmailContent();
+        
+        console.log('Saving template with lifecycleStage:', this.lifecycleStage);
                 
         createEmailTemplate({
             templateName: this.templateName || '',
@@ -199,7 +217,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
             emailContent: processedContent || '',
             emailSubject: this.emailSubject || '',
             recipientType: this.recipientType || 'Contact',
-            targetObjectType: this.targetObjectType || 'VRNA__Policy__c'
+            targetObjectType: this.targetObjectType || 'VRNA__Policy__c',
+            lifecycleStage: this.lifecycleStage || ''
         })
         .then(result => {
             try {
@@ -237,56 +256,58 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         this.clearValidationErrors();
         
         // Validate template name
-        const templateNameField = this.template.querySelector('#template-name');
-        
-        if (!this.templateName.trim()) {
-            this.setFieldError(templateNameField, 'Template name is required');
-            isValid = false;
-        } else if (this.templateName.trim().length < 3) {
-            this.setFieldError(templateNameField, 'Template name must be at least 3 characters long');
-            isValid = false;
-        } else if (this.templateName.trim().length > 80) {
-            this.setFieldError(templateNameField, 'Template name must be less than 80 characters');
+        if (!this.templateName || !this.templateName.trim()) {
+            this.setFieldErrorByDataId('template-name', 'template-name-error', 'Template name is required');
             isValid = false;
         } else {
-            this.clearFieldError(templateNameField);
-        }
-        
-        // Validate email content
-        const emailContentField = this.template.querySelector('.rich-text-editor');
-        if (!this.emailContent.trim()) {
-            this.setFieldError(emailContentField, 'Email content is required');
-            isValid = false;
-        } else if (this.emailContent.trim().length < 10) {
-            this.setFieldError(emailContentField, 'Email content must be at least 10 characters long');
-            isValid = false;
-        } else {
-            this.clearFieldError(emailContentField);
-        }
-        
-        // Validate description if provided
-        const descriptionField = this.template.querySelector('#template-description');
-        if (this.templateDescription.trim() && this.templateDescription.trim().length > 255) {
-            this.setFieldError(descriptionField, 'Description must be less than 255 characters');
-            isValid = false;
-        } else {
-            this.clearFieldError(descriptionField);
+            this.clearFieldErrorByDataId('template-name', 'template-name-error');
         }
         
         // Validate email subject (required)
-        const emailSubjectField = this.template.querySelector('#email-subject');
-        
         if (!this.emailSubject || !this.emailSubject.trim()) {
-            this.setFieldError(emailSubjectField, 'Email subject is required');
-            isValid = false;
-        } else if (this.emailSubject.trim().length > 255) {
-            this.setFieldError(emailSubjectField, 'Email subject must be less than 255 characters');
+            this.setFieldErrorByDataId('email-subject', 'email-subject-error', 'Email subject is required');
             isValid = false;
         } else {
-            this.clearFieldError(emailSubjectField);
+            this.clearFieldErrorByDataId('email-subject', 'email-subject-error');
+        }
+        
+        // Validate email content
+        if (!this.emailContent || !this.emailContent.trim()) {
+            this.setFieldErrorByDataId('email-content', 'email-content-error', 'Email content is required');
+            isValid = false;
+        } else {
+            this.clearFieldErrorByDataId('email-content', 'email-content-error');
         }
         
         return isValid;
+    }
+
+    setFieldErrorByDataId(fieldDataId, errorDataId, message) {
+        const field = this.template.querySelector(`[data-id="${fieldDataId}"]`);
+        const errorDiv = this.template.querySelector(`[data-id="${errorDataId}"]`);
+        
+        if (field) {
+            field.classList.add('slds-has-error');
+        }
+        
+        if (errorDiv) {
+            errorDiv.textContent = message;
+            errorDiv.classList.add('slds-text-color_error');
+        }
+    }
+
+    clearFieldErrorByDataId(fieldDataId, errorDataId) {
+        const field = this.template.querySelector(`[data-id="${fieldDataId}"]`);
+        const errorDiv = this.template.querySelector(`[data-id="${errorDataId}"]`);
+        
+        if (field) {
+            field.classList.remove('slds-has-error');
+        }
+        
+        if (errorDiv) {
+            errorDiv.textContent = '';
+            errorDiv.classList.remove('slds-text-color_error');
+        }
     }
 
     setFieldError(field, message) {
@@ -335,10 +356,9 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     }
 
     clearValidationErrors() {
-        const fields = this.template.querySelectorAll('[data-error="true"]');
-        fields.forEach(field => {
-            this.clearFieldError(field);
-        });
+        this.clearFieldErrorByDataId('template-name', 'template-name-error');
+        this.clearFieldErrorByDataId('email-subject', 'email-subject-error');
+        this.clearFieldErrorByDataId('email-content', 'email-content-error');
     }
 
     resetForm() {
@@ -357,6 +377,46 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         this.clearValidationErrors();
         
         this.activeTab = 'editor';
+    }
+
+    // AI Composer handlers
+    handleOpenAIComposer() {
+        const editor = this.template.querySelector('.rich-text-editor');
+        const currentContent = editor ? editor.innerHTML : '';
+        
+        // Determine if we're in improve mode (if editor has content)
+        this.aiImproveMode = currentContent && currentContent.trim() !== '';
+        this.showAIComposer = true;
+    }
+
+    handleCloseAIComposer() {
+        this.showAIComposer = false;
+        this.aiImproveMode = false;
+    }
+
+    handleAIGenerate(event) {
+        const { aiContent, subject } = event.detail;
+        
+        // Always set the subject when AI generates it
+        if (subject) {
+            this.emailSubject = subject;
+        }
+        
+        // Set the email content in the rich text editor
+        const editor = this.template.querySelector('.rich-text-editor');
+        if (editor && aiContent) {
+            editor.innerHTML = aiContent;
+            this.emailContent = aiContent;
+            this.updateEditorState();
+        }
+        
+        this.handleCloseAIComposer();
+        this.showToast('Success', 'AI content applied to template', 'success');
+    }
+
+    get currentEmailDraft() {
+        const editor = this.template.querySelector('.rich-text-editor');
+        return editor ? editor.innerHTML : '';
     }
 
     // Drag and Drop functionality

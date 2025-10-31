@@ -1,7 +1,7 @@
 /**
  * @description Test class for RI_CommAutomationEmailMessageBuilder
  * Tests the RED HIGHLIGHTED LINES in the email message creation code
- * @author Renegade
+ * @author Binod Mishra
  */
 @IsTest
 private class RI_CommAutoEmailMsgBuilder_TEST {

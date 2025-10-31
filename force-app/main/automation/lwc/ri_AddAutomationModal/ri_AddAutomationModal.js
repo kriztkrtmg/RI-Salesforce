@@ -8,10 +8,9 @@ import updateAutomation from '@salesforce/apex/RI_CommAutomationCoreController.u
 import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loadAutomation';
 
 // Options operations
-import getEmailTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplates';
+import getEmailTemplatesByLifecycle from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplatesByLifecycle';
 import getSMSTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplates';
 import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplatePreview';
-import getPolicyFieldOptions from '@salesforce/apex/RI_CommAutomationOptionsController.getPolicyFieldOptions';
 import getFieldOptions from '@salesforce/apex/RI_CommAutomationOptionsController.getFieldOptions';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
 import getQueueOptions from '@salesforce/apex/RI_CommAutomationLoadHelper.getQueueOptions';
@@ -38,6 +37,9 @@ export default class RI_AddAutomationModal extends LightningElement {
     @api recordId;
     @api isEditing = false;
     @api editingAutomationId = null;
+    
+    // Track if we've loaded filtered templates
+    _hasLoadedFilteredTemplates = false;
     
     // Main automation fields
     @track automationName = '';
@@ -894,6 +896,11 @@ export default class RI_AddAutomationModal extends LightningElement {
 
 
     get emailTemplateOptions() {
+        // Return empty array if no lifecycle stage or no templates found
+        if (!this.lifecycleStage || this.emailTemplates.length === 0) {
+            return [];
+        }
+        
         return [
             ...this.emailTemplates.map(template => ({
                 label: template.label,
@@ -903,15 +910,18 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     get smsTemplateOptions() {
-        const options = [
+        // Return empty array if no lifecycle stage or no templates found
+        if (!this.lifecycleStage || this.smsTemplates.length === 0) {
+            return [];
+        }
+        
+        return [
             ...this.smsTemplates.map(template => ({
                 label: template.label,
                 value: template.value,
                 body: template.body
             }))
         ];
-        
-        return options;
     }
 
     get isSmsTemplateSelected() {
@@ -919,7 +929,14 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     get saveButtonLabel() {
+        if (this.isLoadingAutomationData) {
+            return 'Loading...';
+        }
         return this.isSaving ? 'Saving...' : 'Save Automation';
+    }
+
+    get isSavingOrLoading() {
+        return this.isSaving || this.isLoadingAutomationData;
     }
 
     get emailRecipientDisplay() {
@@ -1023,8 +1040,16 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.fieldErrors.lifecycleStage = '';
         }
         
-        // Reload SMS templates when lifecycle stage changes
-        await this.loadSMSTemplates();
+        // Mark that we need to load filtered templates
+        this._hasLoadedFilteredTemplates = false;
+        
+        // Reload templates when lifecycle stage changes
+        await Promise.all([
+            this.loadEmailTemplates(),
+            this.loadSMSTemplates()
+        ]);
+        
+        this._hasLoadedFilteredTemplates = true;
     }
 
     handleScheduleFrequencyChange(event) {
@@ -1181,6 +1206,59 @@ export default class RI_AddAutomationModal extends LightningElement {
     handleCloseRecordsModal() {
         this.showRecordsModal = false;
         this.recordsModalAutomationName = '';
+    }
+
+    // Navigation handlers
+    handleNavigateFromBasicInfo() {
+        // Collapse Basic Info and expand Condition Builder
+        const basicInfoSection = this.template.querySelector('c-ri-_-basic-info-section');
+        const conditionBuilderSection = this.template.querySelector('c-ri-_-condition-builder-section');
+        
+        if (basicInfoSection) {
+            basicInfoSection.isExpanded = false;
+        }
+        if (conditionBuilderSection && conditionBuilderSection.expandAndScroll) {
+            conditionBuilderSection.expandAndScroll();
+        }
+    }
+
+    handleNavigateToBasicInfo() {
+        // Collapse Condition Builder and expand Basic Info
+        const basicInfoSection = this.template.querySelector('c-ri-_-basic-info-section');
+        const conditionBuilderSection = this.template.querySelector('c-ri-_-condition-builder-section');
+        
+        if (conditionBuilderSection) {
+            conditionBuilderSection.isExpanded = false;
+        }
+        if (basicInfoSection && basicInfoSection.expandAndScroll) {
+            basicInfoSection.expandAndScroll();
+        }
+    }
+
+    handleNavigateFromConditionBuilder() {
+        // Collapse Condition Builder and expand Communication Types
+        const conditionBuilderSection = this.template.querySelector('c-ri-_-condition-builder-section');
+        const communicationSection = this.template.querySelector('c-ri-_-communication-types-section');
+        
+        if (conditionBuilderSection) {
+            conditionBuilderSection.isExpanded = false;
+        }
+        if (communicationSection && communicationSection.expandAndScroll) {
+            communicationSection.expandAndScroll();
+        }
+    }
+
+    handleNavigateToConditionBuilder() {
+        // Collapse Communication Types and expand Condition Builder
+        const conditionBuilderSection = this.template.querySelector('c-ri-_-condition-builder-section');
+        const communicationSection = this.template.querySelector('c-ri-_-communication-types-section');
+        
+        if (communicationSection) {
+            communicationSection.isExpanded = false;
+        }
+        if (conditionBuilderSection && conditionBuilderSection.expandAndScroll) {
+            conditionBuilderSection.expandAndScroll();
+        }
     }
 
     // Auto-validate condition without updating UI (for save process)
@@ -1927,9 +2005,39 @@ export default class RI_AddAutomationModal extends LightningElement {
             const errorTitle = 'Validation Errors';
             const errorMessage = 'Please fix the following issues:\n' + errorMessages.join('\n');
             this.showToast(errorTitle, errorMessage, 'error');
+            
+            // Expand and scroll to sections with errors
+            this.expandErrorSections();
         }
 
         return hasErrors;
+    }
+
+    // Expand and scroll to the first section that has errors
+    expandErrorSections() {
+        setTimeout(() => {
+            // Check which section has the first error and expand it
+            let firstErrorSection = null;
+
+            // Check Basic Info Section (lifecycleStage, executionTime)
+            if (this.fieldErrors.lifecycleStage || this.fieldErrors.executionTime) {
+                firstErrorSection = this.template.querySelector('c-ri-_-basic-info-section');
+                if (firstErrorSection && firstErrorSection.expandAndScroll) {
+                    firstErrorSection.expandAndScroll();
+                }
+                return; // Exit after handling first section
+            }
+
+            // Check Communication Types Section (communicationTypes, emailTemplate, smsTemplate, taskSubject)
+            if (this.fieldErrors.communicationTypes || this.fieldErrors.emailTemplate || 
+                this.fieldErrors.smsTemplate || this.fieldErrors.taskSubject) {
+                firstErrorSection = this.template.querySelector('c-ri-_-communication-types-section');
+                if (firstErrorSection && firstErrorSection.expandAndScroll) {
+                    firstErrorSection.expandAndScroll();
+                }
+                return; // Exit after handling first section
+            }
+        }, 100);
     }
 
     // Auto-generate automation name (only if not manually provided)
@@ -2247,6 +2355,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.executionTime = '';
         this.isActive = true;
         this.description = '';
+        
+        // Reset template loading flag
+        this._hasLoadedFilteredTemplates = false;
         this.whereClause = '';
         this.conditionValidationMessage = '';
         this.conditionValidationVariant = '';
@@ -2291,9 +2402,18 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Load email templates
     async loadEmailTemplates() {
         try {
-            this.emailTemplates = await getEmailTemplates();
+            console.log('%c=== LOADING EMAIL TEMPLATES ===', 'color: blue; font-weight: bold');
+            console.log('Lifecycle Stage:', this.lifecycleStage);
+            
+            // Use lifecycle filtering when provided; otherwise fallback to public templates
+            if (this.lifecycleStage) {
+                console.log('%cFiltering templates by lifecycle stage:', 'color: green', this.lifecycleStage);
+                this.emailTemplates = await getEmailTemplatesByLifecycle({ lifecycleStage: this.lifecycleStage });
+                console.log('%c✓ Loaded filtered templates:', 'color: green; font-weight: bold', this.emailTemplates.length);
+                console.log('Template names:', this.emailTemplates.map(t => t.label).join(', '));
+            }
         } catch (error) {
-            console.error('Error loading email templates:', error);
+            console.error('%c✗ Error loading email templates:', 'color: red; font-weight: bold', error);
         }
     }
 
@@ -3479,9 +3599,8 @@ export default class RI_AddAutomationModal extends LightningElement {
     async connectedCallback() {
         this.userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         
+        // Only load non-template data initially
         await Promise.all([
-            this.loadEmailTemplates(),
-            this.loadSMSTemplates(),
             this.loadPolicyFields(this.targetObject),
             this.loadTaskRecordTypeOptions()
         ]);
@@ -3513,6 +3632,14 @@ export default class RI_AddAutomationModal extends LightningElement {
                 this.loadRecordName();
             } else {
                 this.computeAutomationName();
+            }
+            
+            // If lifecycle stage is set and we haven't loaded filtered templates yet, reload them
+            if (this.lifecycleStage && !this._hasLoadedFilteredTemplates) {
+                console.log('Reloading templates for lifecycle stage:', this.lifecycleStage);
+                this.loadEmailTemplates();
+                this.loadSMSTemplates();
+                this._hasLoadedFilteredTemplates = true;
             }
             
             // Configure lifecycle settings if lifecycle stage is already set

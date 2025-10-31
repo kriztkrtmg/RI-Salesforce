@@ -4,6 +4,7 @@ import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 
 // Core operations
 import getAllAutomations from '@salesforce/apex/RI_CommAutomationCoreController.getAllAutomations';
+import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loadAutomation';
 
 // Lifecycle operations
 import startAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.startAutomation';
@@ -534,10 +535,68 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         this.editingAutomationId = null; // This resets both editing and cloning state
     }
 
-    handleAutomationCreated() {
+    async handleAutomationCreated(event) {
         // Don't show duplicate toast - the modal already shows the appropriate message
-        this.loadAllAutomations(false);
+        const automationId = event?.detail?.automationId;
+        
+        if (automationId) {
+            await this.loadSingleAutomation(automationId);
+        } else {
+            await this.loadAllAutomations(false);
+        }
+        
         this.isEditing = false;
+    }
+
+    // Load a single automation and add/update it in the list
+    async loadSingleAutomation(automationId) {
+        try {
+            // Reuse getAllAutomations and find the specific one
+            const allAutomations = await getAllAutomations();
+            const automation = allAutomations.find(a => a.Id === automationId);
+            
+            if (!automation) {
+                await this.loadAllAutomations(false);
+                return;
+            }
+            // Add computed properties
+            const enrichedAutomation = {
+                ...automation,
+                channels: this.extractChannels(automation),
+                targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
+                formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
+                formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
+                formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
+                formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
+                recordCount: '-',
+                recordCountLoaded: false,
+                displayDescription: automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c
+            };
+
+            // Check if automation already exists (edit case)
+            const index = this.allAutomations.findIndex(a => a.Id === automationId);
+            
+            if (index !== -1) {
+                // Update existing automation
+                this.allAutomations = [
+                    ...this.allAutomations.slice(0, index),
+                    enrichedAutomation,
+                    ...this.allAutomations.slice(index + 1)
+                ];
+            } else {
+                // Add new automation at the beginning
+                this.allAutomations = [enrichedAutomation, ...this.allAutomations];
+            }
+
+            this.filterAutomations();
+            
+            // Load record count for the newly added/updated automation
+            await this.loadSingleAutomationRecordCount(automationId);
+        } catch (error) {
+            console.error('%c✗ Error loading single automation:', 'color: red; font-weight: bold', error);
+            // Fallback to full reload if error occurs
+            await this.loadAllAutomations(false);
+        }
     }
 
     // Edit automation handler

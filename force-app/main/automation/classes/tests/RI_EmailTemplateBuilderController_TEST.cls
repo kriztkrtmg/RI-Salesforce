@@ -1,17 +1,19 @@
 /**
  * @description Test class for RI_EmailTemplateBuilderController
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @IsTest
 public class RI_EmailTemplateBuilderController_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
+        // Create test user with unique username
+        String uniqueUsername = 'testuser' + System.now().getTime() + '@test.com.test';
         User testUser = new User(
             FirstName = 'Test',
             LastName = 'User',
             Email = 'testuser@test.com',
-            Username = 'testuser@test.com.test',
+            Username = uniqueUsername,
             Alias = 'tuser',
             TimeZoneSidKey = 'America/Los_Angeles',
             LocaleSidKey = 'en_US',
@@ -118,7 +120,8 @@ public class RI_EmailTemplateBuilderController_TEST {
             templateData.emailContent,
             templateData.emailSubject,
             templateData.recipientType,
-            templateData.targetObjectType
+            templateData.targetObjectType,
+            null
         );
 
         Test.stopTest();
@@ -144,7 +147,7 @@ public class RI_EmailTemplateBuilderController_TEST {
 
         // Test null template name
         try {
-            RI_EmailTemplateBuilderController.createEmailTemplate(null, null, null, null, null, null);
+            RI_EmailTemplateBuilderController.createEmailTemplate(null, null, null, null, null, null, null);
             Assert.fail('Should have thrown exception for null template name');
         } catch (Exception e) {
             Assert.isTrue(
@@ -165,7 +168,8 @@ public class RI_EmailTemplateBuilderController_TEST {
                 templateData.emailContent,
                 templateData.emailSubject,
                 templateData.recipientType,
-                templateData.targetObjectType
+                templateData.targetObjectType,
+                null
             );
             Assert.fail('Should have thrown exception for missing template name');
         } catch (Exception e) {
@@ -216,7 +220,8 @@ public class RI_EmailTemplateBuilderController_TEST {
                 templateData.emailContent,
                 templateData.emailSubject,
                 templateData.recipientType,
-                templateData.targetObjectType
+                templateData.targetObjectType,
+                null
             );
             Assert.fail('Should have thrown exception for duplicate name');
         } catch (Exception e) {
@@ -240,7 +245,8 @@ public class RI_EmailTemplateBuilderController_TEST {
             '<p>Test email content</p>',
             'Test Subject',
             'User',
-            'Policy'
+            'Policy',
+            'Prospective'
         );
 
         Test.stopTest();

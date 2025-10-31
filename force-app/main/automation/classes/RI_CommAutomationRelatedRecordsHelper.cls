@@ -1,6 +1,7 @@
 /**
  * @description Helper class for Communication Automation related records operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationRelatedRecordsHelper {
     /**

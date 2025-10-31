@@ -2,6 +2,7 @@
  * @description Helper class for RI_CommAutomationScheduler
  *              Contains methods for scheduling and utility functions
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationSchedulerUtils {
     /**
@@ -103,18 +104,23 @@ public with sharing class RI_CommAutomationSchedulerUtils {
             return null;
         }
 
-        Integer hour = automation.Next_Execution_Time__c.hour();
-        Integer minute = automation.Next_Execution_Time__c.minute();
+        // Use Next_Execution_Time__c if set, otherwise fall back to Execution_Time__c
+        DateTime executionTime = automation.Next_Execution_Time__c != null
+            ? automation.Next_Execution_Time__c
+            : automation.Execution_Time__c;
+
+        Integer hour = executionTime.hour();
+        Integer minute = executionTime.minute();
 
         if (automation.Schedule_Frequency__c == 'Once') {
             // For "Once" frequency, we need to schedule it for the specific date and time
-            Integer year = automation.Next_Execution_Time__c.year();
-            Integer month = automation.Next_Execution_Time__c.month();
-            Integer day = automation.Next_Execution_Time__c.day();
+            Integer year = executionTime.year();
+            Integer month = executionTime.month();
+            Integer day = executionTime.day();
 
             // Check if the execution time is in the future
             DateTime now = DateTime.now();
-            if (automation.Next_Execution_Time__c <= now) {
+            if (executionTime <= now) {
                 return null;
             }
 
@@ -131,7 +137,7 @@ public with sharing class RI_CommAutomationSchedulerUtils {
             return cronExpression;
         } else if (automation.Schedule_Frequency__c == 'Monthly') {
             // Run once per month on the same day
-            Integer day = automation.Next_Execution_Time__c.day();
+            Integer day = executionTime.day();
             String cronExpression = '0 ' + minute + ' ' + hour + ' ' + day + ' * ?';
             return cronExpression;
         } else if (automation.Schedule_Frequency__c == 'On Demand') {

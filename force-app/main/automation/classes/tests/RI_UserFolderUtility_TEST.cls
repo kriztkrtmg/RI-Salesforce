@@ -1,17 +1,19 @@
 /**
  * @description Test class for RI_UserFolderUtility
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @IsTest
 public class RI_UserFolderUtility_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
+        // Create test user with unique username
+        String uniqueUsername = 'testuser' + System.now().getTime() + '@test.com.test';
         User testUser = new User(
             FirstName = 'Test',
             LastName = 'User',
             Email = 'testuser@test.com',
-            Username = 'testuser@test.com.test',
+            Username = uniqueUsername,
             Alias = 'tuser',
             TimeZoneSidKey = 'America/Los_Angeles',
             LocaleSidKey = 'en_US',

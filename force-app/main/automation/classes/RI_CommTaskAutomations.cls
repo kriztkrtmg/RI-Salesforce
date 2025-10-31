@@ -1,12 +1,14 @@
 /**
  * @description Handler class for Task Automation operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommTaskAutomations {
     /**
      * @description Updates task automation records
      * @param automationId The automation ID
      * @param automationData The automation data
+     * @date 2025
      */
     public static void updateTaskAutomations(
         String automationId,
@@ -48,6 +50,7 @@ public with sharing class RI_CommTaskAutomations {
      * @param existingTasks List of existing task automation records
      * @param automationData The automation data
      * @param automationId The automation ID
+     * @date 2025
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void processTaskAutomationLogic(

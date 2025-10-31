@@ -2,6 +2,7 @@
  * @description Centralized field definitions for all objects used in communication automation
  *              This class contains all field lists used by email composer and batch triggers
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_CommAutomationFieldDefinitions {
     /**

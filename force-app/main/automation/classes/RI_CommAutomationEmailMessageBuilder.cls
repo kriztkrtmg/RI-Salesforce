@@ -2,6 +2,7 @@
  * @description Helper class for building email messages in automation
  *              Handles email message preparation and dual merge process
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_CommAutomationEmailMessageBuilder {
     /**

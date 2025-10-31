@@ -2,7 +2,7 @@
     padding: 1rem;
     background-color: #f8f9fa;
     min-height: 100vh;
-    min-width: 1000;
+    min-width: 1400px;
 }
 
 .sidebar-container {
@@ -112,6 +112,36 @@
     overflow: hidden;
 }
 
+.split-view-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    padding: 1rem;
+    overflow: hidden;
+}
+
+.editor-section {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.preview-section {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid #dddbda;
+    padding-left: 1rem;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.preview-header {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #dddbda;
+    margin-bottom: 0.75rem;
+}
+
 .rich-text-toolbar {
     padding: 0.75rem;
     background-color: #f8f9fa;
@@ -157,10 +187,13 @@
 .email-content-area {
     min-height: 500px;
     position: relative;
+    display: flex;
+    flex-direction: column;
 }
 
 .rich-text-editor {
     min-height: 500px;
+    max-height: none;
     padding: 1rem;
     border: none;
     outline: none;
@@ -169,6 +202,10 @@
     line-height: 1.5;
     color: #181818;
     background-color: #ffffff;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
+    overflow-y: auto;
 }
 
 .rich-text-editor:empty:before {
@@ -182,17 +219,20 @@
 }
 
 .email-preview {
-    padding: 1rem;
     min-height: 500px;
     background-color: #ffffff;
+    flex: 1;
 }
 
 .preview-content {
     border: 1px solid #dddbda;
     border-radius: 0.25rem;
-    padding: 1rem;
+    padding: 1.5rem;
     background-color: #ffffff;
-    min-height: 400px;
+    min-height: 500px;
+    overflow-y: auto;
+    font-family: 'Salesforce Sans', Arial, sans-serif;
+    line-height: 1.6;
 }
 
 /* Drag and Drop Styles */

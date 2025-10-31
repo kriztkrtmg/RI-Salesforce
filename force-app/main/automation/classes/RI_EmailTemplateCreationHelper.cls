@@ -1,6 +1,8 @@
 /**
  * @description Helper class for email template creation logic
  * Handles validation, folder management, and template creation
+ * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_EmailTemplateCreationHelper {
     /**
@@ -54,33 +56,6 @@ public with sharing class RI_EmailTemplateCreationHelper {
     public static String generateDeveloperName(String templateName) {
         String developerName = templateName.trim().replaceAll('[^a-zA-Z0-9_]', '_');
         return developerName.substring(0, Math.min(developerName.length(), 80));
-    }
-
-    /**
-     * @description Gets or creates a folder for the email template
-     * @return Id The folder ID
-     */
-    public static Id getOrCreateFolder() {
-        Id folderId = RI_UserFolderUtility.getOrCreateUserEmailTemplateFolder();
-
-        if (folderId == null) {
-            // In test context, try to find any available email template folder
-            if (Test.isRunningTest() && Schema.sObjectType.Folder.isAccessible()) {
-                List<Folder> folders = [
-                    SELECT Id
-                    FROM Folder
-                    WHERE Type = 'Email'
-                    LIMIT 1
-                ];
-                return folders[0].Id;
-            }
-
-            throw new RI_EmailTemplateException(
-                'No email template folders are available. Please contact your administrator to set up email template folders.'
-            );
-        }
-
-        return folderId;
     }
 
     /**

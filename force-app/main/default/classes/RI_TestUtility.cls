@@ -478,6 +478,12 @@ public class RI_TestUtility {
         policy.VRNA__Annualized_Premium__c = 1200;
         policy.VRNA__Initial_Premium_Amount__c = 1200;
         policy.VRNA__Policy_Type__c = 'Homeowners';
+        // Populate required Risk Address composite fields for validation rules
+        policy.Risk_Address__Street__s = '123 Main St';
+        policy.Risk_Address__City__s = 'Atlanta';
+        policy.Risk_Address__PostalCode__s = '30301';
+        policy.Risk_Address__StateCode__s = 'GA';
+        policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         return policy;
     }
 
@@ -504,6 +510,12 @@ public class RI_TestUtility {
         policy.VRNA__Annualized_Premium__c = 1200;
         policy.VRNA__Initial_Premium_Amount__c = 1200;
         policy.VRNA__Policy_Type__c = 'General Liability';
+        // Populate required Risk Address composite fields for validation rules
+        policy.Risk_Address__Street__s = '123 Main St';
+        policy.Risk_Address__City__s = 'Atlanta';
+        policy.Risk_Address__PostalCode__s = '30301';
+        policy.Risk_Address__StateCode__s = 'GA';
+        policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         return policy;
     }
 
@@ -545,6 +557,12 @@ public class RI_TestUtility {
         policy.VRNA__Annualized_Premium__c = 1200;
         policy.VRNA__Initial_Premium_Amount__c = 1200;
         policy.VRNA__Policy_Type__c = 'Homeowners';
+        // Populate required Risk Address composite fields for validation rules
+        policy.Risk_Address__Street__s = '123 Main St';
+        policy.Risk_Address__City__s = 'Atlanta';
+        policy.Risk_Address__PostalCode__s = '30301';
+        policy.Risk_Address__StateCode__s = 'GA';
+        policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         return policy;
     }
 
@@ -580,6 +598,12 @@ public class RI_TestUtility {
         policy.VRNA__Policy_Type__c = policyType;
         policy.VRNA__Package_Type__c = packageType;
         policy.VRNA__Status__c = 'Pre-Qualification';
+        // Populate required Risk Address composite fields for validation rules
+        policy.Risk_Address__Street__s = '123 Main St';
+        policy.Risk_Address__City__s = 'Atlanta';
+        policy.Risk_Address__PostalCode__s = '30301';
+        policy.Risk_Address__StateCode__s = 'GA';
+        policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         return policy;
     }
 
@@ -646,6 +670,12 @@ public class RI_TestUtility {
         policy.VRNA__Target_Premium__c = 1200;
         policy.VRNA__Annualized_Premium__c = 1200;
         policy.VRNA__Policy_Type__c = 'Homeowners';
+        // Populate required Risk Address composite fields for validation rules
+        policy.Risk_Address__Street__s = '123 Main St';
+        policy.Risk_Address__City__s = 'Atlanta';
+        policy.Risk_Address__PostalCode__s = '30301';
+        policy.Risk_Address__StateCode__s = 'GA';
+        policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         return policy;
     }
 
