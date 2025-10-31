@@ -20,7 +20,7 @@ import clearUserFilters from '@salesforce/apex/RI_PipelineCacheController.clearU
 import getCacheStats from '@salesforce/apex/RI_PipelineCacheController.getCacheStats';
 
 // Constants
-const DEFAULT_PAGE_SIZE = 25;
+const DEFAULT_PAGE_SIZE = 2;
 const DEFAULT_FILTERS = {
 	limitSize: null,
 	offsetSize: null,
@@ -43,6 +43,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 	// Properties
 	policies = [];
+	dueToday = [];
+	futureDue = [];
+	overDue = [];
 	error;
 	loading = true;
 	pageSize = DEFAULT_PAGE_SIZE;
@@ -220,12 +223,28 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		return activeSections;
 	}
 
-	get isPreviousPageDisabled() {
-		return this.pageNumber <= 1 || this.loading;
+	get isDueTodayPreviousPageDisabled() {
+		return this.dueTodayPageNumber <= 1 || this.loading;
 	}
 
-	get isNextPageDisabled() {
-		return this.pageNumber >= this.totalPages || this.loading;
+	get isDueTodayNextPageDisabled() {
+		return this.dueTodayPageNumber >= this.totalDueTodayPageSize || this.loading;
+	}
+
+	get isFutureDuePreviousPageDisabled() {
+		return this.futureDuePageNumber <= 1 || this.loading;
+	}
+
+	get isFutureDueNextPageDisabled() {
+		return this.futureDuePageNumber >= this.totalFutureDuePageSize || this.loading;
+	}
+
+	get isOverDuePreviousPageDisabled() {
+		return this.overDuePageNumber <= 1 || this.loading;
+	}
+
+	get isOverDueNextPageDisabled() {
+		return this.overDuePageNumber >= this.totalOverDuePageSize || this.loading;
 	}
 
 	// Public methods
@@ -255,7 +274,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			quickFiltersComponent.selectedQuickFilter = this.filters.quickFilters;
 		}
 
-		this.pageNumber = 1;
+		this.dueTodayPageNumber = 1;
+		this.futureDuePageNumber = 1;
+		this.overDuePageNumber = 1;
 		await this.init();
 
 		// Debounce persistFilters()
@@ -299,7 +320,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
             tableComponent.resetSortState();
         }
 		
-		this.pageNumber = 1;
+		this.dueTodayPageNumber = 1;
+		this.futureDuePageNumber = 1;
+		this.overDuePageNumber = 1;
 		await this.init();
 	}
 
@@ -343,7 +366,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @description Navigates to the previous page
 	 */
 	async handlePreviousPage() {
-		if (this.isPreviousPageDisabled) return;
+		if (this.isDueTodayPreviousPageDisabled) return;
+		if (this.isFutureDuePreviousPageDisabled) return;
+		if (this.isOverDuePreviousPageDisabled) return;
 
 		await this.navigateToPage(this.pageNumber - 1);
 	}
@@ -373,9 +398,14 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async fetchTotalCount() {
 		try {
 			const countParams = this.buildApexParams(this.filters);
-			const count = await getRenewalPipelineCount({ params: countParams });
-			this.totalRecords = count;
-			this.totalPages = Math.ceil(count / this.pageSize);
+			const dueTodayCount = await getRenewalPipelineCount({ params: countParams , category: 'dueToday'});
+			const futureDueCount = await getRenewalPipelineCount({ params: countParams , category: 'futureDue'});
+			const overDueCount = await getRenewalPipelineCount({ params: countParams , category: 'overDue'});
+			this.totalRecords = dueTodayCount + futureDueCount + overDueCount;
+			this.totalPages = Math.ceil(this.totalRecords / this.pageSize);
+			this.totalDueTodayPageSize = Math.ceil(dueTodayCount / this.pageSize);
+			this.totalFutureDuePageSize = Math.ceil(futureDueCount / this.pageSize);
+			this.totalOverDuePageSize = Math.ceil(overDueCount / this.pageSize);
 		} catch (err) {
 			const errorMessage = this.extractErrorMessage(err);
 			console.error("Error fetching count:", errorMessage);
@@ -418,8 +448,13 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async loadData() {
 		try {
 			const params = this.buildQueryParams();
-			const data = await getRenewalPipelineData({ params });
-			this.policies = this.transformPolicyData(data);
+			const dueTodayData = await getRenewalPipelineData({ params: params, category: 'dueToday' });
+			const futureDueData = await getRenewalPipelineData({ params: params, category: 'futureDue' });
+			const overDueData = await getRenewalPipelineData({ params: params, category: 'overDue' });
+			this.dueToday = this.transformPolicyData(dueTodayData);
+			this.futureDue = this.transformPolicyData(futureDueData);
+			this.overDue = this.transformPolicyData(overDueData);
+			this.policies = [...this.dueToday, ...this.futureDue, ...this.overDue];
 		} catch (err) {
 			console.error("Error loading data:", err);
 			throw err;

@@ -12,9 +12,9 @@ public without sharing class RI_RenewalPipelineExtractor {
      * @return List<VRNA__Policy__c> List of filtered and ordered renewal policies
      */
     @AuraEnabled
-    public static List<VRNA__Policy__c> getRenewalPipelineData(RI_RenewalPipelineExtractorDto params) {
+    public static List<VRNA__Policy__c> getRenewalPipelineData(RI_RenewalPipelineExtractorDto params, String category) {
         try {
-            return RI_RenewalPipelineQueryService.queryRenewals(params);
+            return RI_RenewalPipelineQueryService.queryRenewals(params, category);
         } catch (Exception e) {
             throw new AuraHandledException('Error loading renewal policies: ' + e.getMessage());
         }
@@ -26,9 +26,9 @@ public without sharing class RI_RenewalPipelineExtractor {
      * @return Integer Total count of matching renewal policies
      */
     @AuraEnabled
-    public static Integer getRenewalPipelineCount(RI_RenewalPipelineExtractorDto params) {
+    public static Integer getRenewalPipelineCount(RI_RenewalPipelineExtractorDto params, String category) {
         try {
-            return RI_RenewalPipelineQueryService.countRenewals(params);
+            return RI_RenewalPipelineQueryService.countRenewals(params, category);
         } catch (Exception e) {
             throw new AuraHandledException('Error counting renewal policies: ' + e.getMessage());
         }

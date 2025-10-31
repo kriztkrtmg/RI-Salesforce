@@ -15,14 +15,15 @@ public with sharing class RI_RenewalPipelineQueryService {
      * @param params RI_RenewalPipelineExtractorDto Parameters for filtering and pagination
      * @return List<VRNA__Policy__c> List of filtered and ordered renewal policies
      */
-    public static List<VRNA__Policy__c> queryRenewals(RI_RenewalPipelineExtractorDto params) {
+    public static List<VRNA__Policy__c> queryRenewals(RI_RenewalPipelineExtractorDto params, String category) {
         QueryBuilder queryBuilder = new QueryBuilder();
 
         // Build base query
         queryBuilder.selectFields(RI_RenewalPipelineConstants.POLICY_QUERY_FIELDS)
             .fromObject('VRNA__Policy__c')
             .addBaseConditions()
-            .addSearchFilter(params.searchTerm);
+            .addSearchFilter(params.searchTerm)
+            .addCategoryFilter(category);
 
         // Add quick filters if present
         if (params.quickFilters != null && !params.quickFilters.isEmpty()) {
@@ -53,11 +54,15 @@ public with sharing class RI_RenewalPipelineQueryService {
      * @param params RI_RenewalPipelineExtractorDto Parameters for filtering
      * @return Integer Count of matching renewal policies
      */
-    public static Integer countRenewals(RI_RenewalPipelineExtractorDto params) {
+    public static Integer countRenewals(RI_RenewalPipelineExtractorDto params, String category) {
         QueryBuilder queryBuilder = new QueryBuilder();
 
         // Build count query
-        queryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions().addSearchFilter(params.searchTerm);
+        queryBuilder.selectCount()
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions()
+            .addSearchFilter(params.searchTerm)
+            .addCategoryFilter(category);
 
         // Add quick filters if present
         if (params.quickFilters != null && !params.quickFilters.isEmpty()) {
@@ -379,6 +384,22 @@ public with sharing class RI_RenewalPipelineQueryService {
             conditions.add('CCV_Policy__c = false');
             //conditions.add('VRNA__Prior_Expired_Policy__c != null');
             conditions.add('VRNA__Superseded_By__c = null');
+            return this;
+        }
+
+        /**
+         * @description Adds category filter to the SOQL query
+         * @param category The category to filter by
+         * @return QueryBuilder for chaining
+         */
+        public QueryBuilder addCategoryFilter(String category) {
+            if (category == 'dueToday') {
+                conditions.add('Policy_Follow_Up_Date__c = TODAY');
+            } else if (category == 'futureDue') {
+                conditions.add('Policy_Follow_Up_Date__c > TODAY');
+            } else if (category == 'overDue') {
+                conditions.add('Policy_Follow_Up_Date__c < TODAY');
+            }
             return this;
         }
 
