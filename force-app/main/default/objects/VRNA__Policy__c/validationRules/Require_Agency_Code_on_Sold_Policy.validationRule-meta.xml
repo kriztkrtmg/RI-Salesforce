@@ -15,5 +15,5 @@
     NOT($Permission.Bypass_Object_Validation_Rules)
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Agency_Code__c</errorDisplayField>
-    <errorMessage>Agency Code is required for Written (Sold) or Renewal policies.Please use the Agency Code Lookup Utility on the sidebar to add it before procedding.</errorMessage>
+    <errorMessage>Agency Code is required for Written (Sold) or Renewal policies.Please use the Agency Code Lookup Utility on the sidebar to add it before proceeding.</errorMessage>
 </ValidationRule>
