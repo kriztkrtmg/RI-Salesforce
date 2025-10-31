@@ -7205,6 +7205,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>RI_Log__c.Communication_Automation__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>RI_Log__c.Contact__c</field>
         <readable>true</readable>
     </fieldPermissions>

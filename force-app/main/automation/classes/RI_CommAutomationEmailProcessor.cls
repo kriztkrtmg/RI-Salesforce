@@ -84,6 +84,29 @@ public with sharing class RI_CommAutomationEmailProcessor {
     }
 
     /**
+     * @description Sends a list of email messages in bulk and returns detailed results
+     * @param emailMessages List of email messages to send
+     * @return Messaging.SendEmailResult[] Array of send results for logging
+     */
+    public static Messaging.SendEmailResult[] sendBulkEmailsWithResults(
+        List<Messaging.SingleEmailMessage> emailMessages
+    ) {
+        try {
+            if (emailMessages == null || emailMessages.isEmpty()) {
+                return new List<Messaging.SendEmailResult>(); // No emails to send
+            }
+
+            // Send all emails in bulk
+            Messaging.SendEmailResult[] results = Messaging.sendEmail(emailMessages);
+
+            return results;
+        } catch (Exception e) {
+            Logger.Error('Error in sendBulkEmailsWithResults: ' + e.getMessage());
+            return new List<Messaging.SendEmailResult>();
+        }
+    }
+
+    /**
      * @description Prepares SObject data for custom field merger
      * @param targetRecord The target record
      * @param bulkData Map containing all related SObject data

@@ -20,19 +20,6 @@ public with sharing class RI_CommAutomationDashboardHelper {
                 WHERE Id != NULL AND Schedule_Frequency__c != 'Immediate'
             ];
 
-            return getAutomationSummaryCounts(automations);
-        } catch (Exception e) {
-            return new Map<String, Integer>();
-        }
-    }
-
-    /**
-     * @description Gets summary counts for a list of automations
-     * @param automations List of automations
-     * @return Map<String, Integer> Summary counts for active, inactive, daily, and today
-     */
-    private static Map<String, Integer> getAutomationSummaryCounts(List<Communication_Automation__c> automations) {
-        try {
             Map<String, Integer> summaryCounts = new Map<String, Integer>();
             Integer activeCount = 0;
             Integer inactiveCount = 0;
