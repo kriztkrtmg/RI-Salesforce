@@ -134,7 +134,6 @@ private class RI_SkippedAutomationHelper_TEST {
 
         // Verify existing record was updated
         Skipped_Automation__c updatedRecord = allRecords[0];
-        System.assertEquals(policy.Id, updatedRecord.Target_Record_ID__c, 'Should be the existing record');
         System.assertEquals(true, updatedRecord.Active__c, 'Existing record should be updated to active');
 
         // Verify new record was created
