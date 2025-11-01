@@ -57,14 +57,20 @@
                                     message-when-value-missing={emailTemplateError}
                                 ></lightning-combobox>
                                 
-                                <div class="template-action-buttons">
+                                <div class="template-action-buttons slds-grid slds-grid_vertical-align-center">
                                     <lightning-button
                                         label="Create New Template"
                                         icon-name="utility:add"
                                         variant="brand"
                                         onclick={handleCreateTemplate}
+                                        disabled={isCreateEmailTemplateDisabled}
                                         class="create-template-button"
                                     ></lightning-button>
+                                    <template if:true={isCreateEmailTemplateDisabled}>
+                                        <div class="slds-text-body_small slds-text-color_weak slds-m-left_small">
+                                            Select Lifecycle Stage before creating email template
+                                        </div>
+                                    </template>
                                 </div>
                                 
                                 <template if:true={emailTemplateError}>
@@ -161,14 +167,20 @@
                                     message-when-value-missing={smsTemplateError}
                                 ></lightning-combobox>
                                 
-                                <div class="template-action-buttons">
+                                <div class="template-action-buttons slds-grid slds-grid_vertical-align-center">
                                     <lightning-button
                                         label="Create New Template"
                                         icon-name="utility:add"
                                         variant="brand"
                                         onclick={handleCreateSmsTemplate}
+                                        disabled={isCreateSmsTemplateDisabled}
                                         class="create-template-button"
                                     ></lightning-button>
+                                    <template if:true={isCreateSmsTemplateDisabled}>
+                                        <div class="slds-text-body_small slds-text-color_weak slds-m-left_small">
+                                            Select Lifecycle Stage before creating SMS template
+                                        </div>
+                                    </template>
                                 </div>
                                 
                                 <template if:true={smsTemplateError}>

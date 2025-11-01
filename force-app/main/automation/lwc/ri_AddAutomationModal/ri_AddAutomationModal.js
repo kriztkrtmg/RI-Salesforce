@@ -25,6 +25,8 @@ import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController
 
 // Import field references
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
+import TARGET_OBJECT_FIELD from '@salesforce/schema/Communication_Automation__c.Target_Object__c';
+import SCHEDULE_FREQUENCY_FIELD from '@salesforce/schema/Communication_Automation__c.Schedule_Frequency__c';
 import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';
 import RECIPIENT_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Recipient_Type__c';
 import SMS_RECIPIENT_TYPE_FIELD from '@salesforce/schema/SMS_Automation__c.Recipient_Type__c';
@@ -205,6 +207,12 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Wire services for picklist values
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: LIFECYCLE_STAGE_FIELD })
     lifecycleStagePicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: TARGET_OBJECT_FIELD })
+    targetObjectPicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: SCHEDULE_FREQUENCY_FIELD })
+    scheduleFrequencyPicklistValues;
 
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: SENDER_TYPE_FIELD })
     senderTypePicklistValues;
@@ -750,16 +758,24 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Options for picklists
     get targetObjectOptions() {
-        return [
-            { label: 'Policy', value: 'VRNA__Policy__c' },
-            { label: 'Account', value: 'Account' }
-        ];
+        const options = [];
+        
+        if (this.targetObjectPicklistValues && this.targetObjectPicklistValues.data) {
+            this.targetObjectPicklistValues.data.values.forEach(option => {
+                options.push({
+                    label: option.label,
+                    value: option.value
+                });
+            });
+        }
+        
+        return options;
     }
 
     get lifecycleStageOptions() {
         const options = [];
         
-        if (this.lifecycleStagePicklistValues.data) {
+        if (this.lifecycleStagePicklistValues && this.lifecycleStagePicklistValues.data) {
             this.lifecycleStagePicklistValues.data.values.forEach(option => {
                 options.push({
                     label: option.label,
@@ -772,10 +788,18 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     get scheduleFrequencyOptions() {
-        return [
-            { label: 'Daily', value: 'Daily' },
-            { label: 'Once', value: 'Once' }
-        ];
+        const options = [];
+        
+        if (this.scheduleFrequencyPicklistValues && this.scheduleFrequencyPicklistValues.data) {
+            this.scheduleFrequencyPicklistValues.data.values.forEach(option => {
+                options.push({
+                    label: option.label,
+                    value: option.value
+                });
+            });
+        }
+        
+        return options;
     }
 
     get emailSenderTypeOptions() {
@@ -1310,10 +1334,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
-
-
-
-
     // Computed class for validation message color
     get conditionValidationClass() {
         if (!this.conditionValidationMessage) {
@@ -1468,6 +1488,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         // Optionally select the newly created template
         if (event.detail && event.detail.templateId) {
             this.emailTemplateId = event.detail.templateId;
+            // Clear validation error when template is auto-selected
+            this.emailTemplateError = '';
         }
     }
 
@@ -1483,7 +1505,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     handleSMSRecipientTypeChange(event) {
         this.smsRecipientType = event.detail.value;
     }
-
 
     handleSMSCustomMessageChange(event) {
         this.smsCustomMessage = event.detail.value;
@@ -2497,6 +2518,8 @@ export default class RI_AddAutomationModal extends LightningElement {
             
             // Select the newly created template
             this.smsTemplate = event.detail.templateId;
+            // Clear validation error when template is auto-selected
+            this.smsTemplateError = '';
         }
     }
 

@@ -75,13 +75,14 @@ public with sharing class RI_EmailTemplateCreationHelper {
         String templateDescription,
         String emailContent,
         String emailSubject,
-        Id folderId
+        Id folderId,
+        Boolean useHeaderFooter
     ) {
         return new EmailTemplate(
             Name = templateName.trim(),
             DeveloperName = developerName,
             Description = String.isBlank(templateDescription) ? null : templateDescription.trim(),
-            HtmlValue = RI_EmailTemplateBuilderController.mergeTemplate(emailContent, emailSubject),
+            HtmlValue = RI_EmailTemplateBuilderController.mergeTemplate(emailContent, emailSubject, useHeaderFooter),
             Body = emailContent,
             IsActive = true,
             TemplateType = 'custom',

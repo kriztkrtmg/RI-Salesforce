@@ -13,11 +13,6 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Immediate</fullName>
-                <default>false</default>
-                <label>Immediate</label>
-            </value>
-            <value>
                 <fullName>Once</fullName>
                 <default>false</default>
                 <label>Once</label>
@@ -26,21 +21,6 @@
                 <fullName>Daily</fullName>
                 <default>true</default>
                 <label>Daily</label>
-            </value>
-            <value>
-                <fullName>Weekly</fullName>
-                <default>false</default>
-                <label>Weekly</label>
-            </value>
-            <value>
-                <fullName>Monthly</fullName>
-                <default>false</default>
-                <label>Monthly</label>
-            </value>
-            <value>
-                <fullName>On Demand</fullName>
-                <default>false</default>
-                <label>On Demand</label>
             </value>
         </valueSetDefinition>
     </valueSet>

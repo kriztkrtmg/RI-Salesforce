@@ -22,26 +22,6 @@
                 <default>false</default>
                 <label>Account</label>
             </value>
-            <value>
-                <fullName>Contact</fullName>
-                <default>false</default>
-                <label>Contact</label>
-            </value>
-            <value>
-                <fullName>Task</fullName>
-                <default>false</default>
-                <label>Task</label>
-            </value>
-            <value>
-                <fullName>Call_Log__c</fullName>
-                <default>false</default>
-                <label>Call Log</label>
-            </value>
-            <value>
-                <fullName>Quote__c</fullName>
-                <default>false</default>
-                <label>Quote</label>
-            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField> 
