@@ -211,6 +211,16 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         console.log('connectedCallback completed - emailTemplateId:', this._emailTemplateId, 'smsTemplate:', this._smsTemplate, 'recordId:', this._recordId);
     }
     
+    renderedCallback() {
+        // Render email preview if data is available and hasn't been rendered yet
+        if (this.emailPreviewData && this.emailPreviewData.body) {
+            const previewContainer = this.template.querySelector('.preview-body');
+            if (previewContainer && !previewContainer.hasChildNodes()) {
+                previewContainer.innerHTML = this.emailPreviewData.body;
+            }
+        }
+    }
+    
     handleToggle() {
         this.isExpanded = !this.isExpanded;
         
@@ -322,6 +332,9 @@ export default class RI_CommunicationTypesSection extends LightningElement {
                 subject: preview.subject,
                 body: preview.body
             };
+            
+            // Render HTML directly in preview container
+            this.renderEmailPreview(preview.body);
         } catch (error) {
             console.error('Error loading email template preview:', error);
             this.emailPreviewData = null;
@@ -542,6 +555,14 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api
     clearSmsPreviewLoading() {
         this.isSmsPreviewLoading = false;
+    }
+    
+    // Render email preview HTML directly
+    renderEmailPreview(htmlContent) {
+        const previewContainer = this.template.querySelector('.preview-body');
+        if (previewContainer && htmlContent) {
+            previewContainer.innerHTML = htmlContent;
+        }
     }
     
     // Computed properties for button states

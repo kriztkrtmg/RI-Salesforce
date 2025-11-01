@@ -65,12 +65,9 @@ export default class RiOnboardingSequence extends LightningElement {
         getRecordAutomations({ recordId: this.recordId })
             .then(result => {
                 if (result && result.length > 0) {
-                    // Automations found, continue processing
-                } else {
-                    // No automations found, continue with empty array
+                    this.automations = result || [];
+                    this.processAutomations();
                 }
-                this.automations = result || [];
-                this.processAutomations();
                 this.loading = false;
             })
             .catch(error => {
@@ -126,12 +123,14 @@ export default class RiOnboardingSequence extends LightningElement {
                 
                 
                 // Create a new object with computed properties
+                const fullDescription = automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description');
                 const enhancedAutomation = {
                     ...automation,
                     isEnabled: automation.isOnboardingEnabled, // Use the onboarding status
                     formattedExecutionDateTime: formattedExecutionDateTime,
                     executionDate: executionDate, // Store for sorting
-                    displayDescription: automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description')
+                    displayDescription: this.truncateDescription(fullDescription),
+                    fullDescription: fullDescription
                 };
                 
                 this.allAutomations.push(enhancedAutomation);
@@ -610,5 +609,16 @@ export default class RiOnboardingSequence extends LightningElement {
         
         // Reload the automations list
         this.loadAutomations();
+    }
+
+    // Truncate description to 50 characters
+    truncateDescription(description) {
+        if (!description) {
+            return '';
+        }
+        if (description.length > 50) {
+            return description.substring(0, 50) + '...';
+        }
+        return description;
     }
 }

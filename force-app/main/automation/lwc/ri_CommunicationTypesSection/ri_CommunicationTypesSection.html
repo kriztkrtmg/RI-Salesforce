@@ -130,11 +130,7 @@
                                             <strong>Subject:</strong>
                                             <span>{emailPreviewData.subject}</span>
                                         </div>
-                                        <div class="preview-body">
-                                            <lightning-formatted-rich-text
-                                                value={emailPreviewData.body}
-                                            ></lightning-formatted-rich-text>
-                                        </div>
+                                        <div class="preview-body" lwc:dom="manual"></div>
                                     </div>
                                 </template>
                                 <template if:false={emailPreviewData}>
