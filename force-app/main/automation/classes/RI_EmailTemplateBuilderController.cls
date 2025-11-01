@@ -73,6 +73,7 @@ public with sharing class RI_EmailTemplateBuilderController {
      * @param recipientType Type of recipient (Contact, User, etc.)
      * @param targetObjectType Type of target object (Policy, Account, etc.)
      * @param lifecycleStage Lifecycle stage for folder selection (optional)
+     * @param useHeaderFooter Whether to use header/footer
      * @return String ID of the created template
      */
     @AuraEnabled

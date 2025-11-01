@@ -66,6 +66,7 @@ public with sharing class RI_EmailTemplateCreationHelper {
      * @param emailContent The email content
      * @param emailSubject The email subject
      * @param folderId The folder ID
+     * @param useHeaderFooter Whether to use header/footer
      * @return EmailTemplate The created template record
      */
     @SuppressWarnings('PMD.ExcessiveParameterList')

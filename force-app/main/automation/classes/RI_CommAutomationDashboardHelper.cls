@@ -29,20 +29,17 @@ public with sharing class RI_CommAutomationDashboardHelper {
             Date today = Date.today();
             for (Communication_Automation__c automation : automations) {
                 if (automation.Is_Active__c == true) {
-                    activeCount++;
-                } else {
-                    inactiveCount++;
-                }
-
-                if (automation.Is_Active__c == true && automation.Schedule_Frequency__c == 'Daily') {
-                    dailyCount++;
-                }
-
-                // Check if automation is triggering today based on Next_Execution_Time__c
-                if (automation.Is_Active__c == true && automation.Next_Execution_Time__c != null) {
+                    switch on automation.Schedule_Frequency__c {
+                        when 'Daily' {
+                            dailyCount++;
+                            break;
+                        }
+                    }
                     if (automation.Next_Execution_Time__c.date() == today) {
                         todayCount++;
                     }
+                } else {
+                    inactiveCount++;
                 }
             }
 

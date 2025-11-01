@@ -101,16 +101,6 @@ public with sharing class RI_CommunicationAutomationUtils {
             whereClause = processTodayMinusUnderscoreFormat(whereClause);
         }
 
-        // Replace TODAY + N with actual date calculations (old format)
-        if (whereClause.contains('TODAY +')) {
-            whereClause = processTodayPlusOldFormat(whereClause);
-        }
-
-        // Replace TODAY - N with actual date calculations (negative days format - old format with space)
-        if (whereClause.contains('TODAY -')) {
-            whereClause = processTodayMinusFormat(whereClause);
-        }
-
         return whereClause;
     }
 
@@ -147,28 +137,6 @@ public with sharing class RI_CommunicationAutomationUtils {
     }
 
     /**
-     * @description Processes TODAY + N format in where clauses
-     * @param whereClause The where clause to process
-     * @return String The processed where clause
-     */
-    private static String processTodayPlusOldFormat(String whereClause) {
-        String[] parts = whereClause.split('TODAY \\+');
-        for (Integer i = 1; i < parts.size(); i++) {
-            String part = parts[i];
-            String numberStr = extractNumberFromString(part);
-
-            if (String.isNotBlank(numberStr)) {
-                Integer days = Integer.valueOf(numberStr);
-                Date calculatedDate = Date.today().addDays(days);
-                String formattedDate = formatDateToISO(calculatedDate);
-
-                whereClause = whereClause.replace('TODAY +' + numberStr, formattedDate);
-            }
-        }
-        return whereClause;
-    }
-
-    /**
      * @description Processes TODAY_MINUS_N format in where clauses (new format with underscores)
      * @param whereClause The where clause to process
      * @return String The processed where clause
@@ -195,28 +163,6 @@ public with sharing class RI_CommunicationAutomationUtils {
                     : formatDateToISO(calculatedDate);
 
                 whereClause = whereClause.replace('TODAY_MINUS_' + numberStr, formattedDate);
-            }
-        }
-        return whereClause;
-    }
-
-    /**
-     * @description Processes TODAY - N format in where clauses (old format with space)
-     * @param whereClause The where clause to process
-     * @return String The processed where clause
-     */
-    private static String processTodayMinusFormat(String whereClause) {
-        String[] parts = whereClause.split('TODAY -');
-        for (Integer i = 1; i < parts.size(); i++) {
-            String part = parts[i];
-            String numberStr = extractNumberFromString(part);
-
-            if (String.isNotBlank(numberStr)) {
-                Integer days = Integer.valueOf(numberStr);
-                Date calculatedDate = Date.today().addDays(-days); // Subtract days
-                String formattedDate = formatDateToISO(calculatedDate);
-
-                whereClause = whereClause.replace('TODAY -' + numberStr, formattedDate);
             }
         }
         return whereClause;
