@@ -370,7 +370,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             data.rescheduleReason,
             'Should set correct reschedule reason'
         );
-        System.assertEquals('VRNA__Policy__c', data.appliesTo, 'Should set correct applies to');
+        System.assertEquals('Policy', data.appliesTo, 'Should set correct applies to');
     }
 
     @IsTest

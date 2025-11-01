@@ -127,19 +127,30 @@ private class RI_SkippedAutomationHelper_TEST {
             SELECT Id, Target_Record_ID__c, Active__c
             FROM Skipped_Automation__c
             WHERE Communication_Automation__c = :automation.Id
-            ORDER BY Target_Record_ID__c
         ];
 
         System.assertEquals(2, allRecords.size(), 'Should have 2 records total');
 
+        // Find records by Target_Record_ID__c (order is not guaranteed)
+        Skipped_Automation__c existingPolicyRecord = null;
+        Skipped_Automation__c anotherPolicyRecord = null;
+
+        for (Skipped_Automation__c record : allRecords) {
+            if (record.Target_Record_ID__c == policy.Id) {
+                existingPolicyRecord = record;
+            } else if (record.Target_Record_ID__c == anotherPolicy.Id) {
+                anotherPolicyRecord = record;
+            }
+        }
+
         // Verify existing record was updated
-        Skipped_Automation__c updatedRecord = allRecords[0];
-        System.assertEquals(true, updatedRecord.Active__c, 'Existing record should be updated to active');
+        System.assertNotEquals(null, existingPolicyRecord, 'Should find existing policy record');
+        System.assertEquals(true, existingPolicyRecord.Active__c, 'Existing record should be updated to active');
 
         // Verify new record was created
-        Skipped_Automation__c newRecord = allRecords[1];
-        System.assertEquals(anotherPolicy.Id, newRecord.Target_Record_ID__c, 'Should be the new record');
-        System.assertEquals(true, newRecord.Active__c, 'New record should be active');
+        System.assertNotEquals(null, anotherPolicyRecord, 'Should find another policy record');
+        System.assertEquals(anotherPolicy.Id, anotherPolicyRecord.Target_Record_ID__c, 'Should be the new record');
+        System.assertEquals(true, anotherPolicyRecord.Active__c, 'New record should be active');
     }
 
     @IsTest
