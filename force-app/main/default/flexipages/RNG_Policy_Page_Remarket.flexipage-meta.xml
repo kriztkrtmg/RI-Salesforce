@@ -4623,26 +4623,6 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Policy_Follow_Up_Date__c</fieldItem>
-                <identifier>RecordPolicy_Follow_Up_Date_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Policy_Follow_Up_Reason__c</fieldItem>
-                <identifier>RecordPolicy_Follow_Up_Reason_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-3gu6ot19mmy</name>
         <type>Facet</type>
     </flexiPageRegions>

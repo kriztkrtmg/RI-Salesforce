@@ -111,8 +111,8 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
     getRowActionsForSubmission(submission) {
         const actions = [];
 
-        // Add rescind action for submissions that are sent but not completed/declined
-        if (submission.Status__c === 'Sent' || submission.Status__c === 'Viewed') {
+        // Add rescind action for submissions that are sent but not completed/declined/cancelled
+        if (submission.Status__c === 'Sent' || submission.Status__c === 'Viewed' || submission.Status__c === 'Opened') {
             actions.push({
                 label: 'Recall',
                 name: 'recall',
