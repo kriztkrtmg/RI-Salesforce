@@ -267,7 +267,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Mailing_Same_as_Office_Location__c</fieldItem>
                 <identifier>RecordMailing_Same_as_Office_Location_cField</identifier>
@@ -448,7 +448,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Billing_Address_Same_as_Mailing__c</fieldItem>
                 <identifier>RecordBilling_Address_Same_as_Mailing_cField</identifier>
