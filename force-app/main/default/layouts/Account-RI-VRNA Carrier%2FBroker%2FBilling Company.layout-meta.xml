@@ -61,7 +61,7 @@
                 <field>VRNA__Billing_Company__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Agency_Code__c</field>
             </layoutItems>
             <layoutItems>

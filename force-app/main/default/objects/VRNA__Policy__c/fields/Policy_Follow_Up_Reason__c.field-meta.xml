@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Policy_Follow_Up_Reason__c</fullName>
+    <externalId>false</externalId>
+    <label>Policy Follow Up Reason</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Account Review Follow-Up</fullName>
+                <default>false</default>
+                <label>Account Review Follow-Up</label>
+            </value>
+            <value>
+                <fullName>Quote Follow-Up</fullName>
+                <default>false</default>
+                <label>Quote Follow-Up</label>
+            </value>
+            <value>
+                <fullName>Proposal Follow-Up</fullName>
+                <default>false</default>
+                <label>Proposal Follow-Up</label>
+            </value>
+            <value>
+                <fullName>Payment Follow-Up</fullName>
+                <default>false</default>
+                <label>Payment Follow-Up</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
