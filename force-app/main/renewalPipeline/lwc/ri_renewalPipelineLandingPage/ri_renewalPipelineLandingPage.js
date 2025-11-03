@@ -20,7 +20,7 @@ import clearUserFilters from '@salesforce/apex/RI_PipelineCacheController.clearU
 import getCacheStats from '@salesforce/apex/RI_PipelineCacheController.getCacheStats';
 
 // Constants
-const DEFAULT_PAGE_SIZE = 2;
+const DEFAULT_PAGE_SIZE = 25;
 const DEFAULT_FILTERS = {
 	limitSize: null,
 	offsetSize: null,
@@ -223,28 +223,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		return activeSections;
 	}
 
-	get isDueTodayPreviousPageDisabled() {
-		return this.dueTodayPageNumber <= 1 || this.loading;
+	get isPreviousPageDisabled() {
+		return this.pageNumber <= 1 || this.loading;
 	}
 
-	get isDueTodayNextPageDisabled() {
-		return this.dueTodayPageNumber >= this.totalDueTodayPageSize || this.loading;
-	}
-
-	get isFutureDuePreviousPageDisabled() {
-		return this.futureDuePageNumber <= 1 || this.loading;
-	}
-
-	get isFutureDueNextPageDisabled() {
-		return this.futureDuePageNumber >= this.totalFutureDuePageSize || this.loading;
-	}
-
-	get isOverDuePreviousPageDisabled() {
-		return this.overDuePageNumber <= 1 || this.loading;
-	}
-
-	get isOverDueNextPageDisabled() {
-		return this.overDuePageNumber >= this.totalOverDuePageSize || this.loading;
+	get isNextPageDisabled() {
+		return this.pageNumber >= this.totalPages || this.loading;
 	}
 
 	// Public methods
@@ -274,9 +258,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			quickFiltersComponent.selectedQuickFilter = this.filters.quickFilters;
 		}
 
-		this.dueTodayPageNumber = 1;
-		this.futureDuePageNumber = 1;
-		this.overDuePageNumber = 1;
+		this.pageNumber = 1;
 		await this.init();
 
 		// Debounce persistFilters()
@@ -320,9 +302,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
             tableComponent.resetSortState();
         }
 		
-		this.dueTodayPageNumber = 1;
-		this.futureDuePageNumber = 1;
-		this.overDuePageNumber = 1;
+		this.pageNumber = 1;
 		await this.init();
 	}
 
@@ -366,9 +346,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @description Navigates to the previous page
 	 */
 	async handlePreviousPage() {
-		if (this.isDueTodayPreviousPageDisabled) return;
-		if (this.isFutureDuePreviousPageDisabled) return;
-		if (this.isOverDuePreviousPageDisabled) return;
+		if (this.isPreviousPageDisabled) return;
 
 		await this.navigateToPage(this.pageNumber - 1);
 	}

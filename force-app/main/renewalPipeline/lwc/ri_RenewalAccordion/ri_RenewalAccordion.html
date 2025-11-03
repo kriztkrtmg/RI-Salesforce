@@ -1,10 +1,71 @@
 <template>
     <div class="accordion-container">
-        <h2>Due Today</h2>
-        <p>Number of policies due today: {dueTodayLength}</p>
-        <h2>Future Due</h2>
-        <p>Number of policies future due: {futureDueLength}</p>
-        <h2>Over Due</h2>
-        <p>Number of policies over due: {overDueLength}</p>
+        <div class="due-container">
+            <div class="due-container-header">
+                <div class="due-container-header-left" onclick={handleToggleDueToday}>
+                    <div class="due-container-header-title">Due Today</div>
+                    <div class="due-container-header-count">{dueTodayLength}</div>
+                </div>
+                <div class="due-container-header-right">
+                    Header Right PlaceHolder
+                    <lightning-button-icon
+                        icon-name={toggleDueTodayIconClass}
+                        alternative-text="toggle"
+                        onclick={handleToggleDueToday}
+                        class="toggle-icon-button">
+                    </lightning-button-icon>
+                </div>
+                
+            </div>
+            <template if:true={openDueToday}>
+                <div class="due-container-content">
+                    This is the content of due today
+                </div>
+            </template>
+        </div>
+        <div class="due-container">
+            <div class="due-container-header">
+                <div class="due-container-header-left" onclick={handleToggleOverDue}>
+                    <div class="due-container-header-title">Overdue</div>
+                    <div class="due-container-header-count">{overDueLength}</div>
+                </div>
+                <div class="due-container-header-right">
+                    Header Right PlaceHolder
+                    <lightning-button-icon
+                        icon-name={toggleOverDueIconClass}
+                        alternative-text="toggle"
+                        onclick={handleToggleOverDue}
+                        class="toggle-icon-button">
+                    </lightning-button-icon>
+                </div>
+            </div>
+            <template if:true={openOverDue}>
+                <div class="due-container-content">
+                    This is the content of over due
+                </div>
+            </template>
+        </div>
+        <div class="due-container">
+            <div class="due-container-header">
+                <div class="due-container-header-left" onclick={handleToggleFutureDue}>
+                    <div class="due-container-header-title">Future Due</div>
+                    <div class="due-container-header-count">{futureDueLength}</div>
+                </div>
+                <div class="due-container-header-right">
+                    Header Right PlaceHolder
+                    <lightning-button-icon
+                        icon-name={toggleFutureDueIconClass}
+                        alternative-text="toggle"
+                        onclick={handleToggleFutureDue}
+                        class="toggle-icon-button">
+                    </lightning-button-icon>
+                </div>
+            </div>
+            <template if:true={openFutureDue}>
+                <div class="due-container-content">
+                    This is the content of future due
+                </div>
+            </template>
+        </div>
     </div>
 </template>
