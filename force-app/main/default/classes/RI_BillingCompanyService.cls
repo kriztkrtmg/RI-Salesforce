@@ -79,7 +79,7 @@ public without sharing class RI_BillingCompanyService {
             SELECT Id, Name
             FROM Account
             WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company'
-            AND VRNA__Billing_Company__c = true
+            AND (VRNA__Billing_Company__c = true OR VRNA__MGA_Broker_Checkbox__c = true)
             WITH SECURITY_ENFORCED
             ORDER BY Name
         ];
