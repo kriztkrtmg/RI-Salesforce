@@ -1,26 +1,19 @@
 /**
  * @description Test class for RI_UserFolderUtility
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @IsTest
 public class RI_UserFolderUtility_TEST {
     @TestSetup
     static void setupTestData() {
         // Create test user with unique username
+        Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
         String uniqueUsername = 'testuser' + System.now().getTime() + '@test.com.test';
-        User testUser = new User(
-            FirstName = 'Test',
-            LastName = 'User',
-            Email = 'testuser@test.com',
-            Username = uniqueUsername,
-            Alias = 'tuser',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            LocaleSidKey = 'en_US',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1]
-            .Id
-        );
+        User testUser = RI_TestUtility.createUser('Test', 'User', standardProfile.Id, false);
+        testUser.Email = 'testuser@test.com';
+        testUser.Username = uniqueUsername;
+        testUser.Alias = 'tuser';
         insert testUser;
     }
 

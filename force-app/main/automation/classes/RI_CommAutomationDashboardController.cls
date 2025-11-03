@@ -2,6 +2,7 @@
  * @description Dashboard controller for Communication Automation operations
  *              Handles dashboard-related operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationDashboardController {
     /**

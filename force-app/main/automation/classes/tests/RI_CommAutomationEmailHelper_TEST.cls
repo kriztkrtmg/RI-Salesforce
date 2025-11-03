@@ -7,17 +7,14 @@
 private class RI_CommAutomationEmailHelper_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test account
-        Account testAccount = new Account(Name = 'Test Account', Automated_Insured_Communication__c = true);
+        // Create test account using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        testAccount.Automated_Insured_Communication__c = true;
         insert testAccount;
 
-        // Create test contact
-        Contact testContact = new Contact(
-            AccountId = testAccount.Id,
-            FirstName = 'Test',
-            LastName = 'Contact',
-            Email = 'test@example.com'
-        );
+        // Create test contact using RI_TestUtility
+        Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
+        testContact.Email = 'test@example.com';
         insert testContact;
 
         // Create test users
@@ -57,35 +54,24 @@ private class RI_CommAutomationEmailHelper_TEST {
         testAccount.VRNA__Account_Manager__c = accountManagerUser.Id;
         update testAccount;
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-            Name = 'Test Policy',
-            VRNA__Account__c = testAccount.Id,
-            VRNA__Primary_Producer__c = producerUser.Id,
-            OwnerId = UserInfo.getUserId()
-        );
+        // Create test policy using RI_TestUtility
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
+        testPolicy.Name = 'Test Policy';
+        testPolicy.VRNA__Primary_Producer__c = producerUser.Id;
+        testPolicy.OwnerId = UserInfo.getUserId();
         insert testPolicy;
 
-        // Create test automation
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Email Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Email Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Id != null';
         insert testAutomation;
 
-        // Create email automation
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Email_Template__c = null, // Will be set in tests
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact',
-            Contact_Field__c = 'Email'
-        );
+        // Create email automation using RI_TestUtility
+        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null); // Will be set in tests
+        emailAuto.Contact_Field__c = 'Email';
         insert emailAuto;
     }
 

@@ -9,7 +9,7 @@
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
-        <restricted>true</restricted>
+        <restricted>false</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
@@ -31,12 +31,6 @@
                 <fullName>Owner</fullName>
                 <default>false</default>
                 <label>Owner</label>
-            </value>
-
-            <value>
-                <fullName>Custom Field</fullName>
-                <default>false</default>
-                <label>Custom Field</label>
             </value>
         </valueSetDefinition>
     </valueSet>

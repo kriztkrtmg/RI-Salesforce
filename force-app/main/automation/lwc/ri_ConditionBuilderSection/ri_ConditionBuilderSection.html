@@ -1,11 +1,22 @@
 <template>
     <div class="modal-section-box">
         <div class="section-header accordion-header" onclick={handleToggle}>
-            <lightning-icon icon-name="utility:filter" size="small" class="section-icon"></lightning-icon>
-            <h3 class="slds-text-heading_small">Build Conditions</h3>
+            <h3 class="slds-text-heading_small">Trigger</h3>
             <lightning-icon icon-name={accordionIcon} size="small" class="accordion-icon"></lightning-icon>
         </div>
         <div class={contentClass} data-section="conditionBuilder">
+            <!-- Target Object Field -->
+            <div class="target-object-field slds-m-bottom_medium">
+                <lightning-combobox
+                    label="Target Object"
+                    value={targetObject}
+                    options={targetObjectOptions}
+                    placeholder="Select target object"
+                    onchange={handleTargetObjectChange}
+                    required
+                ></lightning-combobox>
+            </div>
+            
             <template for:each={conditionRows} for:item="row" for:index="index">
                 <div key={row.id} class="condition-row">
                     <div class="field-selector">
@@ -289,6 +300,28 @@
                                 </p>
                             </div>
                         </div>
+                    </div>
+                </template>
+
+                <!-- Navigation Buttons -->
+                <template if:true={isExpanded}>
+                    <div class="slds-m-top_medium section-navigation">
+                        <lightning-button 
+                            variant="neutral" 
+                            label="Back" 
+                            icon-name="utility:back"
+                            icon-position="left"
+                            onclick={handleBack}
+                            class="back-button"
+                        ></lightning-button>
+                        <lightning-button 
+                            variant="brand" 
+                            label="Next" 
+                            icon-name="utility:forward"
+                            icon-position="right"
+                            onclick={handleNext}
+                            class="next-button slds-m-left_small"
+                        ></lightning-button>
                     </div>
                 </template>
             </div>

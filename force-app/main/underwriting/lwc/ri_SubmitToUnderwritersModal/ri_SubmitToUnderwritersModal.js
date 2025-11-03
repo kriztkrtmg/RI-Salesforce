@@ -507,8 +507,14 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     return true;
   }
 
-  showToast(title, message, variant) {
-    this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+  showToast(label, message, variant) {
+    const toastEvent = new ShowToastEvent({
+        title: label,
+        message,
+        variant
+    });
+    toastEvent.stopPropagation();
+    this.dispatchEvent(toastEvent);
   }
 
   resetFieldErrors() {
@@ -576,6 +582,15 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
 
   get isSchedulesStep() {
     return this.currentStep === 'schedules';
+  }
+
+  // Keep both steps mounted; toggle visibility via classes to preserve child state
+  get basicSectionClasses() {
+    return this.currentStep === 'basic' ? '' : 'slds-hide';
+  }
+
+  get schedulesSectionClasses() {
+    return this.currentStep === 'schedules' ? '' : 'slds-hide';
   }
 
   get submitButtonLabel() {

@@ -1,6 +1,6 @@
 /**
  * @description Test class for RI_FieldMergerHelper
- * @author Renegade
+ * @author Binod Mishra
  * @date 2025
  */
 @IsTest
@@ -8,80 +8,53 @@ private class RI_FieldMergerHelper_TEST {
     @TestSetup
     static void setupTestData() {
         // Create test account
-        Account testAccount = new Account(Name = 'Test Account', Phone = '555-1234');
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        testAccount.Phone = '555-1234';
         insert testAccount;
 
         // Create test contact
-        Contact testContact = new Contact(
-            AccountId = testAccount.Id,
-            FirstName = 'John',
-            LastName = 'Doe',
-            Email = 'john.doe@test.com',
-            Phone = '555-5678'
-        );
+        Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
+        testContact.FirstName = 'John';
+        testContact.LastName = 'Doe';
+        testContact.Email = 'john.doe@test.com';
+        testContact.Phone = '555-5678';
         insert testContact;
 
         // Create test users
         Profile producerProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
 
-        User producerUser = new User(
-            ProfileId = producerProfile.Id,
-            FirstName = 'Producer',
-            LastName = 'User',
-            Email = 'producer@example.com',
-            Username = 'producer@example.com' + System.currentTimeMillis(),
-            CompanyName = 'Test Company',
-            Title = 'Producer',
-            Alias = 'prod',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US'
-        );
+        User producerUser = RI_TestUtility.createUser('Producer', 'User', producerProfile.Id, false);
+        producerUser.Email = 'producer@example.com';
+        producerUser.Username = 'producer@example.com' + System.currentTimeMillis();
+        producerUser.CompanyName = 'Test Company';
+        producerUser.Title = 'Producer';
+        producerUser.Alias = 'prod';
         insert producerUser;
 
-        User accountManagerUser = new User(
-            ProfileId = producerProfile.Id,
-            FirstName = 'Account',
-            LastName = 'Manager',
-            Email = 'am@example.com',
-            Username = 'am@example.com' + System.currentTimeMillis(),
-            CompanyName = 'Test Company',
-            Title = 'Account Manager',
-            Alias = 'am',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US',
-            VRNA__Account_Manager__c = true
-        );
+        User accountManagerUser = RI_TestUtility.createUser('Account', 'Manager', producerProfile.Id, false);
+        accountManagerUser.Email = 'am@example.com';
+        accountManagerUser.Username = 'am@example.com' + System.currentTimeMillis();
+        accountManagerUser.CompanyName = 'Test Company';
+        accountManagerUser.Title = 'Account Manager';
+        accountManagerUser.Alias = 'am';
+        accountManagerUser.VRNA__Account_Manager__c = true;
         insert accountManagerUser;
 
-        User csrUser = new User(
-            ProfileId = producerProfile.Id,
-            FirstName = 'CSR',
-            LastName = 'User',
-            Email = 'csr@example.com',
-            Username = 'csr@example.com' + System.currentTimeMillis(),
-            CompanyName = 'Test Company',
-            Title = 'CSR',
-            Alias = 'csr',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US'
-        );
+        User csrUser = RI_TestUtility.createUser('CSR', 'User', producerProfile.Id, false);
+        csrUser.Email = 'csr@example.com';
+        csrUser.Username = 'csr@example.com' + System.currentTimeMillis();
+        csrUser.CompanyName = 'Test Company';
+        csrUser.Title = 'CSR';
+        csrUser.Alias = 'csr';
         insert csrUser;
 
         // Create test policy
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-            Name = 'POL-001',
-            VRNA__Account__c = testAccount.Id,
-            VRNA__Primary_Producer__c = producerUser.Id,
-            VRNA__Account_Manager__c = accountManagerUser.Id,
-            Customer_Service_Representative__c = csrUser.Id,
-            OwnerId = UserInfo.getUserId()
-        );
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Quote', false);
+        testPolicy.Name = 'POL-001';
+        testPolicy.VRNA__Primary_Producer__c = producerUser.Id;
+        testPolicy.VRNA__Account_Manager__c = accountManagerUser.Id;
+        testPolicy.Customer_Service_Representative__c = csrUser.Id;
+        testPolicy.OwnerId = UserInfo.getUserId();
         insert testPolicy;
     }
 

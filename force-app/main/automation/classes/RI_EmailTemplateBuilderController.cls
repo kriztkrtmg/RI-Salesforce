@@ -2,6 +2,7 @@
  * @description Controller for Email Template Builder LWC
  *              Handles merge fields retrieval and email template creation
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_EmailTemplateBuilderController {
     /**
@@ -71,6 +72,8 @@ public with sharing class RI_EmailTemplateBuilderController {
      * @param emailSubject Subject line of the email
      * @param recipientType Type of recipient (Contact, User, etc.)
      * @param targetObjectType Type of target object (Policy, Account, etc.)
+     * @param lifecycleStage Lifecycle stage for folder selection (optional)
+     * @param useHeaderFooter Whether to use header/footer
      * @return String ID of the created template
      */
     @AuraEnabled
@@ -81,7 +84,9 @@ public with sharing class RI_EmailTemplateBuilderController {
         String emailContent,
         String emailSubject,
         String recipientType,
-        String targetObjectType
+        String targetObjectType,
+        String lifecycleStage,
+        Boolean useHeaderFooter
     ) {
         try {
             if (!Schema.sObjectType.EmailTemplate.isCreateable()) {
@@ -100,7 +105,7 @@ public with sharing class RI_EmailTemplateBuilderController {
             String developerName = RI_EmailTemplateCreationHelper.generateDeveloperName(templateName);
 
             // Get or create folder
-            Id folderId = RI_EmailTemplateCreationHelper.getOrCreateFolder();
+            Id folderId = RI_EmailTemplateFolderUtility.getFolderByLifecycleStage(lifecycleStage);
 
             // Create template record
             EmailTemplate emailTemplate = RI_EmailTemplateCreationHelper.createTemplateRecord(
@@ -109,7 +114,8 @@ public with sharing class RI_EmailTemplateBuilderController {
                 templateDescription,
                 emailContent,
                 emailSubject,
-                folderId
+                folderId,
+                useHeaderFooter
             );
 
             insert emailTemplate;
@@ -129,11 +135,29 @@ public with sharing class RI_EmailTemplateBuilderController {
      * @description Merge template with default template wrapper
      * @param body Email body content
      * @param subject Email subject
+     * @param useHeaderFooter Whether to use header/footer
      * @return String Processed HTML content with template wrapper
      */
     @AuraEnabled(cacheable=false)
-    public static String mergeTemplate(String body, String subject) {
+    public static String mergeTemplate(String body, String subject, Boolean useHeaderFooter) {
         try {
+            // Check if body already contains complete HTML structure
+            Boolean isCompleteHtml =
+                body != null &&
+                body.toLowerCase().contains('<html') &&
+                body.toLowerCase().contains('<body');
+
+            // If body is already a complete HTML document, never wrap it
+            if (isCompleteHtml) {
+                Logger.info('Body already contains complete HTML structure - returning as-is');
+                return body;
+            }
+
+            // If not using wrapper, return body as-is
+            if (useHeaderFooter == false) {
+                return body;
+            }
+
             if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
                 throw new AuraHandledException('You do not have access to EmailTemplate records');
             }
@@ -146,14 +170,8 @@ public with sharing class RI_EmailTemplateBuilderController {
             ];
             if (!defaultTemplates.isEmpty()) {
                 EmailTemplate defaultTemplate = defaultTemplates[0];
-                // Always use the template wrapper for consistent preview
-                String processedBody = body;
-                Boolean hasImages = Pattern.compile('<img[^>]*>').matcher(body).find();
-                if (hasImages) {
-                    // Remove images if present
-                    processedBody = body.replaceAll('<img[^>]*>', '');
-                }
-                return defaultTemplate.HtmlValue.replace('body-here', processedBody).replace('subject-here', subject);
+                // Use the template wrapper for consistent preview (keep images intact)
+                return defaultTemplate.HtmlValue.replace('body-here', body).replace('subject-here', subject);
             }
             return body;
         } catch (Exception e) {

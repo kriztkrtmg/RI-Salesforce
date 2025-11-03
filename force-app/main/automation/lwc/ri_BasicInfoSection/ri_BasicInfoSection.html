@@ -1,8 +1,7 @@
 <template>
     <div class="modal-section-box">
         <div class="section-header accordion-header" onclick={handleToggle}>
-            <lightning-icon icon-name="utility:info" size="small" class="section-icon"></lightning-icon>
-            <h3 class="slds-text-heading_small">Basic Information</h3>
+            <h3 class="slds-text-heading_small">Basic Detail</h3>
             <lightning-icon icon-name={accordionIcon} size="small" class="accordion-icon"></lightning-icon>
         </div>
         <div class={contentClass} data-section="basicInfo">
@@ -13,14 +12,6 @@
                         value={automationName}
                         onchange={handleAutomationNameChange}
                     ></lightning-input>
-                    
-                    <lightning-combobox
-                        label="Target Object"
-                        value={targetObject}
-                        options={targetObjectOptions}
-                        onchange={handleTargetObjectChange}
-                        required
-                    ></lightning-combobox>
                     
                     <lightning-combobox
                         label="Lifecycle Stage"
@@ -91,6 +82,20 @@
                     ></lightning-input>
                 </div>
             </div>
+            
+            <!-- Navigation Buttons -->
+            <template if:true={isExpanded}>
+                <div class="slds-m-top_medium slds-text-align_right section-navigation">
+                    <lightning-button 
+                        variant="brand" 
+                        label="Next" 
+                        icon-name="utility:forward"
+                        icon-position="right"
+                        onclick={handleNext}
+                        class="next-button"
+                    ></lightning-button>
+                </div>
+            </template>
         </div>
     </div>
 </template>

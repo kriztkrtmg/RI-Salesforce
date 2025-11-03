@@ -1,7 +1,7 @@
 /**
  * @description Comprehensive test class for RI_CommAutomationDashboardController
  * @author Binod Mishra
- * @date 2024
+ * @date 2025
  */
 @IsTest
 private class RI_CommAutomationDashboard_TEST {
@@ -15,35 +15,22 @@ private class RI_CommAutomationDashboard_TEST {
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
         insert testPolicy;
 
-        // Create test contact
-        Contact testContact = new Contact(
-            FirstName = 'Test',
-            LastName = 'Contact',
-            AccountId = testAccount.Id,
-            Email = 'test@example.com'
-        );
+        // Create test contact using RI_TestUtility
+        Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
+        testContact.Email = 'test@example.com';
         insert testContact;
 
-        // Create test automation
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'VRNA__Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'Active\'';
         insert testAutomation;
 
-        // Create email automation
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Email_Template__c = null,
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact',
-            Contact_Field__c = 'Email'
-        );
+        // Create email automation using RI_TestUtility
+        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
+        emailAuto.Contact_Field__c = 'Email';
         insert emailAuto;
 
         // Create skipped automation record

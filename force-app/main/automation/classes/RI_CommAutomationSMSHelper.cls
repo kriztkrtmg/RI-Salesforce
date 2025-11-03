@@ -2,7 +2,8 @@
  * @description Helper class for processing SMS automations in communication automation system.
  * This class handles the creation and sending of SMS messages based on automation configurations,
  * including support for dynamic recipient type selection (Contact Phone vs Contact Mobile).
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationSMSHelper {
     /**

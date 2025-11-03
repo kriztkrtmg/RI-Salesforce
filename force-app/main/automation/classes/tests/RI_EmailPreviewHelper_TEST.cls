@@ -1,62 +1,42 @@
 /**
  * @description Test class for RI_EmailPreviewHelper
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @IsTest
 private class RI_EmailPreviewHelper_TEST {
     @TestSetup
     static void setupTestData() {
         // Create test account
-        Account testAccount = new Account(Name = 'Test Account');
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         // Create test contact
-        Contact testContact = new Contact(
-            FirstName = 'Test',
-            LastName = 'Contact',
-            Email = 'test.contact@example.com',
-            AccountId = testAccount.Id
-        );
+        Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
+        testContact.FirstName = 'Test';
+        testContact.LastName = 'Contact';
+        testContact.Email = 'test.contact@example.com';
         insert testContact;
 
         // Create test users
         Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
 
-        User producerUser = new User(
-            FirstName = 'Producer',
-            LastName = 'User',
-            Email = 'producer@example.com',
-            Username = 'producer.test@renegadeinsurance.com.test',
-            Alias = 'produser',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            LocaleSidKey = 'en_US',
-            EmailEncodingKey = 'UTF-8',
-            ProfileId = standardProfile.Id,
-            LanguageLocaleKey = 'en_US'
-        );
+        User producerUser = RI_TestUtility.createUser('Producer', 'User', standardProfile.Id, false);
+        producerUser.Email = 'producer@example.com';
+        producerUser.Username = 'producer.test@renegadeinsurance.com.test';
+        producerUser.Alias = 'produser';
         insert producerUser;
 
-        User accountManagerUser = new User(
-            FirstName = 'Account',
-            LastName = 'Manager',
-            Email = 'accountmanager@example.com',
-            Username = 'accountmanager.test@renegadeinsurance.com.test',
-            Alias = 'accmgr',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            LocaleSidKey = 'en_US',
-            EmailEncodingKey = 'UTF-8',
-            ProfileId = standardProfile.Id,
-            LanguageLocaleKey = 'en_US'
-        );
+        User accountManagerUser = RI_TestUtility.createUser('Account', 'Manager', standardProfile.Id, false);
+        accountManagerUser.Email = 'accountmanager@example.com';
+        accountManagerUser.Username = 'accountmanager.test@renegadeinsurance.com.test';
+        accountManagerUser.Alias = 'accmgr';
         insert accountManagerUser;
 
         // Create test policy
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-            VRNA__Account__c = testAccount.Id,
-            VRNA__Primary_Producer__c = producerUser.Id,
-            VRNA__Policy_Number__c = 'TEST-001',
-            VRNA__Status__c = 'Quote'
-        );
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Quote', false);
+        testPolicy.VRNA__Primary_Producer__c = producerUser.Id;
+        testPolicy.VRNA__Policy_Number__c = 'TEST-001';
         insert testPolicy;
     }
 

@@ -1,6 +1,8 @@
 /**
  * @description Helper class for RI_CommAutomationTaskAssignee to reduce complexity
  * Delegates assignee resolution logic to specialized classes
+ * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationTaskAssigneeHelper {
     /**

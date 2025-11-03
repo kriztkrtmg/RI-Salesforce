@@ -2,6 +2,7 @@
  * @description Helper class for building and collecting automation data
  *              Contains methods for data collection, ID gathering, and map building
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationDataBuilder {
@@ -274,6 +275,7 @@ public with sharing class RI_CommAutomationDataBuilder {
     /**
      * @description Inner class to hold bulk data IDs
      * @author Binod Mishra
+     * @date 2025
      */
     public class BulkDataIds {
         /** @description Set of producer IDs */

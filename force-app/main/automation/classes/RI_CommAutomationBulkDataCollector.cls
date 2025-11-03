@@ -2,6 +2,7 @@
  * @description Helper class for collecting bulk data for automation processing
  *              Handles bulk data collection for email, task, and other automation types
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_CommAutomationBulkDataCollector {
     /**
@@ -254,6 +255,7 @@ public with sharing class RI_CommAutomationBulkDataCollector {
     /**
      * @description Inner class to hold bulk data requirements
      * @author Renegade
+     * @date 2025
      */
     public class BulkDataRequirements {
         public Set<String> requiredUserTypes;

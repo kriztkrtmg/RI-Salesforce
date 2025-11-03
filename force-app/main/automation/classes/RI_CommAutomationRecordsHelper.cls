@@ -1,6 +1,7 @@
 /**
  * @description Helper class for Communication Automation records operations
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.NcssMethodCount')
 public with sharing class RI_CommAutomationRecordsHelper {

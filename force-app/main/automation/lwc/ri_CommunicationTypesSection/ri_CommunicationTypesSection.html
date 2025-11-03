@@ -1,8 +1,7 @@
 <template>
     <div class="modal-section-box">
         <div class="section-header accordion-header" onclick={handleToggle}>
-            <lightning-icon icon-name="utility:new_direct_message" size="small" class="section-icon"></lightning-icon>
-            <h3 class="slds-text-heading_small">Communication Types</h3>
+            <h3 class="slds-text-heading_small">Actions</h3>
             <lightning-icon icon-name={accordionIcon} size="small" class="accordion-icon"></lightning-icon>
         </div>
         <div class={contentClass} data-section="communicationTypes">
@@ -43,12 +42,13 @@
             <!-- Email Configuration -->
             <template if:true={enableEmail}>
                 <div class="slds-m-top_medium email-configuration-section">
-                    <h4 class="slds-text-heading_small">Email Configuration</h4>
-                    <div class="slds-grid slds-gutters">
-                        <div class="slds-col slds-size_1-of-2">
+                    <h4 class="slds-text-heading_small slds-m-bottom_medium">Email Configuration</h4>
+                    <div class="config-layout">
+                        <!-- Left Column: Form Fields -->
+                        <div class="config-form">
                             <div class="template-selection-container">
                                 <lightning-combobox
-                                    label="Email Template"
+                                    label="Email Template (Select Lifecycle Stage first)"
                                     value={emailTemplateId}
                                     options={emailTemplateOptions}
                                     onchange={handleEmailTemplateChange}
@@ -57,24 +57,20 @@
                                     message-when-value-missing={emailTemplateError}
                                 ></lightning-combobox>
                                 
-                                <div class="template-action-buttons">
-                                    <template if:true={isTemplateSelected}>
-                                        <lightning-button
-                                            label={previewButtonLabel}
-                                            icon-name={previewButtonIcon}
-                                            variant="neutral"
-                                            onclick={handlePreviewTemplate}
-                                            class="preview-button"
-                                            disabled={isPreviewLoading}
-                                        ></lightning-button>
-                                    </template>
+                                <div class="template-action-buttons slds-grid slds-grid_vertical-align-center">
                                     <lightning-button
                                         label="Create New Template"
                                         icon-name="utility:add"
                                         variant="brand"
                                         onclick={handleCreateTemplate}
+                                        disabled={isCreateEmailTemplateDisabled}
                                         class="create-template-button"
                                     ></lightning-button>
+                                    <template if:true={isCreateEmailTemplateDisabled}>
+                                        <div class="slds-text-body_small slds-text-color_weak slds-m-left_small">
+                                            Select Lifecycle Stage before creating email template
+                                        </div>
+                                    </template>
                                 </div>
                                 
                                 <template if:true={emailTemplateError}>
@@ -85,20 +81,21 @@
                                     </div>
                                 </template>
                             </div>
-                        </div>
-                        <div class="slds-col slds-size_1-of-2">
+                            
                             <lightning-combobox
                                 label="Recipient Type"
                                 value={emailRecipientType}
                                 options={emailRecipientTypeOptions}
                                 onchange={handleEmailRecipientTypeChange}
                             ></lightning-combobox>
+                            
                             <lightning-combobox
                                 label="Sender Type"
                                 value={emailSenderType}
                                 options={emailSenderTypeOptions}
                                 onchange={handleEmailSenderTypeChange}
                             ></lightning-combobox>
+                            
                             <template if:true={showContactField}>
                                 <lightning-input
                                     label="Contact Field"
@@ -109,6 +106,41 @@
                                 ></lightning-input>
                             </template>
                         </div>
+                        
+                        <!-- Right Column: Preview -->
+                        <div class="config-preview">
+                            <div class="preview-header">
+                                <lightning-icon icon-name="utility:preview" size="x-small"></lightning-icon>
+                                <span>Preview</span>
+                            </div>
+                            <div class="preview-content">
+                                <template if:true={emailPreviewData}>
+                                    <div class="email-preview-inline">
+                                        <div class="preview-meta">
+                                            <div class="preview-meta-item">
+                                                <strong>From:</strong>
+                                                <span>{emailPreviewData.sender}</span>
+                                            </div>
+                                            <div class="preview-meta-item">
+                                                <strong>To:</strong>
+                                                <span>{emailPreviewData.recipient}</span>
+                                            </div>
+                                        </div>
+                                        <div class="preview-subject">
+                                            <strong>Subject:</strong>
+                                            <span>{emailPreviewData.subject}</span>
+                                        </div>
+                                        <div class="preview-body" lwc:dom="manual"></div>
+                                    </div>
+                                </template>
+                                <template if:false={emailPreviewData}>
+                                    <div class="preview-placeholder">
+                                        <lightning-icon icon-name="utility:email" size="large"></lightning-icon>
+                                        <p>Select a template and click Preview to see the email content</p>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </template>
@@ -116,12 +148,13 @@
             <!-- SMS Configuration -->
             <template if:true={enableSMS}>
                 <div class="slds-m-top_medium sms-configuration-section">
-                    <h4 class="slds-text-heading_small">SMS Configuration</h4>
-                    <div class="slds-grid slds-gutters">
-                        <div class="slds-col slds-size_1-of-2">
+                    <h4 class="slds-text-heading_small slds-m-bottom_medium">SMS Configuration</h4>
+                    <div class="config-layout">
+                        <!-- Left Column: Form Fields -->
+                        <div class="config-form">
                             <div class="template-selection-container">
                                 <lightning-combobox
-                                    label="SMS Template"
+                                    label="SMS Template (Select Lifecycle Stage first)"
                                     value={smsTemplate}
                                     options={smsTemplateOptions}
                                     onchange={handleSMSTemplateChange}
@@ -130,24 +163,20 @@
                                     message-when-value-missing={smsTemplateError}
                                 ></lightning-combobox>
                                 
-                                <div class="template-action-buttons">
-                                    <template if:true={isSmsTemplateSelected}>
-                                        <lightning-button
-                                            label={smsPreviewButtonLabel}
-                                            icon-name={smsPreviewButtonIcon}
-                                            variant="neutral"
-                                            onclick={handlePreviewSmsTemplate}
-                                            class="preview-button"
-                                            disabled={isSmsPreviewLoading}
-                                        ></lightning-button>
-                                    </template>
+                                <div class="template-action-buttons slds-grid slds-grid_vertical-align-center">
                                     <lightning-button
                                         label="Create New Template"
                                         icon-name="utility:add"
                                         variant="brand"
                                         onclick={handleCreateSmsTemplate}
+                                        disabled={isCreateSmsTemplateDisabled}
                                         class="create-template-button"
                                     ></lightning-button>
+                                    <template if:true={isCreateSmsTemplateDisabled}>
+                                        <div class="slds-text-body_small slds-text-color_weak slds-m-left_small">
+                                            Select Lifecycle Stage before creating SMS template
+                                        </div>
+                                    </template>
                                 </div>
                                 
                                 <template if:true={smsTemplateError}>
@@ -158,14 +187,49 @@
                                     </div>
                                 </template>
                             </div>
-                        </div>
-                        <div class="slds-col slds-size_1-of-2">
+                            
                             <lightning-combobox
                                 label="Recipient Type"
                                 value={smsRecipientType}
                                 options={smsRecipientTypeOptions}
                                 onchange={handleSMSRecipientTypeChange}
                             ></lightning-combobox>
+                        </div>
+                        
+                        <!-- Right Column: Preview -->
+                        <div class="config-preview">
+                            <div class="preview-header">
+                                <lightning-icon icon-name="utility:preview" size="x-small"></lightning-icon>
+                                <span>Preview</span>
+                            </div>
+                            <div class="preview-content">
+                                <template if:true={smsPreviewData}>
+                                    <div class="sms-preview-inline">
+                                        <div class="preview-meta">
+                                            <div class="preview-meta-item">
+                                                <strong>Template:</strong>
+                                                <span>{smsPreviewData.templateName}</span>
+                                            </div>
+                                            <div class="preview-meta-item">
+                                                <strong>To:</strong>
+                                                <span>{smsPreviewData.recipient}</span>
+                                            </div>
+                                        </div>
+                                        <div class="preview-message">
+                                            <strong>Message:</strong>
+                                            <div class="sms-message-preview">
+                                                {smsPreviewData.body}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template if:false={smsPreviewData}>
+                                    <div class="preview-placeholder">
+                                        <lightning-icon icon-name="utility:sms" size="large"></lightning-icon>
+                                        <p>Select a template and click Preview to see the SMS content</p>
+                                    </div>
+                                </template>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -246,6 +310,20 @@
                             ></lightning-textarea>
                         </div>
                     </div>
+                </div>
+            </template>
+
+            <!-- Navigation Buttons -->
+            <template if:true={isExpanded}>
+                <div class="slds-m-top_medium section-navigation">
+                    <lightning-button 
+                        variant="neutral" 
+                        label="Back" 
+                        icon-name="utility:back"
+                        icon-position="left"
+                        onclick={handleBack}
+                        class="back-button"
+                    ></lightning-button>
                 </div>
             </template>
         </div>
