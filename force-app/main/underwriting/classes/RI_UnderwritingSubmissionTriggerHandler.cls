@@ -98,6 +98,11 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
             RI_UnderwritingSubmissionService.createNoteForStatusChange(submission);
         }
 
+        // Create task when status changes to "Needs Info"
+        if (submission.Status__c == 'Needs Info' && oldSubmission.Status__c != 'Needs Info') {
+            RI_UnderwritingSubmissionService.createNeedsInfoTask(submission);
+        }
+
         // Send notification for status changes
         if (shouldSendStatusNotification(submission)) {
             RI_UnderwritingSubmissionService.sendStatusChangeNotification(submission);

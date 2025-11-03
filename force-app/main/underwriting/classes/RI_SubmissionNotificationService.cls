@@ -17,16 +17,24 @@ public with sharing class RI_SubmissionNotificationService {
             List<CustomNotificationType> notifTypes = [
                 SELECT Id
                 FROM CustomNotificationType
-                WHERE DeveloperName = 'UnderwritingResubmissionUpdate'
+                WHERE DeveloperName = 'UnderwritingSubmissionUpdate'
                 LIMIT 1
             ];
 
             if (notifTypes.isEmpty()) {
-                Logger.debug('ERROR: CustomNotificationType not found: UnderwritingResubmissionUpdate');
+                Logger.error('ERROR: CustomNotificationType not found: UnderwritingSubmissionUpdate');
+                Logger.saveLog();
                 return;
             }
 
             CustomNotificationType notifType = notifTypes[0];
+
+            // Validate ownerId before sending
+            if (ownerId == null) {
+                Logger.error('ERROR: OwnerId is null - cannot send notification for Submission: ' + submissionId);
+                Logger.saveLog();
+                return;
+            }
 
             // Create and send the notification
             Messaging.CustomNotification notif = new Messaging.CustomNotification();
@@ -41,7 +49,8 @@ public with sharing class RI_SubmissionNotificationService {
             // Send to the owner
             notif.send(new Set<String>{ ownerId });
         } catch (Exception e) {
-            Logger.debug('ERROR sending notification: ' + e.getMessage());
+            Logger.error('ERROR sending notification: ' + e.getMessage());
+            Logger.saveLog();
         }
         Logger.saveLog();
     }

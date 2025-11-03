@@ -9,6 +9,9 @@ import { LightningElement, api, track, wire } from 'lwc';
 import getPolicyData       from '@salesforce/apex/RI_SubmitToUnderwriterController.getPolicyData';
 import saveUnderwriterInfo from '@salesforce/apex/RI_SubmitToUnderwriterController.saveUnderwriterInfo';
 import getRiskLocationsByPolicy from '@salesforce/apex/RI_SubmitToUnderwriterController.getRiskLocationsByPolicy';
+import checkSubmissionStatus from '@salesforce/apex/RI_SubmitToUnderwriterController.checkSubmissionStatus';
+import getRequiredInformation from '@salesforce/apex/RI_SubmitToUnderwriterController.getRequiredInformation';
+import updateRequiredInformationResponse from '@salesforce/apex/RI_SubmitToUnderwriterController.updateRequiredInformationResponse';
 import { ShowToastEvent }  from 'lightning/platformShowToastEvent';
 import { CurrentPageReference }      from 'lightning/navigation';
 import { CloseActionScreenEvent } from 'lightning/actions';
@@ -79,6 +82,14 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   // Dynamic picklist options for years of experience
   @track yearsOfExperienceOptions = [];
   accountDefaultRecordTypeId;
+  
+  // Properties for dynamic modal behavior
+  @track isResubmitMode = false;
+  @track hasExistingSubmission = false;
+  @track submissionStatus = '';
+  @track existingSubmissionId = '';
+  @track requiredInformation = '';
+  @track agentResponse = '';
 
   get computedRecordId() {
     // The Quick Action injection, or fallback to URL param
@@ -129,9 +140,54 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   showErrorAndOmissionToggle = false;
 
 
-  connectedCallback() {
-   this.loadPolicy(this.computedRecordId);
-   this.loadExistingRiskLocations();
+  async connectedCallback() {
+    await this.checkSubmissionStatus();
+    this.loadPolicy(this.computedRecordId);
+    this.loadExistingRiskLocations();
+  }
+
+  async checkSubmissionStatus() {
+    const recordId = this.computedRecordId;
+    
+    if (!recordId) {
+      return;
+    }
+
+    try {
+      const result = await checkSubmissionStatus({ policyId: recordId });
+      
+      this.hasExistingSubmission = result.hasSubmission;
+      this.submissionStatus = result.submissionStatus;
+      this.existingSubmissionId = result.submissionId;
+      
+      if (this.hasExistingSubmission && this.submissionStatus === 'Needs Info') {
+        this.isResubmitMode = true;
+        await this.loadRequiredInformation();
+      } else if (this.hasExistingSubmission) {
+        this.showToast('Warning', 'This policy is already submitted to underwriters. You can only resubmit when the underwriter requests additional information.', 'warning');
+        this.closeModal();
+        return;
+      } else {
+        this.isResubmitMode = false;
+      }
+    } catch (error) {
+      console.error('Error checking submission status:', error);
+      this.isResubmitMode = false;
+    } finally {
+    }
+  }
+
+  async loadRequiredInformation() {
+    if (!this.existingSubmissionId) {
+      return;
+    }
+    
+    try {
+      this.requiredInformation = await getRequiredInformation({ recordId: this.existingSubmissionId });
+    } catch (error) {
+      console.error('Error loading required information:', error);
+      this.requiredInformation = '';
+    }
   }
 
   // Wire service to get object info for default record type
@@ -330,6 +386,13 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
 
   async submitForm() {
+    // Handle resubmit mode first
+    if (this.isResubmitMode) {
+      await this.submitResubmitForm();
+      return;
+    }
+    
+    // Handle initial submission mode
     if (this.currentStep === 'basic') {
       if (!this.validateForm()) {
         return;
@@ -343,6 +406,37 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       }
       await this.performFinalSubmission();
     }
+  }
+
+  async submitResubmitForm() {
+    if (!this.agentResponse || this.agentResponse.trim() === '') {
+      this.showToast('Validation Error', 'Please provide a response before submitting.', 'warning');
+      return;
+    }
+
+    this.isLoading = true;
+
+    try {
+      await updateRequiredInformationResponse({
+        submissionId: this.existingSubmissionId,
+        response: this.agentResponse.trim()
+      });
+      
+      this.showToast('Success', 'Response submitted successfully. Submission status updated to "Reviewing".', 'success');
+      
+      this.dispatchEvent(new CustomEvent('underwritersubmissionsuccess'));
+      this.closeModal();
+      this.refreshPolicyDetail();
+    } catch (error) {
+      console.error('Error submitting response:', error);
+      this.showToast('Error', 'Failed to submit response: ' + (error.body?.message || error.message), 'error');
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  handleAgentResponseChange(event) {
+    this.agentResponse = event.detail.value;
   }
 
   validateSchedulesForm() {
@@ -594,15 +688,29 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
 
   get submitButtonLabel() {
+    if (this.isResubmitMode) {
+      return 'Submit Response';
+    }
     return this.currentStep === 'basic' ? 'Next' : 'Save';
   }
 
   get modalTitle() {
+    if (this.isResubmitMode) {
+      return 'Resubmit to Underwriters';
+    }
     return this.currentStep === 'basic' ? 'Please provide additional information' : 'Schedule Information';
   }
 
   get showBackButton() {
-    return this.currentStep === 'schedules';
+    return this.currentStep === 'schedules' && !this.isResubmitMode;
+  }
+
+  get showInitialForm() {
+    return !this.isResubmitMode;
+  }
+
+  get showResubmitForm() {
+    return this.isResubmitMode;
   }
 
   get billingAddress() {

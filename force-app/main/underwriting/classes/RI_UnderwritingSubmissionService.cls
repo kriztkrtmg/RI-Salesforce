@@ -217,4 +217,96 @@ public with sharing class RI_UnderwritingSubmissionService {
             Logger.error('Failed to send notification: ' + e.getMessage());
         }
     }
+
+    /**
+     * @description Creates a task when submission status changes to "Needs Info"
+     * @param submission The Underwriting Submission record
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static void createNeedsInfoTask(Underwriting_Submission__c submission) {
+        if (submission.Submitted_By__c == null || String.isBlank(submission.Required_Information__c)) {
+            Logger.debug('Cannot create Needs Info task - Submitted_By__c or Required_Information__c is blank');
+            Logger.saveLog();
+            return;
+        }
+
+        try {
+            Task needsInfoTask = new Task();
+            needsInfoTask.Subject = 'Underwriting Submission Update - Needs Info';
+            needsInfoTask.Description = submission.Required_Information__c;
+            needsInfoTask.WhatId = submission.Policy__c;
+            needsInfoTask.OwnerId = submission.Submitted_By__c;
+            needsInfoTask.Status = 'Not Started';
+            needsInfoTask.Priority = 'High';
+            needsInfoTask.ActivityDate = Date.today();
+
+            if (Schema.SObjectType.Task.isCreateable()) {
+                insert needsInfoTask;
+                Logger.debug('Needs Info task created successfully: ' + needsInfoTask.Id);
+            } else {
+                Logger.error('Insufficient permissions to create Task records');
+            }
+        } catch (Exception e) {
+            Logger.error('Failed to create Needs Info task: ' + e.getMessage());
+        } finally {
+            Logger.saveLog();
+        }
+    }
+
+    /**
+     * @description Creates tasks when agent submits response to required information
+     * Creates tasks on both submission page and policy page
+     * @param submission The Underwriting Submission record
+     * @param agentResponse The response text from the agent
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static void createAgentResponseTask(Underwriting_Submission__c submission, String agentResponse) {
+        if (submission.OwnerId == null || String.isBlank(agentResponse)) {
+            Logger.debug('Cannot create Agent Response task - OwnerId or agentResponse is blank');
+            Logger.saveLog();
+            return;
+        }
+
+        if (!Schema.SObjectType.Task.isCreateable()) {
+            Logger.error('Insufficient permissions to create Task records');
+            Logger.saveLog();
+            return;
+        }
+
+        try {
+            // Task on Submission page
+            Task submissionTask = new Task();
+            submissionTask.Subject = 'Required Information Response from Agent';
+            submissionTask.Description = agentResponse;
+            submissionTask.WhatId = submission.Id;
+            submissionTask.OwnerId = submission.OwnerId;
+            submissionTask.Status = 'Not Started';
+            submissionTask.Priority = 'High';
+            submissionTask.ActivityDate = Date.today();
+
+            // Task on Policy page
+            Task policyTask = new Task();
+            policyTask.Subject = 'Required Information Response from Agent';
+            policyTask.Description = agentResponse;
+            policyTask.WhatId = submission.Policy__c;
+            policyTask.OwnerId = submission.OwnerId;
+            policyTask.Status = 'Not Started';
+            policyTask.Priority = 'High';
+            policyTask.ActivityDate = Date.today();
+
+            List<Task> tasksToInsert = new List<Task>{ submissionTask, policyTask };
+            insert tasksToInsert;
+
+            Logger.debug(
+                'Agent Response tasks created successfully - Submission Task: ' +
+                    submissionTask.Id +
+                    ', Policy Task: ' +
+                    policyTask.Id
+            );
+        } catch (Exception e) {
+            Logger.error('Failed to create Agent Response tasks: ' + e.getMessage());
+        } finally {
+            Logger.saveLog();
+        }
+    }
 }
