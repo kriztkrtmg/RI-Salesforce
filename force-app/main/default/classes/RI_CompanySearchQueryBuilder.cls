@@ -17,6 +17,17 @@ public with sharing class RI_CompanySearchQueryBuilder {
     public static Set<String> findMatchingCarrierAccounts(RI_CompanySearchDTOs.FilterRequest filters) {
         Set<String> carrierIds = new Set<String>();
 
+        if (!hasSearchFilters(filters)) {
+            String soql = 'SELECT Carrier__c FROM Carrier_Attribute__c LIMIT 1000';
+            List<Carrier_Attribute__c> allAttributes = Database.query(soql);
+
+            for (Carrier_Attribute__c attr : allAttributes) {
+                carrierIds.add(attr.Carrier__c);
+            }
+
+            return carrierIds;
+        }
+
         // Build the WHERE clause based on the specific business logic
         String whereClause = buildWhereClause(filters);
 
@@ -34,6 +45,19 @@ public with sharing class RI_CompanySearchQueryBuilder {
         }
 
         return carrierIds;
+    }
+
+    /**
+     * @description Checks if any search filters are provided (excluding pagination parameters)
+     * @param filters The search criteria
+     * @return Boolean True if any search filters are present, false otherwise
+     */
+    private static Boolean hasSearchFilters(RI_CompanySearchDTOs.FilterRequest filters) {
+        return String.isNotBlank(filters.insuranceLine) ||
+               String.isNotBlank(filters.state) ||
+               String.isNotBlank(filters.policyType) ||
+               String.isNotBlank(filters.query) ||
+               String.isNotBlank(filters.search);
     }
 
     /**
