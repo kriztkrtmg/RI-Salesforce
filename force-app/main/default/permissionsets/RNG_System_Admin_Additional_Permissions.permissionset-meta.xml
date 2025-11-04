@@ -1242,6 +1242,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Related_Branch__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Renegade_Appointment_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
