@@ -174,8 +174,13 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
                 fieldInfo.put('inputType', 'checkbox');
                 fieldInfo.put('isBoolean', true);
             }
-            when DATE, DATETIME {
+            when DATE {
                 fieldInfo.put('dataType', 'Date');
+                fieldInfo.put('inputType', 'date');
+                fieldInfo.put('isDate', true);
+            }
+            when DATETIME {
+                fieldInfo.put('dataType', 'DateTime');
                 fieldInfo.put('inputType', 'date');
                 fieldInfo.put('isDate', true);
             }

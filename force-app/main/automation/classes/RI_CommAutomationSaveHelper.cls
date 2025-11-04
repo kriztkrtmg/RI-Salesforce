@@ -86,7 +86,7 @@ public with sharing class RI_CommAutomationSaveHelper {
             Schedule_Frequency__c = automationData.scheduleFrequency,
             Execution_Time__c = parsedExecutionTime,
             Next_Execution_Time__c = parsedExecutionTime,
-            Is_Active__c = Boolean.valueOf(automationData.isActive),
+            Is_Active__c = automationData.isActive != null ? Boolean.valueOf(automationData.isActive) : false,
             Description__c = automationData.description,
             Where_Clause__c = automationData.whereClause
         );
@@ -253,7 +253,9 @@ public with sharing class RI_CommAutomationSaveHelper {
         existingAutomation.Next_Execution_Time__c = RI_CommunicationAutomationUtils.parseDateTime(
             automationData.executionTime
         );
-        existingAutomation.Is_Active__c = Boolean.valueOf(automationData.isActive);
+        existingAutomation.Is_Active__c = automationData.isActive != null
+            ? Boolean.valueOf(automationData.isActive)
+            : false;
         existingAutomation.Description__c = automationData.description;
         existingAutomation.Where_Clause__c = automationData.whereClause;
     }

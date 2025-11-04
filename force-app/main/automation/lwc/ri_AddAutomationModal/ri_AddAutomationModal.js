@@ -1127,7 +1127,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     handleIsActiveChange(event) {
-        this.isActive = event.target.checked;
+        this.isActive = event.detail.value;
     }
 
     handleDescriptionChange(event) {
@@ -1989,7 +1989,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                     this.fieldErrors.executionTime = 'Please enter a valid date and time';
                     errorMessages.push('• Please enter a valid date and time');
                     hasErrors = true;
-                } else {
+                } 
+                /* Commented out because we don't want to validate the execution time
+                /*else {
                     const minimumBuffer = 5 * 60 * 1000; // 5 minutes in milliseconds
                     
                     if (selectedDateTime <= currentDateTime) {
@@ -2002,6 +2004,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                         hasErrors = true;
                     }
                 }
+                    */
             } catch (error) {
                 console.error('Error validating execution time:', error);
                 this.fieldErrors.executionTime = 'Please enter a valid date and time';
@@ -2786,7 +2789,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 copy[idx].picklistValues = fieldMeta.picklistValues || [];
                 copy[idx].isBoolean = fieldMeta.dataType === 'Boolean';
                 copy[idx].isPicklist = fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type' || fieldMeta.isRecordType;
-                copy[idx].isDate = fieldMeta.dataType === 'Date';
+                copy[idx].isDate = fieldMeta.dataType === 'Date' || fieldMeta.dataType === 'DateTime';
                 copy[idx].isUserField = fieldMeta.isUserField || false;
                 copy[idx].isLookup = fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference';
                 copy[idx].lookupObject = fieldMeta.referenceTo || fieldMeta.lookupObject;
@@ -3617,25 +3620,38 @@ export default class RI_AddAutomationModal extends LightningElement {
                     valForSoql = `'${valForSoql}'`;
                 }
             } else if (typeLabel === 'DateTime') {
-                // Handle DateTime values - could be static or dynamic
+                // Handle DateTime values - SOQL DateTime fields are NEVER quoted
                 if (valForSoql && this.isDateLiteral(valForSoql)) {
-                    // Dynamic date literal - keep as-is, do NOT quote
-                    // Apex will process it before SOQL execution
+                    // Date literal (TODAY, YESTERDAY, LAST_N_DAYS:n, etc.) - NO quotes
+                    // Apex will process dynamic expressions before SOQL execution
+                    valForSoql = valForSoql;
+                } else if (valForSoql && /^\d{4}-\d{2}-\d{2}$/.test(valForSoql)) {
+                    // Date-only value (YYYY-MM-DD) for a DateTime field - convert to DateTime format
+                    // Add midnight time in UTC
+                    valForSoql = `${valForSoql}T00:00:00Z`;
                 } else if (valForSoql && /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(valForSoql)) {
-                    // Static datetime - append seconds and Z, then quote
-                    valForSoql = `'${valForSoql}:00Z'`;
+                    // Exact datetime chosen - format as YYYY-MM-DDTHH:MM:SSZ WITHOUT quotes
+                    if (!valForSoql.includes(':00:')) {
+                        valForSoql = `${valForSoql}:00`;
+                    }
+                    if (!valForSoql.endsWith('Z')) {
+                        valForSoql = `${valForSoql}Z`;
+                    }
+                    // NO quotes - SOQL requires datetime without quotes
+                    valForSoql = valForSoql;
                 } else if (valForSoql) {
-                    // Other datetime format - quote it
-                    valForSoql = `'${valForSoql}'`;
+                    // Other datetime format - NO quotes
+                    valForSoql = valForSoql;
                 }
             } else if (typeLabel === 'Date') {
-                // Handle date values - could be YYYY-MM-DD or dynamic expressions
-                if (valForSoql && /\d{4}-\d{2}-\d{2}/.test(valForSoql)) {
-                    // Static date - keep unquoted (no need to reassign)
-                } else if (valForSoql && this.isDateLiteral(valForSoql)) {
-                    // Keep dynamic expressions as-is for runtime calculation
+                // Handle date values - SOQL Date fields are NEVER quoted
+                if (valForSoql && this.isDateLiteral(valForSoql)) {
+                    // Date literal (TODAY, YESTERDAY, LAST_N_DAYS:n, etc.) - NO quotes
                     // The Apex controller will handle the dynamic date calculation when the automation runs
-                    // No need to reassign valForSoql to itself
+                    valForSoql = valForSoql;
+                } else if (valForSoql && /\d{4}-\d{2}-\d{2}/.test(valForSoql)) {
+                    // Exact date chosen (YYYY-MM-DD) - NO quotes
+                    valForSoql = valForSoql;
                 }
             } else if (needsQuotes) {
                 valForSoql = `'${valForSoql}'`;
@@ -3646,6 +3662,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                 valForSoql = (boolValue === 'true' || boolValue === '1' || boolValue === 'yes') ? 'true' : 'false';
             }
             // Number fields don't need quotes
+
+            console.log(`Row ${i} - Final valForSoql: ${valForSoql}`);
+            console.log(`Row ${i} - Building part: ${row.field} ${op} ${valForSoql}`);
 
             parts.push(`${row.field} ${op} ${valForSoql}`);
             
@@ -3658,6 +3677,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             }
         }
         this.whereClause = parts.join(' ');
+        
+        console.log('=== syncConditionFromRows END ===');
+        console.log('Built whereClause:', this.whereClause);
+        console.log('=== END ===');
     }
 
     // Lifecycle methods
