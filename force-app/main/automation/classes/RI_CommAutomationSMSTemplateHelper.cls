@@ -138,10 +138,8 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
                 if (objectType == 'VRNA__Policy__c') {
                     VRNA__Policy__c policy = queryPolicyWithRelationships(recordIdObj);
                     Contact contact = queryPrimaryContact(policy.VRNA__Account__c);
-                    Account account = policy.getSObject('VRNA__Account__r') != null
-                        ? (Account) policy.getSObject('VRNA__Account__r')
-                        : null;
-                    body = RI_FieldMerger.mergeTemplate(body, contact, null, policy, account);
+                    // Don't extract standalone Account from Policy - all Account fields come through Policy relationship
+                    body = RI_FieldMerger.mergeTemplate(body, contact, null, policy, null);
                 } else if (objectType == 'Account') {
                     Account account = queryAccountWithFields(recordIdObj);
                     Contact contact = queryPrimaryContact(recordIdObj);

@@ -92,10 +92,18 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
      * @return Id The producer user ID if found, null otherwise
      */
     private static Id getPrimaryProducerRecipient(sObject targetRecord, String targetObject) {
+        if (targetRecord == null) {
+            Logger.warn('targetRecord is null in getPrimaryProducerRecipient');
+            return null;
+        }
+
         if (targetObject == 'VRNA__Policy__c' || targetObject == 'Account') {
             Id producerId = (Id) targetRecord.get('VRNA__Primary_Producer__c');
+            Logger.info('Primary Producer ID from record: ' + producerId);
             if (producerId != null) {
                 return producerId; // Return User ID
+            } else {
+                Logger.warn('VRNA__Primary_Producer__c is null on the record');
             }
         }
         return null;
@@ -154,6 +162,12 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
         Map<Id, User> accountManagerUserMap
     ) {
         try {
+            // Check for null orgWideEmailMap
+            if (orgWideEmailMap == null) {
+                Logger.warn('orgWideEmailMap is null, cannot set email sender');
+                return null;
+            }
+
             String senderType = emailAuto.Sender_Type__c;
             String targetObject = automation.Target_Object__c;
 
@@ -175,6 +189,8 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
                 }
             }
         } catch (Exception e) {
+            Logger.warn('Error setting email sender: ' + e.getMessage());
+            // Return null instead of trying to access potentially null orgWideEmailMap
             return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
         }
     }
@@ -195,7 +211,7 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
     ) {
         if (targetObject == 'VRNA__Policy__c') {
             Id producerId = (Id) targetRecord.get('VRNA__Primary_Producer__c');
-            if (producerId != null && producerUserMap.containsKey(producerId)) {
+            if (producerId != null && producerUserMap != null && producerUserMap.containsKey(producerId)) {
                 User producer = producerUserMap.get(producerId);
                 return orgWideEmailMap.get(producer.Email);
             }
@@ -219,7 +235,11 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
     ) {
         if (targetObject == 'VRNA__Policy__c') {
             Id accountManagerId = (Id) targetRecord.get('VRNA__Account_Manager__c');
-            if (accountManagerId != null && accountManagerUserMap.containsKey(accountManagerId)) {
+            if (
+                accountManagerId != null &&
+                accountManagerUserMap != null &&
+                accountManagerUserMap.containsKey(accountManagerId)
+            ) {
                 User accountManager = accountManagerUserMap.get(accountManagerId);
                 return orgWideEmailMap.get(accountManager.Email);
             }

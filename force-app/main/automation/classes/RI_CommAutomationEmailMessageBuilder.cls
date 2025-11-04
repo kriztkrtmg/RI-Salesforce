@@ -37,6 +37,7 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
             // Get recipient
             Id recipientId = getEmailRecipient(targetRecord, automation, accountContactsMap);
             if (recipientId == null) {
+                Logger.warn('No recipient found for email automation');
                 return null;
             }
 
@@ -57,7 +58,14 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
             }
 
             // Set org-wide email address
-            setOrgWideEmailAddress(emailMessage, orgWideEmailMap, automation);
+            setOrgWideEmailAddress(
+                emailMessage,
+                orgWideEmailMap,
+                automation,
+                targetRecord,
+                producerUserMap,
+                accountManagerUserMap
+            );
 
             // Only set target object ID if this is a new email (custom merge succeeded)
             emailMessage.setTargetObjectId(recipientId);
@@ -66,6 +74,8 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
             // Activities can only be saved when sending to Contact or Lead
             if (recipientId.getSObjectType() != User.sObjectType) {
                 emailMessage.setSaveAsActivity(true);
+            } else {
+                emailMessage.setSaveAsActivity(false);
             }
 
             return emailMessage;
@@ -172,6 +182,12 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
         Map<String, Object> bulkData,
         Communication_Automation__c automation
     ) {
+        // Check if bulkData is null
+        if (bulkData == null) {
+            Logger.warn('bulkData is null, cannot apply custom merge');
+            return emailMessage;
+        }
+
         // Get recipient records for custom merge
         Map<String, Object> recipientRecordsMap = (Map<String, Object>) bulkData.get('recipientRecordsMap');
 
@@ -230,7 +246,8 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
 
         if (targetRecord.getSObjectType() == VRNA__Policy__c.sObjectType) {
             policyRecord = (VRNA__Policy__c) targetRecord;
-            accountRecord = (Account) targetRecord.getSObject('VRNA__Account__r');
+            // Don't extract standalone Account from Policy - all Account fields come through Policy relationship
+            // e.g., {!VRNA__Policy__c.VRNA__Account__r.Name} instead of {!Account.Name}
         } else if (targetRecord.getSObjectType() == Account.sObjectType) {
             accountRecord = (Account) targetRecord;
         }
@@ -243,27 +260,38 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
      * @param email The email message
      * @param orgWideEmailMap Map of org-wide email addresses
      * @param automation The automation configuration
+     * @param targetRecord The target record (needed for sender selection)
+     * @param producerUserMap Map of producer users (needed for PrimaryProducer sender)
+     * @param accountManagerUserMap Map of account manager users (needed for AccountManager sender)
      */
     @SuppressWarnings('PMD.ExcessiveParameterList')
     private static void setOrgWideEmailAddress(
         Messaging.SingleEmailMessage email,
         Map<String, Id> orgWideEmailMap,
-        Communication_Automation__c automation
+        Communication_Automation__c automation,
+        sObject targetRecord,
+        Map<Id, User> producerUserMap,
+        Map<Id, User> accountManagerUserMap
     ) {
+        String senderType = automation.Email_Automations__r[0].Sender_Type__c;
+        Logger.info('Sender Type (Config): ' + senderType);
+
         // Use the existing helper method to set email sender
         Id orgWideEmailId = RI_CommAutomationEmailHelperUtils.setEmailSender(
             email,
             automation.Email_Automations__r[0],
-            null, // targetRecord not needed for this operation
+            targetRecord, // Now passing the actual target record
             automation,
             orgWideEmailMap,
-            null, // producerUserMap not needed for this operation
-            null // accountManagerUserMap not needed for this operation
+            producerUserMap, // Now passing the actual producer user map
+            accountManagerUserMap // Now passing the actual account manager user map
         );
 
         if (orgWideEmailId != null) {
             email.setOrgWideEmailAddressId(orgWideEmailId);
-            Logger.info('Set org-wide email address ID: ' + orgWideEmailId);
+            Logger.info('Org-Wide Email Address ID: ' + orgWideEmailId);
+        } else {
+            Logger.warn('No org-wide email address set for sender');
         }
     }
 }

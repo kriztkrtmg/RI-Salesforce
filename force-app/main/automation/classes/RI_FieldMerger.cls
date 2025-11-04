@@ -19,12 +19,12 @@ public class RI_FieldMerger {
 
         String mergedHtml = htmlTemplate;
 
-        // Process each object record
-        for (String objectName : objectRecords.keySet()) {
-            SObject record = objectRecords.get(objectName);
-            if (record != null) {
-                mergedHtml = RI_FieldMergerHelper.mergeSObjectFields(mergedHtml, objectName, record);
-            }
+        // Process System fields first (they don't depend on records)
+        mergedHtml = RI_FieldMergerHelper.mergeSystemFields(mergedHtml);
+
+        // Simple pattern-based merge: Find all {!ObjectName.FieldPath} and replace with values
+        if (objectRecords != null && !objectRecords.isEmpty()) {
+            mergedHtml = RI_FieldMergerHelper.mergeAllFields(mergedHtml, objectRecords);
         }
 
         return mergedHtml;
@@ -84,6 +84,8 @@ public class RI_FieldMerger {
             return decimalValue.setScale(2).toPlainString();
         } else if (fieldValue instanceof Double) {
             return String.valueOf(fieldValue);
+        } else if (fieldValue instanceof SObject) {
+            return '';
         } else {
             return String.valueOf(fieldValue);
         }

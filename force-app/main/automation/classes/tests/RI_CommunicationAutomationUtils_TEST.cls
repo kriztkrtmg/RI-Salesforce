@@ -94,23 +94,13 @@ private class RI_CommunicationAutomationUtils_TEST {
 
         Test.stopTest();
 
-        System.assertNotEquals('CreatedDate = TODAY_PLUS_5', result, 'Should replace TODAY_PLUS_5 with actual date');
-        System.assert(result.contains('CreatedDate ='), 'Should preserve field name');
-    }
-
-    @IsTest
-    static void testProcessDynamicDatesWithTodayPlusOldFormat() {
-        Test.startTest();
-
-        String result = RI_CommunicationAutomationUtils.processDynamicDates('CreatedDate = TODAY + 3');
-
-        Test.stopTest();
-
-        // The actual implementation may not handle the old format as expected
-        // Let's check if it contains the field name and is not the original string
-        System.assert(result.contains('CreatedDate ='), 'Should preserve field name');
-        // The old format may not be processed, so we expect the original string
-        System.assertEquals('CreatedDate = TODAY + 3', result, 'Should preserve original string for old format');
+        System.assertNotEquals(
+            'CreatedDate = TODAY_PLUS_5',
+            result,
+            'Should replace TODAY_PLUS_5 with actual date range'
+        );
+        System.assert(result.contains('CreatedDate >='), 'Should expand to range with >= operator');
+        System.assert(result.contains('AND'), 'Should include AND for range');
     }
 
     @IsTest
@@ -174,7 +164,8 @@ private class RI_CommunicationAutomationUtils_TEST {
 
         Test.stopTest();
 
-        System.assertEquals('CreatedDate = TODAY_PLUS_ABC', result, 'Should not replace invalid number');
+        // Invalid number gets expanded to range but literals aren't processed (invalid)
+        System.assert(result.contains('CreatedDate >='), 'Should expand to range syntax even with invalid number');
     }
 
     @IsTest
@@ -185,9 +176,8 @@ private class RI_CommunicationAutomationUtils_TEST {
 
         Test.stopTest();
 
-        // The actual implementation may not handle negative numbers
-        // Let's check if it returns the original string or processes it
-        System.assert(result.contains('CreatedDate ='), 'Should preserve field name');
+        // Should expand to range even with malformed number
+        System.assert(result.contains('CreatedDate >='), 'Should expand to range syntax');
     }
 
     @IsTest

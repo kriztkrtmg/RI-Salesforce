@@ -13,11 +13,11 @@ public with sharing class RI_CommAutomationDashboardHelper {
             if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
                 return new Map<String, Integer>();
             }
-            // Get all automations
+            // Get all automations (excluding Immediate which don't need scheduling)
             List<Communication_Automation__c> automations = [
-                SELECT Id, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, Next_Execution_Time__c
+                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, Next_Execution_Time__c
                 FROM Communication_Automation__c
-                WHERE Id != NULL AND Schedule_Frequency__c != 'Immediate'
+                WHERE Schedule_Frequency__c != 'Immediate'
             ];
 
             Map<String, Integer> summaryCounts = new Map<String, Integer>();
@@ -29,13 +29,16 @@ public with sharing class RI_CommAutomationDashboardHelper {
             Date today = Date.today();
             for (Communication_Automation__c automation : automations) {
                 if (automation.Is_Active__c == true) {
+                    activeCount++;
                     switch on automation.Schedule_Frequency__c {
                         when 'Daily' {
                             dailyCount++;
-                            break;
                         }
                     }
-                    if (automation.Next_Execution_Time__c.date() == today) {
+                    if (
+                        automation.Next_Execution_Time__c != null &&
+                        automation.Next_Execution_Time__c.date() == today
+                    ) {
                         todayCount++;
                     }
                 } else {
