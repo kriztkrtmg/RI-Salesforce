@@ -90,6 +90,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   @track existingSubmissionId = '';
   @track requiredInformation = '';
   @track agentResponse = '';
+  @track isStatusChecked = false; // Flag to prevent modal rendering until status is checked
+  @track shouldShowModal = false; // Start as false - only set to true after status check confirms it should show
+  @track showWarningMessage = false; // Flag to show warning message in modal instead of closing immediately
 
   get computedRecordId() {
     // The Quick Action injection, or fallback to URL param
@@ -140,20 +143,25 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   showErrorAndOmissionToggle = false;
 
 
-  async connectedCallback() {
-    await this.checkSubmissionStatus();
-    this.loadPolicy(this.computedRecordId);
-    this.loadExistingRiskLocations();
+  connectedCallback() {
+    // Check status immediately - don't await, process synchronously
+    // Close modal immediately if status is wrong to prevent flickering
+    this.checkSubmissionStatusImmediate();
   }
 
-  async checkSubmissionStatus() {
+  async checkSubmissionStatusImmediate() {
     const recordId = this.computedRecordId;
     
     if (!recordId) {
+      this.isStatusChecked = true;
+      this.shouldShowModal = true;
+      this.loadPolicy(this.computedRecordId);
+      this.loadExistingRiskLocations();
       return;
     }
 
     try {
+      // Check status immediately
       const result = await checkSubmissionStatus({ policyId: recordId });
       
       this.hasExistingSubmission = result.hasSubmission;
@@ -161,19 +169,40 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       this.existingSubmissionId = result.submissionId;
       
       if (this.hasExistingSubmission && this.submissionStatus === 'Needs Info') {
+        // Status is "Needs Info" - show resubmit modal
         this.isResubmitMode = true;
+        this.shouldShowModal = true;
+        this.isStatusChecked = true;
         await this.loadRequiredInformation();
+        this.loadPolicy(this.computedRecordId);
+        this.loadExistingRiskLocations();
       } else if (this.hasExistingSubmission) {
+        // Submission exists but status is NOT "Needs Info" - show warning message, then close
+        this.shouldShowModal = false;
+        this.showWarningMessage = true;
+        this.isStatusChecked = true;
+        // Show warning toast as well
         this.showToast('Warning', 'This policy is already submitted to underwriters. You can only resubmit when the underwriter requests additional information.', 'warning');
-        this.closeModal();
+        // Close modal after 5 seconds to give user time to read the message
+        setTimeout(() => {
+          this.closeModal();
+        }, 5000);
         return;
       } else {
+        // No submission exists - show initial submission modal
         this.isResubmitMode = false;
+        this.shouldShowModal = true;
+        this.isStatusChecked = true;
+        this.loadPolicy(this.computedRecordId);
+        this.loadExistingRiskLocations();
       }
     } catch (error) {
       console.error('Error checking submission status:', error);
       this.isResubmitMode = false;
-    } finally {
+      this.shouldShowModal = true;
+      this.isStatusChecked = true;
+      this.loadPolicy(this.computedRecordId);
+      this.loadExistingRiskLocations();
     }
   }
 

@@ -21,37 +21,27 @@ public with sharing class RI_SubmissionNotificationService {
                 LIMIT 1
             ];
 
-            if (notifTypes.isEmpty()) {
-                Logger.error('ERROR: CustomNotificationType not found: UnderwritingSubmissionUpdate');
-                Logger.saveLog();
-                return;
+            // Validate and create notification - throws exception if validation fails (all caught by catch block)
+            if (ownerId == null || notifTypes.isEmpty()) {
+                throw new IllegalArgumentException(
+                    ownerId == null
+                        ? 'OwnerId is null for Submission: ' + submissionId
+                        : 'CustomNotificationType not found: UnderwritingSubmissionUpdate'
+                );
             }
-
-            CustomNotificationType notifType = notifTypes[0];
-
-            // Validate ownerId before sending
-            if (ownerId == null) {
-                Logger.error('ERROR: OwnerId is null - cannot send notification for Submission: ' + submissionId);
-                Logger.saveLog();
-                return;
-            }
-
-            // Create and send the notification
             Messaging.CustomNotification notif = new Messaging.CustomNotification();
             notif.setTitle('Required Information Submitted');
             notif.setBody(
                 requestName +
                 '\n\nThe agent has submitted the requested information. Please review and proceed with the next steps.'
             );
-            notif.setNotificationTypeId(notifType.Id);
-            notif.setTargetId(submissionId); // Set the target record to open when notification is clicked
-
-            // Send to the owner
+            notif.setNotificationTypeId(notifTypes[0].Id);
+            notif.setTargetId(submissionId);
             notif.send(new Set<String>{ ownerId });
         } catch (Exception e) {
-            Logger.error('ERROR sending notification: ' + e.getMessage());
+            Logger.debug('ERROR sending notification: ' + e.getMessage());
+        } finally {
             Logger.saveLog();
         }
-        Logger.saveLog();
     }
 }
