@@ -66,6 +66,7 @@ public with sharing class RI_EmailTemplateCreationHelper {
      * @param emailContent The email content
      * @param emailSubject The email subject
      * @param folderId The folder ID
+     * @param useHeaderFooter Whether to use header/footer
      * @return EmailTemplate The created template record
      */
     @SuppressWarnings('PMD.ExcessiveParameterList')
@@ -75,13 +76,14 @@ public with sharing class RI_EmailTemplateCreationHelper {
         String templateDescription,
         String emailContent,
         String emailSubject,
-        Id folderId
+        Id folderId,
+        Boolean useHeaderFooter
     ) {
         return new EmailTemplate(
             Name = templateName.trim(),
             DeveloperName = developerName,
             Description = String.isBlank(templateDescription) ? null : templateDescription.trim(),
-            HtmlValue = RI_EmailTemplateBuilderController.mergeTemplate(emailContent, emailSubject),
+            HtmlValue = RI_EmailTemplateBuilderController.mergeTemplate(emailContent, emailSubject, useHeaderFooter),
             Body = emailContent,
             IsActive = true,
             TemplateType = 'custom',

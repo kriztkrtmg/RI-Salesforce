@@ -263,6 +263,16 @@ export default class RI_AutomationPreview extends LightningElement {
         // Email preview will be loaded by the setter when automation data is available
         // This ensures we don't load it twice
     }
+    
+    renderedCallback() {
+        // Render email preview if data is available and hasn't been rendered yet
+        if (this.previewEmailContent) {
+            const previewContainer = this.template.querySelector('.email-body');
+            if (previewContainer && !previewContainer.hasChildNodes()) {
+                previewContainer.innerHTML = this.previewEmailContent;
+            }
+        }
+    }
 
     async loadEmailPreview() {
         
@@ -297,6 +307,9 @@ export default class RI_AutomationPreview extends LightningElement {
             this.previewSenderName = result.senderName || '';
             this.previewSenderEmail = result.senderEmail || '';
             this.previewSenderType = result.senderType || '';
+            
+            // Render HTML directly in preview container
+            this.renderEmailPreview(result.body);
         } catch (error) {
             console.error('Error loading email preview:', error);
             
@@ -310,6 +323,14 @@ export default class RI_AutomationPreview extends LightningElement {
             }
         } finally {
             this.isLoading = false;
+        }
+    }
+
+    // Render email preview HTML directly
+    renderEmailPreview(htmlContent) {
+        const previewContainer = this.template.querySelector('.email-body');
+        if (previewContainer && htmlContent) {
+            previewContainer.innerHTML = htmlContent;
         }
     }
 

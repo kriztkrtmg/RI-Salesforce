@@ -137,6 +137,24 @@
                 <booleanValue>false</booleanValue>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Lookup_Source__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Policy_Follow_Up_Date__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>followUpDate</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Policy_Follow_Up_Reason__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Account Review Follow-Up</stringValue>
+            </value>
+        </assignmentItems>
         <connector>
             <targetReference>Is_prior_policy_canceled</targetReference>
         </connector>
@@ -310,6 +328,26 @@
     </decisions>
     <description>Asset Lookup for renewal shell</description>
     <environments>Default</environments>
+    <formulas>
+        <name>followUpDate</name>
+        <dataType>Date</dataType>
+        <expression>IF(
+    ISBLANK({!$Record.VRNA__Effective_Date__c}),
+    null,
+    IF(
+        OR(
+            ISPICKVAL({!$Record.VRNA__Department__c},&apos;Commercial&apos;),
+            ISPICKVAL({!$Record.VRNA__Department__c},&apos;Trucking&apos;)
+        ),
+        {!$Record.VRNA__Effective_Date__c} - 90,
+        IF(
+            ISPICKVAL({!$Record.VRNA__Policy_Type__c},&apos;Homeowners&apos;),
+            {!$Record.VRNA__Effective_Date__c} - 45,
+            {!$Record.VRNA__Effective_Date__c} - 30
+        )
+    )   
+)</expression>
+    </formulas>
     <interviewLabel>Policy - General Updates on the renewal policy shell {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - General Updates on the renewal policy shell</label>
     <processMetadataValues>

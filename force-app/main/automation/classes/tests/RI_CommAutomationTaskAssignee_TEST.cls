@@ -14,80 +14,58 @@ private class RI_CommAutomationTaskAssignee_TEST {
         // Create test users
         Profile producerProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
 
-        User producerUser = new User(
-            ProfileId = producerProfile.Id,
-            LastName = 'Producer',
-            Email = 'producer@example.com',
-            Username = 'producer@example.com' + System.currentTimeMillis(),
-            CompanyName = 'Test Company',
-            Title = 'Producer',
-            Alias = 'prod',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US'
-        );
+        User producerUser = RI_TestUtility.createUser('Producer', 'Producer', producerProfile.Id, false);
+        producerUser.Email = 'producer@example.com';
+        producerUser.Username = 'producer@example.com' + System.currentTimeMillis();
+        producerUser.CompanyName = 'Test Company';
+        producerUser.Title = 'Producer';
+        producerUser.Alias = 'prod';
         insert producerUser;
 
-        User accountManagerUser = new User(
-            ProfileId = producerProfile.Id,
-            LastName = 'AccountManager',
-            Email = 'am@example.com',
-            Username = 'am@example.com' + System.currentTimeMillis(),
-            CompanyName = 'Test Company',
-            Title = 'Account Manager',
-            Alias = 'am',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US',
-            VRNA__Account_Manager__c = true
+        User accountManagerUser = RI_TestUtility.createUser(
+            'AccountManager',
+            'AccountManager',
+            producerProfile.Id,
+            false
         );
+        accountManagerUser.Email = 'am@example.com';
+        accountManagerUser.Username = 'am@example.com' + System.currentTimeMillis();
+        accountManagerUser.CompanyName = 'Test Company';
+        accountManagerUser.Title = 'Account Manager';
+        accountManagerUser.Alias = 'am';
+        accountManagerUser.VRNA__Account_Manager__c = true;
         insert accountManagerUser;
 
-        User csrUser = new User(
-            ProfileId = producerProfile.Id,
-            LastName = 'CSR',
-            Email = 'csr@example.com',
-            Username = 'csr@example.com' + System.currentTimeMillis(),
-            CompanyName = 'Test Company',
-            Title = 'CSR',
-            Alias = 'csr',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US'
-        );
+        User csrUser = RI_TestUtility.createUser('CSR', 'CSR', producerProfile.Id, false);
+        csrUser.Email = 'csr@example.com';
+        csrUser.Username = 'csr@example.com' + System.currentTimeMillis();
+        csrUser.CompanyName = 'Test Company';
+        csrUser.Title = 'CSR';
+        csrUser.Alias = 'csr';
         insert csrUser;
 
         // Create test account with producer and account manager
-        Account testAccount = new Account(
-            Name = 'Test Account',
-            Automated_Insured_Communication__c = true,
-            VRNA__Primary_Producer__c = producerUser.Id,
-            CL_Account_Manager__c = accountManagerUser.Id,
-            OwnerId = UserInfo.getUserId()
-        );
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        testAccount.Automated_Insured_Communication__c = true;
+        testAccount.VRNA__Primary_Producer__c = producerUser.Id;
+        testAccount.CL_Account_Manager__c = accountManagerUser.Id;
+        testAccount.OwnerId = UserInfo.getUserId();
         insert testAccount;
 
         // Create test contact
-        Contact testContact = new Contact(
-            AccountId = testAccount.Id,
-            FirstName = 'Test',
-            LastName = 'Contact',
-            Email = 'test@example.com'
-        );
+        Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
+        testContact.FirstName = 'Test';
+        testContact.LastName = 'Contact';
+        testContact.Email = 'test@example.com';
         insert testContact;
 
         // Create test policy with account manager and CSR
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-            Name = 'Test Policy',
-            VRNA__Account__c = testAccount.Id,
-            VRNA__Primary_Producer__c = producerUser.Id,
-            VRNA__Account_Manager__c = accountManagerUser.Id,
-            Customer_Service_Representative__c = csrUser.Id,
-            OwnerId = UserInfo.getUserId()
-        );
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Quote', false);
+        testPolicy.Name = 'Test Policy';
+        testPolicy.VRNA__Primary_Producer__c = producerUser.Id;
+        testPolicy.VRNA__Account_Manager__c = accountManagerUser.Id;
+        testPolicy.Customer_Service_Representative__c = csrUser.Id;
+        testPolicy.OwnerId = UserInfo.getUserId();
         insert testPolicy;
     }
 

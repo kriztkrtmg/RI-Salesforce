@@ -11,13 +11,12 @@ private class RI_CommAutomationOptionsController_TEST {
         // Create test user
         User testUser = RI_TestUtility.createAdminUser();
         System.runAs(testUser) {
-            // Create SMS templates first (if Folder__c field exists)
-            SMS_Template__c onboardingTemplate = new SMS_Template__c(
-                Name = 'Test Onboarding SMS',
-                Body__c = 'Hi {!VRNA__Policy__c.VRNA__Account__r.Name}, your policy {!VRNA__Policy__c.VRNA__Policy_Number__c} is active. Account Type: {!Account.Type}',
-                IsActive__c = true,
-                Category__c = 'Notification'
+            // Create SMS templates first using RI_TestUtility (if Folder__c field exists)
+            SMS_Template__c onboardingTemplate = RI_TestUtility.createSMSTemplate(
+                'Test Onboarding SMS',
+                'Hi {!VRNA__Policy__c.VRNA__Account__r.Name}, your policy {!VRNA__Policy__c.VRNA__Policy_Number__c} is active. Account Type: {!Account.Type}'
             );
+            onboardingTemplate.Category__c = 'Notification';
 
             // Set Folder__c if it exists
             if (Schema.sObjectType.SMS_Template__c.fields.getMap().containsKey('Folder__c')) {
@@ -25,12 +24,11 @@ private class RI_CommAutomationOptionsController_TEST {
             }
             insert onboardingTemplate;
 
-            SMS_Template__c renewalTemplate = new SMS_Template__c(
-                Name = 'Test Renewal SMS',
-                Body__c = 'Your policy renewal is coming up. Contact: {!Contact.FirstName}',
-                IsActive__c = true,
-                Category__c = 'Reminder'
+            SMS_Template__c renewalTemplate = RI_TestUtility.createSMSTemplate(
+                'Test Renewal SMS',
+                'Your policy renewal is coming up. Contact: {!Contact.FirstName}'
             );
+            renewalTemplate.Category__c = 'Reminder';
 
             // Set Folder__c if it exists
             if (Schema.sObjectType.SMS_Template__c.fields.getMap().containsKey('Folder__c')) {
@@ -46,14 +44,12 @@ private class RI_CommAutomationOptionsController_TEST {
             VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
             insert testPolicy;
 
-            // Create test contact
-            Contact testContact = new Contact(
-                FirstName = 'John',
-                LastName = 'Doe',
-                AccountId = testAccount.Id,
-                Email = 'john.doe@test.com',
-                MobilePhone = '555-1234'
-            );
+            // Create test contact using RI_TestUtility
+            Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
+            testContact.FirstName = 'John';
+            testContact.LastName = 'Doe';
+            testContact.Email = 'john.doe@test.com';
+            testContact.MobilePhone = '555-1234';
             insert testContact;
         }
     }

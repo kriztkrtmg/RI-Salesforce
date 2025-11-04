@@ -28,19 +28,22 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api enableTask = false;
     @api communicationTypesError = '';
     @api targetObject;
+    @api lifecycleStage = '';
     
     // Email configuration
     _emailTemplateId = '';
+    _previousEmailTemplateId = '';
     @api 
     get emailTemplateId() {
         return this._emailTemplateId;
     }
     set emailTemplateId(value) {
+        const previousValue = this._emailTemplateId;
         this._emailTemplateId = value;
-        // Load preview when template is set externally (edit/clone mode)
-        // recordId is optional for preview
-        if (value && !this._emailTemplateInitialized) {
-            this._emailTemplateInitialized = true;
+        
+        // Load preview when template changes
+        if (value && value !== previousValue) {
+            console.log('Email template ID changed from', previousValue, 'to', value, '- loading preview');
             this.loadEmailPreview(value);
         }
     }
@@ -59,11 +62,12 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         return this._smsTemplate;
     }
     set smsTemplate(value) {
+        const previousValue = this._smsTemplate;
         this._smsTemplate = value;
-        // Load preview when template is set externally (edit/clone mode)
-        // recordId is optional for preview
-        if (value && !this._smsTemplateInitialized) {
-            this._smsTemplateInitialized = true;
+        
+        // Load preview when template changes
+        if (value && value !== previousValue) {
+            console.log('SMS template ID changed from', previousValue, 'to', value, '- loading preview');
             this.loadSmsPreview(value);
         }
     }
@@ -94,10 +98,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     // Preview data
     @track emailPreviewData = null;
     @track smsPreviewData = null;
-    
-    // Track if initial preview has been loaded
-    _emailTemplateInitialized = false;
-    _smsTemplateInitialized = false;
     
     // Options for comboboxes
     @api emailTemplateOptions = [];
@@ -207,25 +207,18 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             this.isExpanded = true;
         }
         
-        // Use setTimeout to ensure all @api properties are set before checking
-        setTimeout(() => {
-            console.log('After timeout - emailTemplateId:', this._emailTemplateId, 'smsTemplate:', this._smsTemplate, 'recordId:', this._recordId);
-            console.log('Flags - emailInit:', this._emailTemplateInitialized, 'smsInit:', this._smsTemplateInitialized);
-            
-            // Load email preview if template exists and not yet loaded (recordId is optional)
-            if (this._emailTemplateId && !this._emailTemplateInitialized) {
-                console.log('Loading email preview from connectedCallback');
-                this._emailTemplateInitialized = true;
-                this.loadEmailPreview(this._emailTemplateId);
+        // Preview loading is now handled by property setters
+        console.log('connectedCallback completed - emailTemplateId:', this._emailTemplateId, 'smsTemplate:', this._smsTemplate, 'recordId:', this._recordId);
+    }
+    
+    renderedCallback() {
+        // Render email preview if data is available and hasn't been rendered yet
+        if (this.emailPreviewData && this.emailPreviewData.body) {
+            const previewContainer = this.template.querySelector('.preview-body');
+            if (previewContainer && !previewContainer.hasChildNodes()) {
+                previewContainer.innerHTML = this.emailPreviewData.body;
             }
-            
-            // Load SMS preview if template exists and not yet loaded (recordId is optional)
-            if (this._smsTemplate && !this._smsTemplateInitialized) {
-                console.log('Loading SMS preview from connectedCallback');
-                this._smsTemplateInitialized = true;
-                this.loadSmsPreview(this._smsTemplate);
-            }
-        }, 100);
+        }
     }
     
     handleToggle() {
@@ -307,9 +300,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             detail: { value: event.detail.value }
         }));
         
-        // Mark as initialized to prevent duplicate loading from setter
-        this._emailTemplateInitialized = true;
-        
         // Automatically load preview when template changes
         if (event.detail.value) {
             this.loadEmailPreview(event.detail.value);
@@ -318,25 +308,33 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         }
     }
     
-    async loadEmailPreview(templateId) {
+    async loadEmailPreview(templateId, recipientTypeOverride = null, senderTypeOverride = null) {
         console.log('loadEmailPreview called with templateId:', templateId, 'recordId:', this._recordId);
+        
+        // Use override values if provided, otherwise use current property values
+        const recipientType = recipientTypeOverride || this.emailRecipientType || 'Primary Contact';
+        const senderType = senderTypeOverride || this.emailSenderType || 'DoNotReply';
+        
         this.isPreviewLoading = true;
         try {
             const preview = await getEmailTemplatePreview({ 
                 templateId: templateId,
                 recordId: this._recordId || null, // Pass null if recordId is undefined
-                recipientType: this.emailRecipientType || 'Primary Contact',
-                senderType: this.emailSenderType || 'DoNotReply'
+                recipientType: recipientType,
+                senderType: senderType
             });
             
             console.log('Email preview loaded successfully:', preview);
             
             this.emailPreviewData = {
-                sender: this.emailSenderType || 'DoNotReply',
-                recipient: this.emailRecipientType || 'Primary Contact',
+                sender: senderType,
+                recipient: recipientType,
                 subject: preview.subject,
                 body: preview.body
             };
+            
+            // Render HTML directly in preview container
+            this.renderEmailPreview(preview.body);
         } catch (error) {
             console.error('Error loading email template preview:', error);
             this.emailPreviewData = null;
@@ -346,15 +344,31 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     }
     
     handleEmailSenderTypeChange(event) {
+        const newSenderType = event.detail.value;
+        
         this.dispatchEvent(new CustomEvent('emailsendertypechange', {
-            detail: { value: event.detail.value }
+            detail: { value: newSenderType }
         }));
+        
+        // Reload preview when sender type changes, passing the new value directly
+        if (this._emailTemplateId) {
+            console.log('Sender type changed to:', newSenderType, '- reloading preview');
+            this.loadEmailPreview(this._emailTemplateId, null, newSenderType);
+        }
     }
     
     handleEmailRecipientTypeChange(event) {
+        const newRecipientType = event.detail.value;
+        
         this.dispatchEvent(new CustomEvent('emailrecipienttypechange', {
-            detail: { value: event.detail.value }
+            detail: { value: newRecipientType }
         }));
+        
+        // Reload preview when recipient type changes, passing the new value directly
+        if (this._emailTemplateId) {
+            console.log('Recipient type changed to:', newRecipientType, '- reloading preview');
+            this.loadEmailPreview(this._emailTemplateId, newRecipientType, null);
+        }
     }
     
     handleEmailContactFieldChange(event) {
@@ -368,9 +382,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             detail: { value: event.detail.value }
         }));
         
-        // Mark as initialized to prevent duplicate loading from setter
-        this._smsTemplateInitialized = true;
-        
         // Automatically load preview when template changes
         if (event.detail.value) {
             this.loadSmsPreview(event.detail.value);
@@ -379,8 +390,12 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         }
     }
     
-    async loadSmsPreview(templateId) {
+    async loadSmsPreview(templateId, recipientTypeOverride = null) {
         console.log('loadSmsPreview called with templateId:', templateId, 'recordId:', this._recordId);
+        
+        // Use override value if provided, otherwise use current property value
+        const recipientType = recipientTypeOverride || this.smsRecipientType || 'Contact Mobile';
+        
         this.isSmsPreviewLoading = true;
         try {
             const preview = await getSMSTemplatePreview({ 
@@ -395,7 +410,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             
             this.smsPreviewData = {
                 templateName: selectedTemplate ? selectedTemplate.label : 'SMS Template',
-                recipient: this.smsRecipientType || 'Contact Mobile',
+                recipient: recipientType,
                 body: preview // preview is the string itself, not an object
             };
         } catch (error) {
@@ -407,9 +422,17 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     }
     
     handleSMSRecipientTypeChange(event) {
+        const newRecipientType = event.detail.value;
+        
         this.dispatchEvent(new CustomEvent('smsrecipienttypechange', {
-            detail: { value: event.detail.value }
+            detail: { value: newRecipientType }
         }));
+        
+        // Update preview recipient type when it changes
+        if (this._smsTemplate) {
+            console.log('SMS recipient type changed to:', newRecipientType, '- updating preview');
+            this.loadSmsPreview(this._smsTemplate, newRecipientType);
+        }
     }
 
 
@@ -532,6 +555,23 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api
     clearSmsPreviewLoading() {
         this.isSmsPreviewLoading = false;
+    }
+    
+    // Render email preview HTML directly
+    renderEmailPreview(htmlContent) {
+        const previewContainer = this.template.querySelector('.preview-body');
+        if (previewContainer && htmlContent) {
+            previewContainer.innerHTML = htmlContent;
+        }
+    }
+    
+    // Computed properties for button states
+    get isCreateEmailTemplateDisabled() {
+        return !this.lifecycleStage || this.lifecycleStage === '';
+    }
+    
+    get isCreateSmsTemplateDisabled() {
+        return !this.lifecycleStage || this.lifecycleStage === '';
     }
     
     handleCreateTemplate() {

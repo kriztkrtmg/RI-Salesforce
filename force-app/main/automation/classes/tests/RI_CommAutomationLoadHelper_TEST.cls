@@ -18,26 +18,20 @@ private class RI_CommAutomationLoadHelper_TEST {
             VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
             insert testPolicy;
 
-            // Create test automation with all configurations
-            Communication_Automation__c testAutomation = new Communication_Automation__c();
-            testAutomation.Name = 'Test Load Automation';
-            testAutomation.Target_Object__c = 'VRNA__Policy__c';
-            testAutomation.Lifecycle_Stage__c = 'Onboarding';
-            testAutomation.Schedule_Frequency__c = 'Daily';
-            testAutomation.Execution_Time__c = DateTime.now().addDays(1);
-            testAutomation.Is_Active__c = true;
+            // Create test automation with all configurations using RI_TestUtility
+            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+                'Test Load Automation',
+                'VRNA__Policy__c'
+            );
             testAutomation.Description__c = 'Test automation for loading';
             testAutomation.Where_Clause__c = 'Id = \'' + testPolicy.Id + '\'';
             testAutomation.Is_Reschedule__c = true;
             testAutomation.Reschedule_Reason__c = 'Test reschedule';
             insert testAutomation;
 
-            // Create email automation configuration
-            Email_Automation__c emailAuto = new Email_Automation__c();
-            emailAuto.Communication_Automation__c = testAutomation.Id;
+            // Create email automation configuration using RI_TestUtility
+            Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
             emailAuto.Email_Template__c = 'test-template-id';
-            emailAuto.Sender_Type__c = 'DoNotReply';
-            emailAuto.Recipient_Type__c = 'Primary Contact';
             emailAuto.Contact_Field__c = 'Primary_Contact__c';
             insert emailAuto;
 
@@ -45,14 +39,9 @@ private class RI_CommAutomationLoadHelper_TEST {
             // SMS automation requires SMS_Template__c which we can't create in tests
             // Skipping SMS automation creation for now
 
-            // Create task automation configuration
-            Task_Automation__c taskAuto = new Task_Automation__c();
-            taskAuto.Communication_Automation__c = testAutomation.Id;
-            taskAuto.Task_Subject__c = 'Test Task';
-            taskAuto.Task_Description__c = 'Test task description';
-            taskAuto.Task_Type__c = 'Call';
+            // Create task automation configuration using RI_TestUtility
+            Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(testAutomation.Id);
             taskAuto.Task_Priority__c = 'High';
-            taskAuto.Assignee_Type__c = 'Primary Producer';
             insert taskAuto;
         }
     }

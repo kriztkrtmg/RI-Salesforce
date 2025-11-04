@@ -36,6 +36,7 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     @track templateDescription = '';
     @track emailSubject = '';
     @track emailContent = '';
+    @track useRenegadeHeaderFooter = false;
     @track connected = false;
     @track mergeFields = [];
     @track isLoading = false;
@@ -49,6 +50,10 @@ export default class RiEmailTemplateBuilder extends LightningElement {
     // AI Composer state
     @track showAIComposer = false;
     @track aiImproveMode = false;
+    
+    // HTML Import Modal state
+    @track showHtmlImportModal = false;
+    @track htmlImportValue = '';
     
     // Rich text editor state
     @track editorState = {
@@ -157,6 +162,12 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         this.templateDescription = event.target.value;
     }
 
+    handleUseRenegadeHeaderFooterChange(event) {
+        this.useRenegadeHeaderFooter = event.target.checked;
+        // Update preview when checkbox changes
+        this.updatePreview();
+    }
+
     handleEmailSubjectChange(event) {
         this.emailSubject = event.target.value;
         // Clear validation error when user starts typing
@@ -218,7 +229,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
             emailSubject: this.emailSubject || '',
             recipientType: this.recipientType || 'Contact',
             targetObjectType: this.targetObjectType || 'VRNA__Policy__c',
-            lifecycleStage: this.lifecycleStage || ''
+            lifecycleStage: this.lifecycleStage || '',
+            useHeaderFooter: this.useRenegadeHeaderFooter
         })
         .then(result => {
             try {
@@ -373,6 +385,12 @@ export default class RiEmailTemplateBuilder extends LightningElement {
             editor.innerHTML = '';
         }
         
+        // Clear the preview
+        const previewContainer = this.template.querySelector('.preview-content');
+        if (previewContainer) {
+            previewContainer.innerHTML = '';
+        }
+        
         // Clear any validation errors
         this.clearValidationErrors();
         
@@ -412,6 +430,54 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         
         this.handleCloseAIComposer();
         this.showToast('Success', 'AI content applied to template', 'success');
+    }
+
+    // HTML Import Modal handlers
+    handleOpenHtmlImport() {
+        this.htmlImportValue = '';
+        this.showHtmlImportModal = true;
+    }
+
+    handleCloseHtmlImport() {
+        this.showHtmlImportModal = false;
+        this.htmlImportValue = '';
+    }
+
+    handleHtmlImportChange(event) {
+        this.htmlImportValue = event.target.value;
+    }
+
+    handleImportHtml() {
+        if (!this.htmlImportValue || this.htmlImportValue.trim() === '') {
+            this.showToast('Warning', 'Please paste HTML content to import', 'warning');
+            return;
+        }
+
+        try {
+            // Check if this is a complete HTML document (has <html>, <head>, <body> tags)
+            const isCompleteHtmlDoc = this.htmlImportValue.toLowerCase().includes('<html') && 
+                                      this.htmlImportValue.toLowerCase().includes('<body');
+            
+            if (isCompleteHtmlDoc) {
+                // Automatically uncheck the checkbox since this HTML already has its own structure
+                this.useRenegadeHeaderFooter = false;
+                this.showToast('Info', 'Detected complete HTML document - "Use Renegade Header/Footer" has been unchecked', 'info');
+            }
+            
+            // Set the HTML content in the rich text editor
+            const editor = this.template.querySelector('.rich-text-editor');
+            if (editor) {
+                editor.innerHTML = this.htmlImportValue;
+                this.emailContent = this.htmlImportValue;
+                this.updateEditorState();
+            }
+            
+            this.handleCloseHtmlImport();
+            this.showToast('Success', 'HTML imported successfully into the editor', 'success');
+        } catch (error) {
+            console.error('Error importing HTML:', error);
+            this.showToast('Error', 'Failed to import HTML: ' + error.message, 'error');
+        }
     }
 
     get currentEmailDraft() {
@@ -958,10 +1024,11 @@ export default class RiEmailTemplateBuilder extends LightningElement {
             // Get the processed email content (with merge field syntax)
             const processedContent = this.getProcessedEmailContent();
             
-            // Use the mergeTemplate method to get the final HTML
+            // Use the mergeTemplate method to get the final HTML with optional wrapper
             mergeTemplate({ 
                 body: processedContent, 
-                subject: this.emailSubject || 'Email Subject' 
+                subject: this.emailSubject || 'Email Subject',
+                useHeaderFooter: this.useRenegadeHeaderFooter
             })
             .then(result => {
                 previewContainer.innerHTML = result;
@@ -982,7 +1049,8 @@ export default class RiEmailTemplateBuilder extends LightningElement {
             // Use the mergeTemplate method to get the final HTML
             const result = await mergeTemplate({ 
                 body: processedContent, 
-                subject: this.emailSubject || 'Email Subject' 
+                subject: this.emailSubject || 'Email Subject',
+                useHeaderFooter: this.useRenegadeHeaderFooter
             });
             return result;
         } catch (error) {

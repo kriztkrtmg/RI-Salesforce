@@ -25,6 +25,8 @@ import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController
 
 // Import field references
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
+import TARGET_OBJECT_FIELD from '@salesforce/schema/Communication_Automation__c.Target_Object__c';
+import SCHEDULE_FREQUENCY_FIELD from '@salesforce/schema/Communication_Automation__c.Schedule_Frequency__c';
 import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';
 import RECIPIENT_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Recipient_Type__c';
 import SMS_RECIPIENT_TYPE_FIELD from '@salesforce/schema/SMS_Automation__c.Recipient_Type__c';
@@ -205,6 +207,12 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Wire services for picklist values
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: LIFECYCLE_STAGE_FIELD })
     lifecycleStagePicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: TARGET_OBJECT_FIELD })
+    targetObjectPicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: SCHEDULE_FREQUENCY_FIELD })
+    scheduleFrequencyPicklistValues;
 
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: SENDER_TYPE_FIELD })
     senderTypePicklistValues;
@@ -626,10 +634,8 @@ export default class RI_AddAutomationModal extends LightningElement {
                             // For IN clauses, value is already parsed as comma-separated
                             const userIds = value.split(',').map(v => v.trim());
                             selectedUsers = userIds.map(id => ({ id: id, name: `User ${id.substring(0, 8)}...` }));
-                            // Fetch actual user names asynchronously
-                            userIds.forEach((userId) => {
-                                this.fetchUserNameForCondition(userId, conditions.length);
-                            });
+                            // Note: Actual user names will be fetched after all rows are created
+                            // See the setTimeout block after this.conditionRows is set
                         } else {
                             selectedUsers = [];
                         }
@@ -639,10 +645,8 @@ export default class RI_AddAutomationModal extends LightningElement {
                             // For IN clauses, value is already parsed as comma-separated
                             const recordIds = value.split(',').map(v => v.trim());
                             selectedLookupRecords = recordIds.map(id => ({ id: id, name: `Record ${id.substring(0, 8)}...` }));
-                            // Fetch actual record names asynchronously
-                            recordIds.forEach((recordId) => {
-                                this.fetchLookupRecordNameForCondition(recordId, conditions.length);
-                            });
+                            // Note: Actual record names will be fetched after all rows are created
+                            // See the setTimeout block after this.conditionRows is set
                         } else {
                             selectedLookupRecords = [];
                         }
@@ -709,6 +713,23 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         if (conditions.length > 0) {
             this.conditionRows = conditions;
+            
+            // After setting condition rows, fetch lookup record names
+            // This ensures the rows exist before we try to update them
+            setTimeout(() => {
+                this.conditionRows.forEach((row, rowIndex) => {
+                    if (row.isLookup && row.selectedLookupRecords && row.selectedLookupRecords.length > 0) {
+                        row.selectedLookupRecords.forEach(record => {
+                            this.fetchLookupRecordNameForCondition(record.id, rowIndex);
+                        });
+                    }
+                    if (row.isUserField && row.selectedUsers && row.selectedUsers.length > 0) {
+                        row.selectedUsers.forEach(user => {
+                            this.fetchUserNameForCondition(user.id, rowIndex);
+                        });
+                    }
+                });
+            }, 200);
         } else {
             // Fallback to default
             this.conditionRows = [
@@ -737,16 +758,24 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Options for picklists
     get targetObjectOptions() {
-        return [
-            { label: 'Policy', value: 'VRNA__Policy__c' },
-            { label: 'Account', value: 'Account' }
-        ];
+        const options = [];
+        
+        if (this.targetObjectPicklistValues && this.targetObjectPicklistValues.data) {
+            this.targetObjectPicklistValues.data.values.forEach(option => {
+                options.push({
+                    label: option.label,
+                    value: option.value
+                });
+            });
+        }
+        
+        return options;
     }
 
     get lifecycleStageOptions() {
         const options = [];
         
-        if (this.lifecycleStagePicklistValues.data) {
+        if (this.lifecycleStagePicklistValues && this.lifecycleStagePicklistValues.data) {
             this.lifecycleStagePicklistValues.data.values.forEach(option => {
                 options.push({
                     label: option.label,
@@ -759,10 +788,18 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     get scheduleFrequencyOptions() {
-        return [
-            { label: 'Daily', value: 'Daily' },
-            { label: 'Once', value: 'Once' }
-        ];
+        const options = [];
+        
+        if (this.scheduleFrequencyPicklistValues && this.scheduleFrequencyPicklistValues.data) {
+            this.scheduleFrequencyPicklistValues.data.values.forEach(option => {
+                options.push({
+                    label: option.label,
+                    value: option.value
+                });
+            });
+        }
+        
+        return options;
     }
 
     get emailSenderTypeOptions() {
@@ -1297,10 +1334,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
-
-
-
-
     // Computed class for validation message color
     get conditionValidationClass() {
         if (!this.conditionValidationMessage) {
@@ -1455,6 +1488,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         // Optionally select the newly created template
         if (event.detail && event.detail.templateId) {
             this.emailTemplateId = event.detail.templateId;
+            // Clear validation error when template is auto-selected
+            this.emailTemplateError = '';
         }
     }
 
@@ -1470,7 +1505,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     handleSMSRecipientTypeChange(event) {
         this.smsRecipientType = event.detail.value;
     }
-
 
     handleSMSCustomMessageChange(event) {
         this.smsCustomMessage = event.detail.value;
@@ -2484,6 +2518,8 @@ export default class RI_AddAutomationModal extends LightningElement {
             
             // Select the newly created template
             this.smsTemplate = event.detail.templateId;
+            // Clear validation error when template is auto-selected
+            this.smsTemplateError = '';
         }
     }
 
@@ -2931,8 +2967,19 @@ export default class RI_AddAutomationModal extends LightningElement {
             copy[idx].dynamicDays = days;
             
             // Automatically apply the value when a valid number is entered
-            if (days && !isNaN(days) && parseInt(days) > 0 && parseInt(days) <= 3650) {
-                copy[idx].value = `TODAY_PLUS_${parseInt(days)}`;
+            if (days && !isNaN(days)) {
+                const daysInt = parseInt(days);
+                // Handle both positive and negative values within range
+                if (daysInt >= -3650 && daysInt <= 3650 && daysInt !== 0) {
+                    if (daysInt > 0) {
+                        copy[idx].value = `TODAY_PLUS_${daysInt}`;
+                    } else {
+                        // For negative values, use TODAY_MINUS_ with the absolute value
+                        copy[idx].value = `TODAY_MINUS_${Math.abs(daysInt)}`;
+                    }
+                } else if (daysInt === 0) {
+                    copy[idx].value = 'TODAY';
+                }
             } else if (!days) {
                 // Clear the value if no days entered
                 copy[idx].value = 'TODAY';
@@ -3296,7 +3343,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Get operator options based on field type
     getOperatorOptionsForField(fieldType, isMultiSelect) {
         // For lookup fields, always include = and != regardless of multi-select
-        if (fieldType === 'Lookup') {
+        if (fieldType === 'Lookup' || fieldType === 'Reference') {
             return [
                 { label: '=', value: '=' },
                 { label: '!=', value: '!=' },
@@ -3341,6 +3388,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                     { label: '<=', value: '<=' }
                 ];
             case 'Lookup':
+            case 'Reference':
             case 'Picklist':
             case 'Record Type':
                 return [
@@ -3423,8 +3471,10 @@ export default class RI_AddAutomationModal extends LightningElement {
         // Check for exact matches
         if (dateLiterals.includes(value)) return true;
         
-        // Check for N_DAYS_AGO:n, N_WEEKS_AGO:n, etc. (only "AGO" patterns are valid)
+        // Check for dynamic date patterns
         const patterns = [
+            /^TODAY_PLUS_\d+$/,       // TODAY_PLUS_5
+            /^TODAY_MINUS_\d+$/,      // TODAY_MINUS_5
             /^N_DAYS_AGO:\d+$/,
             /^N_WEEKS_AGO:\d+$/,
             /^N_MONTHS_AGO:\d+$/,
@@ -3457,10 +3507,14 @@ export default class RI_AddAutomationModal extends LightningElement {
                 if (op === 'IN' || op === 'NOT IN') {
                     if (rawVal && rawVal.trim() !== '') {
                         // For RecordTypeId, the value should be comma-separated quoted values
-                        if (rawVal.includes(',')) {
-                            valForSoql = `(${rawVal})`;
+                        // Strip any existing quotes first to avoid double-quoting
+                        const cleanedVal = rawVal.replace(/['"]/g, '');
+                        if (cleanedVal.includes(',')) {
+                            // Split by comma, trim each value, quote each, and rejoin
+                            const quotedValues = cleanedVal.split(',').map(v => `'${v.trim()}'`).join(',');
+                            valForSoql = `(${quotedValues})`;
                         } else {
-                            valForSoql = `('${rawVal}')`;
+                            valForSoql = `('${cleanedVal.trim()}')`;
                         }
                     } else {
                         // Empty selection
@@ -3472,7 +3526,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                     }
                 } else if (op === '=' || op === '!=') {
                     // For single value operators, always quote RecordTypeId
-                    valForSoql = `'${rawVal}'`;
+                    // Strip any existing quotes first to avoid double-quoting
+                    const cleanedVal = rawVal.replace(/['"]/g, '');
+                    valForSoql = `'${cleanedVal}'`;
                 }
             } else if (row.isUserField) {
                 if (op === 'IN' || op === 'NOT IN') {
@@ -3535,11 +3591,14 @@ export default class RI_AddAutomationModal extends LightningElement {
             } else if ((typeLabel === 'Lookup' || typeLabel === 'Picklist' || typeLabel === 'Record Type') && (op === 'IN' || op === 'NOT IN')) {
                 if (rawVal && rawVal.trim() !== '') {
                     // For lookup/picklist fields, the value should be comma-separated quoted values
-                    // If it's not already formatted as a list, treat it as a single value
-                    if (rawVal.includes(',')) {
-                        valForSoql = `(${rawVal})`;
+                    // Strip any existing quotes first to avoid double-quoting
+                    const cleanedVal = rawVal.replace(/['"]/g, '');
+                    if (cleanedVal.includes(',')) {
+                        // Split by comma, trim each value, quote each, and rejoin
+                        const quotedValues = cleanedVal.split(',').map(v => `'${v.trim()}'`).join(',');
+                        valForSoql = `(${quotedValues})`;
                     } else {
-                        valForSoql = `('${rawVal}')`;
+                        valForSoql = `('${cleanedVal.trim()}')`;
                     }
                 } else {
                     // Empty selection - for IN, this means no records match
@@ -3558,11 +3617,17 @@ export default class RI_AddAutomationModal extends LightningElement {
                     valForSoql = `'${valForSoql}'`;
                 }
             } else if (typeLabel === 'DateTime') {
-                // Expect input as YYYY-MM-DDTHH:mm; append seconds and Z
-                if (valForSoql && /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(valForSoql)) {
-                    valForSoql = `${valForSoql}:00Z`;
+                // Handle DateTime values - could be static or dynamic
+                if (valForSoql && this.isDateLiteral(valForSoql)) {
+                    // Dynamic date literal - keep as-is, do NOT quote
+                    // Apex will process it before SOQL execution
+                } else if (valForSoql && /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(valForSoql)) {
+                    // Static datetime - append seconds and Z, then quote
+                    valForSoql = `'${valForSoql}:00Z'`;
+                } else if (valForSoql) {
+                    // Other datetime format - quote it
+                    valForSoql = `'${valForSoql}'`;
                 }
-                valForSoql = `'${valForSoql}'`;
             } else if (typeLabel === 'Date') {
                 // Handle date values - could be YYYY-MM-DD or dynamic expressions
                 if (valForSoql && /\d{4}-\d{2}-\d{2}/.test(valForSoql)) {

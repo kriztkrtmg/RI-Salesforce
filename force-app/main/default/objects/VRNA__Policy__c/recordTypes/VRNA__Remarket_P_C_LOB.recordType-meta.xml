@@ -1005,6 +1005,25 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Policy_Follow_Up_Reason__c</picklist>
+        <values>
+            <fullName>Account Review Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Payment Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposal Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quote Follow-Up</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Policy_Term__c</picklist>
         <values>
             <fullName>12</fullName>

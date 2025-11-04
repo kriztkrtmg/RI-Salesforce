@@ -15,18 +15,15 @@ private class RI_CommAutomationSchedulerUtils_TEST {
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
         insert testPolicy;
 
-        // Create test automation
+        // Create test automation using RI_TestUtility
         DateTime executionTime = DateTime.now().addDays(1);
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = executionTime,
-            Next_Execution_Time__c = executionTime,
-            Is_Active__c = true
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Execution_Time__c = executionTime;
+        testAutomation.Next_Execution_Time__c = executionTime;
         insert testAutomation;
     }
 

@@ -17,28 +17,23 @@ private class RI_CommAutoEmailMsgBuilder_TEST {
     static void setupTestData() {
         // ONLY create EmailTemplates in setup (setup objects - can't mix with non-setup objects)
 
-        // Create standard template
-        EmailTemplate standardTemplate = new EmailTemplate(
-            Name = 'Test Standard Template',
-            DeveloperName = 'Test_Standard_Template_' + System.currentTimeMillis(),
-            Subject = 'Test Subject',
-            HtmlValue = '<html>Test body content</html>',
-            Body = 'Test body',
-            TemplateType = 'text',
-            FolderId = UserInfo.getUserId()
+        // Create standard template using RI_TestUtility
+        EmailTemplate standardTemplate = RI_TestUtility.createEmailTemplate(
+            'Test Standard Template',
+            'Test Subject',
+            '<html>Test body content</html>'
         );
+        standardTemplate.TemplateType = 'text';
+        standardTemplate.Body = 'Test body';
         insert standardTemplate;
 
-        // Create custom template for custom merge testing (RED LINE 52-53)
-        EmailTemplate customTemplate = new EmailTemplate(
-            Name = 'Test Custom Template',
-            DeveloperName = 'Test_Custom_Template_' + System.currentTimeMillis(),
-            Subject = 'Custom Subject {!VRNA__Policy__c.Name}',
-            HtmlValue = '<html>Hello {!Contact.Name}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}</html>',
-            Body = 'Custom body',
-            TemplateType = 'custom',
-            FolderId = UserInfo.getUserId()
+        // Create custom template for custom merge testing using RI_TestUtility
+        EmailTemplate customTemplate = RI_TestUtility.createEmailTemplate(
+            'Test Custom Template',
+            'Custom Subject {!VRNA__Policy__c.Name}',
+            '<html>Hello {!Contact.Name}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}</html>'
         );
+        customTemplate.Body = 'Custom body';
         insert customTemplate;
     }
 
@@ -46,52 +41,38 @@ private class RI_CommAutoEmailMsgBuilder_TEST {
      * @description Helper to create test automation data (non-setup objects)
      */
     private static Map<String, SObject> createTestAutomationData() {
-        // Create test account
-        Account testAccount = new Account(Name = 'Test Account', Automated_Insured_Communication__c = true);
+        // Create test account using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        testAccount.Automated_Insured_Communication__c = true;
         insert testAccount;
 
-        // Create test contact for recipient
-        Contact testContact = new Contact(
-            FirstName = 'Test',
-            LastName = 'Contact',
-            AccountId = testAccount.Id,
-            Email = 'testcontact@example.com'
-        );
+        // Create test contact for recipient using RI_TestUtility
+        Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
+        testContact.Email = 'testcontact@example.com';
         insert testContact;
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-            Name = 'Test Policy',
-            VRNA__Account__c = testAccount.Id,
-            VRNA__Policy_Number__c = 'POL-001',
-            VRNA__Effective_Date__c = Date.today(),
-            Primary_Contact__c = testContact.Id,
-            OwnerId = UserInfo.getUserId()
-        );
+        // Create test policy using RI_TestUtility
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
+        testPolicy.Name = 'Test Policy';
+        testPolicy.VRNA__Policy_Number__c = 'POL-001';
+        testPolicy.VRNA__Effective_Date__c = Date.today();
+        testPolicy.Primary_Contact__c = testContact.Id;
+        testPolicy.OwnerId = UserInfo.getUserId();
         insert testPolicy;
 
-        // Create test automation
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Email Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Email Automation',
+            'VRNA__Policy__c'
         );
         insert testAutomation;
 
         // Get template ID
         EmailTemplate emailTemplate = [SELECT Id FROM EmailTemplate WHERE Name = 'Test Standard Template' LIMIT 1];
 
-        // Create email automation with template ID
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Email_Template__c = emailTemplate.Id,
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact',
-            Contact_Field__c = 'Primary_Contact__c'
-        );
+        // Create email automation with template ID using RI_TestUtility
+        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, emailTemplate.Id);
+        emailAuto.Contact_Field__c = 'Primary_Contact__c';
         insert emailAuto;
 
         Map<String, SObject> result = new Map<String, SObject>();
@@ -104,14 +85,10 @@ private class RI_CommAutoEmailMsgBuilder_TEST {
 
     @IsTest
     static void testPrepareEmailMessageWithInvalidAutomation() {
-        // Create automation without email automations
-        Communication_Automation__c emptyAutomation = new Communication_Automation__c(
-            Name = 'Empty Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create automation without email automations using RI_TestUtility
+        Communication_Automation__c emptyAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Empty Automation',
+            'VRNA__Policy__c'
         );
         insert emptyAutomation;
 
@@ -167,24 +144,15 @@ private class RI_CommAutoEmailMsgBuilder_TEST {
         );
         insert testPolicy;
 
-        // Create automation
-        Communication_Automation__c automation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create automation using RI_TestUtility
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
         insert automation;
 
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = automation.Id,
-            Email_Template__c = null,
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact',
-            Contact_Field__c = 'Primary_Contact__c'
-        );
+        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(automation.Id, null);
+        emailAuto.Contact_Field__c = 'Primary_Contact__c';
         insert emailAuto;
 
         // Query automation with Target_Object__c for recipient resolution
@@ -255,24 +223,15 @@ private class RI_CommAutoEmailMsgBuilder_TEST {
         );
         insert testPolicy;
 
-        // Create automation
-        Communication_Automation__c automation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create automation using RI_TestUtility
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
         insert automation;
 
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = automation.Id,
-            Email_Template__c = customTemplate.Id,
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact',
-            Contact_Field__c = 'Primary_Contact__c'
-        );
+        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(automation.Id, customTemplate.Id);
+        emailAuto.Contact_Field__c = 'Primary_Contact__c';
         insert emailAuto;
 
         // Query automation with Target_Object__c for recipient resolution
@@ -364,23 +323,14 @@ private class RI_CommAutoEmailMsgBuilder_TEST {
 
     @IsTest
     static void testPrepareEmailMessageWithException() {
-        // Create automation
-        Communication_Automation__c automation = new Communication_Automation__c(
-            Name = 'Exception Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create automation using RI_TestUtility
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Exception Test Automation',
+            'VRNA__Policy__c'
         );
         insert automation;
 
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = automation.Id,
-            Email_Template__c = null,
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact'
-        );
+        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(automation.Id, null);
         insert emailAuto;
 
         // Query automation

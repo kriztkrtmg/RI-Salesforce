@@ -269,7 +269,7 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.executionTime = automation.Execution_Time__c;
         data.isActive = automation.Is_Active__c;
         data.isCompleted = automation.Last_Execution_Time__c != null;
-        data.appliesTo = objectType;
+        data.appliesTo = getObjectTypeLabel(objectType);
         data.formattedExecutionDate = RI_OnboardingSequenceUtils.formatExecutionDate(automation.Execution_Time__c);
         data.statusClass = RI_OnboardingSequenceUtils.getStatusClass(automation);
         data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
@@ -322,5 +322,20 @@ public with sharing class RI_OnboardingSequenceHelper {
         }
 
         return data;
+    }
+
+    /**
+     * @description Converts object API name to user-friendly label
+     * @param objectApiName The object API name (e.g., VRNA__Policy__c, Account)
+     * @return String The user-friendly label (e.g., Policy, Account)
+     */
+    private static String getObjectTypeLabel(String objectApiName) {
+        if (objectApiName == 'VRNA__Policy__c') {
+            return 'Policy';
+        } else if (objectApiName == 'Account') {
+            return 'Account';
+        }
+        // Fallback: return the API name if not recognized
+        return objectApiName;
     }
 }

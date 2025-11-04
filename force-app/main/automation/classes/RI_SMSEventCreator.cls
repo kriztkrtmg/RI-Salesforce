@@ -59,15 +59,16 @@ public with sharing class RI_SMSEventCreator {
             return null;
         }
 
-        return createSMSEvent(whatId);
+        // Get the SMS message body from the wrapper
+        String messageBody = wrapper.smsDetail != null
+            ? wrapper.smsDetail.message
+            : 'SMS sent via automation to (' + wrapper.smsDetail.toNumber + ')';
+        String subject = wrapper.smsDetail != null
+            ? 'SMS Sent via Automation to (' + wrapper.smsDetail.toNumber + ')'
+            : 'SMS Sent via Automation';
+        return createSMSEvent(whatId, messageBody, subject);
     }
-
-    /**
-     * @description Creates an Event record to track SMS communication history
-     * @param whatId The ID of the target record (Account, Policy, etc.)
-     * @return Event The created Event record, or null if creation failed
-     */
-    private static Event createSMSEvent(Id whatId) {
+    private static Event createSMSEvent(Id whatId, String messageBody, String subject) {
         if (!Schema.sObjectType.Event.isCreateable() || !Schema.sObjectType.Event.isAccessible()) {
             Logger.warn('User does not have access to create Event records');
             return null;
@@ -76,10 +77,10 @@ public with sharing class RI_SMSEventCreator {
         // Create new Event record
         Event event = new Event();
         event.WhatId = whatId;
-        event.Subject = 'SMS Sent via Automation';
+        event.Subject = subject;
         event.StartDateTime = System.now();
         event.EndDateTime = System.now();
-        event.Description = 'SMS sent via automation';
+        event.Description = messageBody;
         event.Type = 'SMS';
 
         // Link to policy if the target record is a policy

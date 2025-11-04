@@ -12,41 +12,28 @@ private class RI_CommAutomationEmailTemplate_TEST {
         String lifecycleStage = 'Prospective';
         Id folderId = RI_EmailTemplateFolderUtility.getFolderByLifecycleStage(lifecycleStage);
 
-        templates.add(
-            new EmailTemplate(
-                Name = 'Zebra Template',
-                DeveloperName = 'Zebra_Template',
-                Subject = 'Zebra Subject',
-                Body = 'Zebra Body',
-                TemplateType = 'text',
-                IsActive = true,
-                FolderId = folderId
-            )
+        EmailTemplate zebraTemplate = RI_TestUtility.createEmailTemplate(
+            'Zebra Template',
+            'Zebra Subject',
+            'Zebra Body'
         );
+        zebraTemplate.FolderId = folderId;
+        zebraTemplate.TemplateType = 'text';
+        templates.add(zebraTemplate);
 
-        templates.add(
-            new EmailTemplate(
-                Name = 'Alpha Template',
-                DeveloperName = 'Alpha_Template',
-                Subject = 'Alpha Subject',
-                Body = 'Alpha Body',
-                TemplateType = 'text',
-                IsActive = true,
-                FolderId = folderId
-            )
+        EmailTemplate alphaTemplate = RI_TestUtility.createEmailTemplate(
+            'Alpha Template',
+            'Alpha Subject',
+            'Alpha Body'
         );
+        alphaTemplate.FolderId = folderId;
+        alphaTemplate.TemplateType = 'text';
+        templates.add(alphaTemplate);
 
-        templates.add(
-            new EmailTemplate(
-                Name = 'Beta Template',
-                DeveloperName = 'Beta_Template',
-                Subject = 'Beta Subject',
-                Body = 'Beta Body',
-                TemplateType = 'text',
-                IsActive = true,
-                FolderId = folderId
-            )
-        );
+        EmailTemplate betaTemplate = RI_TestUtility.createEmailTemplate('Beta Template', 'Beta Subject', 'Beta Body');
+        betaTemplate.FolderId = folderId;
+        betaTemplate.TemplateType = 'text';
+        templates.add(betaTemplate);
 
         insert templates;
 
@@ -91,16 +78,14 @@ private class RI_CommAutomationEmailTemplate_TEST {
         Id folderId = RI_EmailTemplateFolderUtility.getFolderByLifecycleStage(lifecycleStage);
 
         if (folderId != null) {
-            // Create a template in an existing folder
-            EmailTemplate testTemplate = new EmailTemplate(
-                Name = 'Test Template',
-                DeveloperName = 'Test_Template',
-                Subject = 'Test Subject',
-                Body = 'Test Body',
-                TemplateType = 'text',
-                IsActive = true,
-                FolderId = folderId
+            // Create a template in an existing folder using RI_TestUtility
+            EmailTemplate testTemplate = RI_TestUtility.createEmailTemplate(
+                'Test Template',
+                'Test Subject',
+                'Test Body'
             );
+            testTemplate.FolderId = folderId;
+            testTemplate.TemplateType = 'text';
             insert testTemplate;
 
             Test.startTest();

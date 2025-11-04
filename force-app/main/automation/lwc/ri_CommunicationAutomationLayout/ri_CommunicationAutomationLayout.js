@@ -560,6 +560,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 return;
             }
             // Add computed properties
+            const fullDescription = automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c;
             const enrichedAutomation = {
                 ...automation,
                 channels: this.extractChannels(automation),
@@ -570,7 +571,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
                 recordCount: '-',
                 recordCountLoaded: false,
-                displayDescription: automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c
+                displayDescription: this.truncateDescription(fullDescription),
+                fullDescription: fullDescription
             };
 
             // Check if automation already exists (edit case)
@@ -680,17 +682,21 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.allAutomations = Array.isArray(automations) ? automations : [];
             
             // Add computed properties to each automation
-            this.allAutomations = this.allAutomations.map(automation => ({
-                ...automation,
-                channels: this.extractChannels(automation),
-                targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
-                formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
-                formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
-                formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
-                formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
-                recordCount: this.getRecordCountForAutomation(),
-                displayDescription: automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c
-            }));
+            this.allAutomations = this.allAutomations.map(automation => {
+                const fullDescription = automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c;
+                return {
+                    ...automation,
+                    channels: this.extractChannels(automation),
+                    targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
+                    formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
+                    formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
+                    formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
+                    formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
+                    recordCount: this.getRecordCountForAutomation(),
+                    displayDescription: this.truncateDescription(fullDescription),
+                    fullDescription: fullDescription
+                };
+            });
             
             this.filterAutomations();
             await this.loadRecordCounts();
@@ -970,5 +976,16 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     handleClosePreview() {
         this.showPreviewModal = false;
         this.selectedAutomation = null;
+    }
+
+    // Truncate description to 50 characters
+    truncateDescription(description) {
+        if (!description) {
+            return '';
+        }
+        if (description.length > 50) {
+            return description.substring(0, 50) + '...';
+        }
+        return description;
     }
 }

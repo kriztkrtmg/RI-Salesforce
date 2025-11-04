@@ -121,7 +121,8 @@ public class RI_EmailTemplateBuilderController_TEST {
             templateData.emailSubject,
             templateData.recipientType,
             templateData.targetObjectType,
-            null
+            null,
+            false
         );
 
         Test.stopTest();
@@ -147,7 +148,7 @@ public class RI_EmailTemplateBuilderController_TEST {
 
         // Test null template name
         try {
-            RI_EmailTemplateBuilderController.createEmailTemplate(null, null, null, null, null, null, null);
+            RI_EmailTemplateBuilderController.createEmailTemplate(null, null, null, null, null, null, null, false);
             Assert.fail('Should have thrown exception for null template name');
         } catch (Exception e) {
             Assert.isTrue(
@@ -169,7 +170,8 @@ public class RI_EmailTemplateBuilderController_TEST {
                 templateData.emailSubject,
                 templateData.recipientType,
                 templateData.targetObjectType,
-                null
+                null,
+                false
             );
             Assert.fail('Should have thrown exception for missing template name');
         } catch (Exception e) {
@@ -192,16 +194,14 @@ public class RI_EmailTemplateBuilderController_TEST {
             LIMIT 1
         ];
 
-        // Create first template
-        EmailTemplate existingTemplate = new EmailTemplate(
-            Name = 'Duplicate Test',
-            DeveloperName = 'Duplicate_Test',
-            Body = '<p>Existing template</p>',
-            IsActive = true,
-            TemplateType = 'text',
-            Subject = 'Test Subject',
-            FolderId = automationFolders[0].Id
+        // Create first template using RI_TestUtility
+        EmailTemplate existingTemplate = RI_TestUtility.createEmailTemplate(
+            'Duplicate Test',
+            'Test Subject',
+            '<p>Existing template</p>'
         );
+        existingTemplate.TemplateType = 'text';
+        existingTemplate.FolderId = automationFolders[0].Id;
         insert existingTemplate;
 
         Test.startTest();
@@ -221,7 +221,8 @@ public class RI_EmailTemplateBuilderController_TEST {
                 templateData.emailSubject,
                 templateData.recipientType,
                 templateData.targetObjectType,
-                null
+                null,
+                false
             );
             Assert.fail('Should have thrown exception for duplicate name');
         } catch (Exception e) {
@@ -246,7 +247,8 @@ public class RI_EmailTemplateBuilderController_TEST {
             'Test Subject',
             'User',
             'Policy',
-            'Prospective'
+            'Prospective',
+            false
         );
 
         Test.stopTest();

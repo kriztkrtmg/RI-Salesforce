@@ -21,8 +21,20 @@ public with sharing class RI_CommAutomationBatchProcessor {
         // Process records and collect automation items
         BatchProcessingResult result = processRecordsWithAutomation(scope, automation, bulkData);
 
-        // Execute bulk operations
-        executeBulkOperations(result.emailMessages, result.tasksToInsert, result.smsDetailWrappers);
+        // Create a map of target records for logging
+        Map<String, sObject> targetRecordsMap = new Map<String, sObject>();
+        for (sObject record : scope) {
+            targetRecordsMap.put((String) record.get('Id'), record);
+        }
+
+        // Execute bulk operations with logging
+        executeBulkOperations(
+            result.emailMessages,
+            result.tasksToInsert,
+            result.smsDetailWrappers,
+            automation,
+            targetRecordsMap
+        );
 
         // Mark records as successfully processed
         successfullyProcessedRecordIds.addAll(result.processedRecordIds);
@@ -75,40 +87,65 @@ public with sharing class RI_CommAutomationBatchProcessor {
      * @param emailMessages List of email messages to send
      * @param tasksToInsert List of tasks to insert
      * @param smsDetailWrappers List of SMS detail wrappers to send
+     * @param automation The automation configuration for logging
+     * @param targetRecordsMap Map of target record IDs to records for logging
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private static void executeBulkOperations(
         List<Messaging.SingleEmailMessage> emailMessages,
         List<Task> tasksToInsert,
-        List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers
+        List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers,
+        Communication_Automation__c automation,
+        Map<String, sObject> targetRecordsMap
     ) {
         // Send all emails in bulk
         if (!emailMessages.isEmpty()) {
-            sendBulkEmails(emailMessages);
+            sendBulkEmails(emailMessages, automation, targetRecordsMap);
         }
 
         // Insert all tasks in bulk
         if (!tasksToInsert.isEmpty()) {
-            insertBulkTasks(tasksToInsert);
+            insertBulkTasks(tasksToInsert, automation);
         }
 
         // Send all SMS messages in bulk
         if (!smsDetailWrappers.isEmpty()) {
-            sendBulkSMSMessages(smsDetailWrappers);
+            sendBulkSMSMessages(smsDetailWrappers, automation);
         }
     }
 
     /**
      * @description Sends bulk emails
      * @param emailMessages List of email messages to send
+     * @param automation The automation configuration for logging
+     * @param targetRecordsMap Map of target record IDs to records for logging
      */
-    private static void sendBulkEmails(List<Messaging.SingleEmailMessage> emailMessages) {
+    private static void sendBulkEmails(
+        List<Messaging.SingleEmailMessage> emailMessages,
+        Communication_Automation__c automation,
+        Map<String, sObject> targetRecordsMap
+    ) {
         try {
             Logger.info('Sending ' + emailMessages.size() + ' emails in bulk');
-            Boolean emailSuccess = RI_CommAutomationEmailHelper.sendBulkEmails(emailMessages);
-            if (emailSuccess) {
+            Messaging.SendEmailResult[] emailResults = RI_CommAutomationEmailProcessor.sendBulkEmailsWithResults(
+                emailMessages
+            );
+
+            // Log email results to RI_Log__c
+            RI_CommAutomationLoggingHelper.logEmailResults(emailResults, automation, targetRecordsMap);
+
+            // Check for failures
+            Boolean anyFailed = false;
+            for (Messaging.SendEmailResult emailResult : emailResults) {
+                if (!emailResult.isSuccess()) {
+                    anyFailed = true;
+                }
+            }
+
+            if (!anyFailed) {
                 Logger.info('Successfully sent ' + emailMessages.size() + ' emails in bulk');
             } else {
-                Logger.error('Failed to send bulk emails');
+                Logger.error('Some emails failed to send');
             }
         } catch (Exception e) {
             Logger.error('Exception sending bulk emails: ' + e.getMessage(), e);
@@ -118,15 +155,28 @@ public with sharing class RI_CommAutomationBatchProcessor {
     /**
      * @description Inserts bulk tasks
      * @param tasksToInsert List of tasks to insert
+     * @param automation The automation configuration for logging
      */
-    private static void insertBulkTasks(List<Task> tasksToInsert) {
+    private static void insertBulkTasks(List<Task> tasksToInsert, Communication_Automation__c automation) {
         try {
             Logger.info('Inserting ' + tasksToInsert.size() + ' tasks in bulk');
-            Boolean taskSuccess = RI_CommAutomationTaskHelper.insertBulkTasks(tasksToInsert);
-            if (taskSuccess) {
+            Database.SaveResult[] taskResults = RI_CommAutomationTaskHelper.insertBulkTasksWithResults(tasksToInsert);
+
+            // Log task results to RI_Log__c
+            RI_CommAutomationLoggingHelper.logTaskResults(tasksToInsert, taskResults, automation);
+
+            // Check for failures
+            Boolean anyFailed = false;
+            for (Database.SaveResult taskResult : taskResults) {
+                if (!taskResult.isSuccess()) {
+                    anyFailed = true;
+                }
+            }
+
+            if (!anyFailed) {
                 Logger.info('Successfully inserted ' + tasksToInsert.size() + ' tasks in bulk');
             } else {
-                Logger.error('Failed to insert bulk tasks');
+                Logger.error('Some tasks failed to insert');
             }
         } catch (Exception e) {
             Logger.error('Exception inserting bulk tasks: ' + e.getMessage(), e);
@@ -136,16 +186,25 @@ public with sharing class RI_CommAutomationBatchProcessor {
     /**
      * @description Sends bulk SMS messages using Twilio service
      * @param smsDetailWrappers List of SMS detail wrappers to send
+     * @param automation The automation configuration for logging
      */
-    private static void sendBulkSMSMessages(List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers) {
+    private static void sendBulkSMSMessages(
+        List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers,
+        Communication_Automation__c automation
+    ) {
         try {
             Logger.info('Sending ' + smsDetailWrappers.size() + ' SMS messages in bulk');
 
             // Use the SMS helper to send bulk SMS messages with Event creation
             Integer smsSent = RI_CommAutomationSMSHelper.sendBulkSMSMessages(smsDetailWrappers);
 
+            // Log SMS results to RI_Log__c
+            RI_CommAutomationLoggingHelper.logSMSResults(smsDetailWrappers, automation, smsSent);
+
             if (smsSent > 0) {
                 Logger.info('Successfully sent ' + smsSent + ' SMS messages in bulk');
+            } else {
+                Logger.error('Failed to send SMS messages');
             }
         } catch (Exception e) {
             Logger.error('Exception sending bulk SMS messages: ' + e.getMessage(), e);
