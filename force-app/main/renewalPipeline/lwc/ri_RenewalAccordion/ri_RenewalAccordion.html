@@ -1,15 +1,5 @@
 <template>
     <div class="accordion-container">
-
-        <template if:true={loading}>
-            <div class="slds-spinner_container">
-                <lightning-spinner
-                    alternative-text="Loading Table"
-                    size="small"
-                ></lightning-spinner>
-            </div>
-        </template>
-
         <!-- Due Today Container -->
         <div class="due-container">
             <div class="due-container-header">
@@ -43,8 +33,10 @@
                 <template if:true={openDueTodayTable}>
                     <c-ri-_renewal-pipeline-table
                         policies={dueToday}
+                        loading={loading}
                         table-selector="dueToday"
                         onrowselected={handleDueTodayRowSelection}
+                        onrefreshdata={handleRefreshData}
                         is-quick-filters-collapsed=false>
                     </c-ri-_renewal-pipeline-table>
                     <div class="slds-p-around_medium slds-align_absolute-center">
@@ -73,7 +65,19 @@
                     <div class="due-container-header-count">{totalOverDueCount}</div>
                 </div>
                 <div class="due-container-header-right">
-                    Header Right PlaceHolder
+                    <template if:true={overDue}>
+                        <div class="bulk-action-container">
+                            <div class="bulk-action-info">
+                                {selectedOverDueRowsLength} selected
+                            </div>
+                            <lightning-button
+                                label="Actions"
+                                disabled = {isOverDueActionButtonDisabled}
+                                variant="brand"
+                                onclick={handleOpenOverDueBulkActionModal}>
+                            </lightning-button>
+                        </div>
+                    </template>
                     <lightning-button-icon
                         icon-name={toggleOverDueIconClass}
                         alternative-text="toggle"
@@ -86,17 +90,24 @@
                 <template if:true={openOverDueTable}>
                     <c-ri-_renewal-pipeline-table
                         policies={overDue}
+                        loading={loading}
                         table-selector="overDue"
+                        onrowselected={handleOverDueRowSelection}
+                        onrefreshdata={handleRefreshData}
                         is-quick-filters-collapsed=false>
                     </c-ri-_renewal-pipeline-table>
                     <div class="slds-p-around_medium slds-align_absolute-center">
                         <lightning-button
                             label="Previous"
-                            class="slds-m-right_small">
+                            class="slds-m-right_small"
+                            onclick={handleOverDuePreviousPage}
+                            disabled={isOverDuePreviousPageDisabled}>
                         </lightning-button>
                         <span>Page {overDuePageNumber} of {totalOverDuePages}</span>
                         <lightning-button
                             label="Next"
+                            onclick={handleOverDueNextPage}
+                            disabled={isOverDueNextPageDisabled}
                             class="slds-m-left_small">
                         </lightning-button>
                     </div>
@@ -111,7 +122,19 @@
                     <div class="due-container-header-count">{totalFutureDueCount}</div>
                 </div>
                 <div class="due-container-header-right">
-                    Header Right PlaceHolder
+                    <template if:true={futureDue}>
+                        <div class="bulk-action-container">
+                            <div class="bulk-action-info">
+                                {selectedFutureDueRowsLength} selected
+                            </div>
+                            <lightning-button
+                                label="Actions"
+                                disabled = {isFutureDueActionButtonDisabled}
+                                variant="brand"
+                                onclick={handleOpenFutureDueBulkActionModal}>
+                            </lightning-button>
+                        </div>
+                    </template>
                     <lightning-button-icon
                         icon-name={toggleFutureDueIconClass}
                         alternative-text="toggle"
@@ -124,17 +147,24 @@
                 <template if:true={openFutureDueTable}>
                     <c-ri-_renewal-pipeline-table
                         policies={futureDue}
+                        loading={loading}
                         table-selector="futureDue"
+                        onrowselected={handleFutureDueRowSelection}
+                        onrefreshdata={handleRefreshData}
                         is-quick-filters-collapsed=false>
                     </c-ri-_renewal-pipeline-table>
                     <div class="slds-p-around_medium slds-align_absolute-center">
                         <lightning-button
                             label="Previous"
-                            class="slds-m-right_small">
+                            class="slds-m-right_small"
+                            onclick={handleFutureDuePreviousPage}
+                            disabled={isFutureDuePreviousPageDisabled}>
                         </lightning-button>
                         <span>Page {futureDuePageNumber} of {totalFutureDuePages}</span>
                         <lightning-button
                             label="Next"
+                            onclick={handleFutureDueNextPage}
+                            disabled={isFutureDueNextPageDisabled}
                             class="slds-m-left_small">
                         </lightning-button>
                     </div>
@@ -145,6 +175,16 @@
         <!-- Bulk Action Modal -->
         <c-sliding-modal is-open={modals.dueTodayBulkAction} onclosemodal={handleCloseBulkActionModal}>
             <c-ri-_-renewal-pipeline-bulk-actions onsendportallink={handleSendDueTodayPortalLink}>
+            </c-ri-_-renewal-pipeline-bulk-actions>
+        </c-sliding-modal>
+
+        <c-sliding-modal is-open={modals.overDueBulkAction} onclosemodal={handleCloseBulkActionModal}>
+            <c-ri-_-renewal-pipeline-bulk-actions onsendportallink={handleSendOverDuePortalLink}>
+            </c-ri-_-renewal-pipeline-bulk-actions>
+        </c-sliding-modal>
+
+        <c-sliding-modal is-open={modals.futureDueBulkAction} onclosemodal={handleCloseBulkActionModal}>
+            <c-ri-_-renewal-pipeline-bulk-actions onsendportallink={handleSendFutureDuePortalLink}>
             </c-ri-_-renewal-pipeline-bulk-actions>
         </c-sliding-modal>
 

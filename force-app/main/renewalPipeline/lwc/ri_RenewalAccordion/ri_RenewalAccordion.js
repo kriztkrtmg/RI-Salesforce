@@ -2,32 +2,38 @@ import { api, LightningElement, track } from 'lwc';
 import sendPortalLinks from '@salesforce/apex/RI_RenewalPipelineExtractor.sendPortalLinks';
 
 export default class Ri_RenewalAccordion extends LightningElement {
-    
-    @api futureDue;
-    @api overDue;
-    @api totalFutureDueCount;
-    @api totalOverDueCount;
-    @api loading;
-    @api pageSize;
-    @track modals = { dueTodayBulkAction: false, overDueBulkAction: false, futureDueBulkAction: false };
-    @track showBulkResultModal = false;
 
-    openFutureDue = false;
-    openOverDue = false;
-    futureDuePageNumber = 1;
-    overDuePageNumber = 1;
-    @track selectedFutureDueRows = [];
-    @track selectedOverDueRows = [];
-
-    @track bulkActionResult = null;
-
-    // Due Today Section Start
+    // Properties for Due Today Section
     @api dueToday;
     @api totalDueTodayCount;
     @track selectedDueTodayRows = [];
     openDueToday = true;
     dueTodayPageNumber = 1;
 
+    // Properties for Over Due Section
+    @api overDue;
+    @api totalOverDueCount;
+    @track selectedOverDueRows = [];
+    openOverDue = false;
+    overDuePageNumber = 1;
+
+    // Properties for Future Due Section
+    @api futureDue;
+    @api totalFutureDueCount;
+    @track selectedFutureDueRows = [];
+    openFutureDue = false;
+    futureDuePageNumber = 1;
+
+    // Common Properties for All Sections
+    @api loading;
+    @api pageSize;
+    @track modals = { dueTodayBulkAction: false, overDueBulkAction: false, futureDueBulkAction: false };
+    @track showBulkResultModal = false;
+    @track bulkActionResult = null;
+
+    // **********************************************************************
+    // START --- LOGICAL FUNCTIONS FOR DUE TODAY SECTION --- START
+    // **********************************************************************
     get totalDueTodayPages() {
         return Math.ceil(this.totalDueTodayCount / this.pageSize);
     }
@@ -111,28 +117,22 @@ export default class Ri_RenewalAccordion extends LightningElement {
         this.modals.dueTodayBulkAction = true;
     }
 
-    handleCloseDueTodayBulkActionModal() {
-        this.modals.dueTodayBulkAction = false;
-    }
-
     handleSendDueTodayPortalLink() {
         this.handleSendPortalLink(this.selectedDueTodayRows, 'dueToday');
     }
-    
-    // Due Today Section End
+    // **********************************************************************
+    // END --- LOGICAL FUNCTIONS FOR DUE TODAY SECTION --- END
+    // **********************************************************************
 
-    // Other Remainings
+    //    ###################### SECTION BREAKER ######################
+    // ######################### SECTION BREAKER ############################
+    //    ###################### SECTION BREAKER ######################
 
-    get totalFutureDuePages() {
-        return Math.ceil(this.totalFutureDueCount / this.pageSize);
-    }
-
+    // **********************************************************************
+    // START --- LOGICAL FUNCTIONS FOR OVER DUE SECTION --- START
+    // **********************************************************************
     get totalOverDuePages() {
         return Math.ceil(this.totalOverDueCount / this.pageSize);
-    }
-
-    get openFutureDueTable() {
-        return this.futureDue.length > 0;
     }
 
     get openOverDueTable() {
@@ -142,12 +142,23 @@ export default class Ri_RenewalAccordion extends LightningElement {
     get toggleOverDueIconClass() {
         return this.handleToggleIcon(this.openOverDue);
     }
-    
-    get toggleFutureDueIconClass() {
-        return this.handleToggleIcon(this.openFutureDue);
+
+    get selectedOverDueRowsLength() {
+        return this.selectedOverDueRows.length;
     }
 
-    
+    get isOverDueActionButtonDisabled() {
+		return this.selectedOverDueRows.length === 0;
+	}
+
+    get isOverDuePreviousPageDisabled() {
+        return this.overDuePageNumber <= 1 || this.loading;
+    }
+
+    get isOverDueNextPageDisabled() {
+        return this.overDuePageNumber >= this.totalOverDuePages || this.loading;
+    }
+
     handleToggleOverDue() {
         this.openOverDue = !this.openOverDue;
         if (this.openOverDue) {
@@ -158,6 +169,85 @@ export default class Ri_RenewalAccordion extends LightningElement {
         } else {
             this.selectedOverDueRows = [];
         }
+    }
+
+    handleOverDueRowSelection(event) {
+		try {
+			if (event.detail && event.detail.dispatchedRows) {
+				this.selectedOverDueRows = event.detail.dispatchedRows.map(row => row.Id);
+			} else {
+				console.error('Invalid row selection event structure in overdue table:', event.detail);
+			}
+		} catch (error) {
+			console.error('Error in handleOverDueRowSelection:', error);
+		}
+	}
+
+    handleOverDuePreviousPage() {
+        if (this.isOverDuePreviousPageDisabled) return;
+        this.overDuePageNumber = this.overDuePageNumber - 1;
+        this.dispatchEvent(new CustomEvent ('pagenavigate', {
+            bubbles: true,
+            composed: true,
+            detail: { category: 'overDue', pageNumber: this.overDuePageNumber }
+        }));
+    }
+
+    handleOverDueNextPage() {
+        if (this.isOverDueNextPageDisabled) return;
+        this.overDuePageNumber = this.overDuePageNumber + 1;
+        this.dispatchEvent(new CustomEvent ('pagenavigate', {
+            bubbles: true,
+            composed: true,
+            detail: { category: 'overDue', pageNumber: this.overDuePageNumber }
+        }));
+    }
+
+    handleOpenOverDueBulkActionModal(event) {
+        event.stopPropagation();
+        this.modals.overDueBulkAction = true;
+    }
+
+    handleSendOverDuePortalLink() {
+        this.handleSendPortalLink(this.selectedOverDueRows, 'overDue');
+    }
+    // **********************************************************************
+    // END --- LOGICAL FUNCTIONS FOR OVER DUE SECTION --- END
+    // **********************************************************************
+
+    //    ###################### SECTION BREAKER ######################
+    // ######################### SECTION BREAKER ############################
+    //    ###################### SECTION BREAKER ######################
+    
+    // **********************************************************************
+    // START --- LOGICAL FUNCTIONS FOR FUTURE DUE SECTION --- START
+    // **********************************************************************
+    get totalFutureDuePages() {
+        return Math.ceil(this.totalFutureDueCount / this.pageSize);
+    }
+
+    get openFutureDueTable() {
+        return this.futureDue.length > 0;
+    }
+
+    get toggleFutureDueIconClass() {
+        return this.handleToggleIcon(this.openFutureDue);
+    }
+
+    get selectedFutureDueRowsLength() {
+        return this.selectedFutureDueRows.length;
+    }
+
+    get isFutureDueActionButtonDisabled() {
+		return this.selectedFutureDueRows.length === 0;
+	}
+
+    get isFutureDuePreviousPageDisabled() {
+        return this.futureDuePageNumber <= 1 || this.loading;
+    }
+
+    get isFutureDueNextPageDisabled() {
+        return this.futureDuePageNumber >= this.totalFutureDuePages || this.loading;
     }
 
     handleToggleFutureDue() {
@@ -172,7 +262,57 @@ export default class Ri_RenewalAccordion extends LightningElement {
         }
     }
 
-    // Reusable functions for all categories (dueToday, futureDue, overDue)
+    handleFutureDueRowSelection(event) {
+		try {
+			if (event.detail && event.detail.dispatchedRows) {
+				this.selectedFutureDueRows = event.detail.dispatchedRows.map(row => row.Id);
+			} else {
+				console.error('Invalid row selection event structure in future due table:', event.detail);
+			}
+		} catch (error) {
+			console.error('Error in handleFutureDueRowSelection:', error);
+		}
+	}
+
+    handleFutureDuePreviousPage() {
+        if (this.isFutureDuePreviousPageDisabled) return;
+        this.futureDuePageNumber = this.futureDuePageNumber - 1;
+        this.dispatchEvent(new CustomEvent ('pagenavigate', {
+            bubbles: true,
+            composed: true,
+            detail: { category: 'futureDue', pageNumber: this.futureDuePageNumber }
+        }));
+    }
+
+    handleFutureDueNextPage() {
+        if (this.isFutureDueNextPageDisabled) return;
+        this.futureDuePageNumber = this.futureDuePageNumber + 1;
+        this.dispatchEvent(new CustomEvent ('pagenavigate', {
+            bubbles: true,
+            composed: true,
+            detail: { category: 'futureDue', pageNumber: this.futureDuePageNumber }
+        }));
+    }
+
+    handleOpenFutureDueBulkActionModal(event) {
+        event.stopPropagation();
+        this.modals.futureDueBulkAction = true;
+    }
+
+    handleSendFutureDuePortalLink() {
+        this.handleSendPortalLink(this.selectedFutureDueRows, 'futureDue');
+    }
+    // **********************************************************************
+    // END --- LOGICAL FUNCTIONS FOR FUTURE DUE SECTION --- END
+    // **********************************************************************
+
+    //    ###################### SECTION BREAKER ######################
+    // ######################### SECTION BREAKER ############################
+    //    ###################### SECTION BREAKER ######################
+
+    // **********************************************************************
+    // START --- COMMON FUNCTIONS FOR ALL SECTIONS --- START
+    // **********************************************************************
     handleToggleIcon(toggleFlag){
         if (toggleFlag) {
             return 'utility:up';
@@ -181,15 +321,15 @@ export default class Ri_RenewalAccordion extends LightningElement {
         }
     }
 
-	handleCloseBulkActionModal() {
-		this.modals.dueTodayBulkAction = false;
-        this.modals.overDueBulkAction = false;
-        this.modals.futureDueBulkAction = false;
-	}
-
     handleSendPortalLink(selectedRows, category) {
 		this.handleCloseBulkActionModal();
 		this.sendPortalLinks(selectedRows, category);
+	}
+
+    handleCloseBulkActionModal() {
+		this.modals.dueTodayBulkAction = false;
+        this.modals.overDueBulkAction = false;
+        this.modals.futureDueBulkAction = false;
 	}
 
     async sendPortalLinks(selectedRows, category) {
@@ -243,4 +383,21 @@ export default class Ri_RenewalAccordion extends LightningElement {
 		this.showBulkResultModal = false;
 		this.bulkActionResult = null;
 	}
+
+    handleRefreshData() {
+        this.dueTodayPageNumber = 1;
+        this.overDuePageNumber = 1;
+        this.futureDuePageNumber = 1;
+        this.dispatchEvent(new CustomEvent ('refreshdata', {
+            bubbles: true,
+            composed: true,
+            detail: {
+                message: 'Data refresh requested',
+                timestamp: new Date().toISOString()
+            }
+        }));
+    }
+    // **********************************************************************
+    // END --- COMMON FUNCTIONS FOR ALL SECTIONS --- END
+    // **********************************************************************
 }

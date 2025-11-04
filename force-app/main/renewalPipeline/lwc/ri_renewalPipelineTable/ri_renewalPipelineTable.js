@@ -711,6 +711,8 @@ export default class RenewalPipelineTable extends LightningElement {
         this.sortDirection = sortDirection;
         // Dispatch sort event to parent component
         const sortEvent = new CustomEvent('sortchange', {
+            bubbles: true,
+            composed: true,
             detail: {
                 sortBy: mappedField,
                 sortDirection: sortDirection
