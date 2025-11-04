@@ -437,7 +437,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                         isLookup: fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference',
                         lookupObject: fieldMeta.referenceTo || fieldMeta.lookupObject,
                         picklistValues: fieldMeta.picklistValues || [],
-                        isDate: fieldMeta.dataType === 'Date',
+                        isDate: fieldMeta.dataType === 'Date' || fieldMeta.dataType === 'DateTime',
                         // Preserve multi-select state based on operator
                         isMultiSelect: (row.operator === 'IN' || row.operator === 'NOT IN')
                     };
@@ -446,6 +446,41 @@ export default class RI_AddAutomationModal extends LightningElement {
             return row;
         });
         
+    }
+
+    // Collapse DateTime range conditions back to simple equality for editing
+    collapseDateTimeRangesToEquality(whereClause) {
+        // Pattern 1: Exact date ranges - FieldName >= YYYY-MM-DDTHH:MM:SSZ AND FieldName < YYYY-MM-DDTHH:MM:SSZ
+        const exactRangePattern = /(\w+)\s*>=\s*(\d{4}-\d{2}-\d{2})T00:00:00Z\s+AND\s+\1\s*<\s*(\d{4}-\d{2}-\d{2})T00:00:00Z/g;
+        
+        whereClause = whereClause.replace(exactRangePattern, (match, fieldName, startDate, endDate) => {
+            // Verify it's a valid day range (end date should be start date + 1 day)
+            const start = new Date(startDate + 'T00:00:00Z');
+            const end = new Date(endDate + 'T00:00:00Z');
+            const dayDiff = (end - start) / (1000 * 60 * 60 * 24);
+            
+            if (dayDiff === 1) {
+                // Valid day range - collapse to simple equality
+                return `${fieldName} = ${startDate}`;
+            } else {
+                // Not a standard day range, keep as-is
+                return match;
+            }
+        });
+
+        // Pattern 2: Date literal ranges - FieldName >= TODAY_START AND FieldName < TODAY_END
+        const literalRangePattern = /(\w+)\s*>=\s*(TODAY(?:_PLUS_\d+|_MINUS_\d+)?)_START\s+AND\s+\1\s*<\s*\2_END/g;
+        
+        whereClause = whereClause.replace(literalRangePattern, (match, fieldName, literal) => {
+            // Collapse literal range to simple equality
+            return `${fieldName} = ${literal}`;
+        });
+
+        // Pattern 3: Already processed literal ranges with actual dates
+        // FieldName >= YYYY-MM-DDTHH:MM:SSZ AND FieldName < YYYY-MM-DDTHH:MM:SSZ (from TODAY literals)
+        // This is already handled by Pattern 1
+        
+        return whereClause;
     }
 
     // Parse whereClause into condition rows for the condition builder
@@ -460,6 +495,8 @@ export default class RI_AddAutomationModal extends LightningElement {
                 return;
             }
 
+            // Collapse DateTime ranges back to simple equality for editing
+            whereClause = this.collapseDateTimeRangesToEquality(whereClause);
         
         // Enhanced parsing for common patterns
         const conditions = [];
@@ -553,12 +590,23 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
             
-            // Pattern 2: field__c = 'value'
+            // Pattern 2: field = value (handles both custom __c fields and standard fields like CreatedDate)
             if (!match) {
-                match = part.match(/(\w+__c)\s*([=<>!]+)\s*['"]?([^'"]*)['"]?/);
+                // First try: Match with quotes: field = 'value'
+                match = part.match(/(\w+)\s*([=<>!]+)\s*['"]([^'"]*)['"]/);
                 if (match) {
                     [, field, operator, value] = match;
-                    
+                } else {
+                    // Second try: Match without quotes for dates/literals
+                    // Handles: CreatedDate = 2025-11-04, CreatedDate = TODAY, CreatedDate = TODAY_PLUS_5
+                    // Match any non-whitespace value after the operator
+                    match = part.match(/(\w+)\s*([=<>!]+)\s*(\S+)/);
+                    if (match) {
+                        [, field, operator, value] = match;
+                    }
+                }
+                
+                if (match) {
                     // Determine data type based on field name or value
                     if (field.toLowerCase().includes('date') || field.toLowerCase().includes('time')) {
                         dataType = 'Date';
@@ -575,9 +623,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
             
-            // Pattern 2: field__c != null
+            // Pattern 3: field != null (handles both custom and standard fields)
             if (!match) {
-                match = part.match(/(\w+__c)\s*!=\s*null/);
+                match = part.match(/(\w+)\s*!=\s*null/);
                 if (match) {
                     [, field] = match;
                     operator = '!=';
@@ -585,13 +633,27 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
             
-            // Pattern 3: field__c = null
+            // Pattern 4: field = null (handles both custom and standard fields)
             if (!match) {
-                match = part.match(/(\w+__c)\s*=\s*null/);
+                match = part.match(/(\w+)\s*=\s*null/);
                 if (match) {
                     [, field] = match;
                     operator = '=';
                     value = 'null';
+                }
+            }
+            
+            // Pattern 5: DateTime field with range (already collapsed, but handle just in case)
+            // CreatedDate >= 2025-11-04T00:00:00Z AND CreatedDate < 2025-11-05T00:00:00Z
+            if (!match) {
+                match = part.match(/(\w+)\s*>=\s*(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}Z/);
+                if (match) {
+                    [, field, dateValue] = match;
+                    operator = '=';
+                    value = dateValue; // Extract just the date part
+                    dataType = 'DateTime';
+                    inputType = 'date';
+                    isDate = true;
                 }
             }
             
@@ -670,19 +732,51 @@ export default class RI_AddAutomationModal extends LightningElement {
                     }
                 }
                 
+                // Properly detect Date/DateTime fields from metadata
+                const actualDataType = fieldMeta ? fieldMeta.dataType : dataType;
+                const actualIsDate = actualDataType === 'Date' || actualDataType === 'DateTime';
+                
+                // Check if the value is a date literal and extract dynamic days
+                let dynamicDays = '';
+                let showDynamicDays = false;
+                let actualValue = value;
+                let isLiteral = false;
+                
+                if (actualIsDate && value) {
+                    // Check if it's a TODAY_PLUS_N or TODAY_MINUS_N format
+                    const plusMatch = value.match(/^TODAY_PLUS_(\d+)$/);
+                    const minusMatch = value.match(/^TODAY_MINUS_(\d+)$/);
+                    
+                    if (plusMatch) {
+                        dynamicDays = plusMatch[1];
+                        actualValue = 'TODAY';
+                        showDynamicDays = true;
+                        isLiteral = true;
+                    } else if (minusMatch) {
+                        dynamicDays = '-' + minusMatch[1];
+                        actualValue = 'TODAY';
+                        showDynamicDays = true;
+                        isLiteral = true;
+                    } else if (value === 'TODAY' || this.isDateLiteral(value)) {
+                        actualValue = value;
+                        showDynamicDays = value === 'TODAY'; // Only show dynamic days for TODAY
+                        isLiteral = true;
+                    }
+                }
+                
                 const conditionRow = {
                     id: Date.now() + index,
                     field: field,
-                    dataType: fieldMeta ? fieldMeta.dataType : dataType,
+                    dataType: actualDataType,
                     inputType: fieldMeta ? fieldMeta.inputType : inputType,
                     operator: operator,
-                    value: value,
-                    isBoolean: isBoolean,
+                    value: actualValue,
+                    isBoolean: fieldMeta ? (fieldMeta.dataType === 'Boolean') : isBoolean,
                     isPicklist: isPicklist,
                     picklistValues: picklistValues,
-                    isDate: isDate,
-                    dynamicDays: '',
-                    showDynamicDays: false,
+                    isDate: actualIsDate,
+                    dynamicDays: dynamicDays,
+                    showDynamicDays: showDynamicDays,
                     isMultiSelect: isMultiSelect,
                     isUserField: isUserField,
                     isLookup: isLookup,
@@ -692,7 +786,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                     selectedPicklistValueIds: selectedPicklistValueIds,
                     selectedPicklistValues: selectedPicklistValues,
                     selectedPicklistValue: '',
-                    operatorOptions: this.getOperatorOptionsForField(fieldMeta ? fieldMeta.dataType : dataType, isMultiSelect),
+                    operatorOptions: this.getOperatorOptionsForField(actualDataType, isMultiSelect),
                     logicalOperator: index === 0 ? 'AND' : 'AND'
                 };
                 
@@ -3621,36 +3715,81 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             } else if (typeLabel === 'DateTime') {
                 // Handle DateTime values - SOQL DateTime fields are NEVER quoted
-                if (valForSoql && this.isDateLiteral(valForSoql)) {
-                    // Date literal (TODAY, YESTERDAY, LAST_N_DAYS:n, etc.) - NO quotes
-                    // Apex will process dynamic expressions before SOQL execution
+                
+                // First check if we need to reconstruct TODAY_PLUS_N or TODAY_MINUS_N from dynamicDays
+                if (row.value === 'TODAY' && row.dynamicDays) {
+                    const days = parseInt(row.dynamicDays, 10);
+                    if (!isNaN(days) && days !== 0) {
+                        if (days > 0) {
+                            valForSoql = `TODAY_PLUS_${days}`;
+                        } else {
+                            valForSoql = `TODAY_MINUS_${Math.abs(days)}`;
+                        }
+                    } else {
+                        valForSoql = 'TODAY';
+                    }
+                } else if (valForSoql && this.isDateLiteral(valForSoql)) {
+                    // Date literal (TODAY, TODAY_PLUS_5, etc.) - keep as-is, Apex will handle
                     valForSoql = valForSoql;
                 } else if (valForSoql && /^\d{4}-\d{2}-\d{2}$/.test(valForSoql)) {
-                    // Date-only value (YYYY-MM-DD) for a DateTime field - convert to DateTime format
-                    // Add midnight time in UTC
-                    valForSoql = `${valForSoql}T00:00:00Z`;
+                    // Exact date selected for DateTime field
+                    if (op === '=') {
+                        // Convert to day range (start of day to start of next day)
+                        const startOfDay = `${valForSoql}T00:00:00Z`;
+                        const date = new Date(valForSoql + 'T00:00:00Z');
+                        date.setUTCDate(date.getUTCDate() + 1);
+                        const nextDay = date.toISOString().split('T')[0];
+                        const startOfNextDay = `${nextDay}T00:00:00Z`;
+                        
+                        // Create range condition
+                        const rangeCondition = `${row.field} >= ${startOfDay} AND ${row.field} < ${startOfNextDay}`;
+                        parts.push(rangeCondition);
+                        
+                        // Add logical operator if needed
+                        if (i < this.conditionRows.length - 1 && row.logicalOperator) {
+                            const nextRow = this.conditionRows[i + 1];
+                            if (nextRow.field && nextRow.operator) {
+                                parts.push(row.logicalOperator);
+                            }
+                        }
+                        continue; // Skip normal push
+                    } else {
+                        // For other operators (>, <, >=, <=), use start of day
+                        valForSoql = `${valForSoql}T00:00:00Z`;
+                    }
                 } else if (valForSoql && /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(valForSoql)) {
-                    // Exact datetime chosen - format as YYYY-MM-DDTHH:MM:SSZ WITHOUT quotes
+                    // Exact datetime with time - format properly
                     if (!valForSoql.includes(':00:')) {
                         valForSoql = `${valForSoql}:00`;
                     }
                     if (!valForSoql.endsWith('Z')) {
                         valForSoql = `${valForSoql}Z`;
                     }
-                    // NO quotes - SOQL requires datetime without quotes
                     valForSoql = valForSoql;
                 } else if (valForSoql) {
-                    // Other datetime format - NO quotes
+                    // Other format
                     valForSoql = valForSoql;
                 }
             } else if (typeLabel === 'Date') {
-                // Handle date values - SOQL Date fields are NEVER quoted
-                if (valForSoql && this.isDateLiteral(valForSoql)) {
-                    // Date literal (TODAY, YESTERDAY, LAST_N_DAYS:n, etc.) - NO quotes
-                    // The Apex controller will handle the dynamic date calculation when the automation runs
+                // Handle Date values - same as DateTime for dynamic days
+                
+                // Check if we need to reconstruct TODAY_PLUS_N or TODAY_MINUS_N from dynamicDays
+                if (row.value === 'TODAY' && row.dynamicDays) {
+                    const days = parseInt(row.dynamicDays, 10);
+                    if (!isNaN(days) && days !== 0) {
+                        if (days > 0) {
+                            valForSoql = `TODAY_PLUS_${days}`;
+                        } else {
+                            valForSoql = `TODAY_MINUS_${Math.abs(days)}`;
+                        }
+                    } else {
+                        valForSoql = 'TODAY';
+                    }
+                } else if (valForSoql && this.isDateLiteral(valForSoql)) {
+                    // Date literal - keep as-is
                     valForSoql = valForSoql;
-                } else if (valForSoql && /\d{4}-\d{2}-\d{2}/.test(valForSoql)) {
-                    // Exact date chosen (YYYY-MM-DD) - NO quotes
+                } else {
+                    // Regular date value
                     valForSoql = valForSoql;
                 }
             } else if (needsQuotes) {
