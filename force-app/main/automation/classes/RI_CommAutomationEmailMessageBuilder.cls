@@ -62,7 +62,11 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
             // Only set target object ID if this is a new email (custom merge succeeded)
             emailMessage.setTargetObjectId(recipientId);
             emailMessage.setWhatId(targetRecord.Id);
-            emailMessage.setSaveAsActivity(true);
+
+            // Activities can only be saved when sending to Contact or Lead
+            if (recipientId.getSObjectType() != User.sObjectType) {
+                emailMessage.setSaveAsActivity(true);
+            }
 
             return emailMessage;
         } catch (Exception e) {

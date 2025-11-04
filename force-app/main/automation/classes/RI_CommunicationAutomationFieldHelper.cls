@@ -124,7 +124,11 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
     private static Map<String, Object> buildFieldInfo(Schema.DescribeFieldResult fd, String objectName) {
         Map<String, Object> fieldInfo = new Map<String, Object>();
         fieldInfo.put('value', fd.getName());
-        fieldInfo.put('label', fd.getLabel());
+
+        // Get custom label override or use default label
+        String fieldLabel = getCustomFieldLabel(fd.getName(), fd.getLabel());
+        fieldInfo.put('label', fieldLabel);
+
         fieldInfo.put('type', fd.getType().name());
         fieldInfo.put('required', fd.isNillable() == false);
         fieldInfo.put('defaultValue', fd.getDefaultValue());
@@ -133,6 +137,22 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
         buildRecordTypeInfo(fieldInfo, fd, objectName);
 
         return fieldInfo;
+    }
+
+    /**
+     * @description Gets custom label override for specific fields
+     * @param fieldName The API name of the field
+     * @param defaultLabel The default label from schema
+     * @return String The custom label or default label
+     */
+    private static String getCustomFieldLabel(String fieldName, String defaultLabel) {
+        // Custom label overrides for better readability
+        Map<String, String> customLabels = new Map<String, String>{
+            'OwnerId' => 'Owner',
+            'RecordTypeId' => 'Record Type'
+        };
+
+        return customLabels.containsKey(fieldName) ? customLabels.get(fieldName) : defaultLabel;
     }
 
     private static Map<String, Object> buildRecordTypeInfo(
