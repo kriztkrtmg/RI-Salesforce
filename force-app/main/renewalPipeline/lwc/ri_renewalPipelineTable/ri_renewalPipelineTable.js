@@ -11,10 +11,291 @@ import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
+const DUE_TODAY_COLUMNS = [
+    {
+        label: 'Status',
+        fieldName: 'VRNA__Status__c',
+        type: 'customStage',
+        sortable: true,
+        initialWidth: 150,
+        typeAttributes: {
+            stageValue: { fieldName: 'VRNA__Status__c' }
+        },
+        hideDefaultActions: true
+    },
+    {
+        label: 'Policy',
+        fieldName: 'policyLink',
+        type: 'url',
+        wrapText: true,
+        sortable: true,
+        typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
+    },
+    { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
+    { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
+    {
+        label: 'Renewal Premium',
+        fieldName: 'premiumAmount',
+        type: 'premiumCell',
+        wrapText: true,
+        cellAttributes: { alignment: 'right' },
+        typeAttributes: {
+            premiumAmount: { fieldName: 'premiumAmount' },
+            premiumChange: { fieldName: 'premiumChange' },
+            changeClass: { fieldName: 'changeClass' },
+            premiumAmountClass: { fieldName: 'premiumAmountClass' }
+        }
+    },
+    {
+        label: 'Risk Flags',
+        fieldName: 'priorRiskFlags',
+        type: 'text',
+        wrapText: true
+    },
+    {
+        label: 'Carrier',
+        fieldName: 'carrierDisplay',
+        type: 'carrierLink', // custom type for hyperlink logic
+        sortable: true,
+        typeAttributes: {
+            carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
+            carrierDisplay: { fieldName: 'carrierDisplay' },
+            policyNumber: { fieldName: 'policyNumber' } // Pass policy number
+        },
+        wrapText: true
+    },
+    {
+        label: 'Summary',
+        fieldName: 'policySummary',
+        type: 'policySummaryCell',
+        hideDefaultActions: true,
+        wrapText: true,
+        typeAttributes: {
+            policySummary: { fieldName: 'policySummary' },
+            renewalSummary: { fieldName: 'comparisonSummary' },
+            renewalSummaryReceived: { fieldName: 'renewalSummaryReceived' }
+        }
+    },
+    {
+        label: 'Activities',
+        fieldName: 'communication',
+        type: 'communicationButton',
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' }
+        }
+    },
+    {
+        label: "Next Actions",
+        fieldName: "nextBestActions",
+        type: "nextActionCell",
+        wrapText: true,
+        initialWidth: 210,
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' },
+            actionButtons: { fieldName: 'nextBestActions' }
+        }
+    }
+];
+
+const FUTURE_DUE_COLUMNS = [
+    {
+        label: 'Tag',
+        fieldName: 'tagValue',
+        type: 'customTag',
+        sortable: true,
+        initialWidth: 130,
+        typeAttributes: {
+            tagValue: { fieldName: 'tagValue' }
+        },
+        hideDefaultActions: true
+    },
+    {
+        label: 'Status',
+        fieldName: 'VRNA__Status__c',
+        type: 'customStage',
+        sortable: true,
+        initialWidth: 150,
+        typeAttributes: {
+            stageValue: { fieldName: 'VRNA__Status__c' }
+        },
+        hideDefaultActions: true
+    },
+    {
+        label: 'Policy',
+        fieldName: 'policyLink',
+        type: 'url',
+        wrapText: true,
+        sortable: true,
+        typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
+    },
+    { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
+    { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
+    {
+        label: 'Renewal Premium',
+        fieldName: 'premiumAmount',
+        type: 'premiumCell',
+        wrapText: true,
+        cellAttributes: { alignment: 'right' },
+        typeAttributes: {
+            premiumAmount: { fieldName: 'premiumAmount' },
+            premiumChange: { fieldName: 'premiumChange' },
+            changeClass: { fieldName: 'changeClass' },
+            premiumAmountClass: { fieldName: 'premiumAmountClass' }
+        }
+    },
+    {
+        label: 'Risk Flags',
+        fieldName: 'priorRiskFlags',
+        type: 'text',
+        wrapText: true
+    },
+    {
+        label: 'Carrier',
+        fieldName: 'carrierDisplay',
+        type: 'carrierLink', // custom type for hyperlink logic
+        sortable: true,
+        typeAttributes: {
+            carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
+            carrierDisplay: { fieldName: 'carrierDisplay' },
+            policyNumber: { fieldName: 'policyNumber' } // Pass policy number
+        },
+        wrapText: true
+    },
+    {
+        label: 'Summary',
+        fieldName: 'policySummary',
+        type: 'policySummaryCell',
+        hideDefaultActions: true,
+        wrapText: true,
+        typeAttributes: {
+            policySummary: { fieldName: 'policySummary' },
+            renewalSummary: { fieldName: 'comparisonSummary' },
+            renewalSummaryReceived: { fieldName: 'renewalSummaryReceived' }
+        }
+    },
+    {
+        label: 'Activities',
+        fieldName: 'communication',
+        type: 'communicationButton',
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' }
+        }
+    },
+    {
+        label: "Next Actions",
+        fieldName: "nextBestActions",
+        type: "nextActionCell",
+        wrapText: true,
+        initialWidth: 210,
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' },
+            actionButtons: { fieldName: 'nextBestActions' }
+        }
+    }
+];
+
+const OVERDUE_COLUMNS = [
+    {
+        label: 'Tag',
+        fieldName: 'tagValue',
+        type: 'customTag',
+        sortable: true,
+        initialWidth: 130,
+        typeAttributes: {
+            tagValue: { fieldName: 'tagValue' }
+        },
+        hideDefaultActions: true
+    },
+    {
+        label: 'Status',
+        fieldName: 'VRNA__Status__c',
+        type: 'customStage',
+        sortable: true,
+        initialWidth: 150,
+        typeAttributes: {
+            stageValue: { fieldName: 'VRNA__Status__c' }
+        },
+        hideDefaultActions: true
+    },
+    {
+        label: 'Policy',
+        fieldName: 'policyLink',
+        type: 'url',
+        wrapText: true,
+        sortable: true,
+        typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
+    },
+    { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
+    { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
+    {
+        label: 'Renewal Premium',
+        fieldName: 'premiumAmount',
+        type: 'premiumCell',
+        wrapText: true,
+        cellAttributes: { alignment: 'right' },
+        typeAttributes: {
+            premiumAmount: { fieldName: 'premiumAmount' },
+            premiumChange: { fieldName: 'premiumChange' },
+            changeClass: { fieldName: 'changeClass' },
+            premiumAmountClass: { fieldName: 'premiumAmountClass' }
+        }
+    },
+    {
+        label: 'Carrier',
+        fieldName: 'carrierDisplay',
+        type: 'carrierLink', // custom type for hyperlink logic
+        sortable: true,
+        typeAttributes: {
+            carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
+            carrierDisplay: { fieldName: 'carrierDisplay' },
+            policyNumber: { fieldName: 'policyNumber' } // Pass policy number
+        },
+        wrapText: true
+    },
+    {
+        label: 'Summary',
+        fieldName: 'policySummary',
+        type: 'policySummaryCell',
+        hideDefaultActions: true,
+        wrapText: true,
+        typeAttributes: {
+            policySummary: { fieldName: 'policySummary' },
+            renewalSummary: { fieldName: 'comparisonSummary' },
+            renewalSummaryReceived: { fieldName: 'renewalSummaryReceived' }
+        }
+    },
+    {
+        label: 'Activities',
+        fieldName: 'communication',
+        type: 'communicationButton',
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' }
+        }
+    },
+    {
+        label: "Next Actions",
+        fieldName: "nextBestActions",
+        type: "nextActionCell",
+        wrapText: true,
+        initialWidth: 210,
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' },
+            actionButtons: { fieldName: 'nextBestActions' }
+        }
+    }
+];
+
 export default class RenewalPipelineTable extends LightningElement {
     @api policies
     @api loading
     @api isQuickFiltersCollapsed
+    @api tableSelector = 'dueToday';
 
     @track modals = {
         addQuote: false,
@@ -39,7 +320,8 @@ export default class RenewalPipelineTable extends LightningElement {
     }
 
     get tableHeightStyle() {
-        return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 550px)'}; position: relative;`;
+        // return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 100px)' : 'calc(100vh - 200px)'}; position: relative;`;
+        return 'height: 100%; position: relative;';
     }
 
     get actionMap() {
@@ -84,104 +366,16 @@ export default class RenewalPipelineTable extends LightningElement {
     }
 
     get columns() {
-        return [
-            {
-                label: 'Tag',
-                fieldName: 'tagValue',
-                type: 'customTag',
-                sortable: true,
-                initialWidth: 130,
-                typeAttributes: {
-                    tagValue: { fieldName: 'tagValue' }
-                },
-                hideDefaultActions: true
-            },
-            {
-                label: 'Status',
-                fieldName: 'VRNA__Status__c',
-                type: 'customStage',
-                sortable: true,
-                initialWidth: 150,
-                typeAttributes: {
-                    stageValue: { fieldName: 'VRNA__Status__c' }
-                },
-                hideDefaultActions: true
-            },
-            {
-                label: 'Policy',
-                fieldName: 'policyLink',
-                type: 'url',
-                wrapText: true,
-                sortable: true,
-                typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
-            },
-            { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
-            { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
-            {
-                label: 'Renewal Premium',
-                fieldName: 'premiumAmount',
-                type: 'premiumCell',
-                wrapText: true,
-                cellAttributes: { alignment: 'right' },
-                typeAttributes: {
-                    premiumAmount: { fieldName: 'premiumAmount' },
-                    premiumChange: { fieldName: 'premiumChange' },
-                    changeClass: { fieldName: 'changeClass' },
-                    premiumAmountClass: { fieldName: 'premiumAmountClass' }
-                }
-            },
-            {
-                label: 'Risk Flags',
-                fieldName: 'priorRiskFlags',
-                type: 'text',
-                wrapText: true
-            },
-            {
-                label: 'Carrier',
-                fieldName: 'carrierDisplay',
-                type: 'carrierLink', // custom type for hyperlink logic
-                sortable: true,
-                typeAttributes: {
-                    carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
-                    carrierDisplay: { fieldName: 'carrierDisplay' },
-                    policyNumber: { fieldName: 'policyNumber' } // Pass policy number
-                },
-                wrapText: true
-            },
-            {
-                label: 'Summary',
-                fieldName: 'policySummary',
-                type: 'policySummaryCell',
-                hideDefaultActions: true,
-                wrapText: true,
-                typeAttributes: {
-                    policySummary: { fieldName: 'policySummary' },
-                    renewalSummary: { fieldName: 'comparisonSummary' },
-                    renewalSummaryReceived: { fieldName: 'renewalSummaryReceived' }
-                }
-            },
-            {
-                label: 'Activities',
-                fieldName: 'communication',
-                type: 'communicationButton',
-                hideDefaultActions: true,
-                typeAttributes: {
-                    rowId: { fieldName: 'Id' }
-                }
-            },
-            {
-                label: "Next Actions",
-                fieldName: "nextBestActions",
-                type: "nextActionCell",
-                wrapText: true,
-                initialWidth: 210,
-                hideDefaultActions: true,
-                typeAttributes: {
-                    rowId: { fieldName: 'Id' },
-                    actionButtons: { fieldName: 'nextBestActions' }
-                }
-            }
-        ];
+        switch(this.tableSelector) {
+            case 'dueToday':
+                return DUE_TODAY_COLUMNS;
+            case 'futureDue':
+                return FUTURE_DUE_COLUMNS;
+            case 'overDue':
+                return OVERDUE_COLUMNS;
+            default:
+                return DUE_TODAY_COLUMNS;
+        }
     }
 
     get processedPolicies() {

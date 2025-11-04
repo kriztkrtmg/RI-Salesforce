@@ -20,7 +20,7 @@ import clearUserFilters from '@salesforce/apex/RI_PipelineCacheController.clearU
 import getCacheStats from '@salesforce/apex/RI_PipelineCacheController.getCacheStats';
 
 // Constants
-const DEFAULT_PAGE_SIZE = 25;
+const DEFAULT_PAGE_SIZE = 5;
 const DEFAULT_FILTERS = {
 	limitSize: null,
 	offsetSize: null,
@@ -348,7 +348,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async handlePreviousPage() {
 		if (this.isPreviousPageDisabled) return;
 
-		await this.navigateToPage(this.pageNumber - 1);
+		await this.navigateToPage(this.pageNumber - 1, 'all');
 	}
 
 	/**
@@ -357,7 +357,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async handleNextPage() {
 		if (this.isNextPageDisabled) return;
 
-		await this.navigateToPage(this.pageNumber + 1);
+		await this.navigateToPage(this.pageNumber + 1, 'all');
 	}
 
 	// Private methods
@@ -366,7 +366,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async init() {
 		await this.executeWithLoading(async () => {
-			await Promise.all([this.fetchTotalCount(), this.loadData(), this.loadCounterData()]);
+			await Promise.all([this.fetchTotalCount(), this.loadData('all'), this.loadCounterData()]);
 		});
 	}
 
@@ -381,9 +381,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const overDueCount = await getRenewalPipelineCount({ params: countParams , category: 'overDue'});
 			this.totalRecords = dueTodayCount + futureDueCount + overDueCount;
 			this.totalPages = Math.ceil(this.totalRecords / this.pageSize);
-			this.totalDueTodayPageSize = Math.ceil(dueTodayCount / this.pageSize);
-			this.totalFutureDuePageSize = Math.ceil(futureDueCount / this.pageSize);
-			this.totalOverDuePageSize = Math.ceil(overDueCount / this.pageSize);
+			this.totalDueTodayCount = dueTodayCount;
+			this.totalFutureDueCount = futureDueCount;
+			this.totalOverDueCount = overDueCount;
 		} catch (err) {
 			const errorMessage = this.extractErrorMessage(err);
 			console.error("Error fetching count:", errorMessage);
@@ -423,16 +423,26 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	/**
 	 * @description Loads the policy data with current filters and pagination
 	 */
-	async loadData() {
+	async loadData(category) {
 		try {
 			const params = this.buildQueryParams();
-			const dueTodayData = await getRenewalPipelineData({ params: params, category: 'dueToday' });
-			const futureDueData = await getRenewalPipelineData({ params: params, category: 'futureDue' });
-			const overDueData = await getRenewalPipelineData({ params: params, category: 'overDue' });
-			this.dueToday = this.transformPolicyData(dueTodayData);
-			this.futureDue = this.transformPolicyData(futureDueData);
-			this.overDue = this.transformPolicyData(overDueData);
-			this.policies = [...this.dueToday, ...this.futureDue, ...this.overDue];
+			if (category === 'dueToday') {
+				const dueTodayData = await getRenewalPipelineData({ params: params, category: 'dueToday' });
+				this.dueToday = this.transformPolicyData(dueTodayData);
+			} else if (category === 'futureDue') {
+				const futureDueData = await getRenewalPipelineData({ params: params, category: 'futureDue' });
+				this.futureDue = this.transformPolicyData(futureDueData);
+			} else if (category === 'overDue') {
+				const overDueData = await getRenewalPipelineData({ params: params, category: 'overDue' });
+				this.overDue = this.transformPolicyData(overDueData);
+			} else {
+				const dueTodayData = await getRenewalPipelineData({ params: params, category: 'dueToday' });
+				const futureDueData = await getRenewalPipelineData({ params: params, category: 'futureDue' });
+				const overDueData = await getRenewalPipelineData({ params: params, category: 'overDue' });
+				this.dueToday = this.transformPolicyData(dueTodayData);
+				this.futureDue = this.transformPolicyData(futureDueData);
+				this.overDue = this.transformPolicyData(overDueData);
+			}
 		} catch (err) {
 			console.error("Error loading data:", err);
 			throw err;
@@ -597,11 +607,24 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @description Navigates to a specific page
 	 * @param {number} pageNumber - The page number to navigate to
 	 */
-	async navigateToPage(pageNumber) {
+	async navigateToPage(pageNumber, category) {
 		await this.executeWithLoading(async () => {
 			this.pageNumber = pageNumber;
-			await this.loadData();
+			await this.loadData(category);
 		});
+	}
+
+	async handlePageNavigate(event) {
+		try {
+			const { category, pageNumber } = event.detail;
+			await this.executeWithLoading(async () => {
+				this.pageNumber = pageNumber;
+				await this.loadData(category);
+			});
+		} catch (error) {
+			console.error('Error in handlePageNavigate:', error);
+			throw error;
+		}
 	}
 
 	/**

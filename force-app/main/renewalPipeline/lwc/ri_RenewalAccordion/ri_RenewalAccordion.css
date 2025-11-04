@@ -13,6 +13,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    cursor: pointer;
 }
 
 .due-container-header-left {
@@ -33,6 +34,28 @@
     background-color: #e2e6ed;
     padding: 0.25rem 0.75rem;
     border-radius: 30%;
+}
+
+.due-container-header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.bulk-action-container{
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 1rem;
+    --slds-c-button-brand-color-background: #232A40;
+}
+
+.bulk-action-info{
+    font-size: 1rem;
+    color: rgb(182, 182, 182);
+    font-weight: 400;
+    white-space: nowrap;
+    padding: 2px 0px;
 }
 
 :host .toggle-icon-button{

@@ -1,48 +1,57 @@
-import { api, LightningElement } from 'lwc';
+import { api, LightningElement, track } from 'lwc';
 
 export default class Ri_RenewalAccordion extends LightningElement {
-    @api dueToday;
+    
     @api futureDue;
     @api overDue;
-    @api totalDueTodayPages;
-    @api totalFutureDuePages;
-    @api totalOverDuePages;
+    @api totalFutureDueCount;
+    @api totalOverDueCount;
+    @api loading = false;
+    @api pageSize;
+    @track modals = { dueTodayBulkAction: false, overDueBulkAction: false, futureDueBulkAction: false };
 
-    openDueToday = true;
     openFutureDue = false;
     openOverDue = false;
+    futureDuePageNumber = 1;
+    overDuePageNumber = 1;
+    @track selectedFutureDueRows = [];
+    @track selectedOverDueRows = [];
 
-    get dueTodayLength() {
-        return this.dueToday.length;
+    @track bulkActionResult = null;
+
+    // Due Today Section Start
+    @api dueToday;
+    @api totalDueTodayCount;
+    @track selectedDueTodayRows = [];
+    openDueToday = true;
+    dueTodayPageNumber = 1;
+
+    get totalDueTodayPages() {
+        return Math.ceil(this.totalDueTodayCount / this.pageSize);
     }
 
-    get futureDueLength() {
-        return this.futureDue.length;
+    get openDueTodayTable() {
+        return this.dueToday.length > 0;
     }
 
-    get overDueLength() {
-        return this.overDue.length;
-    }
-
-    // We have toggleDueTodayIconClass in html. This is for changing icon
     get toggleDueTodayIconClass() {
         return this.handleToggleIcon(this.openDueToday);
     }
 
-    get toggleOverDueIconClass() {
-        return this.handleToggleIcon(this.openOverDue);
-    }
-    
-    get toggleFutureDueIconClass() {
-        return this.handleToggleIcon(this.openFutureDue);
+    get selectedDueTodayRowsLength() {
+        return this.selectedDueTodayRows.length;
     }
 
-    handleToggleIcon(toggleFlag){
-        if (toggleFlag) {
-            return 'utility:up';
-        } else {
-            return 'utility:down';
-        }
+    get isDueTodayActionButtonDisabled() {
+		return this.selectedDueTodayRows.length === 0;
+	}
+
+    get isDueTodayPreviousPageDisabled() {
+        return this.dueTodayPageNumber <= 1 || this.loading;
+    }
+
+    get isDueTodayNextPageDisabled() {
+        return this.dueTodayPageNumber >= this.totalDueTodayPages || this.loading;
     }
 
     handleToggleDueToday() {
@@ -51,6 +60,84 @@ export default class Ri_RenewalAccordion extends LightningElement {
             this.openFutureDue = false;
             this.openOverDue = false;
         }
+    }
+
+    handleDueTodayRowSelection(event) {
+		try {
+			if (event.detail && event.detail.dispatchedRows) {
+				this.selectedDueTodayRows = event.detail.dispatchedRows.map(row => row.Id);
+			} else {
+				console.error('Invalid row selection event structure in due today table:', event.detail);
+			}
+		} catch (error) {
+			console.error('Error in handleDueTodayRowSelection:', error);
+		}
+	}
+
+    handleDueTodayPreviousPage() {
+        if (this.isDueTodayPreviousPageDisabled) return;
+        this.dueTodayPageNumber = this.dueTodayPageNumber - 1;
+        this.dispatchEvent(new CustomEvent ('pagenavigate', {
+            bubbles: true,
+            composed: true,
+            detail: {
+                category: 'dueToday',
+                pageNumber: this.dueTodayPageNumber
+            }
+        }));
+    }
+
+    handleDueTodayNextPage() {
+        if (this.isDueTodayNextPageDisabled) return;
+        this.dueTodayPageNumber = this.dueTodayPageNumber + 1;
+        this.dispatchEvent(new CustomEvent ('pagenavigate', {
+            bubbles: true,
+            composed: true,
+            detail: {
+                category: 'dueToday',
+                pageNumber: this.dueTodayPageNumber
+            }
+        }));
+    }
+
+    handleOpenDueTodayBulkActionModal() {
+        this.modals.dueTodayBulkAction = true;
+    }
+
+    handleCloseDueTodayBulkActionModal() {
+        this.modals.dueTodayBulkAction = false;
+    }
+
+    handleSendDueTodayPortalLink() {
+        this.handleSendPortalLink(this.selectedDueTodayRows, 'dueToday');
+    }
+    
+    // Due Today Section End
+
+    // Other Remainings
+
+    get totalFutureDuePages() {
+        return Math.ceil(this.totalFutureDueCount / this.pageSize);
+    }
+
+    get totalOverDuePages() {
+        return Math.ceil(this.totalOverDueCount / this.pageSize);
+    }
+
+    get openFutureDueTable() {
+        return this.futureDue.length > 0;
+    }
+
+    get openOverDueTable() {
+        return this.overDue.length > 0;
+    }
+
+    get toggleOverDueIconClass() {
+        return this.handleToggleIcon(this.openOverDue);
+    }
+    
+    get toggleFutureDueIconClass() {
+        return this.handleToggleIcon(this.openFutureDue);
     }
 
     handleToggleFutureDue() {
@@ -68,4 +155,69 @@ export default class Ri_RenewalAccordion extends LightningElement {
             this.openFutureDue = false;
         }
     }
+
+    // Reusable functions for all categories (dueToday, futureDue, overDue)
+    handleToggleIcon(toggleFlag){
+        if (toggleFlag) {
+            return 'utility:up';
+        } else {
+            return 'utility:down';
+        }
+    }
+
+	handleCloseBulkActionModal() {
+		this.modals.dueTodayBulkAction = false;
+        this.modals.overDueBulkAction = false;
+        this.modals.futureDueBulkAction = false;
+	}
+
+    handleSendPortalLink(selectedRows, category) {
+		this.handleCloseBulkActionModal();
+		this.sendPortalLinks(selectedRows, category);
+	}
+
+    async sendPortalLinks(selectedRows, category) {
+		try {
+			this.loading = true;
+			const policyIds = selectedRows; // selectedRows already contains policy IDs
+			if (policyIds.length === 0) {
+				this.showToast('Warning', 'Please select at least one policy to send portal links.', 'warning');
+				return;
+			}
+			const result = await sendPortalLinks({ policyIds: policyIds });
+			this.bulkActionResult = result;
+			this.showBulkResultModal = true;
+
+            if (category === 'dueToday') {
+                this.selectedDueTodayRows = [];
+            }
+            if (category === 'overDue') {
+                this.selectedOverDueRows = [];
+            }
+            if (category === 'futureDue') {
+                this.selectedFutureDueRows = [];
+            }
+			this.clearTableSelection();
+		} catch (error) {
+			this.showToast(
+				'Error',
+				'Error sending portal links: ' + (error?.body?.message || error?.message || 'Unknown error'),
+				'error'
+			);
+			console.error('Error sending portal links:', error);
+		} finally {
+			this.loading = false;
+		}
+	}
+
+    clearTableSelection() {
+		try {
+			const tableComponent = this.template.querySelector('c-ri-_renewal-pipeline-table');
+			if (tableComponent && typeof tableComponent.clearSelection === 'function') {
+				tableComponent.clearSelection();
+			}
+		} catch (error) {
+			console.error('Error clearing table selection:', error);
+		}
+	}
 }

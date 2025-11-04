@@ -70,13 +70,15 @@
             due-today={dueToday}
             future-due={futureDue}
             over-due={overDue}
-            total-due-today-pages={totalDueTodayPageSize}
-            total-future-due-pages={totalFutureDuePageSize}
-            total-over-due-pages={totalOverDuePageSize}>
+            total-due-today-count={totalDueTodayCount}
+            total-future-due-count={totalFutureDueCount}
+            total-over-due-count={totalOverDueCount}
+            page-size={pageSize}
+            onpagenavigate={handlePageNavigate}>
         </c-ri-_-renewal-accordion>
 
         <!-- Content -->
-        <template if:true={policies}>
+        <!-- <template if:true={policies}>
             <c-ri-_renewal-pipeline-table
                 policies={policies}
                 loading={loading}
@@ -101,7 +103,7 @@
                     class="slds-m-left_small">
                 </lightning-button>
             </div>
-        </template>
+        </template> -->
 
         <!-- Error Handling -->
         <template if:true={error}>

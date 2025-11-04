@@ -393,6 +393,9 @@ public with sharing class RI_RenewalPipelineQueryService {
          * @return QueryBuilder for chaining
          */
         public QueryBuilder addCategoryFilter(String category) {
+            if (category == null || category == 'all') {
+                return this;
+            }
             if (category == 'dueToday') {
                 conditions.add('Policy_Follow_Up_Date__c = TODAY');
             } else if (category == 'futureDue') {
