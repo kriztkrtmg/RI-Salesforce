@@ -1,8 +1,18 @@
 <template>
     <div class="accordion-container">
+
+        <template if:true={loading}>
+            <div class="slds-spinner_container">
+                <lightning-spinner
+                    alternative-text="Loading Table"
+                    size="small"
+                ></lightning-spinner>
+            </div>
+        </template>
+
         <!-- Due Today Container -->
         <div class="due-container">
-            <div class="due-container-header" onclick={handleToggleDueToday}>
+            <div class="due-container-header">
                 <div class="due-container-header-left" onclick={handleToggleDueToday}>
                     <div class="due-container-header-title">Due Today</div>
                     <div class="due-container-header-count">{totalDueTodayCount}</div>
@@ -57,7 +67,7 @@
         </div>
         <!-- Overdue Container -->
         <div class="due-container">
-            <div class="due-container-header" onclick={handleToggleOverDue}>
+            <div class="due-container-header">
                 <div class="due-container-header-left" onclick={handleToggleOverDue}>
                     <div class="due-container-header-title">Overdue</div>
                     <div class="due-container-header-count">{totalOverDueCount}</div>
@@ -95,7 +105,7 @@
         </div>
         <!-- Future Due Container -->
         <div class="due-container">
-            <div class="due-container-header" onclick={handleToggleFutureDue}>
+            <div class="due-container-header">
                 <div class="due-container-header-left" onclick={handleToggleFutureDue}>
                     <div class="due-container-header-title">Future Due</div>
                     <div class="due-container-header-count">{totalFutureDueCount}</div>
@@ -137,6 +147,15 @@
             <c-ri-_-renewal-pipeline-bulk-actions onsendportallink={handleSendDueTodayPortalLink}>
             </c-ri-_-renewal-pipeline-bulk-actions>
         </c-sliding-modal>
+
+        <!-- Bulk Action Result Modal -->
+        <template if:true={showBulkResultModal}>
+            <c-ri-_-bulk-action-result-modal 
+                is-open={showBulkResultModal} 
+                result={bulkActionResult}
+                onclose={handleBulkResultModalClose}>
+            </c-ri-_-bulk-action-result-modal>
+        </template>
 
     </div>
 </template>

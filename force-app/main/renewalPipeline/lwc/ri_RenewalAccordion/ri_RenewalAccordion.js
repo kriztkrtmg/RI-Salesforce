@@ -1,4 +1,5 @@
 import { api, LightningElement, track } from 'lwc';
+import sendPortalLinks from '@salesforce/apex/RI_RenewalPipelineExtractor.sendPortalLinks';
 
 export default class Ri_RenewalAccordion extends LightningElement {
     
@@ -6,9 +7,10 @@ export default class Ri_RenewalAccordion extends LightningElement {
     @api overDue;
     @api totalFutureDueCount;
     @api totalOverDueCount;
-    @api loading = false;
+    @api loading;
     @api pageSize;
     @track modals = { dueTodayBulkAction: false, overDueBulkAction: false, futureDueBulkAction: false };
+    @track showBulkResultModal = false;
 
     openFutureDue = false;
     openOverDue = false;
@@ -57,8 +59,12 @@ export default class Ri_RenewalAccordion extends LightningElement {
     handleToggleDueToday() {
         this.openDueToday = !this.openDueToday;
         if (this.openDueToday) {
-            this.openFutureDue = false;
             this.openOverDue = false;
+            this.selectedOverDueRows = [];
+            this.openFutureDue = false;
+            this.selectedFutureDueRows = [];
+        } else {
+            this.selectedDueTodayRows = [];
         }
     }
 
@@ -100,7 +106,8 @@ export default class Ri_RenewalAccordion extends LightningElement {
         }));
     }
 
-    handleOpenDueTodayBulkActionModal() {
+    handleOpenDueTodayBulkActionModal(event) {
+        event.stopPropagation();
         this.modals.dueTodayBulkAction = true;
     }
 
@@ -140,19 +147,28 @@ export default class Ri_RenewalAccordion extends LightningElement {
         return this.handleToggleIcon(this.openFutureDue);
     }
 
-    handleToggleFutureDue() {
-        this.openFutureDue = !this.openFutureDue;
-        if (this.openFutureDue) {
-            this.openDueToday = false;
-            this.openOverDue = false;
-        }
-    }
     
     handleToggleOverDue() {
         this.openOverDue = !this.openOverDue;
         if (this.openOverDue) {
             this.openDueToday = false;
+            this.selectedDueTodayRows = [];
             this.openFutureDue = false;
+            this.selectedFutureDueRows = [];
+        } else {
+            this.selectedOverDueRows = [];
+        }
+    }
+
+    handleToggleFutureDue() {
+        this.openFutureDue = !this.openFutureDue;
+        if (this.openFutureDue) {
+            this.openDueToday = false;
+            this.selectedDueTodayRows = [];
+            this.openOverDue = false;
+            this.selectedOverDueRows = [];
+        } else {
+            this.selectedFutureDueRows = [];
         }
     }
 
@@ -197,7 +213,7 @@ export default class Ri_RenewalAccordion extends LightningElement {
             if (category === 'futureDue') {
                 this.selectedFutureDueRows = [];
             }
-			this.clearTableSelection();
+			this.clearTableSelection(category);
 		} catch (error) {
 			this.showToast(
 				'Error',
@@ -210,14 +226,21 @@ export default class Ri_RenewalAccordion extends LightningElement {
 		}
 	}
 
-    clearTableSelection() {
+    clearTableSelection(category) {
 		try {
-			const tableComponent = this.template.querySelector('c-ri-_renewal-pipeline-table');
+			const tables = this.template.querySelectorAll('c-ri-_renewal-pipeline-table');
+            // Find the specific table by its tableSelector property
+            const tableComponent = Array.from(tables).find(table => table.tableSelector === category);
 			if (tableComponent && typeof tableComponent.clearSelection === 'function') {
 				tableComponent.clearSelection();
 			}
 		} catch (error) {
 			console.error('Error clearing table selection:', error);
 		}
+	}
+
+    handleBulkResultModalClose() {
+		this.showBulkResultModal = false;
+		this.bulkActionResult = null;
 	}
 }
