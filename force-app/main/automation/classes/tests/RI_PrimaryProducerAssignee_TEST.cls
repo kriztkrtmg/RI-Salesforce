@@ -8,28 +8,18 @@ private class RI_PrimaryProducerAssignee_TEST {
     @IsTest
     static void testGetAssigneeWithPolicy() {
         // Create test data
-        User producer = new User(
-            FirstName = 'Producer',
-            LastName = 'Test',
-            Email = 'producer@test.com',
-            Username = 'producer@test.com.test',
-            Alias = 'prod',
-            TimeZoneSidKey = 'America/New_York',
-            LocaleSidKey = 'en_US',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1]
-            .Id
-        );
+        Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        User producer = RI_TestUtility.createUser('Producer', 'Test', standardProfile.Id, false);
+        producer.Email = 'producer@test.com';
+        producer.Username = 'producer@test.com.test';
+        producer.Alias = 'prod';
         insert producer;
 
-        Account testAccount = new Account(Name = 'Test Account');
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        VRNA__Policy__c policy = new VRNA__Policy__c(
-            VRNA__Account__c = testAccount.Id,
-            VRNA__Primary_Producer__c = producer.Id
-        );
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Quote', false);
+        policy.VRNA__Primary_Producer__c = producer.Id;
         insert policy;
 
         Map<String, Object> bulkData = new Map<String, Object>{
@@ -46,22 +36,15 @@ private class RI_PrimaryProducerAssignee_TEST {
     @IsTest
     static void testGetAssigneeWithAccount() {
         // Create test data
-        User producer = new User(
-            FirstName = 'Producer',
-            LastName = 'Test',
-            Email = 'producer@test.com',
-            Username = 'producer2@test.com.test',
-            Alias = 'prod2',
-            TimeZoneSidKey = 'America/New_York',
-            LocaleSidKey = 'en_US',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1]
-            .Id
-        );
+        Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        User producer = RI_TestUtility.createUser('Producer', 'Test', standardProfile.Id, false);
+        producer.Email = 'producer@test.com';
+        producer.Username = 'producer2@test.com.test';
+        producer.Alias = 'prod2';
         insert producer;
 
-        Account account = new Account(Name = 'Test Account', VRNA__Primary_Producer__c = producer.Id);
+        Account account = RI_TestUtility.createAccount('Test Account');
+        account.VRNA__Primary_Producer__c = producer.Id;
         insert account;
 
         Map<String, Object> bulkData = new Map<String, Object>{
@@ -77,7 +60,7 @@ private class RI_PrimaryProducerAssignee_TEST {
 
     @IsTest
     static void testGetAssigneeWithNullProducer() {
-        Account account = new Account(Name = 'Test Account');
+        Account account = RI_TestUtility.createAccount('Test Account');
         insert account;
 
         Map<String, Object> bulkData = new Map<String, Object>();

@@ -11,7 +11,7 @@ private class RI_SMSEventCreator_TEST {
     @isTest
     static void testCreateSMSEventRecords() {
         // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         // Create SMS detail wrappers
@@ -52,8 +52,8 @@ private class RI_SMSEventCreator_TEST {
     @isTest
     static void testCreateSMSEventRecordsMultiple() {
         // Create test data
-        Account testAccount1 = new Account(Name = 'Test Account 1');
-        Account testAccount2 = new Account(Name = 'Test Account 2');
+        Account testAccount1 = RI_TestUtility.createAccount('Test Account 1');
+        Account testAccount2 = RI_TestUtility.createAccount('Test Account 2');
         insert new List<Account>{ testAccount1, testAccount2 };
 
         // Create SMS detail wrappers

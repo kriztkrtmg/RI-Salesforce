@@ -18,35 +18,25 @@ private class RI_CommAutomationAnalyzer_TEST {
             VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
             insert testPolicy;
 
-            // Create test automation
-            Communication_Automation__c testAutomation = new Communication_Automation__c();
-            testAutomation.Name = 'Test Analyzer Automation';
-            testAutomation.Target_Object__c = 'VRNA__Policy__c';
-            testAutomation.Lifecycle_Stage__c = 'Onboarding';
-            testAutomation.Schedule_Frequency__c = 'Daily';
-            testAutomation.Execution_Time__c = DateTime.now().addDays(1);
-            testAutomation.Is_Active__c = true;
+            // Create test automation using RI_TestUtility
+            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+                'Test Analyzer Automation',
+                'VRNA__Policy__c'
+            );
             testAutomation.Where_Clause__c = 'Id = \'' + testPolicy.Id + '\'';
             insert testAutomation;
 
-            // Create email automation
-            Email_Automation__c emailAuto = new Email_Automation__c();
-            emailAuto.Communication_Automation__c = testAutomation.Id;
+            // Create email automation using RI_TestUtility
+            Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
             emailAuto.Email_Template__c = 'test-template-id';
             emailAuto.Sender_Type__c = 'PrimaryProducer';
-            emailAuto.Recipient_Type__c = 'Primary Contact';
             emailAuto.Contact_Field__c = 'Primary_Contact__c';
             insert emailAuto;
 
             // Skip SMS automation creation for analyzer tests - not needed for testing analysis logic
 
-            // Create task automation
-            Task_Automation__c taskAuto = new Task_Automation__c();
-            taskAuto.Communication_Automation__c = testAutomation.Id;
-            taskAuto.Task_Subject__c = 'Test Task';
-            taskAuto.Task_Description__c = 'Test task description';
-            taskAuto.Task_Type__c = 'Call';
-            taskAuto.Task_Priority__c = 'High';
+            // Create task automation using RI_TestUtility
+            Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(testAutomation.Id);
             taskAuto.Assignee_Type__c = 'Primary Producer';
             taskAuto.Assignee_Queue__c = null;
             taskAuto.Due_Date_Literal__c = 'TODAY';
@@ -108,17 +98,15 @@ private class RI_CommAutomationAnalyzer_TEST {
             LIMIT 1
         ];
 
-        // Create additional task automations with different assignee types
+        // Create additional task automations with different assignee types using RI_TestUtility
         List<Task_Automation__c> additionalTasks = new List<Task_Automation__c>();
 
-        Task_Automation__c taskAuto1 = new Task_Automation__c();
-        taskAuto1.Communication_Automation__c = automation.Id;
+        Task_Automation__c taskAuto1 = RI_TestUtility.createTaskAutomation(automation.Id);
         taskAuto1.Task_Subject__c = 'Test Task 1';
         taskAuto1.Assignee_Type__c = 'Account Manager';
         additionalTasks.add(taskAuto1);
 
-        Task_Automation__c taskAuto2 = new Task_Automation__c();
-        taskAuto2.Communication_Automation__c = automation.Id;
+        Task_Automation__c taskAuto2 = RI_TestUtility.createTaskAutomation(automation.Id);
         taskAuto2.Task_Subject__c = 'Test Task 2';
         taskAuto2.Assignee_Type__c = 'CSR';
         additionalTasks.add(taskAuto2);
@@ -168,9 +156,8 @@ private class RI_CommAutomationAnalyzer_TEST {
             LIMIT 1
         ];
 
-        // Create additional email automation with different types
-        Email_Automation__c additionalEmail = new Email_Automation__c();
-        additionalEmail.Communication_Automation__c = automation.Id;
+        // Create additional email automation with different types using RI_TestUtility
+        Email_Automation__c additionalEmail = RI_TestUtility.createEmailAutomation(automation.Id, null);
         additionalEmail.Email_Template__c = 'test-template-2';
         additionalEmail.Sender_Type__c = 'AccountManager';
         additionalEmail.Recipient_Type__c = 'Account Manager';
@@ -255,14 +242,11 @@ private class RI_CommAutomationAnalyzer_TEST {
 
     @IsTest
     static void testAnalyzeNeedsAccountContactsWithNoEmailAutomations() {
-        // Create a new automation without any email automations
-        Communication_Automation__c automation = new Communication_Automation__c();
-        automation.Name = 'Test No Email Automation';
-        automation.Target_Object__c = 'VRNA__Policy__c';
-        automation.Lifecycle_Stage__c = 'Onboarding';
-        automation.Schedule_Frequency__c = 'Daily';
-        automation.Execution_Time__c = DateTime.now().addDays(1);
-        automation.Is_Active__c = true;
+        // Create a new automation without any email automations using RI_TestUtility
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Test No Email Automation',
+            'VRNA__Policy__c'
+        );
         insert automation;
 
         // Query the automation to get it with empty email automations
@@ -322,14 +306,11 @@ private class RI_CommAutomationAnalyzer_TEST {
 
     @IsTest
     static void testAnalyzeNeedsOrgWideEmailsWithNoEmailAutomations() {
-        // Create a new automation without any email automations
-        Communication_Automation__c automation = new Communication_Automation__c();
-        automation.Name = 'Test No Email Automation 2';
-        automation.Target_Object__c = 'VRNA__Policy__c';
-        automation.Lifecycle_Stage__c = 'Onboarding';
-        automation.Schedule_Frequency__c = 'Daily';
-        automation.Execution_Time__c = DateTime.now().addDays(1);
-        automation.Is_Active__c = true;
+        // Create a new automation without any email automations using RI_TestUtility
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Test No Email Automation 2',
+            'VRNA__Policy__c'
+        );
         insert automation;
 
         // Query the automation to get it with empty email automations
@@ -348,14 +329,11 @@ private class RI_CommAutomationAnalyzer_TEST {
 
     @IsTest
     static void testAnalyzeRequiredUserTypesWithNullAutomation() {
-        // Create a new automation without any related records
-        Communication_Automation__c automation = new Communication_Automation__c();
-        automation.Name = 'Test Null Automation';
-        automation.Target_Object__c = 'VRNA__Policy__c';
-        automation.Lifecycle_Stage__c = 'Onboarding';
-        automation.Schedule_Frequency__c = 'Daily';
-        automation.Execution_Time__c = DateTime.now().addDays(1);
-        automation.Is_Active__c = true;
+        // Create a new automation without any related records using RI_TestUtility
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Test Null Automation',
+            'VRNA__Policy__c'
+        );
         insert automation;
 
         // Query the automation to get it with empty related records

@@ -7,10 +7,10 @@
 private class RI_RecordTypeHelper_TEST {
     @IsTest
     static void testIsPolicyRecord() {
-        Account testAccount = new Account(Name = 'Test Account');
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        VRNA__Policy__c policy = new VRNA__Policy__c(VRNA__Account__c = testAccount.Id);
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Quote', false);
         insert policy;
 
         Test.startTest();
@@ -24,10 +24,10 @@ private class RI_RecordTypeHelper_TEST {
 
     @IsTest
     static void testIsAccountRecord() {
-        Account testAccount = new Account(Name = 'Test Account');
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        VRNA__Policy__c policy = new VRNA__Policy__c(VRNA__Account__c = testAccount.Id);
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, 'Quote', false);
         insert policy;
 
         Test.startTest();
