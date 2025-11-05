@@ -1439,6 +1439,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Home Protection</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Homeowners</fullName>
             <default>false</default>
         </values>
@@ -1576,6 +1580,10 @@
         </values>
         <values>
             <fullName>Retirement Plan</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Roadside Assistance</fullName>
             <default>false</default>
         </values>
         <values>
