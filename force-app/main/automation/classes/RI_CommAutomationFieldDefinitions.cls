@@ -37,7 +37,7 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__Issuing_Carrier__r.Name' => 'Issuing Carrier',
         'VRNA__Department__c' => 'Department',
         'VRNA__Branch__c' => 'Branch',
-        //'VRNA__House__c' => 'House',
+        'VRNA__House__c' => 'House',
         'VRNA__Policy_Issuing_State_picklist__c' => 'Policy Issuing State',
         'VRNA__Agency_Code__c' => 'Agency Code',
         'VRNA__Billing_Type__c' => 'Billing Type',
@@ -192,7 +192,7 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'OwnerId' => 'Owner ID',
         //'IsDeleted' => 'Deleted',
         //'LastActivityDate' => 'Last Activity Date',
-        //'CreatedDate' => 'Created Date',
+        'CreatedDate' => 'Created Date',
         //'LastModifiedDate' => 'Last Modified Date',
         'Insured_Short_Payment_Link__c' => 'Insured Short Payment Link',
         // Billing address fields
@@ -212,6 +212,9 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__First_Name__c' => 'First Name',
         'VRNA__Last_Name__c' => 'Last Name',
         // Account-specific lookup fields
+        'VRNA__Primary_Producer__c' => 'Primary Producer ID',
+        'VRNA__Account_Manager__c' => 'Account Manager ID',
+        'Owner.Name' => 'Owner Name',
         'Trucking_Account_Manager__c' => 'Trucking Account Manager',
         'VRNA__Primary_EB_Producer__c' => 'Primary EB Producer',
         'VRNA__Sub_Producer__r.Name' => 'Sub Producer',

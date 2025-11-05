@@ -234,6 +234,9 @@ public with sharing class RI_CommAutomationRecordsHelper {
                     dynamicFields += ', ' + field;
                 }
             }
+
+            // Debug: Log final field list for Account queries
+            Logger.info('Account Query Fields: ' + dynamicFields);
         }
 
         return dynamicFields;

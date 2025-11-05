@@ -128,6 +128,17 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
     public void finish(Database.BatchableContext context) {
         try {
             if (this.automation != null) {
+                // Deactivate skipped automation records that match today's execution date
+                // This ensures records are not blocked for the next scheduled run
+                try {
+                    RI_SkippedAutomationHelper.deactivateSkippedRecordsForExecutionDate(
+                        this.automation.Id,
+                        Date.today()
+                    );
+                } catch (Exception e) {
+                    Logger.error('Error deactivating skipped records: ' + e.getMessage(), e);
+                }
+
                 // Update the automation's last execution time
                 this.automation.Last_Execution_Time__c = DateTime.now();
 
