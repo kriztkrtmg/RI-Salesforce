@@ -61,7 +61,7 @@ private class RI_FieldMergerHelper_TEST {
     @IsTest
     static void testMergeAllFieldsWithContact() {
         Contact contact = [SELECT Id, FirstName, LastName, Email FROM Contact LIMIT 1];
-        String template = 'Hello {!Contact.FirstName} {!Contact.LastName}, your email is {!Contact.Email}';
+        String template = 'Hello [!Contact.FirstName] [!Contact.LastName], your email is [!Contact.Email]';
 
         Map<String, SObject> objectRecords = new Map<String, SObject>{ 'Contact' => contact };
 
@@ -70,7 +70,7 @@ private class RI_FieldMergerHelper_TEST {
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Result should not be null');
-        System.assert(!result.contains('{!Contact.FirstName}'), 'Should merge first name');
+        System.assert(!result.contains('[!Contact.FirstName]'), 'Should merge first name');
     }
 
     @IsTest
@@ -81,7 +81,7 @@ private class RI_FieldMergerHelper_TEST {
             WHERE LastName = 'User' AND FirstName = 'Producer'
             LIMIT 1
         ];
-        String template = 'User: {!User.FirstName} {!User.LastName}';
+        String template = 'User: [!User.FirstName] [!User.LastName]';
 
         Map<String, SObject> objectRecords = new Map<String, SObject>{ 'User' => user };
 
@@ -96,7 +96,7 @@ private class RI_FieldMergerHelper_TEST {
     @IsTest
     static void testMergeAllFieldsWithAccount() {
         Account account = [SELECT Id, Name, Phone FROM Account LIMIT 1];
-        String template = 'Account: {!Account.Name}, Phone: {!Account.Phone}';
+        String template = 'Account: [!Account.Name], Phone: [!Account.Phone]';
 
         Map<String, SObject> objectRecords = new Map<String, SObject>{ 'Account' => account };
 
@@ -123,7 +123,7 @@ private class RI_FieldMergerHelper_TEST {
             FROM VRNA__Policy__c
             LIMIT 1
         ];
-        String template = 'Policy: {!VRNA__Policy__c.Name}, Producer: {!VRNA__Policy__c.VRNA__Primary_Producer__r.FirstName}';
+        String template = 'Policy: [!VRNA__Policy__c.Name], Producer: [!VRNA__Policy__c.VRNA__Primary_Producer__r.FirstName]';
 
         Map<String, SObject> objectRecords = new Map<String, SObject>{ 'VRNA__Policy__c' => policy };
 
@@ -132,12 +132,12 @@ private class RI_FieldMergerHelper_TEST {
         Test.stopTest();
 
         System.assertNotEquals(template, result, 'Template should be merged');
-        System.assert(!result.contains('{!VRNA__Policy__c.Name}'), 'Should merge policy name field');
+        System.assert(!result.contains('[!VRNA__Policy__c.Name]'), 'Should merge policy name field');
     }
 
     @IsTest
     static void testMergeAllFieldsWithNullMap() {
-        String template = 'Hello {!Contact.FirstName}';
+        String template = 'Hello [!Contact.FirstName]';
 
         Test.startTest();
         String result = RI_FieldMergerHelper.mergeAllFields(template, null);
@@ -148,7 +148,7 @@ private class RI_FieldMergerHelper_TEST {
 
     @IsTest
     static void testMergeAllFieldsWithEmptyMap() {
-        String template = 'Hello {!Contact.FirstName}';
+        String template = 'Hello [!Contact.FirstName]';
 
         Test.startTest();
         String result = RI_FieldMergerHelper.mergeAllFields(template, new Map<String, SObject>());
@@ -159,7 +159,7 @@ private class RI_FieldMergerHelper_TEST {
 
     @IsTest
     static void testMergeAllFieldsWithNullRecord() {
-        String template = 'Hello {!Contact.FirstName}';
+        String template = 'Hello [!Contact.FirstName]';
 
         Map<String, SObject> objectRecords = new Map<String, SObject>{ 'Contact' => null };
 
@@ -192,11 +192,11 @@ private class RI_FieldMergerHelper_TEST {
         ];
 
         String template =
-            'Contact: {!Contact.FirstName} {!Contact.LastName}, ' +
-            'User: {!User.FirstName}, ' +
-            'Policy: {!VRNA__Policy__c.Name}, ' +
-            'Producer: {!VRNA__Policy__c.VRNA__Primary_Producer__r.FirstName}, ' +
-            'Account: {!VRNA__Policy__c.VRNA__Account__r.Name}';
+            'Contact: [!Contact.FirstName] [!Contact.LastName], ' +
+            'User: [!User.FirstName], ' +
+            'Policy: [!VRNA__Policy__c.Name], ' +
+            'Producer: [!VRNA__Policy__c.VRNA__Primary_Producer__r.FirstName], ' +
+            'Account: [!VRNA__Policy__c.VRNA__Account__r.Name]';
 
         Map<String, SObject> objectRecords = new Map<String, SObject>{
             'Contact' => contact,
@@ -209,14 +209,14 @@ private class RI_FieldMergerHelper_TEST {
         Test.stopTest();
 
         // Verify all merge fields were replaced
-        System.assert(!result.contains('{!Contact.FirstName}'), 'Should merge contact first name');
-        System.assert(!result.contains('{!User.FirstName}'), 'Should merge user first name');
-        System.assert(!result.contains('{!VRNA__Policy__c.Name}'), 'Should merge policy name');
+        System.assert(!result.contains('[!Contact.FirstName]'), 'Should merge contact first name');
+        System.assert(!result.contains('[!User.FirstName]'), 'Should merge user first name');
+        System.assert(!result.contains('[!VRNA__Policy__c.Name]'), 'Should merge policy name');
         System.assert(
-            !result.contains('{!VRNA__Policy__c.VRNA__Primary_Producer__r.FirstName}'),
+            !result.contains('[!VRNA__Policy__c.VRNA__Primary_Producer__r.FirstName]'),
             'Should merge producer first name'
         );
-        System.assert(!result.contains('{!VRNA__Policy__c.VRNA__Account__r.Name}'), 'Should merge account name');
+        System.assert(!result.contains('[!VRNA__Policy__c.VRNA__Account__r.Name]'), 'Should merge account name');
 
         // Verify actual values are present using variables to avoid hardcoded values
         System.assert(result.contains(contact.FirstName), 'Should contain contact first name: ' + contact.FirstName);
@@ -309,38 +309,6 @@ private class RI_FieldMergerHelper_TEST {
         System.assert(hasTodayField, 'Should include TODAY field');
         System.assert(hasNowField, 'Should include NOW field');
         System.assert(hasUserNameField, 'Should include USER_NAME field');
-    }
-
-    @IsTest
-    static void testGetPolicyRelationshipFields() {
-        Test.startTest();
-        List<Map<String, Object>> result = RI_FieldMergerHelper.getPolicyRelationshipFields();
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Result should not be null');
-        System.assert(result.size() > 0, 'Should return policy relationship fields');
-
-        // Verify structure of returned fields
-        for (Map<String, Object> field : result) {
-            System.assert(field.containsKey('value'), 'Should have value key');
-            System.assert(field.containsKey('label'), 'Should have label key');
-            System.assert(field.containsKey('type'), 'Should have type key');
-
-            String value = (String) field.get('value');
-            System.assert(value.startsWith('{!VRNA__Policy__c.'), 'Value should start with policy merge field prefix');
-        }
-    }
-
-    @IsTest
-    static void testCreateRelationshipField() {
-        Test.startTest();
-        Map<String, Object> result = RI_FieldMergerHelper.createRelationshipField('TestField__c', 'Test Field Label');
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Result should not be null');
-        System.assertEquals('{!VRNA__Policy__c.TestField__c}', result.get('value'), 'Should have correct value');
-        System.assertEquals('Test Field Label', result.get('label'), 'Should have correct label');
-        System.assertEquals('VRNA__Policy__c', result.get('type'), 'Should have correct type');
     }
 
     @IsTest

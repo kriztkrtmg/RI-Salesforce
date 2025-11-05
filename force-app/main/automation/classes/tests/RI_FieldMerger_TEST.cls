@@ -83,9 +83,9 @@ public class RI_FieldMerger_TEST {
 
         // Create HTML template with merge fields
         String htmlTemplate =
-            '<p>Hello {!Contact.FirstName} {!Contact.LastName}!</p>' +
-            '<p>Your email is {!Contact.Email}.</p>' +
-            '<p>User: {!User.FirstName} {!User.LastName}</p>';
+            '<p>Hello [!Contact.FirstName] [!Contact.LastName]!</p>' +
+            '<p>Your email is [!Contact.Email].</p>' +
+            '<p>User: [!User.FirstName] [!User.LastName]</p>';
 
         // Test merge with individual SObject parameters
         Test.startTest();

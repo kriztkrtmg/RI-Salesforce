@@ -247,7 +247,7 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
         if (targetRecord.getSObjectType() == VRNA__Policy__c.sObjectType) {
             policyRecord = (VRNA__Policy__c) targetRecord;
             // Don't extract standalone Account from Policy - all Account fields come through Policy relationship
-            // e.g., {!VRNA__Policy__c.VRNA__Account__r.Name} instead of {!Account.Name}
+            // e.g., [!VRNA__Policy__c.VRNA__Account__r.Name] instead of [!Account.Name]
         } else if (targetRecord.getSObjectType() == Account.sObjectType) {
             accountRecord = (Account) targetRecord;
         }

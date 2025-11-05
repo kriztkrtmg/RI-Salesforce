@@ -22,7 +22,7 @@ public class RI_FieldMerger {
         // Process System fields first (they don't depend on records)
         mergedHtml = RI_FieldMergerHelper.mergeSystemFields(mergedHtml);
 
-        // Simple pattern-based merge: Find all {!ObjectName.FieldPath} and replace with values
+        // Simple pattern-based merge: Find all [!ObjectName.FieldPath] and replace with values
         if (objectRecords != null && !objectRecords.isEmpty()) {
             mergedHtml = RI_FieldMergerHelper.mergeAllFields(mergedHtml, objectRecords);
         }
@@ -116,16 +116,11 @@ public class RI_FieldMerger {
 
             for (String fieldName : fieldDefinitions.keySet()) {
                 Map<String, Object> fieldInfo = new Map<String, Object>();
-                fieldInfo.put('value', '{!' + objectName + '.' + fieldName + '}');
+                fieldInfo.put('value', '[!' + objectName + '.' + fieldName + ']'); // Use [!] instead of {!} to avoid Salesforce stripping
                 fieldInfo.put('label', fieldDefinitions.get(fieldName)); // Use our centralized field labels
                 fieldInfo.put('type', objectName);
                 fieldInfo.put('icon', RI_FieldMergerHelper.getFieldIcon(objectName));
                 mergeFields.add(fieldInfo);
-            }
-
-            // Add relationship fields for Policy object
-            if (objectName == 'VRNA__Policy__c') {
-                mergeFields.addAll(RI_FieldMergerHelper.getPolicyRelationshipFields());
             }
         } catch (Exception e) {
             // If schema access fails, return empty list

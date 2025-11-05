@@ -148,15 +148,15 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'MailingPostalCode' => 'Mailing Postal Code',
         'MailingCountry' => 'Mailing Country',
         'AccountId' => 'Account ID',
-        'Title' => 'Title',
+        'Title' => 'Salutation',
         'MobilePhone' => 'Mobile Phone',
         'HomePhone' => 'Home Phone',
         'OtherPhone' => 'Other Phone',
         'Fax' => 'Fax',
-        'MailingAddress' => 'Mailing Address',
-        'Birthdate' => 'Birthdate',
-        'CreatedDate' => 'Created Date',
-        'LastModifiedDate' => 'Last Modified Date'
+        //'MailingAddress' => 'Mailing Address',
+        'Birthdate' => 'Birthdate'
+        //'CreatedDate' => 'Created Date',
+        //'LastModifiedDate' => 'Last Modified Date'
     };
 
     /**
@@ -194,8 +194,8 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'OwnerId' => 'Owner ID',
         //'IsDeleted' => 'Deleted',
         //'LastActivityDate' => 'Last Activity Date',
-        'CreatedDate' => 'Created Date',
-        'LastModifiedDate' => 'Last Modified Date',
+        //'CreatedDate' => 'Created Date',
+        //'LastModifiedDate' => 'Last Modified Date',
         'Insured_Short_Payment_Link__c' => 'Insured Short Payment Link',
         // Billing address fields
         'BillingStreet' => 'Billing Street',
@@ -221,7 +221,7 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__Sub_Producer__r.Phone' => 'Sub Producer Phone',
         'Field_Marketing_Representative__c' => 'Field Marketing Representative',
         // Automation fields
-        'Automated_Insured_Communication__c' => 'Automated Insured Communication',
+        //'Automated_Insured_Communication__c' => 'Automated Insured Communication',
         // Account relationship fields for merge fields
         //'VRNA__Primary_Producer__r.Id' => 'Primary Producer ID',
         'VRNA__Primary_Producer__r.Name' => 'Primary Producer Name',
@@ -310,101 +310,5 @@ public with sharing class RI_CommAutomationFieldDefinitions {
                 'LastModifiedDate' => 'Last Modified Date'
             };
         }
-    }
-
-    /**
-     * @description Gets Policy fields (for backward compatibility)
-     * @return Set<String> Set of Policy field names
-     */
-    public static Set<String> getSafeSystemFields() {
-        return POLICY_FIELDS.keySet();
-    }
-
-    /**
-     * @description Gets Policy relationship fields for use in merge templates
-     * Returns all Policy fields (includes both regular and relationship fields)`q
-     * @return Set<String> Set of Policy field names
-     */
-    public static Set<String> getPolicyRelationshipFields() {
-        return getFieldsForObject('VRNA__Policy__c').keySet();
-    }
-
-    /**
-     * @description Gets the field label for a given field name and object
-     * @param objectName The name of the object
-     * @param fieldName The API field name
-     * @return String The field label, or the field name if not found
-     */
-    public static String getFieldLabel(String objectName, String fieldName) {
-        if (objectName == 'VRNA__Policy__c' && POLICY_FIELDS.containsKey(fieldName)) {
-            return POLICY_FIELDS.get(fieldName);
-        } else if (objectName == 'Contact' && CONTACT_FIELDS.containsKey(fieldName)) {
-            return CONTACT_FIELDS.get(fieldName);
-        } else if (objectName == 'User' && USER_FIELDS.containsKey(fieldName)) {
-            return USER_FIELDS.get(fieldName);
-        } else if (objectName == 'Account' && ACCOUNT_FIELDS.containsKey(fieldName)) {
-            return ACCOUNT_FIELDS.get(fieldName);
-        }
-        // Return the field name itself if no label is found
-        return fieldName;
-    }
-
-    /**
-     * @description Gets the field label for a given field name (defaults to Policy object)
-     * @param fieldName The API field name
-     * @return String The field label, or the field name if not found
-     */
-    public static String getFieldLabel(String fieldName) {
-        return getFieldLabel('VRNA__Policy__c', fieldName);
-    }
-
-    /**
-     * @description Gets the field map for a given object
-     * @param objectName The name of the object
-     * @return Map<String, String> Map of field names to labels
-     */
-    public static Map<String, String> getFieldMap(String objectName) {
-        if (objectName == 'VRNA__Policy__c') {
-            return POLICY_FIELDS;
-        } else if (objectName == 'Contact') {
-            return CONTACT_FIELDS;
-        } else if (objectName == 'User') {
-            return USER_FIELDS;
-        } else if (objectName == 'Account') {
-            return ACCOUNT_FIELDS;
-        }
-        return new Map<String, String>();
-    }
-
-    /**
-     * @description Gets the field map for Policy object
-     * @return Map<String, String> Map of field names to labels
-     */
-    public static Map<String, String> getPolicyFieldMap() {
-        return POLICY_FIELDS;
-    }
-
-    /**
-     * @description Gets the field map for Contact object
-     * @return Map<String, String> Map of field names to labels
-     */
-    public static Map<String, String> getContactFieldMap() {
-        return CONTACT_FIELDS;
-    }
-
-    /**
-     * @description Gets the field map for User object
-     * @return Map<String, String> Map of field names to labels
-     */
-    public static Map<String, String> getUserFieldMap() {
-        return USER_FIELDS;
-    }
-
-    /**
-     * @description Gets the field map for Account object
-     * @return Map<String, String> Map of field names to labels
-     */
-    public static Map<String, String> getAccountFieldMap() {
-        return ACCOUNT_FIELDS;
     }
 }
