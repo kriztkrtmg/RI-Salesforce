@@ -2,11 +2,11 @@
  * @description       : Quick filters component for the Renewal Pipeline
  * @author            : Sumee
  * @group             :
- * @last modified on  : 09-26-2025
- * @last modified by  : Arijeet
+ * @last modified on  : 05-11-2025
+ * @last modified by  : Christoper
 **/
 import { LightningElement, api, track } from 'lwc';
-import { stageColors, tagColors, riskFlagColors, tierColors } from 'c/ri_renewalPipelineUtils';
+// import { stageColors, tagColors, riskFlagColors, tierColors } from 'c/ri_renewalPipelineUtils';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RI_RenewalPipelineQuickFilters extends LightningElement {
@@ -21,13 +21,13 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         } else {
             this._selectedFilters = Array.isArray(value) ? value : (value ? [value] : []);
         }
-        this.updateFilterStyles();
+        // this.updateFilterStyles();
     }
 
     @track _selectedFilters = [];
     @track _openDropdowns = []; // Track which dropdowns are open
     _initialized = false;
-    @api isCollapsed;
+    // @api isCollapsed;
     @api counterData;
 
     filters = [
@@ -36,57 +36,57 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             label: 'Renewal Prep',
             value: 'Renewal Prep',
             category: 'Stage',
-            color: stageColors['Renewal Prep'].bg,
-            textColor: stageColors['Renewal Prep'].text
+            // color: stageColors['Renewal Prep'].bg,
+            // textColor: stageColors['Renewal Prep'].text
         },
         {
             label: 'Policy Review',
             value: 'Policy Review',
             category: 'Stage',
-            color: stageColors['Policy Review'].bg,
-            textColor: stageColors['Policy Review'].text
+            // color: stageColors['Policy Review'].bg,
+            // textColor: stageColors['Policy Review'].text
         },
         {
             label: 'Quoting',
             value: 'Quoting',
             category: 'Stage',
-            color: stageColors['Quoting'].bg,
-            textColor: stageColors['Quoting'].text
+            // color: stageColors['Quoting'].bg,
+            // textColor: stageColors['Quoting'].text
         },
         {
             label: 'Proposal',
             value: 'Proposal',
             category: 'Stage',
-            color: stageColors['Proposal'].bg,
-            textColor: stageColors['Proposal'].text
+            // color: stageColors['Proposal'].bg,
+            // textColor: stageColors['Proposal'].text
         },
         {
             label: 'Pending',
             value: 'Pending',
             category: 'Stage',
-            color: stageColors['Pending'].bg,
-            textColor: stageColors['Pending'].text
+            // color: stageColors['Pending'].bg,
+            // textColor: stageColors['Pending'].text
         },
         {
             label: 'Renewed',
             value: 'Renewed',
             category: 'Stage',
-            color: stageColors['Renewed'].bg,
-            textColor: stageColors['Renewed'].text
+            // color: stageColors['Renewed'].bg,
+            // textColor: stageColors['Renewed'].text
         },
         {
             label: 'Lost',
             value: 'Lost',
             category: 'Stage',
-            color: stageColors['Lost'].bg,
-            textColor: stageColors['Lost'].text
+            // color: stageColors['Lost'].bg,
+            // textColor: stageColors['Lost'].text
         },
         {
             label: 'Non-Renewed',
             value: 'Non-Renewed',
             category: 'Stage',
-            color: stageColors['Non-Renewed'].bg,
-            textColor: stageColors['Non-Renewed'].text
+            // color: stageColors['Non-Renewed'].bg,
+            // textColor: stageColors['Non-Renewed'].text
         },
         // Tag Filters
         // {
@@ -115,37 +115,37 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             label: 'Carrier Non Renewal',
             value: 'Carrier Non Renewal',
             category: 'Risk Flag',
-            color: riskFlagColors['Carrier Non Renewal'].bg,
-            textColor: riskFlagColors['Carrier Non Renewal'].text
+            // color: riskFlagColors['Carrier Non Renewal'].bg,
+            // textColor: riskFlagColors['Carrier Non Renewal'].text
         },
         {
             label: 'Price Increase',
             value: 'Price Increase',
             category: 'Risk Flag',
-            color: riskFlagColors['Price Increase'].bg,
-            textColor: riskFlagColors['Price Increase'].text
+            // color: riskFlagColors['Price Increase'].bg,
+            // textColor: riskFlagColors['Price Increase'].text
         },
         // Billing Type as Risk Flag
         {
             label: 'Direct Billed',
             value: 'Direct',
             category: 'Risk Flag',
-            color: stageColors['Policy Review'].bg,
-            textColor: stageColors['Policy Review'].text
+            // color: stageColors['Policy Review'].bg,
+            // textColor: stageColors['Policy Review'].text
         },
         {
             label: 'Agency Billed',
             value: 'Agency',
             category: 'Risk Flag',
-            color: stageColors['Quoting'].bg,
-            textColor: stageColors['Quoting'].text
+            // color: stageColors['Quoting'].bg,
+            // textColor: stageColors['Quoting'].text
         },
         {
             label: 'Broker',
             value: 'Broker',
             category: 'Risk Flag',
-            color: stageColors['Proposal'].bg,
-            textColor: stageColors['Proposal'].text
+            // color: stageColors['Proposal'].bg,
+            // textColor: stageColors['Proposal'].text
         },
         // Expiration Date Filters
         // {
@@ -181,44 +181,44 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             label: 'Diamond',
             value: 'Diamond',
             category: 'Tier',
-            color: tierColors['Diamond'].bg,
-            textColor: tierColors['Diamond'].text
+            // color: tierColors['Diamond'].bg,
+            // textColor: tierColors['Diamond'].text
         },
         {
             label: 'Platinum',
             value: 'Platinum',
             category: 'Tier',
-            color: tierColors['Platinum'].bg,
-            textColor: tierColors['Platinum'].text
+            // color: tierColors['Platinum'].bg,
+            // textColor: tierColors['Platinum'].text
         },
         {
             label: 'Gold',
             value: 'Gold',
             category: 'Tier',
-            color: tierColors['Gold'].bg,
-            textColor: tierColors['Gold'].text
+            // color: tierColors['Gold'].bg,
+            // textColor: tierColors['Gold'].text
         },
         {
             label: 'Silver',
             value: 'Silver',
             category: 'Tier',
-            color: tierColors['Silver'].bg,
-            textColor: tierColors['Silver'].text
+            // color: tierColors['Silver'].bg,
+            // textColor: tierColors['Silver'].text
         },
         // Paymode Filters
         {
             label: 'Autopay',
             value: 'Autopay',
             category: 'Pay Mode',
-            color: stageColors['Renewal Prep'].bg,
-            textColor: stageColors['Renewal Prep'].text
+            // color: stageColors['Renewal Prep'].bg,
+            // textColor: stageColors['Renewal Prep'].text
         },
         {
             label: 'Manual',
             value: 'Manual',
             category: 'Pay Mode',
-            color: stageColors['Policy Review'].bg,
-            textColor: stageColors['Policy Review'].text
+            // color: stageColors['Policy Review'].bg,
+            // textColor: stageColors['Policy Review'].text
         }
     ];
 
@@ -231,10 +231,11 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             const isSelected = this._selectedFilters.includes(filter.value);
             groups[filter.category].push({
                 ...filter,
-                style: isSelected
-                    ? `background-color: ${filter.color}; color: ${filter.textColor || 'white'};`
-                    : '',
-                dropdownItemClass: isSelected ? 'dropdown-item selected' : 'dropdown-item'
+                // style: isSelected
+                //     ? `background-color: ${filter.color}; color: ${filter.textColor || 'white'};`
+                //     : '',
+                dropdownItemClass: isSelected ? 'dropdown-item selected' : 'dropdown-item',
+                isSelected: isSelected  // Add this line for template conditional
             });
         });
         return Object.entries(groups).map(([key, value]) => {
@@ -258,86 +259,29 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         return this._selectedFilters.length > 0;
     }
 
-    get selectedFiltersWithStyles() {
-        return this.filters
-            .filter(filter => this._selectedFilters.includes(filter.value))
-            .map(filter => ({
-                ...filter,
-                label: filter.label,
-                chipStyle: `background-color: ${filter.color}; color: ${filter.textColor || 'white'};`
-            }));
-    }
+    // get selectedFiltersWithStyles() {
+    //     return this.filters
+    //         .filter(filter => this._selectedFilters.includes(filter.value))
+    //         .map(filter => ({
+    //             ...filter,
+    //             label: filter.label,
+    //             chipStyle: `background-color: ${filter.color}; color: ${filter.textColor || 'white'};`
+    //         }));
+    // }
 
-    get formattedTotalPremium() {
-        const premium = this.counterData?.expiringPremium || 0;
-        return premium.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-    }
+    // get formattedTotalPremium() {
+    //     const premium = this.counterData?.expiringPremium || 0;
+    //     return premium.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    // }
 
-    get totalExpiringPolicies() {
-        return this.counterData?.expiringLobs || 0;
-    }
+    // get totalExpiringPolicies() {
+    //     return this.counterData?.expiringLobs || 0;
+    // }
 
-    updateFilterStyles() {
-        // Force a refresh of the filter styles
-        this._selectedFilters = [...this._selectedFilters];
-    }
-
-    handleFilterClick(event) {
-        const selectedValue = event.currentTarget.dataset.value;
-        let newFilters = [...this._selectedFilters];
-
-        const clickedFilter = this.filters.find(filter => filter.value === selectedValue);
-        const isExpirationDate = clickedFilter && clickedFilter.category === 'Expiration Date';
-
-        if (newFilters.includes(selectedValue)) {
-            // Check if this is a stage filter and if deselecting would leave no stage filters
-            if (clickedFilter && clickedFilter.category === 'Stage') {
-                const currentStageFilters = newFilters.filter(filter =>
-                    this.filters.find(f => f.value === filter && f.category === 'Stage')
-                );
-                // If this is the last stage filter, prevent deselection
-                if (currentStageFilters.length <= 1) {
-                    // Show error message to user
-                    const toastEvent = new ShowToastEvent({
-                        title: 'Cannot Deselect',
-                        message: 'At least one stage filter must remain selected.',
-                        variant: 'warning'
-                    });
-                    this.dispatchEvent(toastEvent);
-                    return; // Don't allow deselecting the last stage filter
-                }
-            }
-            newFilters = newFilters.filter(filter => filter !== selectedValue);
-        } else {
-            if (isExpirationDate) {
-                // Remove any other Expiration Date filters
-                newFilters = newFilters.filter(filterValue => {
-                    const filterObj = this.filters.find(f => f.value === filterValue);
-                    return !(filterObj && filterObj.category === 'Expiration Date');
-                });
-            }
-            newFilters.push(selectedValue);
-        }
-
-        this._selectedFilters = newFilters;
-        // Group selected filters by category
-        const groupedSelectedFilters = this.filters
-            .filter(filter => newFilters.includes(filter.value))
-            .reduce((acc, filter) => {
-                if (!acc[filter.category]) {
-                    acc[filter.category] = [];
-                }
-                acc[filter.category].push(filter.value);
-                return acc;
-            }, {});
-
-        const quickFilterEvent = new CustomEvent('quickfilterchange', {
-            detail: {
-                filters: groupedSelectedFilters
-            }
-        });
-        this.dispatchEvent(quickFilterEvent);
-    }
+    // updateFilterStyles() {
+    //     // Force a refresh of the filter styles
+    //     this._selectedFilters = [...this._selectedFilters];
+    // }
 
     // Handle category dropdown toggle
     handleCategoryClick(event) {
@@ -391,9 +335,9 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         this._selectedFilters = newFilters;
         
         // Close the dropdown after selection
-        if (clickedFilter) {
-            this._openDropdowns = this._openDropdowns.filter(c => c !== clickedFilter.category);
-        }
+        // if (clickedFilter) {
+        //     this._openDropdowns = this._openDropdowns.filter(c => c !== clickedFilter.category);
+        // }
         
         // Group selected filters by category
         const groupedSelectedFilters = this.filters
@@ -423,7 +367,7 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
                 this._selectedFilters = this.selectedQuickFilter;
             }
             this._initialized = true;
-            this.updateFilterStyles();
+            // this.updateFilterStyles();
         }
     }
 }

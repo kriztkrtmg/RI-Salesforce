@@ -2,37 +2,10 @@
   @description       : Quick filters component for Renewal Pipeline
   @author            : Kishan
   @group             : Renewal Pipeline
-  @last modified on  : 06-10-2025
-  @last modified by  : Kishan
+  @last modified on  : 05-11-2025
+  @last modified by  : Christopher
 -->
 <template>
-    <!-- Expanded state -->
-    <!-- <template if:false={isCollapsed}>
-        <div class="filters-wrapper">
-            <div class="filter-label">Quick Filters:</div>
-            <div class="filters-container">
-                <template for:each={groupedFilters} for:item="category">
-                    <div key={category.key} class="filter-category">
-                        <div class="category-label">{category.key}</div>
-                        <div class="category-filters">
-                            <template for:each={category.value} for:item="filter">
-                                <button 
-                                    key={filter.value}
-                                    class="filter-button" 
-                                    data-value={filter.value}
-                                    onclick={handleFilterClick}
-                                    style={filter.style}
-                                >
-                                    {filter.label}
-                                </button>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-            </div>
-        </div>
-    </template> -->
-
     <!-- NEW DROPDOWN-BASED FILTER UI -->
     <div class="dropdown-filters-wrapper">
         <template for:each={groupedFilters} for:item="category">
@@ -56,7 +29,15 @@
                                 data-value={filter.value}
                                 onclick={handleDropdownFilterClick}
                             >
-                                {filter.label}
+                                <span class="icon-container">
+                                    <template if:true={filter.isSelected}>
+                                        <lightning-icon 
+                                            icon-name="utility:check" 
+                                            size="x-small">
+                                        </lightning-icon>
+                                    </template>
+                                </span>
+                                <span class="filter-label-text">{filter.label}</span>
                             </div>
                         </template>
                     </div>
@@ -64,28 +45,4 @@
             </div>
         </template>
     </div>
-    
-    <!-- Collapsed state -->
-    <!-- <template if:true={isCollapsed}>
-        <div class="collapsed-filters-wrapper">
-            <div class="collapsed-filters-container">
-                <template if:true={hasSelectedFilters}>
-                    <div class="filter-label-collapsed">Selected Filters:</div>
-                    <template for:each={selectedFiltersWithStyles} for:item="filter">
-                        <div key={filter.value} class="selected-filter-chip" style={filter.chipStyle}>
-                            {filter.label}
-                        </div>
-                    </template>
-                </template>
-                <template if:false={hasSelectedFilters}>
-                    <div style="margin-left: -1.5rem;"></div>
-                </template>
-                
-                <div class="selected-filters-summary">
-                    <span class="filter-label-collapsed">Total Expiring Policies: </span><strong>{totalExpiringPolicies}</strong> 
-                    <span class="filter-label-collapsed">  |  Total Premium: </span><strong>{formattedTotalPremium}</strong>
-                </div>
-            </div>
-        </div>
-    </template> -->
 </template>
