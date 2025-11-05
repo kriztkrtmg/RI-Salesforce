@@ -596,17 +596,34 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
             
-            // Pattern 2: field = value (handles both custom __c fields and standard fields like CreatedDate)
+            // Pattern 2: field LIKE 'value' or NOT field LIKE 'value' (with optional parentheses)
+            if (!match) {
+                // Match LIKE patterns: field LIKE '%value%' or (NOT field LIKE '%value%')
+                // SOQL syntax is: (NOT FieldName LIKE 'Pattern%') when used with AND/OR
+                // Handle both with and without parentheses
+                let likeMatch = part.match(/\(?\s*(NOT\s+)?(\w+)\s+LIKE\s+['"]([^'"]*)['"]\s*\)?/i);
+                if (likeMatch) {
+                    field = likeMatch[2];
+                    operator = likeMatch[1] ? 'NOT LIKE' : 'LIKE';
+                    value = likeMatch[3];
+                    match = true;
+                    dataType = 'String';
+                    inputType = 'text';
+                }
+            }
+            
+            // Pattern 3: field = value (handles both custom __c fields and standard fields like CreatedDate)
             if (!match) {
                 // First try: Match with quotes: field = 'value'
-                match = part.match(/(\w+)\s*([=<>!]+)\s*['"]([^'"]*)['"]/);
+                // Updated regex to properly match multi-character operators (>=, <=, !=) before single-char operators
+                match = part.match(/(\w+)\s*(>=|<=|!=|=|>|<)\s*['"]([^'"]*)['"]/);
                 if (match) {
                     [, field, operator, value] = match;
                 } else {
                     // Second try: Match without quotes for dates/literals
                     // Handles: CreatedDate = 2025-11-04, CreatedDate = TODAY, CreatedDate = TODAY_PLUS_5
                     // Match any non-whitespace value after the operator
-                    match = part.match(/(\w+)\s*([=<>!]+)\s*(\S+)/);
+                    match = part.match(/(\w+)\s*(>=|<=|!=|=|>|<)\s*(\S+)/);
                     if (match) {
                         [, field, operator, value] = match;
                     }
@@ -629,7 +646,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
             
-            // Pattern 3: field != null (handles both custom and standard fields)
+            // Pattern 4: field != null (handles both custom and standard fields)
             if (!match) {
                 match = part.match(/(\w+)\s*!=\s*null/);
                 if (match) {
@@ -639,7 +656,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
             
-            // Pattern 4: field = null (handles both custom and standard fields)
+            // Pattern 5: field = null (handles both custom and standard fields)
             if (!match) {
                 match = part.match(/(\w+)\s*=\s*null/);
                 if (match) {
@@ -649,7 +666,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
             
-            // Pattern 5: DateTime field with range (already collapsed, but handle just in case)
+            // Pattern 6: DateTime field with range (already collapsed, but handle just in case)
             // CreatedDate >= 2025-11-04T00:00:00Z AND CreatedDate < 2025-11-05T00:00:00Z
             if (!match) {
                 match = part.match(/(\w+)\s*>=\s*(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}Z/);
@@ -3483,7 +3500,8 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Get operator options based on field type
     getOperatorOptionsForField(fieldType, isMultiSelect) {
         // For lookup fields, always include = and != regardless of multi-select
-        if (fieldType === 'Lookup' || fieldType === 'Reference') {
+        if (fieldType === 'Lookup' || fieldType === 'Reference' || 
+            fieldType === 'LOOKUP' || fieldType === 'REFERENCE') {
             return [
                 { label: '=', value: '=' },
                 { label: '!=', value: '!=' },
@@ -3501,12 +3519,15 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         switch (fieldType) {
             case 'Boolean':
+            case 'BOOLEAN':
                 return [
                     { label: '=', value: '=' },
                     { label: '!=', value: '!=' }
                 ];
             case 'Date':
+            case 'DATE':
             case 'DateTime':
+            case 'DATETIME':
                 return [
                     { label: '=', value: '=' },
                     { label: '!=', value: '!=' },
@@ -3516,9 +3537,15 @@ export default class RI_AddAutomationModal extends LightningElement {
                     { label: '<=', value: '<=' }
                 ];
             case 'Number':
+            case 'NUMBER':
             case 'Currency':
+            case 'CURRENCY':
             case 'Double':
+            case 'DOUBLE':
             case 'Integer':
+            case 'INTEGER':
+            case 'Percent':
+            case 'PERCENT':
                 return [
                     { label: '=', value: '=' },
                     { label: '!=', value: '!=' },
@@ -3528,8 +3555,11 @@ export default class RI_AddAutomationModal extends LightningElement {
                     { label: '<=', value: '<=' }
                 ];
             case 'Lookup':
+            case 'LOOKUP':
             case 'Reference':
+            case 'REFERENCE':
             case 'Picklist':
+            case 'PICKLIST':
             case 'Record Type':
                 return [
                     { label: '=', value: '=' },
@@ -3848,7 +3878,16 @@ export default class RI_AddAutomationModal extends LightningElement {
             console.log(`Row ${i} - Final valForSoql: ${valForSoql}`);
             console.log(`Row ${i} - Building part: ${row.field} ${op} ${valForSoql}`);
 
-            parts.push(`${row.field} ${op} ${valForSoql}`);
+            // Build the condition part
+            let conditionPart;
+            if (op === 'NOT LIKE') {
+                // Special handling for NOT LIKE - must wrap in parentheses for SOQL
+                conditionPart = `(NOT ${row.field} LIKE ${valForSoql})`;
+            } else {
+                conditionPart = `${row.field} ${op} ${valForSoql}`;
+            }
+            
+            parts.push(conditionPart);
             
             // Add logical operator if there's a next row and current row has a logical operator
             if (i < this.conditionRows.length - 1 && row.logicalOperator) {
@@ -3858,6 +3897,8 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
         }
+        
+        // Join all parts with spaces
         this.whereClause = parts.join(' ');
         
         console.log('=== syncConditionFromRows END ===');
