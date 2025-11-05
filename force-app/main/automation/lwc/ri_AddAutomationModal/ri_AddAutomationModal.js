@@ -383,10 +383,30 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.enableTask = automationData.enableTask || false;
 
         // Email configuration
-        this.emailTemplateId = automationData.emailTemplateId || '';
+        // Signal to child component that data load is starting (prevents auto-preview)
+        const communicationSection = this.template.querySelector('c-ri-_-communication-types-section');
+        if (communicationSection) {
+            communicationSection.startDataLoad();
+        }
+        
+        // Set email configuration properties
         this.emailSenderType = automationData.emailSenderType || 'DoNotReply';
         this.emailRecipientType = automationData.emailRecipientType || 'Primary Contact';
         this.emailContactField = automationData.emailContactField || '';
+        this.emailTemplateId = automationData.emailTemplateId || '';
+        
+        // Use setTimeout to ensure all reactive updates complete, then set all properties atomically
+        setTimeout(() => {
+            const section = this.template.querySelector('c-ri-_-communication-types-section');
+            if (section && this.emailTemplateId) {
+                section.setEmailConfigurationAndLoadPreview(
+                    this.emailTemplateId,
+                    this.emailSenderType,
+                    this.emailRecipientType,
+                    this.emailContactField
+                );
+            }
+        }, 200);
 
         // Load SMS templates filtered by lifecycle stage BEFORE setting the template value
         // This ensures the template list is properly filtered and the saved template
@@ -1586,8 +1606,22 @@ export default class RI_AddAutomationModal extends LightningElement {
         }, 300);
     }
 
-    handleEmailSenderTypeChange(event) {
+    async handleEmailSenderTypeChange(event) {
         this.emailSenderType = event.detail.value;
+        
+        // Refresh preview if it's currently showing
+        if (this.showTemplatePreviewModal && this.previewType === 'email' && this.emailTemplateId) {
+            try {
+                this.selectedTemplatePreview = await getEmailTemplatePreview({ 
+                    templateId: this.emailTemplateId,
+                    recordId: this.recordId,
+                    recipientType: this.emailRecipientType || 'Primary Contact',
+                    senderType: this.emailSenderType || 'DoNotReply'
+                });
+            } catch (error) {
+                console.error('Error refreshing preview after sender change:', error);
+            }
+        }
     }
 
     async handleEmailRecipientTypeChange(event) {
@@ -1595,6 +1629,20 @@ export default class RI_AddAutomationModal extends LightningElement {
         // Refilter templates and revalidate when recipient type changes
         await this.filterEmailTemplatesByMergeFields();
         await this.validateEmailTemplateSelection();
+        
+        // Refresh preview if it's currently showing
+        if (this.showTemplatePreviewModal && this.previewType === 'email' && this.emailTemplateId) {
+            try {
+                this.selectedTemplatePreview = await getEmailTemplatePreview({ 
+                    templateId: this.emailTemplateId,
+                    recordId: this.recordId,
+                    recipientType: this.emailRecipientType || 'Primary Contact',
+                    senderType: this.emailSenderType || 'DoNotReply'
+                });
+            } catch (error) {
+                console.error('Error refreshing preview after recipient change:', error);
+            }
+        }
     }
 
     handleEmailContactFieldChange(event) {

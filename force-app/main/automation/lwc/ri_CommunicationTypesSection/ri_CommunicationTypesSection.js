@@ -33,6 +33,9 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     // Email configuration
     _emailTemplateId = '';
     _previousEmailTemplateId = '';
+    _suppressAutoPreview = false; 
+    _isLoadingData = false;
+    
     @api 
     get emailTemplateId() {
         return this._emailTemplateId;
@@ -41,10 +44,42 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         const previousValue = this._emailTemplateId;
         this._emailTemplateId = value;
         
-        // Load preview when template changes
-        if (value && value !== previousValue) {
-            console.log('Email template ID changed from', previousValue, 'to', value, '- loading preview');
+        // Load preview when template changes, unless suppressed or data is being loaded
+        if (value && value !== previousValue && !this._suppressAutoPreview && !this._isLoadingData) {
             this.loadEmailPreview(value);
+        }
+    }
+    
+    @api
+    refreshEmailPreview() {
+        if (this._emailTemplateId) {
+            this.loadEmailPreview(this._emailTemplateId);
+        }
+    }
+    
+    @api
+    startDataLoad() {
+        this._isLoadingData = true;
+    }
+    
+    @api
+    setEmailConfigurationAndLoadPreview(templateId, senderType, recipientType, contactField) {
+        // Suppress auto-preview
+        this._suppressAutoPreview = true;
+        this._isLoadingData = false; // Clear loading flag
+        
+        // Set all properties
+        this.emailSenderType = senderType || 'DoNotReply';
+        this.emailRecipientType = recipientType || 'Primary Contact';
+        this.emailContactField = contactField || '';
+        this._emailTemplateId = templateId || '';
+        
+        // Re-enable auto-preview
+        this._suppressAutoPreview = false;
+        
+        // Load preview with all correct values
+        if (this._emailTemplateId) {
+            this.loadEmailPreview(this._emailTemplateId);
         }
     }
     
@@ -68,7 +103,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         
         // Load preview when template changes
         if (value && value !== previousValue) {
-            console.log('SMS template ID changed from', previousValue, 'to', value, '- loading preview');
             this.loadSmsPreview(value);
         }
     }
@@ -203,15 +237,10 @@ export default class RI_CommunicationTypesSection extends LightningElement {
 
     
     connectedCallback() {
-        console.log('connectedCallback - emailTemplateId:', this._emailTemplateId, 'smsTemplate:', this._smsTemplate, 'recordId:', this._recordId);
-        
         // Expand section if in edit/clone mode
         if (this.isEditing) {
             this.isExpanded = true;
         }
-        
-        // Preview loading is now handled by property setters
-        console.log('connectedCallback completed - emailTemplateId:', this._emailTemplateId, 'smsTemplate:', this._smsTemplate, 'recordId:', this._recordId);
     }
     
     renderedCallback() {
@@ -312,8 +341,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     }
     
     async loadEmailPreview(templateId, recipientTypeOverride = null, senderTypeOverride = null) {
-        console.log('loadEmailPreview called with templateId:', templateId, 'recordId:', this._recordId);
-        
         // Use override values if provided, otherwise use current property values
         const recipientType = recipientTypeOverride || this.emailRecipientType || 'Primary Contact';
         const senderType = senderTypeOverride || this.emailSenderType || 'DoNotReply';
@@ -327,11 +354,25 @@ export default class RI_CommunicationTypesSection extends LightningElement {
                 senderType: senderType
             });
             
-            console.log('Email preview loaded successfully:', preview);
+            // Build sender display using name and email from preview
+            let senderDisplay = senderType; // fallback
+            if (preview.senderName && preview.senderEmail) {
+                senderDisplay = `${preview.senderName} (${preview.senderEmail})`;
+            } else if (preview.senderName) {
+                senderDisplay = preview.senderName;
+            }
+            
+            // Build recipient display using name and email from preview
+            let recipientDisplay = recipientType; // fallback
+            if (preview.recipientName && preview.recipientEmail) {
+                recipientDisplay = `${preview.recipientName} (${preview.recipientEmail})`;
+            } else if (preview.recipientName) {
+                recipientDisplay = preview.recipientName;
+            }
             
             this.emailPreviewData = {
-                sender: senderType,
-                recipient: recipientType,
+                sender: senderDisplay,
+                recipient: recipientDisplay,
                 subject: preview.subject,
                 body: preview.body
             };
@@ -349,13 +390,15 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     handleEmailSenderTypeChange(event) {
         const newSenderType = event.detail.value;
         
+        // Update local property
+        this.emailSenderType = newSenderType;
+        
         this.dispatchEvent(new CustomEvent('emailsendertypechange', {
             detail: { value: newSenderType }
         }));
         
         // Reload preview when sender type changes, passing the new value directly
         if (this._emailTemplateId) {
-            console.log('Sender type changed to:', newSenderType, '- reloading preview');
             this.loadEmailPreview(this._emailTemplateId, null, newSenderType);
         }
     }
@@ -363,13 +406,15 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     handleEmailRecipientTypeChange(event) {
         const newRecipientType = event.detail.value;
         
+        // Update local property
+        this.emailRecipientType = newRecipientType;
+        
         this.dispatchEvent(new CustomEvent('emailrecipienttypechange', {
             detail: { value: newRecipientType }
         }));
         
         // Reload preview when recipient type changes, passing the new value directly
         if (this._emailTemplateId) {
-            console.log('Recipient type changed to:', newRecipientType, '- reloading preview');
             this.loadEmailPreview(this._emailTemplateId, newRecipientType, null);
         }
     }
@@ -406,8 +451,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
                 recordId: this._recordId || null // Pass null if recordId is undefined
             });
             
-            console.log('SMS preview loaded successfully:', preview);
-            
             // Get template name from the options
             const selectedTemplate = this.smsTemplateOptions.find(opt => opt.value === templateId);
             
@@ -433,7 +476,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         
         // Update preview recipient type when it changes
         if (this._smsTemplate) {
-            console.log('SMS recipient type changed to:', newRecipientType, '- updating preview');
             this.loadSmsPreview(this._smsTemplate, newRecipientType);
         }
     }
