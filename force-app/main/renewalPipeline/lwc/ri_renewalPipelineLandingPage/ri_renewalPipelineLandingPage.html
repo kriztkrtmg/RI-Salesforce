@@ -8,6 +8,19 @@
 <template>
     <div class="pipeline-container">
         <!-- Header Section Container - Groups heading, quick filters, and bulk actions -->
+        <div class="new-header-container">
+            <div class="new-filter-container">
+                <c-ri-_renewal-pipeline-search-bar
+                    search-term={filters.searchTerm}
+                    onsearch={handleSearch}
+                    class="search-bar">
+                </c-ri-_renewal-pipeline-search-bar>
+                <div>
+                    Hello
+                </div>
+            </div>
+        </div>
+        
         <div>
             <div class="heading-container">
                 <!-- Search Bar, Filter Button - Top Right -->
@@ -60,9 +73,12 @@
                         </div>
                     </template> -->
                 </div>
-                <template if:false={isQuickFiltersCollapsed}>
+                <div>
                     <c-ri-_renewal-pipeline-counter-bar counter-data={counterData}></c-ri-_renewal-pipeline-counter-bar>
-                </template>
+                </div>
+                <!-- <template if:false={isQuickFiltersCollapsed}>
+                    <c-ri-_renewal-pipeline-counter-bar counter-data={counterData}></c-ri-_renewal-pipeline-counter-bar>
+                </template> -->
             </div>
         </div>
 

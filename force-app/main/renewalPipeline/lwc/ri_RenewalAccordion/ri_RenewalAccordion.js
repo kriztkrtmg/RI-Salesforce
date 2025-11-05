@@ -9,6 +9,9 @@ export default class Ri_RenewalAccordion extends LightningElement {
     @track selectedDueTodayRows = [];
     openDueToday = true;
     dueTodayPageNumber = 1;
+    get selectedDueTodayRowsLength() {
+        return this.selectedDueTodayRows.length;
+    }
 
     // Properties for Over Due Section
     @api overDue;
@@ -16,6 +19,9 @@ export default class Ri_RenewalAccordion extends LightningElement {
     @track selectedOverDueRows = [];
     openOverDue = false;
     overDuePageNumber = 1;
+    get selectedOverDueRowsLength() {
+        return this.selectedOverDueRows.length;
+    }
 
     // Properties for Future Due Section
     @api futureDue;
@@ -23,313 +29,134 @@ export default class Ri_RenewalAccordion extends LightningElement {
     @track selectedFutureDueRows = [];
     openFutureDue = false;
     futureDuePageNumber = 1;
-
-    // Common Properties for All Sections
-    @api loading;
-    @api pageSize;
-    @track modals = { dueTodayBulkAction: false, overDueBulkAction: false, futureDueBulkAction: false };
-    @track showBulkResultModal = false;
-    @track bulkActionResult = null;
-
-    // **********************************************************************
-    // START --- LOGICAL FUNCTIONS FOR DUE TODAY SECTION --- START
-    // **********************************************************************
-    get totalDueTodayPages() {
-        return Math.ceil(this.totalDueTodayCount / this.pageSize);
-    }
-
-    get openDueTodayTable() {
-        return this.dueToday.length > 0;
-    }
-
-    get toggleDueTodayIconClass() {
-        return this.handleToggleIcon(this.openDueToday);
-    }
-
-    get selectedDueTodayRowsLength() {
-        return this.selectedDueTodayRows.length;
-    }
-
-    get isDueTodayActionButtonDisabled() {
-		return this.selectedDueTodayRows.length === 0;
-	}
-
-    get isDueTodayPreviousPageDisabled() {
-        return this.dueTodayPageNumber <= 1 || this.loading;
-    }
-
-    get isDueTodayNextPageDisabled() {
-        return this.dueTodayPageNumber >= this.totalDueTodayPages || this.loading;
-    }
-
-    handleToggleDueToday() {
-        this.openDueToday = !this.openDueToday;
-        if (this.openDueToday) {
-            this.openOverDue = false;
-            this.selectedOverDueRows = [];
-            this.openFutureDue = false;
-            this.selectedFutureDueRows = [];
-        } else {
-            this.selectedDueTodayRows = [];
-        }
-    }
-
-    handleDueTodayRowSelection(event) {
-		try {
-			if (event.detail && event.detail.dispatchedRows) {
-				this.selectedDueTodayRows = event.detail.dispatchedRows.map(row => row.Id);
-			} else {
-				console.error('Invalid row selection event structure in due today table:', event.detail);
-			}
-		} catch (error) {
-			console.error('Error in handleDueTodayRowSelection:', error);
-		}
-	}
-
-    handleDueTodayPreviousPage() {
-        if (this.isDueTodayPreviousPageDisabled) return;
-        this.dueTodayPageNumber = this.dueTodayPageNumber - 1;
-        this.dispatchEvent(new CustomEvent ('pagenavigate', {
-            bubbles: true,
-            composed: true,
-            detail: {
-                category: 'dueToday',
-                pageNumber: this.dueTodayPageNumber
-            }
-        }));
-    }
-
-    handleDueTodayNextPage() {
-        if (this.isDueTodayNextPageDisabled) return;
-        this.dueTodayPageNumber = this.dueTodayPageNumber + 1;
-        this.dispatchEvent(new CustomEvent ('pagenavigate', {
-            bubbles: true,
-            composed: true,
-            detail: {
-                category: 'dueToday',
-                pageNumber: this.dueTodayPageNumber
-            }
-        }));
-    }
-
-    handleOpenDueTodayBulkActionModal(event) {
-        event.stopPropagation();
-        this.modals.dueTodayBulkAction = true;
-    }
-
-    handleSendDueTodayPortalLink() {
-        this.handleSendPortalLink(this.selectedDueTodayRows, 'dueToday');
-    }
-    // **********************************************************************
-    // END --- LOGICAL FUNCTIONS FOR DUE TODAY SECTION --- END
-    // **********************************************************************
-
-    //    ###################### SECTION BREAKER ######################
-    // ######################### SECTION BREAKER ############################
-    //    ###################### SECTION BREAKER ######################
-
-    // **********************************************************************
-    // START --- LOGICAL FUNCTIONS FOR OVER DUE SECTION --- START
-    // **********************************************************************
-    get totalOverDuePages() {
-        return Math.ceil(this.totalOverDueCount / this.pageSize);
-    }
-
-    get openOverDueTable() {
-        return this.overDue.length > 0;
-    }
-
-    get toggleOverDueIconClass() {
-        return this.handleToggleIcon(this.openOverDue);
-    }
-
-    get selectedOverDueRowsLength() {
-        return this.selectedOverDueRows.length;
-    }
-
-    get isOverDueActionButtonDisabled() {
-		return this.selectedOverDueRows.length === 0;
-	}
-
-    get isOverDuePreviousPageDisabled() {
-        return this.overDuePageNumber <= 1 || this.loading;
-    }
-
-    get isOverDueNextPageDisabled() {
-        return this.overDuePageNumber >= this.totalOverDuePages || this.loading;
-    }
-
-    handleToggleOverDue() {
-        this.openOverDue = !this.openOverDue;
-        if (this.openOverDue) {
-            this.openDueToday = false;
-            this.selectedDueTodayRows = [];
-            this.openFutureDue = false;
-            this.selectedFutureDueRows = [];
-        } else {
-            this.selectedOverDueRows = [];
-        }
-    }
-
-    handleOverDueRowSelection(event) {
-		try {
-			if (event.detail && event.detail.dispatchedRows) {
-				this.selectedOverDueRows = event.detail.dispatchedRows.map(row => row.Id);
-			} else {
-				console.error('Invalid row selection event structure in overdue table:', event.detail);
-			}
-		} catch (error) {
-			console.error('Error in handleOverDueRowSelection:', error);
-		}
-	}
-
-    handleOverDuePreviousPage() {
-        if (this.isOverDuePreviousPageDisabled) return;
-        this.overDuePageNumber = this.overDuePageNumber - 1;
-        this.dispatchEvent(new CustomEvent ('pagenavigate', {
-            bubbles: true,
-            composed: true,
-            detail: { category: 'overDue', pageNumber: this.overDuePageNumber }
-        }));
-    }
-
-    handleOverDueNextPage() {
-        if (this.isOverDueNextPageDisabled) return;
-        this.overDuePageNumber = this.overDuePageNumber + 1;
-        this.dispatchEvent(new CustomEvent ('pagenavigate', {
-            bubbles: true,
-            composed: true,
-            detail: { category: 'overDue', pageNumber: this.overDuePageNumber }
-        }));
-    }
-
-    handleOpenOverDueBulkActionModal(event) {
-        event.stopPropagation();
-        this.modals.overDueBulkAction = true;
-    }
-
-    handleSendOverDuePortalLink() {
-        this.handleSendPortalLink(this.selectedOverDueRows, 'overDue');
-    }
-    // **********************************************************************
-    // END --- LOGICAL FUNCTIONS FOR OVER DUE SECTION --- END
-    // **********************************************************************
-
-    //    ###################### SECTION BREAKER ######################
-    // ######################### SECTION BREAKER ############################
-    //    ###################### SECTION BREAKER ######################
-    
-    // **********************************************************************
-    // START --- LOGICAL FUNCTIONS FOR FUTURE DUE SECTION --- START
-    // **********************************************************************
-    get totalFutureDuePages() {
-        return Math.ceil(this.totalFutureDueCount / this.pageSize);
-    }
-
-    get openFutureDueTable() {
-        return this.futureDue.length > 0;
-    }
-
-    get toggleFutureDueIconClass() {
-        return this.handleToggleIcon(this.openFutureDue);
-    }
-
     get selectedFutureDueRowsLength() {
         return this.selectedFutureDueRows.length;
     }
 
-    get isFutureDueActionButtonDisabled() {
-		return this.selectedFutureDueRows.length === 0;
-	}
+    // Common Properties for All Sections
+    @api loading;
+    @api pageSize;
+    @track showBulkResultModal = false;
+    @track bulkActionResult = null;
+    @track currentBulkActionCategory = null; // 'dueToday', 'overDue', 'futureDue', or null
 
-    get isFutureDuePreviousPageDisabled() {
-        return this.futureDuePageNumber <= 1 || this.loading;
-    }
-
-    get isFutureDueNextPageDisabled() {
-        return this.futureDuePageNumber >= this.totalFutureDuePages || this.loading;
-    }
-
-    handleToggleFutureDue() {
-        this.openFutureDue = !this.openFutureDue;
-        if (this.openFutureDue) {
-            this.openDueToday = false;
-            this.selectedDueTodayRows = [];
-            this.openOverDue = false;
-            this.selectedOverDueRows = [];
-        } else {
-            this.selectedFutureDueRows = [];
+    // Controls the opening and closing of the accordion sections
+    handleSectionToggle(event) {
+        const { category } = event.detail;
+        if (category === 'dueToday') {
+            this.openDueToday = !this.openDueToday;
+            if (this.openDueToday) {
+                this.openOverDue = false;
+                this.selectedOverDueRows = [];
+                this.openFutureDue = false;
+                this.selectedFutureDueRows = [];
+            } else {
+                this.selectedDueTodayRows = [];
+            }
+        } else if (category === 'overDue') {
+            this.openOverDue = !this.openOverDue;
+            if (this.openOverDue) {
+                this.openDueToday = false;
+                this.selectedDueTodayRows = [];
+                this.openFutureDue = false;
+                this.selectedFutureDueRows = [];
+            } else {
+                this.selectedOverDueRows = [];
+            }
+        } else if (category === 'futureDue') {
+            this.openFutureDue = !this.openFutureDue;
+            if (this.openFutureDue) {
+                this.openDueToday = false;
+                this.selectedDueTodayRows = [];
+                this.openOverDue = false;
+                this.selectedOverDueRows = [];
+            } else {
+                this.selectedFutureDueRows = [];
+            }
         }
     }
-
-    handleFutureDueRowSelection(event) {
-		try {
-			if (event.detail && event.detail.dispatchedRows) {
-				this.selectedFutureDueRows = event.detail.dispatchedRows.map(row => row.Id);
-			} else {
-				console.error('Invalid row selection event structure in future due table:', event.detail);
-			}
-		} catch (error) {
-			console.error('Error in handleFutureDueRowSelection:', error);
-		}
-	}
-
-    handleFutureDuePreviousPage() {
-        if (this.isFutureDuePreviousPageDisabled) return;
-        this.futureDuePageNumber = this.futureDuePageNumber - 1;
+    
+    // Controls the pagination of the accordion sections
+    handleSectionPageNavigate(event) {
+        const { category, method } = event.detail;
+        let pageNumberValue = 1; // Default value
+        if (category === 'dueToday') {
+            if (method === 'previousPage') {
+                this.dueTodayPageNumber = this.dueTodayPageNumber - 1;
+            } else if (method === 'nextPage') {
+                this.dueTodayPageNumber = this.dueTodayPageNumber + 1;
+            }
+            pageNumberValue = this.dueTodayPageNumber;
+        } else if (category === 'overDue') {
+            if (method === 'previousPage') {
+                this.overDuePageNumber = this.overDuePageNumber - 1;
+            } else if (method === 'nextPage') {
+                this.overDuePageNumber = this.overDuePageNumber + 1;
+            }
+            pageNumberValue = this.overDuePageNumber;
+        } else if (category === 'futureDue') {
+            if (method === 'previousPage') {
+                this.futureDuePageNumber = this.futureDuePageNumber - 1;
+            } else if (method === 'nextPage') {
+                this.futureDuePageNumber = this.futureDuePageNumber + 1;
+            }
+            pageNumberValue = this.futureDuePageNumber;
+        }
         this.dispatchEvent(new CustomEvent ('pagenavigate', {
             bubbles: true,
             composed: true,
-            detail: { category: 'futureDue', pageNumber: this.futureDuePageNumber }
+            detail: {
+                category: category,
+                pageNumber: pageNumberValue
+            }
         }));
     }
 
-    handleFutureDueNextPage() {
-        if (this.isFutureDueNextPageDisabled) return;
-        this.futureDuePageNumber = this.futureDuePageNumber + 1;
-        this.dispatchEvent(new CustomEvent ('pagenavigate', {
-            bubbles: true,
-            composed: true,
-            detail: { category: 'futureDue', pageNumber: this.futureDuePageNumber }
-        }));
+    // Controls the selection of the rows in the accordion sections
+    handleRowSelection(event) {
+        const { category, rows } = event.detail;
+        if (category === 'dueToday') {
+            this.selectedDueTodayRows = rows.map(row => row.Id);
+        } else if (category === 'overDue') {
+            this.selectedOverDueRows = rows.map(row => row.Id);
+        } else if (category === 'futureDue') {
+            this.selectedFutureDueRows = rows.map(row => row.Id);
+        } else {
+            console.error('Invalid category in row selection event:', category);
+        }
+    }
+    
+    // Controls the opening of the bulk action modal
+    get isBulkActionModalOpen() {
+        return this.currentBulkActionCategory !== null;
     }
 
-    handleOpenFutureDueBulkActionModal(event) {
+    handleOpenBulkActionModal(event) {
         event.stopPropagation();
-        this.modals.futureDueBulkAction = true;
+        const { category } = event.detail;
+        this.currentBulkActionCategory = category;
     }
-
-    handleSendFutureDuePortalLink() {
-        this.handleSendPortalLink(this.selectedFutureDueRows, 'futureDue');
-    }
-    // **********************************************************************
-    // END --- LOGICAL FUNCTIONS FOR FUTURE DUE SECTION --- END
-    // **********************************************************************
-
-    //    ###################### SECTION BREAKER ######################
-    // ######################### SECTION BREAKER ############################
-    //    ###################### SECTION BREAKER ######################
-
-    // **********************************************************************
-    // START --- COMMON FUNCTIONS FOR ALL SECTIONS --- START
-    // **********************************************************************
-    handleToggleIcon(toggleFlag){
-        if (toggleFlag) {
-            return 'utility:up';
-        } else {
-            return 'utility:down';
-        }
-    }
-
-    handleSendPortalLink(selectedRows, category) {
-		this.handleCloseBulkActionModal();
-		this.sendPortalLinks(selectedRows, category);
-	}
 
     handleCloseBulkActionModal() {
-		this.modals.dueTodayBulkAction = false;
-        this.modals.overDueBulkAction = false;
-        this.modals.futureDueBulkAction = false;
+		this.currentBulkActionCategory = null;
+	}
+
+    handleSendPortalLink() {
+        const category = this.currentBulkActionCategory;
+        if (!category) {
+            this.showToast('Warning', 'Please select at least one policy for bulk action.', 'warning');
+            return;
+        }
+        let selectedRows;
+        if (category === 'dueToday') {
+            selectedRows = this.selectedDueTodayRows;
+        } else if (category === 'overDue') {
+            selectedRows = this.selectedOverDueRows;
+        } else if (category === 'futureDue') {
+            selectedRows = this.selectedFutureDueRows;
+        }
+		this.handleCloseBulkActionModal();
+		this.sendPortalLinks(selectedRows, category);
 	}
 
     async sendPortalLinks(selectedRows, category) {
@@ -367,17 +194,21 @@ export default class Ri_RenewalAccordion extends LightningElement {
 	}
 
     clearTableSelection(category) {
-		try {
-			const tables = this.template.querySelectorAll('c-ri-_renewal-pipeline-table');
-            // Find the specific table by its tableSelector property
-            const tableComponent = Array.from(tables).find(table => table.tableSelector === category);
-			if (tableComponent && typeof tableComponent.clearSelection === 'function') {
-				tableComponent.clearSelection();
-			}
-		} catch (error) {
-			console.error('Error clearing table selection:', error);
-		}
-	}
+        try {
+            // Query for accordion section components
+            const sections = this.template.querySelectorAll('c-ri-_-renewal-accordion-section');
+            const sectionComponent = Array.from(sections).find(
+                // section.category because we used category param for renewalAccordionSection lwc
+                section => section.category === category
+            );
+            if (sectionComponent && typeof sectionComponent.clearTableSelection === 'function') {
+                // Call renewalAccordionSection's clearTableSelection method to clear the table selection
+                sectionComponent.clearTableSelection();
+            }
+        } catch (error) {
+            console.error('Error clearing table selection:', error);
+        }
+    }
 
     handleBulkResultModalClose() {
 		this.showBulkResultModal = false;
@@ -397,7 +228,4 @@ export default class Ri_RenewalAccordion extends LightningElement {
             }
         }));
     }
-    // **********************************************************************
-    // END --- COMMON FUNCTIONS FOR ALL SECTIONS --- END
-    // **********************************************************************
 }

@@ -15,6 +15,25 @@
     padding-top: 0 !important;
 }
 
+.new-header-container{
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem;
+    width: 100%;
+    background-color: white;
+    box-sizing: border-box;
+    flex-direction: column;
+}
+
+.new-filter-container{
+    display: flex;
+    padding: 0.5rem;
+    width: 100%;
+    background-color: white;
+    box-sizing: border-box;
+    align-items: center;
+}
+
 .opportunities-heading {
    display: flex;
    align-items: center;
@@ -69,9 +88,9 @@
 
 .quick-filters-container {
     display: flex;
+    flex-direction: column;
     width: 100%;
     justify-content: space-between;
-    align-items: center;
     background-color: white;
     padding: 0 0 1rem 0;
 }
