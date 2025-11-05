@@ -90,7 +90,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     
     // SMS configuration
     @track smsTemplate = '';
-    @track smsRecipientType = 'Contact Mobile';
+    @track smsRecipientType = '';
     @track smsCustomMessage = '';
     @track smsTemplateWarning = '';
     

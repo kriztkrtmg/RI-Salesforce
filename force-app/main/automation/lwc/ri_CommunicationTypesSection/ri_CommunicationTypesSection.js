@@ -73,7 +73,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         }
     }
     
-    @api smsRecipientType = 'Contact Mobile';
+    @api smsRecipientType = '';
     @api smsCustomMessage = '';
     @api smsTemplateError = '';
     @api smsTemplateWarning = '';

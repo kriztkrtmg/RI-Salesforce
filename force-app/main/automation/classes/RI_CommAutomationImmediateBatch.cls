@@ -98,8 +98,27 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
                 return;
             }
 
+            // Apply producer eligibility filtering (same as scheduler)
+            List<sObject> filteredScope = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                scope,
+                this.automation.Target_Object__c
+            );
+
+            Logger.info(
+                'After producer eligibility check: ' +
+                    filteredScope.size() +
+                    ' records remain (from ' +
+                    scope.size() +
+                    ' original records)'
+            );
+
+            if (filteredScope.isEmpty()) {
+                Logger.info('No eligible records to process after producer filtering');
+                return;
+            }
+
             // Process the records
-            Set<String> successfullyProcessedRecordIds = processRecords(scope);
+            Set<String> successfullyProcessedRecordIds = processRecords(filteredScope);
 
             // Create skipped automation records for successfully processed records
             createSkippedAutomationRecords(successfullyProcessedRecordIds);

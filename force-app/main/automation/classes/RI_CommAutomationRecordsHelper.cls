@@ -82,7 +82,14 @@ public with sharing class RI_CommAutomationRecordsHelper {
             // Debug logging
             Logger.info('Records found after skipped filter: ' + filteredRecords.size());
 
-            return buildAutomationRecords(filteredRecords, targetObject, schemaInfo);
+            // Apply producer eligibility filtering (same as scheduler)
+            List<sObject> producerFilteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                filteredRecords,
+                targetObject
+            );
+            Logger.info('Records found after producer eligibility filter: ' + producerFilteredRecords.size());
+
+            return buildAutomationRecords(producerFilteredRecords, targetObject, schemaInfo);
         } catch (Exception e) {
             Logger.error('Error getting automation records: ' + e.getMessage(), e);
             return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
@@ -127,7 +134,13 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
             // For condition validation, we don't filter out skipped records
             // since we want to show all records that match the condition
-            return buildAutomationRecords(records, targetObject, schemaInfo);
+            // However, we still need to filter by producer eligibility to match what will actually be processed
+            List<sObject> producerFilteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                records,
+                targetObject
+            );
+
+            return buildAutomationRecords(producerFilteredRecords, targetObject, schemaInfo);
         } catch (Exception e) {
             Logger.error('Error getting automation records by condition: ' + e.getMessage(), e);
             return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
@@ -209,10 +222,14 @@ public with sharing class RI_CommAutomationRecordsHelper {
                 'VRNA__Account__r.Name',
                 'VRNA__Issuing_Carrier__r.Name',
                 'VRNA__Primary_Producer__r.Name',
-                'VRNA__Account_Manager__r.Name'
+                'VRNA__Account_Manager__r.Name',
+                // Ensure ID fields needed for producer filtering are included
+                'VRNA__House__c',
+                'VRNA__Account_Manager__c',
+                'VRNA__Primary_Producer__c'
             };
 
-            // Add relationship fields that aren't already included
+            // Add fields that aren't already included
             for (String field : additionalFields) {
                 if (!dynamicFields.contains(field)) {
                     dynamicFields += ', ' + field;
@@ -225,10 +242,12 @@ public with sharing class RI_CommAutomationRecordsHelper {
             List<String> additionalFields = new List<String>{
                 'VRNA__Primary_Producer__r.Name',
                 'VRNA__Account_Manager__r.Name',
-                'Owner.Name'
+                'Owner.Name',
+                // Ensure ID field needed for producer filtering is included
+                'VRNA__Primary_Producer__c'
             };
 
-            // Add relationship fields that aren't already included
+            // Add fields that aren't already included
             for (String field : additionalFields) {
                 if (!dynamicFields.contains(field)) {
                     dynamicFields += ', ' + field;
