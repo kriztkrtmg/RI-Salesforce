@@ -86,7 +86,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     
     // SMS configuration
     @track smsTemplate = '';
-    @track smsRecipientType = '';
+    @track smsRecipientType = 'Contact Mobile';
     @track smsCustomMessage = '';
     
     // Task configuration
@@ -1137,6 +1137,10 @@ export default class RI_AddAutomationModal extends LightningElement {
         return this.fieldErrors.smsTemplate;
     }
 
+    get smsRecipientTypeError() {
+        return this.fieldErrors.smsRecipientType;
+    }
+
     get taskSubjectError() {
         return this.fieldErrors.taskSubject;
     }
@@ -1598,6 +1602,10 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleSMSRecipientTypeChange(event) {
         this.smsRecipientType = event.detail.value;
+        // Clear error when user makes a selection
+        if (this.fieldErrors.smsRecipientType) {
+            this.fieldErrors.smsRecipientType = '';
+        }
     }
 
     handleSMSCustomMessageChange(event) {
@@ -2054,6 +2062,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             communicationTypes: '',
             emailTemplate: '',
             smsTemplate: '',
+            smsRecipientType: '',
             taskSubject: ''
         };
 
@@ -2125,6 +2134,12 @@ export default class RI_AddAutomationModal extends LightningElement {
             hasErrors = true;
         }
 
+        if (this.enableSMS && !this.smsRecipientType) {
+            this.fieldErrors.smsRecipientType = 'Recipient Type is required when SMS is enabled.';
+            errorMessages.push('• Recipient Type is required when SMS is enabled');
+            hasErrors = true;
+        }
+
         if (this.enableTask && !this.taskSubject) {
             this.fieldErrors.taskSubject = 'Task Subject is required when Task is enabled.';
             errorMessages.push('• Task Subject is required when Task is enabled');
@@ -2159,9 +2174,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                 return; // Exit after handling first section
             }
 
-            // Check Communication Types Section (communicationTypes, emailTemplate, smsTemplate, taskSubject)
+            // Check Communication Types Section (communicationTypes, emailTemplate, smsTemplate, smsRecipientType, taskSubject)
             if (this.fieldErrors.communicationTypes || this.fieldErrors.emailTemplate || 
-                this.fieldErrors.smsTemplate || this.fieldErrors.taskSubject) {
+                this.fieldErrors.smsTemplate || this.fieldErrors.smsRecipientType || this.fieldErrors.taskSubject) {
                 firstErrorSection = this.template.querySelector('c-ri-_-communication-types-section');
                 if (firstErrorSection && firstErrorSection.expandAndScroll) {
                     firstErrorSection.expandAndScroll();
