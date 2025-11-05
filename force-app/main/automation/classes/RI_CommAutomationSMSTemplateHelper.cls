@@ -227,7 +227,7 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
             'SELECT ' +
             String.join(queryFields, ', ') +
             ' FROM Contact WHERE AccountId = :accountId AND Email != NULL ' +
-            'ORDER BY CreatedDate ASC LIMIT 1';
+            'ORDER BY CreatedDate DESC LIMIT 1';
 
         List<Contact> contacts = Database.query(query);
         return contacts.isEmpty() ? null : contacts[0];

@@ -52,6 +52,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api emailRecipientType = 'Primary Contact';
     @api emailContactField = '';
     @api emailTemplateError = '';
+    @api emailTemplateWarning = '';
     @api showContactField = false;
     @api isTemplateSelected = false;
     
@@ -75,6 +76,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api smsRecipientType = 'Contact Mobile';
     @api smsCustomMessage = '';
     @api smsTemplateError = '';
+    @api smsTemplateWarning = '';
     @api smsRecipientTypeError = '';
     @api isSmsTemplateSelected = false;
     @track isSmsPreviewLoading = false;

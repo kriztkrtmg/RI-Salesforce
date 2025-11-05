@@ -19,6 +19,9 @@ import getTaskRecordTypeOptions from '@salesforce/apex/RI_CommAutomationTaskHelp
 // Validation operations
 import validateCondition from '@salesforce/apex/RI_CommAutomationValidationController.validateCondition';
 import checkDuplicateAutomation from '@salesforce/apex/RI_CommAutomationValidationController.checkDuplicateAutomation';
+import validateEmailTemplate from '@salesforce/apex/RI_TemplateValidationHelper.validateEmailTemplate';
+import validateSMSTemplate from '@salesforce/apex/RI_TemplateValidationHelper.validateSMSTemplate';
+import filterCompatibleEmailTemplates from '@salesforce/apex/RI_TemplateFilterUtil.filterCompatibleEmailTemplates';
 
 // Dashboard operations
 import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController.getRecordName';
@@ -83,11 +86,13 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track emailSenderType = 'DoNotReply';
     @track emailRecipientType = 'Primary Contact';
     @track emailContactField = '';
+    @track emailTemplateWarning = '';
     
     // SMS configuration
     @track smsTemplate = '';
     @track smsRecipientType = 'Contact Mobile';
     @track smsCustomMessage = '';
+    @track smsTemplateWarning = '';
     
     // Task configuration
     @track taskSubject = '';
@@ -104,6 +109,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     // UI state
     @track isSaving = false;
     @track emailTemplates = [];
+    @track filteredEmailTemplates = [];
     @track smsTemplates = [];
     @track isCheckingDuplicates = false;
     @track duplicateCheckResult = null;
@@ -1032,12 +1038,15 @@ export default class RI_AddAutomationModal extends LightningElement {
             return [];
         }
         
-        return [
-            ...this.emailTemplates.map(template => ({
-                label: template.label,
-                value: template.value
-            }))
-        ];
+        // Use filtered templates if available
+        const templatesToUse = this.filteredEmailTemplates.length > 0 
+            ? this.filteredEmailTemplates 
+            : this.emailTemplates;
+        
+        return templatesToUse.map(template => ({
+            label: template.label,
+            value: template.value
+        }));
     }
 
     get smsTemplateOptions() {
@@ -1146,12 +1155,17 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     // Event handlers for form fields
-    handleTargetObjectChange(event) {
+    async handleTargetObjectChange(event) {
         this.targetObject = event.detail.value;
         this.computeAutomationName();
         
         // Reload field options for the new target object
         this.loadPolicyFields(this.targetObject);
+        
+        // Refilter and revalidate templates when target object changes
+        await this.filterEmailTemplatesByMergeFields();
+        await this.validateEmailTemplateSelection();
+        await this.validateSMSTemplateSelection();
         
         // Clear conditions when target object changes
         this.conditionRows = [
@@ -1474,12 +1488,15 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     // Event handlers for email configuration
-    handleEmailTemplateChange(event) {
+    async handleEmailTemplateChange(event) {
         this.emailTemplateId = event.detail.value;
         // Clear error when field is changed
         if (this.fieldErrors.emailTemplate) {
             this.fieldErrors.emailTemplate = '';
         }
+        
+        // Validate template against recipient type and target object
+        await this.validateEmailTemplateSelection();
     }
 
     async handlePreviewTemplate(event) {
@@ -1556,8 +1573,11 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.emailSenderType = event.detail.value;
     }
 
-    handleEmailRecipientTypeChange(event) {
+    async handleEmailRecipientTypeChange(event) {
         this.emailRecipientType = event.detail.value;
+        // Refilter templates and revalidate when recipient type changes
+        await this.filterEmailTemplatesByMergeFields();
+        await this.validateEmailTemplateSelection();
     }
 
     handleEmailContactFieldChange(event) {
@@ -1592,20 +1612,25 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     // Event handlers for SMS configuration
-    handleSMSTemplateChange(event) {
+    async handleSMSTemplateChange(event) {
         this.smsTemplate = event.detail.value;
         // Clear error when field is changed
         if (this.fieldErrors.smsTemplate) {
             this.fieldErrors.smsTemplate = '';
         }
+        
+        // Validate template against recipient type and target object
+        await this.validateSMSTemplateSelection();
     }
 
-    handleSMSRecipientTypeChange(event) {
+    async handleSMSRecipientTypeChange(event) {
         this.smsRecipientType = event.detail.value;
         // Clear error when user makes a selection
         if (this.fieldErrors.smsRecipientType) {
             this.fieldErrors.smsRecipientType = '';
         }
+        // Revalidate template when recipient type changes
+        await this.validateSMSTemplateSelection();
     }
 
     handleSMSCustomMessageChange(event) {
@@ -2557,6 +2582,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                 this.emailTemplates = await getEmailTemplatesByLifecycle({ lifecycleStage: this.lifecycleStage });
                 console.log('%c✓ Loaded filtered templates:', 'color: green; font-weight: bold', this.emailTemplates.length);
                 console.log('Template names:', this.emailTemplates.map(t => t.label).join(', '));
+                
+                // Apply merge field filtering
+                await this.filterEmailTemplatesByMergeFields();
             }
         } catch (error) {
             console.error('%c✗ Error loading email templates:', 'color: red; font-weight: bold', error);
@@ -3956,6 +3984,89 @@ export default class RI_AddAutomationModal extends LightningElement {
         const day = String(futureDate.getDate()).padStart(2, '0');
         
         return `${year}-${month}-${day}`;
+    }
+
+    // Template validation methods
+    async validateEmailTemplateSelection() {
+        try {
+            if (!this.emailTemplateId || !this.targetObject) {
+                this.emailTemplateWarning = '';
+                return;
+            }
+
+            const warning = await validateEmailTemplate({
+                templateId: this.emailTemplateId,
+                recipientType: this.emailRecipientType || 'Primary Contact',
+                targetObject: this.targetObject
+            });
+
+            this.emailTemplateWarning = warning || '';
+        } catch (error) {
+            console.error('Error validating email template:', error);
+            this.emailTemplateWarning = '';
+        }
+    }
+
+    async validateSMSTemplateSelection() {
+        try {
+            if (!this.smsTemplate || !this.targetObject) {
+                this.smsTemplateWarning = '';
+                return;
+            }
+
+            const warning = await validateSMSTemplate({
+                templateId: this.smsTemplate,
+                recipientType: this.smsRecipientType || 'Contact Mobile',
+                targetObject: this.targetObject
+            });
+
+            this.smsTemplateWarning = warning || '';
+        } catch (error) {
+            console.error('Error validating SMS template:', error);
+            this.smsTemplateWarning = '';
+        }
+    }
+
+    // Filter email templates based on merge field compatibility
+    async filterEmailTemplatesByMergeFields() {
+        try {
+            if (!this.targetObject || !this.emailRecipientType || this.emailTemplates.length === 0) {
+                // No filtering criteria, show all templates
+                this.filteredEmailTemplates = [...this.emailTemplates];
+                return;
+            }
+
+            console.log('Filtering email templates - Recipient:', this.emailRecipientType, 'Target:', this.targetObject);
+
+            // Convert template list to the format expected by Apex
+            const templateList = this.emailTemplates.map(template => ({
+                label: template.label,
+                value: template.value
+            }));
+
+            // Call Apex method to filter templates
+            const filtered = await filterCompatibleEmailTemplates({
+                templates: templateList,
+                recipientType: this.emailRecipientType,
+                targetObject: this.targetObject
+            });
+
+            this.filteredEmailTemplates = this.emailTemplates.filter(template => 
+                filtered.some(f => f.value === template.value)
+            );
+
+            console.log('Filtered templates:', this.filteredEmailTemplates.length, 'of', this.emailTemplates.length);
+
+            // If current selected template is filtered out, clear it and show warning
+            if (this.emailTemplateId && !this.filteredEmailTemplates.some(t => t.value === this.emailTemplateId)) {
+                this.emailTemplateWarning = '⚠️ The currently selected template is incompatible with the current recipient type or target object. Please select a compatible template.';
+                this.emailTemplateId = '';
+            }
+        } catch (error) {
+            console.error('Error filtering email templates:', error);
+            // On error, show all templates
+            this.filteredEmailTemplates = [...this.emailTemplates];
+        }
     }
 
 }

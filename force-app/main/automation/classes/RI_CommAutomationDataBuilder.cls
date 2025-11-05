@@ -172,7 +172,7 @@ public with sharing class RI_CommAutomationDataBuilder {
         String query =
             'SELECT ' +
             String.escapeSingleQuotes(fieldList) +
-            ' FROM Contact WHERE AccountId IN :accountIds ORDER BY AccountId, CreatedDate ASC';
+            ' FROM Contact WHERE AccountId IN :accountIds ORDER BY AccountId, CreatedDate DESC';
 
         Logger.info('buildAccountContactsMap: Executing query: ' + query);
 
