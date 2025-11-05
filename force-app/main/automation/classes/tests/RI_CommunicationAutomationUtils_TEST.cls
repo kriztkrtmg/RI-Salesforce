@@ -379,4 +379,37 @@ private class RI_CommunicationAutomationUtils_TEST {
 
         System.assertNotEquals('CreatedDate = TODAY_PLUS_0', result, 'Should handle zero');
     }
+
+    @IsTest
+    static void testProcessTodayMinusUnderscoreFormat() {
+        String whereClause = 'VRNA__Effective_Date__c = TODAY_MINUS_15';
+
+        Test.startTest();
+        String result = RI_CommunicationAutomationDateUtils.processTodayMinusUnderscoreFormat(whereClause);
+        Test.stopTest();
+
+        // Verify it replaced TODAY_MINUS_15 with a date
+        System.assert(!result.contains('TODAY_MINUS_15'), 'TODAY_MINUS_15 should be replaced');
+        System.assert(result.contains('VRNA__Effective_Date__c ='), 'Should retain field name');
+
+        // Verify the date is in the past
+        String expectedDate = RI_CommunicationAutomationDateUtils.formatDateToISO(Date.today().addDays(-15));
+        System.assert(result.contains(expectedDate), 'Should contain correct date');
+    }
+
+    @IsTest
+    static void testProcessTodayMinusUnderscoreFormatDateTime() {
+        String whereClause = 'LastModifiedDate = TODAY_MINUS_7';
+
+        Test.startTest();
+        String result = RI_CommunicationAutomationDateUtils.processTodayMinusUnderscoreFormat(whereClause);
+        Test.stopTest();
+
+        // Verify it replaced TODAY_MINUS_7 with a datetime
+        System.assert(!result.contains('TODAY_MINUS_7'), 'TODAY_MINUS_7 should be replaced');
+
+        // Verify the datetime format (should be yyyy-MM-ddTHH:mm:ssZ for DateTime field)
+        String expectedDateTime = RI_CommunicationAutomationDateUtils.formatDateTimeToISO(Date.today().addDays(-7));
+        System.assert(result.contains(expectedDateTime), 'Should contain correct datetime');
+    }
 }
