@@ -2,6 +2,7 @@
  * @description Scheduler for Communication Automation
  *              Handles scheduling and batch processing of a single communication automation
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationScheduler implements Schedulable, Database.Batchable<sObject>, Database.Stateful {
     private Id automationId; // The automation to process

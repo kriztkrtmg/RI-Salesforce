@@ -2,6 +2,7 @@
  * @description Utility class for RI_CommAutomationEmailHelper
  *              Contains utility methods for email recipient and sender handling
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationEmailHelperUtils {

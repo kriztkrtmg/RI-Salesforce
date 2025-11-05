@@ -7,46 +7,34 @@
 private class RI_PolicyFieldExtractor_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
-        User testUser = RI_TestUtility.createAdminUser();
-        System.runAs(testUser) {
-            // Create test account first
-            Account testAccount = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
-            testAccount.Name = 'Test Account for Policy';
-            insert testAccount;
+        // Create test account first
+        Account testAccount = RI_TestUtility.createAccount('Test Account for Policy');
+        insert testAccount;
 
-            // Create issuing carrier account
-            Account issuingCarrier = RI_TestUtility.createAccount(RI_TestUtility.BUSINESS_ACCOUNT_SUSPECT_PROSPECT);
-            issuingCarrier.Name = 'Test Issuing Carrier';
-            insert issuingCarrier;
+        // Create issuing carrier account
+        Account issuingCarrier = RI_TestUtility.createAccountCL('Test Issuing Carrier');
+        insert issuingCarrier;
 
-            // Create primary producer contact
-            Contact primaryProducer = new Contact(
-                FirstName = 'Test',
-                LastName = 'Producer',
-                AccountId = testAccount.Id,
-                Email = 'producer@test.com'
-            );
-            insert primaryProducer;
+        // Create primary producer contact
+        Contact primaryProducer = RI_TestUtility.createContactFromAccount(testAccount);
+        primaryProducer.FirstName = 'Test';
+        primaryProducer.LastName = 'Producer';
+        primaryProducer.Email = 'producer@test.com';
+        insert primaryProducer;
 
-            // Create account manager contact
-            Contact accountManager = new Contact(
-                FirstName = 'Test',
-                LastName = 'Manager',
-                AccountId = testAccount.Id,
-                Email = 'manager@test.com'
-            );
-            insert accountManager;
+        // Create account manager contact
+        Contact accountManager = RI_TestUtility.createContactFromAccount(testAccount);
+        accountManager.FirstName = 'Test';
+        accountManager.LastName = 'Manager';
+        accountManager.Email = 'manager@test.com';
+        insert accountManager;
 
-            // Create test policy with only required fields
-            VRNA__Policy__c testPolicy = new VRNA__Policy__c();
-            testPolicy.VRNA__Account__c = testAccount.Id;
-            testPolicy.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_RT_ID;
-            testPolicy.Name = 'Test Policy Name';
-            testPolicy.VRNA__Policy_Number__c = 'POL-001';
-            testPolicy.VRNA__Effective_Date__c = Date.today();
-            insert testPolicy;
-        }
+        // Create test policy with only required fields
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Quote', false);
+        testPolicy.Name = 'Test Policy Name';
+        testPolicy.VRNA__Policy_Number__c = 'POL-001';
+        testPolicy.VRNA__Effective_Date__c = Date.today();
+        insert testPolicy;
     }
 
     @IsTest
@@ -97,9 +85,7 @@ private class RI_PolicyFieldExtractor_TEST {
     static void testExtractPolicyFieldsWithMissingRelatedRecords() {
         // Create policy without related records
         Account testAccount = [SELECT Id FROM Account WHERE Name = 'Test Account for Policy' LIMIT 1];
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c();
-        testPolicy.VRNA__Account__c = testAccount.Id;
-        testPolicy.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_RT_ID;
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Quote', false);
         testPolicy.Name = 'Test Policy No Relations';
         testPolicy.VRNA__Policy_Number__c = 'POL-002';
         testPolicy.VRNA__Effective_Date__c = Date.today();
@@ -133,7 +119,9 @@ private class RI_PolicyFieldExtractor_TEST {
     @IsTest
     static void testExtractPolicyFieldsWithExceptionHandling() {
         // Create a mock sObject that will cause exceptions
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c();
+        Account testAccount = RI_TestUtility.createAccount('Exception Test Account');
+        insert testAccount;
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Quote', false);
 
         Test.startTest();
         Map<String, Object> extractedFields = RI_PolicyFieldExtractor.extractPolicyFields(testPolicy);

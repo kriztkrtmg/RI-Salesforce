@@ -1,12 +1,14 @@
 /**
  * @description Helper class containing wrapper classes for Communication Automation
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ExcessivePublicCount')
 public with sharing class RI_CommAutomationWrapperHelper {
     /**
      * @description Data transfer object for automation configuration
      * @author Binod Mishra
+     * @date 2025
      */
     @SuppressWarnings('PMD.ExcessivePublicCount, PMD.CyclomaticComplexity')
     public class AutomationData {
@@ -68,9 +70,6 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description SMS recipient type */
         @AuraEnabled
         public String smsRecipientType { get; set; }
-        /** @description SMS phone field */
-        @AuraEnabled
-        public String smsPhoneField { get; set; }
         /** @description SMS custom message */
         @AuraEnabled
         public String smsCustomMessage { get; set; }
@@ -114,6 +113,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
     /**
      * @description Wrapper class for automation record counts
      * @author Binod Mishra
+     * @date 2025
      */
     public class RecordCountWrapper {
         /** @description The automation ID */
@@ -137,6 +137,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
     /**
      * @description Wrapper class for skipped automation records
      * @author Binod Mishra
+     * @date 2025
      */
     @SuppressWarnings('PMD.ExcessivePublicCount')
     public class SkippedAutomationWrapper {
@@ -190,6 +191,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
     /**
      * @description Wrapper for listing records that will be triggered by an automation
      * @author Binod Mishra
+     * @date 2025
      */
     @SuppressWarnings('PMD.ExcessivePublicCount')
     public class AutomationListRecord {
@@ -252,6 +254,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
     /**
      * @description Result wrapper for validating a where condition
      * @author Binod Mishra
+     * @date 2025
      */
     @SuppressWarnings('PMD.ExcessivePublicCount')
     public class ConditionValidationResult {

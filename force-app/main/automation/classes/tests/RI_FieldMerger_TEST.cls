@@ -1,6 +1,7 @@
 /**
  * @description Test class for RI_FieldMerger
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @isTest
 public class RI_FieldMerger_TEST {
@@ -64,11 +65,12 @@ public class RI_FieldMerger_TEST {
         );
         insert testContact;
 
+        String uniqueUsername = 'testuser' + System.now().getTime() + '@test.com.test';
         User testUser = new User(
             FirstName = 'Test',
             LastName = 'User',
             Email = 'test.user@test.com',
-            Username = 'testuser@test.com.test',
+            Username = uniqueUsername,
             Alias = 'tuser',
             TimeZoneSidKey = 'America/New_York',
             LocaleSidKey = 'en_US',

@@ -151,7 +151,7 @@
                                                 <!-- Middle Section - Name and Description -->
                                                 <div class="content-section">
                                                     <div class="automation-name">{automation.Name}</div>
-                                                    <div class="automation-description">
+                                                    <div class="automation-description" title={automation.fullDescription}>
                                                         <template if:true={automation.displayDescription}>
                                                             {automation.displayDescription}
                                                         </template>
@@ -228,6 +228,7 @@
                                                         </template>
                                                         <template if:false={automation.Is_Active__c}>
                                                             <div class="detail-value not-scheduled">-</div>
+                                                            <div class="detail-value target-object slds-text-link">{automation.targetObjectLabel}</div>
                                                         </template>
                                                     </div>
 
@@ -264,8 +265,7 @@
                                                         ></lightning-button-icon>
                                                         
                                                         <!-- Delete Button - Only for Inactive Automations -->
-                                                        <template if:false={automation.Is_Active__c}>
-                                                            <lightning-button-icon
+                                                        <lightning-button-icon
                                                                 icon-name="action:delete"
                                                                 variant="bare"
                                                                 alternative-text="Delete Automation"
@@ -273,7 +273,6 @@
                                                                 data-id={automation.Id}
                                                                 class="delete-button-large"
                                                             ></lightning-button-icon>
-                                                        </template>
                                                     </div>
                                                 </div>
                                             </div>
@@ -488,12 +487,7 @@
                                         onchange={handleSMSRecipientTypeChange}
                                     ></lightning-combobox>
                                 </div>
-                                <div class="slds-col slds-size_1-of-2">
-                                    <lightning-input
-                                        label="Phone Field"
-                                        value={smsPhoneField}
-                                        onchange={handleSMSPhoneFieldChange}
-                                    ></lightning-input>
+                                <div class="slds-col slds-size_1-of-2"> 
                                     <lightning-textarea
                                         label="Custom Message"
                                         value={smsCustomMessage}
@@ -587,6 +581,7 @@
     <!-- Add Automation Modal -->
     <c-ri-_-add-automation-modal
         show-modal={showAddAutomationModal}
+        record-id={recordId}
         is-editing={isEditing}
         editing-automation-id={editingAutomationId}
         onclose={handleCloseAddAutomationModal}

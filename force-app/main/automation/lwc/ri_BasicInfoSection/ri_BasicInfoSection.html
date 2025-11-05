@@ -1,20 +1,17 @@
 <template>
     <div class="modal-section-box">
         <div class="section-header accordion-header" onclick={handleToggle}>
-            <lightning-icon icon-name="utility:info" size="small" class="section-icon"></lightning-icon>
-            <h3 class="slds-text-heading_small">Basic Information</h3>
+            <h3 class="slds-text-heading_small">Basic Detail</h3>
             <lightning-icon icon-name={accordionIcon} size="small" class="accordion-icon"></lightning-icon>
         </div>
         <div class={contentClass} data-section="basicInfo">
             <div class="slds-grid slds-gutters">
                 <div class="slds-col slds-size_1-of-2">
-                    <lightning-combobox
-                        label="Target Object"
-                        value={targetObject}
-                        options={targetObjectOptions}
-                        onchange={handleTargetObjectChange}
-                        required
-                    ></lightning-combobox>
+                    <lightning-input
+                        label="Name"
+                        value={automationName}
+                        onchange={handleAutomationNameChange}
+                    ></lightning-input>
                     
                     <lightning-combobox
                         label="Lifecycle Stage"
@@ -42,12 +39,6 @@
                 </div>
                 
                 <div class="slds-col slds-size_1-of-2">
-                    <lightning-input
-                        type="checkbox"
-                        label="Active"
-                        checked={isActive}
-                        onchange={handleIsActiveChange}
-                    ></lightning-input>
                     
                     <template if:true={showExecutionTime}>
                         <div class="execution-time-container">
@@ -82,8 +73,29 @@
                         value={description}
                         onchange={handleDescriptionChange}
                     ></lightning-textarea>
+                    <br>
+                    <lightning-input
+                        type="checkbox"
+                        label="Active"
+                        checked={isActive}
+                        onchange={handleIsActiveChange}
+                    ></lightning-input>
                 </div>
             </div>
+            
+            <!-- Navigation Buttons -->
+            <template if:true={isExpanded}>
+                <div class="slds-m-top_medium slds-text-align_right section-navigation">
+                    <lightning-button 
+                        variant="brand" 
+                        label="Next" 
+                        icon-name="utility:forward"
+                        icon-position="right"
+                        onclick={handleNext}
+                        class="next-button"
+                    ></lightning-button>
+                </div>
+            </template>
         </div>
     </div>
 </template>

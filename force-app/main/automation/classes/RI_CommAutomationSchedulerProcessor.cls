@@ -2,6 +2,7 @@
  * @description Helper class for processing scheduler automation records
  *              Handles bulk processing of records with email, task, and other automation types
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_CommAutomationSchedulerProcessor {
     /**
@@ -59,7 +60,7 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
     }
 
     /**
-     * @description Filters records for processing based on onboarding check
+     * @description Filters records for processing based on onboarding check and producer eligibility
      * @param scope List of records to filter
      * @param automation The automation configuration
      * @param executionDate The execution date
@@ -70,6 +71,7 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
         Communication_Automation__c automation,
         Date executionDate
     ) {
+        // First filter by skipped automation and onboarding check
         List<sObject> recordsToProcess = RI_SkippedAutomationHandler.processAutomationWithOnboardingCheck(
             automation,
             scope,
@@ -77,6 +79,30 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
         );
 
         Logger.info('After onboarding check: ' + recordsToProcess.size() + ' records remain for processing');
+
+        // Apply producer-level communication eligibility check based on target object
+        if (recordsToProcess.isEmpty()) {
+            Logger.info('No records to process after onboarding check');
+            return recordsToProcess;
+        }
+
+        switch on automation.Target_Object__c {
+            when 'VRNA__Policy__c' {
+                List<VRNA__Policy__c> eligiblePolicies = RI_CommAutomationEligibilityHelper.filterPoliciesByProducerEligibility(
+                    (List<VRNA__Policy__c>) recordsToProcess
+                );
+                recordsToProcess = (List<sObject>) eligiblePolicies;
+                Logger.info('After producer eligibility check: ' + recordsToProcess.size() + ' policy records remain');
+            }
+            when 'Account' {
+                List<Account> eligibleAccounts = RI_CommAutomationEligibilityHelper.filterAccountsByProducerEligibility(
+                    (List<Account>) recordsToProcess
+                );
+                recordsToProcess = (List<sObject>) eligibleAccounts;
+                Logger.info('After producer eligibility check: ' + recordsToProcess.size() + ' account records remain');
+            }
+        }
+
         return recordsToProcess;
     }
 
@@ -96,8 +122,21 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
         // Process records and collect automation items
         SchedulerProcessingResult result = processRecordsWithAutomation(recordsToProcess, automation, bulkData);
 
-        // Execute bulk operations
-        executeBulkOperations(result.emailMessages, result.tasksToInsert, result);
+        // Create a map of target records for logging
+        Map<String, sObject> targetRecordsMap = new Map<String, sObject>();
+        for (sObject record : recordsToProcess) {
+            targetRecordsMap.put((String) record.get('Id'), record);
+        }
+
+        // Execute bulk operations with logging
+        executeBulkOperations(
+            result.emailMessages,
+            result.tasksToInsert,
+            result.smsDetailWrappers,
+            result,
+            automation,
+            targetRecordsMap
+        );
 
         Logger.info(
             'Execute method completed - Processed: ' + result.recordsProcessed + ', Failed: ' + result.recordsFailed
@@ -118,92 +157,53 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
         Communication_Automation__c automation,
         Map<String, Object> bulkData
     ) {
-        List<Messaging.SingleEmailMessage> emailMessages = new List<Messaging.SingleEmailMessage>();
-        List<Task> tasksToInsert = new List<Task>();
-        Integer recordsProcessed = 0;
-        Integer recordsFailed = 0;
-
         // Process each target record with pre-collected data
-        for (sObject targetRecord : recordsToProcess) {
-            try {
-                String recordId = (String) targetRecord.get('Id');
-                Logger.info('Processing record: ' + recordId);
+        RI_CommAutomationProcessingHelper.BatchRecordProcessingResult result = RI_CommAutomationProcessingHelper.processMultipleRecords(
+            recordsToProcess,
+            automation,
+            bulkData
+        );
 
-                // Process email automation
-                Messaging.SingleEmailMessage emailMessage = processEmailAutomation(targetRecord, automation, bulkData);
-                if (emailMessage != null) {
-                    emailMessages.add(emailMessage);
-                }
-
-                // Process task automation
-                List<Task> recordTasks = processTaskAutomation(targetRecord, automation, bulkData);
-                if (!recordTasks.isEmpty()) {
-                    tasksToInsert.addAll(recordTasks);
-                }
-
-                // Record processed successfully if we got this far
-                recordsProcessed++;
-                Logger.info('Successfully processed record: ' + recordId);
-            } catch (Exception e) {
-                String recordId = (String) targetRecord.get('Id');
-                recordsFailed++;
-                Logger.error('Exception processing record ' + recordId + ': ' + e.getMessage(), e);
-            }
-        }
-
-        return new SchedulerProcessingResult(recordsProcessed, recordsFailed, emailMessages, tasksToInsert);
+        return new SchedulerProcessingResult(
+            result.recordsProcessed,
+            result.recordsFailed,
+            result.emailMessages,
+            result.tasks,
+            result.smsDetailWrappers
+        );
     }
 
     /**
-     * @description Processes email automation for a single record
-     * @param targetRecord The target record
-     * @param automation The automation configuration
-     * @param bulkData Pre-collected bulk data
-     * @return Messaging.SingleEmailMessage Prepared email message or null
-     */
-    private static Messaging.SingleEmailMessage processEmailAutomation(
-        sObject targetRecord,
-        Communication_Automation__c automation,
-        Map<String, Object> bulkData
-    ) {
-        return RI_CommAutomationProcessingHelper.prepareEmailMessageForRecord(targetRecord, automation, bulkData);
-    }
-
-    /**
-     * @description Processes task automation for a single record
-     * @param targetRecord The target record
-     * @param automation The automation configuration
-     * @param bulkData Pre-collected bulk data
-     * @return List<Task> List of tasks to create
-     */
-    private static List<Task> processTaskAutomation(
-        sObject targetRecord,
-        Communication_Automation__c automation,
-        Map<String, Object> bulkData
-    ) {
-        return RI_CommAutomationProcessingHelper.prepareTasksForRecord(targetRecord, automation, bulkData);
-    }
-
-    /**
-     * @description Executes bulk operations for emails and tasks
+     * @description Executes bulk operations for emails, tasks, and SMS messages
      * @param emailMessages List of email messages to send
      * @param tasksToInsert List of tasks to insert
+     * @param smsDetailWrappers List of SMS detail wrappers to send
      * @param result Processing result to update with failure counts
+     * @param automation The automation configuration for logging
+     * @param targetRecordsMap Map of target record IDs to records for logging
      */
     @SuppressWarnings('PMD.ExcessiveParameterList')
     private static void executeBulkOperations(
         List<Messaging.SingleEmailMessage> emailMessages,
         List<Task> tasksToInsert,
-        SchedulerProcessingResult result
+        List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers,
+        SchedulerProcessingResult result,
+        Communication_Automation__c automation,
+        Map<String, sObject> targetRecordsMap
     ) {
         // Send all emails in bulk
         if (!emailMessages.isEmpty()) {
-            sendBulkEmails(emailMessages, result);
+            sendBulkEmails(emailMessages, result, automation, targetRecordsMap);
         }
 
         // Insert all tasks in bulk
         if (!tasksToInsert.isEmpty()) {
-            insertBulkTasks(tasksToInsert, result);
+            insertBulkTasks(tasksToInsert, result, automation);
+        }
+
+        // Send all SMS messages in bulk
+        if (!smsDetailWrappers.isEmpty()) {
+            sendBulkSMSMessages(smsDetailWrappers, result, automation);
         }
     }
 
@@ -211,19 +211,38 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
      * @description Sends bulk emails
      * @param emailMessages List of email messages to send
      * @param result Processing result to update with failure counts
+     * @param automation The automation configuration for logging
+     * @param targetRecordsMap Map of target record IDs to records for logging
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private static void sendBulkEmails(
         List<Messaging.SingleEmailMessage> emailMessages,
-        SchedulerProcessingResult result
+        SchedulerProcessingResult result,
+        Communication_Automation__c automation,
+        Map<String, sObject> targetRecordsMap
     ) {
         try {
             Logger.info('Sending ' + emailMessages.size() + ' emails in bulk');
-            Boolean emailSuccess = RI_CommAutomationEmailHelper.sendBulkEmails(emailMessages);
-            if (emailSuccess) {
+            Messaging.SendEmailResult[] emailResults = RI_CommAutomationEmailProcessor.sendBulkEmailsWithResults(
+                emailMessages
+            );
+
+            // Log email results to RI_Log__c
+            RI_CommAutomationLoggingHelper.logEmailResults(emailResults, automation, targetRecordsMap);
+
+            // Check for failures
+            Boolean anyFailed = false;
+            for (Messaging.SendEmailResult emailResult : emailResults) {
+                if (!emailResult.isSuccess()) {
+                    anyFailed = true;
+                    result.recordsFailed++;
+                }
+            }
+
+            if (!anyFailed) {
                 Logger.info('Successfully sent ' + emailMessages.size() + ' emails in bulk');
             } else {
-                Logger.error('Failed to send bulk emails');
-                result.recordsFailed += emailMessages.size();
+                Logger.error('Some emails failed to send');
             }
         } catch (Exception e) {
             Logger.error('Exception sending bulk emails: ' + e.getMessage(), e);
@@ -235,16 +254,33 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
      * @description Inserts bulk tasks
      * @param tasksToInsert List of tasks to insert
      * @param result Processing result to update with failure counts
+     * @param automation The automation configuration for logging
      */
-    private static void insertBulkTasks(List<Task> tasksToInsert, SchedulerProcessingResult result) {
+    private static void insertBulkTasks(
+        List<Task> tasksToInsert,
+        SchedulerProcessingResult result,
+        Communication_Automation__c automation
+    ) {
         try {
             Logger.info('Inserting ' + tasksToInsert.size() + ' tasks in bulk');
-            Boolean taskSuccess = RI_CommAutomationTaskHelper.insertBulkTasks(tasksToInsert);
-            if (taskSuccess) {
+            Database.SaveResult[] taskResults = RI_CommAutomationTaskHelper.insertBulkTasksWithResults(tasksToInsert);
+
+            // Log task results to RI_Log__c
+            RI_CommAutomationLoggingHelper.logTaskResults(tasksToInsert, taskResults, automation);
+
+            // Check for failures
+            Boolean anyFailed = false;
+            for (Database.SaveResult taskResult : taskResults) {
+                if (!taskResult.isSuccess()) {
+                    anyFailed = true;
+                    result.recordsFailed++;
+                }
+            }
+
+            if (!anyFailed) {
                 Logger.info('Successfully inserted ' + tasksToInsert.size() + ' tasks in bulk');
             } else {
-                Logger.error('Failed to insert bulk tasks');
-                result.recordsFailed += tasksToInsert.size();
+                Logger.error('Some tasks failed to insert');
             }
         } catch (Exception e) {
             Logger.error('Exception inserting bulk tasks: ' + e.getMessage(), e);
@@ -253,14 +289,48 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
     }
 
     /**
+     * @description Sends bulk SMS messages using Twilio service
+     * @param smsDetailWrappers List of SMS detail wrappers to send
+     * @param result Processing result to update with failure counts
+     * @param automation The automation configuration for logging
+     */
+    private static void sendBulkSMSMessages(
+        List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers,
+        SchedulerProcessingResult result,
+        Communication_Automation__c automation
+    ) {
+        try {
+            Logger.info('Sending ' + smsDetailWrappers.size() + ' SMS messages in bulk');
+
+            // Use the SMS helper to send bulk SMS messages with Event creation
+            Integer smsSent = RI_CommAutomationSMSHelper.sendBulkSMSMessages(smsDetailWrappers);
+
+            // Log SMS results to RI_Log__c
+            RI_CommAutomationLoggingHelper.logSMSResults(smsDetailWrappers, automation, smsSent);
+
+            if (smsSent > 0) {
+                Logger.info('Successfully sent ' + smsSent + ' SMS messages in bulk');
+            } else {
+                Logger.error('Failed to send SMS messages');
+                result.recordsFailed += smsDetailWrappers.size();
+            }
+        } catch (Exception e) {
+            Logger.error('Exception sending bulk SMS messages: ' + e.getMessage(), e);
+            result.recordsFailed += smsDetailWrappers.size();
+        }
+    }
+
+    /**
      * @description Inner class to hold scheduler processing results
      * @author Renegade
+     * @date 2025
      */
     public class SchedulerProcessingResult {
         public Integer recordsProcessed;
         public Integer recordsFailed;
         public List<Messaging.SingleEmailMessage> emailMessages;
         public List<Task> tasksToInsert;
+        public List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers;
 
         /**
          * @description Constructor for SchedulerProcessingResult with basic stats
@@ -272,6 +342,7 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
             this.recordsFailed = recordsFailed;
             this.emailMessages = new List<Messaging.SingleEmailMessage>();
             this.tasksToInsert = new List<Task>();
+            this.smsDetailWrappers = new List<RI_CommAutomationSMSHelper.SMSDetailWrapper>();
         }
 
         /**
@@ -280,18 +351,21 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
          * @param recordsFailed Number of records that failed processing
          * @param emailMessages List of email messages to send
          * @param tasksToInsert List of tasks to insert
+         * @param smsDetailWrappers List of SMS detail wrappers to send
          */
         @SuppressWarnings('PMD.ExcessiveParameterList')
         public SchedulerProcessingResult(
             Integer recordsProcessed,
             Integer recordsFailed,
             List<Messaging.SingleEmailMessage> emailMessages,
-            List<Task> tasksToInsert
+            List<Task> tasksToInsert,
+            List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers
         ) {
             this.recordsProcessed = recordsProcessed;
             this.recordsFailed = recordsFailed;
             this.emailMessages = emailMessages;
             this.tasksToInsert = tasksToInsert;
+            this.smsDetailWrappers = smsDetailWrappers;
         }
     }
 }

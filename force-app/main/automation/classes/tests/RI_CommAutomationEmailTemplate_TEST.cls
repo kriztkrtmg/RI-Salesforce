@@ -1,95 +1,45 @@
 /**
  * @description Test class for RI_CommAutomationEmailTemplateHelper
  * @author Binod Mishra
- * @date 2024
+ * @date 2025
  */
 @IsTest
 private class RI_CommAutomationEmailTemplate_TEST {
     @IsTest
-    static void testGetEmailTemplates() {
-        Test.startTest();
-
-        List<Map<String, String>> result = RI_CommAutomationEmailTemplateHelper.getEmailTemplates();
-
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should return a list of email templates');
-        System.assert(result.size() >= 0, 'Should return a valid list');
-    }
-
-    @IsTest
-    static void testGetEmailTemplatesWithNoAccess() {
-        // Test when user doesn't have access to EmailTemplate
-        Test.startTest();
-
-        List<Map<String, String>> result = RI_CommAutomationEmailTemplateHelper.getEmailTemplates();
-
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should return list of email templates');
-        // The user actually has access to email templates, so we expect a non-empty list
-        System.assert(result.size() >= 0, 'Should return list of email templates');
-    }
-
-    @IsTest
-    static void testGetEmailTemplatesWithException() {
-        // This test would require mocking the EmailTemplate query to throw an exception
-        // For now, we'll test the basic functionality
-        Test.startTest();
-
-        List<Map<String, String>> result = RI_CommAutomationEmailTemplateHelper.getEmailTemplates();
-
-        Test.stopTest();
-
-        System.assertNotEquals(null, result, 'Should handle exceptions gracefully');
-    }
-
-    @IsTest
     static void testGetEmailTemplatesOrdering() {
         // Create multiple test email templates to test ordering
         List<EmailTemplate> templates = new List<EmailTemplate>();
+        String lifecycleStage = 'Prospective';
+        Id folderId = RI_EmailTemplateFolderUtility.getFolderByLifecycleStage(lifecycleStage);
 
-        templates.add(
-            new EmailTemplate(
-                Name = 'Zebra Template',
-                DeveloperName = 'Zebra_Template',
-                Subject = 'Zebra Subject',
-                Body = 'Zebra Body',
-                TemplateType = 'text',
-                IsActive = true,
-                FolderId = UserInfo.getUserId()
-            )
+        EmailTemplate zebraTemplate = RI_TestUtility.createEmailTemplate(
+            'Zebra Template',
+            'Zebra Subject',
+            'Zebra Body'
         );
+        zebraTemplate.FolderId = folderId;
+        zebraTemplate.TemplateType = 'text';
+        templates.add(zebraTemplate);
 
-        templates.add(
-            new EmailTemplate(
-                Name = 'Alpha Template',
-                DeveloperName = 'Alpha_Template',
-                Subject = 'Alpha Subject',
-                Body = 'Alpha Body',
-                TemplateType = 'text',
-                IsActive = true,
-                FolderId = UserInfo.getUserId()
-            )
+        EmailTemplate alphaTemplate = RI_TestUtility.createEmailTemplate(
+            'Alpha Template',
+            'Alpha Subject',
+            'Alpha Body'
         );
+        alphaTemplate.FolderId = folderId;
+        alphaTemplate.TemplateType = 'text';
+        templates.add(alphaTemplate);
 
-        templates.add(
-            new EmailTemplate(
-                Name = 'Beta Template',
-                DeveloperName = 'Beta_Template',
-                Subject = 'Beta Subject',
-                Body = 'Beta Body',
-                TemplateType = 'text',
-                IsActive = true,
-                FolderId = UserInfo.getUserId()
-            )
-        );
+        EmailTemplate betaTemplate = RI_TestUtility.createEmailTemplate('Beta Template', 'Beta Subject', 'Beta Body');
+        betaTemplate.FolderId = folderId;
+        betaTemplate.TemplateType = 'text';
+        templates.add(betaTemplate);
 
         insert templates;
 
         Test.startTest();
 
-        List<Map<String, String>> result = RI_CommAutomationEmailTemplateHelper.getEmailTemplates();
+        List<Map<String, String>> result = RI_CommAutomationEmailTemplateHelper.getEmailTemplates(lifecycleStage);
 
         Test.stopTest();
 
@@ -124,28 +74,22 @@ private class RI_CommAutomationEmailTemplate_TEST {
     @IsTest
     static void testGetEmailTemplatesAllTemplates() {
         // Get any existing email folder
-        List<Folder> existingFolders = [
-            SELECT Id
-            FROM Folder
-            WHERE Type = 'Email'
-            LIMIT 1
-        ];
+        String lifecycleStage = 'Prospective';
+        Id folderId = RI_EmailTemplateFolderUtility.getFolderByLifecycleStage(lifecycleStage);
 
-        if (!existingFolders.isEmpty()) {
-            // Create a template in an existing folder
-            EmailTemplate testTemplate = new EmailTemplate(
-                Name = 'Test Template',
-                DeveloperName = 'Test_Template',
-                Subject = 'Test Subject',
-                Body = 'Test Body',
-                TemplateType = 'text',
-                IsActive = true,
-                FolderId = existingFolders[0].Id
+        if (folderId != null) {
+            // Create a template in an existing folder using RI_TestUtility
+            EmailTemplate testTemplate = RI_TestUtility.createEmailTemplate(
+                'Test Template',
+                'Test Subject',
+                'Test Body'
             );
+            testTemplate.FolderId = folderId;
+            testTemplate.TemplateType = 'text';
             insert testTemplate;
 
             Test.startTest();
-            List<Map<String, String>> result = RI_CommAutomationEmailTemplateHelper.getEmailTemplates();
+            List<Map<String, String>> result = RI_CommAutomationEmailTemplateHelper.getEmailTemplates(lifecycleStage);
             Test.stopTest();
 
             // Verify template is returned (since we're now returning all active templates)
@@ -159,13 +103,6 @@ private class RI_CommAutomationEmailTemplate_TEST {
             }
 
             Assert.isTrue(foundTestTemplate, 'Should find the test template');
-        } else {
-            // If no folders exist, just test that the method doesn't throw an exception
-            Test.startTest();
-            List<Map<String, String>> result = RI_CommAutomationEmailTemplateHelper.getEmailTemplates();
-            Test.stopTest();
-
-            Assert.isNotNull(result, 'Should return a list even if no templates exist');
         }
     }
 }

@@ -4,6 +4,7 @@ import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 
 // Core operations
 import getAllAutomations from '@salesforce/apex/RI_CommAutomationCoreController.getAllAutomations';
+import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loadAutomation';
 
 // Lifecycle operations
 import startAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.startAutomation';
@@ -12,6 +13,10 @@ import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleControl
 
 // Dashboard operations
 import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
+
+// SMS template operations
+import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
+import getSMSTemplateById from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplateById';
 import getAutomationSummaryCounts from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationSummaryCounts';
 
 // Import field reference
@@ -404,6 +409,10 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.showToast('Error', 'Automation not found', 'error');
             return;
         }
+        if (automation.Is_Active__c) {
+            this.showToast('Warning', 'Please deactivate the automation before deleting. Active automations cannot be deleted.', 'warning');
+            return;
+        }
         
         // Show detailed deletion confirmation
         const confirmed = await this.showDeleteConfirmation(automation);
@@ -526,10 +535,70 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         this.editingAutomationId = null; // This resets both editing and cloning state
     }
 
-    handleAutomationCreated() {
+    async handleAutomationCreated(event) {
         // Don't show duplicate toast - the modal already shows the appropriate message
-        this.loadAllAutomations(false);
+        const automationId = event?.detail?.automationId;
+        
+        if (automationId) {
+            await this.loadSingleAutomation(automationId);
+        } else {
+            await this.loadAllAutomations(false);
+        }
+        
         this.isEditing = false;
+    }
+
+    // Load a single automation and add/update it in the list
+    async loadSingleAutomation(automationId) {
+        try {
+            // Reuse getAllAutomations and find the specific one
+            const allAutomations = await getAllAutomations();
+            const automation = allAutomations.find(a => a.Id === automationId);
+            
+            if (!automation) {
+                await this.loadAllAutomations(false);
+                return;
+            }
+            // Add computed properties
+            const fullDescription = automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c;
+            const enrichedAutomation = {
+                ...automation,
+                channels: this.extractChannels(automation),
+                targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
+                formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
+                formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
+                formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
+                formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
+                recordCount: '-',
+                recordCountLoaded: false,
+                displayDescription: this.truncateDescription(fullDescription),
+                fullDescription: fullDescription
+            };
+
+            // Check if automation already exists (edit case)
+            const index = this.allAutomations.findIndex(a => a.Id === automationId);
+            
+            if (index !== -1) {
+                // Update existing automation
+                this.allAutomations = [
+                    ...this.allAutomations.slice(0, index),
+                    enrichedAutomation,
+                    ...this.allAutomations.slice(index + 1)
+                ];
+            } else {
+                // Add new automation at the beginning
+                this.allAutomations = [enrichedAutomation, ...this.allAutomations];
+            }
+
+            this.filterAutomations();
+            
+            // Load record count for the newly added/updated automation
+            await this.loadSingleAutomationRecordCount(automationId);
+        } catch (error) {
+            console.error('%c✗ Error loading single automation:', 'color: red; font-weight: bold', error);
+            // Fallback to full reload if error occurs
+            await this.loadAllAutomations(false);
+        }
     }
 
     // Edit automation handler
@@ -613,17 +682,21 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.allAutomations = Array.isArray(automations) ? automations : [];
             
             // Add computed properties to each automation
-            this.allAutomations = this.allAutomations.map(automation => ({
-                ...automation,
-                channels: this.extractChannels(automation),
-                targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
-                formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
-                formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
-                formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
-                formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
-                recordCount: this.getRecordCountForAutomation(),
-                displayDescription: automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c
-            }));
+            this.allAutomations = this.allAutomations.map(automation => {
+                const fullDescription = automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c;
+                return {
+                    ...automation,
+                    channels: this.extractChannels(automation),
+                    targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
+                    formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
+                    formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
+                    formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
+                    formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
+                    recordCount: this.getRecordCountForAutomation(),
+                    displayDescription: this.truncateDescription(fullDescription),
+                    fullDescription: fullDescription
+                };
+            });
             
             this.filterAutomations();
             await this.loadRecordCounts();
@@ -704,7 +777,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         
         const filteredAutomations = this.allAutomations.filter(automation => {
             const automationSection = this.getAutomationSection(automation);
-            console.log('Automation:', automation.Name, 'Section:', automationSection, 'Matches:', automationSection === sectionName);
             return automationSection === sectionName;
         });
         
@@ -852,7 +924,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     }
 
     // Preview automation handler
-    handlePreviewAutomation(event) {
+    async handlePreviewAutomation(event) {
         const automationId = event.currentTarget.dataset.id;
         const automation = this.allAutomations.find(a => a.Id === automationId);
         
@@ -861,13 +933,59 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             return;
         }
 
+        // Load SMS template data if SMS automation exists
+        if (automation.SMS_Automations__r && automation.SMS_Automations__r.length > 0) {
+            await this.loadSMSTemplateData(automation);
+        }
+
         this.selectedAutomation = automation;
         this.showPreviewModal = true;
+    }
+
+    // Load SMS template data for preview
+    async loadSMSTemplateData(automation) {
+        try {
+            const smsAuto = automation.SMS_Automations__r[0];
+            const templateId = smsAuto.SMS_Template__c;
+            
+            if (templateId) {
+                // Get template name and body
+                const templateData = await getSMSTemplateById({ templateId: templateId });
+                
+                // Get template preview with merge fields resolved
+                let templatePreview = '';
+                if (this.recordId) {
+                    templatePreview = await getSMSTemplatePreview({ 
+                        templateId: templateId, 
+                        recordId: this.recordId 
+                    });
+                }
+                
+                // Add SMS template data to automation object
+                automation.smsTemplateName = templateData.name || '';
+                automation.smsTemplateBody = templatePreview || templateData.body || '';
+                automation.smsRecipientType = smsAuto.Recipient_Type__c;
+                automation.smsCustomMessage = smsAuto.Custom_Message__c;
+            }
+        } catch (error) {
+            console.error('Error loading SMS template data:', error);
+        }
     }
 
     // Close preview modal handler
     handleClosePreview() {
         this.showPreviewModal = false;
         this.selectedAutomation = null;
+    }
+
+    // Truncate description to 50 characters
+    truncateDescription(description) {
+        if (!description) {
+            return '';
+        }
+        if (description.length > 50) {
+            return description.substring(0, 50) + '...';
+        }
+        return description;
     }
 }

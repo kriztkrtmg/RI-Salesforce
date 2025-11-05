@@ -1,0 +1,153 @@
+/**
+ * @description Helper class for determining communication eligibility based on communication flags
+ * Reuses logic from RI_DetermineSenderReceiver for consistency
+ * @author Binod Mishra
+ * @date 2025
+ */
+public with sharing class RI_CommAutomationEligibilityHelper {
+    /**
+     * @description Filters account records based on Producer Employee Account communication eligibility
+     * Checks Primary Producer's Employee Account Automated_Insured_Communication__c flag
+     * This check cannot be done in WHERE clause due to SOQL limitations
+     *
+     * @param accountRecords List of account records to filter
+     * @return List<Account> Filtered list of eligible accounts
+     */
+    public static List<Account> filterAccountsByProducerEligibility(List<Account> accountRecords) {
+        if (accountRecords == null || accountRecords.isEmpty()) {
+            return new List<Account>();
+        }
+
+        // Collect unique producer IDs from accounts
+        Set<Id> producerIds = new Set<Id>();
+        for (Account acc : accountRecords) {
+            if (acc.VRNA__Primary_Producer__c != null) {
+                producerIds.add(acc.VRNA__Primary_Producer__c);
+            }
+        }
+
+        if (producerIds.isEmpty()) {
+            Logger.info('No producer IDs found in accounts, returning all accounts');
+            return accountRecords;
+        }
+
+        // Get eligible producer IDs
+        Set<Id> eligibleProducerIds = getEligibleProducerIds(producerIds);
+
+        // Filter accounts to only include those with eligible producers
+        List<Account> eligibleAccounts = new List<Account>();
+        for (Account acc : accountRecords) {
+            if (acc.VRNA__Primary_Producer__c == null || eligibleProducerIds.contains(acc.VRNA__Primary_Producer__c)) {
+                eligibleAccounts.add(acc);
+            }
+        }
+
+        Logger.info(
+            'Filtered accounts by producer eligibility: ' + accountRecords.size() + ' -> ' + eligibleAccounts.size()
+        );
+        return eligibleAccounts;
+    }
+
+    /**
+     * @description Filters policy records based on Producer Employee Account communication eligibility
+     * Checks Primary Producer's Employee Account Automated_Insured_Communication__c flag
+     * This is the third level check that cannot be done in WHERE clause due to SOQL limitations
+     *
+     * @param policyRecords List of policy records to filter
+     * @return List<VRNA__Policy__c> Filtered list of eligible policies
+     */
+    public static List<VRNA__Policy__c> filterPoliciesByProducerEligibility(List<VRNA__Policy__c> policyRecords) {
+        if (policyRecords == null || policyRecords.isEmpty()) {
+            return new List<VRNA__Policy__c>();
+        }
+
+        // Collect unique producer IDs
+        Set<Id> producerIds = new Set<Id>();
+        for (VRNA__Policy__c policy : policyRecords) {
+            Id producerId = getProducerIdForPolicy(policy);
+            if (producerId != null) {
+                producerIds.add(producerId);
+            }
+        }
+
+        if (producerIds.isEmpty()) {
+            Logger.info('No producer IDs found, returning all policies');
+            return policyRecords;
+        }
+
+        // Get eligible producer IDs (those with Employee Account having Automated_Insured_Communication__c = TRUE)
+        Set<Id> eligibleProducerIds = getEligibleProducerIds(producerIds);
+
+        // Filter policies to only include those with eligible producers
+        List<VRNA__Policy__c> eligiblePolicies = new List<VRNA__Policy__c>();
+        for (VRNA__Policy__c policy : policyRecords) {
+            Id producerId = getProducerIdForPolicy(policy);
+            if (producerId == null || eligibleProducerIds.contains(producerId)) {
+                eligiblePolicies.add(policy);
+            }
+        }
+
+        Logger.info(
+            'Filtered policies by producer eligibility: ' + policyRecords.size() + ' -> ' + eligiblePolicies.size()
+        );
+        return eligiblePolicies;
+    }
+
+    /**
+     * @description Gets the producer ID for a policy (House uses Account Manager, otherwise Primary Producer)
+     * Matches logic from RI_DetermineSenderReceiver.getEmployeeVsUserId()
+     * @param policy The policy record
+     * @return Id The producer user ID
+     */
+    private static Id getProducerIdForPolicy(VRNA__Policy__c policy) {
+        if (policy == null) {
+            return null;
+        }
+        // House policies use Account Manager, others use Primary Producer
+        if (policy.VRNA__House__c == true) {
+            return policy.VRNA__Account_Manager__c;
+        } else {
+            return policy.VRNA__Primary_Producer__c;
+        }
+    }
+
+    /**
+     * @description Gets set of producer IDs whose Employee Accounts have Automated_Insured_Communication__c = TRUE
+     * Matches logic from RI_DetermineSenderReceiver.fetchPrimaryProducerAccount()
+     * @param producerIds Set of producer user IDs to check
+     * @return Set<Id> Set of eligible producer IDs
+     */
+    private static Set<Id> getEligibleProducerIds(Set<Id> producerIds) {
+        Set<Id> eligibleProducerIds = new Set<Id>();
+
+        if (!Schema.sObjectType.Account.isAccessible()) {
+            Logger.warn('No access to Account object for producer eligibility check');
+            return eligibleProducerIds;
+        }
+
+        try {
+            // Query Employee Accounts for the producers
+            List<Account> employeeAccounts = [
+                SELECT Id, VRNA__Producers_User_Record__c, Automated_Insured_Communication__c
+                FROM Account
+                WHERE
+                    VRNA__Producers_User_Record__c IN :producerIds
+                    AND Type = 'Employee'
+                    AND Is_Self_Service_Producer__c = FALSE
+                LIMIT 10000
+            ];
+
+            for (Account employeeAccount : employeeAccounts) {
+                if (employeeAccount.VRNA__Producers_User_Record__c != null) {
+                    eligibleProducerIds.add(employeeAccount.VRNA__Producers_User_Record__c);
+                }
+            }
+
+            Logger.info('Found ' + eligibleProducerIds.size() + ' eligible producers out of ' + producerIds.size());
+        } catch (Exception e) {
+            Logger.error('Error getting eligible producer IDs: ' + e.getMessage(), e);
+        }
+
+        return eligibleProducerIds;
+    }
+}

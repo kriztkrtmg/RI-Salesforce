@@ -11,24 +11,16 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        // Create test automation
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
         insert testAutomation;
 
-        // Create SMS template
-        SMS_Template__c smsTemplate = new SMS_Template__c(
-            Name = 'Test SMS Template',
-            Body__c = 'Test SMS message',
-            IsActive__c = true
-        );
+        // Create SMS template using RI_TestUtility
+        SMS_Template__c smsTemplate = RI_TestUtility.createSMSTemplate('Test SMS Template', 'Test SMS message');
         insert smsTemplate;
     }
 
@@ -114,8 +106,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableSMS = true;
         automationData.smsTemplate = smsTemplate.Id;
-        automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
+        automationData.smsRecipientType = 'Contact Mobile';
         automationData.smsCustomMessage = 'Test SMS message';
 
         List<SObject> relatedRecords = new List<SObject>();
@@ -132,8 +123,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         SMS_Automation__c smsAuto = (SMS_Automation__c) relatedRecords[0];
         System.assertEquals(automation.Id, smsAuto.Communication_Automation__c, 'Should set correct automation ID');
         System.assertEquals(smsTemplate.Id, smsAuto.SMS_Template__c, 'Should set correct SMS template ID');
-        System.assertEquals('Primary Contact Mobile', smsAuto.Recipient_Type__c, 'Should set correct recipient type');
-        System.assertEquals('Phone', smsAuto.Phone_Field__c, 'Should set correct phone field');
+        System.assertEquals('Contact Mobile', smsAuto.Recipient_Type__c, 'Should set correct recipient type');
         System.assertEquals('Test SMS message', smsAuto.Custom_Message__c, 'Should set correct custom message');
     }
 
@@ -145,8 +135,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableSMS = true;
         automationData.smsTemplate = smsTemplate.Id; // Use valid template ID since field is required
-        automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
+        automationData.smsRecipientType = 'Contact Mobile';
         automationData.smsCustomMessage = 'Test SMS message';
 
         List<SObject> relatedRecords = new List<SObject>();
@@ -169,8 +158,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableSMS = false;
         automationData.smsTemplate = 'test-sms-template';
-        automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
+        automationData.smsRecipientType = 'Contact Mobile';
         automationData.smsCustomMessage = 'Test SMS message';
 
         List<SObject> relatedRecords = new List<SObject>();
@@ -282,13 +270,11 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
     static void testUpdateEmailAutomationFields() {
         // Create existing email automation record
         Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
-        Email_Automation__c existingEmail = new Email_Automation__c(
-            Communication_Automation__c = automation.Id,
-            Email_Template__c = 'old-template',
-            Sender_Type__c = 'PrimaryProducer',
-            Recipient_Type__c = 'Primary Producer',
-            Contact_Field__c = 'Other_Email__c'
-        );
+        Email_Automation__c existingEmail = RI_TestUtility.createEmailAutomation(automation.Id, null);
+        existingEmail.Email_Template__c = 'old-template';
+        existingEmail.Sender_Type__c = 'PrimaryProducer';
+        existingEmail.Recipient_Type__c = 'Primary Producer';
+        existingEmail.Contact_Field__c = 'Other_Email__c';
         insert existingEmail;
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
@@ -314,19 +300,26 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         // Create existing SMS automation record
         Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
         SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c LIMIT 1];
-        SMS_Automation__c existingSMS = new SMS_Automation__c(
-            Communication_Automation__c = automation.Id,
-            SMS_Template__c = smsTemplate.Id, // Use valid template ID since field is required
-            Recipient_Type__c = 'Account Phone',
-            Phone_Field__c = 'Other_Phone__c',
-            Custom_Message__c = 'Old message'
-        );
+
+        // Get recipient type values dynamically
+        Schema.DescribeFieldResult fieldDescribe = SMS_Automation__c.Recipient_Type__c.getDescribe();
+        List<Schema.PicklistEntry> picklistValues = fieldDescribe.getPicklistValues();
+        String contactPhoneValue = null;
+        for (Schema.PicklistEntry entry : picklistValues) {
+            if (entry.isActive() && entry.getValue() == 'Contact Phone') {
+                contactPhoneValue = entry.getValue();
+                break;
+            }
+        }
+
+        SMS_Automation__c existingSMS = RI_TestUtility.createSMSAutomation(automation.Id, smsTemplate.Id);
+        existingSMS.Recipient_Type__c = contactPhoneValue;
+        existingSMS.Custom_Message__c = 'Old message';
         insert existingSMS;
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.smsTemplate = smsTemplate.Id; // Use valid template ID since field is required
-        automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
+        automationData.smsRecipientType = 'Contact Mobile';
         automationData.smsCustomMessage = 'New message';
 
         Test.startTest();
@@ -336,8 +329,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
         Test.stopTest();
 
         System.assertEquals(smsTemplate.Id, existingSMS.SMS_Template__c, 'Should update SMS template ID');
-        System.assertEquals('Primary Contact Mobile', existingSMS.Recipient_Type__c, 'Should update recipient type');
-        System.assertEquals('Phone', existingSMS.Phone_Field__c, 'Should update phone field');
+        System.assertEquals('Contact Mobile', existingSMS.Recipient_Type__c, 'Should update recipient type');
         System.assertEquals('New message', existingSMS.Custom_Message__c, 'Should update custom message');
     }
 
@@ -345,18 +337,16 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
     static void testUpdateTaskAutomationFields() {
         // Create existing task automation record
         Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
-        Task_Automation__c existingTask = new Task_Automation__c(
-            Communication_Automation__c = automation.Id,
-            Task_Subject__c = 'Old Subject',
-            Task_Description__c = 'Old description',
-            Task_Type__c = 'Email',
-            Task_Priority__c = 'High',
-            Assignee_Type__c = 'Primary Producer',
-            Assignee_Queue__c = 'Old Queue',
-            Due_Date_Value__c = Date.today(),
-            Due_Date_Literal__c = 'Today',
-            Dynamic_Days__c = 1
-        );
+        Task_Automation__c existingTask = RI_TestUtility.createTaskAutomation(automation.Id);
+        existingTask.Task_Subject__c = 'Old Subject';
+        existingTask.Task_Description__c = 'Old description';
+        existingTask.Task_Type__c = 'Email';
+        existingTask.Task_Priority__c = 'High';
+        existingTask.Assignee_Type__c = 'Primary Producer';
+        existingTask.Assignee_Queue__c = 'Old Queue';
+        existingTask.Due_Date_Value__c = Date.today();
+        existingTask.Due_Date_Literal__c = 'Today';
+        existingTask.Dynamic_Days__c = 1;
         insert existingTask;
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
@@ -391,16 +381,14 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
     static void testUpdateTaskAutomationFieldsWithBlankValues() {
         // Create existing task automation record
         Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
-        Task_Automation__c existingTask = new Task_Automation__c(
-            Communication_Automation__c = automation.Id,
-            Task_Subject__c = 'Old Subject',
-            Task_Description__c = 'Old description',
-            Task_Type__c = 'Email',
-            Task_Priority__c = 'High',
-            Assignee_Type__c = 'Primary Producer',
-            Due_Date_Value__c = Date.today(),
-            Dynamic_Days__c = 1
-        );
+        Task_Automation__c existingTask = RI_TestUtility.createTaskAutomation(automation.Id);
+        existingTask.Task_Subject__c = 'Old Subject';
+        existingTask.Task_Description__c = 'Old description';
+        existingTask.Task_Type__c = 'Email';
+        existingTask.Task_Priority__c = 'High';
+        existingTask.Assignee_Type__c = 'Primary Producer';
+        existingTask.Due_Date_Value__c = Date.today();
+        existingTask.Dynamic_Days__c = 1;
         insert existingTask;
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();

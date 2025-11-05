@@ -1,6 +1,8 @@
 /**
  * @description Helper class for RI_FieldMerger to reduce complexity
  * Handles field merging, formatting, and relationship processing
+ * @author Binod Mishra
+ * @date 2025
  */
 public class RI_FieldMergerHelper {
     /**
@@ -52,6 +54,12 @@ public class RI_FieldMergerHelper {
         String mergedHtml = htmlTemplate;
 
         try {
+            // Account relationship fields
+            SObject accountRecord = policyRecord.getSObject('VRNA__Account__r');
+            if (accountRecord != null) {
+                mergedHtml = mergeRelationshipFields(mergedHtml, 'VRNA__Policy__c.VRNA__Account__r', accountRecord);
+            }
+
             // Primary Producer relationship fields
             SObject primaryProducer = policyRecord.getSObject('VRNA__Primary_Producer__r');
             if (primaryProducer != null) {

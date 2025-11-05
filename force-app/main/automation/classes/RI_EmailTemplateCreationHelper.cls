@@ -1,6 +1,8 @@
 /**
  * @description Helper class for email template creation logic
  * Handles validation, folder management, and template creation
+ * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_EmailTemplateCreationHelper {
     /**
@@ -57,33 +59,6 @@ public with sharing class RI_EmailTemplateCreationHelper {
     }
 
     /**
-     * @description Gets or creates a folder for the email template
-     * @return Id The folder ID
-     */
-    public static Id getOrCreateFolder() {
-        Id folderId = RI_UserFolderUtility.getOrCreateUserEmailTemplateFolder();
-
-        if (folderId == null) {
-            // In test context, try to find any available email template folder
-            if (Test.isRunningTest() && Schema.sObjectType.Folder.isAccessible()) {
-                List<Folder> folders = [
-                    SELECT Id
-                    FROM Folder
-                    WHERE Type = 'Email'
-                    LIMIT 1
-                ];
-                return folders[0].Id;
-            }
-
-            throw new RI_EmailTemplateException(
-                'No email template folders are available. Please contact your administrator to set up email template folders.'
-            );
-        }
-
-        return folderId;
-    }
-
-    /**
      * @description Creates an EmailTemplate record with the provided parameters
      * @param templateName The template name
      * @param developerName The developer name
@@ -91,6 +66,7 @@ public with sharing class RI_EmailTemplateCreationHelper {
      * @param emailContent The email content
      * @param emailSubject The email subject
      * @param folderId The folder ID
+     * @param useHeaderFooter Whether to use header/footer
      * @return EmailTemplate The created template record
      */
     @SuppressWarnings('PMD.ExcessiveParameterList')
@@ -100,13 +76,14 @@ public with sharing class RI_EmailTemplateCreationHelper {
         String templateDescription,
         String emailContent,
         String emailSubject,
-        Id folderId
+        Id folderId,
+        Boolean useHeaderFooter
     ) {
         return new EmailTemplate(
             Name = templateName.trim(),
             DeveloperName = developerName,
             Description = String.isBlank(templateDescription) ? null : templateDescription.trim(),
-            HtmlValue = RI_EmailTemplateBuilderController.mergeTemplate(emailContent, emailSubject),
+            HtmlValue = RI_EmailTemplateBuilderController.mergeTemplate(emailContent, emailSubject, useHeaderFooter),
             Body = emailContent,
             IsActive = true,
             TemplateType = 'custom',

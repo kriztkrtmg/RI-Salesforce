@@ -1,6 +1,7 @@
 /**
  * @description Helper class for Communication Automation saving operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationSaveHelper {
     /**
@@ -84,6 +85,7 @@ public with sharing class RI_CommAutomationSaveHelper {
             Lifecycle_Stage__c = automationData.lifecycleStage,
             Schedule_Frequency__c = automationData.scheduleFrequency,
             Execution_Time__c = parsedExecutionTime,
+            Next_Execution_Time__c = parsedExecutionTime,
             Is_Active__c = Boolean.valueOf(automationData.isActive),
             Description__c = automationData.description,
             Where_Clause__c = automationData.whereClause
@@ -114,20 +116,26 @@ public with sharing class RI_CommAutomationSaveHelper {
     ) {
         if (automation.Is_Active__c) {
             try {
+                Logger.info(
+                    'SaveHelper.scheduleAutomationIfActive - ' +
+                        automation.Name +
+                        ' (ID: ' +
+                        automation.Id +
+                        ', Active: ' +
+                        automation.Is_Active__c +
+                        ', Frequency: ' +
+                        automationData.scheduleFrequency +
+                        ')'
+                );
                 RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
             } catch (Exception e) {
-                Logger.error('Error scheduling automation: ' + e.getMessage(), e);
+                Logger.error('SaveHelper.scheduleAutomationIfActive - Error: ' + e.getMessage(), e);
                 if (automationData.scheduleFrequency == 'Once') {
-                    Logger.info('Scheduling failed for "Once" automation - this might be expected for past times');
+                    Logger.info(
+                        'SaveHelper.scheduleAutomationIfActive - "Once" automation scheduling failed (may be expected for past times)'
+                    );
                 }
             }
-        } else {
-            Logger.info(
-                'Not scheduling automation - Is_Active__c: ' +
-                    automation.Is_Active__c +
-                    ', Frequency: ' +
-                    automationData.scheduleFrequency
-            );
         }
     }
 

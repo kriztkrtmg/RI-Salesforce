@@ -15,16 +15,13 @@ private class RI_CommAutoSkippedHelper_TEST {
         VRNA__Policy__c testPolicy = new VRNA__Policy__c(Name = 'Test Policy', VRNA__Account__c = testAccount.Id);
         insert testPolicy;
 
-        // Create test automation
-        Communication_Automation__c automation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now(),
-            Is_Active__c = true
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
+        automation.Where_Clause__c = 'Id != null';
+        automation.Execution_Time__c = DateTime.now();
         insert automation;
 
         // Create skipped automation records with different dates

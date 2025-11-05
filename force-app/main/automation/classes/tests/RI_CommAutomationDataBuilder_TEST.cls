@@ -74,16 +74,12 @@ private class RI_CommAutomationDataBuilder_TEST {
         );
         insert testPolicy;
 
-        // Create test automation
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Id != null';
         insert testAutomation;
     }
 
@@ -340,7 +336,8 @@ private class RI_CommAutomationDataBuilder_TEST {
             accountManagerIds,
             accountIds,
             csrIds,
-            emailTemplateIds
+            emailTemplateIds,
+            new Set<Id>()
         );
         Test.stopTest();
 

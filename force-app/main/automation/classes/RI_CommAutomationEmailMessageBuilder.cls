@@ -2,6 +2,7 @@
  * @description Helper class for building email messages in automation
  *              Handles email message preparation and dual merge process
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_CommAutomationEmailMessageBuilder {
     /**
@@ -65,7 +66,7 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
 
             return emailMessage;
         } catch (Exception e) {
-            Logger.Error('Error in prepareEmailMessageWithDualMerge: ' + e.getMessage());
+            Logger.error('Error in prepareEmailMessageWithDualMerge: ' + e.getMessage(), e);
             return null;
         }
     }

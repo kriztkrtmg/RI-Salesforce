@@ -69,7 +69,7 @@
                                                 <template if:true={automation.hasSMS}>
                                                     <div class="automation-type-item">
                                                         <lightning-icon
-                                                            icon-name="utility:message"
+                                                            icon-name="utility:app_web_messaging"
                                                             size="x-small"
                                                             class="slds-m-right_x-small automation-type-icon"
                                                             title="SMS"
@@ -92,7 +92,7 @@
                                             <span class="automation-name">{automation.name}</span>
                                         </div>
                                         <div class="automation-details">
-                                            <span class="applies-to">
+                                            <span class="applies-to" title={automation.fullDescription}>
                                                 {automation.displayDescription}
                                             </span>
                                             <div class="detail-separator"></div>
@@ -238,12 +238,9 @@
                             </div>
 
                             <div class="slds-form-element slds-m-bottom_medium">
-                                <label class="slds-form-element__label" for="rescheduleReason">
-                                    <abbr class="slds-required" title="required">*</abbr>
-                                    Reschedule Reason
-                                </label>
                                 <div class="slds-form-element__control">
                                     <lightning-textarea
+                                        label="Reschedule Reason"
                                         id="rescheduleReason"
                                         name="rescheduleReason"
                                         value={rescheduleReason}
@@ -359,12 +356,9 @@
                         <!-- Trigger Reason -->
                         <div class="slds-form slds-m-top_large">
                             <div class="slds-form-element slds-m-bottom_medium">
-                                <label class="slds-form-element__label" for="triggerReason">
-                                    <abbr class="slds-required" title="required">*</abbr>
-                                    Reason
-                                </label>
                                 <div class="slds-form-element__control">
                                     <lightning-textarea
+                                        label="Reason"
                                         id="triggerReason"
                                         name="triggerReason"
                                         value={triggerReason}

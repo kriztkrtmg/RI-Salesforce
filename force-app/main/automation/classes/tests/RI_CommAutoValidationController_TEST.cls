@@ -15,23 +15,17 @@ private class RI_CommAutoValidationController_TEST {
             testAccount.Automated_Insured_Communication__c = true;
             insert testAccount;
 
-            // Create test automation
-            Communication_Automation__c testAutomation = new Communication_Automation__c();
-            testAutomation.Name = 'Test Validation Automation';
-            testAutomation.Target_Object__c = 'Account';
-            testAutomation.Lifecycle_Stage__c = 'Onboarding';
-            testAutomation.Schedule_Frequency__c = 'Daily';
-            testAutomation.Execution_Time__c = DateTime.now().addDays(1);
-            testAutomation.Is_Active__c = true;
+            // Create test automation using RI_TestUtility
+            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+                'Test Validation Automation',
+                'Account'
+            );
             testAutomation.Where_Clause__c = 'Id = \'' + testAccount.Id + '\'';
             insert testAutomation;
 
-            // Create email automation configuration
-            Email_Automation__c emailAuto = new Email_Automation__c();
-            emailAuto.Communication_Automation__c = testAutomation.Id;
+            // Create email automation configuration using RI_TestUtility
+            Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
             emailAuto.Email_Template__c = 'test-template-id';
-            emailAuto.Sender_Type__c = 'DoNotReply';
-            emailAuto.Recipient_Type__c = 'Primary Contact';
             emailAuto.Contact_Field__c = 'Primary_Contact__c';
             insert emailAuto;
         }

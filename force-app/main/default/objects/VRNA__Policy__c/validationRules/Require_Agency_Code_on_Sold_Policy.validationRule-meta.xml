@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Agency_Code_on_Sold_Policy</fullName>
+    <active>false</active>
+    <description>This validation rule requires the Agency Code on a Sold Policy (except when Billed Via Broker).</description>
+    <errorConditionFormula>AND(
+    OR(
+        ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;)
+
+    ),
+    ISBLANK(VRNA__Agency_Code__c),
+    NOT(Billed_Via_Broker__c),
+    NOT($Permission.Bypass_Object_Validation_Rules)
+)</errorConditionFormula>
+    <errorDisplayField>VRNA__Agency_Code__c</errorDisplayField>
+    <errorMessage>Agency Code is required for Written (Sold) or Renewal policies.Please use the Agency Code Lookup Utility on the sidebar to add it before proceeding.</errorMessage>
+</ValidationRule>

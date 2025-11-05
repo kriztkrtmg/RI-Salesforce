@@ -248,9 +248,10 @@
 
 .channel-badges {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 0.25rem;
     align-items: center;
+    flex-wrap: nowrap;
 }
 
 .channel-badge {

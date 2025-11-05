@@ -1,6 +1,7 @@
 /**
  * @description Utility class for Communication Automation date parsing, formatting, and where clause processing
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommunicationAutomationUtils {
     /**
@@ -95,14 +96,9 @@ public with sharing class RI_CommunicationAutomationUtils {
             whereClause = processTodayPlusFormat(whereClause);
         }
 
-        // Replace TODAY + N with actual date calculations (old format)
-        if (whereClause.contains('TODAY +')) {
-            whereClause = processTodayPlusOldFormat(whereClause);
-        }
-
-        // Replace TODAY - N with actual date calculations (negative days format)
-        if (whereClause.contains('TODAY -')) {
-            whereClause = processTodayMinusFormat(whereClause);
+        // Replace TODAY_MINUS_N with actual date calculations (new format for negative days)
+        if (whereClause.contains('TODAY_MINUS_')) {
+            whereClause = processTodayMinusUnderscoreFormat(whereClause);
         }
 
         return whereClause;
@@ -122,7 +118,17 @@ public with sharing class RI_CommunicationAutomationUtils {
             if (String.isNotBlank(numberStr)) {
                 Integer days = Integer.valueOf(numberStr);
                 Date calculatedDate = Date.today().addDays(days);
-                String formattedDate = formatDateToISO(calculatedDate);
+
+                // Check if this is for a DateTime field by looking at the field name before TODAY_PLUS_
+                String beforeToken = i > 0 ? parts[i - 1] : '';
+                Boolean isDateTimeField =
+                    beforeToken.toLowerCase().contains('modifieddate') ||
+                    beforeToken.toLowerCase().contains('createddate') ||
+                    beforeToken.toLowerCase().contains('datetime');
+
+                String formattedDate = isDateTimeField
+                    ? formatDateTimeToISO(calculatedDate)
+                    : formatDateToISO(calculatedDate);
 
                 whereClause = whereClause.replace('TODAY_PLUS_' + numberStr, formattedDate);
             }
@@ -131,34 +137,12 @@ public with sharing class RI_CommunicationAutomationUtils {
     }
 
     /**
-     * @description Processes TODAY + N format in where clauses
+     * @description Processes TODAY_MINUS_N format in where clauses (new format with underscores)
      * @param whereClause The where clause to process
      * @return String The processed where clause
      */
-    private static String processTodayPlusOldFormat(String whereClause) {
-        String[] parts = whereClause.split('TODAY \\+');
-        for (Integer i = 1; i < parts.size(); i++) {
-            String part = parts[i];
-            String numberStr = extractNumberFromString(part);
-
-            if (String.isNotBlank(numberStr)) {
-                Integer days = Integer.valueOf(numberStr);
-                Date calculatedDate = Date.today().addDays(days);
-                String formattedDate = formatDateToISO(calculatedDate);
-
-                whereClause = whereClause.replace('TODAY +' + numberStr, formattedDate);
-            }
-        }
-        return whereClause;
-    }
-
-    /**
-     * @description Processes TODAY - N format in where clauses
-     * @param whereClause The where clause to process
-     * @return String The processed where clause
-     */
-    private static String processTodayMinusFormat(String whereClause) {
-        String[] parts = whereClause.split('TODAY -');
+    private static String processTodayMinusUnderscoreFormat(String whereClause) {
+        String[] parts = whereClause.split('TODAY_MINUS_');
         for (Integer i = 1; i < parts.size(); i++) {
             String part = parts[i];
             String numberStr = extractNumberFromString(part);
@@ -166,9 +150,19 @@ public with sharing class RI_CommunicationAutomationUtils {
             if (String.isNotBlank(numberStr)) {
                 Integer days = Integer.valueOf(numberStr);
                 Date calculatedDate = Date.today().addDays(-days); // Subtract days
-                String formattedDate = formatDateToISO(calculatedDate);
 
-                whereClause = whereClause.replace('TODAY -' + numberStr, formattedDate);
+                // Check if this is for a DateTime field by looking at the field name before TODAY_MINUS_
+                String beforeToken = i > 0 ? parts[i - 1] : '';
+                Boolean isDateTimeField =
+                    beforeToken.toLowerCase().contains('modifieddate') ||
+                    beforeToken.toLowerCase().contains('createddate') ||
+                    beforeToken.toLowerCase().contains('datetime');
+
+                String formattedDate = isDateTimeField
+                    ? formatDateTimeToISO(calculatedDate)
+                    : formatDateToISO(calculatedDate);
+
+                whereClause = whereClause.replace('TODAY_MINUS_' + numberStr, formattedDate);
             }
         }
         return whereClause;
@@ -184,6 +178,19 @@ public with sharing class RI_CommunicationAutomationUtils {
         String month = String.valueOf(dateValue.month()).leftPad(2, '0');
         String day = String.valueOf(dateValue.day()).leftPad(2, '0');
         return year + '-' + month + '-' + day;
+    }
+
+    /**
+     * @description Formats a date to DateTime ISO format (yyyy-MM-ddTHH:mm:ssZ) at start of day
+     * @param dateValue The date to format
+     * @return String The formatted datetime string
+     */
+    private static String formatDateTimeToISO(Date dateValue) {
+        String year = String.valueOf(dateValue.year());
+        String month = String.valueOf(dateValue.month()).leftPad(2, '0');
+        String day = String.valueOf(dateValue.day()).leftPad(2, '0');
+        // Return as start of day in UTC (midnight)
+        return year + '-' + month + '-' + day + 'T00:00:00Z';
     }
 
     /**

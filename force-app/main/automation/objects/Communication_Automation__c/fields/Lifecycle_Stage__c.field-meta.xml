@@ -62,11 +62,6 @@
                 <default>false</default>
                 <label>Winback</label>
             </value>
-            <value>
-                <fullName>Custom</fullName>
-                <default>false</default>
-                <label>Custom</label>
-            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField> 
