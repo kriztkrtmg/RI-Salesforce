@@ -4848,7 +4848,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Carrier_Code__c.Agency_code__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4868,7 +4868,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Carrier_Code__c.Code_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
