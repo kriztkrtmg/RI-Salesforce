@@ -287,49 +287,4 @@ public with sharing class RI_UnderwritingSubmissionService {
             Date.today()
         );
     }
-
-    /**
-     * @description Creates tasks when agent submits response to required information
-     * Creates tasks on both submission page and policy page
-     * @param submission The Underwriting Submission record
-     * @param agentResponse The response text from the agent
-     */
-    public static void createAgentResponseTask(Underwriting_Submission__c submission, String agentResponse) {
-        if (submission.OwnerId == null || String.isBlank(agentResponse)) {
-            Logger.debug('Cannot create Agent Response task - OwnerId or agentResponse is blank');
-            Logger.saveLog();
-            return;
-        }
-
-        // Task on Submission page
-        Task submissionTask = createTask(
-            'Required Information Response from Agent',
-            agentResponse,
-            submission.Id,
-            submission.OwnerId,
-            'Not Started',
-            'High',
-            Date.today()
-        );
-
-        // Task on Policy page
-        Task policyTask = createTask(
-            'Required Information Response from Agent',
-            agentResponse,
-            submission.Policy__c,
-            submission.OwnerId,
-            'Not Started',
-            'High',
-            Date.today()
-        );
-
-        if (submissionTask != null && policyTask != null) {
-            Logger.debug(
-                'Agent Response tasks created successfully - Submission Task: ' +
-                    submissionTask.Id +
-                    ', Policy Task: ' +
-                    policyTask.Id
-            );
-        }
-    }
 }

@@ -41,7 +41,6 @@ public with sharing class RI_SubmitToUnderwriterHelper {
             Underwriting_Submission__c submission = RI_SubmissionUpdater.getSubmissionForUpdate(submissionId);
             RI_SubmissionUpdater.updateSubmissionStatus(submission);
             RI_SubmissionUpdater.createResponseNote(submission, response);
-            RI_SubmissionUpdater.createAgentResponseTask(submission, response);
             RI_SubmissionNotificationService.sendNotificationToOwner(
                 submission.Name,
                 submission.OwnerId,

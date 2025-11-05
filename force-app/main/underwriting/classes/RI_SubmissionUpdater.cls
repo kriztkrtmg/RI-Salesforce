@@ -89,13 +89,4 @@ public with sharing class RI_SubmissionUpdater {
         responseNote.Share_with_Agent__c = true; // Agent responses should be visible to agents
         insert responseNote;
     }
-
-    /**
-     * @description Creates a task when agent submits response to required information
-     * @param submission The submission record
-     * @param agentResponse The response text from the agent
-     */
-    public static void createAgentResponseTask(Underwriting_Submission__c submission, String agentResponse) {
-        RI_UnderwritingSubmissionService.createAgentResponseTask(submission, agentResponse);
-    }
 }
