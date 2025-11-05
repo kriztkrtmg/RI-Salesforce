@@ -7,7 +7,7 @@
 -->
 <template>
     <!-- Expanded state -->
-    <template if:false={isCollapsed}>
+    <!-- <template if:false={isCollapsed}>
         <div class="filters-wrapper">
             <div class="filter-label">Quick Filters:</div>
             <div class="filters-container">
@@ -31,10 +31,42 @@
                 </template>
             </div>
         </div>
-    </template>
+    </template> -->
+
+    <!-- NEW DROPDOWN-BASED FILTER UI -->
+    <div class="dropdown-filters-wrapper">
+        <template for:each={groupedFilters} for:item="category">
+            <div key={category.key} class="dropdown-category">
+                <button 
+                    class={category.categoryButtonClass}
+                    data-category={category.key}
+                    onclick={handleCategoryClick}
+                >
+                    <span>{category.key}</span>
+                    <lightning-icon icon-name='utility:chevrondown' size="x-small" class="toggle-icon"></lightning-icon>
+                </button>
+                
+                <!-- Dropdown menu -->
+                <template if:true={category.isOpen}>
+                    <div class="dropdown-menu">
+                        <template for:each={category.value} for:item="filter">
+                            <div 
+                                key={filter.value}
+                                class={filter.dropdownItemClass}
+                                data-value={filter.value}
+                                onclick={handleDropdownFilterClick}
+                            >
+                                {filter.label}
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </div>
     
     <!-- Collapsed state -->
-    <template if:true={isCollapsed}>
+    <!-- <template if:true={isCollapsed}>
         <div class="collapsed-filters-wrapper">
             <div class="collapsed-filters-container">
                 <template if:true={hasSelectedFilters}>
@@ -48,12 +80,12 @@
                 <template if:false={hasSelectedFilters}>
                     <div style="margin-left: -1.5rem;"></div>
                 </template>
-                <!-- Always show the summary -->
+                
                 <div class="selected-filters-summary">
                     <span class="filter-label-collapsed">Total Expiring Policies: </span><strong>{totalExpiringPolicies}</strong> 
                     <span class="filter-label-collapsed">  |  Total Premium: </span><strong>{formattedTotalPremium}</strong>
                 </div>
             </div>
         </div>
-    </template>
+    </template> -->
 </template>

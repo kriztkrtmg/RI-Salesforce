@@ -4,18 +4,7 @@
     flex-direction: column;
 }
 
-.heading-container{
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    padding: 1rem;
-    width: 100%;
-    background-color: white;
-    box-sizing: border-box;
-    padding-top: 0 !important;
-}
-
-.new-header-container{
+.header-container{
     display: flex;
     justify-content: space-between;
     padding: 0.5rem;
@@ -23,15 +12,22 @@
     background-color: white;
     box-sizing: border-box;
     flex-direction: column;
+    padding-top: 0 !important;
 }
 
-.new-filter-container{
+.filter-container{
     display: flex;
     padding: 0.5rem;
     width: 100%;
     background-color: white;
     box-sizing: border-box;
     align-items: center;
+}
+
+.quick-filter-container{
+    display: flex;
+    align-items: center;
+    gap: 1rem;
 }
 
 .opportunities-heading {

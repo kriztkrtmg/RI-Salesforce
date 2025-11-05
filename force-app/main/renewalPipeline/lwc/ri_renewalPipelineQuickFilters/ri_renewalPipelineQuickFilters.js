@@ -25,6 +25,7 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
     }
 
     @track _selectedFilters = [];
+    @track _openDropdowns = []; // Track which dropdowns are open
     _initialized = false;
     @api isCollapsed;
     @api counterData;
@@ -88,27 +89,27 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             textColor: stageColors['Non-Renewed'].text
         },
         // Tag Filters
-        {
-            label: 'On Track',
-            value: 'On Track',
-            category: 'Tag',
-            color: tagColors['On Track'].bg,
-            textColor: tagColors['On Track'].text
-        },
-        {
-            label: 'Needs Attention',
-            value: 'Needs Attention',
-            category: 'Tag',
-            color: tagColors['Needs Attention'].bg,
-            textColor: tagColors['Needs Attention'].text
-        },
-        {
-            label: 'Late',
-            value: 'Late',
-            category: 'Tag',
-            color: tagColors['Late'].bg,
-            textColor: tagColors['Late'].text
-        },
+        // {
+        //     label: 'On Track',
+        //     value: 'On Track',
+        //     category: 'Tag',
+        //     color: tagColors['On Track'].bg,
+        //     textColor: tagColors['On Track'].text
+        // },
+        // {
+        //     label: 'Needs Attention',
+        //     value: 'Needs Attention',
+        //     category: 'Tag',
+        //     color: tagColors['Needs Attention'].bg,
+        //     textColor: tagColors['Needs Attention'].text
+        // },
+        // {
+        //     label: 'Late',
+        //     value: 'Late',
+        //     category: 'Tag',
+        //     color: tagColors['Late'].bg,
+        //     textColor: tagColors['Late'].text
+        // },
         // Risk Flag Filters
         {
             label: 'Carrier Non Renewal',
@@ -147,34 +148,34 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             textColor: stageColors['Proposal'].text
         },
         // Expiration Date Filters
-        {
-            label: 'Last 30 Days',
-            value: 'Last 30 Days',
-            category: 'Expiration Date',
-            color: tagColors['Late'].bg,
-            textColor: tagColors['Late'].text
-        },
-        {
-            label: 'Next 7 Days',
-            value: 'Next 7 Days',
-            category: 'Expiration Date',
-            color: tagColors['Needs Attention'].bg,
-            textColor: tagColors['Needs Attention'].text
-        },
-        {
-            label: 'Next 15 Days',
-            value: 'Next 15 Days',
-            category: 'Expiration Date',
-            color: stageColors['Quoting'].bg,
-            textColor: stageColors['Quoting'].text
-        },
-        {
-            label: 'Next 30 Days',
-            value: 'Next 30 Days',
-            category: 'Expiration Date',
-            color: stageColors['Policy Review'].bg,
-            textColor: stageColors['Policy Review'].text
-        },
+        // {
+        //     label: 'Last 30 Days',
+        //     value: 'Last 30 Days',
+        //     category: 'Expiration Date',
+        //     color: tagColors['Late'].bg,
+        //     textColor: tagColors['Late'].text
+        // },
+        // {
+        //     label: 'Next 7 Days',
+        //     value: 'Next 7 Days',
+        //     category: 'Expiration Date',
+        //     color: tagColors['Needs Attention'].bg,
+        //     textColor: tagColors['Needs Attention'].text
+        // },
+        // {
+        //     label: 'Next 15 Days',
+        //     value: 'Next 15 Days',
+        //     category: 'Expiration Date',
+        //     color: stageColors['Quoting'].bg,
+        //     textColor: stageColors['Quoting'].text
+        // },
+        // {
+        //     label: 'Next 30 Days',
+        //     value: 'Next 30 Days',
+        //     category: 'Expiration Date',
+        //     color: stageColors['Policy Review'].bg,
+        //     textColor: stageColors['Policy Review'].text
+        // },
         // Tier Filters
         {
             label: 'Diamond',
@@ -227,17 +228,30 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             if (!groups[filter.category]) {
                 groups[filter.category] = [];
             }
+            const isSelected = this._selectedFilters.includes(filter.value);
             groups[filter.category].push({
                 ...filter,
-                style: this._selectedFilters.includes(filter.value)
+                style: isSelected
                     ? `background-color: ${filter.color}; color: ${filter.textColor || 'white'};`
-                    : ''
+                    : '',
+                dropdownItemClass: isSelected ? 'dropdown-item selected' : 'dropdown-item'
             });
         });
-        return Object.entries(groups).map(([key, value]) => ({
-            key,
-            value
-        }));
+        return Object.entries(groups).map(([key, value]) => {
+            // Check if this category has any selected filters
+            const hasSelectedFilters = value.some(filter => 
+                this._selectedFilters.includes(filter.value)
+            );
+            return {
+                key,
+                value,
+                isOpen: this._openDropdowns.includes(key),
+                hasSelectedFilters,
+                categoryButtonClass: hasSelectedFilters 
+                    ? 'category-dropdown-button has-selection' 
+                    : 'category-dropdown-button'
+            };
+        });
     }
 
     get hasSelectedFilters() {
@@ -306,6 +320,81 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         }
 
         this._selectedFilters = newFilters;
+        // Group selected filters by category
+        const groupedSelectedFilters = this.filters
+            .filter(filter => newFilters.includes(filter.value))
+            .reduce((acc, filter) => {
+                if (!acc[filter.category]) {
+                    acc[filter.category] = [];
+                }
+                acc[filter.category].push(filter.value);
+                return acc;
+            }, {});
+
+        const quickFilterEvent = new CustomEvent('quickfilterchange', {
+            detail: {
+                filters: groupedSelectedFilters
+            }
+        });
+        this.dispatchEvent(quickFilterEvent);
+    }
+
+    // Handle category dropdown toggle
+    handleCategoryClick(event) {
+        const category = event.currentTarget.dataset.category;
+        if (this._openDropdowns.includes(category)) {
+            // Close the dropdown
+            this._openDropdowns = this._openDropdowns.filter(c => c !== category);
+        } else {
+            // Open the dropdown (and optionally close others)
+            this._openDropdowns = [...this._openDropdowns, category];
+        }
+    }
+
+    // Handle filter selection from dropdown
+    handleDropdownFilterClick(event) {
+        const selectedValue = event.currentTarget.dataset.value;
+        let newFilters = [...this._selectedFilters];
+
+        const clickedFilter = this.filters.find(filter => filter.value === selectedValue);
+        const isExpirationDate = clickedFilter && clickedFilter.category === 'Expiration Date';
+
+        if (newFilters.includes(selectedValue)) {
+            // Check if this is a stage filter and if deselecting would leave no stage filters
+            if (clickedFilter && clickedFilter.category === 'Stage') {
+                const currentStageFilters = newFilters.filter(filter =>
+                    this.filters.find(f => f.value === filter && f.category === 'Stage')
+                );
+                // If this is the last stage filter, prevent deselection
+                if (currentStageFilters.length <= 1) {
+                    const toastEvent = new ShowToastEvent({
+                        title: 'Cannot Deselect',
+                        message: 'At least one stage filter must remain selected.',
+                        variant: 'warning'
+                    });
+                    this.dispatchEvent(toastEvent);
+                    return;
+                }
+            }
+            newFilters = newFilters.filter(filter => filter !== selectedValue);
+        } else {
+            if (isExpirationDate) {
+                // Remove any other Expiration Date filters
+                newFilters = newFilters.filter(filterValue => {
+                    const filterObj = this.filters.find(f => f.value === filterValue);
+                    return !(filterObj && filterObj.category === 'Expiration Date');
+                });
+            }
+            newFilters.push(selectedValue);
+        }
+
+        this._selectedFilters = newFilters;
+        
+        // Close the dropdown after selection
+        if (clickedFilter) {
+            this._openDropdowns = this._openDropdowns.filter(c => c !== clickedFilter.category);
+        }
+        
         // Group selected filters by category
         const groupedSelectedFilters = this.filters
             .filter(filter => newFilters.includes(filter.value))
