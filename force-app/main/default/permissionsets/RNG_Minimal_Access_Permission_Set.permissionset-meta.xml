@@ -4847,11 +4847,7 @@
         <field>Carrier_Attribute__c.Sub_LOBs__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Carrier_Code__c.Agency_code__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
+
     <fieldPermissions>
         <editable>false</editable>
         <field>Carrier_Code__c.Associated_Master_Parent_Code__c</field>
@@ -4865,11 +4861,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Carrier_Code__c.Name</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Carrier_Code__c.Code_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
