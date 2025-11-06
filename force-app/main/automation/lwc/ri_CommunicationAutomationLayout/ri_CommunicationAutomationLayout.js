@@ -59,6 +59,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
 
     // User timezone
     @track userTimezone = '';
+    @track currentEstTime = '';
+    estTimeInterval;
 
     // Preview modal state
     @track showPreviewModal = false;
@@ -669,8 +671,45 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
 
     // Lifecycle methods
     async connectedCallback() {
-        this.userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        this.userTimezone = 'America/New_York'; // Always use EST/EDT
+        this.updateCurrentEstTime();
+        // Update EST time every second
+        this.estTimeInterval = setInterval(() => {
+            this.updateCurrentEstTime();
+        }, 1000);
         await this.loadAllAutomations();
+    }
+
+    disconnectedCallback() {
+        // Clear interval when component is destroyed
+        if (this.estTimeInterval) {
+            clearInterval(this.estTimeInterval);
+        }
+    }
+
+    updateCurrentEstTime() {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: this.userTimezone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+        
+        const parts = formatter.formatToParts(now);
+        const month = parts.find(p => p.type === 'month').value;
+        const day = parts.find(p => p.type === 'day').value;
+        const year = parts.find(p => p.type === 'year').value;
+        const hour = parts.find(p => p.type === 'hour').value;
+        const minute = parts.find(p => p.type === 'minute').value;
+        const second = parts.find(p => p.type === 'second').value;
+        const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
+        
+        this.currentEstTime = `${month}/${day}/${year} ${hour}:${minute}:${second} ${dayPeriod} EST`;
     }
 
     // Load all automations
@@ -864,10 +903,17 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
             
-            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { 
+            return date.toLocaleDateString('en-US', { 
+                timeZone: this.userTimezone,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }) + ' ' + date.toLocaleTimeString('en-US', { 
+                timeZone: this.userTimezone,
                 hour: '2-digit', 
-                minute: '2-digit' 
-            });
+                minute: '2-digit',
+                hour12: true
+            }) + ' EST';
         } catch (error) {
             console.error('Error formatting date:', error);
             return null;
@@ -880,15 +926,24 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
             
-            // Show shorter format: "MM/DD HH:MM AM/PM"
-            const month = (date.getMonth() + 1).toString().padStart(2, '0');
-            const day = date.getDate().toString().padStart(2, '0');
-            const hours = date.getHours();
-            const minutes = date.getMinutes().toString().padStart(2, '0');
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-            const displayHours = hours % 12 || 12;
+            // Format in EST timezone: "MM/DD HH:MM AM/PM EST"
+            const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: this.userTimezone,
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
             
-            return `${month}/${day} ${displayHours}:${minutes} ${ampm}`;
+            const parts = formatter.formatToParts(date);
+            const month = parts.find(p => p.type === 'month').value;
+            const day = parts.find(p => p.type === 'day').value;
+            const hour = parts.find(p => p.type === 'hour').value;
+            const minute = parts.find(p => p.type === 'minute').value;
+            const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
+            
+            return `${month}/${day} ${hour}:${minute} ${dayPeriod} EST`;
         } catch (error) {
             console.error('Error formatting date:', error);
             return null;
@@ -901,10 +956,18 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
             
-            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { 
+            // Format full date and time in EST timezone
+            return date.toLocaleDateString('en-US', { 
+                timeZone: this.userTimezone,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }) + ' ' + date.toLocaleTimeString('en-US', { 
+                timeZone: this.userTimezone,
                 hour: '2-digit', 
-                minute: '2-digit' 
-            });
+                minute: '2-digit',
+                hour12: true
+            }) + ' EST';
         } catch (error) {
             console.error('Error formatting date:', error);
             return null;
