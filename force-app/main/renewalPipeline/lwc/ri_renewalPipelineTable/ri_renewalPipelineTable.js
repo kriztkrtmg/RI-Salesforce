@@ -43,6 +43,12 @@ const DUE_TODAY_COLUMNS = [
     },
     { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
     {
+        label: 'Follow Up Reason',
+        fieldName: 'followUpReason',
+        type: 'text',
+        sortable: true
+    },
+    {
         label: 'Renewal Premium',
         fieldName: 'premiumAmount',
         type: 'premiumCell',
@@ -133,6 +139,18 @@ const OVERDUE_COLUMNS = [
         }
     },
     { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
+    {
+        label: 'Follow Up Date',
+        fieldName: 'followUpDate',
+        type: 'text',
+        sortable: true
+    },
+    {
+        label: 'Follow Up Reason',
+        fieldName: 'followUpReason',
+        type: 'text',
+        sortable: true
+    },
     {
         label: 'Renewal Premium',
         fieldName: 'premiumAmount',
@@ -226,6 +244,18 @@ const FUTURE_DUE_COLUMNS = [
     {
         label: 'Expiry Date',
         fieldName: 'priorExpiredPolicyExpirationDate',
+        type: 'text',
+        sortable: true
+    },
+    {
+        label: 'Follow Up Date',
+        fieldName: 'followUpDate',
+        type: 'text',
+        sortable: true
+    },
+    {
+        label: 'Follow Up Reason',
+        fieldName: 'followUpReason',
         type: 'text',
         sortable: true
     },

@@ -561,6 +561,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				priorExpiredPolicyExpirationDate: policy?.VRNA__Status__c === 'Non-Renewed' 
 					? this.formatDate(policy?.VRNA__Expiration_Date__c)
 					: this.formatDate(policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c),
+				followUpDate: policy?.Policy_Follow_Up_Date__c ? this.formatDate(policy?.Policy_Follow_Up_Date__c) : "",
+				followUpReason: policy?.Policy_Follow_Up_Reason__c || "",
 				priorExpiredPolicyPremium: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c,
 				premiumIncrease: premiumIncrease.toFixed(2),
 				priorRiskFlags,
