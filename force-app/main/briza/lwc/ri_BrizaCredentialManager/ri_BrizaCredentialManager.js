@@ -16,6 +16,7 @@ export default class Ri_BrizaCredentialManager extends LightningElement {
         { label: 'Carrier', type: 'carrierIcon', typeAttributes: { carrierSlug: { fieldName: 'carrierSlug' } } },
         { label: 'Actions', fieldName: 'actions', type: 'crudAction', typeAttributes: {
             carrierId: { fieldName: 'carrierId' },
+            carrierSlug: { fieldName: 'carrierSlug' },
             credentialId: { fieldName: 'credentialId' },
             brokerageId: { fieldName: 'brokerageId' },
             isCredentialAvailable: { fieldName: 'isCredentialAvailable' },
