@@ -354,7 +354,7 @@
                                 <div class="execution-time-row">
                                     <lightning-input
                                         type="datetime-local"
-                                        label="Execution Time"
+                                        label="Execution Start Date/Time"
                                         value={executionTime}
                                         onchange={handleExecutionTimeChange}
                                         required
@@ -362,7 +362,7 @@
                                     ></lightning-input>
                                     <div class="timezone-info">
                                         <span class="slds-text-body_small slds-text-color_weak">
-                                            Timezone: {userTimezone}
+                                            Current EST Time: {currentEstTime}
                                         </span>
                                     </div>
                                 </div>

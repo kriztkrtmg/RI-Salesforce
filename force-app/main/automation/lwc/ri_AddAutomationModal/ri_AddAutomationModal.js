@@ -2458,7 +2458,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             message += `${index + 1}. ${duplicate.name} (${duplicate.lifecycleStage})\n`;
             message += `   Status: ${duplicate.isActive ? 'Active' : 'Inactive'}\n`;
             message += `   Communication Types: ${this.getCommunicationTypesText(duplicate)}\n`;
-            message += `   Created: ${new Date(duplicate.createdDate).toLocaleDateString()}\n\n`;
+            message += `   Created: ${new Date(duplicate.createdDate).toLocaleDateString('en-US', { timeZone: 'America/New_York' })} EST\n\n`;
         });
         
         message += 'Do you want to proceed with creating this automation anyway?';
