@@ -347,10 +347,10 @@ export default class RenewalPipelineTable extends LightningElement {
         this.sortDirection = 'asc';
     }
 
-    get tableHeightStyle() {
-        // return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 100px)' : 'calc(100vh - 200px)'}; position: relative;`;
-        return 'height: 100%; position: relative;';
-    }
+    // get tableHeightStyle() {
+    //     // return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 100px)' : 'calc(100vh - 200px)'}; position: relative;`;
+    //     return 'position: relative;';
+    // }
 
     get actionMap() {
         return {

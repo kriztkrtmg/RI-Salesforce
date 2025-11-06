@@ -16,7 +16,8 @@
             </div>
         </template>
 
-        <div style={tableHeightStyle} class="datatable-wrapper">
+        <!-- <div style={tableHeightStyle} class="datatable-wrapper"> -->
+        <div class="datatable-wrapper">
             <c-ri-_renewal-pipeline-datatable
                 key-field="Id"
                 data={processedPolicies}
@@ -29,7 +30,7 @@
                 sorted-by={sortBy}
                 sorted-direction={sortDirection}
                 onsort={handleSort}
-                class="slds-p-around_medium"
+                class="slds-p-around_xx-small fixed-height-table"
             ></c-ri-_renewal-pipeline-datatable>
 
             <!-- Renew Modal -->

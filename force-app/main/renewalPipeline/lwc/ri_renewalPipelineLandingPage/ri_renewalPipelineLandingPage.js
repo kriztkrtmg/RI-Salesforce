@@ -20,7 +20,7 @@ import clearUserFilters from '@salesforce/apex/RI_PipelineCacheController.clearU
 import getCacheStats from '@salesforce/apex/RI_PipelineCacheController.getCacheStats';
 
 // Constants
-const DEFAULT_PAGE_SIZE = 5;
+const DEFAULT_PAGE_SIZE = 25;
 const DEFAULT_FILTERS = {
 	limitSize: null,
 	offsetSize: null,
