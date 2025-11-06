@@ -17,8 +17,8 @@
     right: 0;
     bottom: 0;
     background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
     z-index: 1000;
     border-radius: 0.5rem;
 }
@@ -66,8 +66,8 @@
     right: 0;
     bottom: 0;
     background-color: rgba(0, 0, 0, 0.5) !important;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
     z-index: 8999 !important;
 }
 
