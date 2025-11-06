@@ -445,7 +445,8 @@ public with sharing class RI_NotesController {
         }
 
         if (isAgentView) {
-            // Agents see notes that are explicitly shared OR created directly on policy
+            // Agents see notes that are explicitly shared, created directly on policy, or created by the agent
+            Id currentUserId = UserInfo.getUserId();
             return [
                 SELECT
                     Id,
@@ -458,7 +459,11 @@ public with sharing class RI_NotesController {
                     Underwriting_Submission__c,
                     Policy__c
                 FROM RI_Notes__c
-                WHERE Policy__c = :policyId AND (Share_with_Agent__c = TRUE OR Underwriting_Submission__c = NULL)
+                WHERE
+                    Policy__c = :policyId
+                    AND (Share_with_Agent__c = TRUE
+                    OR Underwriting_Submission__c = NULL
+                    OR CreatedById = :currentUserId)
                 ORDER BY CreatedDate DESC
             ];
         } else {
@@ -495,7 +500,8 @@ public with sharing class RI_NotesController {
         }
 
         if (isAgentView) {
-            // Agents see notes that are explicitly shared OR created directly on policy
+            // Agents see notes that are explicitly shared, created directly on policy, or created by the agent
+            Id currentUserId = UserInfo.getUserId();
             return [
                 SELECT
                     Id,
@@ -508,7 +514,11 @@ public with sharing class RI_NotesController {
                     Underwriting_Submission__c,
                     Policy__c
                 FROM RI_Notes__c
-                WHERE Policy__c = :policyId AND (Share_with_Agent__c = TRUE OR Underwriting_Submission__c = NULL)
+                WHERE
+                    Policy__c = :policyId
+                    AND (Share_with_Agent__c = TRUE
+                    OR Underwriting_Submission__c = NULL
+                    OR CreatedById = :currentUserId)
                 ORDER BY CreatedDate DESC
                 LIMIT :limitCount
             ];
