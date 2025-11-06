@@ -274,6 +274,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -333,6 +334,7 @@ private class RI_OnboardingSequenceHelper_TEST {
         );
         testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
         testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
         Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
@@ -383,6 +385,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -429,6 +432,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -459,6 +463,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -491,6 +496,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -524,6 +530,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -566,6 +573,7 @@ private class RI_OnboardingSequenceHelper_TEST {
         );
         testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
         testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
         // Get SMS template from setup
@@ -585,6 +593,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -628,6 +637,7 @@ private class RI_OnboardingSequenceHelper_TEST {
         );
         testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
         testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
         // Query automation WITHOUT SMS automation child records
@@ -639,6 +649,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -677,6 +688,7 @@ private class RI_OnboardingSequenceHelper_TEST {
         );
         testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
         testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
         // Create Task automation using RI_TestUtility
@@ -700,6 +712,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -764,6 +777,7 @@ private class RI_OnboardingSequenceHelper_TEST {
         );
         testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
         testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
         // Query automation WITHOUT Task automation child records
@@ -775,6 +789,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -826,6 +841,7 @@ private class RI_OnboardingSequenceHelper_TEST {
         );
         testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
         testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
         // Create Task automation with null Dynamic_Days__c using RI_TestUtility
@@ -847,6 +863,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -899,6 +916,7 @@ private class RI_OnboardingSequenceHelper_TEST {
         );
         testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
         testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
         // Create Email automation using RI_TestUtility
@@ -932,6 +950,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
