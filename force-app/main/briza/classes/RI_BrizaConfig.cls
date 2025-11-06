@@ -16,10 +16,10 @@ public class RI_BrizaConfig {
     };
 
     /**
-     * @description Maps Briza credential keys to their corresponding parameters
-     * Used to determine which parameters are required for each credential type to create / update a credential in Briza
+     * @description Maps Briza credential keys to their corresponding public parameters
+     * Used to determine which public parameters are required for each credential type to create / update a credential in Briza
      */
-    public static final Map<String, List<Map<String, String>>> CREDENTIAL_KEYS = new Map<String, List<Map<String, String>>>{
+    public static final Map<String, List<Map<String, String>>> PUBLIC_CREDENTIAL_KEYS = new Map<String, List<Map<String, String>>>{
         'amtrust' => new List<Map<String, String>>{
             new Map<String, String>{
                 'Username' => 'username',
@@ -68,16 +68,6 @@ public class RI_BrizaConfig {
         },
         'chubb' => new List<Map<String, String>>{
             new Map<String, String>{
-                'App ID' => 'appId',
-                'Required' => 'true',
-                'Description' => 'App ID you received from Chubb.'
-            },
-            new Map<String, String>{
-                'App Key' => 'appKey',
-                'Required' => 'true',
-                'Description' => 'App Key you received from Chubb.'
-            },
-            new Map<String, String>{
                 'Producer Code' => 'producerCode',
                 'Required' => 'false',
                 'Description' => 'Producer ID code you received from Chubb.'
@@ -89,11 +79,6 @@ public class RI_BrizaConfig {
             }
         },
         'coalition' => new List<Map<String, String>>{
-            new Map<String, String>{
-                'Username' => 'username',
-                'Required' => 'true',
-                'Description' => 'Username for the Coalition website.'
-            },
             new Map<String, String>{
                 'Password' => 'password',
                 'Required' => 'true',
@@ -134,11 +119,6 @@ public class RI_BrizaConfig {
                 'Agency ID' => 'agencyId',
                 'Required' => 'true',
                 'Description' => 'The agency ID.'
-            },
-            new Map<String, String>{
-                'API Key' => 'apiKey',
-                'Required' => 'true',
-                'Description' => 'API key obtained from Markel.'
             }
         },
         'next' => new List<Map<String, String>>{
@@ -146,19 +126,9 @@ public class RI_BrizaConfig {
                 'Agent Email Address' => 'agentEmailAddress',
                 'Required' => 'true',
                 'Description' => 'The email of the appointed agent with Next.'
-            },
-            new Map<String, String>{
-                'App Key' => 'appKey',
-                'Required' => 'false',
-                'Description' => 'Optional app key you received from Next.'
             }
         },
         'pie' => new List<Map<String, String>>{
-            new Map<String, String>{
-                'API Key' => 'apiKey',
-                'Required' => 'true',
-                'Description' => 'API key obtained from Pie.'
-            },
             new Map<String, String>{
                 'Agency Code' => 'agencyCode',
                 'Required' => 'true',
@@ -172,6 +142,18 @@ public class RI_BrizaConfig {
                 'Description' => 'Producer Code you received from Travelers.'
             }
         }
+    };
+
+    /**
+     * @description Maps Briza credential keys to their corresponding private API field names
+     * Used to determine which private API fields are required for each credential type
+     */
+    public static final Map<String, List<String>> PRIVATE_CREDENTIAL_KEYS = new Map<String, List<String>>{
+        'pie' => new List<String>{ 'apiKey' },
+        'chubb' => new List<String>{ 'appId', 'appKey' },
+        'coalition' => new List<String>{ 'username' },
+        'next' => new List<String>{ 'appKey' },
+        'markel' => new List<String>{ 'apiKey' }
     };
 
     /**
