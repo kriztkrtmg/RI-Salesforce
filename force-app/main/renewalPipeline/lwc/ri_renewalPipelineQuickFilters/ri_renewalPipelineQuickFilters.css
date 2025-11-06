@@ -1,5 +1,5 @@
 .dropdown-filters-wrapper {
-    margin-left: 0.5rem;
+    margin-left: 12px;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
@@ -34,7 +34,7 @@
 .category-dropdown-button.has-selection {
     background-color: #afe2f7;
     color: #232A40;
-    border-color: #afe2f7;
+    /* border-color: #afe2f7; */
 }
 
 .dropdown-menu {

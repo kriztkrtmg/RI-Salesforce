@@ -1,9 +1,9 @@
 <!--
    @description       : Landing page for renewal pipeline with filters and data table
-   @author            : Kishan
+   @author            : Christopher
    @group             : Renewal Pipeline
    @last modified on  : 06-24-2025
-   @last modified by  : Ranjan Koirala
+   @last modified by  : Christopher
 -->
 <template>
     <div class="pipeline-container">
@@ -22,19 +22,22 @@
                         is-collapsed={isQuickFiltersCollapsed}
                         counter-data={counterData}>
                     </c-ri-_renewal-pipeline-quick-filters>
-                    <lightning-button
-                        label="Filter"
-                        icon-name="utility:filterList"
-                        onclick={handleOpenModal}
-                        class="filter-button"
-                        variant="brand-outline">
-                    </lightning-button>
-                    <lightning-button
-                        label="Reset Filters"
-                        onclick={handleResetFilters}
-                        variant="destructive-text"
-                        class="filter-button">
-                    </lightning-button>
+                    <div class="filter-button-wrapper">
+                        <button
+                            class="filter-button"
+                            onclick={handleOpenModal}>
+                            <lightning-icon
+                                icon-name="utility:filterList"
+                                size="x-small">
+                            </lightning-icon>
+                            More Filters
+                        </button>
+                        <button
+                            class="filter-button reset"
+                            onclick={handleResetFilters}>
+                            Reset Filters
+                        </button>
+                    </div>
                 </div>
             </div>
             <c-ri-_renewal-pipeline-counter-bar counter-data={counterData}></c-ri-_renewal-pipeline-counter-bar>

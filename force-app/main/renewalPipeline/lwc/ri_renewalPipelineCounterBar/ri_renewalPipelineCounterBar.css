@@ -9,7 +9,7 @@
 .counter-bar-item {
     background: transparent;
     border: 1px solid #b8b9ba;
-    border-radius: 20px;
+    border-radius: 6px;
     padding: 10px 12px 12px 12px;
     display: flex;
     flex-direction: column;
