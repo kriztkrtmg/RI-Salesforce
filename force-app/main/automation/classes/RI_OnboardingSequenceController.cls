@@ -260,6 +260,8 @@ public with sharing class RI_OnboardingSequenceController {
         public Boolean isReschedule;
         @AuraEnabled
         public String rescheduleReason;
+        @AuraEnabled
+        public DateTime nextExecutionTime;
 
         // SMS configuration
         @AuraEnabled

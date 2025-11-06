@@ -278,6 +278,7 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.lifecycleStage = automation.Lifecycle_Stage__c;
         data.scheduleFrequency = automation.Schedule_Frequency__c;
         data.executionTime = automation.Execution_Time__c;
+        data.nextExecutionTime = automation.Next_Execution_Time__c;
         data.isActive = automation.Is_Active__c;
         data.isCompleted = automation.Last_Execution_Time__c != null;
         data.appliesTo = getObjectTypeLabel(objectType);
