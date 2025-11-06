@@ -4,16 +4,16 @@ private class RI_EnigmaServiceHelper_TEST {
     static void setupTestData() {
         // Create test user and agent
         Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer' LIMIT 1].Id;
-        User testUser = RI_TestUtility.createUser('Testing', 'User', profileId);
-        testUser.Username = 'testing.user' + System.now().millisecond() + '@yopmail.com';
-        testUser.Email = 'testing.user' + System.now().millisecond() + '@yopmail.com';
+        User testUser = RI_TestUtility.createUser('Enigma', 'Service', profileId);
+        testUser.Username = 'enigmaServiceTestUser@example.com';
+        testUser.Email = 'enigmaServiceTestUser@example.com';
         testUser.Id = null;
         insert testUser;
     }
 
     @isTest
     static void testGroupCredentialsShouldGroupByKey() {
-        User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1];
+        User testUser = [SELECT Id FROM User WHERE Username = 'enigmaServiceTestUser@example.com' LIMIT 1];
 
         List<Agent_Carrier_Credential__c> creds = new List<Agent_Carrier_Credential__c>{
             RI_TestUtility.createAgentCarrierCredential(testUser.Id, 'C1', 'Carrier1', 'GA', 'Home', 'SC1'),
