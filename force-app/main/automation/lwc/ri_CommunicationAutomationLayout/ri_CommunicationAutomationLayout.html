@@ -121,7 +121,7 @@
 
                 <!-- Automation List with Accordion by Lifecycle -->
                 <div class="automation-list scrollable-column">
-                    <lightning-accordion allow-multiple-sections-open>
+<lightning-accordion allow-multiple-sections-open active-section-name={activeSectionNames} onsectiontoggle={handleSectionToggle}>
                         <template for:each={groupedAutomations} for:item="lifecycleGroup">
                             <lightning-accordion-section 
                                 key={lifecycleGroup.lifecycle} 
@@ -151,12 +151,12 @@
                                                 <!-- Middle Section - Name and Description -->
                                                 <div class="content-section">
                                                     <div class="automation-name">{automation.Name}</div>
-                                                    <div class="automation-description">
+                                                    <div class="automation-description" title={automation.fullDescription}>
                                                         <template if:true={automation.displayDescription}>
                                                             {automation.displayDescription}
                                                         </template>
                                                         <template if:false={automation.displayDescription}>
-                                                            The description of this automation goes here.
+                                                            No description available.
                                                         </template>
                                                     </div>
                                                 </div>
@@ -221,13 +221,14 @@
                                                     <div class="detail-column">
                                                         <div class="detail-label">Record Count</div>
                                                         <template if:true={automation.Is_Active__c}>
-                                                            <div class="record-count-column" data-id={automation.Id} data-name={automation.Name} onclick={handleOpenRecordsModal}>
+                                                            <div class="record-count-column" data-id={automation.Id} data-name={automation.Name} data-target-object={automation.Target_Object__c} onclick={handleOpenRecordsModal}>
                                                                 <div class="detail-value slds-text-link">{automation.recordCount}</div>
                                                                 <div class="detail-value target-object slds-text-link">{automation.targetObjectLabel}</div>
                                                             </div>
                                                         </template>
                                                         <template if:false={automation.Is_Active__c}>
                                                             <div class="detail-value not-scheduled">-</div>
+                                                            <div class="detail-value target-object slds-text-link">{automation.targetObjectLabel}</div>
                                                         </template>
                                                     </div>
 
@@ -253,9 +254,18 @@
                                                             class="clone-button"
                                                         ></lightning-button-icon>
                                                         
+                                                        <!-- Preview Button - Always visible -->
+                                                        <lightning-button-icon
+                                                            icon-name="utility:preview"
+                                                            variant="bare"
+                                                            alternative-text="Preview Automation"
+                                                            onclick={handlePreviewAutomation}
+                                                            data-id={automation.Id}
+                                                            class="preview-button"
+                                                        ></lightning-button-icon>
+                                                        
                                                         <!-- Delete Button - Only for Inactive Automations -->
-                                                        <template if:false={automation.Is_Active__c}>
-                                                            <lightning-button-icon
+                                                        <lightning-button-icon
                                                                 icon-name="action:delete"
                                                                 variant="bare"
                                                                 alternative-text="Delete Automation"
@@ -263,7 +273,6 @@
                                                                 data-id={automation.Id}
                                                                 class="delete-button-large"
                                                             ></lightning-button-icon>
-                                                        </template>
                                                     </div>
                                                 </div>
                                             </div>
@@ -437,12 +446,6 @@
                                         options={emailTemplateOptions}
                                         onchange={handleEmailTemplateChange}
                                     ></lightning-combobox>
-                                    <lightning-combobox
-                                        label="Sender Type"
-                                        value={emailSenderType}
-                                        options={emailSenderTypeOptions}
-                                        onchange={handleEmailSenderTypeChange}
-                                    ></lightning-combobox>
                                 </div>
                                 <div class="slds-col slds-size_1-of-2">
                                     <lightning-combobox
@@ -450,6 +453,12 @@
                                         value={emailRecipientType}
                                         options={emailRecipientTypeOptions}
                                         onchange={handleEmailRecipientTypeChange}
+                                    ></lightning-combobox>
+                                    <lightning-combobox
+                                        label="Sender Type"
+                                        value={emailSenderType}
+                                        options={emailSenderTypeOptions}
+                                        onchange={handleEmailSenderTypeChange}
                                     ></lightning-combobox>
                                     <lightning-input
                                         label="Contact Field"
@@ -478,12 +487,7 @@
                                         onchange={handleSMSRecipientTypeChange}
                                     ></lightning-combobox>
                                 </div>
-                                <div class="slds-col slds-size_1-of-2">
-                                    <lightning-input
-                                        label="Phone Field"
-                                        value={smsPhoneField}
-                                        onchange={handleSMSPhoneFieldChange}
-                                    ></lightning-input>
+                                <div class="slds-col slds-size_1-of-2"> 
                                     <lightning-textarea
                                         label="Custom Message"
                                         value={smsCustomMessage}
@@ -553,148 +557,6 @@
         <div class="slds-backdrop slds-backdrop_open"></div>
     </template>
 
-    <!-- Records Modal -->
-    <template if:true={showRecordsModal}>
-        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
-            <div class="slds-modal__container" style="max-width: 95vw; width: 95vw;">
-                <header class="slds-modal__header">
-                    <h2 class="slds-text-heading_medium">Records for {recordsModalAutomationName}</h2>
-                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCloseRecordsModal}>
-                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
-                    </button>
-                </header>
-
-                <div class="slds-modal__content slds-p-around_medium">
-                    <template if:true={isLoadingRecords}>
-                        <lightning-spinner alternative-text="Loading records..." size="medium"></lightning-spinner>
-                    </template>
-
-                    <template if:false={isLoadingRecords}>
-                        <template if:true={recordsList.length}>
-                            <div class="table-scroll-container">
-                                <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
-                                <thead>
-                                    <tr class="slds-line-height_reset">
-                                        <template if:true={isPolicyObject}>
-                                            <th scope="col"><div class="slds-truncate">Account Name</div></th>
-                                            <th scope="col"><div class="slds-truncate">Policy Name</div></th>
-                                            <th scope="col"><div class="slds-truncate">Policy Number</div></th>
-                                            <th scope="col"><div class="slds-truncate">Effective Date</div></th>
-                                            <th scope="col"><div class="slds-truncate">Canc Date</div></th>
-                                            <th scope="col"><div class="slds-truncate">Status</div></th>
-                                            <th scope="col"><div class="slds-truncate">Risk State</div></th>
-                                            <th scope="col"><div class="slds-truncate">Premium</div></th>
-                                            <th scope="col"><div class="slds-truncate">Issuing Company</div></th>
-                                            <th scope="col"><div class="slds-truncate">Branch</div></th>
-                                            <th scope="col"><div class="slds-truncate">Producer</div></th>
-                                            <th scope="col"><div class="slds-truncate">House</div></th>
-                                            <th scope="col"><div class="slds-truncate">AM</div></th>
-                                        </template>
-                                        <template if:false={isPolicyObject}>
-                                            <th scope="col"><div class="slds-truncate">Record</div></th>
-                                        </template>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template for:each={recordsList} for:item="rec">
-                                        <tr key={rec.id} class="slds-hint-parent">
-                                            <template if:true={isPolicyObject}>
-                                                <td data-label="Account Name">
-                                                    <template if:true={rec.additionalFields.AccountId}>
-                                                        <a href={rec.additionalFields.AccountUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.AccountName}</a>
-                                                    </template>
-                                                    <template if:false={rec.additionalFields.AccountId}>
-                                                        <div class="slds-truncate">{rec.additionalFields.AccountName}</div>
-                                                    </template>
-                                                </td>
-                                                <td data-label="Policy Name">
-                                                    <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.PolicyName}</a>
-                                                </td>
-                                                <td data-label="Policy Number">
-                                                    <div class="slds-truncate">{rec.additionalFields.PolicyNumber}</div>
-                                                </td>
-                                                <td data-label="Effective Date">
-                                                    <div class="slds-truncate">
-                                                        <template if:true={rec.additionalFields.EffectiveDate}>
-                                                            <lightning-formatted-date-time value={rec.additionalFields.EffectiveDate}></lightning-formatted-date-time>
-                                                        </template>
-                                                    </div>
-                                                </td>
-                                                <td data-label="Canc Date">
-                                                    <div class="slds-truncate">
-                                                        <template if:true={rec.additionalFields.CancellationDate}>
-                                                            <lightning-formatted-date-time value={rec.additionalFields.CancellationDate}></lightning-formatted-date-time>
-                                                        </template>
-                                                    </div>
-                                                </td>
-                                                <td data-label="Status">
-                                                    <div class="slds-truncate">{rec.additionalFields.Status}</div>
-                                                </td>
-                                                <td data-label="Risk State">
-                                                    <div class="slds-truncate">{rec.additionalFields.PolicyIssuingState}</div>
-                                                </td>
-                                                <td data-label="Premium">
-                                                    <div class="slds-truncate">
-                                                        <template if:true={rec.additionalFields.InitialPremiumAmount}>
-                                                            <lightning-formatted-number value={rec.additionalFields.InitialPremiumAmount} format-style="currency"></lightning-formatted-number>
-                                                        </template>
-                                                    </div>
-                                                </td>
-                                                <td data-label="Issuing Company">
-                                                    <template if:true={rec.additionalFields.IssuingCarrierId}>
-                                                        <a href={rec.additionalFields.IssuingCarrierUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.IssuingCarrierName}</a>
-                                                    </template>
-                                                    <template if:false={rec.additionalFields.IssuingCarrierId}>
-                                                        <div class="slds-truncate">{rec.additionalFields.IssuingCarrierName}</div>
-                                                    </template>
-                                                </td>
-                                                <td data-label="Branch">
-                                                    <div class="slds-truncate">{rec.additionalFields.Branch}</div>
-                                                </td>
-                                                <td data-label="Producer">
-                                                    <template if:true={rec.additionalFields.ProducerId}>
-                                                        <a href={rec.additionalFields.ProducerUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.Producer}</a>
-                                                    </template>
-                                                    <template if:false={rec.additionalFields.ProducerId}>
-                                                        <div class="slds-truncate">{rec.additionalFields.Producer}</div>
-                                                    </template>
-                                                </td>
-                                                <td data-label="House">
-                                                    <div class="slds-truncate">{rec.additionalFields.House}</div>
-                                                </td>
-                                                <td data-label="AM">
-                                                    <template if:true={rec.additionalFields.AccountManagerId}>
-                                                        <a href={rec.additionalFields.AccountManagerUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.AccountManager}</a>
-                                                    </template>
-                                                    <template if:false={rec.additionalFields.AccountManagerId}>
-                                                        <div class="slds-truncate">{rec.additionalFields.AccountManager}</div>
-                                                    </template>
-                                                </td>
-                                            </template>
-                                            <template if:false={isPolicyObject}>
-                                                <td data-label="Record">
-                                                    <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.name}</a>
-                                                </td>
-                                            </template>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                            </div>
-                        </template>
-                        <template if:false={recordsList.length}>
-                            <div class="slds-text-body_regular slds-text-color_weak">No records found.</div>
-                        </template>
-                    </template>
-                </div>
-
-                <footer class="slds-modal__footer">
-                    <lightning-button label="Close" onclick={handleCloseRecordsModal}></lightning-button>
-                </footer>
-            </div>
-        </section>
-        <div class="slds-backdrop slds-backdrop_open"></div>
-    </template>
 
     <!-- Success Toast -->
     <template if:true={showSuccess}>
@@ -719,6 +581,7 @@
     <!-- Add Automation Modal -->
     <c-ri-_-add-automation-modal
         show-modal={showAddAutomationModal}
+        record-id={recordId}
         is-editing={isEditing}
         editing-automation-id={editingAutomationId}
         onclose={handleCloseAddAutomationModal}
@@ -742,4 +605,21 @@
             </div>
         </div>
     </template>
+
+    <!-- Automation Preview Component -->
+    <c-ri_-automation-preview
+        show-modal={showPreviewModal}
+        automation={selectedAutomation}
+        record-id={recordId}
+        onclose={handleClosePreview}
+    ></c-ri_-automation-preview>
+    
+    <!-- Records Modal Component -->
+    <c-ri_-automation-records-modal
+        show-modal={showRecordsModal}
+        automation-id={recordsModalAutomationId}
+        automation-name={recordsModalAutomationName}
+        target-object={targetObject}
+        onclose={handleCloseRecordsModal}>
+    </c-ri_-automation-records-modal>
 </template>

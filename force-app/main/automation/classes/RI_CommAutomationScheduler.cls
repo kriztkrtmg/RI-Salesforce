@@ -2,6 +2,7 @@
  * @description Scheduler for Communication Automation
  *              Handles scheduling and batch processing of a single communication automation
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationScheduler implements Schedulable, Database.Batchable<sObject>, Database.Stateful {
     private Id automationId; // The automation to process
@@ -73,76 +74,14 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
      */
     public void execute(Database.BatchableContext context, List<sObject> scope) {
         try {
-            Logger.info(
-                'Execute method called with ' + scope.size() + ' records for automation: ' + this.automation.Name
-            );
-
-            if (scope.isEmpty()) {
-                Logger.info('No records in scope to process');
-                return;
-            }
-
-            // Check if automation is active before processing
-            if (this.automation != null && !this.automation.Is_Active__c) {
-                Logger.info(
-                    'Automation is inactive, skipping processing. Automation: ' +
-                        this.automation.Name +
-                        ', Is_Active__c: ' +
-                        this.automation.Is_Active__c
-                );
-                return;
-            }
-
-            // Check onboarding automation toggle and filter records
-            Date executionDate = Date.today();
-
-            List<sObject> recordsToProcess = RI_SkippedAutomationHandler.processAutomationWithOnboardingCheck(
-                this.automation,
+            RI_CommAutomationSchedulerProcessor.SchedulerProcessingResult result = RI_CommAutomationSchedulerProcessor.processRecords(
                 scope,
-                executionDate
+                this.automation,
+                Date.today()
             );
 
-            Logger.info('After onboarding check: ' + recordsToProcess.size() + ' records remain for processing');
-
-            if (recordsToProcess.isEmpty()) {
-                Logger.info('No records to process after filtering');
-                return;
-            }
-
-            // Pre-collect all IDs and data needed for the entire scope
-            Map<String, Object> bulkData = RI_CommAutomationSchedulerHelper.collectBulkData(
-                recordsToProcess,
-                this.automation
-            );
-
-            // Process each target record with pre-collected data
-            for (sObject targetRecord : recordsToProcess) {
-                try {
-                    String recordId = (String) targetRecord.get('Id');
-                    Logger.info('Processing record: ' + recordId);
-
-                    Boolean success = RI_CommAutomationProcessingHelper.processTargetRecord(
-                        targetRecord,
-                        this.automation,
-                        bulkData
-                    );
-                    if (success) {
-                        this.recordsProcessed++;
-                        Logger.info('Successfully processed record: ' + recordId);
-                    } else {
-                        this.recordsFailed++;
-                        Logger.error('Failed to process record: ' + recordId);
-                    }
-                } catch (Exception e) {
-                    String recordId = (String) targetRecord.get('Id');
-                    this.recordsFailed++;
-                    Logger.error('Exception processing record ' + recordId + ': ' + e.getMessage(), e);
-                }
-            }
-
-            Logger.info(
-                'Execute method completed - Processed: ' + this.recordsProcessed + ', Failed: ' + this.recordsFailed
-            );
+            this.recordsProcessed += result.recordsProcessed;
+            this.recordsFailed += result.recordsFailed;
         } catch (Exception e) {
             Logger.error('Error in execute method: ' + e.getMessage(), e);
             return;
@@ -156,6 +95,17 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
     public void finish(Database.BatchableContext context) {
         try {
             if (this.automation != null) {
+                // Deactivate skipped automation records that match today's execution date
+                // This ensures records are not blocked for the next scheduled run
+                try {
+                    RI_SkippedAutomationHelper.deactivateSkippedRecordsForExecutionDate(
+                        this.automation.Id,
+                        Date.today()
+                    );
+                } catch (Exception e) {
+                    Logger.error('Error deactivating skipped records: ' + e.getMessage(), e);
+                }
+
                 // Update the automation's last execution time
                 this.automation.Last_Execution_Time__c = DateTime.now();
 

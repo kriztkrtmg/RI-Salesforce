@@ -1,0 +1,434 @@
+<template>
+    <div class="email-template-builder">
+        <!-- Header -->
+        <div class="slds-page-header">
+            <div class="slds-page-header__row">
+                <div class="slds-page-header__col-title">
+                    <div class="slds-media">
+                        <div class="slds-media__figure">
+                            <lightning-icon icon-name="utility:email" size="small"></lightning-icon>
+                        </div>
+                        <div class="slds-media__body">
+                            <div class="slds-page-header__name">
+                                <div class="slds-page-header__name-title">
+                                    <h1>
+                                        <span class="slds-page-header__title slds-truncate" title="Email Template Builder">
+                                            Email Template Builder
+                                        </span>
+                                    </h1>
+                                </div>
+                            </div>
+                            <p class="slds-page-header__name-meta">Create professional email templates for Salesforce</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="slds-page-header__col-actions">
+                    <div class="slds-page-header__controls">
+                        <lightning-button
+                            variant="neutral"
+                            label="Import HTML"
+                            icon-name="utility:paste"
+                            onclick={handleOpenHtmlImport}
+                            class="slds-m-right_x-small"
+                        ></lightning-button>
+                        <lightning-button
+                            variant="neutral"
+                            label="AI Compose"
+                            icon-name="utility:magicwand"
+                            onclick={handleOpenAIComposer}
+                            class="slds-m-right_x-small"
+                        ></lightning-button>
+                        <lightning-button
+                            variant="brand"
+                            label="Save Template"
+                            icon-name="utility:save"
+                            onclick={handleSaveTemplate}
+                        ></lightning-button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slds-grid slds-gutters slds-m-top_medium">
+            <!-- Left Sidebar -->
+            <div class="slds-col slds-size_1-of-4">
+                <div class="sidebar-container">
+                    <!-- Template Details -->
+                    <div class="slds-card slds-m-bottom_medium">
+                        <div class="slds-card__header">
+                            <h3 class="slds-card__header-title">
+                                <lightning-icon icon-name="utility:page" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                Template Details
+                            </h3>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="slds-form-element" data-id="template-name-field">
+                                <label class="slds-form-element__label" for="template-name">
+                                    Template Name <span class="slds-required">*</span>
+                                </label>
+                                <div class="slds-form-element__control">
+                                    <input
+                                        type="text"
+                                        id="template-name"
+                                        data-id="template-name"
+                                        class="slds-input"
+                                        placeholder="e.g., Welcome Email Template"
+                                        value={templateName}
+                                        onchange={handleTemplateNameChange}
+                                    />
+                                </div>
+                                <div class="slds-form-element__help" data-id="template-name-error"></div>
+                            </div>
+                            <div class="slds-form-element slds-m-top_small" data-id="email-subject-field">
+                                <label class="slds-form-element__label" for="email-subject">
+                                    Email Subject <span class="slds-required">*</span>
+                                </label>
+                                <div class="slds-form-element__control">
+                                    <input
+                                        type="text"
+                                        id="email-subject"
+                                        data-id="email-subject"
+                                        class="slds-input"
+                                        placeholder="e.g., Policy Renewal Notice"
+                                        value={emailSubject}
+                                        onchange={handleEmailSubjectChange}
+                                    />
+                                </div>
+                                <div class="slds-form-element__help" data-id="email-subject-error"></div>
+                            </div>
+                            <div class="slds-form-element slds-m-top_small">
+                                <label class="slds-form-element__label" for="template-description">
+                                    Description
+                                </label>
+                                <div class="slds-form-element__control">
+                                    <textarea
+                                        id="template-description"
+                                        class="slds-textarea"
+                                        placeholder="Describe the purpose and usage of this template..."
+                                        value={templateDescription}
+                                        onchange={handleTemplateDescriptionChange}
+                                    ></textarea>
+                                </div>
+                            </div>
+                            <div class="slds-form-element slds-m-top_small">
+                                <div class="slds-form-element__control">
+                                    <lightning-input
+                                        type="checkbox"
+                                        label="Use Renegade Header/Footer"
+                                        checked={useRenegadeHeaderFooter}
+                                        onchange={handleUseRenegadeHeaderFooterChange}
+                                    ></lightning-input>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Merge Fields -->
+                    <div class="slds-card">
+                        <div class="slds-card__header">
+                            <h3 class="slds-card__header-title">
+                                <lightning-icon icon-name="utility:database" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                Merge Fields
+                            </h3>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <p class="slds-text-body_small slds-m-bottom_small">
+                                Drag and drop fields into your template
+                            </p>
+                            <div class="slds-form-element slds-m-bottom_small">
+                                <div class="slds-form-element__control">
+                                    <div class="slds-input-has-icon slds-input-has-icon_left-right">
+                                        <lightning-icon icon-name="utility:search" size="x-small" class="slds-input__icon slds-input__icon_left"></lightning-icon>
+                                        <input
+                                            type="text"
+                                            class="slds-input"
+                                            placeholder="Search merge fields..."
+                                            value={searchTerm}
+                                            oninput={handleSearchChange}
+                                        />
+                                        <template if:true={searchTerm}>
+                                            <lightning-icon 
+                                                icon-name="utility:clear" 
+                                                size="x-small" 
+                                                class="slds-input__icon slds-input__icon_right slds-icon-utility-clear"
+                                                onclick={handleClearSearch}
+                                                style="cursor: pointer;"
+                                            ></lightning-icon>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="merge-fields-container">
+                                <template for:each={categorizedMergeFields} for:item="category">
+                                    <div key={category.type} class="merge-field-category">
+                                        <div 
+                                            class="category-header slds-p-around_small slds-border_bottom"
+                                            data-category={category.type}
+                                            onclick={handleCategoryToggle}
+                                            style="cursor: pointer;"
+                                        >
+                                            <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                                <div class="slds-grid slds-grid_vertical-align-center">
+                                                    <lightning-icon
+                                                        icon-name={category.icon}
+                                                        size="x-small"
+                                                        class="slds-m-right_x-small"
+                                                    ></lightning-icon>
+                                                    <span class="category-title slds-text-heading_small">{category.title}</span>
+                                                </div>
+                                                <div class="slds-col slds-no-flex">
+                                                    <lightning-icon
+                                                        icon-name={category.chevronIcon}
+                                                        size="x-small"
+                                                        class="slds-m-left_x-small"
+                                                    ></lightning-icon>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <template if:false={category.isCollapsed}>
+                                            <div class="category-fields">
+                                                <template for:each={category.fields} for:item="field">
+                                                    <div
+                                                        key={field.value}
+                                                        class="merge-field-item"
+                                                        draggable="true"
+                                                        data-field={field.value}
+                                                        data-label={field.label}
+                                                        ondragstart={handleDragStart}
+                                                    >
+                                                        <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                                            <div class="slds-col">
+                                                                <div class="slds-grid slds-grid_vertical-align-center">
+                                                                    <lightning-icon
+                                                                        icon-name={field.icon}
+                                                                        size="x-small"
+                                                                        class="slds-m-right_x-small"
+                                                                    ></lightning-icon>
+                                                                    <div>
+                                                                        <div class="slds-text-body_small slds-text-color_default">
+                                                                            {field.label}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="slds-col slds-no-flex">
+                                                                <lightning-icon
+                                                                    icon-name="utility:drag"
+                                                                    size="x-small"
+                                                                    class="drag-handle"
+                                                                ></lightning-icon>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="slds-col slds-size_3-of-4">
+                <div class="email-editor-container">
+                    <!-- Split View: Editor and Preview -->
+                    <div class="split-view-container">
+                        <!-- Editor Section -->
+                        <div class="editor-section">
+                            <!-- Rich Text Editor Toolbar -->
+                            <div class="rich-text-toolbar">
+                                <div class="slds-button-group" role="group">
+                                    <button 
+                                        class="slds-button slds-button_neutral" 
+                                        data-bold="true"
+                                        onclick={handleBold} 
+                                        title="Bold (Ctrl+B)"
+                                        class:slds-is-selected={editorState.isBold}
+                                    >
+                                        <lightning-icon icon-name="utility:bold" size="x-small"></lightning-icon>
+                                    </button>
+                                    <button 
+                                        class="slds-button slds-button_neutral" 
+                                        data-italic="true"
+                                        onclick={handleItalic} 
+                                        title="Italic (Ctrl+I)"
+                                        class:slds-is-selected={editorState.isItalic}
+                                    >
+                                        <lightning-icon icon-name="utility:italic" size="x-small"></lightning-icon>
+                                    </button>
+                                    <button 
+                                        class="slds-button slds-button_neutral" 
+                                        data-underline="true"
+                                        onclick={handleUnderline} 
+                                        title="Underline (Ctrl+U)"
+                                        class:slds-is-selected={editorState.isUnderline}
+                                    >
+                                        <lightning-icon icon-name="utility:underline" size="x-small"></lightning-icon>
+                                    </button>
+                                </div>
+                                <div class="slds-button-group" role="group">
+                                    <button 
+                                        class="slds-button slds-button_neutral" 
+                                        data-alignment="left"
+                                        onclick={handleAlignLeft} 
+                                        title="Align Left"
+                                        class:slds-is-selected={isLeftAligned}
+                                    >
+                                        <lightning-icon icon-name="utility:left_align_text" size="x-small"></lightning-icon>
+                                    </button>
+                                    <button 
+                                        class="slds-button slds-button_neutral" 
+                                        data-alignment="center"
+                                        onclick={handleAlignCenter} 
+                                        title="Align Center"
+                                        class:slds-is-selected={isCenterAligned}
+                                    >
+                                        <lightning-icon icon-name="utility:center_align_text" size="x-small"></lightning-icon>
+                                    </button>
+                                    <button 
+                                        class="slds-button slds-button_neutral" 
+                                        data-alignment="right"
+                                        onclick={handleAlignRight} 
+                                        title="Align Right"
+                                        class:slds-is-selected={isRightAligned}
+                                    >
+                                        <lightning-icon icon-name="utility:right_align_text" size="x-small"></lightning-icon>
+                                    </button>
+                                    <button 
+                                        class="slds-button slds-button_neutral" 
+                                        data-alignment="justify"
+                                        onclick={handleJustify} 
+                                        title="Justify"
+                                        class:slds-is-selected={isJustifyAligned}
+                                    >
+                                        <lightning-icon icon-name="utility:justify_text" size="x-small"></lightning-icon>
+                                    </button>
+                                </div>
+                                <div class="slds-button-group" role="group">
+                                    <button class="slds-button slds-button_neutral" onclick={handleBulletList} title="Bullet List">
+                                        <lightning-icon icon-name="utility:richtextbulletedlist" size="x-small"></lightning-icon>
+                                    </button>
+                                    <button class="slds-button slds-button_neutral" onclick={handleNumberList} title="Number List">
+                                        <lightning-icon icon-name="utility:richtextnumberedlist" size="x-small"></lightning-icon>
+                                    </button>
+
+                                </div>
+                                <div class="slds-button-group" role="group">
+                                    <button 
+                                        class="slds-button slds-button_neutral" 
+                                        data-undo="true"
+                                        onclick={handleUndo} 
+                                        title="Undo (Ctrl+Z)"
+                                        disabled={isUndoDisabled}
+                                    >
+                                        <lightning-icon icon-name="utility:undo" size="x-small"></lightning-icon>
+                                    </button>
+                                    <button 
+                                        class="slds-button slds-button_neutral" 
+                                        data-redo="true"
+                                        onclick={handleRedo} 
+                                        title="Redo (Ctrl+Y)"
+                                        disabled={isRedoDisabled}
+                                    >
+                                        <lightning-icon icon-name="utility:redo" size="x-small"></lightning-icon>
+                                    </button>
+                                </div>
+                                <div class="slds-button-group" role="group">
+                                    <button class="slds-button slds-button_neutral" onclick={handleClearFormatting} title="Clear Formatting">
+                                        <lightning-icon icon-name="utility:remove_formatting" size="x-small"></lightning-icon>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Email Content Area -->
+                            <div class="email-content-area" data-id="email-content-field">
+                                <div
+                                    class="rich-text-editor"
+                                    data-id="email-content"
+                                    contenteditable="true"
+                                    data-placeholder="Start creating your email template..."
+                                    oninput={handleContentChange}
+                                    ondrop={handleDrop}
+                                    ondragover={handleDragOver}
+                                    onpaste={handlePaste}
+                                    onclick={handleEditorClick}
+                                    onkeyup={handleEditorKeyUp}
+                                ></div>
+                                <div class="slds-form-element__help" data-id="email-content-error"></div>
+                            </div>
+                        </div>
+                        <div id="tab-default-2" class="slds-tabs_default__content" class:slds-show={isPreviewTabActive} class:slds-hide={isEditorTabActive} role="tabpanel" aria-labelledby="tab-default-2__item">
+                            <div class="email-preview">
+                                <div class="preview-content" lwc:dom="manual"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <template if:true={isLoading}>
+            <div class="slds-spinner_container">
+                <div class="slds-spinner slds-spinner_medium" role="status">
+                    <span class="slds-assistive-text">Loading</span>
+                    <div class="slds-spinner__dot-a"></div>
+                    <div class="slds-spinner__dot-b"></div>
+                </div>
+            </div>
+        </template>
+
+        <!-- AI Email Composer -->
+        <c-ri_ai-email-composer
+            is-open={showAIComposer}
+            record-id={recordId}
+            email-draft={currentEmailDraft}
+            is-improve-mode={aiImproveMode}
+            onclose={handleCloseAIComposer}
+            ongenerate={handleAIGenerate}
+        ></c-ri_ai-email-composer>
+
+        <!-- HTML Import Modal -->
+        <template if:true={showHtmlImportModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={handleCloseHtmlImport}>
+                            <lightning-icon icon-name="utility:close" size="small" alternative-text="close"></lightning-icon>
+                            <span class="slds-assistive-text">Close</span>
+                        </button>
+                        <h2 class="slds-modal__title slds-hyphenate">Import HTML Template</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="html-import-textarea">
+                                Paste your HTML code below
+                            </label>
+                            <div class="slds-form-element__control">
+                                <lightning-textarea
+                                    id="html-import-textarea"
+                                    value={htmlImportValue}
+                                    onchange={handleHtmlImportChange}
+                                    placeholder="<html>&#10;  <body>&#10;    <h1>Your HTML here...</h1>&#10;  </body>&#10;</html>"
+                                    rows="15"
+                                ></lightning-textarea>
+                            </div>
+                            <div class="slds-form-element__help">
+                                Paste raw HTML code and it will be imported into the rich text editor
+                            </div>
+                        </div>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button variant="neutral" label="Cancel" onclick={handleCloseHtmlImport}></lightning-button>
+                        <lightning-button variant="brand" label="Import" onclick={handleImportHtml}></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </div>
+</template>
+

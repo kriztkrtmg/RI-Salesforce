@@ -11,8 +11,11 @@ import stopAutomation from '@salesforce/apex/RI_CommAutomationLifecycleControlle
 import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.deleteAutomation';
 
 // Dashboard operations
-import getAutomationRecords from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecords';
-import getAutomationRecordCounts from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCounts';
+import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
+
+// SMS template operations
+import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
+import getSMSTemplateById from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplateById';
 import getAutomationSummaryCounts from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationSummaryCounts';
 
 // Import field reference
@@ -36,13 +39,15 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     @track searchTerm = '';
     @track selectedFilters = [];
     @track automationRecordCounts = new Map();
+    @track loadedSections = new Set(); // Track which lifecycle sections have been loaded
+    @track loadingSections = new Set(); // Track which sections are currently loading
+    @track activeSectionNames = []; // Track which accordion sections are currently open
     
     // Records modal state
     @track showRecordsModal = false;
     @track recordsModalAutomationId = null;
     @track recordsModalAutomationName = '';
-    @track recordsList = [];
-    @track isLoadingRecords = false;
+    @track targetObject = '';
     
     // Loading states
     @track isLoadingAutomations = false;
@@ -55,42 +60,42 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     // User timezone
     @track userTimezone = '';
 
-    // Computed property to determine if current automation targets VRNA__Policy__c
-    get isPolicyObject() {
-        if (!this.recordsList || this.recordsList.length === 0) {
-            return false;
-        }
-        return this.recordsList[0].objectApiName === 'VRNA__Policy__c';
-    }
+    // Preview modal state
+    @track showPreviewModal = false;
 
     // Open modal with records for an automation
-    async handleOpenRecordsModal(event) {
-        const automationId = event.currentTarget.dataset.id;
-        const automationName = event.currentTarget.dataset.name || '';
-
-        this.recordsModalAutomationId = automationId;
-        this.recordsModalAutomationName = automationName;
+    handleOpenRecordsModal(event) {
+        this.recordsModalAutomationId = event.currentTarget.dataset.id;
+        this.recordsModalAutomationName = event.currentTarget.dataset.name || '';
+        this.targetObject = event.currentTarget.dataset.targetObject || '';
         this.showRecordsModal = true;
-        this.isLoadingRecords = true;
-        this.recordsList = [];
-
-        try {
-            const records = await getAutomationRecords({ automationId: automationId, maxRecords: 200 });
-            this.recordsList = Array.isArray(records) ? records : [];
-        } catch (error) {
-            this.showToast('Error', error.body?.message || 'Failed to load records', 'error');
-            this.recordsList = [];
-        } finally {
-            this.isLoadingRecords = false;
-        }
     }
 
-    handleCloseRecordsModal() {
+    handleCloseRecordsModal(event) {
         this.showRecordsModal = false;
         this.recordsModalAutomationId = null;
         this.recordsModalAutomationName = '';
-        this.recordsList = [];
+        this.targetObject = '';
     }
+
+    // Handle lifecycle section expansion to load record counts
+    handleSectionToggle(event) {
+        // The event.detail contains openSections array
+        if (event.detail && event.detail.openSections) {
+            const openSections = event.detail.openSections;
+            
+            // Update the tracked active sections
+            this.activeSectionNames = openSections;
+            
+            // Check each open section
+            openSections.forEach(sectionName => {
+                if (sectionName && !this.loadedSections.has(sectionName)) {
+                    this.loadRecordCountsForSection(sectionName);
+                }
+            });
+        }
+    }
+
 
     get automationStatusClass() {
         return this.selectedAutomation?.Is_Active__c ? 'status-active' : 'status-inactive';
@@ -298,8 +303,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 this.showToast('Success', 'Automation stopped successfully!', 'success');
             }
             
-            // Refresh the automation list and counts
-            await this.loadAllAutomations(false);
+            // Update only this specific automation
+            this.updateSingleAutomationStatus(automationId, newState);
         } catch (error) {
             // Revert the toggle state on error
             event.target.checked = !newState;
@@ -307,6 +312,61 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.showToast('Error', error.body?.message || error.message || 'Failed to toggle automation', 'error');
         } finally {
             this.loadingAutomationId = null;
+        }
+    }
+
+    // Update single automation status and record count
+    updateSingleAutomationStatus(automationId, newState) {
+        // Update the automation status in both arrays
+        this.updateAutomationInArray(this.allAutomations, automationId, newState);
+        this.updateAutomationInArray(this.filteredAutomations, automationId, newState);
+        
+        // Load record count ONLY when toggled ON (activated)
+        if (newState) {
+            this.loadSingleAutomationRecordCount(automationId);
+        } else {
+            // When toggled OFF (deactivated), just set count to 0 without API call
+            this.updateAutomationRecordCount(automationId, 0, true);
+        }
+    }
+
+    // Update automation in array
+    updateAutomationInArray(automations, automationId, newState) {
+        const automation = automations.find(automation => automation.Id === automationId);
+        if (automation) {
+            automation.Is_Active__c = newState;
+        }
+    }
+
+    // Load record count for single automation
+    async loadSingleAutomationRecordCount(automationId) {
+        try {
+            const automationIds = [automationId];
+            const result = await getAutomationRecordCountsForSection({ automationIds });
+            if (result && result.length > 0) {
+                const recordCount = result[0].recordCount;
+                this.updateAutomationRecordCount(automationId, recordCount, true);
+            }
+        } catch (error) {
+            console.error('Error loading single automation record count:', error);
+            this.updateAutomationRecordCount(automationId, 0, true);
+        }
+    }
+
+    // Update automation record count
+    updateAutomationRecordCount(automationId, recordCount, recordCountLoaded = true) {
+        // Update in allAutomations array
+        const allAutomation = this.allAutomations.find(automation => automation.Id === automationId);
+        if (allAutomation) {
+            allAutomation.recordCount = recordCount;
+            allAutomation.recordCountLoaded = recordCountLoaded;
+        }
+
+        // Update in filteredAutomations array
+        const filteredAutomation = this.filteredAutomations.find(automation => automation.Id === automationId);
+        if (filteredAutomation) {
+            filteredAutomation.recordCount = recordCount;
+            filteredAutomation.recordCountLoaded = recordCountLoaded;
         }
     }
 
@@ -349,6 +409,10 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         const automation = this.allAutomations.find(a => a.Id === automationId);
         if (!automation) {
             this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+        if (automation.Is_Active__c) {
+            this.showToast('Warning', 'Please deactivate the automation before deleting. Active automations cannot be deleted.', 'warning');
             return;
         }
         
@@ -432,7 +496,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         try {
             await startAutomation({ automationId });
             this.showToast('Success', 'Automation started successfully!', 'success');
-            await this.loadAllAutomations(false);
+            this.updateSingleAutomationStatus(automationId, true);
         } catch (error) {
             this.showToast('Error', error.body?.message || 'Failed to start automation', 'error');
         } finally {
@@ -453,7 +517,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         try {
             await stopAutomation({ automationId });
             this.showToast('Success', 'Automation stopped successfully!', 'success');
-            await this.loadAllAutomations(false);
         } catch (error) {
             this.showToast('Error', error.body?.message || 'Failed to stop automation', 'error');
         } finally {
@@ -474,10 +537,70 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         this.editingAutomationId = null; // This resets both editing and cloning state
     }
 
-    handleAutomationCreated() {
+    async handleAutomationCreated(event) {
         // Don't show duplicate toast - the modal already shows the appropriate message
-        this.loadAllAutomations(false);
+        const automationId = event?.detail?.automationId;
+        
+        if (automationId) {
+            await this.loadSingleAutomation(automationId);
+        } else {
+            await this.loadAllAutomations(false);
+        }
+        
         this.isEditing = false;
+    }
+
+    // Load a single automation and add/update it in the list
+    async loadSingleAutomation(automationId) {
+        try {
+            // Reuse getAllAutomations and find the specific one
+            const allAutomations = await getAllAutomations();
+            const automation = allAutomations.find(a => a.Id === automationId);
+            
+            if (!automation) {
+                await this.loadAllAutomations(false);
+                return;
+            }
+            // Add computed properties
+            const fullDescription = automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c;
+            const enrichedAutomation = {
+                ...automation,
+                channels: this.extractChannels(automation),
+                targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
+                formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
+                formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
+                formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
+                formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
+                recordCount: '-',
+                recordCountLoaded: false,
+                displayDescription: this.truncateDescription(fullDescription),
+                fullDescription: fullDescription
+            };
+
+            // Check if automation already exists (edit case)
+            const index = this.allAutomations.findIndex(a => a.Id === automationId);
+            
+            if (index !== -1) {
+                // Update existing automation
+                this.allAutomations = [
+                    ...this.allAutomations.slice(0, index),
+                    enrichedAutomation,
+                    ...this.allAutomations.slice(index + 1)
+                ];
+            } else {
+                // Add new automation at the beginning
+                this.allAutomations = [enrichedAutomation, ...this.allAutomations];
+            }
+
+            this.filterAutomations();
+            
+            // Load record count for the newly added/updated automation
+            await this.loadSingleAutomationRecordCount(automationId);
+        } catch (error) {
+            console.error('%c✗ Error loading single automation:', 'color: red; font-weight: bold', error);
+            // Fallback to full reload if error occurs
+            await this.loadAllAutomations(false);
+        }
     }
 
     // Edit automation handler
@@ -561,17 +684,21 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.allAutomations = Array.isArray(automations) ? automations : [];
             
             // Add computed properties to each automation
-            this.allAutomations = this.allAutomations.map(automation => ({
-                ...automation,
-                channels: this.extractChannels(automation),
-                targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
-                formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
-                formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
-                formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
-                formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
-                recordCount: this.getRecordCountForAutomation(),
-                displayDescription: automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c
-            }));
+            this.allAutomations = this.allAutomations.map(automation => {
+                const fullDescription = automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c;
+                return {
+                    ...automation,
+                    channels: this.extractChannels(automation),
+                    targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
+                    formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
+                    formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
+                    formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
+                    formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
+                    recordCount: this.getRecordCountForAutomation(),
+                    displayDescription: this.truncateDescription(fullDescription),
+                    fullDescription: fullDescription
+                };
+            });
             
             this.filterAutomations();
             await this.loadRecordCounts();
@@ -586,33 +713,123 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         }
     }
 
-    // Load record counts
+    // Load record counts (summary only - lazy load section counts)
     async loadRecordCounts() {
         try {
             const summaryCounts = await getAutomationSummaryCounts();
             this.automationRecordCounts = new Map(Object.entries(summaryCounts));
             
-            // Also load individual automation record counts
-            const individualCounts = await getAutomationRecordCounts();
-            if (Array.isArray(individualCounts)) {
-                // Update the automations with their record counts
-                this.allAutomations = this.allAutomations.map(automation => {
-                    const countData = individualCounts.find(count => count.automationId === automation.Id);
-                    return {
-                        ...automation,
-                        recordCount: countData ? countData.recordCount : 0
-                    };
-                });
-                this.filterAutomations();
-            }
+            // Initialize automations with placeholder record counts (will be loaded when section expands)
+            this.allAutomations = this.allAutomations.map(automation => ({
+                ...automation,
+                recordCount: '-', // Placeholder text
+                recordCountLoaded: false // Track if count has been loaded
+            }));
+            this.filterAutomations();
         } catch (error) {
             console.error('Error loading record counts:', error);
             this.automationRecordCounts = new Map();
         }
     }
 
+    // Load record counts for a specific lifecycle section
+    async loadRecordCountsForSection(sectionName) {
+        try {            
+            // Check if already loading or loaded
+            if (this.loadingSections.has(sectionName) || this.loadedSections.has(sectionName)) {
+                return;
+            }
+
+            // Mark as loading
+            this.loadingSections.add(sectionName);
+            
+            // Get automation IDs for this section
+            const automationIds = this.getAutomationIdsForSection(sectionName);
+            
+            if (automationIds.length === 0) {
+                this.loadingSections.delete(sectionName);
+                return;
+            }
+
+            // Update UI to show loading state for this section
+            this.updateSectionRecordCounts(automationIds, 'Loading...');
+
+            // Load record counts for this section
+            const sectionCounts = await getAutomationRecordCountsForSection({ automationIds });
+            
+            // Update the automations with their record counts
+            sectionCounts.forEach(countWrapper => {
+                this.updateAutomationRecordCount(countWrapper.automationId, countWrapper.recordCount, true);
+            });
+            
+            // Mark section as loaded
+            this.loadedSections.add(sectionName);
+            this.loadingSections.delete(sectionName);
+        } catch (error) {
+            console.error('Error loading record counts for section:', error);
+            // Update section to show error state
+            const automationIds = this.getAutomationIdsForSection(sectionName);
+            this.updateSectionRecordCounts(automationIds, 'Error');
+            this.loadingSections.delete(sectionName);
+        }
+    }
+
+    // Get automation IDs for a specific lifecycle section
+    getAutomationIdsForSection(sectionName) {
+        
+        const filteredAutomations = this.allAutomations.filter(automation => {
+            const automationSection = this.getAutomationSection(automation);
+            return automationSection === sectionName;
+        });
+        
+        const automationIds = filteredAutomations.map(automation => automation.Id);
+        return automationIds;
+    }
+
+    // Determine which section an automation belongs to based on lifecycle stage
+    getAutomationSection(automation) {
+        // Use the same logic as groupedAutomations getter
+        return automation.Lifecycle_Stage__c || 'Other';
+    }
+
+    // Update record counts for all automations in a section
+    updateSectionRecordCounts(automationIds, count) {
+        this.allAutomations = this.allAutomations.map(automation => {
+            if (automationIds.includes(automation.Id)) {
+                return {
+                    ...automation,
+                    recordCount: count,
+                    recordCountLoaded: count !== 'Loading...'
+                };
+            }
+            return automation;
+        });
+        this.filterAutomations();
+    }
+
+    // Helper method to update automation record count in the UI
+    updateAutomationRecordCount(automationId, count, isLoaded = false) {
+        this.allAutomations = this.allAutomations.map(automation => {
+            if (automation.Id === automationId) {
+                return {
+                    ...automation,
+                    recordCount: count,
+                    recordCountLoaded: isLoaded
+                };
+            }
+            return automation;
+        });
+        this.filterAutomations();
+    }
+
     // Refresh record counts
     async refreshRecord() {
+        // Clear the section tracking to reset state
+        this.loadedSections.clear();
+        this.loadingSections.clear();
+        // Collapse all accordion sections
+        this.activeSectionNames = [];
+        
         await this.loadAllAutomations();
     }
 
@@ -706,5 +923,71 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             message,
             variant
         }));
+    }
+
+    // Preview automation handler
+    async handlePreviewAutomation(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+
+        // Load SMS template data if SMS automation exists
+        if (automation.SMS_Automations__r && automation.SMS_Automations__r.length > 0) {
+            await this.loadSMSTemplateData(automation);
+        }
+
+        this.selectedAutomation = automation;
+        this.showPreviewModal = true;
+    }
+
+    // Load SMS template data for preview
+    async loadSMSTemplateData(automation) {
+        try {
+            const smsAuto = automation.SMS_Automations__r[0];
+            const templateId = smsAuto.SMS_Template__c;
+            
+            if (templateId) {
+                // Get template name and body
+                const templateData = await getSMSTemplateById({ templateId: templateId });
+                
+                // Get template preview with merge fields resolved
+                let templatePreview = '';
+                if (this.recordId) {
+                    templatePreview = await getSMSTemplatePreview({ 
+                        templateId: templateId, 
+                        recordId: this.recordId 
+                    });
+                }
+                
+                // Add SMS template data to automation object
+                automation.smsTemplateName = templateData.name || '';
+                automation.smsTemplateBody = templatePreview || templateData.body || '';
+                automation.smsRecipientType = smsAuto.Recipient_Type__c;
+                automation.smsCustomMessage = smsAuto.Custom_Message__c;
+            }
+        } catch (error) {
+            console.error('Error loading SMS template data:', error);
+        }
+    }
+
+    // Close preview modal handler
+    handleClosePreview() {
+        this.showPreviewModal = false;
+        this.selectedAutomation = null;
+    }
+
+    // Truncate description to 50 characters
+    truncateDescription(description) {
+        if (!description) {
+            return '';
+        }
+        if (description.length > 50) {
+            return description.substring(0, 50) + '...';
+        }
+        return description;
     }
 }

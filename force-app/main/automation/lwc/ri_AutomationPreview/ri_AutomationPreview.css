@@ -1,0 +1,131 @@
+/* Preview Modal Styles */
+.preview-section {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 0.5rem;
+    border: 1px solid #dddbda;
+}
+
+.preview-section h3 {
+    color: #16325c;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+}
+
+.email-preview {
+    background: white;
+    padding: 1rem;
+    border-radius: 0.25rem;
+    border: 1px solid #dddbda;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.email-subject {
+    font-weight: 600;
+    color: #16325c;
+    margin-bottom: 0.5rem;
+}
+
+.email-body {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    padding: 1.5rem;
+    background-color: #ffffff;
+    overflow-y: auto;
+    max-height: 70vh;
+    font-family: 'Salesforce Sans', Arial, sans-serif;
+    line-height: 1.6;
+    color: #3e3e3c;
+}
+
+.email-info-grid,
+.task-info-grid,
+.sms-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.email-info-item,
+.task-info-item,
+.sms-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.email-info-item strong,
+.task-info-item strong,
+.sms-info-item strong {
+    font-weight: 600;
+    color: #16325c;
+    font-size: 0.875rem;
+}
+
+.task-description,
+.sms-message {
+    border-top: 1px solid #dddbda;
+    padding-top: 1rem;
+}
+
+.task-description strong,
+.sms-message strong {
+    font-weight: 600;
+    color: #16325c;
+    font-size: 0.875rem;
+}
+
+/* Ensure modal doesn't affect page layout */
+.slds-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9000;
+}
+
+/* Increase modal size */
+.slds-modal__container {
+    max-width: 50% !important;
+    width: 50% !important;
+    max-height: 100vh !important;
+}
+
+.slds-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 8999;
+}
+
+/* Modal animation */
+.slds-modal {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.slds-modal.slds-fade-in-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .email-info-grid,
+    .task-info-grid,
+    .sms-info-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .preview-section {
+        padding: 1rem;
+    }
+}

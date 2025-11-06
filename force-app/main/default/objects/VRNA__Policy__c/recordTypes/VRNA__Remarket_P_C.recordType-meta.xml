@@ -1012,6 +1012,25 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Policy_Follow_Up_Reason__c</picklist>
+        <values>
+            <fullName>Account Review Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Payment Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposal Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quote Follow-Up</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Policy_Term__c</picklist>
         <values>
             <fullName>12</fullName>
@@ -1501,11 +1520,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Blue Anchor Ventures LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Bonham &amp; Associates LLC</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Charleston</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Chowdhury Coverage Services LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1534,6 +1561,10 @@
         </values>
         <values>
             <fullName>Harun Ciplak</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HIG Advisors LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1907,7 +1938,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Dwelling Fire-Fire%2C Extended Coverage %26 VMM</fullName>
+            <fullName>Dwelling Fire-Fire, Extended Coverage &amp; VMM</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2424,7 +2455,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Agriculture Scheduled %26 Unscheduled Personal Property</fullName>
+            <fullName>Agriculture Scheduled &amp; Unscheduled Personal Property</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2500,7 +2531,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Contractor%27s Equipment Floater</fullName>
+            <fullName>Contractor&apos;s Equipment Floater</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2644,7 +2675,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Non Profit Directors %26 Officers</fullName>
+            <fullName>Non Profit Directors &amp; Officers</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2664,7 +2695,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Owners %26 Contractors</fullName>
+            <fullName>Owners &amp; Contractors</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2736,7 +2767,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Worker%27s Compensation</fullName>
+            <fullName>Worker&apos;s Compensation</fullName>
             <default>false</default>
         </values>
         <values>

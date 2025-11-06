@@ -1,6 +1,7 @@
 /**
  * @description Helper class for Communication Automation validation operations
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationValidationHelper {
@@ -58,7 +59,24 @@ public with sharing class RI_CommAutomationValidationHelper {
                 countQuery += ' WHERE ' + String.join(whereConditions, ' AND ');
             }
 
-            Integer recordCount = Database.countQuery(countQuery);
+            String selectFields = 'Id';
+            if (targetObject == 'VRNA__Policy__c') {
+                selectFields += ', VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c';
+            } else if (targetObject == 'Account') {
+                selectFields += ', VRNA__Primary_Producer__c';
+            }
+
+            // Query records (limit to 1000 for validation)
+            String recordQuery = countQuery.replace('COUNT()', selectFields) + ' LIMIT 1000';
+            List<sObject> records = Database.query(recordQuery);
+
+            // Apply producer eligibility filtering using existing scheduler processor method
+            List<sObject> filteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                records,
+                targetObject
+            );
+            Integer recordCount = filteredRecords.size();
+
             return new RI_CommAutomationWrapperHelper.ConditionValidationResult(
                 true,
                 'Condition is valid.',

@@ -128,6 +128,27 @@ public with sharing class RI_RiskLocationService {
     }
 
     /**
+     * @description Gets premises schedules for a policy and converts them to maps.
+     * @param policyId The policy ID.
+     * @param premisesRecordTypeId The Premises record type ID.
+     * @return List of premises maps.
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, Object>> getSchedulesForPolicyLWC(Id policyId, Id premisesRecordTypeId) {
+        List<VRNA__Schedule__c> schedules = getSchedulesForPolicy(policyId, premisesRecordTypeId);
+        return convertSchedulesToRiskLocations(schedules);
+    }
+
+    /**
+     * @description Gets the Premises record type ID for LWC.
+     * @return The Premises record type ID.
+     */
+    @AuraEnabled(cacheable=true)
+    public static Id getPremisesRecordTypeIdForLWC() {
+        return getPremisesRecordTypeId();
+    }
+
+    /**
      * @description Safely converts a value to string.
      * @param value The value to convert.
      * @return String value or null.

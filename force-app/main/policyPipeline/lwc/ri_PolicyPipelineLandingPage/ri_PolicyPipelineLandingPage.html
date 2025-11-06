@@ -58,7 +58,7 @@
          <template if:true={policies}>
             <c-ri-_-policy-pipeline-table policies={policies} loading={loading} onrowselected={handleRowSelection}
                onsavedocumentrequest={handleDocumentRequest} onsortchange={handleSortChange} class="table"
-               is-quick-filters-collapsed={isQuickFiltersCollapsed}></c-ri-_-policy-pipeline-table>
+               is-quick-filters-collapsed={isQuickFiltersCollapsed} onrefresh={init} ></c-ri-_-policy-pipeline-table>
 
             <div class="slds-p-around_medium slds-align_absolute-center">
                <lightning-button
@@ -113,5 +113,14 @@
       <div class="image-container">
          <img src={stayTunedImageUrl} alt="Stay Tuned!" class="image-style" />
       </div>
+   </template>
+
+   <!-- Bulk Action Result Modal -->
+   <template if:true={showBulkResultModal}>
+      <c-ri-_-bulk-action-result-modal 
+         is-open={showBulkResultModal} 
+         result={bulkActionResult}
+         onclose={handleBulkResultModalClose}>
+      </c-ri-_-bulk-action-result-modal>
    </template>
 </template>

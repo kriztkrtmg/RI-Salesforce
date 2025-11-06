@@ -2,8 +2,8 @@
  * @description       : Constants class for Renewal Pipeline
  * @author            : Sumee
  * @group             :
- * @last modified on  : 07-21-2025
- * @last modified by  : Sumee
+ * @last modified on  : 10-27-2025
+ * @last modified by  : Ranjan Koirala
  **/
 public class RI_RenewalPipelineConstants {
     /**
@@ -13,6 +13,7 @@ public class RI_RenewalPipelineConstants {
         'Renewal Prep',
         'Policy Review',
         'Quoting',
+        'Submission to Carrier(s)',
         'Proposal',
         'Pending',
         'Renewed',
@@ -27,6 +28,7 @@ public class RI_RenewalPipelineConstants {
         'Renewal Prep',
         'Policy Review',
         'Quoting',
+        'Submission to Carrier(s)',
         'Proposal',
         'Pending',
         'Lost',
@@ -76,7 +78,7 @@ public class RI_RenewalPipelineConstants {
         'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c, VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c, Renewal_Stage__c, ' +
         'VRNA__House__c, VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__r.Name, ' +
         'VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Name, ' +
-        'VRNA__Prior_Expired_Policy__r.VRNA__Account_Manager__c, ' +
+        'VRNA__Prior_Expired_Policy__r.VRNA__Account_Manager__c, VRNA__Prior_Expired_Policy__r.VRNA__Current_Annual_Premium__c, ' +
         'VRNA__Prior_Expired_Policy__r.Policy_Summary__c, Comparison_Summary__c, Renewal_Summary_Received__c, ' +
         'VRNA__Billing_Company__r.Name, VRNA__Billing_Company__r.Carrier_Portal_URL__c, Pay_Mode__c';
 
@@ -87,6 +89,7 @@ public class RI_RenewalPipelineConstants {
         'Renewal Prep' => new List<String>{ 'Renewal Prep' },
         'Policy Review' => new List<String>{ 'Policy Review' },
         'Quoting' => new List<String>{ 'Quoting' },
+        'Submission to Carrier(s)' => new List<String>{ 'Submission to Carrier(s)' },
         'Proposal' => new List<String>{ 'Proposal' },
         'Pending' => new List<String>{ 'Pending' },
         'Renewed' => new List<String>{ 'Renewal' },
@@ -101,6 +104,7 @@ public class RI_RenewalPipelineConstants {
         'Renewal Prep' => VALID_RECORD_TYPES,
         'Policy Review' => VALID_RECORD_TYPES,
         'Quoting' => VALID_RECORD_TYPES,
+        'Submission to Carrier(s)' => VALID_RECORD_TYPES,
         'Proposal' => VALID_RECORD_TYPES,
         'Pending' => VALID_RECORD_TYPES,
         'Renewed' => new List<String>{ 'Written_PL', 'Written_P_and_C', 'Written_Basic_Benefits' },

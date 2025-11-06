@@ -1,6 +1,7 @@
 /**
  * @description Helper class for Communication Automation records operations
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.NcssMethodCount')
 public with sharing class RI_CommAutomationRecordsHelper {
@@ -65,15 +66,30 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
             List<sObject> records = Database.query(soql);
 
+            // Debug logging
+            Logger.info('SOQL Query: ' + soql);
+            Logger.info('Records found before skipped filter: ' + records.size());
+
             // Filter out records that should be skipped based on Skipped_Automation__c records
+            // Use optimized filtering to avoid individual SOQL queries
             Date currentExecutionDate = Date.today();
-            List<sObject> filteredRecords = RI_SkippedAutomationHandler.filterAlreadySkippedRecords(
+            List<sObject> filteredRecords = RI_SkippedAutomationHandler.filterSkippedRecordsOptimized(
                 automation.Id,
                 records,
                 currentExecutionDate
             );
 
-            return buildAutomationRecords(filteredRecords, targetObject, schemaInfo);
+            // Debug logging
+            Logger.info('Records found after skipped filter: ' + filteredRecords.size());
+
+            // Apply producer eligibility filtering (same as scheduler)
+            List<sObject> producerFilteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                filteredRecords,
+                targetObject
+            );
+            Logger.info('Records found after producer eligibility filter: ' + producerFilteredRecords.size());
+
+            return buildAutomationRecords(producerFilteredRecords, targetObject, schemaInfo);
         } catch (Exception e) {
             Logger.error('Error getting automation records: ' + e.getMessage(), e);
             return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
@@ -118,7 +134,13 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
             // For condition validation, we don't filter out skipped records
             // since we want to show all records that match the condition
-            return buildAutomationRecords(records, targetObject, schemaInfo);
+            // However, we still need to filter by producer eligibility to match what will actually be processed
+            List<sObject> producerFilteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                records,
+                targetObject
+            );
+
+            return buildAutomationRecords(producerFilteredRecords, targetObject, schemaInfo);
         } catch (Exception e) {
             Logger.error('Error getting automation records by condition: ' + e.getMessage(), e);
             return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
@@ -185,42 +207,58 @@ public with sharing class RI_CommAutomationRecordsHelper {
     }
 
     /**
-     * @description Builds the select fields for the SOQL query
+     * @description Builds the select fields for the SOQL query using dynamic field extraction
      * @param schemaInfo The schema information
      * @param targetObject The target object API name
      * @return String The select fields string
      */
     private static String buildSelectFields(SchemaInfo schemaInfo, String targetObject) {
-        List<String> fieldTokens = new List<String>{ 'Id' };
+        // Use the centralized dynamic field extraction
+        String dynamicFields = RI_CommAutomationDataBuilder.buildDynamicFieldList(targetObject);
 
-        if (schemaInfo.hasName) {
-            fieldTokens.add('Name');
-        } else if (schemaInfo.hasSubject) {
-            fieldTokens.add('Subject');
-        }
-
-        // Add additional fields for VRNA__Policy__c records
+        // Add relationship fields for Policy records that are commonly needed in automation records
         if (targetObject == 'VRNA__Policy__c') {
-            fieldTokens.addAll(
-                new List<String>{
-                    'VRNA__Account__r.Name',
-                    'VRNA__Policy_Number__c',
-                    'VRNA__Effective_Date__c',
-                    'VRNA__Cancellation_Date__c',
-                    'VRNA__Status__c',
-                    'VRNA__Policy_Issuing_State_picklist__c',
-                    'VRNA__Initial_Premium_Amount__c',
-                    'VRNA__Issuing_Carrier__r.Name',
-                    'VRNA__Branch__c',
-                    'VRNA__Primary_Producer__r.Name',
-                    'VRNA__House__c',
-                    'VRNA__Account_Manager__r.Name',
-                    'Customer_Service_Representative__c'
+            List<String> additionalFields = new List<String>{
+                'VRNA__Account__r.Name',
+                'VRNA__Issuing_Carrier__r.Name',
+                'VRNA__Primary_Producer__r.Name',
+                'VRNA__Account_Manager__r.Name',
+                // Ensure ID fields needed for producer filtering are included
+                'VRNA__House__c',
+                'VRNA__Account_Manager__c',
+                'VRNA__Primary_Producer__c'
+            };
+
+            // Add fields that aren't already included
+            for (String field : additionalFields) {
+                if (!dynamicFields.contains(field)) {
+                    dynamicFields += ', ' + field;
                 }
-            );
+            }
         }
 
-        return String.join(fieldTokens, ', ');
+        // Add relationship fields for Account records that are commonly needed in automation records
+        if (targetObject == 'Account') {
+            List<String> additionalFields = new List<String>{
+                'VRNA__Primary_Producer__r.Name',
+                'VRNA__Account_Manager__r.Name',
+                'Owner.Name',
+                // Ensure ID field needed for producer filtering is included
+                'VRNA__Primary_Producer__c'
+            };
+
+            // Add fields that aren't already included
+            for (String field : additionalFields) {
+                if (!dynamicFields.contains(field)) {
+                    dynamicFields += ', ' + field;
+                }
+            }
+
+            // Debug: Log final field list for Account queries
+            Logger.info('Account Query Fields: ' + dynamicFields);
+        }
+
+        return dynamicFields;
     }
 
     /**
@@ -294,9 +332,11 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
             Map<String, Object> additionalFields = new Map<String, Object>();
 
-            // Populate additional fields for VRNA__Policy__c records
+            // Populate additional fields based on target object type
             if (targetObject == 'VRNA__Policy__c') {
                 additionalFields = RI_PolicyFieldExtractor.extractPolicyFields(record);
+            } else if (targetObject == 'Account') {
+                additionalFields = RI_AccountFieldExtractor.extractAccountFields(record);
             }
 
             automationRecords.add(

@@ -18,36 +18,26 @@ private class RI_CommAutomationDataHelper_TEST {
             VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
             insert testPolicy;
 
-            // Create test automation
-            Communication_Automation__c testAutomation = new Communication_Automation__c();
-            testAutomation.Name = 'Test Data Helper Automation';
-            testAutomation.Target_Object__c = 'VRNA__Policy__c';
-            testAutomation.Lifecycle_Stage__c = 'Onboarding';
-            testAutomation.Schedule_Frequency__c = 'Daily';
-            testAutomation.Execution_Time__c = DateTime.now().addDays(1);
-            testAutomation.Is_Active__c = true;
+            // Create test automation using RI_TestUtility
+            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+                'Test Data Helper Automation',
+                'VRNA__Policy__c'
+            );
             testAutomation.Where_Clause__c = 'Id = \'' + testPolicy.Id + '\'';
             insert testAutomation;
 
-            // Create existing related records
-            Email_Automation__c existingEmail = new Email_Automation__c();
-            existingEmail.Communication_Automation__c = testAutomation.Id;
+            // Create existing related records using RI_TestUtility
+            Email_Automation__c existingEmail = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
             existingEmail.Email_Template__c = 'old-template-id';
-            existingEmail.Sender_Type__c = 'DoNotReply';
-            existingEmail.Recipient_Type__c = 'Primary Contact';
             existingEmail.Contact_Field__c = 'Primary_Contact__c';
             insert existingEmail;
 
             // SMS automation requires SMS_Template__c which we can't create in tests
             // Skipping SMS automation creation for now
 
-            Task_Automation__c existingTask = new Task_Automation__c();
-            existingTask.Communication_Automation__c = testAutomation.Id;
+            Task_Automation__c existingTask = RI_TestUtility.createTaskAutomation(testAutomation.Id);
             existingTask.Task_Subject__c = 'Old Task';
             existingTask.Task_Description__c = 'Old task description';
-            existingTask.Task_Type__c = 'Call';
-            existingTask.Task_Priority__c = 'Normal';
-            existingTask.Assignee_Type__c = 'Primary Producer';
             insert existingTask;
         }
     }
@@ -71,8 +61,7 @@ private class RI_CommAutomationDataHelper_TEST {
 
         automationData.enableSMS = true;
         automationData.smsTemplate = 'new-sms-template';
-        automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
+        automationData.smsRecipientType = 'Contact Mobile';
         automationData.smsCustomMessage = 'New SMS message';
 
         automationData.enableTask = true;
@@ -184,8 +173,7 @@ private class RI_CommAutomationDataHelper_TEST {
 
         automationData.enableSMS = true;
         automationData.smsTemplate = 'sms-only-template';
-        automationData.smsRecipientType = 'Primary Contact Mobile';
-        automationData.smsPhoneField = 'Phone';
+        automationData.smsRecipientType = 'Contact Mobile';
         automationData.smsCustomMessage = 'SMS only message';
 
         automationData.enableTask = false;

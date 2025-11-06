@@ -28,12 +28,11 @@
                             class="slds-m-right_x-small"
                         ></lightning-icon>
                         <h2 class="slds-text-heading_medium" id="modal-title">
-                            AI Email Composer
+                            {composerTitle}
                         </h2>
                     </div>
                     <p id="modal-description" class="slds-m-top_x-small modal-description">
-                        <template if:false={isImproveMode}>Let AI help you craft the perfect email</template>
-                        <template if:true={isImproveMode}>Let AI improve your existing email content</template>
+                        {composerSubtitle}
                     </p>
                 </div>
                 <lightning-button-icon
@@ -79,25 +78,26 @@
                         required
                         rows="6"
                         max-length="1000"
-                        message-when-value-missing="Please describe what this email is about."
-
+                        message-when-value-missing={validationMessage}
                     ></lightning-textarea>
                 </template>
 
                 <!-- Generated Content Preview -->
                 <template if:true={showGeneratedContent}>
                     <div class="generated-content-section">
-                        <h3 class="slds-text-heading_small slds-m-bottom_medium">Generated Email Content</h3>
+                        <h3 class="slds-text-heading_small slds-m-bottom_medium">{generatedContentTitle}</h3>
                         
-                        <!-- Subject Line -->
-                        <div class="subject-section slds-m-bottom_medium">
-                            <label class="slds-form-element__label">Subject Line</label>
-                            <div class="generated-subject">{generatedSubject}</div>
-                        </div>
+                        <!-- Subject Line (Email only) -->
+                        <template if:false={isSmsType}>
+                            <div class="subject-section slds-m-bottom_medium">
+                                <label class="slds-form-element__label">Subject Line</label>
+                                <div class="generated-subject">{generatedSubject}</div>
+                            </div>
+                        </template>
 
-                        <!-- Email Body -->
+                        <!-- Content Body -->
                         <div class="body-section">
-                            <label class="slds-form-element__label">Email Body</label>
+                            <label class="slds-form-element__label">{contentBodyLabel}</label>
                             <div class="generated-body">{generatedContent}</div>
                         </div>
                     </div>

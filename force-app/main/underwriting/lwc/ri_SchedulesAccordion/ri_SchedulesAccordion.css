@@ -1,0 +1,61 @@
+.vehicle-summary-table,
+.driver-summary-table,
+.premises-summary-table {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+}
+
+.vehicle-summary-table .slds-table,
+.driver-summary-table .slds-table,
+.premises-summary-table .slds-table {
+    font-size: 0.875rem;
+}
+
+.vehicle-summary-table .slds-table th,
+.driver-summary-table .slds-table th,
+.premises-summary-table .slds-table th {
+    background-color: #f3f2f2;
+    font-weight: 600;
+    padding: 0.5rem;
+}
+
+.vehicle-summary-table .slds-table td,
+.driver-summary-table .slds-table td,
+.premises-summary-table .slds-table td {
+    padding: 0.5rem;
+    vertical-align: middle;
+}
+
+/* Compact styling for better modal appearance */
+.schedules-accordion .slds-accordion__section {
+    margin-bottom: 1rem;
+}
+
+.schedules-accordion .slds-accordion__summary {
+    background-color: #f8f9fa;
+    border-radius: 0.25rem;
+}
+
+.schedules-accordion .slds-accordion__content {
+    padding: 1rem;
+}
+
+/* Inline submission error */
+.submission-error {
+    margin-bottom: 0.75rem;
+}
+.error-container {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 0.25rem;
+    color: #721c24;
+}
+.error-icon {
+    --sds-c-icon-color-foreground-default: #dc3545;
+}
+.error-message {
+    font-weight: 500;
+}

@@ -2,6 +2,7 @@
  * @description Analyzer class for RI_CommAutomationSchedulerHelper
  *              Contains methods for analyzing automation configurations and determining data requirements
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationAnalyzer {
     /**
@@ -92,16 +93,20 @@ public with sharing class RI_CommAutomationAnalyzer {
      * @return Boolean indicating if account contacts are needed
      */
     public static Boolean analyzeNeedsAccountContacts(Communication_Automation__c automation) {
-        if (automation.Email_Automations__r == null) {
-            return false;
-        }
-
-        for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
-            switch on emailAuto.Recipient_Type__c {
-                when 'Primary Contact', 'Custom Field' {
-                    return true;
+        // Check if email automations need contacts
+        if (automation.Email_Automations__r != null) {
+            for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
+                switch on emailAuto.Recipient_Type__c {
+                    when 'Primary Contact', 'Custom Field' {
+                        return true;
+                    }
                 }
             }
+        }
+
+        // Check if SMS automations need contacts (they always do for phone numbers)
+        if (automation.SMS_Automations__r != null && !automation.SMS_Automations__r.isEmpty()) {
+            return true;
         }
 
         return false;
@@ -113,18 +118,68 @@ public with sharing class RI_CommAutomationAnalyzer {
      * @return Boolean indicating if org-wide emails are needed
      */
     public static Boolean analyzeNeedsOrgWideEmails(Communication_Automation__c automation) {
-        if (automation.Email_Automations__r == null) {
+        // Org-wide emails are needed for ALL email automations
+        // All sender types (DoNotReply, PrimaryProducer, AccountManager, Owner) use org-wide emails
+        return automation.Email_Automations__r != null && !automation.Email_Automations__r.isEmpty();
+    }
+
+    /**
+     * @description Analyzes if email templates are needed for email automations
+     * @param automation The automation configuration
+     * @return Boolean indicating if email templates are needed
+     */
+    public static Boolean analyzeNeedsEmailTemplates(Communication_Automation__c automation) {
+        Logger.info('Analyzing if email templates are needed for automation');
+
+        if (automation.Email_Automations__r == null || automation.Email_Automations__r.isEmpty()) {
+            Logger.info('No email automations found, email templates not needed');
             return false;
         }
 
+        Logger.info('Found ' + automation.Email_Automations__r.size() + ' email automations');
+
+        // Check if any email automation has a template ID
         for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
-            switch on emailAuto.Sender_Type__c {
-                when 'DoNotReply' {
-                    return true;
-                }
+            if (emailAuto.Email_Template__c != null) {
+                Logger.info(
+                    'Email automation has template ID: ' + emailAuto.Email_Template__c + ', email templates needed'
+                );
+                return true;
+            } else {
+                Logger.warn('Email automation has null template ID');
             }
         }
 
+        Logger.info('No email automations have template IDs, email templates not needed');
+        return false;
+    }
+
+    /**
+     * @description Analyzes if SMS templates are needed for SMS automations
+     * @param automation The automation configuration
+     * @return Boolean indicating if SMS templates are needed
+     */
+    public static Boolean analyzeNeedsSMSTemplates(Communication_Automation__c automation) {
+        Logger.info('Analyzing if SMS templates are needed for automation');
+
+        if (automation.SMS_Automations__r == null || automation.SMS_Automations__r.isEmpty()) {
+            Logger.info('No SMS automations found, SMS templates not needed');
+            return false;
+        }
+
+        Logger.info('Found ' + automation.SMS_Automations__r.size() + ' SMS automations');
+
+        // Check if any SMS automation has a template ID
+        for (SMS_Automation__c smsAuto : automation.SMS_Automations__r) {
+            if (smsAuto.SMS_Template__c != null) {
+                Logger.info('SMS automation has template ID: ' + smsAuto.SMS_Template__c + ', SMS templates needed');
+                return true;
+            } else {
+                Logger.warn('SMS automation has null template ID');
+            }
+        }
+
+        Logger.info('No SMS automations have template IDs, SMS templates not needed');
         return false;
     }
 }

@@ -49,6 +49,21 @@
                 <default>false</default>
                 <label>Insured App/Service Request URL Generated</label>
             </value>
+            <value>
+                <fullName>Email Sent</fullName>
+                <default>false</default>
+                <label>Email Sent</label>
+            </value>
+            <value>
+                <fullName>SMS Sent</fullName>
+                <default>false</default>
+                <label>SMS Sent</label>
+            </value>
+            <value>
+                <fullName>Task Created</fullName>
+                <default>false</default>
+                <label>Task Created</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

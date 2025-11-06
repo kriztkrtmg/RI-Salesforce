@@ -2,15 +2,19 @@
  * @description Dashboard controller for Communication Automation operations
  *              Handles dashboard-related operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationDashboardController {
     /**
-     * @description Gets record counts for all automations based on their where clauses
+     * @description Gets record counts for specific automations (for section-based lazy loading)
+     * @param automationIds List of automation IDs to get record counts for
      * @return List<RI_CommAutomationWrapperHelper.RecordCountWrapper> List of automation record counts
      */
     @AuraEnabled
-    public static List<RI_CommAutomationWrapperHelper.RecordCountWrapper> getAutomationRecordCounts() {
-        return RI_CommAutomationDashboardHelper.getAutomationRecordCounts();
+    public static List<RI_CommAutomationWrapperHelper.RecordCountWrapper> getAutomationRecordCountsForSection(
+        List<String> automationIds
+    ) {
+        return RI_CommAutomationDashboardHelper.getAutomationRecordCountsForSection(automationIds);
     }
 
     /**

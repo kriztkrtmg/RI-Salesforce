@@ -1,12 +1,14 @@
 /**
  * @description Handler class for SMS Automation operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommSMSAutomations {
     /**
      * @description Updates SMS automation records
      * @param automationId The automation ID
      * @param automationData The automation data
+     * @date 2025
      */
     public static void updateSMSAutomations(
         String automationId,
@@ -19,7 +21,7 @@ public with sharing class RI_CommSMSAutomations {
 
             // Get existing SMS automation records
             List<SMS_Automation__c> existingSMS = [
-                SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
                 FROM SMS_Automation__c
                 WHERE Communication_Automation__c = :automationId
             ];
@@ -37,6 +39,7 @@ public with sharing class RI_CommSMSAutomations {
      * @param existingSMS List of existing SMS automation records
      * @param automationData The automation data
      * @param automationId The automation ID
+     * @date 2025
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void processSMSAutomationLogic(
@@ -46,25 +49,15 @@ public with sharing class RI_CommSMSAutomations {
     ) {
         List<SObject> smsRecords = new List<SObject>();
 
-        if (
-            !existingSMS.isEmpty() &&
-            automationData.enableSMS &&
-            (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
-        ) {
-            // Update existing SMS_Automation__c
+        if (!existingSMS.isEmpty() && automationData.enableSMS && String.isNotBlank(automationData.smsTemplate)) {
             SMS_Automation__c existingSMSRecord = existingSMS[0];
             RI_CommAutoRelatedRecordHandler.updateSMSAutomationFields(existingSMSRecord, automationData);
             update existingSMSRecord;
-        } else if (
-            existingSMS.isEmpty() &&
-            automationData.enableSMS &&
-            (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
-        ) {
-            // Create new SMS_Automation__c
+        } else if (existingSMS.isEmpty() && automationData.enableSMS && String.isNotBlank(automationData.smsTemplate)) {
             RI_CommAutoRelatedRecordHandler.createSMSAutomation(automationData, automationId, smsRecords);
-            if (!smsRecords.isEmpty()) {
-                insert smsRecords;
-            }
+        }
+        if (!smsRecords.isEmpty()) {
+            insert smsRecords;
         }
     }
 }
