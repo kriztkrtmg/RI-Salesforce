@@ -25,6 +25,11 @@ public class RI_EightByEightCallController_TEST {
 
     // Mock for successful response
     private class EightByEightResponseMock implements HttpCalloutMock {
+        /**
+         * @description Mock response for successful call
+         * @param req The HTTP request
+         * @return The HTTP response
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setStatusCode(200);
