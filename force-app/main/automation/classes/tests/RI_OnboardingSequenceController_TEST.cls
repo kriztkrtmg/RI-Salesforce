@@ -14,8 +14,8 @@ private class RI_OnboardingSequenceController_TEST {
             // Create custom HTML email template for testing using RI_TestUtility (setup object - must be first)
             EmailTemplate customTemplate = RI_TestUtility.createEmailTemplate(
                 'Test Custom Template',
-                'Test Subject - {!VRNA__Policy__c.Name}',
-                '<html><body>Hi {!VRNA__Policy__c.VRNA__Account__r.Name}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}, Account Type: {!Account.Type}</body></html>'
+                'Test Subject - [!VRNA__Policy__c.Name]',
+                '<html><body>Hi [!VRNA__Policy__c.VRNA__Account__r.Name], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c], Account Type: [!Account.Type]</body></html>'
             );
             insert customTemplate;
 
@@ -615,10 +615,10 @@ private class RI_OnboardingSequenceController_TEST {
         System.assertNotEquals(null, result.body, 'Should have body');
         // Verify merge fields were resolved (should not contain merge field syntax)
         System.assert(
-            !result.body.contains('{!VRNA__Policy__c.VRNA__Account__r.Name}'),
+            !result.body.contains('[!VRNA__Policy__c.VRNA__Account__r.Name]'),
             'Should resolve Account name merge field'
         );
-        System.assert(!result.subject.contains('{!VRNA__Policy__c.Name}'), 'Should resolve Policy name merge field');
+        System.assert(!result.subject.contains('[!VRNA__Policy__c.Name]'), 'Should resolve Policy name merge field');
     }
 
     @IsTest
@@ -650,7 +650,7 @@ private class RI_OnboardingSequenceController_TEST {
         System.assertNotEquals(null, result, 'Should return preview data');
         System.assertNotEquals(null, result.body, 'Should have body');
         // Verify Account merge fields were resolved
-        System.assert(!result.body.contains('{!Account.Type}'), 'Should resolve Account Type merge field');
+        System.assert(!result.body.contains('[!Account.Type]'), 'Should resolve Account Type merge field');
         System.assert(result.body.contains('Customer'), 'Should contain the account type value');
     }
 
@@ -704,7 +704,7 @@ private class RI_OnboardingSequenceController_TEST {
         System.assertNotEquals(null, result.body, 'Should have body');
         // Without recordId, merge fields should remain unresolved
         System.assert(
-            result.body.contains('{!VRNA__Policy__c.VRNA__Account__r.Name}'),
+            result.body.contains('[!VRNA__Policy__c.VRNA__Account__r.Name]'),
             'Should keep merge field syntax when no recordId'
         );
     }

@@ -129,6 +129,11 @@ private class RI_PolicyFieldExtractor_TEST {
 
         // Verify the method handles exceptions gracefully
         System.assertNotEquals(null, extractedFields, 'Extracted fields should not be null even with exceptions');
-        System.assertEquals(0, extractedFields.size(), 'Extracted fields should be empty when exceptions occur');
+        // Basic fields should still be extracted even if relationship fields fail
+        System.assertNotEquals(
+            0,
+            extractedFields.size(),
+            'Basic fields should be extracted even when relationship fields cause exceptions'
+        );
     }
 }

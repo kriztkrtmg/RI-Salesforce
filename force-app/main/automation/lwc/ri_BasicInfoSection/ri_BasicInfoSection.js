@@ -77,8 +77,11 @@ export default class RI_BasicInfoSection extends LightningElement {
     }
     
     handleIsActiveChange(event) {
+
+        const checkedValue = event.detail.checked;
+        
         this.dispatchEvent(new CustomEvent('isactivechange', {
-            detail: { value: event.detail.checked }
+            detail: { value: checkedValue }
         }));
     }
     

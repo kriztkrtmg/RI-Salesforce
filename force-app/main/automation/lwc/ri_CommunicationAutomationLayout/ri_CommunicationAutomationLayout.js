@@ -4,7 +4,6 @@ import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 
 // Core operations
 import getAllAutomations from '@salesforce/apex/RI_CommAutomationCoreController.getAllAutomations';
-import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loadAutomation';
 
 // Lifecycle operations
 import startAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.startAutomation';
@@ -48,6 +47,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     @track showRecordsModal = false;
     @track recordsModalAutomationId = null;
     @track recordsModalAutomationName = '';
+    @track targetObject = '';
     
     // Loading states
     @track isLoadingAutomations = false;
@@ -67,13 +67,15 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     handleOpenRecordsModal(event) {
         this.recordsModalAutomationId = event.currentTarget.dataset.id;
         this.recordsModalAutomationName = event.currentTarget.dataset.name || '';
+        this.targetObject = event.currentTarget.dataset.targetObject || '';
         this.showRecordsModal = true;
     }
 
-    handleCloseRecordsModal() {
+    handleCloseRecordsModal(event) {
         this.showRecordsModal = false;
         this.recordsModalAutomationId = null;
         this.recordsModalAutomationName = '';
+        this.targetObject = '';
     }
 
     // Handle lifecycle section expansion to load record counts

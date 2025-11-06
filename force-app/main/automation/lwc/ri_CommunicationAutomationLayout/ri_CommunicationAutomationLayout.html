@@ -221,7 +221,7 @@
                                                     <div class="detail-column">
                                                         <div class="detail-label">Record Count</div>
                                                         <template if:true={automation.Is_Active__c}>
-                                                            <div class="record-count-column" data-id={automation.Id} data-name={automation.Name} onclick={handleOpenRecordsModal}>
+                                                            <div class="record-count-column" data-id={automation.Id} data-name={automation.Name} data-target-object={automation.Target_Object__c} onclick={handleOpenRecordsModal}>
                                                                 <div class="detail-value slds-text-link">{automation.recordCount}</div>
                                                                 <div class="detail-value target-object slds-text-link">{automation.targetObjectLabel}</div>
                                                             </div>
@@ -619,6 +619,7 @@
         show-modal={showRecordsModal}
         automation-id={recordsModalAutomationId}
         automation-name={recordsModalAutomationName}
+        target-object={targetObject}
         onclose={handleCloseRecordsModal}>
     </c-ri_-automation-records-modal>
 </template>

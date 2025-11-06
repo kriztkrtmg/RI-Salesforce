@@ -13,21 +13,15 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         // Standard fields
         'Id' => 'ID',
         'Name' => 'Policy Name',
-        'CreatedDate' => 'Created Date',
-        'LastModifiedDate' => 'Last Modified Date',
-        //'OwnerId' => 'Owner ID',
-        //'IsDeleted' => 'Deleted',
+        //'CreatedDate' => 'Created Date',
+        //'LastModifiedDate' => 'Last Modified Date',
+        'OwnerId' => 'Owner ID',
         // Policy-specific lookup fields that are commonly accessed
-        //'VRNA__Account__c' => 'Account',
-        //'Customer_Service_Representative__c' => 'Customer Service Representative',
+        'VRNA__Account__c' => 'Account ID',
+        'VRNA__Primary_Producer__c' => 'Primary Producer ID',
+        'VRNA__Account_Manager__c' => 'Account Manager ID',
+        'Customer_Service_Representative__c' => 'Customer Service Representative ID',
         'VRNA__Sub_Producer__r.Name' => 'Sub Producer',
-        //'Remarketing_Specialist__c' => 'Remarketing Specialist',
-        //'Quote_Requestor__c' => 'Quote Requestor',
-        //'Quote_Specialist__c' => 'Quote Specialist',
-        // 'Primary_Contact__c' => 'Primary Contact',
-        //'Risk_Profile__c' => 'Risk Profile',
-        //'Related_Branch__c' => 'Related Branch',
-        //'Claimed_By__c' => 'Claimed By',
         // Policy information fields commonly used in email templates
         'VRNA__Policy_Number__c' => 'Policy Number',
         'VRNA__Effective_Date__c' => 'Effective Date',
@@ -39,6 +33,7 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__Initial_Premium_Amount__c' => 'Initial Premium Amount',
         'VRNA__Annualized_Premium__c' => 'Annualized Premium',
         // Additional Policy fields found in email templates
+        'VRNA__Issuing_Carrier__c' => 'Issuing Carrier ID',
         'VRNA__Issuing_Carrier__r.Name' => 'Issuing Carrier',
         'VRNA__Department__c' => 'Department',
         'VRNA__Branch__c' => 'Branch',
@@ -48,9 +43,10 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__Billing_Type__c' => 'Billing Type',
         'Payment_Type__c' => 'Payment Type',
         //'Approval_Status__c' => 'Approval Status',
-        'VRNA__Address_1__c' => 'Address 1',
-        'VRNA__City__c' => 'City',
-        'VRNA__Postal_Code__c' => 'Postal Code',
+        'Risk_Address__Street__s' => 'Risk Address Street',
+        'Risk_Address__City__s' => 'Risk Address City',
+        'Risk_Address__StateCode__s' => 'Risk Address State Code',
+        'Risk_Address__PostalCode__s' => 'Risk Address Postal Code',
         'VRNA__Prior_Expired_Policy__r.Name' => 'Prior Expired Policy',
         'VRNA__Prior_Expired_Policy__r.VRNA__Policy_Number__c' => 'Prior Expired Policy Number',
         'VRNA__Prior_Expired_Policy__r.VRNA__Effective_Date__c' => 'Prior Expired Policy Effective Date',
@@ -62,13 +58,14 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__r.Name' => 'Prior Expired Policy Issuing Carrier',
         'VRNA__Prior_Expired_Policy__r.VRNA__Department__c' => 'Prior Expired Policy Department',
         'VRNA__Prior_Expired_Policy__r.VRNA__Branch__c' => 'Prior Expired Policy Branch',
-        'VRNA__Prior_Expired_Policy__r.VRNA__House__c' => 'Prior Expired Policy House',
         'VRNA__Prior_Expired_Policy__r.VRNA__Policy_Issuing_State_picklist__c' => 'Prior Expired Policy Issuing State',
         'VRNA__Prior_Expired_Policy__r.VRNA__Agency_Code__c' => 'Prior Expired Policy Agency Code',
         'VRNA__Prior_Expired_Policy__r.VRNA__Billing_Type__c' => 'Prior Expired Policy Billing Type',
         'VRNA__Prior_Expired_Policy__r.Payment_Type__c' => 'Prior Expired Policy Payment Type',
-        'VRNA__Prior_Expired_Policy__r.VRNA__Address_1__c' => 'Prior Expired Policy Address 1',
-        'VRNA__Prior_Expired_Policy__r.VRNA__City__c' => 'Prior Expired Policy City',
+        'VRNA__Prior_Expired_Policy__r.Risk_Address__Street__s' => 'Prior Expired Policy Risk Address Street',
+        'VRNA__Prior_Expired_Policy__r.Risk_Address__City__s' => 'Prior Expired Policy Risk Address City',
+        'VRNA__Prior_Expired_Policy__r.Risk_Address__StateCode__s' => 'Prior Expired Policy Risk Address State Code',
+        'VRNA__Prior_Expired_Policy__r.Risk_Address__PostalCode__s' => 'Prior Expired Policy Risk Address Postal Code',
         'VRNA__Superseded_By__r.Name' => 'Superseded By',
         'VRNA__Superseded_By__r.VRNA__Policy_Number__c' => 'Superseded By Policy Number',
         'VRNA__Superseded_By__r.VRNA__Effective_Date__c' => 'Superseded By Effective Date',
@@ -80,20 +77,15 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__Superseded_By__r.VRNA__Issuing_Carrier__r.Name' => 'Superseded By Issuing Carrier',
         'VRNA__Superseded_By__r.VRNA__Department__c' => 'Superseded By Department',
         'VRNA__Superseded_By__r.VRNA__Branch__c' => 'Superseded By Branch',
-        'VRNA__Superseded_By__r.VRNA__House__c' => 'Superseded By House',
         'VRNA__Superseded_By__r.VRNA__Policy_Issuing_State_picklist__c' => 'Superseded By Issuing State',
         'VRNA__Superseded_By__r.VRNA__Agency_Code__c' => 'Superseded By Agency Code',
         'VRNA__Superseded_By__r.VRNA__Billing_Type__c' => 'Superseded By Billing Type',
         'VRNA__Superseded_By__r.Payment_Type__c' => 'Superseded By Payment Type',
-        'VRNA__Superseded_By__r.VRNA__Address_1__c' => 'Superseded By Address 1',
-        'VRNA__Superseded_By__r.VRNA__City__c' => 'Superseded By City',
-        'VRNA__Superseded_By__r.VRNA__Postal_Code__c' => 'Superseded By Postal Code',
-        'VRNA__Superseded_By__r.VRNA__Prior_Expired_Policy__r.Name' => 'Superseded By Prior Expired Policy',
-        'VRNA__Superseded_By__r.VRNA__Prior_Expired_Policy__r.VRNA__Policy_Number__c' => 'Superseded By Prior Expired Policy Number',
-        'VRNA__Superseded_By__r.VRNA__Prior_Expired_Policy__r.VRNA__Effective_Date__c' => 'Superseded By Prior Expired Policy Effective Date',
-        // Policy relationship fields (these are part of Policy object)
+        'VRNA__Superseded_By__r.Risk_Address__Street__s' => 'Superseded By Risk Address Street',
+        'VRNA__Superseded_By__r.Risk_Address__City__s' => 'Superseded By Risk Address City',
+        'VRNA__Superseded_By__r.Risk_Address__StateCode__s' => 'Superseded By Risk Address State Code',
+        'VRNA__Superseded_By__r.Risk_Address__PostalCode__s' => 'Superseded By Risk Address Postal Code',
         'VRNA__Account__r.Name' => 'Account Name',
-        //'VRNA__Account__r.Id' => 'Account ID',
         'VRNA__Account__r.VRNA__Email__c' => 'Account Email',
         'VRNA__Account__r.Phone' => 'Account Phone',
         'VRNA__Account__r.BillingStreet' => 'Account Billing Street',
@@ -110,21 +102,21 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__Primary_Producer__r.LastName' => 'Primary Producer Last Name',
         'VRNA__Primary_Producer__r.Email' => 'Primary Producer Email',
         'VRNA__Primary_Producer__r.Phone' => 'Primary Producer Phone',
-        'VRNA__Primary_Producer__r.Title' => 'Primary Producer Title',
+        'VRNA__Primary_Producer__r.Title' => 'Primary Producer Salutation',
         //'VRNA__Account_Manager__r.Id' => 'Account Manager ID',
         'VRNA__Account_Manager__r.Name' => 'Account Manager Name',
         'VRNA__Account_Manager__r.FirstName' => 'Account Manager First Name',
         'VRNA__Account_Manager__r.LastName' => 'Account Manager Last Name',
         'VRNA__Account_Manager__r.Email' => 'Account Manager Email',
         'VRNA__Account_Manager__r.Phone' => 'Account Manager Phone',
-        'VRNA__Account_Manager__r.Title' => 'Account Manager Title',
+        'VRNA__Account_Manager__r.Title' => 'Account Manager Salutation',
         //'Customer_Service_Representative__r.Id' => 'CSR ID',
         'Customer_Service_Representative__r.Name' => 'CSR Name',
         'Customer_Service_Representative__r.FirstName' => 'CSR First Name',
         'Customer_Service_Representative__r.LastName' => 'CSR Last Name',
         'Customer_Service_Representative__r.Email' => 'CSR Email',
         'Customer_Service_Representative__r.Phone' => 'CSR Phone',
-        'Customer_Service_Representative__r.Title' => 'CSR Title',
+        'Customer_Service_Representative__r.Title' => 'CSR Salutation',
         // Additional relationship fields found in email templates
         'VRNA__Billing_Company__r.Name' => 'Billing Company Name',
         'VRNA__Billing_Company__r.Payment_Link__c' => 'Payment Link',
@@ -154,15 +146,15 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'MailingPostalCode' => 'Mailing Postal Code',
         'MailingCountry' => 'Mailing Country',
         'AccountId' => 'Account ID',
-        'Title' => 'Title',
+        'Title' => 'Salutation',
         'MobilePhone' => 'Mobile Phone',
         'HomePhone' => 'Home Phone',
         'OtherPhone' => 'Other Phone',
         'Fax' => 'Fax',
-        'MailingAddress' => 'Mailing Address',
-        'Birthdate' => 'Birthdate',
-        'CreatedDate' => 'Created Date',
-        'LastModifiedDate' => 'Last Modified Date'
+        //'MailingAddress' => 'Mailing Address',
+        'Birthdate' => 'Birthdate'
+        //'CreatedDate' => 'Created Date',
+        //'LastModifiedDate' => 'Last Modified Date'
     };
 
     /**
@@ -176,13 +168,13 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'LastName' => 'Last Name',
         'Email' => 'Email',
         'Phone' => 'Phone',
-        'Title' => 'Title',
-        'Department' => 'Department',
-        'Username' => 'Username',
-        'IsActive' => 'Active',
-        'MobilePhone' => 'Mobile Phone',
-        'CreatedDate' => 'Created Date',
-        'LastModifiedDate' => 'Last Modified Date'
+        'Title' => 'Salutation',
+        //'Department' => 'Department',
+        //'Username' => 'Username',
+        //'IsActive' => 'Active',
+        'MobilePhone' => 'Mobile Phone'
+        //'CreatedDate' => 'Created Date',
+        //'LastModifiedDate' => 'Last Modified Date'
     };
 
     /**
@@ -201,7 +193,7 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         //'IsDeleted' => 'Deleted',
         //'LastActivityDate' => 'Last Activity Date',
         'CreatedDate' => 'Created Date',
-        'LastModifiedDate' => 'Last Modified Date',
+        //'LastModifiedDate' => 'Last Modified Date',
         'Insured_Short_Payment_Link__c' => 'Insured Short Payment Link',
         // Billing address fields
         'BillingStreet' => 'Billing Street',
@@ -220,6 +212,9 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__First_Name__c' => 'First Name',
         'VRNA__Last_Name__c' => 'Last Name',
         // Account-specific lookup fields
+        'VRNA__Primary_Producer__c' => 'Primary Producer ID',
+        'VRNA__Account_Manager__c' => 'Account Manager ID',
+        'Owner.Name' => 'Owner Name',
         'Trucking_Account_Manager__c' => 'Trucking Account Manager',
         'VRNA__Primary_EB_Producer__c' => 'Primary EB Producer',
         'VRNA__Sub_Producer__r.Name' => 'Sub Producer',
@@ -227,7 +222,7 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__Sub_Producer__r.Phone' => 'Sub Producer Phone',
         'Field_Marketing_Representative__c' => 'Field Marketing Representative',
         // Automation fields
-        'Automated_Insured_Communication__c' => 'Automated Insured Communication',
+        //'Automated_Insured_Communication__c' => 'Automated Insured Communication',
         // Account relationship fields for merge fields
         //'VRNA__Primary_Producer__r.Id' => 'Primary Producer ID',
         'VRNA__Primary_Producer__r.Name' => 'Primary Producer Name',
@@ -235,35 +230,35 @@ public with sharing class RI_CommAutomationFieldDefinitions {
         'VRNA__Primary_Producer__r.LastName' => 'Primary Producer Last Name',
         'VRNA__Primary_Producer__r.Email' => 'Primary Producer Email',
         'VRNA__Primary_Producer__r.Phone' => 'Primary Producer Phone',
-        'VRNA__Primary_Producer__r.Title' => 'Primary Producer Title',
+        'VRNA__Primary_Producer__r.Title' => 'Primary Producer Salutation',
         //'CL_Account_Manager__r.Id' => 'CL Account Manager ID',
         'CL_Account_Manager__r.Name' => 'CL Account Manager Name',
         'CL_Account_Manager__r.FirstName' => 'CL Account Manager First Name',
         'CL_Account_Manager__r.LastName' => 'CL Account Manager Last Name',
         'CL_Account_Manager__r.Email' => 'CL Account Manager Email',
         'CL_Account_Manager__r.Phone' => 'CL Account Manager Phone',
-        'CL_Account_Manager__r.Title' => 'CL Account Manager Title',
+        'CL_Account_Manager__r.Title' => 'CL Account Manager Salutation',
         //'VRNA__Account_Manager__r.Id' => 'Account Manager ID',
         'VRNA__Account_Manager__r.Name' => 'Account Manager Name',
         'VRNA__Account_Manager__r.FirstName' => 'Account Manager First Name',
         'VRNA__Account_Manager__r.LastName' => 'Account Manager Last Name',
         'VRNA__Account_Manager__r.Email' => 'Account Manager Email',
         'VRNA__Account_Manager__r.Phone' => 'Account Manager Phone',
-        'VRNA__Account_Manager__r.Title' => 'Account Manager Title',
+        'VRNA__Account_Manager__r.Title' => 'Account Manager Salutation',
         //'Customer_Service_Rep__r.Id' => 'CSR ID',
         'Customer_Service_Rep__r.Name' => 'CSR Name',
         'Customer_Service_Rep__r.FirstName' => 'CSR First Name',
         'Customer_Service_Rep__r.LastName' => 'CSR Last Name',
         'Customer_Service_Rep__r.Email' => 'CSR Email',
         'Customer_Service_Rep__r.Phone' => 'CSR Phone',
-        'Customer_Service_Rep__r.Title' => 'CSR Title',
+        'Customer_Service_Rep__r.Title' => 'CSR Salutation',
         //'CL_Customer_Service_Rep__r.Id' => 'CL CSR ID',
         'CL_Customer_Service_Rep__r.Name' => 'CL CSR Name',
         'CL_Customer_Service_Rep__r.FirstName' => 'CL CSR First Name',
         'CL_Customer_Service_Rep__r.LastName' => 'CL CSR Last Name',
         'CL_Customer_Service_Rep__r.Email' => 'CL CSR Email',
         'CL_Customer_Service_Rep__r.Phone' => 'CL CSR Phone',
-        'CL_Customer_Service_Rep__r.Title' => 'CL CSR Title',
+        'CL_Customer_Service_Rep__r.Title' => 'CL CSR Salutation',
         'VRNA__Sub_Producer__r.Name' => 'Sub Producer Name',
         'VRNA__Sub_Producer__r.VRNA__Email__c' => 'Sub Producer Email',
         'VRNA__Sub_Producer__r.Phone' => 'Sub Producer Phone'
@@ -316,101 +311,5 @@ public with sharing class RI_CommAutomationFieldDefinitions {
                 'LastModifiedDate' => 'Last Modified Date'
             };
         }
-    }
-
-    /**
-     * @description Gets Policy fields (for backward compatibility)
-     * @return Set<String> Set of Policy field names
-     */
-    public static Set<String> getSafeSystemFields() {
-        return POLICY_FIELDS.keySet();
-    }
-
-    /**
-     * @description Gets Policy relationship fields for use in merge templates
-     * Returns all Policy fields (includes both regular and relationship fields)`q
-     * @return Set<String> Set of Policy field names
-     */
-    public static Set<String> getPolicyRelationshipFields() {
-        return getFieldsForObject('VRNA__Policy__c').keySet();
-    }
-
-    /**
-     * @description Gets the field label for a given field name and object
-     * @param objectName The name of the object
-     * @param fieldName The API field name
-     * @return String The field label, or the field name if not found
-     */
-    public static String getFieldLabel(String objectName, String fieldName) {
-        if (objectName == 'VRNA__Policy__c' && POLICY_FIELDS.containsKey(fieldName)) {
-            return POLICY_FIELDS.get(fieldName);
-        } else if (objectName == 'Contact' && CONTACT_FIELDS.containsKey(fieldName)) {
-            return CONTACT_FIELDS.get(fieldName);
-        } else if (objectName == 'User' && USER_FIELDS.containsKey(fieldName)) {
-            return USER_FIELDS.get(fieldName);
-        } else if (objectName == 'Account' && ACCOUNT_FIELDS.containsKey(fieldName)) {
-            return ACCOUNT_FIELDS.get(fieldName);
-        }
-        // Return the field name itself if no label is found
-        return fieldName;
-    }
-
-    /**
-     * @description Gets the field label for a given field name (defaults to Policy object)
-     * @param fieldName The API field name
-     * @return String The field label, or the field name if not found
-     */
-    public static String getFieldLabel(String fieldName) {
-        return getFieldLabel('VRNA__Policy__c', fieldName);
-    }
-
-    /**
-     * @description Gets the field map for a given object
-     * @param objectName The name of the object
-     * @return Map<String, String> Map of field names to labels
-     */
-    public static Map<String, String> getFieldMap(String objectName) {
-        if (objectName == 'VRNA__Policy__c') {
-            return POLICY_FIELDS;
-        } else if (objectName == 'Contact') {
-            return CONTACT_FIELDS;
-        } else if (objectName == 'User') {
-            return USER_FIELDS;
-        } else if (objectName == 'Account') {
-            return ACCOUNT_FIELDS;
-        }
-        return new Map<String, String>();
-    }
-
-    /**
-     * @description Gets the field map for Policy object
-     * @return Map<String, String> Map of field names to labels
-     */
-    public static Map<String, String> getPolicyFieldMap() {
-        return POLICY_FIELDS;
-    }
-
-    /**
-     * @description Gets the field map for Contact object
-     * @return Map<String, String> Map of field names to labels
-     */
-    public static Map<String, String> getContactFieldMap() {
-        return CONTACT_FIELDS;
-    }
-
-    /**
-     * @description Gets the field map for User object
-     * @return Map<String, String> Map of field names to labels
-     */
-    public static Map<String, String> getUserFieldMap() {
-        return USER_FIELDS;
-    }
-
-    /**
-     * @description Gets the field map for Account object
-     * @return Map<String, String> Map of field names to labels
-     */
-    public static Map<String, String> getAccountFieldMap() {
-        return ACCOUNT_FIELDS;
     }
 }

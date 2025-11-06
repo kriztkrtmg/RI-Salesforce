@@ -157,9 +157,10 @@ public with sharing class RI_OnboardingSequenceHelper {
      */
     public static String buildRecordQuery(String objectType) {
         // Use map-based approach to reduce cyclomatic complexity
+        // Include fields needed for producer eligibility filtering
         Map<String, String> objectQueries = new Map<String, String>{
-            'VRNA__Policy__c' => 'SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Policy_Number__c, Customer_Service_Representative__c FROM VRNA__Policy__c',
-            'Account' => 'SELECT Id, Name, Type, Industry FROM Account',
+            'VRNA__Policy__c' => 'SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Policy_Number__c, Customer_Service_Representative__c, VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c FROM VRNA__Policy__c',
+            'Account' => 'SELECT Id, Name, Type, Industry, VRNA__Primary_Producer__c FROM Account',
             'Contact' => 'SELECT Id, Name, Email, AccountId, Account.Name FROM Contact',
             'Opportunity' => 'SELECT Id, Name, AccountId, Account.Name, StageName, Amount FROM Opportunity',
             'Lead' => 'SELECT Id, Name, Email, Company, Status FROM Lead'
@@ -239,6 +240,16 @@ public with sharing class RI_OnboardingSequenceHelper {
                     matchingRecords.size() +
                     ' matching records)'
             );
+
+            // If record matches where clause, also check producer eligibility
+            if (matches && !matchingRecords.isEmpty()) {
+                List<SObject> filteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                    matchingRecords,
+                    objectType
+                );
+                matches = !filteredRecords.isEmpty();
+                Logger.info('Record ' + record.Id + ' after producer eligibility check: ' + matches);
+            }
 
             return matches;
         } catch (Exception e) {

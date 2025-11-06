@@ -80,6 +80,14 @@
                                         </div>
                                     </div>
                                 </template>
+                                
+                                <template if:true={emailTemplateWarning}>
+                                    <div class="slds-m-top_x-small">
+                                        <div class="slds-text-body_small slds-text-color_warning">
+                                            {emailTemplateWarning}
+                                        </div>
+                                    </div>
+                                </template>
                             </div>
                             
                             <lightning-combobox
@@ -186,6 +194,14 @@
                                         </div>
                                     </div>
                                 </template>
+                                
+                                <template if:true={smsTemplateWarning}>
+                                    <div class="slds-m-top_x-small">
+                                        <div class="slds-text-body_small slds-text-color_warning">
+                                            {smsTemplateWarning}
+                                        </div>
+                                    </div>
+                                </template>
                             </div>
                             
                             <lightning-combobox
@@ -193,7 +209,16 @@
                                 value={smsRecipientType}
                                 options={smsRecipientTypeOptions}
                                 onchange={handleSMSRecipientTypeChange}
+                                required={enableSMS}
+                                message-when-value-missing={smsRecipientTypeError}
                             ></lightning-combobox>
+                            <template if:true={smsRecipientTypeError}>
+                                <div class="slds-m-top_x-small">
+                                    <div class="slds-text-body_small slds-text-color_error">
+                                        {smsRecipientTypeError}
+                                    </div>
+                                </div>
+                            </template>
                         </div>
                         
                         <!-- Right Column: Preview -->

@@ -33,6 +33,9 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     // Email configuration
     _emailTemplateId = '';
     _previousEmailTemplateId = '';
+    _suppressAutoPreview = false; 
+    _isLoadingData = false;
+    
     @api 
     get emailTemplateId() {
         return this._emailTemplateId;
@@ -41,10 +44,42 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         const previousValue = this._emailTemplateId;
         this._emailTemplateId = value;
         
-        // Load preview when template changes
-        if (value && value !== previousValue) {
-            console.log('Email template ID changed from', previousValue, 'to', value, '- loading preview');
+        // Load preview when template changes, unless suppressed or data is being loaded
+        if (value && value !== previousValue && !this._suppressAutoPreview && !this._isLoadingData) {
             this.loadEmailPreview(value);
+        }
+    }
+    
+    @api
+    refreshEmailPreview() {
+        if (this._emailTemplateId) {
+            this.loadEmailPreview(this._emailTemplateId);
+        }
+    }
+    
+    @api
+    startDataLoad() {
+        this._isLoadingData = true;
+    }
+    
+    @api
+    setEmailConfigurationAndLoadPreview(templateId, senderType, recipientType, contactField) {
+        // Suppress auto-preview
+        this._suppressAutoPreview = true;
+        this._isLoadingData = false; // Clear loading flag
+        
+        // Set all properties
+        this.emailSenderType = senderType || 'DoNotReply';
+        this.emailRecipientType = recipientType || 'Primary Contact';
+        this.emailContactField = contactField || '';
+        this._emailTemplateId = templateId || '';
+        
+        // Re-enable auto-preview
+        this._suppressAutoPreview = false;
+        
+        // Load preview with all correct values
+        if (this._emailTemplateId) {
+            this.loadEmailPreview(this._emailTemplateId);
         }
     }
     
@@ -52,6 +87,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api emailRecipientType = 'Primary Contact';
     @api emailContactField = '';
     @api emailTemplateError = '';
+    @api emailTemplateWarning = '';
     @api showContactField = false;
     @api isTemplateSelected = false;
     
@@ -67,14 +103,15 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         
         // Load preview when template changes
         if (value && value !== previousValue) {
-            console.log('SMS template ID changed from', previousValue, 'to', value, '- loading preview');
             this.loadSmsPreview(value);
         }
     }
     
-    @api smsRecipientType = 'Contact Mobile';
+    @api smsRecipientType = '';
     @api smsCustomMessage = '';
     @api smsTemplateError = '';
+    @api smsTemplateWarning = '';
+    @api smsRecipientTypeError = '';
     @api isSmsTemplateSelected = false;
     @track isSmsPreviewLoading = false;
     
@@ -160,55 +197,50 @@ export default class RI_CommunicationTypesSection extends LightningElement {
 
     get dateLiteralOptions() {
         return [
-            { label: 'Today', value: 'TODAY' },
-            { label: 'Yesterday', value: 'YESTERDAY' },
-            { label: 'Tomorrow', value: 'TOMORROW' },
-            { label: 'Last Week', value: 'LAST_WEEK' },
-            { label: 'This Week', value: 'THIS_WEEK' },
-            { label: 'Next Week', value: 'NEXT_WEEK' },
-            { label: 'Last Month', value: 'LAST_MONTH' },
-            { label: 'This Month', value: 'THIS_MONTH' },
-            { label: 'Next Month', value: 'NEXT_MONTH' },
-            { label: 'Last 90 Days', value: 'LAST_90_DAYS' },
-            { label: 'Next 90 Days', value: 'NEXT_90_DAYS' },
-            { label: 'Last 7 Days', value: 'N_DAYS_AGO:7' },
-            { label: 'Last 30 Days', value: 'N_DAYS_AGO:30' },
-            { label: 'Last 60 Days', value: 'N_DAYS_AGO:60' },
-            { label: 'Last 1 Week', value: 'N_WEEKS_AGO:1' },
-            { label: 'Last 2 Weeks', value: 'N_WEEKS_AGO:2' },
-            { label: 'Last 1 Month', value: 'N_MONTHS_AGO:1' },
-            { label: 'Last 3 Months', value: 'N_MONTHS_AGO:3' },
-            { label: 'Last 6 Months', value: 'N_MONTHS_AGO:6' },
-            { label: 'Last 1 Quarter', value: 'N_QUARTERS_AGO:1' },
-            { label: 'Last 2 Quarters', value: 'N_QUARTERS_AGO:2' },
-            { label: 'Last 1 Year', value: 'N_YEARS_AGO:1' },
-            { label: 'Last 2 Years', value: 'N_YEARS_AGO:2' },
-            { label: 'This Quarter', value: 'THIS_QUARTER' },
-            { label: 'Last Quarter', value: 'LAST_QUARTER' },
-            { label: 'Next Quarter', value: 'NEXT_QUARTER' },
-            { label: 'This Year', value: 'THIS_YEAR' },
-            { label: 'Last Year', value: 'LAST_YEAR' },
-            { label: 'Next Year', value: 'NEXT_YEAR' },
-            { label: 'This Fiscal Quarter', value: 'THIS_FISCAL_QUARTER' },
-            { label: 'Last Fiscal Quarter', value: 'LAST_FISCAL_QUARTER' },
-            { label: 'Next Fiscal Quarter', value: 'NEXT_FISCAL_QUARTER' },
-            { label: 'This Fiscal Year', value: 'THIS_FISCAL_YEAR' },
-            { label: 'Last Fiscal Year', value: 'LAST_FISCAL_YEAR' },
-            { label: 'Next Fiscal Year', value: 'NEXT_FISCAL_YEAR' }
+            { label: 'Today', value: 'TODAY' }
+            // { label: 'Yesterday', value: 'YESTERDAY' },
+            // { label: 'Tomorrow', value: 'TOMORROW' },
+            // { label: 'Last Week', value: 'LAST_WEEK' },
+            // { label: 'This Week', value: 'THIS_WEEK' },
+            // { label: 'Next Week', value: 'NEXT_WEEK' },
+            // { label: 'Last Month', value: 'LAST_MONTH' },
+            // { label: 'This Month', value: 'THIS_MONTH' },
+            // { label: 'Next Month', value: 'NEXT_MONTH' },
+            // { label: 'Last 90 Days', value: 'LAST_90_DAYS' },
+            // { label: 'Next 90 Days', value: 'NEXT_90_DAYS' },
+            // { label: 'Last 7 Days', value: 'N_DAYS_AGO:7' },
+            // { label: 'Last 30 Days', value: 'N_DAYS_AGO:30' },
+            // { label: 'Last 60 Days', value: 'N_DAYS_AGO:60' },
+            // { label: 'Last 1 Week', value: 'N_WEEKS_AGO:1' },
+            // { label: 'Last 2 Weeks', value: 'N_WEEKS_AGO:2' },
+            // { label: 'Last 1 Month', value: 'N_MONTHS_AGO:1' },
+            // { label: 'Last 3 Months', value: 'N_MONTHS_AGO:3' },
+            // { label: 'Last 6 Months', value: 'N_MONTHS_AGO:6' },
+            // { label: 'Last 1 Quarter', value: 'N_QUARTERS_AGO:1' },
+            // { label: 'Last 2 Quarters', value: 'N_QUARTERS_AGO:2' },
+            // { label: 'Last 1 Year', value: 'N_YEARS_AGO:1' },
+            // { label: 'Last 2 Years', value: 'N_YEARS_AGO:2' },
+            // { label: 'This Quarter', value: 'THIS_QUARTER' },
+            // { label: 'Last Quarter', value: 'LAST_QUARTER' },
+            // { label: 'Next Quarter', value: 'NEXT_QUARTER' },
+            // { label: 'This Year', value: 'THIS_YEAR' },
+            // { label: 'Last Year', value: 'LAST_YEAR' },
+            // { label: 'Next Year', value: 'NEXT_YEAR' },
+            // { label: 'This Fiscal Quarter', value: 'THIS_FISCAL_QUARTER' },
+            // { label: 'Last Fiscal Quarter', value: 'LAST_FISCAL_QUARTER' },
+            // { label: 'Next Fiscal Quarter', value: 'NEXT_FISCAL_QUARTER' },
+            // { label: 'This Fiscal Year', value: 'THIS_FISCAL_YEAR' },
+            // { label: 'Last Fiscal Year', value: 'LAST_FISCAL_YEAR' },
+            // { label: 'Next Fiscal Year', value: 'NEXT_FISCAL_YEAR' }
         ];
     }
 
     
     connectedCallback() {
-        console.log('connectedCallback - emailTemplateId:', this._emailTemplateId, 'smsTemplate:', this._smsTemplate, 'recordId:', this._recordId);
-        
         // Expand section if in edit/clone mode
         if (this.isEditing) {
             this.isExpanded = true;
         }
-        
-        // Preview loading is now handled by property setters
-        console.log('connectedCallback completed - emailTemplateId:', this._emailTemplateId, 'smsTemplate:', this._smsTemplate, 'recordId:', this._recordId);
     }
     
     renderedCallback() {
@@ -309,8 +341,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     }
     
     async loadEmailPreview(templateId, recipientTypeOverride = null, senderTypeOverride = null) {
-        console.log('loadEmailPreview called with templateId:', templateId, 'recordId:', this._recordId);
-        
         // Use override values if provided, otherwise use current property values
         const recipientType = recipientTypeOverride || this.emailRecipientType || 'Primary Contact';
         const senderType = senderTypeOverride || this.emailSenderType || 'DoNotReply';
@@ -324,11 +354,25 @@ export default class RI_CommunicationTypesSection extends LightningElement {
                 senderType: senderType
             });
             
-            console.log('Email preview loaded successfully:', preview);
+            // Build sender display using name and email from preview
+            let senderDisplay = senderType; // fallback
+            if (preview.senderName && preview.senderEmail) {
+                senderDisplay = `${preview.senderName} (${preview.senderEmail})`;
+            } else if (preview.senderName) {
+                senderDisplay = preview.senderName;
+            }
+            
+            // Build recipient display using name and email from preview
+            let recipientDisplay = recipientType; // fallback
+            if (preview.recipientName && preview.recipientEmail) {
+                recipientDisplay = `${preview.recipientName} (${preview.recipientEmail})`;
+            } else if (preview.recipientName) {
+                recipientDisplay = preview.recipientName;
+            }
             
             this.emailPreviewData = {
-                sender: senderType,
-                recipient: recipientType,
+                sender: senderDisplay,
+                recipient: recipientDisplay,
                 subject: preview.subject,
                 body: preview.body
             };
@@ -346,13 +390,15 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     handleEmailSenderTypeChange(event) {
         const newSenderType = event.detail.value;
         
+        // Update local property
+        this.emailSenderType = newSenderType;
+        
         this.dispatchEvent(new CustomEvent('emailsendertypechange', {
             detail: { value: newSenderType }
         }));
         
         // Reload preview when sender type changes, passing the new value directly
         if (this._emailTemplateId) {
-            console.log('Sender type changed to:', newSenderType, '- reloading preview');
             this.loadEmailPreview(this._emailTemplateId, null, newSenderType);
         }
     }
@@ -360,13 +406,15 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     handleEmailRecipientTypeChange(event) {
         const newRecipientType = event.detail.value;
         
+        // Update local property
+        this.emailRecipientType = newRecipientType;
+        
         this.dispatchEvent(new CustomEvent('emailrecipienttypechange', {
             detail: { value: newRecipientType }
         }));
         
         // Reload preview when recipient type changes, passing the new value directly
         if (this._emailTemplateId) {
-            console.log('Recipient type changed to:', newRecipientType, '- reloading preview');
             this.loadEmailPreview(this._emailTemplateId, newRecipientType, null);
         }
     }
@@ -403,8 +451,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
                 recordId: this._recordId || null // Pass null if recordId is undefined
             });
             
-            console.log('SMS preview loaded successfully:', preview);
-            
             // Get template name from the options
             const selectedTemplate = this.smsTemplateOptions.find(opt => opt.value === templateId);
             
@@ -430,7 +476,6 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         
         // Update preview recipient type when it changes
         if (this._smsTemplate) {
-            console.log('SMS recipient type changed to:', newRecipientType, '- updating preview');
             this.loadSmsPreview(this._smsTemplate, newRecipientType);
         }
     }

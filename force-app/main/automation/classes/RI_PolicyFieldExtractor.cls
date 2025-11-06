@@ -16,13 +16,17 @@ public with sharing class RI_PolicyFieldExtractor {
         Map<String, Object> fields = new Map<String, Object>();
 
         try {
-            // Account Name and URL
-            fields.put('AccountName', record.getSObject('VRNA__Account__r').get('Name'));
-            String accountId = (String) record.get('VRNA__Account__c');
-            fields.put('AccountId', accountId);
-            fields.put('AccountUrl', '/lightning/r/Account/' + accountId + '/view');
-
+            // Extract basic policy fields first (always safe, never null)
             extractPolicyFields(record, fields);
+
+            // Account Name and URL
+            if (record.getSObject('VRNA__Account__r') != null) {
+                fields.put('AccountName', record.getSObject('VRNA__Account__r').get('Name'));
+                String accountId = (String) record.get('VRNA__Account__c');
+                fields.put('AccountId', accountId);
+                fields.put('AccountUrl', '/lightning/r/Account/' + accountId + '/view');
+            }
+
             // Issuing Carrier (Company) Name and URL
             if (record.getSObject('VRNA__Issuing_Carrier__r') != null) {
                 fields.put('IssuingCarrierName', record.getSObject('VRNA__Issuing_Carrier__r').get('Name'));
@@ -32,20 +36,10 @@ public with sharing class RI_PolicyFieldExtractor {
             }
 
             // Producer Name and URL
-            if (record.getSObject('VRNA__Primary_Producer__r') != null) {
-                fields.put('Producer', record.getSObject('VRNA__Primary_Producer__r').get('Name'));
-                String producerId = (String) record.get('VRNA__Primary_Producer__c');
-                fields.put('ProducerId', producerId);
-                fields.put('ProducerUrl', '/lightning/r/Contact/' + producerId + '/view');
-            }
+            RI_RelationshipFieldExtractor.extractProducerFields(record, fields);
 
             // Account Manager Name and URL
-            if (record.getSObject('VRNA__Account_Manager__r') != null) {
-                fields.put('AccountManager', record.getSObject('VRNA__Account_Manager__r').get('Name'));
-                String accountManagerId = (String) record.get('VRNA__Account_Manager__c');
-                fields.put('AccountManagerId', accountManagerId);
-                fields.put('AccountManagerUrl', '/lightning/r/Contact/' + accountManagerId + '/view');
-            }
+            RI_RelationshipFieldExtractor.extractAccountManagerFields(record, fields);
         } catch (Exception e) {
             Logger.error('Error extracting policy fields: ' + e.getMessage(), e);
         }
