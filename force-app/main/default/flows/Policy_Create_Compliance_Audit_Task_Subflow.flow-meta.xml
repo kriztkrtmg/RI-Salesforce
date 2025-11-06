@@ -151,15 +151,9 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>Task_Category__c</field>
-            <value>
-                <stringValue>Compliance Audit</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Internal Audit</stringValue>
+                <stringValue>Compliance Audit</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -226,15 +220,9 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>Task_Category__c</field>
-            <value>
-                <stringValue>Compliance Audit</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Internal Audit</stringValue>
+                <stringValue>Compliance Audit</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -255,7 +243,14 @@
         <connector>
             <targetReference>Existing_Compliance_task_present</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>2 AND (1 OR 3)</filterLogic>
+        <filters>
+            <field>Subject</field>
+            <operator>Contains</operator>
+            <value>
+                <stringValue>Compliance</stringValue>
+            </value>
+        </filters>
         <filters>
             <field>WhatId</field>
             <operator>EqualTo</operator>
@@ -264,7 +259,7 @@
             </value>
         </filters>
         <filters>
-            <field>Task_Category__c</field>
+            <field>Type</field>
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Compliance Audit</stringValue>

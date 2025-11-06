@@ -96,7 +96,7 @@
             <assignToReference>Record_Variable_Task.Type</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Internal Audit</stringValue>
+                <stringValue>Failed Policy Audit</stringValue>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -118,13 +118,6 @@
             <operator>Assign</operator>
             <value>
                 <stringValue>High</stringValue>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>Record_Variable_Task.Task_Category__c</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Failed Policy Audit</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -478,7 +471,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <connector>
             <targetReference>Is_Eligible_for_Reminder</targetReference>
         </connector>
-        <filterLogic>1 AND 2 AND 3</filterLogic>
+        <filterLogic>1 AND 2 AND (3 OR 4 OR 5)</filterLogic>
         <filters>
             <field>WhatId</field>
             <operator>EqualTo</operator>
@@ -494,7 +487,21 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
             </value>
         </filters>
         <filters>
-            <field>Task_Category__c</field>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Action Required: Failed Policy Audit</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Audit Request Task</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Failed Policy Audit</stringValue>
@@ -580,7 +587,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <connector>
             <targetReference>Does_Audit_Request_Task_exists</targetReference>
         </connector>
-        <filterLogic>1 AND 2 AND 3 AND 4</filterLogic>
+        <filterLogic>1 AND 2 AND 3 AND (4 OR 5 OR 6)</filterLogic>
         <filters>
             <field>WhatId</field>
             <operator>EqualTo</operator>
@@ -603,7 +610,21 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
             </value>
         </filters>
         <filters>
-            <field>Task_Category__c</field>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Action Required: Failed Policy Audit</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Audit Request Task</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Failed Policy Audit</stringValue>

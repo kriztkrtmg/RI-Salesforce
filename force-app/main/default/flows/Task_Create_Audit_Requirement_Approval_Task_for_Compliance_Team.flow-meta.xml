@@ -404,7 +404,14 @@
             </value>
         </filters>
         <filters>
-            <field>Task_Category__c</field>
+            <field>Subject</field>
+            <operator>Contains</operator>
+            <value>
+                <stringValue>Audit Requirement Task</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Audit Requirement</stringValue>

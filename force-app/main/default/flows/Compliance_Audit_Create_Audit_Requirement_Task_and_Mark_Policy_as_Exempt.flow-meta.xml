@@ -451,15 +451,9 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>Task_Category__c</field>
-            <value>
-                <stringValue>Audit Requirement</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Internal Audit</stringValue>
+                <stringValue>Audit Requirement</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -530,7 +524,7 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
         <connector>
             <targetReference>Is_this_CL_Platform_Policy</targetReference>
         </connector>
-        <filterLogic>1 AND 2</filterLogic>
+        <filterLogic>1 AND (2 OR 3 OR 4)</filterLogic>
         <filters>
             <field>WhatId</field>
             <operator>EqualTo</operator>
@@ -539,7 +533,21 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
             </value>
         </filters>
         <filters>
-            <field>Task_Category__c</field>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Audit Request Task</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Action Required: Failed Policy Audit</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Failed Policy Audit</stringValue>
@@ -1551,16 +1559,16 @@ TEXT({!Get_Policy.VRNA__Policy_Type__c}), 80)</expression>
         <text>Exempt of Commission - Audit Rejection - {!Get_Policy.VRNA__Account__r.Name} - {!Get_Policy.VRNA__Policy_Number__c}</text>
     </textTemplates>
     <variables>
-        <name>Recipient_ids</name>
+        <name>Comment</name>
         <dataType>String</dataType>
-        <isCollection>true</isCollection>
+        <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
     </variables>
     <variables>
-        <name>Comment</name>
+        <name>Recipient_ids</name>
         <dataType>String</dataType>
-        <isCollection>false</isCollection>
+        <isCollection>true</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
     </variables>
