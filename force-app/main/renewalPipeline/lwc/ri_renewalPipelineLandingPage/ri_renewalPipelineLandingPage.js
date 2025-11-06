@@ -379,11 +379,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const dueTodayCount = await getRenewalPipelineCount({ params: countParams , category: 'dueToday'});
 			const futureDueCount = await getRenewalPipelineCount({ params: countParams , category: 'futureDue'});
 			const overDueCount = await getRenewalPipelineCount({ params: countParams , category: 'overDue'});
-			// this.totalRecords = dueTodayCount + futureDueCount + overDueCount;
-			// this.totalPages = Math.ceil(this.totalRecords / this.pageSize);
 			this.totalDueTodayCount = dueTodayCount;
 			this.totalFutureDueCount = futureDueCount;
 			this.totalOverDueCount = overDueCount;
+			// const allCount = await getRenewalPipelineCount({ params: countParams , category: 'all'});
+			// this.totalRecords = allCount;
+			// this.totalPages = Math.ceil(this.totalRecords / this.pageSize);
 		} catch (err) {
 			const errorMessage = this.extractErrorMessage(err);
 			console.error("Error fetching count:", errorMessage);
@@ -442,6 +443,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				this.dueToday = this.transformPolicyData(dueTodayData);
 				this.futureDue = this.transformPolicyData(futureDueData);
 				this.overDue = this.transformPolicyData(overDueData);
+				// const allData = await getRenewalPipelineData({ params: params, category: 'all' });
+				// this.policies = this.transformPolicyData(allData);
 			}
 		} catch (err) {
 			console.error("Error loading data:", err);
