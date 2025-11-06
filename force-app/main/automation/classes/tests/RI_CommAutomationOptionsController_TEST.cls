@@ -14,7 +14,7 @@ private class RI_CommAutomationOptionsController_TEST {
             // Create SMS templates first using RI_TestUtility (if Folder__c field exists)
             SMS_Template__c onboardingTemplate = RI_TestUtility.createSMSTemplate(
                 'Test Onboarding SMS',
-                'Hi {!VRNA__Policy__c.VRNA__Account__r.Name}, your policy {!VRNA__Policy__c.VRNA__Policy_Number__c} is active. Account Type: {!Account.Type}'
+                'Hi [!VRNA__Policy__c.VRNA__Account__r.Name], your policy [!VRNA__Policy__c.VRNA__Policy_Number__c] is active. Account Type: [!Account.Type]'
             );
             onboardingTemplate.Category__c = 'Notification';
 
@@ -26,7 +26,7 @@ private class RI_CommAutomationOptionsController_TEST {
 
             SMS_Template__c renewalTemplate = RI_TestUtility.createSMSTemplate(
                 'Test Renewal SMS',
-                'Your policy renewal is coming up. Contact: {!Contact.FirstName}'
+                'Your policy renewal is coming up. Contact: [!Contact.FirstName]'
             );
             renewalTemplate.Category__c = 'Reminder';
 
@@ -192,7 +192,7 @@ private class RI_CommAutomationOptionsController_TEST {
 
             // Verify merge fields were resolved (should not contain merge field syntax)
             System.assert(
-                !preview.contains('{!VRNA__Policy__c.VRNA__Account__r.Name}'),
+                !preview.contains('[!VRNA__Policy__c.VRNA__Account__r.Name]'),
                 'Should resolve Account name merge field'
             );
         }
@@ -220,7 +220,7 @@ private class RI_CommAutomationOptionsController_TEST {
             System.assert(preview.length() > 0, 'Preview should have content');
 
             // Verify Account merge fields were resolved
-            System.assert(!preview.contains('{!Account.Type}'), 'Should resolve Account Type merge field');
+            System.assert(!preview.contains('[!Account.Type]'), 'Should resolve Account Type merge field');
             System.assert(preview.contains('Customer'), 'Should contain the account type value');
         }
     }
@@ -256,7 +256,7 @@ private class RI_CommAutomationOptionsController_TEST {
             // Should return template body without merge field resolution
             System.assertNotEquals(null, preview, 'Preview should not be null');
             System.assert(
-                preview.contains('{!VRNA__Policy__c.VRNA__Account__r.Name}'),
+                preview.contains('[!VRNA__Policy__c.VRNA__Account__r.Name]'),
                 'Should keep merge field syntax when no recordId'
             );
         }

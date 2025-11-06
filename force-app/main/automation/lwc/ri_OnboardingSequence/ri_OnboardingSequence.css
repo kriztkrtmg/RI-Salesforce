@@ -525,3 +525,9 @@ lightning-textarea.slds-has-error {
     --slds-c-textarea-color-border: #c23934;
     --slds-c-textarea-color-border-focus: #c23934;
 }
+
+/* Backdrop blur effect */
+.backdrop-blur {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}

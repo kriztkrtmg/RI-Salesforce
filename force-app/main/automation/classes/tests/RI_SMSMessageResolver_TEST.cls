@@ -65,7 +65,7 @@ private class RI_SMSMessageResolver_TEST {
 
         SMS_Template__c template = RI_TestUtility.createSMSTemplate(
             'Test SMS Template',
-            'Hello {!Account.Name}, your policy {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+            'Hello [!Account.Name], your policy [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
@@ -174,7 +174,7 @@ private class RI_SMSMessageResolver_TEST {
 
         SMS_Template__c template = RI_TestUtility.createSMSTemplate(
             'Test SMS Template',
-            'Hello {!Contact.FirstName} {!Contact.LastName}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+            'Hello [!Contact.FirstName] [!Contact.LastName], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
@@ -240,7 +240,7 @@ private class RI_SMSMessageResolver_TEST {
 
         SMS_Template__c template = RI_TestUtility.createSMSTemplate(
             'Test SMS Template',
-            'Hello {!User.FirstName} {!User.LastName}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+            'Hello [!User.FirstName] [!User.LastName], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
@@ -288,7 +288,7 @@ private class RI_SMSMessageResolver_TEST {
 
         SMS_Template__c template = RI_TestUtility.createSMSTemplate(
             'Test SMS Template',
-            'Account: {!Account.Name}, Type: {!Account.Type}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+            'Account: [!Account.Name], Type: [!Account.Type], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
@@ -360,7 +360,7 @@ private class RI_SMSMessageResolver_TEST {
 
         SMS_Template__c template = RI_TestUtility.createSMSTemplate(
             'Test SMS Template',
-            'Contact: {!Contact.FirstName}, Agent: {!User.FirstName}, Account: {!Account.Name}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+            'Contact: [!Contact.FirstName], Agent: [!User.FirstName], Account: [!Account.Name], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
@@ -421,7 +421,7 @@ private class RI_SMSMessageResolver_TEST {
 
         SMS_Template__c template = RI_TestUtility.createSMSTemplate(
             'Test SMS Template',
-            'Hello {!Contact.FirstName}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+            'Hello [!Contact.FirstName], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
@@ -468,7 +468,7 @@ private class RI_SMSMessageResolver_TEST {
 
         SMS_Template__c template = RI_TestUtility.createSMSTemplate(
             'Test SMS Template',
-            'Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+            'Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
@@ -513,7 +513,7 @@ private class RI_SMSMessageResolver_TEST {
 
         SMS_Template__c template = RI_TestUtility.createSMSTemplate(
             'Test SMS Template',
-            'Account: {!Account.Name}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+            'Account: [!Account.Name], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 

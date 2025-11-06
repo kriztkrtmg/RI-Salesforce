@@ -42,6 +42,11 @@
                 <label>Gated Community Discount Proof</label>
             </value>
             <value>
+                <fullName>Inspection Recommendations</fullName>
+                <default>false</default>
+                <label>Inspection Recommendations</label>
+            </value>
+            <value>
                 <fullName>Intake Form</fullName>
                 <default>false</default>
                 <label>Intake Form</label>

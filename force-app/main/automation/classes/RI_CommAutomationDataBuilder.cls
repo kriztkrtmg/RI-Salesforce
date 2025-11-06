@@ -130,16 +130,24 @@ public with sharing class RI_CommAutomationDataBuilder {
         Map<String, Id> orgWideEmailMap = new Map<String, Id>();
 
         if (!Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
+            Logger.warn('OrgWideEmailAddress is not accessible');
             return orgWideEmailMap;
         }
 
+        // Query ALL verified org-wide email addresses (not just donotreply)
+        // This allows sending from Producer, Account Manager, Owner emails if they have org-wide addresses
         List<OrgWideEmailAddress> orgWideEmails = [
             SELECT Id, Address
             FROM OrgWideEmailAddress
-            WHERE Address = 'donotreply@renegadeinsurance.com' AND IsVerified = TRUE
+            WHERE IsVerified = TRUE
         ];
 
-        orgWideEmailMap.put('donotreply@renegadeinsurance.com', orgWideEmails[0].Id);
+        Logger.info('Found ' + orgWideEmails.size() + ' verified org-wide email addresses');
+
+        for (OrgWideEmailAddress orgWideEmail : orgWideEmails) {
+            orgWideEmailMap.put(orgWideEmail.Address, orgWideEmail.Id);
+            Logger.info('Org-Wide Email: ' + orgWideEmail.Address + ' -> ' + orgWideEmail.Id);
+        }
 
         return orgWideEmailMap;
     }
@@ -164,7 +172,7 @@ public with sharing class RI_CommAutomationDataBuilder {
         String query =
             'SELECT ' +
             String.escapeSingleQuotes(fieldList) +
-            ' FROM Contact WHERE AccountId IN :accountIds ORDER BY AccountId, CreatedDate ASC';
+            ' FROM Contact WHERE AccountId IN :accountIds ORDER BY AccountId, CreatedDate DESC';
 
         Logger.info('buildAccountContactsMap: Executing query: ' + query);
 

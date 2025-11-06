@@ -19,6 +19,9 @@ import getTaskRecordTypeOptions from '@salesforce/apex/RI_CommAutomationTaskHelp
 // Validation operations
 import validateCondition from '@salesforce/apex/RI_CommAutomationValidationController.validateCondition';
 import checkDuplicateAutomation from '@salesforce/apex/RI_CommAutomationValidationController.checkDuplicateAutomation';
+import validateEmailTemplate from '@salesforce/apex/RI_TemplateValidationHelper.validateEmailTemplate';
+import validateSMSTemplate from '@salesforce/apex/RI_TemplateValidationHelper.validateSMSTemplate';
+import filterCompatibleEmailTemplates from '@salesforce/apex/RI_TemplateFilterUtil.filterCompatibleEmailTemplates';
 
 // Dashboard operations
 import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController.getRecordName';
@@ -83,11 +86,13 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track emailSenderType = 'DoNotReply';
     @track emailRecipientType = 'Primary Contact';
     @track emailContactField = '';
+    @track emailTemplateWarning = '';
     
     // SMS configuration
     @track smsTemplate = '';
     @track smsRecipientType = '';
     @track smsCustomMessage = '';
+    @track smsTemplateWarning = '';
     
     // Task configuration
     @track taskSubject = '';
@@ -104,6 +109,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     // UI state
     @track isSaving = false;
     @track emailTemplates = [];
+    @track filteredEmailTemplates = [];
     @track smsTemplates = [];
     @track isCheckingDuplicates = false;
     @track duplicateCheckResult = null;
@@ -377,10 +383,30 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.enableTask = automationData.enableTask || false;
 
         // Email configuration
-        this.emailTemplateId = automationData.emailTemplateId || '';
+        // Signal to child component that data load is starting (prevents auto-preview)
+        const communicationSection = this.template.querySelector('c-ri-_-communication-types-section');
+        if (communicationSection) {
+            communicationSection.startDataLoad();
+        }
+        
+        // Set email configuration properties
         this.emailSenderType = automationData.emailSenderType || 'DoNotReply';
         this.emailRecipientType = automationData.emailRecipientType || 'Primary Contact';
         this.emailContactField = automationData.emailContactField || '';
+        this.emailTemplateId = automationData.emailTemplateId || '';
+        
+        // Use setTimeout to ensure all reactive updates complete, then set all properties atomically
+        setTimeout(() => {
+            const section = this.template.querySelector('c-ri-_-communication-types-section');
+            if (section && this.emailTemplateId) {
+                section.setEmailConfigurationAndLoadPreview(
+                    this.emailTemplateId,
+                    this.emailSenderType,
+                    this.emailRecipientType,
+                    this.emailContactField
+                );
+            }
+        }, 200);
 
         // Load SMS templates filtered by lifecycle stage BEFORE setting the template value
         // This ensures the template list is properly filtered and the saved template
@@ -437,7 +463,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                         isLookup: fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference',
                         lookupObject: fieldMeta.referenceTo || fieldMeta.lookupObject,
                         picklistValues: fieldMeta.picklistValues || [],
-                        isDate: fieldMeta.dataType === 'Date',
+                        isDate: fieldMeta.dataType === 'Date' || fieldMeta.dataType === 'DateTime',
                         // Preserve multi-select state based on operator
                         isMultiSelect: (row.operator === 'IN' || row.operator === 'NOT IN')
                     };
@@ -446,6 +472,41 @@ export default class RI_AddAutomationModal extends LightningElement {
             return row;
         });
         
+    }
+
+    // Collapse DateTime range conditions back to simple equality for editing
+    collapseDateTimeRangesToEquality(whereClause) {
+        // Pattern 1: Exact date ranges - FieldName >= YYYY-MM-DDTHH:MM:SSZ AND FieldName < YYYY-MM-DDTHH:MM:SSZ
+        const exactRangePattern = /(\w+)\s*>=\s*(\d{4}-\d{2}-\d{2})T00:00:00Z\s+AND\s+\1\s*<\s*(\d{4}-\d{2}-\d{2})T00:00:00Z/g;
+        
+        whereClause = whereClause.replace(exactRangePattern, (match, fieldName, startDate, endDate) => {
+            // Verify it's a valid day range (end date should be start date + 1 day)
+            const start = new Date(startDate + 'T00:00:00Z');
+            const end = new Date(endDate + 'T00:00:00Z');
+            const dayDiff = (end - start) / (1000 * 60 * 60 * 24);
+            
+            if (dayDiff === 1) {
+                // Valid day range - collapse to simple equality
+                return `${fieldName} = ${startDate}`;
+            } else {
+                // Not a standard day range, keep as-is
+                return match;
+            }
+        });
+
+        // Pattern 2: Date literal ranges - FieldName >= TODAY_START AND FieldName < TODAY_END
+        const literalRangePattern = /(\w+)\s*>=\s*(TODAY(?:_PLUS_\d+|_MINUS_\d+)?)_START\s+AND\s+\1\s*<\s*\2_END/g;
+        
+        whereClause = whereClause.replace(literalRangePattern, (match, fieldName, literal) => {
+            // Collapse literal range to simple equality
+            return `${fieldName} = ${literal}`;
+        });
+
+        // Pattern 3: Already processed literal ranges with actual dates
+        // FieldName >= YYYY-MM-DDTHH:MM:SSZ AND FieldName < YYYY-MM-DDTHH:MM:SSZ (from TODAY literals)
+        // This is already handled by Pattern 1
+        
+        return whereClause;
     }
 
     // Parse whereClause into condition rows for the condition builder
@@ -460,6 +521,8 @@ export default class RI_AddAutomationModal extends LightningElement {
                 return;
             }
 
+            // Collapse DateTime ranges back to simple equality for editing
+            whereClause = this.collapseDateTimeRangesToEquality(whereClause);
         
         // Enhanced parsing for common patterns
         const conditions = [];
@@ -553,12 +616,40 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
             
-            // Pattern 2: field__c = 'value'
+            // Pattern 2: field LIKE 'value' or NOT field LIKE 'value' (with optional parentheses)
             if (!match) {
-                match = part.match(/(\w+__c)\s*([=<>!]+)\s*['"]?([^'"]*)['"]?/);
+                // Match LIKE patterns: field LIKE '%value%' or (NOT field LIKE '%value%')
+                // SOQL syntax is: (NOT FieldName LIKE 'Pattern%') when used with AND/OR
+                // Handle both with and without parentheses
+                let likeMatch = part.match(/\(?\s*(NOT\s+)?(\w+)\s+LIKE\s+['"]([^'"]*)['"]\s*\)?/i);
+                if (likeMatch) {
+                    field = likeMatch[2];
+                    operator = likeMatch[1] ? 'NOT LIKE' : 'LIKE';
+                    value = likeMatch[3];
+                    match = true;
+                    dataType = 'String';
+                    inputType = 'text';
+                }
+            }
+            
+            // Pattern 3: field = value (handles both custom __c fields and standard fields like CreatedDate)
+            if (!match) {
+                // First try: Match with quotes: field = 'value'
+                // Updated regex to properly match multi-character operators (>=, <=, !=) before single-char operators
+                match = part.match(/(\w+)\s*(>=|<=|!=|=|>|<)\s*['"]([^'"]*)['"]/);
                 if (match) {
                     [, field, operator, value] = match;
-                    
+                } else {
+                    // Second try: Match without quotes for dates/literals
+                    // Handles: CreatedDate = 2025-11-04, CreatedDate = TODAY, CreatedDate = TODAY_PLUS_5
+                    // Match any non-whitespace value after the operator
+                    match = part.match(/(\w+)\s*(>=|<=|!=|=|>|<)\s*(\S+)/);
+                    if (match) {
+                        [, field, operator, value] = match;
+                    }
+                }
+                
+                if (match) {
                     // Determine data type based on field name or value
                     if (field.toLowerCase().includes('date') || field.toLowerCase().includes('time')) {
                         dataType = 'Date';
@@ -575,9 +666,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
             
-            // Pattern 2: field__c != null
+            // Pattern 4: field != null (handles both custom and standard fields)
             if (!match) {
-                match = part.match(/(\w+__c)\s*!=\s*null/);
+                match = part.match(/(\w+)\s*!=\s*null/);
                 if (match) {
                     [, field] = match;
                     operator = '!=';
@@ -585,13 +676,27 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
             
-            // Pattern 3: field__c = null
+            // Pattern 5: field = null (handles both custom and standard fields)
             if (!match) {
-                match = part.match(/(\w+__c)\s*=\s*null/);
+                match = part.match(/(\w+)\s*=\s*null/);
                 if (match) {
                     [, field] = match;
                     operator = '=';
                     value = 'null';
+                }
+            }
+            
+            // Pattern 6: DateTime field with range (already collapsed, but handle just in case)
+            // CreatedDate >= 2025-11-04T00:00:00Z AND CreatedDate < 2025-11-05T00:00:00Z
+            if (!match) {
+                match = part.match(/(\w+)\s*>=\s*(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}Z/);
+                if (match) {
+                    [, field, dateValue] = match;
+                    operator = '=';
+                    value = dateValue; // Extract just the date part
+                    dataType = 'DateTime';
+                    inputType = 'date';
+                    isDate = true;
                 }
             }
             
@@ -670,19 +775,51 @@ export default class RI_AddAutomationModal extends LightningElement {
                     }
                 }
                 
+                // Properly detect Date/DateTime fields from metadata
+                const actualDataType = fieldMeta ? fieldMeta.dataType : dataType;
+                const actualIsDate = actualDataType === 'Date' || actualDataType === 'DateTime';
+                
+                // Check if the value is a date literal and extract dynamic days
+                let dynamicDays = '';
+                let showDynamicDays = false;
+                let actualValue = value;
+                let isLiteral = false;
+                
+                if (actualIsDate && value) {
+                    // Check if it's a TODAY_PLUS_N or TODAY_MINUS_N format
+                    const plusMatch = value.match(/^TODAY_PLUS_(\d+)$/);
+                    const minusMatch = value.match(/^TODAY_MINUS_(\d+)$/);
+                    
+                    if (plusMatch) {
+                        dynamicDays = plusMatch[1];
+                        actualValue = 'TODAY';
+                        showDynamicDays = true;
+                        isLiteral = true;
+                    } else if (minusMatch) {
+                        dynamicDays = '-' + minusMatch[1];
+                        actualValue = 'TODAY';
+                        showDynamicDays = true;
+                        isLiteral = true;
+                    } else if (value === 'TODAY' || this.isDateLiteral(value)) {
+                        actualValue = value;
+                        showDynamicDays = value === 'TODAY'; // Only show dynamic days for TODAY
+                        isLiteral = true;
+                    }
+                }
+                
                 const conditionRow = {
                     id: Date.now() + index,
                     field: field,
-                    dataType: fieldMeta ? fieldMeta.dataType : dataType,
+                    dataType: actualDataType,
                     inputType: fieldMeta ? fieldMeta.inputType : inputType,
                     operator: operator,
-                    value: value,
-                    isBoolean: isBoolean,
+                    value: actualValue,
+                    isBoolean: fieldMeta ? (fieldMeta.dataType === 'Boolean') : isBoolean,
                     isPicklist: isPicklist,
                     picklistValues: picklistValues,
-                    isDate: isDate,
-                    dynamicDays: '',
-                    showDynamicDays: false,
+                    isDate: actualIsDate,
+                    dynamicDays: dynamicDays,
+                    showDynamicDays: showDynamicDays,
                     isMultiSelect: isMultiSelect,
                     isUserField: isUserField,
                     isLookup: isLookup,
@@ -692,7 +829,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                     selectedPicklistValueIds: selectedPicklistValueIds,
                     selectedPicklistValues: selectedPicklistValues,
                     selectedPicklistValue: '',
-                    operatorOptions: this.getOperatorOptionsForField(fieldMeta ? fieldMeta.dataType : dataType, isMultiSelect),
+                    operatorOptions: this.getOperatorOptionsForField(actualDataType, isMultiSelect),
                     logicalOperator: index === 0 ? 'AND' : 'AND'
                 };
                 
@@ -938,12 +1075,15 @@ export default class RI_AddAutomationModal extends LightningElement {
             return [];
         }
         
-        return [
-            ...this.emailTemplates.map(template => ({
-                label: template.label,
-                value: template.value
-            }))
-        ];
+        // Use filtered templates if available
+        const templatesToUse = this.filteredEmailTemplates.length > 0 
+            ? this.filteredEmailTemplates 
+            : this.emailTemplates;
+        
+        return templatesToUse.map(template => ({
+            label: template.label,
+            value: template.value
+        }));
     }
 
     get smsTemplateOptions() {
@@ -1043,17 +1183,26 @@ export default class RI_AddAutomationModal extends LightningElement {
         return this.fieldErrors.smsTemplate;
     }
 
+    get smsRecipientTypeError() {
+        return this.fieldErrors.smsRecipientType;
+    }
+
     get taskSubjectError() {
         return this.fieldErrors.taskSubject;
     }
 
     // Event handlers for form fields
-    handleTargetObjectChange(event) {
+    async handleTargetObjectChange(event) {
         this.targetObject = event.detail.value;
         this.computeAutomationName();
         
         // Reload field options for the new target object
         this.loadPolicyFields(this.targetObject);
+        
+        // Refilter and revalidate templates when target object changes
+        await this.filterEmailTemplatesByMergeFields();
+        await this.validateEmailTemplateSelection();
+        await this.validateSMSTemplateSelection();
         
         // Clear conditions when target object changes
         this.conditionRows = [
@@ -1127,7 +1276,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     handleIsActiveChange(event) {
-        this.isActive = event.target.checked;
+        this.isActive = event.detail.value;
     }
 
     handleDescriptionChange(event) {
@@ -1376,12 +1525,15 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     // Event handlers for email configuration
-    handleEmailTemplateChange(event) {
+    async handleEmailTemplateChange(event) {
         this.emailTemplateId = event.detail.value;
         // Clear error when field is changed
         if (this.fieldErrors.emailTemplate) {
             this.fieldErrors.emailTemplate = '';
         }
+        
+        // Validate template against recipient type and target object
+        await this.validateEmailTemplateSelection();
     }
 
     async handlePreviewTemplate(event) {
@@ -1454,12 +1606,43 @@ export default class RI_AddAutomationModal extends LightningElement {
         }, 300);
     }
 
-    handleEmailSenderTypeChange(event) {
+    async handleEmailSenderTypeChange(event) {
         this.emailSenderType = event.detail.value;
+        
+        // Refresh preview if it's currently showing
+        if (this.showTemplatePreviewModal && this.previewType === 'email' && this.emailTemplateId) {
+            try {
+                this.selectedTemplatePreview = await getEmailTemplatePreview({ 
+                    templateId: this.emailTemplateId,
+                    recordId: this.recordId,
+                    recipientType: this.emailRecipientType || 'Primary Contact',
+                    senderType: this.emailSenderType || 'DoNotReply'
+                });
+            } catch (error) {
+                console.error('Error refreshing preview after sender change:', error);
+            }
+        }
     }
 
-    handleEmailRecipientTypeChange(event) {
+    async handleEmailRecipientTypeChange(event) {
         this.emailRecipientType = event.detail.value;
+        // Refilter templates and revalidate when recipient type changes
+        await this.filterEmailTemplatesByMergeFields();
+        await this.validateEmailTemplateSelection();
+        
+        // Refresh preview if it's currently showing
+        if (this.showTemplatePreviewModal && this.previewType === 'email' && this.emailTemplateId) {
+            try {
+                this.selectedTemplatePreview = await getEmailTemplatePreview({ 
+                    templateId: this.emailTemplateId,
+                    recordId: this.recordId,
+                    recipientType: this.emailRecipientType || 'Primary Contact',
+                    senderType: this.emailSenderType || 'DoNotReply'
+                });
+            } catch (error) {
+                console.error('Error refreshing preview after recipient change:', error);
+            }
+        }
     }
 
     handleEmailContactFieldChange(event) {
@@ -1494,16 +1677,25 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     // Event handlers for SMS configuration
-    handleSMSTemplateChange(event) {
+    async handleSMSTemplateChange(event) {
         this.smsTemplate = event.detail.value;
         // Clear error when field is changed
         if (this.fieldErrors.smsTemplate) {
             this.fieldErrors.smsTemplate = '';
         }
+        
+        // Validate template against recipient type and target object
+        await this.validateSMSTemplateSelection();
     }
 
-    handleSMSRecipientTypeChange(event) {
+    async handleSMSRecipientTypeChange(event) {
         this.smsRecipientType = event.detail.value;
+        // Clear error when user makes a selection
+        if (this.fieldErrors.smsRecipientType) {
+            this.fieldErrors.smsRecipientType = '';
+        }
+        // Revalidate template when recipient type changes
+        await this.validateSMSTemplateSelection();
     }
 
     handleSMSCustomMessageChange(event) {
@@ -1960,6 +2152,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             communicationTypes: '',
             emailTemplate: '',
             smsTemplate: '',
+            smsRecipientType: '',
             taskSubject: ''
         };
 
@@ -1989,7 +2182,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                     this.fieldErrors.executionTime = 'Please enter a valid date and time';
                     errorMessages.push('• Please enter a valid date and time');
                     hasErrors = true;
-                } else {
+                } 
+                /* Commented out because we don't want to validate the execution time
+                /*else {
                     const minimumBuffer = 5 * 60 * 1000; // 5 minutes in milliseconds
                     
                     if (selectedDateTime <= currentDateTime) {
@@ -2002,6 +2197,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                         hasErrors = true;
                     }
                 }
+                    */
             } catch (error) {
                 console.error('Error validating execution time:', error);
                 this.fieldErrors.executionTime = 'Please enter a valid date and time';
@@ -2025,6 +2221,12 @@ export default class RI_AddAutomationModal extends LightningElement {
         if (this.enableSMS && !this.smsTemplate) {
             this.fieldErrors.smsTemplate = 'SMS Template is required when SMS is enabled.';
             errorMessages.push('• SMS Template is required when SMS is enabled');
+            hasErrors = true;
+        }
+
+        if (this.enableSMS && !this.smsRecipientType) {
+            this.fieldErrors.smsRecipientType = 'Recipient Type is required when SMS is enabled.';
+            errorMessages.push('• Recipient Type is required when SMS is enabled');
             hasErrors = true;
         }
 
@@ -2062,9 +2264,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                 return; // Exit after handling first section
             }
 
-            // Check Communication Types Section (communicationTypes, emailTemplate, smsTemplate, taskSubject)
+            // Check Communication Types Section (communicationTypes, emailTemplate, smsTemplate, smsRecipientType, taskSubject)
             if (this.fieldErrors.communicationTypes || this.fieldErrors.emailTemplate || 
-                this.fieldErrors.smsTemplate || this.fieldErrors.taskSubject) {
+                this.fieldErrors.smsTemplate || this.fieldErrors.smsRecipientType || this.fieldErrors.taskSubject) {
                 firstErrorSection = this.template.querySelector('c-ri-_-communication-types-section');
                 if (firstErrorSection && firstErrorSection.expandAndScroll) {
                     firstErrorSection.expandAndScroll();
@@ -2256,7 +2458,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             message += `${index + 1}. ${duplicate.name} (${duplicate.lifecycleStage})\n`;
             message += `   Status: ${duplicate.isActive ? 'Active' : 'Inactive'}\n`;
             message += `   Communication Types: ${this.getCommunicationTypesText(duplicate)}\n`;
-            message += `   Created: ${new Date(duplicate.createdDate).toLocaleDateString()}\n\n`;
+            message += `   Created: ${new Date(duplicate.createdDate).toLocaleDateString('en-US', { timeZone: 'America/New_York' })} EST\n\n`;
         });
         
         message += 'Do you want to proceed with creating this automation anyway?';
@@ -2445,6 +2647,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                 this.emailTemplates = await getEmailTemplatesByLifecycle({ lifecycleStage: this.lifecycleStage });
                 console.log('%c✓ Loaded filtered templates:', 'color: green; font-weight: bold', this.emailTemplates.length);
                 console.log('Template names:', this.emailTemplates.map(t => t.label).join(', '));
+                
+                // Apply merge field filtering
+                await this.filterEmailTemplatesByMergeFields();
             }
         } catch (error) {
             console.error('%c✗ Error loading email templates:', 'color: red; font-weight: bold', error);
@@ -2786,7 +2991,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 copy[idx].picklistValues = fieldMeta.picklistValues || [];
                 copy[idx].isBoolean = fieldMeta.dataType === 'Boolean';
                 copy[idx].isPicklist = fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type' || fieldMeta.isRecordType;
-                copy[idx].isDate = fieldMeta.dataType === 'Date';
+                copy[idx].isDate = fieldMeta.dataType === 'Date' || fieldMeta.dataType === 'DateTime';
                 copy[idx].isUserField = fieldMeta.isUserField || false;
                 copy[idx].isLookup = fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference';
                 copy[idx].lookupObject = fieldMeta.referenceTo || fieldMeta.lookupObject;
@@ -3343,7 +3548,8 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Get operator options based on field type
     getOperatorOptionsForField(fieldType, isMultiSelect) {
         // For lookup fields, always include = and != regardless of multi-select
-        if (fieldType === 'Lookup' || fieldType === 'Reference') {
+        if (fieldType === 'Lookup' || fieldType === 'Reference' || 
+            fieldType === 'LOOKUP' || fieldType === 'REFERENCE') {
             return [
                 { label: '=', value: '=' },
                 { label: '!=', value: '!=' },
@@ -3361,12 +3567,15 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         switch (fieldType) {
             case 'Boolean':
+            case 'BOOLEAN':
                 return [
                     { label: '=', value: '=' },
                     { label: '!=', value: '!=' }
                 ];
             case 'Date':
+            case 'DATE':
             case 'DateTime':
+            case 'DATETIME':
                 return [
                     { label: '=', value: '=' },
                     { label: '!=', value: '!=' },
@@ -3376,9 +3585,15 @@ export default class RI_AddAutomationModal extends LightningElement {
                     { label: '<=', value: '<=' }
                 ];
             case 'Number':
+            case 'NUMBER':
             case 'Currency':
+            case 'CURRENCY':
             case 'Double':
+            case 'DOUBLE':
             case 'Integer':
+            case 'INTEGER':
+            case 'Percent':
+            case 'PERCENT':
                 return [
                     { label: '=', value: '=' },
                     { label: '!=', value: '!=' },
@@ -3388,8 +3603,11 @@ export default class RI_AddAutomationModal extends LightningElement {
                     { label: '<=', value: '<=' }
                 ];
             case 'Lookup':
+            case 'LOOKUP':
             case 'Reference':
+            case 'REFERENCE':
             case 'Picklist':
+            case 'PICKLIST':
             case 'Record Type':
                 return [
                     { label: '=', value: '=' },
@@ -3409,41 +3627,41 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     get dateLiteralOptions() {
         return [
-            { label: 'Today', value: 'TODAY' },
-            { label: 'Yesterday', value: 'YESTERDAY' },
-            { label: 'Tomorrow', value: 'TOMORROW' },
-            { label: 'Last Week', value: 'LAST_WEEK' },
-            { label: 'This Week', value: 'THIS_WEEK' },
-            { label: 'Next Week', value: 'NEXT_WEEK' },
-            { label: 'Last Month', value: 'LAST_MONTH' },
-            { label: 'This Month', value: 'THIS_MONTH' },
-            { label: 'Next Month', value: 'NEXT_MONTH' },
-            { label: 'Last 90 Days', value: 'LAST_90_DAYS' },
-            { label: 'Next 90 Days', value: 'NEXT_90_DAYS' },
-            { label: 'Last 7 Days', value: 'N_DAYS_AGO:7' },
-            { label: 'Last 30 Days', value: 'N_DAYS_AGO:30' },
-            { label: 'Last 60 Days', value: 'N_DAYS_AGO:60' },
-            { label: 'Last 1 Week', value: 'N_WEEKS_AGO:1' },
-            { label: 'Last 2 Weeks', value: 'N_WEEKS_AGO:2' },
-            { label: 'Last 1 Month', value: 'N_MONTHS_AGO:1' },
-            { label: 'Last 3 Months', value: 'N_MONTHS_AGO:3' },
-            { label: 'Last 6 Months', value: 'N_MONTHS_AGO:6' },
-            { label: 'Last 1 Quarter', value: 'N_QUARTERS_AGO:1' },
-            { label: 'Last 2 Quarters', value: 'N_QUARTERS_AGO:2' },
-            { label: 'Last 1 Year', value: 'N_YEARS_AGO:1' },
-            { label: 'Last 2 Years', value: 'N_YEARS_AGO:2' },
-            { label: 'This Quarter', value: 'THIS_QUARTER' },
-            { label: 'Last Quarter', value: 'LAST_QUARTER' },
-            { label: 'Next Quarter', value: 'NEXT_QUARTER' },
-            { label: 'This Year', value: 'THIS_YEAR' },
-            { label: 'Last Year', value: 'LAST_YEAR' },
-            { label: 'Next Year', value: 'NEXT_YEAR' },
-            { label: 'This Fiscal Quarter', value: 'THIS_FISCAL_QUARTER' },
-            { label: 'Last Fiscal Quarter', value: 'LAST_FISCAL_QUARTER' },
-            { label: 'Next Fiscal Quarter', value: 'NEXT_FISCAL_QUARTER' },
-            { label: 'This Fiscal Year', value: 'THIS_FISCAL_YEAR' },
-            { label: 'Last Fiscal Year', value: 'LAST_FISCAL_YEAR' },
-            { label: 'Next Fiscal Year', value: 'NEXT_FISCAL_YEAR' }
+            { label: 'Today', value: 'TODAY' }
+            // { label: 'Yesterday', value: 'YESTERDAY' },
+            // { label: 'Tomorrow', value: 'TOMORROW' },
+            // { label: 'Last Week', value: 'LAST_WEEK' },
+            // { label: 'This Week', value: 'THIS_WEEK' },
+            // { label: 'Next Week', value: 'NEXT_WEEK' },
+            // { label: 'Last Month', value: 'LAST_MONTH' },
+            // { label: 'This Month', value: 'THIS_MONTH' },
+            // { label: 'Next Month', value: 'NEXT_MONTH' },
+            // { label: 'Last 90 Days', value: 'LAST_90_DAYS' },
+            // { label: 'Next 90 Days', value: 'NEXT_90_DAYS' },
+            // { label: 'Last 7 Days', value: 'N_DAYS_AGO:7' },
+            // { label: 'Last 30 Days', value: 'N_DAYS_AGO:30' },
+            // { label: 'Last 60 Days', value: 'N_DAYS_AGO:60' },
+            // { label: 'Last 1 Week', value: 'N_WEEKS_AGO:1' },
+            // { label: 'Last 2 Weeks', value: 'N_WEEKS_AGO:2' },
+            // { label: 'Last 1 Month', value: 'N_MONTHS_AGO:1' },
+            // { label: 'Last 3 Months', value: 'N_MONTHS_AGO:3' },
+            // { label: 'Last 6 Months', value: 'N_MONTHS_AGO:6' },
+            // { label: 'Last 1 Quarter', value: 'N_QUARTERS_AGO:1' },
+            // { label: 'Last 2 Quarters', value: 'N_QUARTERS_AGO:2' },
+            // { label: 'Last 1 Year', value: 'N_YEARS_AGO:1' },
+            // { label: 'Last 2 Years', value: 'N_YEARS_AGO:2' },
+            // { label: 'This Quarter', value: 'THIS_QUARTER' },
+            // { label: 'Last Quarter', value: 'LAST_QUARTER' },
+            // { label: 'Next Quarter', value: 'NEXT_QUARTER' },
+            // { label: 'This Year', value: 'THIS_YEAR' },
+            // { label: 'Last Year', value: 'LAST_YEAR' },
+            // { label: 'Next Year', value: 'NEXT_YEAR' },
+            // { label: 'This Fiscal Quarter', value: 'THIS_FISCAL_QUARTER' },
+            // { label: 'Last Fiscal Quarter', value: 'LAST_FISCAL_QUARTER' },
+            // { label: 'Next Fiscal Quarter', value: 'NEXT_FISCAL_QUARTER' },
+            // { label: 'This Fiscal Year', value: 'THIS_FISCAL_YEAR' },
+            // { label: 'Last Fiscal Year', value: 'LAST_FISCAL_YEAR' },
+            // { label: 'Next Fiscal Year', value: 'NEXT_FISCAL_YEAR' }
         ];
     }
 
@@ -3617,25 +3835,83 @@ export default class RI_AddAutomationModal extends LightningElement {
                     valForSoql = `'${valForSoql}'`;
                 }
             } else if (typeLabel === 'DateTime') {
-                // Handle DateTime values - could be static or dynamic
-                if (valForSoql && this.isDateLiteral(valForSoql)) {
-                    // Dynamic date literal - keep as-is, do NOT quote
-                    // Apex will process it before SOQL execution
+                // Handle DateTime values - SOQL DateTime fields are NEVER quoted
+                
+                // First check if we need to reconstruct TODAY_PLUS_N or TODAY_MINUS_N from dynamicDays
+                if (row.value === 'TODAY' && row.dynamicDays) {
+                    const days = parseInt(row.dynamicDays, 10);
+                    if (!isNaN(days) && days !== 0) {
+                        if (days > 0) {
+                            valForSoql = `TODAY_PLUS_${days}`;
+                        } else {
+                            valForSoql = `TODAY_MINUS_${Math.abs(days)}`;
+                        }
+                    } else {
+                        valForSoql = 'TODAY';
+                    }
+                } else if (valForSoql && this.isDateLiteral(valForSoql)) {
+                    // Date literal (TODAY, TODAY_PLUS_5, etc.) - keep as-is, Apex will handle
+                    valForSoql = valForSoql;
+                } else if (valForSoql && /^\d{4}-\d{2}-\d{2}$/.test(valForSoql)) {
+                    // Exact date selected for DateTime field
+                    if (op === '=') {
+                        // Convert to day range (start of day to start of next day)
+                        const startOfDay = `${valForSoql}T00:00:00Z`;
+                        const date = new Date(valForSoql + 'T00:00:00Z');
+                        date.setUTCDate(date.getUTCDate() + 1);
+                        const nextDay = date.toISOString().split('T')[0];
+                        const startOfNextDay = `${nextDay}T00:00:00Z`;
+                        
+                        // Create range condition
+                        const rangeCondition = `${row.field} >= ${startOfDay} AND ${row.field} < ${startOfNextDay}`;
+                        parts.push(rangeCondition);
+                        
+                        // Add logical operator if needed
+                        if (i < this.conditionRows.length - 1 && row.logicalOperator) {
+                            const nextRow = this.conditionRows[i + 1];
+                            if (nextRow.field && nextRow.operator) {
+                                parts.push(row.logicalOperator);
+                            }
+                        }
+                        continue; // Skip normal push
+                    } else {
+                        // For other operators (>, <, >=, <=), use start of day
+                        valForSoql = `${valForSoql}T00:00:00Z`;
+                    }
                 } else if (valForSoql && /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(valForSoql)) {
-                    // Static datetime - append seconds and Z, then quote
-                    valForSoql = `'${valForSoql}:00Z'`;
+                    // Exact datetime with time - format properly
+                    if (!valForSoql.includes(':00:')) {
+                        valForSoql = `${valForSoql}:00`;
+                    }
+                    if (!valForSoql.endsWith('Z')) {
+                        valForSoql = `${valForSoql}Z`;
+                    }
+                    valForSoql = valForSoql;
                 } else if (valForSoql) {
-                    // Other datetime format - quote it
-                    valForSoql = `'${valForSoql}'`;
+                    // Other format
+                    valForSoql = valForSoql;
                 }
             } else if (typeLabel === 'Date') {
-                // Handle date values - could be YYYY-MM-DD or dynamic expressions
-                if (valForSoql && /\d{4}-\d{2}-\d{2}/.test(valForSoql)) {
-                    // Static date - keep unquoted (no need to reassign)
+                // Handle Date values - same as DateTime for dynamic days
+                
+                // Check if we need to reconstruct TODAY_PLUS_N or TODAY_MINUS_N from dynamicDays
+                if (row.value === 'TODAY' && row.dynamicDays) {
+                    const days = parseInt(row.dynamicDays, 10);
+                    if (!isNaN(days) && days !== 0) {
+                        if (days > 0) {
+                            valForSoql = `TODAY_PLUS_${days}`;
+                        } else {
+                            valForSoql = `TODAY_MINUS_${Math.abs(days)}`;
+                        }
+                    } else {
+                        valForSoql = 'TODAY';
+                    }
                 } else if (valForSoql && this.isDateLiteral(valForSoql)) {
-                    // Keep dynamic expressions as-is for runtime calculation
-                    // The Apex controller will handle the dynamic date calculation when the automation runs
-                    // No need to reassign valForSoql to itself
+                    // Date literal - keep as-is
+                    valForSoql = valForSoql;
+                } else {
+                    // Regular date value
+                    valForSoql = valForSoql;
                 }
             } else if (needsQuotes) {
                 valForSoql = `'${valForSoql}'`;
@@ -3647,7 +3923,19 @@ export default class RI_AddAutomationModal extends LightningElement {
             }
             // Number fields don't need quotes
 
-            parts.push(`${row.field} ${op} ${valForSoql}`);
+            console.log(`Row ${i} - Final valForSoql: ${valForSoql}`);
+            console.log(`Row ${i} - Building part: ${row.field} ${op} ${valForSoql}`);
+
+            // Build the condition part
+            let conditionPart;
+            if (op === 'NOT LIKE') {
+                // Special handling for NOT LIKE - must wrap in parentheses for SOQL
+                conditionPart = `(NOT ${row.field} LIKE ${valForSoql})`;
+            } else {
+                conditionPart = `${row.field} ${op} ${valForSoql}`;
+            }
+            
+            parts.push(conditionPart);
             
             // Add logical operator if there's a next row and current row has a logical operator
             if (i < this.conditionRows.length - 1 && row.logicalOperator) {
@@ -3657,7 +3945,13 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
         }
+        
+        // Join all parts with spaces
         this.whereClause = parts.join(' ');
+        
+        console.log('=== syncConditionFromRows END ===');
+        console.log('Built whereClause:', this.whereClause);
+        console.log('=== END ===');
     }
 
     // Lifecycle methods
@@ -3779,6 +4073,89 @@ export default class RI_AddAutomationModal extends LightningElement {
         const day = String(futureDate.getDate()).padStart(2, '0');
         
         return `${year}-${month}-${day}`;
+    }
+
+    // Template validation methods
+    async validateEmailTemplateSelection() {
+        try {
+            if (!this.emailTemplateId || !this.targetObject) {
+                this.emailTemplateWarning = '';
+                return;
+            }
+
+            const warning = await validateEmailTemplate({
+                templateId: this.emailTemplateId,
+                recipientType: this.emailRecipientType || 'Primary Contact',
+                targetObject: this.targetObject
+            });
+
+            this.emailTemplateWarning = warning || '';
+        } catch (error) {
+            console.error('Error validating email template:', error);
+            this.emailTemplateWarning = '';
+        }
+    }
+
+    async validateSMSTemplateSelection() {
+        try {
+            if (!this.smsTemplate || !this.targetObject) {
+                this.smsTemplateWarning = '';
+                return;
+            }
+
+            const warning = await validateSMSTemplate({
+                templateId: this.smsTemplate,
+                recipientType: this.smsRecipientType || 'Contact Mobile',
+                targetObject: this.targetObject
+            });
+
+            this.smsTemplateWarning = warning || '';
+        } catch (error) {
+            console.error('Error validating SMS template:', error);
+            this.smsTemplateWarning = '';
+        }
+    }
+
+    // Filter email templates based on merge field compatibility
+    async filterEmailTemplatesByMergeFields() {
+        try {
+            if (!this.targetObject || !this.emailRecipientType || this.emailTemplates.length === 0) {
+                // No filtering criteria, show all templates
+                this.filteredEmailTemplates = [...this.emailTemplates];
+                return;
+            }
+
+            console.log('Filtering email templates - Recipient:', this.emailRecipientType, 'Target:', this.targetObject);
+
+            // Convert template list to the format expected by Apex
+            const templateList = this.emailTemplates.map(template => ({
+                label: template.label,
+                value: template.value
+            }));
+
+            // Call Apex method to filter templates
+            const filtered = await filterCompatibleEmailTemplates({
+                templates: templateList,
+                recipientType: this.emailRecipientType,
+                targetObject: this.targetObject
+            });
+
+            this.filteredEmailTemplates = this.emailTemplates.filter(template => 
+                filtered.some(f => f.value === template.value)
+            );
+
+            console.log('Filtered templates:', this.filteredEmailTemplates.length, 'of', this.emailTemplates.length);
+
+            // If current selected template is filtered out, clear it and show warning
+            if (this.emailTemplateId && !this.filteredEmailTemplates.some(t => t.value === this.emailTemplateId)) {
+                this.emailTemplateWarning = '⚠️ The currently selected template is incompatible with the current recipient type or target object. Please select a compatible template.';
+                this.emailTemplateId = '';
+            }
+        } catch (error) {
+            console.error('Error filtering email templates:', error);
+            // On error, show all templates
+            this.filteredEmailTemplates = [...this.emailTemplates];
+        }
     }
 
 }

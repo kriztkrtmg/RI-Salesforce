@@ -45,40 +45,10 @@ public with sharing class RI_CommunicationAutomationUtils {
                 return null;
             }
 
-            return convertToUtc(dateTimeString);
+            return RI_CommunicationAutomationDateUtils.convertToUtc(dateTimeString);
         } catch (Exception e) {
             return null;
         }
-    }
-
-    /**
-     * @description Converts a datetime string to UTC
-     * @param dateTimeString The datetime string in format "yyyy-MM-ddTHH:mm"
-     * @return DateTime The converted DateTime object
-     */
-    private static DateTime convertToUtc(String dateTimeString) {
-        TimeZone userTz = UserInfo.getTimeZone();
-
-        // Parse the datetime string to extract date and time components
-        String[] dateTimeParts = dateTimeString.split('T');
-        String[] dateComponents = dateTimeParts[0].split('-');
-        String[] timeComponents = dateTimeParts[1].split(':');
-
-        Integer year = Integer.valueOf(dateComponents[0]);
-        Integer month = Integer.valueOf(dateComponents[1]);
-        Integer day = Integer.valueOf(dateComponents[2]);
-        Integer hour = Integer.valueOf(timeComponents[0]);
-        Integer minute = Integer.valueOf(timeComponents[1]);
-
-        // Create DateTime in user's timezone using newInstance
-        DateTime localDateTime = DateTime.newInstance(year, month, day, hour, minute, 0);
-
-        // Get the offset in milliseconds and convert to seconds
-        Integer offsetInSeconds = userTz.getOffset(localDateTime) / 1000;
-
-        // Convert local time to UTC by adding the offset
-        // When we have local time and want UTC, we add the offset
-        return localDateTime.addSeconds(offsetInSeconds);
     }
 
     /**
@@ -91,124 +61,20 @@ public with sharing class RI_CommunicationAutomationUtils {
             return whereClause;
         }
 
+        // Expand DateTime equality conditions to day ranges
+        whereClause = RI_CommunicationAutomationDateUtils.expandDateTimeEqualityToRanges(whereClause);
+
         // Replace TODAY_PLUS_N with actual date calculations (new format)
         if (whereClause.contains('TODAY_PLUS_')) {
-            whereClause = processTodayPlusFormat(whereClause);
+            whereClause = RI_CommunicationAutomationDateUtils.processTodayPlusFormat(whereClause);
         }
 
         // Replace TODAY_MINUS_N with actual date calculations (new format for negative days)
         if (whereClause.contains('TODAY_MINUS_')) {
-            whereClause = processTodayMinusUnderscoreFormat(whereClause);
+            whereClause = RI_CommunicationAutomationDateUtils.processTodayMinusUnderscoreFormat(whereClause);
         }
 
         return whereClause;
-    }
-
-    /**
-     * @description Processes TODAY_PLUS_N format in where clauses
-     * @param whereClause The where clause to process
-     * @return String The processed where clause
-     */
-    private static String processTodayPlusFormat(String whereClause) {
-        String[] parts = whereClause.split('TODAY_PLUS_');
-        for (Integer i = 1; i < parts.size(); i++) {
-            String part = parts[i];
-            String numberStr = extractNumberFromString(part);
-
-            if (String.isNotBlank(numberStr)) {
-                Integer days = Integer.valueOf(numberStr);
-                Date calculatedDate = Date.today().addDays(days);
-
-                // Check if this is for a DateTime field by looking at the field name before TODAY_PLUS_
-                String beforeToken = i > 0 ? parts[i - 1] : '';
-                Boolean isDateTimeField =
-                    beforeToken.toLowerCase().contains('modifieddate') ||
-                    beforeToken.toLowerCase().contains('createddate') ||
-                    beforeToken.toLowerCase().contains('datetime');
-
-                String formattedDate = isDateTimeField
-                    ? formatDateTimeToISO(calculatedDate)
-                    : formatDateToISO(calculatedDate);
-
-                whereClause = whereClause.replace('TODAY_PLUS_' + numberStr, formattedDate);
-            }
-        }
-        return whereClause;
-    }
-
-    /**
-     * @description Processes TODAY_MINUS_N format in where clauses (new format with underscores)
-     * @param whereClause The where clause to process
-     * @return String The processed where clause
-     */
-    private static String processTodayMinusUnderscoreFormat(String whereClause) {
-        String[] parts = whereClause.split('TODAY_MINUS_');
-        for (Integer i = 1; i < parts.size(); i++) {
-            String part = parts[i];
-            String numberStr = extractNumberFromString(part);
-
-            if (String.isNotBlank(numberStr)) {
-                Integer days = Integer.valueOf(numberStr);
-                Date calculatedDate = Date.today().addDays(-days); // Subtract days
-
-                // Check if this is for a DateTime field by looking at the field name before TODAY_MINUS_
-                String beforeToken = i > 0 ? parts[i - 1] : '';
-                Boolean isDateTimeField =
-                    beforeToken.toLowerCase().contains('modifieddate') ||
-                    beforeToken.toLowerCase().contains('createddate') ||
-                    beforeToken.toLowerCase().contains('datetime');
-
-                String formattedDate = isDateTimeField
-                    ? formatDateTimeToISO(calculatedDate)
-                    : formatDateToISO(calculatedDate);
-
-                whereClause = whereClause.replace('TODAY_MINUS_' + numberStr, formattedDate);
-            }
-        }
-        return whereClause;
-    }
-
-    /**
-     * @description Formats a date to ISO format (yyyy-MM-dd)
-     * @param dateValue The date to format
-     * @return String The formatted date string
-     */
-    private static String formatDateToISO(Date dateValue) {
-        String year = String.valueOf(dateValue.year());
-        String month = String.valueOf(dateValue.month()).leftPad(2, '0');
-        String day = String.valueOf(dateValue.day()).leftPad(2, '0');
-        return year + '-' + month + '-' + day;
-    }
-
-    /**
-     * @description Formats a date to DateTime ISO format (yyyy-MM-ddTHH:mm:ssZ) at start of day
-     * @param dateValue The date to format
-     * @return String The formatted datetime string
-     */
-    private static String formatDateTimeToISO(Date dateValue) {
-        String year = String.valueOf(dateValue.year());
-        String month = String.valueOf(dateValue.month()).leftPad(2, '0');
-        String day = String.valueOf(dateValue.day()).leftPad(2, '0');
-        // Return as start of day in UTC (midnight)
-        return year + '-' + month + '-' + day + 'T00:00:00Z';
-    }
-
-    /**
-     * @description Extracts numeric characters from the beginning of a string (including negative numbers)
-     * @param inputString The string to extract numbers from
-     * @return String The extracted number string
-     */
-    private static String extractNumberFromString(String inputString) {
-        String numberStr = '';
-        for (Integer j = 0; j < inputString.length(); j++) {
-            String currentChar = inputString.substring(j, j + 1);
-            if (currentChar.isNumeric() || (j == 0 && currentChar == '-')) {
-                numberStr += currentChar;
-            } else {
-                break;
-            }
-        }
-        return numberStr;
     }
 
     /**

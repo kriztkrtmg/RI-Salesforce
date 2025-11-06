@@ -43,7 +43,7 @@ public with sharing class RI_CommAutomationSchedulingHelper {
                 ')'
         );
 
-        if (automation.Is_Active__c && automationData.scheduleFrequency != 'Once') {
+        if (automation.Is_Active__c) {
             try {
                 RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
             } catch (Exception e) {
@@ -51,6 +51,12 @@ public with sharing class RI_CommAutomationSchedulingHelper {
                     'SchedulingHelper.updateScheduling - Error: ' + e.getMessage() + ' | ' + e.getStackTraceString(),
                     e
                 );
+                // For "Once" automations, scheduling errors may be expected if time is in the past
+                if (automationData.scheduleFrequency == 'Once') {
+                    Logger.info(
+                        'SchedulingHelper.updateScheduling - "Once" automation scheduling failed (may be expected for past times)'
+                    );
+                }
             }
         } else if (!automation.Is_Active__c) {
             try {

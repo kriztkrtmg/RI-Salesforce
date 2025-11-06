@@ -30,8 +30,8 @@ private class RI_CommAutoEmailMsgBuilder_TEST {
         // Create custom template for custom merge testing using RI_TestUtility
         EmailTemplate customTemplate = RI_TestUtility.createEmailTemplate(
             'Test Custom Template',
-            'Custom Subject {!VRNA__Policy__c.Name}',
-            '<html>Hello {!Contact.Name}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}</html>'
+            'Custom Subject [!VRNA__Policy__c.Name]',
+            '<html>Hello [!Contact.Name], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]</html>'
         );
         customTemplate.Body = 'Custom body';
         insert customTemplate;
@@ -313,7 +313,7 @@ private class RI_CommAutoEmailMsgBuilder_TEST {
         System.assertNotEquals(null, customTemplate, 'Custom template should exist');
         System.assertEquals('custom', customTemplate.TemplateType, 'Should be custom type template');
         System.assertEquals(
-            'Custom Subject {!VRNA__Policy__c.Name}',
+            'Custom Subject [!VRNA__Policy__c.Name]',
             customTemplate.Subject,
             'Should have correct subject with merge field'
         );

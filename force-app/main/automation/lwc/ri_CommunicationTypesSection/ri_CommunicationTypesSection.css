@@ -379,3 +379,14 @@
     border-top: 1px solid #e5e5e5;
     padding-top: 1rem;
 }
+
+/* Template warning styles */
+.slds-text-color_warning {
+    white-space: pre-line;
+    line-height: 1.5;
+}
+
+.slds-text-color_error {
+    white-space: pre-line;
+    line-height: 1.5;
+}
