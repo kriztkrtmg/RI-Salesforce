@@ -6,6 +6,8 @@
   @last modified by  : Sankalpa KC
 -->
 <template>
+    <!-- Only render modal content if status is checked and modal should be shown -->
+    <template if:true={shouldShowModal}>
     <!-- HEADER -->
     <header class="slds-modal__header">
         <lightning-button-icon
@@ -19,6 +21,47 @@
     <!-- BODY -->
     <div class="slds-modal__content slds-p-around_medium">
 
+        <!-- RESUBMIT FORM (when status is "Needs Info") -->
+        <template if:true={showResubmitForm}>
+            <div class="slds-form-element">
+                <label class="slds-form-element__label slds-text-heading_small">
+                    Required Information from Underwriter
+                </label>
+                <div class="slds-form-element__control">
+                    <div class="slds-box slds-box_xx-small slds-theme_shade slds-p-around_small">
+                        <div class="required-info-content">
+                            <template if:true={requiredInformation}>
+                                <lightning-formatted-rich-text 
+                                    value={requiredInformation}
+                                    class="slds-rich-text-editor__output">
+                                </lightning-formatted-rich-text>
+                            </template>
+                            <template if:false={requiredInformation}>
+                                <p class="slds-text-color_weak">No additional information required.</p>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="slds-form-element slds-m-top_medium">
+                <label class="slds-form-element__label slds-text-heading_small">
+                    Your Response
+                    <abbr class="slds-required" title="required">*</abbr>
+                </label>
+                <div class="slds-form-element__control">
+                    <lightning-input-rich-text
+                        value={agentResponse}
+                        onchange={handleAgentResponseChange}
+                        placeholder="Please provide your response to the underwriter's request..."
+                        formats="bold italic underline strikethrough list bullet number align font size color link image table">
+                    </lightning-input-rich-text>
+                </div>
+            </div>
+        </template>
+
+        <!-- INITIAL SUBMISSION FORM (when no submission or not "Needs Info") -->
+        <template if:true={showInitialForm}>
         <!-- BASIC INFORMATION SECTION (kept mounted; hidden when not active) -->
         <div class={basicSectionClasses}>
             <lightning-accordion allow-multiple-sections-open active-section-name={activeSections}>
@@ -383,33 +426,70 @@
                 <c-ri_-schedules-accordion record-id={computedRecordId}></c-ri_-schedules-accordion>
             </div>
         </div>
+    </template>
     </div>
 
-    <!-- FOOTER -->
-    <footer class="slds-modal__footer">
-        <lightning-button
-            variant="neutral"
-            label="Cancel"
-            onclick={closeModal}
-            class="slds-m-right_small"
-            disabled={isLoading}
-        ></lightning-button>
-        <template if:true={showBackButton}>
+        <!-- FOOTER -->
+        <footer class="slds-modal__footer">
             <lightning-button
                 variant="neutral"
-                label="Previous"
-                onclick={goBack}
+                label="Cancel"
+                onclick={closeModal}
                 class="slds-m-right_small"
+                disabled={isLoading}
             ></lightning-button>
+            <template if:true={showBackButton}>
+                <lightning-button
+                    variant="neutral"
+                    label="Previous"
+                    onclick={goBack}
+                    class="slds-m-right_small"
+                ></lightning-button>
+            </template>
+            <lightning-button variant="brand" label={submitButtonLabel} onclick={submitForm} disabled={isLoading}></lightning-button>
+        </footer>
+        <template if:true={isLoading}>
+            <div class="ri-loader__overlay">
+                <div class="ri-loader__backdrop"></div>
+                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                    <div class="ri-loader__message">Loading policy data...</div>
+            </div>
         </template>
-        <lightning-button variant="brand" label={submitButtonLabel} onclick={submitForm} disabled={isLoading}></lightning-button>
-    </footer>
-    <template if:true={isLoading}>
-        <div class="ri-loader__overlay">
-            <div class="ri-loader__backdrop"></div>
-                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
-                <div class="ri-loader__message">Loading policy data...</div>
+    </template>
+    
+    <!-- Warning message when submission exists but status is not "Needs Info" -->
+    <template if:true={showWarningMessage}>
+        <div class="slds-modal__container warning-modal-container">
+            <header class="slds-modal__header slds-modal__header_compact">
+                <h2 class="slds-text-heading_small">Warning</h2>
+            </header>
+            <div class="slds-modal__content slds-p-around_small">
+                <div class="slds-text-align_center">
+                    <lightning-icon 
+                        icon-name="utility:warning" 
+                        alternative-text="Warning" 
+                        size="x-small"
+                        class="slds-m-bottom_xx-small"
+                        variant="warning">
+                    </lightning-icon>
+                    <p class="slds-text-body_small slds-m-bottom_xx-small slds-text-color_default">
+                        This policy is already submitted to underwriters.
+                    </p>
+                    <p class="slds-text-body_small slds-text-color_weak">
+                        You can only resubmit when the underwriter requests additional information.
+                    </p>
+                </div>
+            </div>
         </div>
     </template>
-
+    <template if:false={isStatusChecked}>
+        <div class="slds-modal__container">
+            <div class="slds-is-relative slds-p-around_large">
+                <lightning-spinner alternative-text="Checking submission status..." size="medium"></lightning-spinner>
+                <div class="slds-text-align_center slds-p-top_medium">
+                    <p>Checking submission status...</p>
+                </div>
+            </div>
+        </div>
+    </template>
 </template>

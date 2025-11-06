@@ -217,4 +217,74 @@ public with sharing class RI_UnderwritingSubmissionService {
             Logger.error('Failed to send notification: ' + e.getMessage());
         }
     }
+
+    /**
+     * @description Helper method to create a task with the provided parameters
+     * @param subject The task subject
+     * @param description The task description
+     * @param whatId The WhatId for the task (related record)
+     * @param ownerId The OwnerId for the task
+     * @param status The task status (defaults to 'Not Started')
+     * @param priority The task priority (defaults to 'High')
+     * @param activityDate The activity date (defaults to today)
+     * @return The created Task record or null if creation failed
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList')
+    private static Task createTask(
+        String subject,
+        String description,
+        Id whatId,
+        Id ownerId,
+        String status,
+        String priority,
+        Date activityDate
+    ) {
+        if (!Schema.SObjectType.Task.isCreateable()) {
+            Logger.error('Insufficient permissions to create Task records');
+            Logger.saveLog();
+            return null;
+        }
+
+        try {
+            Task newTask = new Task();
+            newTask.Subject = subject;
+            newTask.Description = description;
+            newTask.WhatId = whatId;
+            newTask.OwnerId = ownerId;
+            newTask.Status = status != null ? status : 'Not Started';
+            newTask.Priority = priority != null ? priority : 'High';
+            newTask.ActivityDate = activityDate != null ? activityDate : Date.today();
+
+            insert newTask;
+            Logger.debug('Task created successfully: ' + newTask.Id);
+            Logger.saveLog();
+            return newTask;
+        } catch (Exception e) {
+            Logger.error('Failed to create task: ' + e.getMessage());
+            Logger.saveLog();
+            return null;
+        }
+    }
+
+    /**
+     * @description Creates a task when submission status changes to "Needs Info"
+     * @param submission The Underwriting Submission record
+     */
+    public static void createNeedsInfoTask(Underwriting_Submission__c submission) {
+        if (submission.Submitted_By__c == null || String.isBlank(submission.Required_Information__c)) {
+            Logger.debug('Cannot create Needs Info task - Submitted_By__c or Required_Information__c is blank');
+            Logger.saveLog();
+            return;
+        }
+
+        createTask(
+            'Underwriting Submission Update - Needs Info',
+            submission.Required_Information__c,
+            submission.Policy__c,
+            submission.Submitted_By__c,
+            'Not Started',
+            'High',
+            Date.today()
+        );
+    }
 }
