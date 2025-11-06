@@ -38,7 +38,6 @@ public with sharing class RI_CommTaskAutomations {
             ];
 
             processTaskAutomationLogic(existingTasks, automationData, automationId);
-            // Note: We don't delete existing records when automation is disabled - they remain for future use
         } catch (Exception e) {
             Logger.error('Error updating task automations: ' + e.getMessage(), e);
             return;
@@ -74,6 +73,11 @@ public with sharing class RI_CommTaskAutomations {
             RI_CommAutoRelatedRecordHandler.createTaskAutomation(automationData, automationId, taskRecords);
             if (!taskRecords.isEmpty()) {
                 insert taskRecords;
+            }
+        } else if (!existingTasks.isEmpty() && !automationData.enableTask) {
+            // Delete existing task automation when disabled
+            if (Schema.sObjectType.Task_Automation__c.isDeletable()) {
+                delete existingTasks;
             }
         }
     }
