@@ -569,6 +569,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				primaryProducer: policy?.VRNA__Status__c === 'Non-Renewed' 
 					? (policy?.VRNA__Primary_Producer__r?.Name || "")
 					: (policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || ""),
+				accountManager: policy?.VRNA__Status__c === 'Non-Renewed' 
+					? (policy?.VRNA__Account_Manager__r?.Name || "")
+					: (policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Account_Manager__r?.Name || ""),
 				policySummary: policy?.VRNA__Prior_Expired_Policy__r?.Policy_Summary__c || "",
 				comparisonSummary: policy?.Comparison_Summary__c || "",
 				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false,

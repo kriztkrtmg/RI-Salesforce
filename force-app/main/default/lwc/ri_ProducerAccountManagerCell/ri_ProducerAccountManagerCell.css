@@ -1,0 +1,17 @@
+.producer-am-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    width: 100%;
+    text-align: left;
+}
+
+.producer {
+    color: #181818;
+    display: block;
+}
+
+.account-manager {
+    color: #706e6b; /* Gray for no change */
+    display: block;
+}

@@ -31,7 +31,16 @@ const DUE_TODAY_COLUMNS = [
         sortable: true,
         typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
     },
-    { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
+    {
+        label: 'Producer / AM',
+        fieldName: 'producerAM',
+        type: 'producerAndAccountManager',
+        wrapText: true,
+        typeAttributes: {
+            producer: { fieldName: 'primaryProducer' },
+            accountManager: { fieldName: 'accountManager' }
+        }
+    },
     { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
     {
         label: 'Renewal Premium',
@@ -113,7 +122,16 @@ const OVERDUE_COLUMNS = [
         sortable: true,
         typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
     },
-    { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
+    {
+        label: 'Producer / AM',
+        fieldName: 'producerAM',
+        type: 'producerAndAccountManager',
+        wrapText: true,
+        typeAttributes: {
+            producer: { fieldName: 'primaryProducer' },
+            accountManager: { fieldName: 'accountManager' }
+        }
+    },
     { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
     {
         label: 'Renewal Premium',
@@ -195,7 +213,16 @@ const FUTURE_DUE_COLUMNS = [
         sortable: true,
         typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
     },
-    { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
+    {
+        label: 'Producer / AM',
+        fieldName: 'producerAM',
+        type: 'producerAndAccountManager',
+        wrapText: true,
+        typeAttributes: {
+            producer: { fieldName: 'primaryProducer' },
+            accountManager: { fieldName: 'accountManager' }
+        }
+    },
     {
         label: 'Expiry Date',
         fieldName: 'priorExpiredPolicyExpirationDate',
