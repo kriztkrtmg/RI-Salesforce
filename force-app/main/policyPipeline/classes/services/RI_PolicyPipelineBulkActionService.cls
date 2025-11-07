@@ -63,6 +63,25 @@ public without sharing class RI_PolicyPipelineBulkActionService {
     }
 
     /**
+     * @description Updates the follow up for the given policies
+     * @param updateFollowUpData The DTO containing policy IDs and follow up details
+     */
+    public static void updateFollowUp(List<Map<String, Object>> updateFollowUpData) {
+        try {
+            List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
+            for (Map<String, Object> data : updateFollowUpData) {
+                VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(Id = Id.valueOf((String) data.get('policyId')));
+                policyToUpdate.Policy_Follow_Up_Date__c = Date.valueOf((String) data.get('newFollowUpDate'));
+                policyToUpdate.Policy_Follow_Up_Reason__c = String.valueOf(data.get('newFollowUpReason'));
+                policies.add(policyToUpdate);
+            }
+            update policies;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error updating follow up: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Sends portal link emails to insured contacts for selected policies
      * @param policyIds List of policy IDs to send portal links for
      * @return RI_BulkActionResult Detailed result of the bulk action

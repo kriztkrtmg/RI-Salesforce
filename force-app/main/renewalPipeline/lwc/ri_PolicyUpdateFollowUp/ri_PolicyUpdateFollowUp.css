@@ -1,0 +1,118 @@
+.follow-up-container {
+    max-width: 100%;
+    padding: 1.5rem;
+    font-family: 'Salesforce Sans', Arial, sans-serif;
+    position: relative;
+}
+
+.follow-up-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-top: 0.5rem;
+}
+
+.header-content {
+    flex-grow: 1;
+    gap: 0.5rem;
+}
+
+.follow-up-title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #032D60;
+    margin-bottom: 0.25rem;
+    line-height: 1.2;
+}
+
+.follow-up-description {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #848990;
+    margin: 0;
+}
+
+.follow-up-content {
+    font-size: 1.2rem;
+    color: #848990;
+    margin: 0;
+}
+/* Table Headers */
+.table-headers {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.5fr 1fr 1.5fr;
+    align-items: center;
+    justify-items: start;
+    background-color: #f1f3f4;
+    border-bottom: 2px solid #dee2e6;
+    gap: 1rem;
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.25rem;
+}
+
+.table-headers > :first-child {
+    padding-left: 0.5rem;
+}
+
+.policy-forms-container {
+    margin-bottom: 2rem;
+    background-color: #fafafa;
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    height: 25rem;
+    overflow-y: auto;
+}
+
+.policy-form-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.5fr 1fr 1.5fr;
+    gap: 1rem;
+    align-items: start;
+    min-height: 4.25rem;
+}
+
+.opportunity-label {
+    text-wrap: pretty;
+}
+
+.field-label {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.field-label.required::after {
+    content: ' *';
+    color: #e74c3c;
+}
+
+.form-row lightning-input{
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.button-container {
+    margin-top: 1rem;
+    display: flex;
+    font-size: 0.875rem;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    border-radius: 0.5rem;
+}

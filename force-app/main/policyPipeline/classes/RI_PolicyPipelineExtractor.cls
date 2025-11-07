@@ -63,6 +63,18 @@ public without sharing class RI_PolicyPipelineExtractor {
     }
 
     /**
+     * @description Updates the follow up for the given policies
+     * @param requestDto RI_UpdateFollowUpDto DTO containing all update follow up details
+     */
+    @AuraEnabled
+    public static void updateFollowUp(List<Map<String, Object>> requestDto) {
+        try {
+            RI_PolicyPipelineBulkActionService.updateFollowUp(requestDto);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error updating follow up: ' + e.getMessage());
+        }
+    }
+    /**
      * @description Retrieves total opportunity data including counts and premium values
      * @return Map<String, Object> Map containing total opportunity statistics
      */

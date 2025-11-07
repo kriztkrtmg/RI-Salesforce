@@ -209,6 +209,21 @@
                     </div>
                 </div>
             </c-sliding-modal>
+
+            <!-- Update Follow Up Modal -->
+            <c-sliding-modal
+                is-open={modals.updateFollowUp}
+                onclosemodal={handleCloseUpdateFollowUpModal}
+                size="xlarge"
+            >
+                <div class="slds-p-around_medium">
+                    <c-ri-_-policy-update-follow-up
+                        selected-policies={selectedPolicies}
+                        is-loading={loading}
+                        onupdatefollowup={handleUpdateFollowUp}
+                    ></c-ri-_-policy-update-follow-up>
+                </div>
+            </c-sliding-modal>
         </div>
     </div>
 </template>

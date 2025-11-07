@@ -8,6 +8,7 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import updateFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.updateFollowUp';
 import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
@@ -332,7 +333,8 @@ export default class RenewalPipelineTable extends LightningElement {
         renewalPrep: false,
         productOfferings: false,
         communication: false,
-        remarket: false
+        remarket: false,
+        updateFollowUp: false
     };
     @track actionRow;
     @track selectedPolicies = [];
@@ -359,32 +361,38 @@ export default class RenewalPipelineTable extends LightningElement {
                 { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Policy Review': [
                 { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
                 { label: 'Add a Proposal', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Non-Renewed': [
-                { label: 'Remarket', eventName: 'remarket' }
+                { label: 'Remarket', eventName: 'remarket' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' }
             ]
         };
     }
@@ -517,6 +525,9 @@ export default class RenewalPipelineTable extends LightningElement {
             case 'remarket':
                 this.handleOpenRemarketModal();
                 break;
+            case 'updatefollowup':
+                this.handleOpenUpdateFollowUpModal();
+                break;
         }
     }
 
@@ -557,6 +568,16 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
+        this.refreshTable();
+    }
+
+    handleOpenUpdateFollowUpModal() {
+        this.modals.updateFollowUp = true;
+        logInteraction({ actionName: 'Update Follow Up Button', apiPath: 'Renewal_Pipeline', description: 'Update Follow Up button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseUpdateFollowUpModal() {
+        this.modals.updateFollowUp = false;
         this.refreshTable();
     }
 
@@ -636,6 +657,30 @@ export default class RenewalPipelineTable extends LightningElement {
                 'Error',
                 'Error marking policy as lost: ' +
                 (error?.message || error?.body?.message || 'unknown error'),
+                'error'
+            );
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    async handleUpdateFollowUp(event) {
+        this.loading = true;
+        const updateFollowUpData = event.detail.updateFollowUpData;
+        try {
+            await updateFollowUp({
+                requestDto: updateFollowUpData,
+            });
+            this.showToast(
+                'Success',
+                'Follow up updated successfully',
+                'success'
+            );
+            this.handleCloseUpdateFollowUpModal();
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error updating follow up: ' + (error?.body?.message || error?.message || 'Unknown error'),
                 'error'
             );
         } finally {
