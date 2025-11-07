@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Communication_Automation__c</fullName>
+    <description>Master-detail relationship to Communication_Automation__c. Identifies which automation this activation record belongs to.</description>
+    <externalId>false</externalId>
+    <label>Communication Automation</label>
+    <referenceTo>Communication_Automation__c</referenceTo>
+    <relationshipLabel>User Activations</relationshipLabel>
+    <relationshipName>User_Activations</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

@@ -1,0 +1,224 @@
+/**
+ * @description Helper class for filtering automation records based on user activations
+ *              Adds additional filtering for producer/account manager/agency/branch
+ * @author Renegade Product Team
+ * @date 2025
+ */
+@SuppressWarnings('PMD.ApexCRUDViolation, PMD.ApexSOQLInjection')
+public with sharing class RI_CommAutomationUserFilterHelper {
+    /**
+     * @description Filters records based on user activations (overload for SObject list)
+     *              Used by scheduler processor
+     * @param records The SObject records to filter
+     * @param automation The automation being executed
+     * @return List of filtered SObject records
+     */
+    public static List<SObject> filterRecordsByUserActivations(
+        List<SObject> records,
+        Communication_Automation__c automation
+    ) {
+        if (records == null || records.isEmpty() || automation == null) {
+            return records;
+        }
+
+        // Extract record IDs
+        List<Id> recordIds = new List<Id>();
+        for (SObject record : records) {
+            recordIds.add(record.Id);
+        }
+
+        // Filter by user activations
+        List<Id> filteredIds = filterRecordsByUserActivations(automation.Id, recordIds, automation.Target_Object__c);
+
+        // Convert back to SObject list
+        Set<Id> filteredIdSet = new Set<Id>(filteredIds);
+        List<SObject> filteredRecords = new List<SObject>();
+        for (SObject record : records) {
+            if (filteredIdSet.contains(record.Id)) {
+                filteredRecords.add(record);
+            }
+        }
+
+        return filteredRecords;
+    }
+
+    /**
+     * @description Filters records based on user activations for the automation
+     *              Only includes records where the user has activated the automation
+     * @param automationId The automation being executed
+     * @param recordIds The records that match the automation's where clause
+     * @param targetObject The target object (Policy, Account, etc.)
+     * @return List of record IDs that should receive the automation
+     */
+    public static List<Id> filterRecordsByUserActivations(
+        String automationId,
+        List<Id> recordIds,
+        String targetObject
+    ) {
+        try {
+            // Get all active user activations for this automation
+            List<Communication_Automation_User_Activation__c> userActivations = [
+                SELECT Id, User__c, Is_Active__c, Filter_Type__c, Agency__c, Branch__c
+                FROM Communication_Automation_User_Activation__c
+                WHERE Communication_Automation__c = :automationId AND Is_Active__c = TRUE
+            ];
+
+            if (userActivations.isEmpty()) {
+                // No users have activated this automation
+                Logger.info('No user activations found for automation: ' + automationId);
+                return new List<Id>();
+            }
+
+            // Get user IDs who have activated
+            Set<Id> activatedUserIds = new Set<Id>();
+            Map<Id, Communication_Automation_User_Activation__c> userActivationMap = new Map<Id, Communication_Automation_User_Activation__c>();
+
+            for (Communication_Automation_User_Activation__c activation : userActivations) {
+                if (activation.User__c != null) {
+                    activatedUserIds.add(activation.User__c);
+                    userActivationMap.put(activation.User__c, activation);
+                }
+            }
+
+            // Filter records based on target object
+            if (targetObject == 'VRNA__Policy__c') {
+                return filterPolicyRecords(recordIds, activatedUserIds, userActivationMap);
+            } else if (targetObject == 'Account') {
+                return filterAccountRecords(recordIds, activatedUserIds, userActivationMap);
+            } else {
+                Logger.warn('Unknown target object: ' + targetObject);
+                return recordIds; // Return all if unknown object
+            }
+        } catch (Exception e) {
+            Logger.error('Error filtering records by user activations: ' + e.getMessage(), e);
+            Logger.saveLog();
+            return recordIds; // Return all records if error occurs
+        }
+    }
+
+    /**
+     * @description Filters policy records based on producer/agency/branch matching
+     * @param recordIds Policy IDs to filter
+     * @param activatedUserIds Users who have activated the automation
+     * @param userActivationMap Map of user activations with filter details
+     * @return Filtered policy IDs
+     */
+    private static List<Id> filterPolicyRecords(
+        List<Id> recordIds,
+        Set<Id> activatedUserIds,
+        Map<Id, Communication_Automation_User_Activation__c> userActivationMap
+    ) {
+        List<Id> filteredRecordIds = new List<Id>();
+
+        // Query policies with producer/agency/branch information
+        List<VRNA__Policy__c> policies = [
+            SELECT Id, VRNA__Primary_Producer__c, VRNA__Agency__c, VRNA__Branch__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :recordIds
+        ];
+
+        for (VRNA__Policy__c policy : policies) {
+            // Check if policy's producer has activated the automation
+            if (activatedUserIds.contains(policy.VRNA__Primary_Producer__c)) {
+                Communication_Automation_User_Activation__c activation = userActivationMap.get(
+                    policy.VRNA__Primary_Producer__c
+                );
+
+                // Additional filtering based on Filter_Type__c
+                if (
+                    shouldIncludeRecord(
+                        activation,
+                        policy.VRNA__Account__r.Agency__c,
+                        policy.VRNA__Account__r.Branch__c
+                    )
+                ) {
+                    filteredRecordIds.add(policy.Id);
+                }
+            }
+        }
+
+        Logger.info(
+            'Filtered ' +
+                policies.size() +
+                ' policies down to ' +
+                filteredRecordIds.size() +
+                ' based on user activations'
+        );
+        return filteredRecordIds;
+    }
+
+    /**
+     * @description Filters account records based on account manager/agency/branch matching
+     * @param recordIds Account IDs to filter
+     * @param activatedUserIds Users who have activated the automation
+     * @param userActivationMap Map of user activations with filter details
+     * @return Filtered account IDs
+     */
+    private static List<Id> filterAccountRecords(
+        List<Id> recordIds,
+        Set<Id> activatedUserIds,
+        Map<Id, Communication_Automation_User_Activation__c> userActivationMap
+    ) {
+        List<Id> filteredRecordIds = new List<Id>();
+
+        // Query accounts with account manager/agency/branch information
+        List<Account> accounts = [
+            SELECT Id, VRNA__Account_Manager__c, Agency__c, Branch__c
+            FROM Account
+            WHERE Id IN :recordIds
+        ];
+
+        for (Account account : accounts) {
+            // Check if account's account manager has activated the automation
+            if (activatedUserIds.contains(account.VRNA__Account_Manager__c)) {
+                Communication_Automation_User_Activation__c activation = userActivationMap.get(
+                    account.VRNA__Account_Manager__c
+                );
+
+                // Additional filtering based on Filter_Type__c
+                if (shouldIncludeRecord(activation, account.Agency__c, account.Branch__c)) {
+                    filteredRecordIds.add(account.Id);
+                }
+            }
+        }
+
+        Logger.info(
+            'Filtered ' +
+                accounts.size() +
+                ' accounts down to ' +
+                filteredRecordIds.size() +
+                ' based on user activations'
+        );
+        return filteredRecordIds;
+    }
+
+    /**
+     * @description Determines if a record should be included based on activation filters
+     * @param activation The user activation record
+     * @param recordAgency The record's agency
+     * @param recordBranch The record's branch
+     * @return True if record should be included
+     */
+    private static Boolean shouldIncludeRecord(
+        Communication_Automation_User_Activation__c activation,
+        String recordAgency,
+        String recordBranch
+    ) {
+        // If no specific filters set, include the record
+        if (String.isBlank(activation.Filter_Type__c)) {
+            return true;
+        }
+
+        // Filter based on Filter_Type__c
+        if (activation.Filter_Type__c == 'Agency') {
+            return activation.Agency__c == recordAgency;
+        } else if (activation.Filter_Type__c == 'Branch') {
+            return activation.Branch__c == recordBranch;
+        } else if (activation.Filter_Type__c == 'Producer' || activation.Filter_Type__c == 'Account Manager') {
+            // Producer/Account Manager filter already handled by user matching
+            return true;
+        }
+
+        return true; // Default to include if no matching filter
+    }
+}

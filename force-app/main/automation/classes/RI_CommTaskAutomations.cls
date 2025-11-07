@@ -71,14 +71,22 @@ public with sharing class RI_CommTaskAutomations {
         ) {
             // Create new Task_Automation__c
             RI_CommAutoRelatedRecordHandler.createTaskAutomation(automationData, automationId, taskRecords);
+            deleteTaskAutomations(existingTasks, automationData.enableTask);
             if (!taskRecords.isEmpty()) {
                 insert taskRecords;
             }
-        } else if (!existingTasks.isEmpty() && !automationData.enableTask) {
-            // Delete existing task automation when disabled
-            if (Schema.sObjectType.Task_Automation__c.isDeletable()) {
-                delete existingTasks;
-            }
+        }
+    }
+    /**
+     * @description Deletes the task automation if the enableTask flag is false
+     * @param existingTasks List of existing task automation records
+     * @param enableTask The enableTask flag
+     * @date 2025
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static void deleteTaskAutomations(List<Task_Automation__c> existingTasks, Boolean enableTask) {
+        if (!existingTasks.isEmpty() && !enableTask && Schema.sObjectType.Task_Automation__c.isDeletable()) {
+            delete existingTasks;
         }
     }
 }

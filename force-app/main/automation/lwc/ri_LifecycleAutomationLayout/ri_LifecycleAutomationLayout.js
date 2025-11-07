@@ -1,0 +1,631 @@
+import { LightningElement, track, wire, api } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { getPicklistValues } from 'lightning/uiObjectInfoApi';
+
+// User-specific operations
+import getAutomationsForUser from '@salesforce/apex/RI_CommAutoUserActivationController.getAutomationsForUser';
+import toggleUserAutomation from '@salesforce/apex/RI_CommAutoUserActivationController.toggleUserAutomation';
+import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
+
+// SMS template operations
+import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
+import getSMSTemplateById from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplateById';
+
+// Import field reference
+import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
+
+export default class RiLifecycleAutomationLayout extends LightningElement {
+    @api recordId;
+    
+    @track allAutomations = [];
+    @track filteredAutomations = [];
+    @track selectedCategory = 'Prospective';
+    @track selectedTargetObject = null; // 'Policy' or 'Account' or null for all
+    @track selectedFilter = 'all';
+    @track allEnabled = true;
+    @track isLoadingAutomations = false;
+    @track loadingAutomationId = null;
+    @track isStoppingAll = false;
+    
+    // Modal state
+    @track showAddAutomationModal = false;
+    @track isEditing = false;
+    @track editingAutomationId = null;
+    
+    // Records modal state
+    @track showRecordsModal = false;
+    @track recordsModalAutomationId = null;
+    @track recordsModalAutomationName = '';
+    @track targetObject = '';
+    
+    // Preview modal state
+    @track showPreviewModal = false;
+    @track selectedAutomation = null;
+    @track selectedChannel = null;
+
+    // Wire service for lifecycle stage picklist values
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: LIFECYCLE_STAGE_FIELD })
+    lifecycleStagePicklistValues;
+
+    // Get lifecycle stages from picklist
+    get lifecycleStages() {
+        const stages = [];
+        if (this.lifecycleStagePicklistValues && this.lifecycleStagePicklistValues.data) {
+            this.lifecycleStagePicklistValues.data.values.forEach(option => {
+                const automationsForStage = this.allAutomations.filter(a => a.Lifecycle_Stage__c === option.value);
+                const count = automationsForStage.length;
+                
+                // Get target objects for this lifecycle stage
+                const targetObjects = this.getTargetObjectsForStage(option.value);
+                
+                stages.push({
+                    label: option.label,
+                    value: option.value,
+                    count: count,
+                    isActive: this.selectedCategory === option.value,
+                    targetObjects: targetObjects
+                });
+            });
+        }
+        return stages;
+    }
+
+    // Get target objects for a specific lifecycle stage
+    getTargetObjectsForStage(lifecycleStage) {
+        const automations = this.allAutomations.filter(a => 
+            a.Lifecycle_Stage__c === lifecycleStage
+        );
+        
+        const targetObjects = new Set();
+        automations.forEach(a => {
+            if (a.targetObjectLabel) {
+                targetObjects.add(a.targetObjectLabel);
+            }
+        });
+        
+        return Array.from(targetObjects).map(obj => ({
+            label: obj,
+            count: automations.filter(a => a.targetObjectLabel === obj).length,
+            isActive: this.selectedTargetObject === obj
+        }));
+    }
+
+    // Get automations for current selected category with filters applied
+    get currentAutomations() {
+        let automations = this.allAutomations.filter(automation => 
+            automation.Lifecycle_Stage__c === this.selectedCategory
+        );
+
+        // Apply target object filter
+        if (this.selectedTargetObject) {
+            automations = automations.filter(a => a.targetObjectLabel === this.selectedTargetObject);
+        }
+
+        // Apply filter
+        if (this.selectedFilter === 'active') {
+            automations = automations.filter(a => a.Is_Active__c === true);
+        } else if (this.selectedFilter === 'inactive') {
+            automations = automations.filter(a => a.Is_Active__c === false);
+        } else if (this.selectedFilter === 'triggering-today') {
+            const today = new Date().toISOString().split('T')[0];
+            automations = automations.filter(a => {
+                if (a.Is_Active__c === true && a.Next_Execution_Time__c) {
+                    const nextExecutionDate = a.Next_Execution_Time__c.split('T')[0];
+                    return nextExecutionDate === today;
+                }
+                return false;
+            });
+        }
+
+        // Sort by Next_Execution_Time__c in descending order (latest first)
+        automations.sort((a, b) => {
+            const dateA = a.Next_Execution_Time__c ? new Date(a.Next_Execution_Time__c) : new Date(0);
+            const dateB = b.Next_Execution_Time__c ? new Date(b.Next_Execution_Time__c) : new Date(0);
+            return dateB - dateA; // Descending order (latest first)
+        });
+
+        return automations;
+    }
+
+
+    // Filter getters
+    get selectedFilterLabel() {
+        const filterLabels = {
+            'all': 'All',
+            'triggering-today': 'Triggering Today',
+            'active': 'Active',
+            'inactive': 'Inactive'
+        };
+        return filterLabels[this.selectedFilter] || 'All';
+    }
+
+    get isAllFilter() {
+        return this.selectedFilter === 'all';
+    }
+
+    get isTodayFilter() {
+        return this.selectedFilter === 'triggering-today';
+    }
+
+    get isActiveFilter() {
+        return this.selectedFilter === 'active';
+    }
+
+    get isInactiveFilter() {
+        return this.selectedFilter === 'inactive';
+    }
+
+    async connectedCallback() {
+        await this.loadAllAutomations();
+    }
+
+    async loadAllAutomations() {
+        this.isLoadingAutomations = true;
+        
+        try {
+            const result = await getAutomationsForUser();
+            this.allAutomations = Array.isArray(result) ? result : [];
+            
+            // Add computed properties to each automation
+            this.allAutomations = this.allAutomations.map(wrapper => {
+                const automation = wrapper.automation;
+                const channels = this.extractChannels(automation);
+                return {
+                    ...automation,
+                    userActivationId: wrapper.userActivationId,
+                    isUserActivated: wrapper.isUserActivated,
+                    Is_Active__c: wrapper.isUserActivated, // Use user activation status for toggle
+                    channels: channels,
+                    hasEmail: channels.includes('Email'),
+                    hasSMS: channels.includes('SMS'),
+                    hasTask: channels.includes('Task'),
+                    targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
+                    formattedNextExecution: this.formatDateTime(automation.Next_Execution_Time__c),
+                    timelineDate: this.formatDateForTimeline(automation.Next_Execution_Time__c),
+                    recordCount: '-',
+                    recordCountLoaded: false
+                };
+            });
+
+            // Load record counts for active automations
+            await this.loadRecordCounts();
+        } catch (error) {
+            this.showToast('Error', error.body?.message || 'Failed to load automations', 'error');
+            this.allAutomations = [];
+        } finally {
+            this.isLoadingAutomations = false;
+        }
+    }
+
+    async loadRecordCounts() {
+        try {
+            const activeAutomationIds = this.allAutomations
+                .filter(a => a.Is_Active__c === true)
+                .map(a => a.Id);
+
+            if (activeAutomationIds.length === 0) return;
+
+            const recordCounts = await getAutomationRecordCountsForSection({ automationIds: activeAutomationIds });
+            
+            recordCounts.forEach(countWrapper => {
+                this.updateAutomationRecordCount(countWrapper.automationId, countWrapper.recordCount, true);
+            });
+        } catch (error) {
+            console.error('Error loading record counts:', error);
+        }
+    }
+
+    updateAutomationRecordCount(automationId, recordCount, recordCountLoaded = true) {
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (automation) {
+            automation.recordCount = recordCount;
+            automation.recordCountLoaded = recordCountLoaded;
+        }
+    }
+
+    async loadSingleAutomationRecordCount(automationId) {
+        try {
+            const automationIds = [automationId];
+            const result = await getAutomationRecordCountsForSection({ automationIds });
+            if (result && result.length > 0) {
+                const recordCount = result[0].recordCount;
+                this.updateAutomationRecordCount(automationId, recordCount, true);
+            }
+        } catch (error) {
+            console.error('Error loading single automation record count:', error);
+            this.updateAutomationRecordCount(automationId, 0, true);
+        }
+    }
+
+    extractChannels(automation) {
+        const channels = [];
+        if (automation.Email_Automations__r && automation.Email_Automations__r.length > 0) {
+            channels.push('Email');
+        }
+        if (automation.SMS_Automations__r && automation.SMS_Automations__r.length > 0) {
+            channels.push('SMS');
+        }
+        if (automation.Task_Automations__r && automation.Task_Automations__r.length > 0) {
+            channels.push('Task');
+        }
+        return channels;
+    }
+
+    getTargetObjectLabel(targetObjectValue) {
+        const objectMap = {
+            'VRNA__Policy__c': 'Policy',
+            'Account': 'Account'
+        };
+        return objectMap[targetObjectValue] || targetObjectValue;
+    }
+
+    formatDateTime(dateTimeString) {
+        if (!dateTimeString) return null;
+        
+        try {
+            const date = new Date(dateTimeString);
+            if (isNaN(date.getTime())) return null;
+            
+            const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/New_York',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+            
+            const parts = formatter.formatToParts(date);
+            const hour = parts.find(p => p.type === 'hour').value;
+            const minute = parts.find(p => p.type === 'minute').value;
+            const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
+            
+            return `${hour}:${minute} ${dayPeriod} EST`;
+        } catch (error) {
+            console.error('Error formatting date:', error);
+            return null;
+        }
+    }
+
+    formatDateForTimeline(dateTimeString) {
+        if (!dateTimeString) return null;
+        
+        try {
+            const date = new Date(dateTimeString);
+            if (isNaN(date.getTime())) return null;
+            
+            const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 
+                               'JUL', 'AUG', 'SEPT', 'OCT', 'NOV', 'DEC'];
+            
+            const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/New_York',
+                month: 'numeric',
+                day: 'numeric'
+            });
+            
+            const parts = formatter.formatToParts(date);
+            const monthIndex = parseInt(parts.find(p => p.type === 'month').value) - 1;
+            const day = parts.find(p => p.type === 'day').value;
+            
+            return {
+                month: monthNames[monthIndex],
+                day: day
+            };
+        } catch (error) {
+            console.error('Error formatting timeline date:', error);
+            return null;
+        }
+    }
+
+    handleLifecycleClick(event) {
+        const lifecycle = event.currentTarget.dataset.lifecycle;
+        this.selectedCategory = lifecycle;
+        this.selectedTargetObject = null; // Reset target object filter when changing lifecycle
+    }
+
+    handleTargetObjectClick(event) {
+        event.stopPropagation(); // Prevent lifecycle click from firing
+        const targetObject = event.currentTarget.dataset.targetobject;
+        this.selectedTargetObject = this.selectedTargetObject === targetObject ? null : targetObject;
+    }
+
+    handleFilterSelect(event) {
+        this.selectedFilter = event.detail.value;
+    }
+
+    handleAddAutomation() {
+        this.isEditing = false;
+        this.editingAutomationId = null;
+        this.showAddAutomationModal = true;
+    }
+
+    handleCloseAddAutomationModal() {
+        this.showAddAutomationModal = false;
+        this.isEditing = false;
+        this.editingAutomationId = null;
+    }
+
+    async handleAutomationCreated(event) {
+        const automationId = event?.detail?.automationId;
+        
+        if (automationId) {
+            await this.loadSingleAutomation(automationId);
+        } else {
+            await this.loadAllAutomations();
+        }
+        
+        this.isEditing = false;
+    }
+
+    async loadSingleAutomation(automationId) {
+        try {
+            // Reload all automations to get updated user activation status
+            await this.loadAllAutomations();
+        } catch (error) {
+            console.error('Error loading single automation:', error);
+            await this.loadAllAutomations();
+        }
+    }
+
+    async handleRefresh() {
+        await this.loadAllAutomations();
+        this.showToast('Success', 'Refreshed automation sequence', 'success');
+    }
+
+    handleOpenRecordsModal(event) {
+        this.recordsModalAutomationId = event.currentTarget.dataset.id;
+        this.recordsModalAutomationName = event.currentTarget.dataset.name || '';
+        this.targetObject = event.currentTarget.dataset.targetObject || '';
+        this.showRecordsModal = true;
+    }
+
+    handleCloseRecordsModal() {
+        this.showRecordsModal = false;
+        this.recordsModalAutomationId = null;
+        this.recordsModalAutomationName = '';
+        this.targetObject = '';
+    }
+
+    async handleChannelClick(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const channelType = event.currentTarget.dataset.channel;
+        
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+
+        // Load SMS template data if SMS channel is clicked
+        if (channelType === 'sms' && automation.SMS_Automations__r && automation.SMS_Automations__r.length > 0) {
+            await this.loadSMSTemplateData(automation);
+        }
+
+        this.selectedAutomation = automation;
+        this.selectedChannel = channelType; // Set the specific channel clicked
+        this.showPreviewModal = true;
+    }
+
+    // Load SMS template data for preview
+    async loadSMSTemplateData(automation) {
+        try {
+            const smsAuto = automation.SMS_Automations__r[0];
+            const templateId = smsAuto.SMS_Template__c;
+            
+            if (templateId) {
+                // Get template name and body
+                const templateData = await getSMSTemplateById({ templateId: templateId });
+                
+                // Get template preview with merge fields resolved
+                let templatePreview = '';
+                if (this.recordId) {
+                    templatePreview = await getSMSTemplatePreview({ 
+                        templateId: templateId, 
+                        recordId: this.recordId 
+                    });
+                }
+                
+                // Add SMS template data to automation object
+                automation.smsTemplateName = templateData.name || '';
+                automation.smsTemplateBody = templatePreview || templateData.body || '';
+                automation.smsRecipientType = smsAuto.Recipient_Type__c;
+                automation.smsCustomMessage = smsAuto.Custom_Message__c;
+            }
+        } catch (error) {
+            console.error('Error loading SMS template data:', error);
+        }
+    }
+
+    // Close preview modal handler
+    handleClosePreview() {
+        this.showPreviewModal = false;
+        this.selectedAutomation = null;
+        this.selectedChannel = null;
+    }
+
+    async handleStopAll() {
+        // Get active automations for current view (respects lifecycle, target object, and filter)
+        const activeAutomations = this.currentAutomations.filter(a => a.Is_Active__c === true);
+        
+        if (activeAutomations.length === 0) {
+            this.showToast('Info', 'No active automations to stop in the current view', 'info');
+            return;
+        }
+
+        // Build filter context message
+        let filterContext = `Lifecycle: ${this.selectedCategory}`;
+        if (this.selectedTargetObject) {
+            filterContext += `\nTarget Object: ${this.selectedTargetObject}`;
+        }
+        if (this.selectedFilter !== 'all') {
+            filterContext += `\nFilter: ${this.selectedFilterLabel}`;
+        }
+
+        // Show confirmation dialog
+        const confirmed = confirm(
+            `Are you sure you want to stop all ${activeAutomations.length} active automation(s) in the current view?\n\n` +
+            `${filterContext}\n\n` +
+            `This will deactivate:\n${activeAutomations.map(a => '• ' + a.Name).join('\n')}`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        this.isStoppingAll = true;
+        let successCount = 0;
+        let errorCount = 0;
+
+        try {
+            // Stop all active automations
+            for (const automation of activeAutomations) {
+                try {
+                    await toggleUserAutomation({ 
+                        automationId: automation.Id,
+                        isActive: false 
+                    });
+                    
+                    // Update local state
+                    automation.Is_Active__c = false;
+                    automation.isUserActivated = false;
+                    this.updateAutomationRecordCount(automation.Id, 0, true);
+                    
+                    successCount++;
+                } catch (error) {
+                    console.error('Error stopping automation:', automation.Name, error);
+                    errorCount++;
+                }
+            }
+
+            // Show result message
+            if (errorCount === 0) {
+                this.showToast('Success', `Successfully stopped ${successCount} automation(s)`, 'success');
+            } else {
+                this.showToast(
+                    'Partial Success', 
+                    `Stopped ${successCount} automation(s), ${errorCount} failed`, 
+                    'warning'
+                );
+            }
+
+        } catch (error) {
+            this.showToast('Error', 'Failed to stop automations: ' + error.message, 'error');
+        } finally {
+            this.isStoppingAll = false;
+        }
+    }
+
+    async handleToggleAll(event) {
+        this.allEnabled = event.target.checked;
+        
+        // Toggle all automation steps for current category
+        for (const automation of this.currentAutomations) {
+            try {
+                if (this.allEnabled) {
+                    await startAutomation({ automationId: automation.Id });
+                } else {
+                    await stopAutomation({ automationId: automation.Id });
+                }
+                automation.Is_Active__c = this.allEnabled;
+            } catch (error) {
+                console.error('Error toggling automation:', error);
+            }
+        }
+        
+        this.showToast('Success', `All automations ${this.allEnabled ? 'enabled' : 'disabled'}`, 'success');
+    }
+
+    async handleToggleAutomation(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const newState = event.detail.checked;
+        
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+
+        // Show detailed confirmation dialog
+        const confirmed = await this.showDetailedConfirmation(automation, newState);
+        if (!confirmed) {
+            // Revert the toggle state since user cancelled
+            event.target.checked = !newState;
+            return;
+        }
+
+        this.loadingAutomationId = automationId;
+        
+        try {
+            const activationId = await toggleUserAutomation({ 
+                automationId: automationId,
+                isActive: newState 
+            });
+            
+            this.showToast(
+                'Success', 
+                `Automation ${newState ? 'activated' : 'deactivated'} for your records!`, 
+                'success'
+            );
+            
+            // Update local state
+            automation.Is_Active__c = newState;
+            automation.isUserActivated = newState;
+            automation.userActivationId = activationId;
+
+            // Load record count if activated
+            if (newState) {
+                await this.loadSingleAutomationRecordCount(automationId);
+            } else {
+                this.updateAutomationRecordCount(automationId, 0, true);
+            }
+        } catch (error) {
+            event.target.checked = !newState;
+            console.error('Toggle automation error:', error);
+            this.showToast('Error', error.body?.message || error.message || 'Failed to toggle automation', 'error');
+        } finally {
+            this.loadingAutomationId = null;
+        }
+    }
+
+    // Show detailed confirmation dialog
+    showDetailedConfirmation(automation, newState) {
+        return new Promise((resolve) => {
+            const action = newState ? 'activate' : 'deactivate';
+            
+            // Build communication types text
+            const communicationTypes = automation.channels || [];
+            const communicationText = communicationTypes.length > 0 
+                ? communicationTypes.join(', ') 
+                : 'No communication types configured';
+            
+            // Build confirmation message
+            let message = `Are you sure you want to ${action} the automation "${automation.Name}"?\n\n`;
+            message += `📅 Next Scheduled Execution: ${automation.formattedNextExecution || 'Not scheduled'}\n`;
+            message += `📊 Total Records Affected: ${automation.recordCount || 0}\n`;
+            message += `📧 Communication Types: ${communicationText}\n`;
+            message += `🎯 Target Object: ${automation.targetObjectLabel || automation.Target_Object__c}\n`;
+            
+            if (automation.Description__c) {
+                message += `📝 Description: ${automation.Description__c}\n`;
+            }
+            
+            if (automation.Lifecycle_Stage__c) {
+                message += `🔄 Lifecycle Stage: ${automation.Lifecycle_Stage__c}\n`;
+            }
+                        
+            const confirmed = confirm(message);
+            resolve(confirmed);
+        });
+    }
+
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title: title,
+                message: message,
+                variant: variant
+            })
+        );
+    }
+
+}
+

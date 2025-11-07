@@ -5,6 +5,7 @@ import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceContr
 export default class RI_AutomationPreview extends LightningElement {
     @api showModal = false;
     @api recordId = null;
+    @api selectedChannel = null; // 'email', 'sms', 'task', or null for all
     
     _automation = null;
     @track smsTemplateBody = '';
@@ -36,6 +37,11 @@ export default class RI_AutomationPreview extends LightningElement {
     @track isLoading = false;
 
     get hasEmail() {
+        // If a specific channel is selected, only show that channel
+        if (this.selectedChannel && this.selectedChannel !== 'email') {
+            return false;
+        }
+        
         // Check for both data structures: relationship fields or flattened properties
         if (this.automation && this.automation.Email_Automations__r && this.automation.Email_Automations__r.length > 0) {
             return true;
@@ -44,6 +50,11 @@ export default class RI_AutomationPreview extends LightningElement {
     }
 
     get hasTask() {
+        // If a specific channel is selected, only show that channel
+        if (this.selectedChannel && this.selectedChannel !== 'task') {
+            return false;
+        }
+        
         // Check for both data structures: relationship fields or flattened properties
         if (this.automation && this.automation.Task_Automations__r && this.automation.Task_Automations__r.length > 0) {
             return true;
@@ -52,6 +63,11 @@ export default class RI_AutomationPreview extends LightningElement {
     }
 
     get hasSMS() {
+        // If a specific channel is selected, only show that channel
+        if (this.selectedChannel && this.selectedChannel !== 'sms') {
+            return false;
+        }
+        
         // Check for both data structures: relationship fields or flattened properties
         if (this.automation && this.automation.SMS_Automations__r && this.automation.SMS_Automations__r.length > 0) {
             return true;
