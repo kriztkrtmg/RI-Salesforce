@@ -56,9 +56,9 @@ public with sharing class RI_CommAutomationUserFilterHelper {
         String targetObject
     ) {
         try {
-            // Get all active user activations for this automation
+            // Get all active user activations with User relationship (single query, no loops)
             List<Communication_Automation_User_Activation__c> userActivations = [
-                SELECT Id, User__c, Is_Active__c, Filter_Type__c, Agency__c, Branch__c
+                SELECT Id, User__c, Is_Active__c, Filter_Type__c, User__r.VRNA__Agency__c, User__r.VRNA__Branch__c
                 FROM Communication_Automation_User_Activation__c
                 WHERE Communication_Automation__c = :automationId AND Is_Active__c = TRUE
             ];
@@ -69,7 +69,7 @@ public with sharing class RI_CommAutomationUserFilterHelper {
                 return new List<Id>();
             }
 
-            // Get user IDs who have activated
+            // Build maps with user data (no additional queries needed)
             Set<Id> activatedUserIds = new Set<Id>();
             Map<Id, Communication_Automation_User_Activation__c> userActivationMap = new Map<Id, Communication_Automation_User_Activation__c>();
 
@@ -148,7 +148,7 @@ public with sharing class RI_CommAutomationUserFilterHelper {
     }
 
     /**
-     * @description Filters account records based on account manager/agency/branch matching
+     * @description Filters account records based on producer/agency/branch matching
      * @param recordIds Account IDs to filter
      * @param activatedUserIds Users who have activated the automation
      * @param userActivationMap Map of user activations with filter details
@@ -161,18 +161,18 @@ public with sharing class RI_CommAutomationUserFilterHelper {
     ) {
         List<Id> filteredRecordIds = new List<Id>();
 
-        // Query accounts with account manager/agency/branch information
+        // Query accounts with producer/agency/branch information
         List<Account> accounts = [
-            SELECT Id, VRNA__Account_Manager__c, Agency__c, Branch__c
+            SELECT Id, VRNA__Primary_Producer__c, Agency__c, Branch__c
             FROM Account
             WHERE Id IN :recordIds
         ];
 
         for (Account account : accounts) {
-            // Check if account's account manager has activated the automation
-            if (activatedUserIds.contains(account.VRNA__Account_Manager__c)) {
+            // Check if account's primary producer has activated the automation
+            if (activatedUserIds.contains(account.VRNA__Primary_Producer__c)) {
                 Communication_Automation_User_Activation__c activation = userActivationMap.get(
-                    account.VRNA__Account_Manager__c
+                    account.VRNA__Primary_Producer__c
                 );
 
                 // Additional filtering based on Filter_Type__c
@@ -194,7 +194,7 @@ public with sharing class RI_CommAutomationUserFilterHelper {
 
     /**
      * @description Determines if a record should be included based on activation filters
-     * @param activation The user activation record
+     * @param activation The user activation record (with User relationship populated)
      * @param recordAgency The record's agency
      * @param recordBranch The record's branch
      * @return True if record should be included
@@ -209,11 +209,11 @@ public with sharing class RI_CommAutomationUserFilterHelper {
             return true;
         }
 
-        // Filter based on Filter_Type__c
+        // Filter based on Filter_Type__c (using User relationship data)
         if (activation.Filter_Type__c == 'Agency') {
-            return activation.Agency__c == recordAgency;
+            return activation.User__r.VRNA__Agency__c == recordAgency;
         } else if (activation.Filter_Type__c == 'Branch') {
-            return activation.Branch__c == recordBranch;
+            return activation.User__r.VRNA__Branch__c == recordBranch;
         } else if (activation.Filter_Type__c == 'Producer' || activation.Filter_Type__c == 'Account Manager') {
             // Producer/Account Manager filter already handled by user matching
             return true;

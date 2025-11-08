@@ -1,6 +1,7 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getPicklistValues } from 'lightning/uiObjectInfoApi';
+import userId from '@salesforce/user/Id';
 
 // Core operations
 import saveAutomation from '@salesforce/apex/RI_CommAutomationCoreController.saveAutomation';
@@ -42,9 +43,13 @@ export default class RI_AddAutomationModal extends LightningElement {
     @api recordId;
     @api isEditing = false;
     @api editingAutomationId = null;
+    @api defaultLifecycleStage = '';
+    @api defaultTargetObject = '';
     
     // Track if we've loaded filtered templates
     _hasLoadedFilteredTemplates = false;
+    _hasSetDefaults = false;
+    _hasSetDefaultCondition = false;
     
     // Main automation fields
     @track automationName = '';
@@ -54,6 +59,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track executionTime = '';
     @track isActive = true;
     @track description = '';
+    @track ownerId = userId; // Default to current user
     @track whereClause = '';
     @track conditionValidationMessage = '';
     @track conditionValidationVariant = '';
@@ -146,6 +152,16 @@ export default class RI_AddAutomationModal extends LightningElement {
         } else {
             return 'Add New Automation';
         }
+    }
+    
+    // Show owner field only when opened from old admin panel (not from lifecycle view for NEW automations)
+    // For clones, always show the owner field
+    get showOwnerField() {
+        // If cloning (editingAutomationId is set but not editing), always show owner field
+        const isCloning = this.editingAutomationId && !this.isEditing;
+        // Otherwise, show only when not opened from lifecycle view (defaultLifecycleStage is empty)
+        const shouldShow = isCloning || !this.defaultLifecycleStage;
+        return shouldShow;
     }
 
     // User record picker configuration
@@ -300,6 +316,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 ...automationData,
                 automationName: automationData.automationName ? `${automationData.automationName} (Copy)` : 'New Automation (Copy)',
                 isActive: false, // Start as inactive
+                ownerId: userId, // Reset owner to current user for clones
                 whereClause: this.removeRecordIdFromWhereClause(automationData.whereClause) // Remove record-specific conditions
             };
             
@@ -349,6 +366,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.executionTime = automationData.executionTime || '';
         this.isActive = automationData.isActive || false;
         this.description = automationData.description || '';
+        this.ownerId = automationData.ownerId || userId;
         this.whereClause = automationData.whereClause || '';
         
         // Reload field options for the target object (in case it's different from default)
@@ -423,7 +441,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         if (this.smsTemplate) {
             const templateExists = this.smsTemplates.some(t => t.value === this.smsTemplate);
             if (!templateExists) {
-                console.log('Clearing SMS template - not found in lifecycle folder:', this.smsTemplate);
                 this.smsTemplate = '';
             }
         }
@@ -1216,6 +1233,11 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.whereClause = '';
         this.conditionValidationMessage = '';
         this.conditionValidationVariant = '';
+        
+        // Reapply default condition if opened from lifecycle view
+        if (this.defaultLifecycleStage) {
+            this.setDefaultConditionForUser();
+        }
     }
 
     async handleLifecycleStageChange(event) {
@@ -1281,6 +1303,12 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleDescriptionChange(event) {
         this.description = event.detail.value;
+    }
+    
+    handleOwnerChange(event) {
+        // The event comes from our custom child component which passes value in detail.value
+        const newOwnerId = event.detail.value;
+        this.ownerId = newOwnerId;
     }
 
     handleAutomationNameChange(event) {
@@ -2365,6 +2393,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 executionTime: this.executionTime,
                 isActive: this.isActive,
                 description: this.description,
+                ownerId: this.ownerId,
                 whereClause: finalWhereClause,
 
                 enableEmail: this.enableEmail,
@@ -2501,6 +2530,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 executionTime: this.executionTime,
                 isActive: this.isActive,
                 description: this.description,
+                ownerId: this.ownerId,
                 whereClause: finalWhereClause,
 
                 enableEmail: this.enableEmail,
@@ -2591,6 +2621,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.executionTime = '';
         this.isActive = true;
         this.description = '';
+        this.ownerId = userId; // Reset to current user
         
         // Reset template loading flag
         this._hasLoadedFilteredTemplates = false;
@@ -3958,6 +3989,12 @@ export default class RI_AddAutomationModal extends LightningElement {
     async connectedCallback() {
         this.userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         
+        // Set defaults from lifecycle view (only when not editing)
+        if (!this.isEditing && !this._hasSetDefaults) {
+            this.setDefaultsFromLifecycleView();
+            this._hasSetDefaults = true;
+        }
+        
         // Only load non-template data initially
         await Promise.all([
             this.loadPolicyFields(this.targetObject),
@@ -3967,6 +4004,73 @@ export default class RI_AddAutomationModal extends LightningElement {
         // Load record name if recordId is provided
         if (this.recordId) {
             await this.loadRecordName();
+        }
+    }
+    
+    /**
+     * @description Sets default values from lifecycle view
+     */
+    setDefaultsFromLifecycleView() {
+        // Only set defaults if we have lifecycle stage (indicates we're from lifecycle view)
+        if (!this.defaultLifecycleStage) {
+            return; // Don't set any defaults if not from lifecycle view
+        }
+        
+        // Set lifecycle stage
+        this.lifecycleStage = this.defaultLifecycleStage;
+        
+        // Set target object if provided
+        if (this.defaultTargetObject) {
+            const targetObjectMap = {
+                'Policy': 'VRNA__Policy__c',
+                'Account': 'Account'
+            };
+            this.targetObject = targetObjectMap[this.defaultTargetObject] || this.targetObject;
+        }
+        
+        // Set default condition based on target object (only from lifecycle view)
+        this.setDefaultConditionForUser();
+    }
+    
+    /**
+     * @description Sets default condition to filter by current user
+     */
+    setDefaultConditionForUser() {
+        const currentUserId = userId;
+        
+        // Both Policy and Account use VRNA__Primary_Producer__c
+        if (this.targetObject === 'VRNA__Policy__c' || this.targetObject === 'Account') {
+            this.whereClause = `VRNA__Primary_Producer__c = '${currentUserId}'`;
+            this.conditionRows = [
+                {
+                    id: Date.now(),
+                    field: 'VRNA__Primary_Producer__c',
+                    dataType: 'Reference',
+                    inputType: 'text',
+                    operator: '=',
+                    value: currentUserId,
+                    isBoolean: false,
+                    isPicklist: false,
+                    picklistValues: [],
+                    isDate: false,
+                    dynamicDays: '',
+                    showDynamicDays: false,
+                    isMultiSelect: false,
+                    isUserField: true,
+                    isLookup: false,
+                    lookupObject: 'User',
+                    selectedUsers: null,
+                    selectedLookupRecords: null,
+                    operatorOptions: [
+                        { label: '=', value: '=' },
+                        { label: '!=', value: '!=' }
+                    ],
+                    logicalOperator: 'AND'
+                }
+            ];
+            
+            // Mark that we've set the default condition
+            this._hasSetDefaultCondition = true;
         }
     }
 

@@ -13,6 +13,18 @@
                         onchange={handleAutomationNameChange}
                     ></lightning-input>
                     
+                    <!-- Owner Lookup (only visible when opened from old admin panel) -->
+                    <template if:true={showOwnerField}>
+                        <lightning-record-picker
+                            label="Owner"
+                            object-api-name="User"
+                            value={ownerId}
+                            onchange={handleOwnerChange}
+                            placeholder="Search Users..."
+                            filters={userFilterCriteria}
+                        ></lightning-record-picker>
+                    </template>
+                    
                     <lightning-combobox
                         label="Lifecycle Stage"
                         value={lifecycleStage}

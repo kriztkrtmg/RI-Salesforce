@@ -7,6 +7,8 @@ export default class RI_BasicInfoSection extends LightningElement {
     @api executionTime = '';
     @api isActive = false;
     @api description = '';
+    @api ownerId = '';
+    @api showOwnerField = false;
     @api userTimezone = '';
     @api lifecycleStageError = '';
     @api executionTimeError = '';
@@ -20,6 +22,19 @@ export default class RI_BasicInfoSection extends LightningElement {
     // Options for comboboxes
     @api lifecycleStageOptions = [];
     @api scheduleFrequencyOptions = [];
+    
+    // Filter criteria for User lookup
+    get userFilterCriteria() {
+        return {
+            criteria: [
+                {
+                    fieldPath: 'IsActive',
+                    operator: 'eq',
+                    value: true
+                }
+            ]
+        };
+    }
     
     connectedCallback() {
         this.updateCurrentEstTime();
@@ -130,6 +145,14 @@ export default class RI_BasicInfoSection extends LightningElement {
     handleDescriptionChange(event) {
         this.dispatchEvent(new CustomEvent('descriptionchange', {
             detail: { value: event.detail.value }
+        }));
+    }
+    
+    handleOwnerChange(event) {
+        // lightning-record-picker uses event.detail.recordId for the selected record
+        const newOwnerId = event.detail.recordId;
+        this.dispatchEvent(new CustomEvent('ownerchange', {
+            detail: { value: newOwnerId }
         }));
     }
 

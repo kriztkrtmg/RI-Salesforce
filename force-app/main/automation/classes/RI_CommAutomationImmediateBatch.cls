@@ -117,6 +117,19 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
                 return;
             }
 
+            // Apply user activation filtering
+            filteredScope = RI_CommAutomationUserFilterHelper.filterRecordsByUserActivations(
+                filteredScope,
+                this.automation
+            );
+
+            Logger.info('After user activation filtering: ' + filteredScope.size() + ' records remain');
+
+            if (filteredScope.isEmpty()) {
+                Logger.info('No eligible records to process after user activation filtering');
+                return;
+            }
+
             // Process the records
             Set<String> successfullyProcessedRecordIds = processRecords(filteredScope);
 

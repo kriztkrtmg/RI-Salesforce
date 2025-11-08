@@ -248,6 +248,9 @@
                                     <h4 class="card-title" title={automation.Description__c}>
                                         {automation.Name}
                                     </h4>
+                                    <template if:true={automation.Owner}>
+                                        <p class="card-owner">Owner: {automation.Owner.Name}</p>
+                                    </template>
                                 </div>
 
                                 <!-- Channels -->
@@ -380,6 +383,8 @@
         show-modal={showAddAutomationModal}
         is-editing={isEditing}
         editing-automation-id={editingAutomationId}
+        default-lifecycle-stage={selectedCategory}
+        default-target-object={selectedTargetObject}
         onclose={handleCloseAddAutomationModal}
         onautomationcreated={handleAutomationCreated}
     ></c-ri-_-add-automation-modal>

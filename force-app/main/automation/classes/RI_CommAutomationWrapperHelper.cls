@@ -33,6 +33,9 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Description of the automation */
         @AuraEnabled
         public String description { get; set; }
+        /** @description Owner ID of the automation */
+        @AuraEnabled
+        public String ownerId { get; set; }
         /** @description Where clause for the automation */
         @AuraEnabled
         public String whereClause { get; set; }

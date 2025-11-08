@@ -57,7 +57,13 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                 automation.Target_Object__c
             );
 
-            Integer recordCount = producerFilteredRecords.size();
+            // Apply user activation filtering
+            List<SObject> userFilteredRecords = RI_CommAutomationUserFilterHelper.filterRecordsByUserActivations(
+                producerFilteredRecords,
+                automation
+            );
+
+            Integer recordCount = userFilteredRecords.size();
 
             return recordCount;
         } catch (Exception e) {
@@ -90,7 +96,13 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                 automation.Target_Object__c
             );
 
-            Integer recordCount = producerFilteredRecords.size();
+            // Apply user activation filtering
+            List<SObject> userFilteredRecords = RI_CommAutomationUserFilterHelper.filterRecordsByUserActivations(
+                producerFilteredRecords,
+                automation
+            );
+
+            Integer recordCount = userFilteredRecords.size();
 
             return recordCount;
         } catch (Exception e) {

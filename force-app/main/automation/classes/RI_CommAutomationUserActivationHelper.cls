@@ -100,11 +100,19 @@ public with sharing class RI_CommAutomationUserActivationHelper {
     // ========== Private Helper Methods ==========
 
     /**
-     * @description Queries all globally active automations
+     * @description Queries all globally active automations visible to current user
      * @return List of active automations
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static List<Communication_Automation__c> queryGloballyActiveAutomations() {
+        String currentUserId = UserInfo.getUserId();
+
+        // Get System Administrator profile IDs
+        Set<Id> sysAdminProfileIds = new Set<Id>();
+        for (Profile p : [SELECT Id FROM Profile WHERE Name = 'System Administrator']) {
+            sysAdminProfileIds.add(p.Id);
+        }
+
         return [
             SELECT
                 Id,
@@ -118,6 +126,9 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                 Where_Clause__c,
                 Last_Execution_Time__c,
                 Next_Execution_Time__c,
+                OwnerId,
+                Owner.Name,
+                Owner.ProfileId,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -131,7 +142,11 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
-            WHERE Is_Active__c = TRUE AND Schedule_Frequency__c != 'Immediate'
+            WHERE
+                Is_Active__c = TRUE
+                AND Schedule_Frequency__c != 'Immediate'
+                AND (Owner.ProfileId IN :sysAdminProfileIds
+                OR OwnerId = :currentUserId)
             ORDER BY Lifecycle_Stage__c, CreatedDate DESC
         ];
     }
@@ -228,16 +243,7 @@ public with sharing class RI_CommAutomationUserActivationHelper {
         activation.Is_Active__c = isActive;
         activation.Filter_Type__c = 'Producer'; // Default to Producer
 
-        // Get user's agency and branch from User record
-        User currentUser = [
-            SELECT Id, VRNA__Agency__c, VRNA__Branch__c
-            FROM User
-            WHERE Id = :userId
-            LIMIT 1
-        ];
-
-        activation.Agency__c = currentUser.VRNA__Agency__c;
-        activation.Branch__c = currentUser.VRNA__Branch__c;
+        // No need to store Agency/Branch - get from User relationship at query time
 
         insert activation;
 

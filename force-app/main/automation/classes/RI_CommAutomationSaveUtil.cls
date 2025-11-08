@@ -33,6 +33,9 @@ public with sharing class RI_CommAutomationSaveUtil {
     ) {
         DateTime parsedExecutionTime = parseExecutionTime(automationData);
 
+        // Determine owner
+        String finalOwnerId = String.isNotBlank(automationData.ownerId) ? automationData.ownerId : UserInfo.getUserId();
+
         return new Communication_Automation__c(
             Name = automationData.automationName,
             Target_Object__c = automationData.targetObject,
@@ -42,6 +45,7 @@ public with sharing class RI_CommAutomationSaveUtil {
             Next_Execution_Time__c = parsedExecutionTime,
             Is_Active__c = automationData.isActive != null ? Boolean.valueOf(automationData.isActive) : false,
             Description__c = automationData.description,
+            OwnerId = finalOwnerId,
             Where_Clause__c = automationData.whereClause
         );
     }
@@ -118,7 +122,7 @@ public with sharing class RI_CommAutomationSaveUtil {
      */
     public static Communication_Automation__c loadExistingAutomation(String automationId) {
         return [
-            SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c
+            SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, OwnerId
             FROM Communication_Automation__c
             WHERE Id = :automationId
             LIMIT 1
@@ -158,6 +162,12 @@ public with sharing class RI_CommAutomationSaveUtil {
             ? Boolean.valueOf(automationData.isActive)
             : false;
         existingAutomation.Description__c = automationData.description;
+
+        // Update owner if provided, otherwise keep existing
+        if (String.isNotBlank(automationData.ownerId)) {
+            existingAutomation.OwnerId = automationData.ownerId;
+        }
+
         existingAutomation.Where_Clause__c = automationData.whereClause;
     }
 }

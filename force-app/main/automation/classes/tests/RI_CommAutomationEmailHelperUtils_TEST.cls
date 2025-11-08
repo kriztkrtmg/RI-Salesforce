@@ -983,10 +983,6 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         orgWideEmailMap.put(producerUser.Email, mockProducerEmailId);
         orgWideEmailMap.put('donotreply@renegadeinsurance.com', mockDoNotReplyEmailId);
 
-        // Debug: Print the exact email being used
-        System.debug('Producer email being used in map: "' + producerUser.Email + '"');
-        System.debug('Map contains producer email: ' + orgWideEmailMap.containsKey(producerUser.Email));
-
         Map<Id, User> producerUserMap = new Map<Id, User>();
         producerUserMap.put(producerUser.Id, producerUser);
         Map<Id, User> accountManagerUserMap = new Map<Id, User>();
@@ -1033,15 +1029,6 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
             accountManagerUserMap
         );
         Test.stopTest();
-
-        // Final verification before assertion
-        System.debug('=== FINAL VERIFICATION ===');
-        System.debug('Producer email from user: "' + producerUser.Email + '"');
-        System.debug('Producer email in map: ' + orgWideEmailMap.containsKey(producerUser.Email));
-        System.debug('Producer email value in map: ' + orgWideEmailMap.get(producerUser.Email));
-        System.debug('Expected ID: ' + mockProducerEmailId);
-        System.debug('Actual returned ID: ' + orgWideEmailId);
-        System.debug('DoNotReply ID: ' + mockDoNotReplyEmailId);
 
         System.assertEquals(
             mockProducerEmailId,
@@ -1121,16 +1108,6 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         );
         Test.stopTest();
 
-        // Debug: Check what's happening
-        System.debug('=== ACCOUNT MANAGER TEST DEBUG ===');
-        System.debug('Policy Account Manager ID: ' + policy.VRNA__Account_Manager__c);
-        System.debug('Account manager user email: "' + accountManagerUser.Email + '"');
-        System.debug('Account manager email in map: ' + orgWideEmailMap.containsKey(accountManagerUser.Email));
-        System.debug('Account manager email value in map: ' + orgWideEmailMap.get(accountManagerUser.Email));
-        System.debug('Expected ID: ' + mockAccountManagerEmailId);
-        System.debug('Actual returned ID: ' + orgWideEmailId);
-        System.debug('DoNotReply ID: ' + mockDoNotReplyEmailId);
-
         System.assertEquals(
             mockAccountManagerEmailId,
             orgWideEmailId,
@@ -1201,16 +1178,6 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
             accountManagerUserMap
         );
         Test.stopTest();
-
-        // Debug: Check what's happening
-        System.debug('=== OWNER TEST DEBUG ===');
-        System.debug('Policy OwnerId: ' + policy.OwnerId);
-        System.debug('Owner user email: "' + ownerUser.Email + '"');
-        System.debug('Owner email in map: ' + orgWideEmailMap.containsKey(ownerUser.Email));
-        System.debug('Owner email value in map: ' + orgWideEmailMap.get(ownerUser.Email));
-        System.debug('Expected ID: ' + mockOwnerEmailId);
-        System.debug('Actual returned ID: ' + orgWideEmailId);
-        System.debug('DoNotReply ID: ' + mockDoNotReplyEmailId);
 
         System.assertEquals(
             mockOwnerEmailId,

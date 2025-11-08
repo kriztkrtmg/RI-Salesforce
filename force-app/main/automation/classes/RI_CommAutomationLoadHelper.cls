@@ -23,6 +23,7 @@ public with sharing class RI_CommAutomationLoadHelper {
                     Execution_Time__c,
                     Is_Active__c,
                     Description__c,
+                    OwnerId,
                     Where_Clause__c,
                     Is_Reschedule__c,
                     Reschedule_Reason__c,
@@ -135,6 +136,7 @@ public with sharing class RI_CommAutomationLoadHelper {
             : '';
         data.isActive = automation.Is_Active__c;
         data.description = automation.Description__c;
+        data.ownerId = automation.OwnerId;
         data.whereClause = automation.Where_Clause__c;
         data.isReschedule = automation.Is_Reschedule__c;
         data.rescheduleReason = automation.Reschedule_Reason__c;

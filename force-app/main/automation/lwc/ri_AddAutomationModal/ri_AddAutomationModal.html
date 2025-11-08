@@ -29,6 +29,8 @@
                                         execution-time={executionTime}
                                         is-active={isActive}
                                         description={description}
+                                        owner-id={ownerId}
+                                        show-owner-field={showOwnerField}
                                         user-timezone={userTimezone}
                                         lifecycle-stage-error={lifecycleStageError}
                                         execution-time-error={executionTimeError}
@@ -41,6 +43,7 @@
                                         onexecutiontimechange={handleExecutionTimeChange}
                                         onisactivechange={handleIsActiveChange}
                                         ondescriptionchange={handleDescriptionChange}
+                                        onownerchange={handleOwnerChange}
                                         onnavigatenext={handleNavigateFromBasicInfo}
                                     ></c-ri-_-basic-info-section>
                                 </div>
