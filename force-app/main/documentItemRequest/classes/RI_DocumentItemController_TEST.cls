@@ -519,7 +519,8 @@ private class RI_DocumentItemController_TEST {
             RI_DocumentItemController.markAsUploaded(items3[0].Id, 'VD-CANCEL-001', 'test.pdf');
 
             // Cancel all three items
-            RI_DocumentItemController.markAsCancelled(items1[0].Id);
+            String cancelReason = 'Agent cancelled because information incomplete';
+            RI_DocumentItemController.markAsCancelledWithReason(items1[0].Id, cancelReason);
             RI_DocumentItemController.markAsCancelled(items2[0].Id);
             RI_DocumentItemController.markAsCancelled(items3[0].Id);
             Test.stopTest();
@@ -527,7 +528,7 @@ private class RI_DocumentItemController_TEST {
             // Verify all are cancelled with proper audit fields
             List<Document_Item__c> cancelledItems = [
                 SELECT Status__c, Cancelled_Date__c, Cancelled_By__c,
-                       ESign_Submission_ID__c, VDocs_Document_ID__c
+                       ESign_Submission_ID__c, VDocs_Document_ID__c, Notes__c
                 FROM Document_Item__c
                 WHERE Id IN (:items1[0].Id, :items2[0].Id, :items3[0].Id)
                 ORDER BY CreatedDate
@@ -540,6 +541,9 @@ private class RI_DocumentItemController_TEST {
                 System.assertNotEquals(null, item.Cancelled_Date__c, 'Cancelled date should be set');
                 System.assertEquals(UserInfo.getUserId(), item.Cancelled_By__c, 'Cancelled by should be current user');
             }
+
+            System.assertNotEquals(null, cancelledItems[0].Notes__c, 'Cancellation notes should be set');
+            System.assert(cancelledItems[0].Notes__c.contains('information incomplete'), 'Notes should include provided cancellation reason');
 
             // Verify original data is preserved
             System.assertEquals('ES-CANCEL-001', cancelledItems[1].ESign_Submission_ID__c, 'E-Sign ID should be preserved');
@@ -805,6 +809,37 @@ private class RI_DocumentItemController_TEST {
             System.assertNotEquals(null, item.Document_Type__c, 'Document Type should be accessible');
             System.assertNotEquals(null, item.Agent_Document_Label__c, 'Agent label should be accessible');
             System.assertNotEquals(null, item.Customer_Document_Label__c, 'Customer label should be accessible');
+        }
+    }
+
+    /**
+     * @description Test document delete with reason note
+     */
+    @IsTest
+    static void testDocumentDeleteWithReason() {
+        User testUser = getTestUser();
+        VRNA__Policy__c testPolicy = getTestPolicy();
+        Document_Mapper__c mapper = getTestMapper();
+
+        System.runAs(testUser) {
+            Test.startTest();
+            List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
+                testPolicy.Id,
+                'Policy',
+                requests,
+                'Agent - Manual'
+            );
+            RI_DocumentItemController.markAsUploadedWithNote(items[0].Id, 'VD-DELETE-001', 'test.pdf', 'Uploading file for testing deletion');
+            RI_DocumentItemController.updateDocumentStatusWithReason(items[0].Id, 'Deleted', null, null, null, 'Agent deleted because information incomplete');
+            List<Document_Item__c> deletedItems = [SELECT Id, Status__c, Cancelled_Date__c, Cancelled_By__c, Notes__c FROM Document_Item__c WHERE Id = :items[0].Id];
+            System.assertEquals(1, deletedItems.size(), 'Should retrieve the deleted document item');
+            System.assertEquals('Deleted', deletedItems[0].Status__c, 'Status should be Deleted');
+            System.assertNotEquals(null, deletedItems[0].Cancelled_Date__c, 'Cancelled date should be set');
+            System.assertEquals(UserInfo.getUserId(), deletedItems[0].Cancelled_By__c, 'Cancelled by should be current user');
+            System.assert(deletedItems[0].Notes__c.contains('information incomplete'), 'Notes should include provided deletion reason');
+
+            Test.stopTest();
         }
     }
 }

@@ -5,6 +5,7 @@
  * @group Document Management
  * @last modified on 10-26-2025
  */
+@SuppressWarnings('PMD.CyclomaticComplexity,PMD.CognitiveComplexity')
 public with sharing class RI_DocumentItemService {
 
     /**
@@ -154,6 +155,19 @@ public with sharing class RI_DocumentItemService {
     }
 
     /**
+     * @description Mark document as uploaded with reason note
+     * @param itemId Document_Item__c ID
+     * @param vdocsDocId VDocs document ID
+     * @param fileName Uploaded file name
+     * @param reason Reason note for upload
+     * @return Updated Document_Item__c record
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static Document_Item__c markAsUploadedWithNote(Id itemId, String vdocsDocId, String fileName, String reason) {
+        return updateDocumentStatusWithReason(itemId, 'Uploaded', vdocsDocId, fileName, null, reason);
+    }
+
+    /**
      * @description Mark document as requested from customer (convenience wrapper)
      * @param itemId ID of the Document_Item__c record
      */
@@ -166,7 +180,16 @@ public with sharing class RI_DocumentItemService {
      * @param itemId ID of the Document_Item__c record
      */
     public static void markAsCancelled(Id itemId) {
-        updateDocumentStatus(itemId, 'Cancelled', null, null, null);
+        markAsCancelledWithReason(itemId, null);
+    }
+
+    /**
+     * @description Mark document as cancelled with reason
+     * @param itemId ID of the Document_Item__c record
+     * @param reason Reason for cancellation
+     */
+    public static void markAsCancelledWithReason(Id itemId, String reason) {
+        updateDocumentStatusWithReason(itemId, 'Cancelled', null, null, null, reason);
     }
 
     /**
@@ -271,12 +294,35 @@ public with sharing class RI_DocumentItemService {
         String fileName,
         String eSignSubmissionId
     ) {
+        return updateDocumentStatusWithReason(itemId, status, vdocsDocId, fileName, eSignSubmissionId, null);
+    }
+
+    /**
+     * @description Update document status with appropriate timestamps and fields
+     * @param itemId ID of the Document_Item__c record
+     * @param status New status to set
+     * @param vdocsDocId Optional VDocs document ID (for Uploaded status)
+     * @param fileName Optional uploaded file name (for Uploaded status)
+     * @param eSignSubmissionId Optional e-sign submission ID (for E-Sign Requested status)
+     * @param reasonNote Optional reason note to add to the document notes
+     * @return Updated Document_Item__c record (or null for simple status updates)
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation,PMD.ExcessiveParameterList')
+    public static Document_Item__c updateDocumentStatusWithReason(
+        Id itemId,
+        String status,
+        String vdocsDocId,
+        String fileName,
+        String eSignSubmissionId,
+        String reasonNote
+    ) {
         try {
             Logger.debug('Updating document status to: ' + status);
 
             Document_Item__c item = [
                 SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
-                       Parent_Field_API_Name__c
+                       Parent_Field_API_Name__c, Notes__c, VDocs_Document_ID__c,
+                       Uploaded_File_Name__c
                 FROM Document_Item__c
                 WHERE Id = :itemId
                 LIMIT 1
@@ -300,6 +346,30 @@ public with sharing class RI_DocumentItemService {
                     item.Cancelled_Date__c = DateTime.now();
                     item.Cancelled_By__c = UserInfo.getUserId();
                 }
+                when 'Deleted' {
+                    item.VDocs_Document_ID__c = null;
+                    item.Cancelled_Date__c = DateTime.now();
+                    item.Cancelled_By__c = UserInfo.getUserId();
+                }
+            }
+
+            if (!String.isBlank(reasonNote)) {
+                String actionLabel;
+                switch on status {
+                    when 'Deleted' {
+                        actionLabel = 'Deletion Reason';
+                    }
+                    when 'Cancelled' {
+                        actionLabel = 'Cancellation Reason';
+                    }
+                    when else {
+                        actionLabel = 'Status Update';
+                    }
+                }
+
+                String timestamp = DateTime.now().format('MM/dd/yyyy HH:mm:ss');
+                String entry = '\n\n[' + actionLabel + ' - ' + timestamp + '] ' + reasonNote.trim();
+                item.Notes__c = String.isBlank(item.Notes__c) ? entry.trim() : item.Notes__c + entry;
             }
 
             update item;

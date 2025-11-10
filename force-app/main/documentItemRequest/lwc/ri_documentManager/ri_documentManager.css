@@ -132,6 +132,32 @@
   margin-top: 0.5rem;
 }
 
+.delete-reason-section {
+  margin-top: 1rem;
+}
+
+.delete-reason-section .slds-textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.textarea-helper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+
+.character-count {
+  font-size: 0.75rem;
+  color: #6b6d70;
+}
+
+.validation-message {
+  font-size: 0.75rem;
+  color: #c23934;
+}
+
 .modal-title-small {
   margin: 0 0 0.5rem 0;
   font-size: 1rem;

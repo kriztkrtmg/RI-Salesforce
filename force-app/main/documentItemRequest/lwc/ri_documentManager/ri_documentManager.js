@@ -15,8 +15,8 @@ import createDocumentItems from '@salesforce/apex/RI_DocumentItemController.crea
 import getDocumentItems from '@salesforce/apex/RI_DocumentItemController.getDocumentItems';
 import markAsUploaded from '@salesforce/apex/RI_DocumentItemController.markAsUploaded';
 import markAsRequested from '@salesforce/apex/RI_DocumentItemController.markAsRequested';
-import markAsCancelled from '@salesforce/apex/RI_DocumentItemController.markAsCancelled';
-import updateDocumentStatus from '@salesforce/apex/RI_DocumentItemController.updateDocumentStatus';
+import markAsCancelledWithReason from '@salesforce/apex/RI_DocumentItemController.markAsCancelledWithReason';
+import updateDocumentStatusWithReason from '@salesforce/apex/RI_DocumentItemController.updateDocumentStatusWithReason';
 
 // VDocs Upload
 import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
@@ -150,6 +150,36 @@ export default class Ri_documentManager extends LightningElement {
     // Delete confirmation modal
     showDeleteConfirmModal = false;
     documentToDelete = null;
+    deleteReason = '';
+    cancelReason = '';
+    get deleteReasonCharCount() {
+        return this.deleteReason ? this.deleteReason.length : 0;
+    }
+
+    get isDeleteReasonTooShort() {
+        const length = this.deleteReason ? this.deleteReason.trim().length : 0;
+        return length > 0 && length < 20;
+    }
+
+    get isDeleteButtonDisabled() {
+        const length = this.deleteReason ? this.deleteReason.trim().length : 0;
+        return length < 20;
+    }
+
+    get cancelReasonCharCount() {
+        return this.cancelReason ? this.cancelReason.length : 0;
+    }
+
+    get isCancelReasonTooShort() {
+        const length = this.cancelReason ? this.cancelReason.trim().length : 0;
+        return length > 0 && length < 20;
+    }
+
+    get isCancelButtonDisabled() {
+        const length = this.cancelReason ? this.cancelReason.trim().length : 0;
+        return length < 20;
+    }
+
 
     // Cancel request confirmation modal
     showCancelConfirmModal = false;
@@ -672,21 +702,31 @@ export default class Ri_documentManager extends LightningElement {
         // Show confirmation modal
         this.documentToDelete = documentData;
         this.showDeleteConfirmModal = true;
+        this.deleteReason = '';
+    }
+
+    handleDeleteReasonChange(event) {
+        this.deleteReason = event.detail.value || '';
     }
 
     handleConfirmDelete() {
+        if (this.isDeleteButtonDisabled) {
+            this.showToast('Warning', 'Please provide a reason of at least 20 characters.', 'warning');
+            return;
+        }
         this.showDeleteConfirmModal = false;
         if (this.documentToDelete) {
-            this.performDelete(this.documentToDelete);
+            this.performDelete(this.documentToDelete, this.deleteReason);
         }
     }
 
     handleCancelDelete() {
         this.showDeleteConfirmModal = false;
         this.documentToDelete = null;
+        this.deleteReason = '';
     }
 
-    async performDelete(documentData) {
+    async performDelete(documentData, reason) {
         try {
             // Determine if this is a delete (uploaded file) or cancel (request)
             const isUploadedFile = documentData.vdocsDocId && (documentData.status === 'Uploaded' || documentData.status === 'E-Sign Completed');
@@ -702,17 +742,18 @@ export default class Ri_documentManager extends LightningElement {
                 }
 
                 // Mark as Deleted (file was removed)
-                await updateDocumentStatus({
+                await updateDocumentStatusWithReason({
                     itemId: documentData.itemId,
                     status: 'Deleted',
                     vdocsDocId: null,
                     fileName: null,
-                    eSignSubmissionId: null
+                    eSignSubmissionId: null,
+                    reason: reason
                 });
                 this.showToast('Success', 'Document deleted successfully. You can re-upload if needed.', 'success');
             } else {
                 // Cancel request (no file uploaded yet)
-                await markAsCancelled({ itemId: documentData.itemId });
+                await markAsCancelledWithReason({ itemId: documentData.itemId, reason: reason });
                 this.showToast('Success', 'Request cancelled successfully.', 'success');
             }
 
@@ -721,6 +762,7 @@ export default class Ri_documentManager extends LightningElement {
             this.showToast('Error', `Failed to process deletion: ${error.message}`, 'error');
         } finally {
             this.documentToDelete = null;
+            this.deleteReason = '';
         }
     }
 
@@ -837,14 +879,24 @@ export default class Ri_documentManager extends LightningElement {
         // Show confirmation modal
         this.documentToCancel = documentData;
         this.showCancelConfirmModal = true;
+        this.cancelReason = '';
     }
 
     handleCancelCancelRequest() {
         this.showCancelConfirmModal = false;
         this.documentToCancel = null;
+        this.cancelReason = '';
+    }
+
+    handleCancelReasonChange(event) {
+        this.cancelReason = event.detail.value || '';
     }
 
     async handleConfirmCancelRequest() {
+        if (this.isCancelButtonDisabled) {
+            this.showToast('Warning', 'Please provide a reason of at least 20 characters.', 'warning');
+            return;
+        }
         this.showCancelConfirmModal = false;
 
         if (!this.documentToCancel || !this.documentToCancel.itemId) {
@@ -859,13 +911,14 @@ export default class Ri_documentManager extends LightningElement {
             }
 
             // Update Document_Item__c status to Cancelled
-            await markAsCancelled({ itemId: this.documentToCancel.itemId });
+            await markAsCancelledWithReason({ itemId: this.documentToCancel.itemId, reason: this.cancelReason });
             await refreshApex(this.wiredDocumentItemsResult);
             this.showToast('Success', 'Request cancelled successfully', 'success');
         } catch (error) {
             this.showToast('Error', `Failed to cancel request: ${error.message}`, 'error');
         } finally {
             this.documentToCancel = null;
+            this.cancelReason = '';
         }
     }
 

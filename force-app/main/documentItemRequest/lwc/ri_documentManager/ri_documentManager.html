@@ -2,7 +2,7 @@
   @description       : Document Manager Component for Policy, Account, and Submission objects
   @author            : Arijeet
   @group             : Document Manager
-  @last modified on  : 10-29-2025
+  @last modified on  : 11-11-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -215,16 +215,11 @@
             onclosemodal={handleCloseUploadModal}>
             <div class="upload-modal">
                 <h2 class="modal-title">Upload New Document</h2>
-                <c-ri_document-uploader
+                <c-ri_document-manager-uploader
                     record-id={recordId}
-                    document-type="OTH"
-                    show-document-type="true"
-                    show-upload-button="true"
-                    show-uploaded-documents={falseValue}
-                    show-error-and-ommission-toggle={falseValue}
-                    is-upload-required="true"
+                    object-api-name={objectApiName}
                     onuploadsuccess={handleUploadSuccess}>
-                </c-ri_document-uploader>
+                </c-ri_document-manager-uploader>
             </div>
         </c-popup-modal>
     </template>
@@ -262,6 +257,22 @@
                 <div class="modal-content-compact">
                     <p>Are you sure you want to remove <strong>{documentToDelete.name}</strong> from this {parentType}?</p>
                     <p class="slds-text-color_weak slds-m-top_x-small">This will delete the document from the system. You can re-upload it later if needed.</p>
+                    <div class="delete-reason-section">
+                        <lightning-textarea
+                            name="deleteReason"
+                            label="Reason for Deletion"
+                            value={deleteReason}
+                            maxlength="500"
+                            required
+                            onchange={handleDeleteReasonChange}>
+                        </lightning-textarea>
+                        <div class="textarea-helper">
+                            <span class="character-count">{deleteReasonCharCount}/500</span>
+                            <template if:true={isDeleteReasonTooShort}>
+                                <span class="validation-message">Enter at least 20 characters.</span>
+                            </template>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer-compact">
                     <lightning-button
@@ -272,7 +283,8 @@
                     <lightning-button
                         label="Yes, Delete"
                         variant="destructive"
-                        onclick={handleConfirmDelete}>
+                        onclick={handleConfirmDelete}
+                        disabled={isDeleteButtonDisabled}>
                     </lightning-button>
                 </div>
             </div>
@@ -290,6 +302,22 @@
                 <div class="modal-content-compact">
                     <p>Are you sure you want to cancel the request for <strong>{documentToCancel.name}</strong>?</p>
                     <p class="slds-text-color_weak slds-m-top_x-small">This will rescind the request. You can re-request it later if needed.</p>
+                    <div class="delete-reason-section">
+                        <lightning-textarea
+                            name="cancelReason"
+                            label="Reason for Cancellation"
+                            value={cancelReason}
+                            maxlength="500"
+                            required
+                            onchange={handleCancelReasonChange}>
+                        </lightning-textarea>
+                        <div class="textarea-helper">
+                            <span class="character-count">{cancelReasonCharCount}/500</span>
+                            <template if:true={isCancelReasonTooShort}>
+                                <span class="validation-message">Enter at least 20 characters.</span>
+                            </template>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer-compact">
                     <lightning-button
@@ -300,7 +328,8 @@
                     <lightning-button
                         label="Yes, Cancel"
                         variant="destructive"
-                        onclick={handleConfirmCancelRequest}>
+                        onclick={handleConfirmCancelRequest}
+                        disabled={isCancelButtonDisabled}>
                     </lightning-button>
                 </div>
             </div>

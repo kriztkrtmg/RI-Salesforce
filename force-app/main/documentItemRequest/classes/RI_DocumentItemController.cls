@@ -5,6 +5,7 @@
  * @group Document Management
  * @last modified on 10-29-2025
  */
+@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_DocumentItemController {
 
     /**
@@ -16,6 +17,7 @@ public with sharing class RI_DocumentItemController {
      * @return List of created Document_Item__c records
      */
     @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static List<Document_Item__c> createDocumentItems(
         Id parentId,
         String parentType,
@@ -48,6 +50,20 @@ public with sharing class RI_DocumentItemController {
     }
 
     /**
+     * @description Mark document as uploaded with reason note
+     * @param itemId Document_Item__c ID
+     * @param vdocsDocId VDocs document ID
+     * @param fileName Uploaded file name
+     * @param reason Reason note for upload
+     * @return Updated Document_Item__c record
+     */
+    @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static Document_Item__c markAsUploadedWithNote(Id itemId, String vdocsDocId, String fileName, String reason) {
+        return RI_DocumentItemService.markAsUploadedWithNote(itemId, vdocsDocId, fileName, reason);
+    }
+
+    /**
      * @description Mark document as requested from customer
      * @param itemId Document_Item__c ID
      */
@@ -66,6 +82,16 @@ public with sharing class RI_DocumentItemController {
     }
 
     /**
+     * @description Mark document as cancelled with reason note
+     * @param itemId Document_Item__c ID
+     * @param reason Reason note for cancellation
+     */
+    @AuraEnabled
+    public static void markAsCancelledWithReason(Id itemId, String reason) {
+        RI_DocumentItemService.markAsCancelledWithReason(itemId, reason);
+    }
+
+    /**
      * @description Mark document as e-sign requested with submission ID
      * @param itemId Document_Item__c ID
      * @param eSignSubmissionId DocuSeal submission ID
@@ -76,23 +102,26 @@ public with sharing class RI_DocumentItemController {
     }
 
     /**
-     * @description Generic method to update document status
+     * @description Update document status with reason note
      * @param itemId Document_Item__c ID
      * @param status New status value
      * @param vdocsDocId VDocs document ID (optional)
      * @param fileName Uploaded file name (optional)
      * @param eSignSubmissionId E-Sign submission ID (optional)
+     * @param reason Reason note for status update
      * @return Updated Document_Item__c record
      */
     @AuraEnabled
-    public static Document_Item__c updateDocumentStatus(
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static Document_Item__c updateDocumentStatusWithReason(
         Id itemId,
         String status,
         String vdocsDocId,
         String fileName,
-        String eSignSubmissionId
+        String eSignSubmissionId,
+        String reason
     ) {
-        return RI_DocumentItemService.updateDocumentStatus(itemId, status, vdocsDocId, fileName, eSignSubmissionId);
+        return RI_DocumentItemService.updateDocumentStatusWithReason(itemId, status, vdocsDocId, fileName, eSignSubmissionId, reason);
     }
 
     /**
