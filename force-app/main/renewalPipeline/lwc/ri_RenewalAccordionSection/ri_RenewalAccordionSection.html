@@ -1,13 +1,13 @@
 <template>
     <div class="due-container">
-        <div class="due-container-header">
+        <div class="due-container-header" onclick={handleToggle}>
             <div class="due-container-header-left" onclick={handleToggle}>
                 <div class="due-container-header-title">{title}</div>
                 <div class="due-container-header-count">{totalCount}</div>
             </div>
             <div class="due-container-header-right">
                 <template if:true={policies}>
-                    <div class="bulk-action-container">
+                    <div class="bulk-action-container" onclick={stopPropagation}>
                         <div class="bulk-action-info">
                             {selectedRowsLength} selected
                         </div>

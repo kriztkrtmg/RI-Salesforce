@@ -11,9 +11,6 @@ export default class Ri_RenewalAccordion extends LightningElement {
     @track selectedDueTodayRows = [];
     openDueToday = true;
     dueTodayPageNumber = 1;
-    get selectedDueTodayRowsLength() {
-        return this.selectedDueTodayRows.length;
-    }
 
     // Properties for Over Due Section
     @api overDue;
@@ -21,9 +18,7 @@ export default class Ri_RenewalAccordion extends LightningElement {
     @track selectedOverDueRows = [];
     openOverDue = false;
     overDuePageNumber = 1;
-    get selectedOverDueRowsLength() {
-        return this.selectedOverDueRows.length;
-    }
+    
 
     // Properties for Future Due Section
     @api futureDue;
@@ -31,9 +26,7 @@ export default class Ri_RenewalAccordion extends LightningElement {
     @track selectedFutureDueRows = [];
     openFutureDue = false;
     futureDuePageNumber = 1;
-    get selectedFutureDueRowsLength() {
-        return this.selectedFutureDueRows.length;
-    }
+    
 
     // Common Properties for All Sections
     @api loading;
@@ -44,97 +37,140 @@ export default class Ri_RenewalAccordion extends LightningElement {
     @track isUpdateFollowUpModalOpen = false;
     @track selectedPoliciesForBulkUpdateFollowUp = [];
 
-    // Controls the opening and closing of the accordion sections
+    // ============================================
+    // CONFIGURATION: Single Source of Truth
+    // ============================================
+    CATEGORIES = {
+        dueToday: {
+            openKey: 'openDueToday',
+            selectedRowsKey: 'selectedDueTodayRows',
+            pageNumberKey: 'dueTodayPageNumber',
+            dataKey: 'dueToday',
+            totalCountKey: 'totalDueTodayCount'
+        },
+        overDue: {
+            openKey: 'openOverDue',
+            selectedRowsKey: 'selectedOverDueRows',
+            pageNumberKey: 'overDuePageNumber',
+            dataKey: 'overDue',
+            totalCountKey: 'totalOverDueCount'
+        },
+        futureDue: {
+            openKey: 'openFutureDue',
+            selectedRowsKey: 'selectedFutureDueRows',
+            pageNumberKey: 'futureDuePageNumber',
+            dataKey: 'futureDue',
+            totalCountKey: 'totalFutureDueCount'
+        }
+    };
+
+    // ============================================
+    // COMPUTED PROPERTIES (Getters)
+    // ============================================
+    get selectedDueTodayRowsLength() {
+        return this.selectedDueTodayRows.length;
+    }
+
+    get selectedOverDueRowsLength() {
+        return this.selectedOverDueRows.length;
+    }
+
+    get selectedFutureDueRowsLength() {
+        return this.selectedFutureDueRows.length;
+    }
+
+    get isBulkActionModalOpen() {
+        return this.currentBulkActionCategory !== null;
+    }
+
+    // Accordion Section Toggle Handler
     handleSectionToggle(event) {
         const { category } = event.detail;
-        if (category === 'dueToday') {
-            this.openDueToday = !this.openDueToday;
-            if (this.openDueToday) {
-                this.openOverDue = false;
-                this.selectedOverDueRows = [];
-                this.openFutureDue = false;
-                this.selectedFutureDueRows = [];
-            } else {
-                this.selectedDueTodayRows = [];
-            }
-        } else if (category === 'overDue') {
-            this.openOverDue = !this.openOverDue;
-            if (this.openOverDue) {
-                this.openDueToday = false;
-                this.selectedDueTodayRows = [];
-                this.openFutureDue = false;
-                this.selectedFutureDueRows = [];
-            } else {
-                this.selectedOverDueRows = [];
-            }
-        } else if (category === 'futureDue') {
-            this.openFutureDue = !this.openFutureDue;
-            if (this.openFutureDue) {
-                this.openDueToday = false;
-                this.selectedDueTodayRows = [];
-                this.openOverDue = false;
-                this.selectedOverDueRows = [];
-            } else {
-                this.selectedFutureDueRows = [];
-            }
+        const config = this.CATEGORIES[category];
+        if (!config) {
+            console.error('Invalid category:', category);
+            return;
+        }
+
+        // Toggle the current section
+        const isOpen = !this[config.openKey];
+        this[config.openKey] = isOpen;
+        if (isOpen) {
+            // Close all other sections and clear their selections
+            this._closeOtherSections(category);
+        } else {
+            // Clear only this section's selection
+            this[config.selectedRowsKey] = [];
         }
     }
-    
-    // Controls the pagination of the accordion sections
+
+    _closeOtherSections(exceptCategory) {
+        Object.entries(this.CATEGORIES).forEach(([categoryKey, config]) => {
+            if (categoryKey !== exceptCategory) {
+                this[config.openKey] = false;
+                this[config.selectedRowsKey] = [];
+            }
+        });
+    }
+
+    _validateCategorySelection(category) {
+        if(!category) {
+            this.showToast('Warning', 'Please select at least one policy for bulk action.', 'warning');
+            return false;
+        }
+        return true;
+    }
+
+    _getSelectedRows(category) {
+        const config = this.CATEGORIES[category];
+        return config ? this[config.selectedRowsKey] : [];
+    }
+
+    _clearSelectedRows(category) {
+        const config = this.CATEGORIES[category];
+        if (config) {
+            this[config.selectedRowsKey] = [];
+        }
+    }
+
+    _getDataArray(category) {
+        const config = this.CATEGORIES[category];
+        return config ? this[config.dataKey] : [];
+    }
+
     handleSectionPageNavigate(event) {
         const { category, method } = event.detail;
-        let pageNumberValue = 1; // Default value
-        if (category === 'dueToday') {
-            if (method === 'previousPage') {
-                this.dueTodayPageNumber = this.dueTodayPageNumber - 1;
-            } else if (method === 'nextPage') {
-                this.dueTodayPageNumber = this.dueTodayPageNumber + 1;
-            }
-            pageNumberValue = this.dueTodayPageNumber;
-        } else if (category === 'overDue') {
-            if (method === 'previousPage') {
-                this.overDuePageNumber = this.overDuePageNumber - 1;
-            } else if (method === 'nextPage') {
-                this.overDuePageNumber = this.overDuePageNumber + 1;
-            }
-            pageNumberValue = this.overDuePageNumber;
-        } else if (category === 'futureDue') {
-            if (method === 'previousPage') {
-                this.futureDuePageNumber = this.futureDuePageNumber - 1;
-            } else if (method === 'nextPage') {
-                this.futureDuePageNumber = this.futureDuePageNumber + 1;
-            }
-            pageNumberValue = this.futureDuePageNumber;
+        const config = this.CATEGORIES[category];
+
+        if (!config) {
+            console.error('Invalid category:', category);
+            return;
         }
+
+        // Update page number
+        const delta = method === 'previousPage' ? -1 : method === 'nextPage' ? 1 : 0;
+        this[config.pageNumberKey] += delta;
+
         this.dispatchEvent(new CustomEvent ('pagenavigate', {
             bubbles: true,
             composed: true,
             detail: {
                 category: category,
-                pageNumber: pageNumberValue
+                pageNumber: this[config.pageNumberKey]
             }
         }));
     }
 
-    // Controls the selection of the rows in the accordion sections
     handleRowSelection(event) {
         const { category, rows } = event.detail;
-        if (category === 'dueToday') {
-            this.selectedDueTodayRows = rows.map(row => row.Id);
-        } else if (category === 'overDue') {
-            this.selectedOverDueRows = rows.map(row => row.Id);
-        } else if (category === 'futureDue') {
-            this.selectedFutureDueRows = rows.map(row => row.Id);
-        } else {
+        const config = this.CATEGORIES[category];
+        if (!config) {
             console.error('Invalid category in row selection event:', category);
+            return;
         }
+        this[config.selectedRowsKey] = rows.map(row => row.Id);
     }
     
-    // Controls the opening of the bulk action modal
-    get isBulkActionModalOpen() {
-        return this.currentBulkActionCategory !== null;
-    }
-
     handleOpenBulkActionModal(event) {
         event.stopPropagation();
         const { category } = event.detail;
@@ -147,40 +183,22 @@ export default class Ri_RenewalAccordion extends LightningElement {
 
     handleSendPortalLink() {
         const category = this.currentBulkActionCategory;
-        if (!category) {
-            this.showToast('Warning', 'Please select at least one policy for bulk action.', 'warning');
+        if (!this._validateCategorySelection(category)) {
             return;
         }
-        let selectedRows;
-        if (category === 'dueToday') {
-            selectedRows = this.selectedDueTodayRows;
-        } else if (category === 'overDue') {
-            selectedRows = this.selectedOverDueRows;
-        } else if (category === 'futureDue') {
-            selectedRows = this.selectedFutureDueRows;
-        }
+        const selectedRows = this._getSelectedRows(category);
 		this.handleCloseBulkActionModal();
 		this.sendPortalLinks(selectedRows, category);
 	}
 
     openUpdateFollowUpModal() {
         const category = this.currentBulkActionCategory;
-        if (!category) {
-            this.showToast('Warning', 'Please select at least one policy for bulk action.', 'warning');
+        if (!this._validateCategorySelection(category)) {
             return;
         }
-        let selectedRows;
-        let fullDataArray = [];
-        if (category === 'dueToday') {
-            selectedRows = this.selectedDueTodayRows;
-            fullDataArray = this.dueToday;
-        } else if (category === 'overDue') {
-            selectedRows = this.selectedOverDueRows;
-            fullDataArray = this.overDue;
-        } else if (category === 'futureDue') {
-            selectedRows = this.selectedFutureDueRows;
-            fullDataArray = this.futureDue;
-        }
+
+        const selectedRows = this._getSelectedRows(category);
+        const fullDataArray = this._getDataArray(category);
 
         if (!selectedRows || selectedRows.length === 0) {
             this.showToast('Warning', 'Please select at least one policy to update follow up.', 'warning');
@@ -205,16 +223,7 @@ export default class Ri_RenewalAccordion extends LightningElement {
                 'Follow up updated successfully',
                 'success'
             );
-            if (category === 'dueToday') {
-                this.selectedDueTodayRows = [];
-            }
-            if (category === 'overDue') {
-                this.selectedOverDueRows = [];
-            }
-            if (category === 'futureDue') {
-                this.selectedFutureDueRows = [];
-            }
-            console.log('Clearing table selection for category:', category);
+            this._clearSelectedRows(category);
 			this.clearTableSelection(category);
             this.handleCloseUpdateFollowUpModal();
             this.handleRefreshData();
@@ -247,15 +256,7 @@ export default class Ri_RenewalAccordion extends LightningElement {
 			this.bulkActionResult = result;
 			this.showBulkResultModal = true;
 
-            if (category === 'dueToday') {
-                this.selectedDueTodayRows = [];
-            }
-            if (category === 'overDue') {
-                this.selectedOverDueRows = [];
-            }
-            if (category === 'futureDue') {
-                this.selectedFutureDueRows = [];
-            }
+            this._clearSelectedRows(category);
 			this.clearTableSelection(category);
 		} catch (error) {
 			this.showToast(
@@ -292,9 +293,10 @@ export default class Ri_RenewalAccordion extends LightningElement {
 	}
 
     handleRefreshData() {
-        this.dueTodayPageNumber = 1;
-        this.overDuePageNumber = 1;
-        this.futureDuePageNumber = 1;
+        Object.values(this.CATEGORIES).forEach(config => {
+            this[config.pageNumberKey] = 1;
+        });
+
         this.dispatchEvent(new CustomEvent ('refreshdata', {
             bubbles: true,
             composed: true,

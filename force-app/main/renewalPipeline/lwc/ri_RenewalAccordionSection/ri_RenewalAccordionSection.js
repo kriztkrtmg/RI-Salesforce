@@ -69,6 +69,10 @@ export default class Ri_RenewalAccordionSection extends LightningElement {
         }));
     }
 
+    stopPropagation(event) {
+        event.stopPropagation();
+    }
+
     handlePreviousPage() {
         this.dispatchEvent(new CustomEvent('sectionpagenavigate', {
             detail: { 
