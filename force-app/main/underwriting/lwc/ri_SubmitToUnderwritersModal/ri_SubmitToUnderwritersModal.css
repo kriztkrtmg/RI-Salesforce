@@ -62,3 +62,17 @@
 .slds-p-around_medium {
     padding: 1rem;
 }
+
+/* Compact warning modal styling */
+.warning-modal-container {
+    max-width: 400px !important;
+    width: auto !important;
+}
+
+.slds-modal__header_compact {
+    padding: 0.75rem 1rem !important;
+}
+
+.slds-modal__header_compact h2 {
+    margin: 0 !important;
+}

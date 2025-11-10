@@ -158,6 +158,31 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Found_user</name>
+        <label>Found user?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Loop_Group_Members</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Yes_found_user</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Users</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_UW_Users_Email</targetReference>
+            </connector>
+            <label>Yes found user</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Group_members_found</name>
         <label>Group members found?</label>
         <locationX>0</locationX>
@@ -390,7 +415,7 @@ TEXT({!$Record.Policy__r.VRNA__Effective_Date__c})</expression>
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Assign_UW_Users_Email</targetReference>
+            <targetReference>Found_user</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -398,6 +423,13 @@ TEXT({!$Record.Policy__r.VRNA__Effective_Date__c})</expression>
             <operator>EqualTo</operator>
             <value>
                 <elementReference>Loop_Group_Members.UserOrGroupId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>

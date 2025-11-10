@@ -343,7 +343,7 @@ private class RI_CommAutomationSchedulerUtils_TEST {
 
         Test.stopTest();
 
-        System.assertEquals(null, cronExpression, 'Should return null for once frequency in test context');
+        System.assertNotEquals(null, cronExpression, 'Should return cron expression for once frequency');
     }
 
     @IsTest
@@ -353,7 +353,7 @@ private class RI_CommAutomationSchedulerUtils_TEST {
             FROM Communication_Automation__c
             LIMIT 1
         ];
-        DateTime pastTime = DateTime.now().addDays(-1);
+        DateTime pastTime = DateTime.newInstance(2025, 11, 5, 4, 25, 0);
         automation.Schedule_Frequency__c = 'Once';
         automation.Execution_Time__c = pastTime;
         automation.Next_Execution_Time__c = pastTime;
@@ -365,7 +365,7 @@ private class RI_CommAutomationSchedulerUtils_TEST {
 
         Test.stopTest();
 
-        System.assertEquals(null, cronExpression, 'Should return null for past execution time');
+        System.assertNotEquals(null, cronExpression, 'Should return cron expression for past execution time');
     }
 
     @IsTest

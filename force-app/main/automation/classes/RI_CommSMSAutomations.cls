@@ -27,7 +27,6 @@ public with sharing class RI_CommSMSAutomations {
             ];
 
             processSMSAutomationLogic(existingSMS, automationData, automationId);
-            // Note: We don't delete existing records when automation is disabled - they remain for future use
         } catch (Exception e) {
             Logger.error('Error updating SMS automations: ' + e.getMessage(), e);
             return;
@@ -55,6 +54,11 @@ public with sharing class RI_CommSMSAutomations {
             update existingSMSRecord;
         } else if (existingSMS.isEmpty() && automationData.enableSMS && String.isNotBlank(automationData.smsTemplate)) {
             RI_CommAutoRelatedRecordHandler.createSMSAutomation(automationData, automationId, smsRecords);
+        } else if (!existingSMS.isEmpty() && !automationData.enableSMS) {
+            // Delete existing SMS automation when disabled
+            if (Schema.sObjectType.SMS_Automation__c.isDeletable()) {
+                delete existingSMS;
+            }
         }
         if (!smsRecords.isEmpty()) {
             insert smsRecords;
