@@ -171,7 +171,7 @@ public with sharing class RI_CommAutomationDataBuilder {
         }
         String query =
             'SELECT ' +
-            String.escapeSingleQuotes(fieldList) +
+            fieldList +
             ' FROM Contact WHERE AccountId IN :accountIds ORDER BY AccountId, CreatedDate DESC';
 
         Logger.info('buildAccountContactsMap: Executing query: ' + query);

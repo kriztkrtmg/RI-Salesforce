@@ -1,4 +1,5 @@
-import { LightningElement, track, api } from 'lwc';
+import { LightningElement, track, api, wire } from 'lwc';
+import getUserRolePermissions from '@salesforce/apex/RI_CommAutomationUserPermissions.getUserRolePermissions';
 
 export default class RI_BasicInfoSection extends LightningElement {
     @api automationName = '';
@@ -8,6 +9,7 @@ export default class RI_BasicInfoSection extends LightningElement {
     @api isActive = false;
     @api description = '';
     @api ownerId = '';
+    @api automationRole = 'Producer';
     @api showOwnerField = false;
     @api userTimezone = '';
     @api lifecycleStageError = '';
@@ -22,6 +24,40 @@ export default class RI_BasicInfoSection extends LightningElement {
     // Options for comboboxes
     @api lifecycleStageOptions = [];
     @api scheduleFrequencyOptions = [];
+    
+    // Wire user role permissions
+    @wire(getUserRolePermissions)
+    userRolePermissions;
+    
+    // Role labels mapping
+    roleLabels = {
+        'Producer': 'My Automations',
+        'Agency Member': 'Member of my Agency',
+        'Agency Manager': 'All the members of my agency',
+        'Admin': 'Admin'
+    };
+    
+    // Role options - from user permissions
+    get roleOptions() {
+        if (this.userRolePermissions && this.userRolePermissions.data) {
+            const availableRoles = this.userRolePermissions.data.availableRoles;
+            return availableRoles.map(role => ({
+                label: this.roleLabels[role] || role,
+                value: role
+            }));
+        }
+        
+        // Fallback to Producer only if data isn't loaded
+        return [{ label: 'My Automations', value: 'Producer' }];
+    }
+    
+    // Determine if owner field should be shown
+    get shouldShowOwnerField() {
+        if (this.userRolePermissions && this.userRolePermissions.data) {
+            return this.userRolePermissions.data.canSelectOwner;
+        }
+        return false;
+    }
     
     // Filter criteria for User lookup
     get userFilterCriteria() {
@@ -144,6 +180,12 @@ export default class RI_BasicInfoSection extends LightningElement {
     
     handleDescriptionChange(event) {
         this.dispatchEvent(new CustomEvent('descriptionchange', {
+            detail: { value: event.detail.value }
+        }));
+    }
+    
+    handleRoleChange(event) {
+        this.dispatchEvent(new CustomEvent('rolechange', {
             detail: { value: event.detail.value }
         }));
     }

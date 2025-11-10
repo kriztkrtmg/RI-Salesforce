@@ -16,10 +16,7 @@ public with sharing class RI_CommAutomationUserBuilder {
         }
 
         String fieldList = RI_CommAutomationDataBuilder.buildDynamicFieldList('User');
-        String query =
-            'SELECT ' +
-            String.escapeSingleQuotes(fieldList) +
-            ' FROM User WHERE Id IN :producerIds AND Email != NULL';
+        String query = 'SELECT ' + fieldList + ' FROM User WHERE Id IN :producerIds AND Email != NULL';
 
         Logger.info('buildProducerUserMap: Executing query: ' + query);
 
@@ -38,10 +35,7 @@ public with sharing class RI_CommAutomationUserBuilder {
         }
 
         String fieldList = RI_CommAutomationDataBuilder.buildDynamicFieldList('User');
-        String query =
-            'SELECT ' +
-            String.escapeSingleQuotes(fieldList) +
-            ' FROM User WHERE Id IN :accountManagerIds AND Email != NULL';
+        String query = 'SELECT ' + fieldList + ' FROM User WHERE Id IN :accountManagerIds AND Email != NULL';
 
         Logger.info('buildAccountManagerUserMap: Executing query: ' + query);
 
@@ -60,10 +54,7 @@ public with sharing class RI_CommAutomationUserBuilder {
         }
 
         String fieldList = RI_CommAutomationDataBuilder.buildDynamicFieldList('User');
-        String query =
-            'SELECT ' +
-            String.escapeSingleQuotes(fieldList) +
-            ' FROM User WHERE Id IN :csrIds AND Email != NULL';
+        String query = 'SELECT ' + fieldList + ' FROM User WHERE Id IN :csrIds AND Email != NULL';
 
         Logger.info('buildCSRUserMap: Executing query: ' + query);
 

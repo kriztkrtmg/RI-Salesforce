@@ -49,7 +49,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Track if we've loaded filtered templates
     _hasLoadedFilteredTemplates = false;
     _hasSetDefaults = false;
-    _hasSetDefaultCondition = false;
     
     // Main automation fields
     @track automationName = '';
@@ -60,6 +59,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track isActive = true;
     @track description = '';
     @track ownerId = userId; // Default to current user
+    @track automationRole = 'Producer'; // Default to Producer
     @track whereClause = '';
     @track conditionValidationMessage = '';
     @track conditionValidationVariant = '';
@@ -367,6 +367,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.isActive = automationData.isActive || false;
         this.description = automationData.description || '';
         this.ownerId = automationData.ownerId || userId;
+        this.automationRole = automationData.automationRole || 'Producer';
         this.whereClause = automationData.whereClause || '';
         
         // Reload field options for the target object (in case it's different from default)
@@ -2394,6 +2395,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 isActive: this.isActive,
                 description: this.description,
                 ownerId: this.ownerId,
+                automationRole: this.automationRole,
                 whereClause: finalWhereClause,
 
                 enableEmail: this.enableEmail,
@@ -4028,50 +4030,8 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.targetObject = targetObjectMap[this.defaultTargetObject] || this.targetObject;
         }
         
-        // Set default condition based on target object (only from lifecycle view)
-        this.setDefaultConditionForUser();
-    }
-    
-    /**
-     * @description Sets default condition to filter by current user
-     */
-    setDefaultConditionForUser() {
-        const currentUserId = userId;
-        
-        // Both Policy and Account use VRNA__Primary_Producer__c
-        if (this.targetObject === 'VRNA__Policy__c' || this.targetObject === 'Account') {
-            this.whereClause = `VRNA__Primary_Producer__c = '${currentUserId}'`;
-            this.conditionRows = [
-                {
-                    id: Date.now(),
-                    field: 'VRNA__Primary_Producer__c',
-                    dataType: 'Reference',
-                    inputType: 'text',
-                    operator: '=',
-                    value: currentUserId,
-                    isBoolean: false,
-                    isPicklist: false,
-                    picklistValues: [],
-                    isDate: false,
-                    dynamicDays: '',
-                    showDynamicDays: false,
-                    isMultiSelect: false,
-                    isUserField: true,
-                    isLookup: false,
-                    lookupObject: 'User',
-                    selectedUsers: null,
-                    selectedLookupRecords: null,
-                    operatorOptions: [
-                        { label: '=', value: '=' },
-                        { label: '!=', value: '!=' }
-                    ],
-                    logicalOperator: 'AND'
-                }
-            ];
-            
-            // Mark that we've set the default condition
-            this._hasSetDefaultCondition = true;
-        }
+        // No longer setting default primary producer condition
+        // Role-based filtering is now applied automatically on save based on the Role__c field
     }
 
     async loadTaskRecordTypeOptions() {
@@ -4260,6 +4220,11 @@ export default class RI_AddAutomationModal extends LightningElement {
             // On error, show all templates
             this.filteredEmailTemplates = [...this.emailTemplates];
         }
+    }
+
+    // Handle role change
+    handleRoleChange(event) {
+        this.automationRole = event.detail.value;
     }
 
 }

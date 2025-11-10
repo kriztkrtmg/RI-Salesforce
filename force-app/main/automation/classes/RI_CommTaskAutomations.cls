@@ -71,10 +71,12 @@ public with sharing class RI_CommTaskAutomations {
         ) {
             // Create new Task_Automation__c
             RI_CommAutoRelatedRecordHandler.createTaskAutomation(automationData, automationId, taskRecords);
-            deleteTaskAutomations(existingTasks, automationData.enableTask);
             if (!taskRecords.isEmpty()) {
                 insert taskRecords;
             }
+        } else if (!existingTasks.isEmpty() && !automationData.enableTask) {
+            // Delete existing task automations when enableTask is false
+            deleteTaskAutomations(existingTasks, automationData.enableTask);
         }
     }
     /**

@@ -155,7 +155,7 @@ private class RI_CommAutomationDataHelper_TEST {
             FROM Task_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(1, tasks.size(), 'Should delete existing task automation when disabled');
+        System.assertEquals(0, tasks.size(), 'Should delete existing task automation when disabled');
     }
 
     @IsTest

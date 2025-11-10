@@ -24,6 +24,7 @@ public with sharing class RI_CommAutomationLoadHelper {
                     Is_Active__c,
                     Description__c,
                     OwnerId,
+                    Role__c,
                     Where_Clause__c,
                     Is_Reschedule__c,
                     Reschedule_Reason__c,
@@ -89,6 +90,7 @@ public with sharing class RI_CommAutomationLoadHelper {
         data.executionTime = '';
         data.isActive = false;
         data.description = '';
+        data.automationRole = 'Producer';
         data.whereClause = '';
         data.isReschedule = false;
         data.rescheduleReason = '';
@@ -137,7 +139,15 @@ public with sharing class RI_CommAutomationLoadHelper {
         data.isActive = automation.Is_Active__c;
         data.description = automation.Description__c;
         data.ownerId = automation.OwnerId;
-        data.whereClause = automation.Where_Clause__c;
+        data.automationRole = String.isNotBlank(automation.Role__c) ? automation.Role__c : 'Producer';
+
+        // Remove role-based filter from whereClause for UI display
+        data.whereClause = RI_CommAutomationRoleFilter.removeRoleBasedFilter(
+            automation.Where_Clause__c,
+            data.automationRole,
+            automation.OwnerId
+        );
+
         data.isReschedule = automation.Is_Reschedule__c;
         data.rescheduleReason = automation.Reschedule_Reason__c;
 
@@ -242,48 +252,31 @@ public with sharing class RI_CommAutomationLoadHelper {
                 return new List<Communication_Automation__c>();
             }
 
-            List<Communication_Automation__c> automations = [
-                SELECT
-                    Id,
-                    Name,
-                    Target_Object__c,
-                    Lifecycle_Stage__c,
-                    Schedule_Frequency__c,
-                    Execution_Time__c,
-                    Is_Active__c,
-                    Description__c,
-                    Where_Clause__c,
-                    Last_Execution_Time__c,
-                    Next_Execution_Time__c,
-                    Is_Reschedule__c,
-                    Reschedule_Reason__c,
-                    (
-                        SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
-                        FROM Email_Automations__r
-                    ),
-                    (
-                        SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
-                        FROM SMS_Automations__r
-                    ),
-                    (
-                        SELECT
-                            Id,
-                            Task_Subject__c,
-                            Task_Description__c,
-                            Task_Type__c,
-                            Task_Priority__c,
-                            Assignee_Type__c,
-                            Assignee_Queue__c,
-                            Due_Date_Value__c,
-                            Due_Date_Literal__c,
-                            Dynamic_Days__c,
-                            Task_Record_Type__c
-                        FROM Task_Automations__r
-                    )
-                FROM Communication_Automation__c
-                WHERE Id != NULL AND Schedule_Frequency__c != 'Immediate'
-                ORDER BY CreatedDate DESC
-            ];
+            // Get visible owner IDs based on user permissions
+            List<Id> visibleOwnerIds = RI_CommAutomationUserPermissions.getVisibleOwnerIds();
+            Boolean showAll = visibleOwnerIds.isEmpty(); // Empty list means show all
+
+            String query =
+                'SELECT ' +
+                'Id, Name, Target_Object__c, Lifecycle_Stage__c, Schedule_Frequency__c, ' +
+                'Execution_Time__c, Is_Active__c, Description__c, Where_Clause__c, ' +
+                'Last_Execution_Time__c, Next_Execution_Time__c, Is_Reschedule__c, Reschedule_Reason__c, Role__c, ' +
+                '(SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c FROM Email_Automations__r), ' +
+                '(SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c FROM SMS_Automations__r), ' +
+                '(SELECT Id, Task_Subject__c, Task_Description__c, Task_Type__c, Task_Priority__c, ' +
+                'Assignee_Type__c, Assignee_Queue__c, Due_Date_Value__c, Due_Date_Literal__c, ' +
+                'Dynamic_Days__c, Task_Record_Type__c FROM Task_Automations__r) ' +
+                'FROM Communication_Automation__c ' +
+                'WHERE Id != NULL AND Schedule_Frequency__c != \'Immediate\'';
+
+            // Add owner filter if not admin
+            if (!showAll) {
+                query += ' AND OwnerId IN :visibleOwnerIds';
+            }
+
+            query += ' ORDER BY CreatedDate DESC';
+
+            List<Communication_Automation__c> automations = Database.query(query);
 
             Logger.info('Found ' + automations.size() + ' automations');
             for (Communication_Automation__c automation : automations) {

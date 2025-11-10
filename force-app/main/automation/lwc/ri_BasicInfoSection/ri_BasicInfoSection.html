@@ -13,8 +13,8 @@
                         onchange={handleAutomationNameChange}
                     ></lightning-input>
                     
-                    <!-- Owner Lookup (only visible when opened from old admin panel) -->
-                    <template if:true={showOwnerField}>
+                    <!-- Owner Lookup (only visible for System Administrators) -->
+                    <template if:true={shouldShowOwnerField}>
                         <lightning-record-picker
                             label="Owner"
                             object-api-name="User"
@@ -24,6 +24,14 @@
                             filters={userFilterCriteria}
                         ></lightning-record-picker>
                     </template>
+                    
+                    <lightning-combobox
+                        label="Who do you want to assign this automation to?"
+                        value={automationRole}
+                        options={roleOptions}
+                        onchange={handleRoleChange}
+                        required
+                    ></lightning-combobox>
                     
                     <lightning-combobox
                         label="Lifecycle Stage"

@@ -36,6 +36,9 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Owner ID of the automation */
         @AuraEnabled
         public String ownerId { get; set; }
+        /** @description Role of the automation (Producer, Agency Manager, Agency Member, Admin) */
+        @AuraEnabled
+        public String automationRole { get; set; }
         /** @description Where clause for the automation */
         @AuraEnabled
         public String whereClause { get; set; }

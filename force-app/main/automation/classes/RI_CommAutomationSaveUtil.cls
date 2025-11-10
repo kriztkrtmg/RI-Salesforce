@@ -36,6 +36,19 @@ public with sharing class RI_CommAutomationSaveUtil {
         // Determine owner
         String finalOwnerId = String.isNotBlank(automationData.ownerId) ? automationData.ownerId : UserInfo.getUserId();
 
+        // Default role to 'Producer' if not specified
+        String finalRole = String.isNotBlank(automationData.automationRole)
+            ? automationData.automationRole
+            : 'Producer';
+
+        // Apply role-based filter to where clause
+        String finalWhereClause = RI_CommAutomationRoleFilter.appendRoleBasedFilter(
+            automationData.whereClause,
+            automationData.targetObject,
+            finalRole,
+            finalOwnerId
+        );
+
         return new Communication_Automation__c(
             Name = automationData.automationName,
             Target_Object__c = automationData.targetObject,
@@ -46,7 +59,8 @@ public with sharing class RI_CommAutomationSaveUtil {
             Is_Active__c = automationData.isActive != null ? Boolean.valueOf(automationData.isActive) : false,
             Description__c = automationData.description,
             OwnerId = finalOwnerId,
-            Where_Clause__c = automationData.whereClause
+            Role__c = finalRole,
+            Where_Clause__c = finalWhereClause
         );
     }
 
@@ -122,7 +136,7 @@ public with sharing class RI_CommAutomationSaveUtil {
      */
     public static Communication_Automation__c loadExistingAutomation(String automationId) {
         return [
-            SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, OwnerId
+            SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, OwnerId, Role__c
             FROM Communication_Automation__c
             WHERE Id = :automationId
             LIMIT 1
@@ -168,6 +182,19 @@ public with sharing class RI_CommAutomationSaveUtil {
             existingAutomation.OwnerId = automationData.ownerId;
         }
 
-        existingAutomation.Where_Clause__c = automationData.whereClause;
+        // Update role if provided, otherwise keep existing
+        if (String.isNotBlank(automationData.automationRole)) {
+            existingAutomation.Role__c = automationData.automationRole;
+        }
+
+        // Apply role-based filter to where clause
+        String finalWhereClause = RI_CommAutomationRoleFilter.appendRoleBasedFilter(
+            automationData.whereClause,
+            automationData.targetObject,
+            existingAutomation.Role__c,
+            existingAutomation.OwnerId
+        );
+
+        existingAutomation.Where_Clause__c = finalWhereClause;
     }
 }

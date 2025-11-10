@@ -30,6 +30,7 @@
                                         is-active={isActive}
                                         description={description}
                                         owner-id={ownerId}
+                                        automation-role={automationRole}
                                         show-owner-field={showOwnerField}
                                         user-timezone={userTimezone}
                                         lifecycle-stage-error={lifecycleStageError}
@@ -43,6 +44,7 @@
                                         onexecutiontimechange={handleExecutionTimeChange}
                                         onisactivechange={handleIsActiveChange}
                                         ondescriptionchange={handleDescriptionChange}
+                                        onrolechange={handleRoleChange}
                                         onownerchange={handleOwnerChange}
                                         onnavigatenext={handleNavigateFromBasicInfo}
                                     ></c-ri-_-basic-info-section>

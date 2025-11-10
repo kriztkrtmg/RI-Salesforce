@@ -46,7 +46,7 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
         // Note: Critical Policy fields are now included in SAFE_SYSTEM_FIELDS in RI_CommAutomationFieldBuilder
 
-        String baseQuery = 'SELECT ' + String.escapeSingleQuotes(fieldList);
+        String baseQuery = 'SELECT ' + fieldList;
 
         // Append communication flags to WHERE clause for relevant objects
         String finalWhereClause = appendCommunicationFlags(whereClause, targetObject);

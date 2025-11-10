@@ -125,13 +125,8 @@ public with sharing class RI_CommAutomationUserFilterHelper {
                 );
 
                 // Additional filtering based on Filter_Type__c
-                if (
-                    shouldIncludeRecord(
-                        activation,
-                        policy.VRNA__Account__r.Agency__c,
-                        policy.VRNA__Account__r.Branch__c
-                    )
-                ) {
+                // Use policy's direct agency/branch fields instead of relationship fields
+                if (shouldIncludeRecord(activation, policy.VRNA__Agency__c, policy.VRNA__Branch__c)) {
                     filteredRecordIds.add(policy.Id);
                 }
             }
