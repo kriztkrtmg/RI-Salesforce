@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Rewrite_Flag__c</fullName>
+    <description>Auto-classifies policies as Rewrite (subset of Renewal) when: All renewal conditions are met, Agency Business Type = 'Rewrite', Current Carrier ≠ Prior Policy Carrier, CCV = False</description>
+    <externalId>false</externalId>
+    <formula>AND(
+    OR(
+        ISPICKVAL(VRNA__Status__c, "New"),
+        ISPICKVAL(VRNA__Status__c, "Renewal"),
+        ISPICKVAL(VRNA__Status__c, "Pending Cancellation"),
+        ISPICKVAL(VRNA__Status__c, "Non-Renewed")
+    ),
+    OR(
+        RecordType.DeveloperName = "Written_PL",
+        RecordType.DeveloperName = "Written_P_and_C",
+        RecordType.DeveloperName = "Written_Benefits"
+    ),
+    OR(
+        ISPICKVAL(VRNA__Package_Type__c, "Monoline"),
+        ISPICKVAL(VRNA__Package_Type__c, "Package Parent")
+    ),
+    NOT(ISBLANK(VRNA__Prior_Expired_Policy__c)),
+    ISPICKVAL(VRNA__Agency_Business_Type__c, "Rewrite"),
+    VRNA__Issuing_Carrier__c != VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c,
+    NOT(CCV_Policy__c)
+)</formula>
+    <label>Rewrite Flag</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
