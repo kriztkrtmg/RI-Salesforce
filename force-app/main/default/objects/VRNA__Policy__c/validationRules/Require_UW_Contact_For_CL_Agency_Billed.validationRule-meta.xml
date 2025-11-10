@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_UW_Contact_For_CL_Agency_Billed</fullName>
+    <active>true</active>
+    <description>UW Contact is required for CL policies (excluding LOB) when policy is marked as Written (Sold) and billing type is Agency.</description>
+    <errorConditionFormula>AND(
+        ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
+        CONTAINS(RecordType.Name, &quot;CL&quot;),
+        NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
+        ISPICKVAL(VRNA__Billing_Type__c, &quot;Agency&quot;),
+        OR(ISBLANK(UW_Contact__c), ISNULL(UW_Contact__c))
+    )</errorConditionFormula>
+    <errorDisplayField>UW_Contact__c</errorDisplayField>
+    <errorMessage>UW Contact is required for CL policies when the policy is marked as Written (Sold) and billing type is Agency.</errorMessage>
+</ValidationRule>
