@@ -5080,6 +5080,19 @@
             <componentInstance>
                 <componentName>ri_AgencyCodeInput</componentName>
                 <identifier>c_ri_AgencyCodeInput</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND (NOT 2)</booleanFilter>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>LOB</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>

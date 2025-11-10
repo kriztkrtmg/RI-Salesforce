@@ -80,22 +80,17 @@ public class RI_BrizaConfig {
         },
         'coalition' => new List<Map<String, String>>{
             new Map<String, String>{
+                'Username' => 'username',
+                'Required' => 'true',
+                'Description' => 'Username for the Coalition website.'
+            },
+            new Map<String, String>{
                 'Password' => 'password',
                 'Required' => 'true',
                 'Description' => 'Password for the Coalition website.'
             }
         },
         'coterie' => new List<Map<String, String>>{
-            new Map<String, String>{
-                'Agency External ID' => 'agencyExternalId',
-                'Required' => 'true',
-                'Description' => 'External ID of the agency.'
-            },
-            new Map<String, String>{
-                'Publishable Key (UUID format)' => 'publishableKey',
-                'Required' => 'true',
-                'Description' => 'A publishable key (in UUID format) provided by Coterie when an agency registers with them.'
-            },
             new Map<String, String>{
                 'Secret Key' => 'secretKey',
                 'Required' => 'false',
@@ -151,7 +146,7 @@ public class RI_BrizaConfig {
     public static final Map<String, List<String>> PRIVATE_CREDENTIAL_KEYS = new Map<String, List<String>>{
         'pie' => new List<String>{ 'apiKey' },
         'chubb' => new List<String>{ 'appId', 'appKey' },
-        'coalition' => new List<String>{ 'username' },
+        'coterie' => new List<String>{ 'agencyExternalId', 'publishableKey' },
         'next' => new List<String>{ 'appKey' },
         'markel' => new List<String>{ 'apiKey' }
     };

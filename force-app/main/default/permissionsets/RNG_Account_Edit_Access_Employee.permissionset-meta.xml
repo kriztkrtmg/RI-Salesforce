@@ -197,6 +197,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Lead_Generation_Strategy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Legacy_AccountId__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -322,6 +327,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Target_Market__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Training_Feedback_for_Bootcamp__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -413,6 +423,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.VRNA__Target_LOBs__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.What_Makes_You_a_Great_Insurance_Agent__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
