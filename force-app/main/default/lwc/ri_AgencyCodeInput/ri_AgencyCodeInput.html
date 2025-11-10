@@ -233,11 +233,56 @@
                 </template>
             </template>
             <template lwc:else>
-                <!-- No Options Message -->
-                <div class="slds-text-color_weak slds-p-around_small slds-box">
-                    <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                    No agency codes available. Please select correct Billing Company.
-                </div>
+                <!-- Manual Agency Code Input -->
+                <template lwc:if={showManualInput}>
+                    <div class="slds-p-around_small slds-box slds-theme_shade">
+                        <div class="slds-text-body_small slds-m-bottom_small">
+                            <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                            No agency codes found in appointments or carrier codes. You can manually enter the agency code below.
+                        </div>
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="manual-agency-code">
+                                <abbr class="slds-required" title="required">* </abbr>Agency Code
+                            </label>
+                            <div class="slds-form-element__control">
+                                <input
+                                    id="manual-agency-code"
+                                    type="text"
+                                    class="slds-input"
+                                    placeholder="Enter Agency Code..."
+                                    value={manualAgencyCode}
+                                    oninput={handleManualAgencyCodeChange}
+                                    disabled={loading}
+                                />
+                            </div>
+                        </div>
+                        <div class="slds-m-top_small slds-text-align_right">
+                            <template lwc:if={showCarrierSelector}>
+                                <lightning-button 
+                                    variant="brand" 
+                                    label="Save Billing Company & Agency Code" 
+                                    onclick={handleManualAgencyCodeSave}
+                                    disabled={isManualSaveDisabled}>
+                                </lightning-button>
+                            </template>
+                            <template lwc:else>
+                                <lightning-button 
+                                    variant="brand" 
+                                    label="Save Agency Code" 
+                                    onclick={handleManualAgencyCodeSave}
+                                    disabled={isManualSaveDisabled}>
+                                </lightning-button>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+                <!-- No Options Message (when not showing manual input) -->
+                <template lwc:else>
+                    <div class="slds-text-color_weak slds-p-around_small slds-box">
+                        <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                        No agency codes available. Please select correct Billing Company.
+                    </div>
+                </template>
             </template>
         </div>
     </lightning-card>
