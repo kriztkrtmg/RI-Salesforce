@@ -65,13 +65,16 @@ private class RI_CommAutomationEligibilityHelper_TEST {
 
     @IsTest
     static void testFilterPoliciesByProducerEligibilityWithEligibleProducer() {
-        // Get policy with eligible producer
-        VRNA__Policy__c policy = [
-            SELECT Id, VRNA__Primary_Producer__c, VRNA__House__c, VRNA__Account_Manager__c
-            FROM VRNA__Policy__c
-            WHERE VRNA__Account__r.Name = 'Test Account 1'
-            LIMIT 1
-        ];
+        // Query using field list from RI_CommAutomationFieldDefinitions.POLICY_FIELDS
+        String fieldList = String.join(
+            new List<String>(RI_CommAutomationFieldDefinitions.POLICY_FIELDS.keySet()),
+            ', '
+        );
+        String policyQuery =
+            'SELECT ' +
+            fieldList +
+            ' FROM VRNA__Policy__c WHERE VRNA__Account__r.Name = \'Test Account 1\' LIMIT 1';
+        VRNA__Policy__c policy = (VRNA__Policy__c) Database.query(policyQuery)[0];
 
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
 
@@ -87,13 +90,16 @@ private class RI_CommAutomationEligibilityHelper_TEST {
 
     @IsTest
     static void testFilterPoliciesByProducerEligibilityWithIneligibleProducer() {
-        // Get policy with ineligible producer
-        VRNA__Policy__c policy = [
-            SELECT Id, VRNA__Primary_Producer__c, VRNA__House__c, VRNA__Account_Manager__c
-            FROM VRNA__Policy__c
-            WHERE VRNA__Account__r.Name = 'Test Account 2'
-            LIMIT 1
-        ];
+        // Query using field list from RI_CommAutomationFieldDefinitions.POLICY_FIELDS
+        String fieldList = String.join(
+            new List<String>(RI_CommAutomationFieldDefinitions.POLICY_FIELDS.keySet()),
+            ', '
+        );
+        String policyQuery =
+            'SELECT ' +
+            fieldList +
+            ' FROM VRNA__Policy__c WHERE VRNA__Account__r.Name = \'Test Account 2\' LIMIT 1';
+        VRNA__Policy__c policy = (VRNA__Policy__c) Database.query(policyQuery)[0];
 
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
 
@@ -108,13 +114,16 @@ private class RI_CommAutomationEligibilityHelper_TEST {
 
     @IsTest
     static void testFilterPoliciesByProducerEligibilityWithNoProducer() {
-        // Get policy without producer
-        VRNA__Policy__c policy = [
-            SELECT Id, VRNA__Primary_Producer__c, VRNA__House__c, VRNA__Account_Manager__c
-            FROM VRNA__Policy__c
-            WHERE VRNA__Account__r.Name = 'Test Account 3 No Producer'
-            LIMIT 1
-        ];
+        // Query using field list from RI_CommAutomationFieldDefinitions.POLICY_FIELDS
+        String fieldList = String.join(
+            new List<String>(RI_CommAutomationFieldDefinitions.POLICY_FIELDS.keySet()),
+            ', '
+        );
+        String policyQuery =
+            'SELECT ' +
+            fieldList +
+            ' FROM VRNA__Policy__c WHERE VRNA__Account__r.Name = \'Test Account 3 No Producer\' LIMIT 1';
+        VRNA__Policy__c policy = (VRNA__Policy__c) Database.query(policyQuery)[0];
 
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
 
@@ -129,12 +138,13 @@ private class RI_CommAutomationEligibilityHelper_TEST {
 
     @IsTest
     static void testFilterPoliciesByProducerEligibilityMixedPolicies() {
-        // Get all policies
-        List<VRNA__Policy__c> allPolicies = [
-            SELECT Id, VRNA__Primary_Producer__c, VRNA__House__c, VRNA__Account_Manager__c
-            FROM VRNA__Policy__c
-            ORDER BY CreatedDate
-        ];
+        // Query using field list from RI_CommAutomationFieldDefinitions.POLICY_FIELDS
+        String fieldList = String.join(
+            new List<String>(RI_CommAutomationFieldDefinitions.POLICY_FIELDS.keySet()),
+            ', '
+        );
+        String policyQuery = 'SELECT ' + fieldList + ' FROM VRNA__Policy__c ORDER BY CreatedDate';
+        List<VRNA__Policy__c> allPolicies = Database.query(policyQuery);
 
         System.assertEquals(3, allPolicies.size(), 'Should have 3 test policies');
 
@@ -292,11 +302,13 @@ private class RI_CommAutomationEligibilityHelper_TEST {
 
     @IsTest
     static void testBulkProcessingMultiplePolicies() {
-        // Get all policies to test bulk processing
-        List<VRNA__Policy__c> allPolicies = [
-            SELECT Id, VRNA__Primary_Producer__c, VRNA__House__c, VRNA__Account_Manager__c
-            FROM VRNA__Policy__c
-        ];
+        // Query using field list from RI_CommAutomationFieldDefinitions.POLICY_FIELDS
+        String fieldList = String.join(
+            new List<String>(RI_CommAutomationFieldDefinitions.POLICY_FIELDS.keySet()),
+            ', '
+        );
+        String policyQuery = 'SELECT ' + fieldList + ' FROM VRNA__Policy__c';
+        List<VRNA__Policy__c> allPolicies = Database.query(policyQuery);
 
         Test.startTest();
         List<VRNA__Policy__c> eligiblePolicies = RI_CommAutomationEligibilityHelper.filterPoliciesByProducerEligibility(
