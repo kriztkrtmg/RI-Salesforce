@@ -40,7 +40,7 @@
 /* Table Headers */
 .table-headers {
     display: grid;
-    grid-template-columns: 2fr 1fr 1.5fr 1fr 1.5fr;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
     align-items: center;
     justify-items: start;
     background-color: #f1f3f4;
@@ -67,10 +67,11 @@
 
 .policy-form-row {
     display: grid;
-    grid-template-columns: 2fr 1fr 1.5fr 1fr 1.5fr;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
     gap: 1rem;
     align-items: start;
     min-height: 4.25rem;
+    border-bottom: 1px solid #dee2e6;
 }
 
 .opportunity-label {
@@ -82,6 +83,17 @@
     color: #333;
     margin-bottom: 0.5rem;
     font-size: 0.875rem;
+}
+
+.current-follow-up-container {
+    display: flex;
+    flex-direction: column;
+    /* gap: 0.5rem; */
+}
+
+.current-follow-up-container lightning-input {
+    margin: 0;
+    padding: 0;
 }
 
 .field-label.required::after {
@@ -100,6 +112,7 @@
     font-size: 0.875rem;
     justify-content: flex-end;
     gap: 1rem;
+    --slds-c-button-brand-color-background: #232A40;
 }
 
 /* Loading Overlay */

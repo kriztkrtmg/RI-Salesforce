@@ -358,36 +358,36 @@ export default class RenewalPipelineTable extends LightningElement {
         return {
             'Renewal Prep': [
                 { label: 'Review Renewal', eventName: 'renewalpreparation' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
-                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Policy Review': [
                 { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
-                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
                 { label: 'Add a Proposal', eventName: 'addquote' },
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
-                { label: 'Update Follow Up', eventName: 'updatefollowup' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
-                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
-                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Update Follow Up', eventName: 'updatefollowup' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Non-Renewed': [
@@ -398,7 +398,10 @@ export default class RenewalPipelineTable extends LightningElement {
     }
 
     get defaultActions() {
-        return [{ label: 'Send Portal Link', eventName: 'sendportallink' }];
+        return [
+            { label: 'Update Follow Up', eventName: 'updatefollowup' },
+            { label: 'Send Portal Link', eventName: 'sendportallink' }
+        ];
     }
 
     get columns() {

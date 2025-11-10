@@ -23,10 +23,9 @@
                 <!-- Table Headers -->
                 <div class="table-headers">
                     <label class="field-label">Opportunity:</label>
-                    <label class="field-label">Current Follow Up Date:</label>
-                    <label class="field-label">Current Follow Up Reason:</label>
-                    <label class="field-label required">New Follow Up Date:</label>
-                    <label class="field-label required">New Follow Up Reason:</label>
+                    <label class="field-label">Current FollowUp</label>
+                    <label class="field-label required">New FollowUp Date:</label>
+                    <label class="field-label required">New FollowUp Reason:</label>
                 </div>
                 <!-- Form data rows -->
                 <div class="policy-forms-container">
@@ -40,18 +39,21 @@
                                 class="opportunity-label"
                             ></lightning-input>
                             <!-- Current Follow Up Date -->
-                            <lightning-input
-                                type="text"
-                                value={policyData.currentFollowUpDate}
-                                read-only
-                            ></lightning-input>
-                            <!-- Current Follow Up Reason -->
-                            <lightning-input
-                                type="text"
-                                value={policyData.currentFollowUpReason}
-                                read-only
-                                class="follow-up-reason"
-                            ></lightning-input>
+                            <div class="current-follow-up-container">
+                                <lightning-input
+                                    type="text"
+                                    value={policyData.currentFollowUpDate}
+                                    variant="label-hidden"
+                                    read-only
+                                ></lightning-input>
+                                <!-- Current Follow Up Reason -->
+                                <lightning-input
+                                    type="text"
+                                    value={policyData.currentFollowUpReason}
+                                    read-only
+                                    variant="label-hidden"
+                                ></lightning-input>
+                            </div>
                             <!-- New Follow Up Date -->
                             <lightning-input
                                     type="date"
@@ -78,6 +80,7 @@
                         label="Update Follow Up"
                         variant="brand"
                         onclick={handleUpdateFollowUp}
+                        disabled={isButtonDisabled}
                         loading={isLoading}
                     ></lightning-button>
                 </div>

@@ -17,7 +17,7 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
                 currentFollowUpDate: policy?.Policy_Follow_Up_Date__c ? this.formatDate(policy?.Policy_Follow_Up_Date__c) : "",
                 currentFollowUpReason: policy.Policy_Follow_Up_Reason__c,
                 newFollowUpDate: null,
-                newFollowUpReason: null,
+                newFollowUpReason: policy.Policy_Follow_Up_Reason__c,
             }));
         }
     }
@@ -113,4 +113,8 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
 			day: '2-digit'
 		});
 	}
+
+    get isButtonDisabled() {
+        return this.policiesData.some(policy => !policy.newFollowUpDate || !policy.newFollowUpReason);
+    }
 }
