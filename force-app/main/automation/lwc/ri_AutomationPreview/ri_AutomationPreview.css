@@ -129,3 +129,9 @@
         padding: 1rem;
     }
 }
+
+/* Backdrop blur effect */
+.backdrop-blur {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}

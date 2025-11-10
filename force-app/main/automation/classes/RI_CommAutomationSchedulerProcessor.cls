@@ -86,24 +86,41 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
             return recordsToProcess;
         }
 
-        switch on automation.Target_Object__c {
+        // Reuse the public filterRecordsByProducerEligibility method
+        recordsToProcess = filterRecordsByProducerEligibility(recordsToProcess, automation.Target_Object__c);
+        Logger.info('After producer eligibility check: ' + recordsToProcess.size() + ' records remain');
+
+        return recordsToProcess;
+    }
+
+    /**
+     * @description Filters records by producer eligibility only (for validation purposes)
+     * @param records List of records to filter
+     * @param targetObject The target object type
+     * @return List<sObject> Filtered records
+     */
+    public static List<sObject> filterRecordsByProducerEligibility(List<sObject> records, String targetObject) {
+        if (records == null || records.isEmpty()) {
+            return new List<sObject>();
+        }
+
+        switch on targetObject {
             when 'VRNA__Policy__c' {
                 List<VRNA__Policy__c> eligiblePolicies = RI_CommAutomationEligibilityHelper.filterPoliciesByProducerEligibility(
-                    (List<VRNA__Policy__c>) recordsToProcess
+                    (List<VRNA__Policy__c>) records
                 );
-                recordsToProcess = (List<sObject>) eligiblePolicies;
-                Logger.info('After producer eligibility check: ' + recordsToProcess.size() + ' policy records remain');
+                return (List<sObject>) eligiblePolicies;
             }
             when 'Account' {
                 List<Account> eligibleAccounts = RI_CommAutomationEligibilityHelper.filterAccountsByProducerEligibility(
-                    (List<Account>) recordsToProcess
+                    (List<Account>) records
                 );
-                recordsToProcess = (List<sObject>) eligibleAccounts;
-                Logger.info('After producer eligibility check: ' + recordsToProcess.size() + ' account records remain');
+                return (List<sObject>) eligibleAccounts;
+            }
+            when else {
+                return records;
             }
         }
-
-        return recordsToProcess;
     }
 
     /**

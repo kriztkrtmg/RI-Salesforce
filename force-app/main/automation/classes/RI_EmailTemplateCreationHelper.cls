@@ -50,11 +50,15 @@ public with sharing class RI_EmailTemplateCreationHelper {
 
     /**
      * @description Generates a valid developer name from the template name
+     * Removes special characters first, then replaces spaces with underscores
      * @param templateName The template name
      * @return String The sanitized developer name
      */
     public static String generateDeveloperName(String templateName) {
-        String developerName = templateName.trim().replaceAll('[^a-zA-Z0-9_]', '_');
+        // First remove special characters, keeping only alphanumeric and spaces
+        String cleaned = templateName.trim().replaceAll('[^a-zA-Z0-9\\s]', '');
+        // Then replace spaces with underscores for valid developer name
+        String developerName = cleaned.replaceAll('\\s+', '_');
         return developerName.substring(0, Math.min(developerName.length(), 80));
     }
 

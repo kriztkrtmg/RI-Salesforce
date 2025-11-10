@@ -51,7 +51,13 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                 currentExecutionDate
             );
 
-            Integer recordCount = filteredRecords.size();
+            // Apply producer eligibility filtering (same as scheduler)
+            List<SObject> producerFilteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                filteredRecords,
+                automation.Target_Object__c
+            );
+
+            Integer recordCount = producerFilteredRecords.size();
 
             return recordCount;
         } catch (Exception e) {
@@ -78,7 +84,13 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                 skippedRecordIds
             );
 
-            Integer recordCount = filteredRecords.size();
+            // Apply producer eligibility filtering (same as scheduler)
+            List<SObject> producerFilteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                filteredRecords,
+                automation.Target_Object__c
+            );
+
+            Integer recordCount = producerFilteredRecords.size();
 
             return recordCount;
         } catch (Exception e) {
@@ -125,7 +137,15 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         }
 
         // Get the actual records to filter out skipped ones
-        String recordsQuery = countQuery.replace('SELECT COUNT()', 'SELECT Id');
+        // Include fields needed for producer eligibility filtering
+        String selectFields = 'SELECT Id';
+        if (targetObject == 'VRNA__Policy__c') {
+            selectFields += ', VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c';
+        } else if (targetObject == 'Account') {
+            selectFields += ', VRNA__Primary_Producer__c';
+        }
+
+        String recordsQuery = countQuery.replace('SELECT COUNT()', selectFields);
         recordsQuery += ' LIMIT 10000'; // Reasonable limit for counting
 
         return Database.query(recordsQuery);

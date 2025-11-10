@@ -882,14 +882,9 @@ export default class RiSmsTemplateBuilder extends LightningElement {
                         const fieldValue = node.getAttribute('data-field');
                         if (fieldValue) {
                             console.log('Processing merge field pill with fieldValue:', fieldValue);
-                            // Check if field value already contains merge field syntax
-                            if (fieldValue.startsWith('{!') && fieldValue.endsWith('}')) {
-                                // Already has merge field syntax, use as-is
-                                content += fieldValue;
-                            } else {
-                                // Convert field value to proper merge field syntax {!Object.Field__c}
-                                content += `{!${fieldValue}}`;
-                            }
+                            // Field value already contains merge field syntax [!Object.Field__c]
+                            // No need to wrap it, use as-is
+                            content += fieldValue;
                         }
                     }
                 }

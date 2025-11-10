@@ -98,8 +98,27 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
                 return;
             }
 
+            // Apply producer eligibility filtering (same as scheduler)
+            List<sObject> filteredScope = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                scope,
+                this.automation.Target_Object__c
+            );
+
+            Logger.info(
+                'After producer eligibility check: ' +
+                    filteredScope.size() +
+                    ' records remain (from ' +
+                    scope.size() +
+                    ' original records)'
+            );
+
+            if (filteredScope.isEmpty()) {
+                Logger.info('No eligible records to process after producer filtering');
+                return;
+            }
+
             // Process the records
-            Set<String> successfullyProcessedRecordIds = processRecords(scope);
+            Set<String> successfullyProcessedRecordIds = processRecords(filteredScope);
 
             // Create skipped automation records for successfully processed records
             createSkippedAutomationRecords(successfullyProcessedRecordIds);
@@ -128,6 +147,17 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
     public void finish(Database.BatchableContext context) {
         try {
             if (this.automation != null) {
+                // Deactivate skipped automation records that match today's execution date
+                // This ensures records are not blocked for the next scheduled run
+                try {
+                    RI_SkippedAutomationHelper.deactivateSkippedRecordsForExecutionDate(
+                        this.automation.Id,
+                        Date.today()
+                    );
+                } catch (Exception e) {
+                    Logger.error('Error deactivating skipped records: ' + e.getMessage(), e);
+                }
+
                 // Update the automation's last execution time
                 this.automation.Last_Execution_Time__c = DateTime.now();
 

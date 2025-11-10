@@ -123,7 +123,7 @@ private class RI_CommAutomationSMSHelper_TEST {
         );
         insert testContact;
 
-        SMS_Template__c template = RI_TestUtility.createSMSTemplate('Test SMS Template', 'Hello {!Account.Name}');
+        SMS_Template__c template = RI_TestUtility.createSMSTemplate('Test SMS Template', 'Hello [!Account.Name]');
         insert template;
 
         Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(

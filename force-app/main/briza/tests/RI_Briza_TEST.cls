@@ -583,6 +583,17 @@ public class RI_Briza_TEST {
      *              Verifies that new carrier authentication credentials
      *              can be successfully created for the brokerage.
      */
+    /**
+     * @description Creates test request body for credential operations
+     * @return Map<String, Object> Test request body with carrier slug and credentials
+     */
+    private static Map<String, Object> createTestCredentialRequestBody() {
+        Map<String, Object> requestBody = new Map<String, Object>();
+        requestBody.put('underwriterSlug', 'chubb');
+        requestBody.put('credentials', new Map<String, Object>{ 'username' => 'testuser', 'password' => 'testpass' });
+        return requestBody;
+    }
+
     @isTest
     static void createCredentialTest() {
         RI_Briza__c settings = new RI_Briza__c(Api_Url__c = 'https://test.briza.com/api', Api_Key__c = 'testApiKey');
@@ -591,7 +602,7 @@ public class RI_Briza_TEST {
         Test.setMock(HttpCalloutMock.class, new RI_BrizaApiMock.UnifiedHttpMock());
         System.runAs(producerUser) {
             Test.startTest();
-            Map<String, Object> requestBody = new Map<String, Object>();
+            Map<String, Object> requestBody = createTestCredentialRequestBody();
             Boolean response = RI_BrizaCredentialController.createCredential(requestBody);
             Test.stopTest();
             System.assertEquals(true, response, 'Expecting true if credential is created.');
@@ -611,7 +622,7 @@ public class RI_Briza_TEST {
         Test.setMock(HttpCalloutMock.class, new RI_BrizaApiMock.UnifiedHttpMock());
         System.runAs(producerUser) {
             Test.startTest();
-            Map<String, Object> requestBody = new Map<String, Object>();
+            Map<String, Object> requestBody = createTestCredentialRequestBody();
             String credentialId = 'credential-id-001';
             String brokerageId = 'brokerage-id-001';
             Boolean response = RI_BrizaCredentialController.updateCredential(brokerageId, credentialId, requestBody);

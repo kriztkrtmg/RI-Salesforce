@@ -221,7 +221,7 @@
                                                     <div class="detail-column">
                                                         <div class="detail-label">Record Count</div>
                                                         <template if:true={automation.Is_Active__c}>
-                                                            <div class="record-count-column" data-id={automation.Id} data-name={automation.Name} onclick={handleOpenRecordsModal}>
+                                                            <div class="record-count-column" data-id={automation.Id} data-name={automation.Name} data-target-object={automation.Target_Object__c} onclick={handleOpenRecordsModal}>
                                                                 <div class="detail-value slds-text-link">{automation.recordCount}</div>
                                                                 <div class="detail-value target-object slds-text-link">{automation.targetObjectLabel}</div>
                                                             </div>
@@ -354,7 +354,7 @@
                                 <div class="execution-time-row">
                                     <lightning-input
                                         type="datetime-local"
-                                        label="Execution Time"
+                                        label="Execution Start Date/Time"
                                         value={executionTime}
                                         onchange={handleExecutionTimeChange}
                                         required
@@ -362,7 +362,7 @@
                                     ></lightning-input>
                                     <div class="timezone-info">
                                         <span class="slds-text-body_small slds-text-color_weak">
-                                            Timezone: {userTimezone}
+                                            Current EST Time: {currentEstTime}
                                         </span>
                                     </div>
                                 </div>
@@ -554,7 +554,7 @@
                 </footer>
             </div>
         </section>
-        <div class="slds-backdrop slds-backdrop_open"></div>
+        <div class="slds-backdrop slds-backdrop_open backdrop-blur"></div>
     </template>
 
 
@@ -619,6 +619,7 @@
         show-modal={showRecordsModal}
         automation-id={recordsModalAutomationId}
         automation-name={recordsModalAutomationName}
+        target-object={targetObject}
         onclose={handleCloseRecordsModal}>
     </c-ri_-automation-records-modal>
 </template>
