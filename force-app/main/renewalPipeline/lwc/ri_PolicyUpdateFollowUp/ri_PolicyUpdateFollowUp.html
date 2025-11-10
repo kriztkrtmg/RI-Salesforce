@@ -1,7 +1,7 @@
 <template>
     <div class="follow-up-container">
         <!-- Loading Overlay -->
-        <template if:true={isLoading}>
+        <template if:true={showLoading}>
             <div class="loading-overlay">
                 <c-loading-status
                     is-loading={isLoading}
@@ -18,68 +18,70 @@
                 </h2>
             </div>
         </div>
-        <div class="follow-up-content">
-            <!-- Table Headers -->
-            <div class="table-headers">
-                <label class="field-label">Opportunity:</label>
-                <label class="field-label">Current Follow Up Date:</label>
-                <label class="field-label">Current Follow Up Reason:</label>
-                <label class="field-label required">New Follow Up Date:</label>
-                <label class="field-label required">New Follow Up Reason:</label>
-            </div>
-            <!-- Form data rows -->
-            <div class="policy-forms-container">
-                <template for:each={policiesData} for:item="policyData" for:index="index">
-                    <div key={policyData.policyId} class="policy-form-row">
-                        <!-- Opportunity/Policy Name -->
-                        <lightning-input
-                            type="text"
-                            value={policyData.displayName}
-                            read-only
-                            class="opportunity-label"
-                        ></lightning-input>
-                        <!-- Current Follow Up Date -->
-                        <lightning-input
-                            type="text"
-                            value={policyData.currentFollowUpDate}
-                            read-only
-                        ></lightning-input>
-                        <!-- Current Follow Up Reason -->
-                        <lightning-input
-                            type="text"
-                            value={policyData.currentFollowUpReason}
-                            read-only
-                            class="follow-up-reason"
-                        ></lightning-input>
-                        <!-- New Follow Up Date -->
-                        <lightning-input
-                                type="date"
-                                name="newFollowUpDate"
-                                value={policyData.newFollowUpDate}
+        <template if:true={showContent}>
+            <div class="follow-up-content">
+                <!-- Table Headers -->
+                <div class="table-headers">
+                    <label class="field-label">Opportunity:</label>
+                    <label class="field-label">Current Follow Up Date:</label>
+                    <label class="field-label">Current Follow Up Reason:</label>
+                    <label class="field-label required">New Follow Up Date:</label>
+                    <label class="field-label required">New Follow Up Reason:</label>
+                </div>
+                <!-- Form data rows -->
+                <div class="policy-forms-container">
+                    <template for:each={policiesData} for:item="policyData" for:index="index">
+                        <div key={policyData.policyId} class="policy-form-row">
+                            <!-- Opportunity/Policy Name -->
+                            <lightning-input
+                                type="text"
+                                value={policyData.displayName}
+                                read-only
+                                class="opportunity-label"
+                            ></lightning-input>
+                            <!-- Current Follow Up Date -->
+                            <lightning-input
+                                type="text"
+                                value={policyData.currentFollowUpDate}
+                                read-only
+                            ></lightning-input>
+                            <!-- Current Follow Up Reason -->
+                            <lightning-input
+                                type="text"
+                                value={policyData.currentFollowUpReason}
+                                read-only
+                                class="follow-up-reason"
+                            ></lightning-input>
+                            <!-- New Follow Up Date -->
+                            <lightning-input
+                                    type="date"
+                                    name="newFollowUpDate"
+                                    value={policyData.newFollowUpDate}
+                                    data-policy-id={policyData.policyId}
+                                    onchange={handleFollowUpDate}
+                            ></lightning-input>
+                            <!-- New Follow Up Reason -->
+                            <lightning-combobox
+                                placeholder="Select a reason..."
+                                name="newFollowUpReason"
+                                options={followUpReasonOptions}
+                                value={policyData.newFollowUpReason}
                                 data-policy-id={policyData.policyId}
-                                onchange={handleFollowUpDate}
-                        ></lightning-input>
-                        <!-- New Follow Up Reason -->
-                        <lightning-combobox
-                            placeholder="Select a reason..."
-                            name="newFollowUpReason"
-                            options={followUpReasonOptions}
-                            value={policyData.newFollowUpReason}
-                            data-policy-id={policyData.policyId}
-                            onchange={handleFollowUpReason}
-                        ></lightning-combobox>
-                    </div>
-                </template>
+                                onchange={handleFollowUpReason}
+                            ></lightning-combobox>
+                        </div>
+                    </template>
+                </div>
+                <!-- Action Buttons -->
+                <div class="button-container">
+                    <lightning-button
+                        label="Update Follow Up"
+                        variant="brand"
+                        onclick={handleUpdateFollowUp}
+                        loading={isLoading}
+                    ></lightning-button>
+                </div>
             </div>
-            <!-- Action Buttons -->
-            <div class="button-container">
-                <lightning-button
-                    label="Update Follow Up"
-                    variant="brand"
-                    onclick={handleUpdateFollowUp}
-                    loading={isLoading}
-                ></lightning-button>
-            </div>
-        </div>
+        </template>
     </div>
 </template>

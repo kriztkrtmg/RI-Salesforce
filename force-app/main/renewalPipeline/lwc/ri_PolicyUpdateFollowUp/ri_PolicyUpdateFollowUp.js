@@ -4,8 +4,10 @@ import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 export default class Ri_PolicyUpdateFollowUp extends LightningElement {
     @api selectedPolicies = [];
-    @api isLoading = false;
+    @api isLoading;
     @track policiesData = [];
+    followUpReasonOptions = [];
+    @track isPicklistLoading = true;
 
     connectedCallback() {
         if (this.selectedPolicies) {
@@ -32,13 +34,23 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
                     value: value,
                 })
             );
+            this.isPicklistLoading = false;
         }
         if (error) {
             this.followUpReasonOptions = [];
+            this.isPicklistLoading = false;
             console.error('Error fetching picklist values:', error);
         }
     }
 
+    get showLoading() {
+        return this.isLoading || this.isPicklistLoading;
+    }
+
+    get showContent() {
+        return !this.isPicklistLoading;
+    }
+    
     handleFollowUpDate(event) {
         const policyId = event.target.dataset.policyId;
         const selectedDate = event.target.value;
@@ -82,7 +94,6 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
                 })
             );
             logInteraction({ actionName: 'Follow-up Updated', description: 'Follow-up updated successfully: ', numberOfRecords: this.policiesData.length });
-            this.closeModal();
         }
         catch (error) {
             console.error('Error updating follow up.', error);

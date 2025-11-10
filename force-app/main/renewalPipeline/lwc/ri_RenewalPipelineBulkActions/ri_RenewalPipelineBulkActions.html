@@ -6,13 +6,40 @@
    @last modified by  : Kishan
 -->
 <template>
-    <h2 class="slds-text-heading_medium slds-m-bottom_medium"><strong>Bulk Actions:</strong></h2>
-    <div class="bulk-action-container">
-        <div class="bulk-action-item">
-            <h3>Customer Portal:</h3>
-            <span>
-                <lightning-button label="Send Portal Link" variant="brand" onclick={handleSendPortalLink}></lightning-button>
-            </span>
+    <div class="bulk-actions-wrapper">
+        <div class="actions-header">
+            <h2 class="header-title">Bulk Actions</h2>
+        </div>
+        <div class="actions-table">
+            <!-- Header Row -->
+            <div class="action-row header-row">
+                <div class="action-category">Category</div>
+                <div class="action-buttons">Actions</div>
+            </div>
+            <!-- Data Row -->
+            <div class="action-row data-row">
+                <div class="action-category">Customer Portal</div>
+                <div class="action-buttons">
+                    <lightning-button 
+                        label="Send Portal Link" 
+                        variant="brand" 
+                        onclick={handleSendPortalLink}
+                        icon-name="utility:email"
+                    ></lightning-button>
+                </div>
+            </div>
+            <div class="action-row data-row">
+                <div class="action-category">Follow-up</div>
+                <div class="action-buttons">
+                    <lightning-button 
+                        label="Update Follow-up" 
+                        variant="brand" 
+                        onclick={handleBulkUpdateFollowUp}
+                        icon-name="utility:record_update"
+                    ></lightning-button>
+                </div>
+            </div>
         </div>
     </div>
+
 </template>

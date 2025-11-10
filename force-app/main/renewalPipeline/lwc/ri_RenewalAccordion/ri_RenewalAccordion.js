@@ -1,5 +1,7 @@
 import { api, LightningElement, track } from 'lwc';
 import sendPortalLinks from '@salesforce/apex/RI_RenewalPipelineExtractor.sendPortalLinks';
+import updateFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.updateFollowUp';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class Ri_RenewalAccordion extends LightningElement {
 
@@ -39,6 +41,8 @@ export default class Ri_RenewalAccordion extends LightningElement {
     @track showBulkResultModal = false;
     @track bulkActionResult = null;
     @track currentBulkActionCategory = null; // 'dueToday', 'overDue', 'futureDue', or null
+    @track isUpdateFollowUpModalOpen = false;
+    @track selectedPoliciesForBulkUpdateFollowUp = [];
 
     // Controls the opening and closing of the accordion sections
     handleSectionToggle(event) {
@@ -159,6 +163,78 @@ export default class Ri_RenewalAccordion extends LightningElement {
 		this.sendPortalLinks(selectedRows, category);
 	}
 
+    openUpdateFollowUpModal() {
+        const category = this.currentBulkActionCategory;
+        if (!category) {
+            this.showToast('Warning', 'Please select at least one policy for bulk action.', 'warning');
+            return;
+        }
+        let selectedRows;
+        let fullDataArray = [];
+        if (category === 'dueToday') {
+            selectedRows = this.selectedDueTodayRows;
+            fullDataArray = this.dueToday;
+        } else if (category === 'overDue') {
+            selectedRows = this.selectedOverDueRows;
+            fullDataArray = this.overDue;
+        } else if (category === 'futureDue') {
+            selectedRows = this.selectedFutureDueRows;
+            fullDataArray = this.futureDue;
+        }
+
+        if (!selectedRows || selectedRows.length === 0) {
+            this.showToast('Warning', 'Please select at least one policy to update follow up.', 'warning');
+            return;
+        }
+
+        const selectedPolicies = fullDataArray.filter(policy => selectedRows.includes(policy.Id));
+        this.isUpdateFollowUpModalOpen = true;
+        this.selectedPoliciesForBulkUpdateFollowUp = selectedPolicies;
+    }
+
+    async handleUpdateFollowUp(event) {
+        this.loading = true;
+        const category = this.currentBulkActionCategory;
+        const updateFollowUpData = event.detail.updateFollowUpData;
+        try {
+            await updateFollowUp({
+                requestDto: updateFollowUpData,
+            });
+            this.showToast(
+                'Success',
+                'Follow up updated successfully',
+                'success'
+            );
+            if (category === 'dueToday') {
+                this.selectedDueTodayRows = [];
+            }
+            if (category === 'overDue') {
+                this.selectedOverDueRows = [];
+            }
+            if (category === 'futureDue') {
+                this.selectedFutureDueRows = [];
+            }
+            console.log('Clearing table selection for category:', category);
+			this.clearTableSelection(category);
+            this.handleCloseUpdateFollowUpModal();
+            this.handleRefreshData();
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error updating follow up: ' + (error?.body?.message || error?.message || 'Unknown error'),
+                'error'
+            );
+        } finally {
+            this.loading = false;
+        }
+	}
+
+    handleCloseUpdateFollowUpModal() {
+        this.isUpdateFollowUpModalOpen = false;
+        this.selectedPoliciesForBulkUpdateFollowUp = [];
+        this.handleCloseBulkActionModal();
+    }
+
     async sendPortalLinks(selectedRows, category) {
 		try {
 			this.loading = true;
@@ -226,6 +302,14 @@ export default class Ri_RenewalAccordion extends LightningElement {
                 message: 'Data refresh requested',
                 timestamp: new Date().toISOString()
             }
+        }));
+    }
+
+    showToast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
         }));
     }
 }

@@ -11,4 +11,7 @@ export default class ri_RenewalPipelineBulkActions extends LightningElement {
     handleSendPortalLink() {
         this.dispatchEvent(new CustomEvent('sendportallink'));
     }
+    handleBulkUpdateFollowUp() {
+        this.dispatchEvent(new CustomEvent('bulkupdatefollowup'));
+    }
 }

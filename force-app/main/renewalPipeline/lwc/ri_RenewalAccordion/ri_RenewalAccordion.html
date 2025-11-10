@@ -59,8 +59,23 @@
         
         <!-- Bulk Action Modal -->
         <c-sliding-modal is-open={isBulkActionModalOpen} onclosemodal={handleCloseBulkActionModal}>
-            <c-ri-_-renewal-pipeline-bulk-actions onsendportallink={handleSendPortalLink}>
+            <c-ri-_-renewal-pipeline-bulk-actions
+                onsendportallink={handleSendPortalLink}
+                onbulkupdatefollowup={openUpdateFollowUpModal}>
             </c-ri-_-renewal-pipeline-bulk-actions>
+        </c-sliding-modal>
+
+        <!-- Update Follow Up Modal -->
+        <c-sliding-modal
+            is-open={isUpdateFollowUpModalOpen}
+            onclosemodal={handleCloseUpdateFollowUpModal}
+            size="xlarge">
+            <c-ri-_-policy-update-follow-up
+                selected-policies={selectedPoliciesForBulkUpdateFollowUp}
+                is-loading={loading}
+                onupdatefollowup={handleUpdateFollowUp}
+                onclosemodal={handleCloseUpdateFollowUpModal}
+            ></c-ri-_-policy-update-follow-up>
         </c-sliding-modal>
 
         <!-- Bulk Action Result Modal -->
