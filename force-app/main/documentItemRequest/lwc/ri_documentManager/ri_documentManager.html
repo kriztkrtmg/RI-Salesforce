@@ -100,86 +100,86 @@
                                             </template>
                                         </td>
                                         <td class="next-step-column">
-                                        <template if:true={doc.isUploaded}>
-                                            <div class="completed-actions">
-                                                <template if:true={doc.hasNotes}>
-                                                    <lightning-button-icon
-                                                        icon-name="utility:note"
-                                                        alternative-text="View Notes"
-                                                        title="View Notes"
-                                                        variant="border-filled"
-                                                        data-id={doc._tempId}
-                                                        onclick={handleViewNotes}
-                                                        class="slds-m-right_xx-small">
-                                                    </lightning-button-icon>
-                                                </template>
-                                                <span
-                                                    class="slds-badge clickable-pill preview-pill"
-                                                    data-id={doc._tempId}
-                                                    onclick={handlePreviewDocument}>
-                                                    Preview
-                                                </span>
-                                                <span
-                                                    class="slds-badge clickable-pill delete-pill"
-                                                    data-id={doc._tempId}
-                                                    onclick={handleDeleteDocument}>
-                                                    Delete
-                                                </span>
-                                            </div>
-                                        </template>
-                                            <template if:true={doc.isRequested}>
-                                                <span
-                                                    class="slds-badge clickable-pill reminder-pill"
-                                                    data-id={doc._tempId}
-                                                    onclick={handleSendReminder}>
-                                                    Send Reminder
-                                                </span>
-                                                <span
-                                                    class="slds-badge clickable-pill cancel-request-pill slds-m-left_none"
-                                                    data-id={doc._tempId}
-                                                    onclick={handleCancelRequest}>
-                                                    Cancel Request
-                                                </span>
-                                            </template>
-                                            <template if:true={doc.isESignRequested}>
-                                                <span
-                                                    class="slds-badge clickable-pill cancel-request-pill slds-m-left_none"
-                                                    data-id={doc._tempId}
-                                                    onclick={handleCancelRequest}>
-                                                    Cancel E-Sign
-                                                </span>
-                                            </template>
-                                            <template if:true={doc.showActionButtons}>
-                                                <template if:true={doc.needsESign}>
-                                                    <c-ri-_-compliance-documents-e-sign
-                                                        record-id={recordId}
-                                                        object-api-name={objectApiName}
-                                                        document-type={doc.name}
-                                                        onesignrequested={handleESignRequested}>
-                                                        <span class="slds-badge clickable-pill esign-button-pill">
-                                                            Request for e-Sign
+                                            <div class="document-actions">
+                                                <template if:true={doc.isUploaded}>
+                                                    <div class="completed-actions">
+                                                        <span
+                                                            class="slds-badge clickable-pill preview-pill"
+                                                            data-id={doc._tempId}
+                                                            onclick={handlePreviewDocument}>
+                                                            Preview
                                                         </span>
-                                                    </c-ri-_-compliance-documents-e-sign>
+                                                        <span
+                                                            class="slds-badge clickable-pill delete-pill"
+                                                            data-id={doc._tempId}
+                                                            onclick={handleDeleteDocument}>
+                                                            Delete
+                                                        </span>
+                                                    </div>
                                                 </template>
-                                            <template if:true={doc.isCustomerFacing}>
-                                                <span
-                                                    class="slds-badge clickable-pill"
-                                                    data-id={doc._tempId}
-                                                    onclick={handleRequestDocument}>
-                                                    Request for Upload
-                                                </span>
-                                            </template>
-                                                <label class="slds-badge slds-badge_lightest clickable-upload-pill slds-m-left_none">
-                                                    <input
-                                                        type="file"
-                                                        hidden
-                                                        accept={fileAccept}
-                                                        onchange={handleFileChange}
+
+                                                <template if:true={doc.isRequested}>
+                                                    <span
+                                                        class="slds-badge clickable-pill reminder-pill"
                                                         data-id={doc._tempId}
-                                                    />
-                                                    Upload
-                                                </label>
-                                            </template>
+                                                        onclick={handleSendReminder}>
+                                                        Send Reminder
+                                                    </span>
+                                                    <span
+                                                        class="slds-badge clickable-pill cancel-request-pill slds-m-left_none"
+                                                        data-id={doc._tempId}
+                                                        onclick={handleCancelRequest}>
+                                                        Cancel Request
+                                                    </span>
+                                                </template>
+                                                <template if:true={doc.isESignRequested}>
+                                                    <span
+                                                        class="slds-badge clickable-pill cancel-request-pill slds-m-left_none"
+                                                        data-id={doc._tempId}
+                                                        onclick={handleCancelRequest}>
+                                                        Cancel E-Sign
+                                                    </span>
+                                                </template>
+                                                <template if:true={doc.showActionButtons}>
+                                                    <template if:true={doc.needsESign}>
+                                                        <c-ri-_-compliance-documents-e-sign
+                                                            record-id={recordId}
+                                                            object-api-name={objectApiName}
+                                                            document-type={doc.name}
+                                                            onesignrequested={handleESignRequested}>
+                                                            <span class="slds-badge clickable-pill esign-button-pill">
+                                                                Request for e-Sign
+                                                            </span>
+                                                        </c-ri-_-compliance-documents-e-sign>
+                                                    </template>
+                                                    <template if:true={doc.isCustomerFacing}>
+                                                        <span
+                                                        class="slds-badge clickable-pill"
+                                                        data-id={doc._tempId}
+                                                        onclick={handleRequestDocument}>
+                                                        Request for Upload
+                                                    </span>
+                                                    </template>
+                                                        <label class="slds-badge slds-badge_lightest clickable-upload-pill slds-m-left_none">
+                                                            <input
+                                                                type="file"
+                                                                hidden
+                                                                accept={fileAccept}
+                                                                onchange={handleFileChange}
+                                                                data-id={doc._tempId}
+                                                            />
+                                                            Upload
+                                                        </label>
+                                                </template>
+                                                <template if:true={doc.hasNotes}>
+                                                    <span
+                                                        class="slds-badge clickable-pill notes-pill slds-m-left_none"
+                                                        data-id={doc._tempId}
+                                                        onclick={handleViewNotes}>
+                                                        View Notes
+                                                    </span>
+                                                </template>
+                                            </div>
                                         </td>
                                     </tr>
                                 </template>

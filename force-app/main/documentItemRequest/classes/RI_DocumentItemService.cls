@@ -367,8 +367,8 @@ public with sharing class RI_DocumentItemService {
                     }
                 }
 
-                String timestamp = DateTime.now().format('MM/dd/yyyy HH:mm:ss');
-                String entry = '\n\n[' + actionLabel + ' - ' + timestamp + '] ' + reasonNote.trim();
+                String timestamp = DateTime.now().format('MMM,dd yyyy HH:mm:ss');
+                String entry = '\n\n[' + timestamp + ' - ' + actionLabel + ': ' + reasonNote.trim() + ']';
                 item.Notes__c = String.isBlank(item.Notes__c) ? entry.trim() : item.Notes__c + entry;
             }
 
@@ -408,6 +408,7 @@ public with sharing class RI_DocumentItemService {
                           'Is_Required__c, Is_Internal__c, Needs_ESign__c, VDocs_GenCode__c, ' +
                           'VDocs_Document_ID__c, Uploaded_File_Name__c, Upload_Date__c, ' +
                           'Request_Date__c, Completed_Date__c, Source__c, Notes__c, ' +
+                          'ESign_Submission_ID__c, Cancelled_Date__c, Cancelled_By__c, ' +
                           'Parent_Record_Id__c, Parent_Object_Type__c, Parent_Field_API_Name__c ' +
                           'FROM Document_Item__c WHERE ';
 

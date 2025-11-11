@@ -2,7 +2,7 @@
  * @description       : This component is used to upload documents to the VDocs API.
  * @author            : Binod Mishra
  * @group             : Document Management
- * @last modified on  : 11-03-2025
+ * @last modified on  : 11-11-2025
  * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -224,8 +224,9 @@ export default class RiDocumentUploader extends LightningElement {
             this.selectedFiles = [...this.selectedFiles, ...newFiles];
 
             // Clear the document type and notes fields after adding files
-            this.documentType = '';
-            this.fileNotes = '';
+            // This makes no sense because these are required fields, commenting out for now
+            // this.documentType = '';
+            // this.fileNotes = '';
 
             // Clear the file input
             event.target.value = '';

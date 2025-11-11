@@ -91,6 +91,8 @@ export default class RiDocumentManagerUploader extends LightningElement {
                 return;
             }
 
+            const noteText = (this.fileNotes || '').trim();
+
             // Convert FileList to Array and add to selectedFiles
             const newFiles = Array.from(files).map(file => ({
                 name: file.name,
@@ -98,7 +100,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
                 extension: file.name.split('.').pop(),
                 documentType: this.documentType,
                 documentTypeLabel: this.getDocumentTypeLabel(this.documentType),
-                notes: this.fileNotes
+                notes: noteText
             }));
             this.selectedFiles = [...this.selectedFiles, ...newFiles];
 
@@ -176,19 +178,20 @@ export default class RiDocumentManagerUploader extends LightningElement {
 
     async uploadSingleFile(fileData) {
         try {
+            const trimmedNotes = (fileData.notes || '').trim();
+
             const documentUploadRequest = {
                 fileName: fileData.name,
                 fileExtension: fileData.extension,
                 recordId: this.recordId,
                 documentType: fileData.documentType,
-                notes: fileData.notes || '',
+                notes: trimmedNotes,
                 customDocumentTypeName: 'Custom',
                 shareWithAgent: false,
                 noteId: null
             };
 
             const uploadFileRequestMeta = await prepareUploadRequest({documentUploadRequest});
-            console.log('@@uploadFileRequestMeta: ', uploadFileRequestMeta);
 
             const [token, url] = await Promise.all([
                 getSynergyToken(),
@@ -215,9 +218,6 @@ export default class RiDocumentManagerUploader extends LightningElement {
             if (!Object.values(result).includes('Successfully linked file')) {
                 throw new Error('Upload failed: Invalid response');
             }
-
-            console.log('@@Document uploaded successfully:', result.docId);
-
             // Dispatch event for successful upload with file-specific notes
             this.dispatchEvent(new CustomEvent('uploadsuccess', {
                 detail: {
@@ -225,7 +225,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
                     documentName: fileData.documentTypeLabel,
                     documentType: fileData.documentType,
                     fileName: fileData.name,
-                    notes: fileData.notes,
+                    notes: trimmedNotes,
                     complianceData: {
                         documentsRelatedRisk: fileData.documentType,
                         policyDocumentsUploaded: true,

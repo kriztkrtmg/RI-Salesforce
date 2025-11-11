@@ -6,7 +6,7 @@ import getSynergyVDocsBaseUrl from "@salesforce/apex/RI_DocumentUploadController
 import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
 import isEAndOEvent from "@salesforce/apex/RI_DocumentUploadController.isEAndOEvent";
 import getSanitizedFileName from "@salesforce/apex/RI_Utils.getSanitizedFileName";
-import updateDocumentStatus from "@salesforce/apex/RI_DocumentItemController.updateDocumentStatus";
+import updateDocumentStatusWithReason from "@salesforce/apex/RI_DocumentItemController.updateDocumentStatusWithReason";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
 import LightningConfirm from 'lightning/confirm';
@@ -162,12 +162,13 @@ export default class DocumentList extends LightningElement {
 		deleteDocument({ docId: row.docId })
 			.then(() => {
 				// Sync deletion with Document_Item__c if it exists (using vdocsDocId)
-				return updateDocumentStatus({
+				return updateDocumentStatusWithReason({
 					itemId: null,
 					status: 'Deleted',
 					vdocsDocId: row.docId,
 					fileName: null,
-					eSignSubmissionId: null
+					eSignSubmissionId: null,
+					reason: 'Document deleted by user'
 				})
 				.catch((error) => {
 					// Log but don't fail - document item may not exist (legacy upload)

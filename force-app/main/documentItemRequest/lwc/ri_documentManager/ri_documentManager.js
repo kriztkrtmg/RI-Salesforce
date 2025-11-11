@@ -13,10 +13,11 @@ import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_T
 // Document Item Controller
 import createDocumentItems from '@salesforce/apex/RI_DocumentItemController.createDocumentItems';
 import getDocumentItems from '@salesforce/apex/RI_DocumentItemController.getDocumentItems';
-import markAsUploaded from '@salesforce/apex/RI_DocumentItemController.markAsUploaded';
+import markAsUploadedWithNote from '@salesforce/apex/RI_DocumentItemController.markAsUploadedWithNote';
 import markAsRequested from '@salesforce/apex/RI_DocumentItemController.markAsRequested';
 import markAsCancelledWithReason from '@salesforce/apex/RI_DocumentItemController.markAsCancelledWithReason';
 import updateDocumentStatusWithReason from '@salesforce/apex/RI_DocumentItemController.updateDocumentStatusWithReason';
+import markAsESignRequested from '@salesforce/apex/RI_DocumentItemController.markAsESignRequested';
 
 // VDocs Upload
 import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
@@ -558,10 +559,11 @@ export default class Ri_documentManager extends LightningElement {
             }
 
             // 3. Update Document_Item__c status
-            await markAsUploaded({
+            await markAsUploadedWithNote({
                 itemId: itemId,
                 vdocsDocId: uploadResult.docId,
-                fileName: file.name
+                fileName: file.name,
+                reason: 'Document uploaded by user'
             });
 
             // 4. Refresh document items
@@ -579,14 +581,26 @@ export default class Ri_documentManager extends LightningElement {
 
     // Called after e-sign submission is created
     async handleESignRequested(event) {
-        const { success, documentType, error } = event.detail;
+        const { success, documentType, submissionId, error } = event.detail || {};
 
         if (success && documentType) {
             try {
+                const documentData = this.allDocumentTypes.find(doc => doc.name === documentType);
+
+                if (!documentData) {
+                    this.showToast('Error', `Unable to locate document entry for ${documentType}`, 'error');
+                    return;
+                }
+                const itemId = await this.ensureDocumentItemExists(documentData, 'E-Sign');
+                await markAsESignRequested({
+                    itemId: itemId,
+                    eSignSubmissionId: submissionId || null
+                });
+
                 await refreshApex(this.wiredDocumentItemsResult);
                 this.showToast('Success', 'E-Sign request sent successfully', 'success');
             } catch (err) {
-                this.showToast('Error', `Failed to refresh document status: ${err.message}`, 'error');
+                this.showToast('Error', `Failed to update document for e-sign request: ${err.message}`, 'error');
             }
         } else if (error) {
             this.showToast('Error', `E-sign request failed: ${error}`, 'error');
@@ -909,8 +923,7 @@ export default class Ri_documentManager extends LightningElement {
             if (this.documentToCancel.isESignRequested && this.documentToCancel.eSignSubmissionId) {
                 await recallSubmission({ submissionId: this.documentToCancel.eSignSubmissionId });
             }
-
-            // Update Document_Item__c status to Cancelled
+            // Mark as cancelled with reason
             await markAsCancelledWithReason({ itemId: this.documentToCancel.itemId, reason: this.cancelReason });
             await refreshApex(this.wiredDocumentItemsResult);
             this.showToast('Success', 'Request cancelled successfully', 'success');
@@ -985,15 +998,16 @@ export default class Ri_documentManager extends LightningElement {
 
             // Immediately mark as uploaded using the created item ID
             if (createdItems && createdItems.length > 0) {
-                await markAsUploaded({
+                await markAsUploadedWithNote({
                     itemId: createdItems[0].Id,
                     vdocsDocId: documentId,
-                    fileName: fileName
+                    fileName: fileName,
+                    reason: notes || 'Document uploaded by user'
                 });
             }
 
             await refreshApex(this.wiredDocumentItemsResult);
-            this.showToast('Success', 'Document uploaded successfully', 'success');
+            this.showToast('Success', 'Document of ' + String(documentType || 'Other') + ' type uploaded successfully', 'success');
         } catch (error) {
             console.error('Error tracking uploaded document:', error);
             this.showToast('Error', 'Failed to track uploaded document', 'error');

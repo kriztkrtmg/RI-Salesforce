@@ -283,6 +283,28 @@
   min-width: 150px;
 }
 
+.document-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.slds-badge.notes-pill,
+.slds-badge.notes-pill:link,
+.slds-badge.notes-pill:visited {
+  background-color: #706e6b !important;
+  color: white !important;
+  border-color: #706e6b !important;
+}
+
+.slds-badge.notes-pill:hover,
+.slds-badge.notes-pill:focus {
+  background-color: #514f4d !important;
+  color: white !important;
+  border-color: #514f4d !important;
+}
+
 /* Completed actions on one line */
 .completed-actions {
   display: flex;
