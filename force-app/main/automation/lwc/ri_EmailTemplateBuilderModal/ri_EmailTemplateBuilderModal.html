@@ -1,7 +1,7 @@
 <template>
     <!-- Email Template Builder Modal -->
     <template if:true={showModal}>
-        <div class="template-builder-backdrop" onclick={handleCloseModal}></div>
+        <div class="template-builder-backdrop backdrop-blur" onclick={handleCloseModal}></div>
         <div class="template-builder-slider">
             <div class="slider-header">
                 <h2>Create Email Template</h2>
@@ -15,6 +15,7 @@
                 <c-ri_-email-template-builder
                     recipient-type={recipientType}
                     target-object-type={targetObjectType}
+                    lifecycle-stage={lifecycleStage}
                     ontemplatecreated={handleTemplateCreated}
                 ></c-ri_-email-template-builder>
             </div>

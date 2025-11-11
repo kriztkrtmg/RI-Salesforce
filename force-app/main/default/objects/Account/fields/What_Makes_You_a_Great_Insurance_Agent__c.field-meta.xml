@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>What_Makes_You_a_Great_Insurance_Agent__c</fullName>
+    <externalId>false</externalId>
+    <label>What Makes You a Great Insurance Agent?</label>
+    <description>Describes what makes this employee a great insurance agent.</description>
+    <inlineHelpText>Describe your key strengths, skills, experience, or qualities that make you an effective insurance agent. Examples: years of experience, specialized knowledge, customer service approach, industry certifications, track record, etc.</inlineHelpText>
+    <length>2000</length>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>4</visibleLines>
+</CustomField>

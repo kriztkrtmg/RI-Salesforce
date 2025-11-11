@@ -1,6 +1,7 @@
 /**
  * @description Helper class for email preview operations
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_EmailPreviewHelper {
     /**
@@ -195,7 +196,7 @@ public with sharing class RI_EmailPreviewHelper {
                 return policies.isEmpty() ? null : policies[0];
             } else if (objectType == 'Account') {
                 List<Account> accounts = [
-                    SELECT Id, OwnerId
+                    SELECT Id, OwnerId, VRNA__Primary_Producer__c, VRNA__Account_Manager__c
                     FROM Account
                     WHERE Id = :recordId
                     LIMIT 1

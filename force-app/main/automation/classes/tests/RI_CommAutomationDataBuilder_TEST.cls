@@ -74,16 +74,12 @@ private class RI_CommAutomationDataBuilder_TEST {
         );
         insert testPolicy;
 
-        // Create test automation
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Id != null';
         insert testAutomation;
     }
 
@@ -127,13 +123,7 @@ private class RI_CommAutomationDataBuilder_TEST {
         update automation;
 
         Account account = [
-            SELECT
-                Id,
-                VRNA__Account_Manager__c,
-                (
-                    SELECT Id, VRNA__Primary_Producer__c, Customer_Service_Representative__c, VRNA__Account_Manager__c
-                    FROM VRNA__Policies__r
-                )
+            SELECT Id, VRNA__Primary_Producer__c, VRNA__Account_Manager__c
             FROM Account
             LIMIT 1
         ];
@@ -147,11 +137,18 @@ private class RI_CommAutomationDataBuilder_TEST {
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return BulkDataIds object');
-        System.assertEquals(
-            0,
-            result.accountManagerIds.size(),
-            'Should not collect account manager IDs from policies since Policy object does not have this field'
-        );
+        System.assertNotEquals(0, result.accountIds.size(), 'Should collect account IDs');
+        // Account records collect IDs from their own fields
+        if (account.VRNA__Primary_Producer__c != null) {
+            System.assertNotEquals(0, result.producerIds.size(), 'Should collect producer IDs from Account field');
+        }
+        if (account.VRNA__Account_Manager__c != null) {
+            System.assertNotEquals(
+                0,
+                result.accountManagerIds.size(),
+                'Should collect account manager IDs from Account field'
+            );
+        }
     }
 
     @IsTest
@@ -207,13 +204,7 @@ private class RI_CommAutomationDataBuilder_TEST {
     @IsTest
     static void testCollectAccountIds() {
         Account account = [
-            SELECT
-                Id,
-                VRNA__Account_Manager__c,
-                (
-                    SELECT Id, VRNA__Primary_Producer__c, Customer_Service_Representative__c, VRNA__Account_Manager__c
-                    FROM VRNA__Policies__r
-                )
+            SELECT Id, VRNA__Primary_Producer__c, VRNA__Account_Manager__c
             FROM Account
             LIMIT 1
         ];
@@ -226,23 +217,27 @@ private class RI_CommAutomationDataBuilder_TEST {
         RI_CommAutomationDataBuilder.collectAccountIds(account, producerIds, accountManagerIds, accountIds, csrIds);
         Test.stopTest();
 
-        // Check if policies exist by querying directly
-        List<VRNA__Policy__c> policies = [
-            SELECT Id, VRNA__Primary_Producer__c, Customer_Service_Representative__c
-            FROM VRNA__Policy__c
-            WHERE VRNA__Account__c = :account.Id
-        ];
+        // Verify account ID is collected
+        System.assertNotEquals(0, accountIds.size(), 'Should collect account ID');
+        System.assert(accountIds.contains(account.Id), 'Should contain the account ID');
 
-        // Verify policies exist for the account
-        System.assert(policies.size() > 0, 'Should have policies for the account');
+        // Verify producer ID is collected if it exists on the account
+        if (account.VRNA__Primary_Producer__c != null) {
+            System.assertNotEquals(0, producerIds.size(), 'Should collect producer ID from Account field');
+            System.assert(producerIds.contains(account.VRNA__Primary_Producer__c), 'Should contain the producer ID');
+        }
 
-        // Account manager should be collected from the account itself, not from policies
-        // Since Policy doesn't have account manager field, we expect 0 account manager IDs from policies
-        System.assertEquals(
-            0,
-            accountManagerIds.size(),
-            'Should not collect account manager ID from policies since Policy object does not have this field'
-        );
+        // Verify account manager ID is collected if it exists on the account
+        if (account.VRNA__Account_Manager__c != null) {
+            System.assertNotEquals(0, accountManagerIds.size(), 'Should collect account manager ID from Account field');
+            System.assert(
+                accountManagerIds.contains(account.VRNA__Account_Manager__c),
+                'Should contain the account manager ID'
+            );
+        }
+
+        // CSR is not collected from Account records (Account doesn't have CSR field)
+        System.assertEquals(0, csrIds.size(), 'Should not collect CSR IDs from Account records');
     }
 
     @IsTest
@@ -341,7 +336,8 @@ private class RI_CommAutomationDataBuilder_TEST {
             accountManagerIds,
             accountIds,
             csrIds,
-            emailTemplateIds
+            emailTemplateIds,
+            new Set<Id>()
         );
         Test.stopTest();
 

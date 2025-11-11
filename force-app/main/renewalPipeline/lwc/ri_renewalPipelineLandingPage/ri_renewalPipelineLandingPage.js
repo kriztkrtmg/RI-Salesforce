@@ -1,8 +1,8 @@
 /**
  * @description       : Landing page for the Renewal Pipeline
  * @author            : Sumee
- * @group             : 
- * @last modified on  : 09-23-2025
+ * @group             :
+ * @last modified on  : 10-27-2025
  * @last modified by  : Ranjan Koirala
 **/
 import { LightningElement, track } from "lwc";
@@ -26,7 +26,7 @@ const DEFAULT_FILTERS = {
 	offsetSize: null,
 	searchTerm: "",
 	quickFilters: {
-		Stage: ["Renewal Prep", "Policy Review", "Quoting", "Proposal", "Pending"]
+		Stage: ["Renewal Prep", "Policy Review", "Quoting", "Proposal", "Pending", "Submission to Carrier(s)"]
 	},
 	sortBy: 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
 	sortDirection: 'ASC'
@@ -66,6 +66,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	@track activeFilterSections = [];
 	@track filters = { ...DEFAULT_FILTERS };
 	@track isQuickFiltersCollapsed = false;
+	@track bulkActionResult = null;
+	@track showBulkResultModal = false;
 	@track counterData = {};
 	@track selectedRows = [];
 	@track modals = { bulkAction: false };
@@ -485,7 +487,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	transformPolicyData(data) {
 		return data.map(policy => {
-			const expiringPremium = policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c || 0;
+			const expiringPremium = policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Current_Annual_Premium__c || 0;
 			const renewalPremium = policy?.VRNA__Initial_Premium_Amount__c || 0;
 
 			// Calculate percentage increase using formula: (RP-EP)/EP * 100
@@ -697,12 +699,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				this.showToast('Warning', 'Please select at least one policy to send portal links.', 'warning');
 				return;
 			}
-			await sendPortalLinks({ policyIds: policyIds });
-			this.showToast(
-				'Success',
-				`Portal links sent successfully.`,
-				'success'
-			);
+			const result = await sendPortalLinks({ policyIds: policyIds });
+			this.bulkActionResult = result;
+			this.showBulkResultModal = true;
 			this.selectedRows = [];
 			this.clearTableSelection();
 		} catch (error) {
@@ -736,5 +735,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				variant
 			})
 		);
+	}
+
+	handleBulkResultModalClose() {
+		this.showBulkResultModal = false;
+		this.bulkActionResult = null;
 	}
 }

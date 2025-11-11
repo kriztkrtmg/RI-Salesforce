@@ -313,10 +313,16 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Submit_to_Underwriters_Smart</value>
                             <visibilityRule>
+                                <booleanFilter>1 AND 2</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
                                     <operator>CONTAINS</operator>
                                     <rightValue>Remarket CL</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Trucking</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -1122,7 +1128,7 @@
                 <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
                 <identifier>RecordVRNA_Agency_Code_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1131,17 +1137,24 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Written (Sold)</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
                         <rightValue>Payment Pending</rightValue>
                     </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
+                <identifier>RecordVRNA_Agency_Code_cField3</identifier>
+                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
+                        <rightValue>Written (Sold)</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4224,7 +4237,7 @@
                 <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
                 <identifier>RecordVRNA_Agency_Code_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
+                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4233,17 +4246,24 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Written (Sold)</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                        <operator>EQUAL</operator>
                         <rightValue>Payment Pending</rightValue>
                     </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Agency_Code__c</fieldItem>
+                <identifier>RecordVRNA_Agency_Code_cField4</identifier>
+                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pending</rightValue>
+                        <rightValue>Written (Sold)</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -7469,6 +7489,35 @@
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
                         <rightValue>CL</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_AgencyCodeInput</componentName>
+                <identifier>c_ri_AgencyCodeInput</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Pending</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Written (Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Proposal</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

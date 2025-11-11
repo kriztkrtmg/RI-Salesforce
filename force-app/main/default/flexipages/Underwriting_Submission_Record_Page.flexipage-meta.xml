@@ -684,12 +684,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_RiskLocationsDisplay</componentName>
-                <identifier>c_ri_RiskLocationsDisplay</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
                     <value>Facet-zwt3d2i27kh</value>
@@ -717,6 +711,16 @@
             </componentInstance>
         </itemInstances>
         <name>documentsTabContent</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_SchedulesDisplay</componentName>
+                <identifier>c_ri_SchedulesDisplay</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-e7d42235-8db9-422e-93bb-5332dbdf7202</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -750,6 +754,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>documentsTab</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-e7d42235-8db9-422e-93bb-5332dbdf7202</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Schedules</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab</identifier>
             </componentInstance>
         </itemInstances>
         <name>maintabs</name>

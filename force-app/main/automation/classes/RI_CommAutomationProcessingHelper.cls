@@ -2,8 +2,144 @@
  * @description Helper class for RI_CommAutomationScheduler
  *              Contains methods for SMS and Task automation processing
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationProcessingHelper {
+    /**
+     * @description Result class for record processing
+     */
+    public class RecordProcessingResult {
+        public Messaging.SingleEmailMessage emailMessage;
+        public List<Task> tasks;
+        public List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers;
+        public Boolean success;
+        public String errorMessage;
+
+        /**
+         * @description Constructor for RecordProcessingResult
+         */
+        public RecordProcessingResult() {
+            this.emailMessage = null;
+            this.tasks = new List<Task>();
+            this.smsDetailWrappers = new List<RI_CommAutomationSMSHelper.SMSDetailWrapper>();
+            this.success = true;
+            this.errorMessage = null;
+        }
+    }
+
+    /**
+     * @description Batch result class for processing multiple records
+     */
+    public class BatchRecordProcessingResult {
+        public List<Messaging.SingleEmailMessage> emailMessages;
+        public List<Task> tasks;
+        public List<RI_CommAutomationSMSHelper.SMSDetailWrapper> smsDetailWrappers;
+        public Set<String> processedRecordIds;
+        public Integer recordsProcessed;
+        public Integer recordsFailed;
+
+        /**
+         * @description Constructor for BatchRecordProcessingResult
+         */
+        public BatchRecordProcessingResult() {
+            this.emailMessages = new List<Messaging.SingleEmailMessage>();
+            this.tasks = new List<Task>();
+            this.smsDetailWrappers = new List<RI_CommAutomationSMSHelper.SMSDetailWrapper>();
+            this.processedRecordIds = new Set<String>();
+            this.recordsProcessed = 0;
+            this.recordsFailed = 0;
+        }
+    }
+
+    /**
+     * @description Processes multiple records for all automation types
+     * @param scope List of records to process
+     * @param automation The automation configuration
+     * @param bulkData Pre-collected bulk data
+     * @return BatchRecordProcessingResult The processing result for all records
+     */
+    public static BatchRecordProcessingResult processMultipleRecords(
+        List<sObject> scope,
+        Communication_Automation__c automation,
+        Map<String, Object> bulkData
+    ) {
+        BatchRecordProcessingResult batchResult = new BatchRecordProcessingResult();
+
+        for (sObject targetRecord : scope) {
+            String recordId = (String) targetRecord.get('Id');
+
+            // Use common processing method
+            RecordProcessingResult result = processRecordAutomations(targetRecord, automation, bulkData);
+
+            if (result.success) {
+                // Add results to bulk lists
+                if (result.emailMessage != null) {
+                    batchResult.emailMessages.add(result.emailMessage);
+                }
+                if (!result.tasks.isEmpty()) {
+                    batchResult.tasks.addAll(result.tasks);
+                }
+                if (!result.smsDetailWrappers.isEmpty()) {
+                    batchResult.smsDetailWrappers.addAll(result.smsDetailWrappers);
+                }
+
+                batchResult.processedRecordIds.add(recordId);
+                batchResult.recordsProcessed++;
+            } else {
+                batchResult.recordsFailed++;
+                Logger.error('Failed to process record ' + recordId + ': ' + result.errorMessage);
+            }
+        }
+
+        return batchResult;
+    }
+
+    /**
+     * @description Processes a single record for all automation types
+     * @param targetRecord The target record to process
+     * @param automation The automation configuration
+     * @param bulkData Pre-collected bulk data
+     * @return RecordProcessingResult The processing result
+     */
+    public static RecordProcessingResult processRecordAutomations(
+        sObject targetRecord,
+        Communication_Automation__c automation,
+        Map<String, Object> bulkData
+    ) {
+        RecordProcessingResult result = new RecordProcessingResult();
+
+        try {
+            String recordId = (String) targetRecord.get('Id');
+            Logger.info('Processing record: ' + recordId);
+
+            // Process email automation
+            result.emailMessage = prepareEmailMessageForRecord(targetRecord, automation, bulkData);
+
+            // Process task automation
+            result.tasks = prepareTasksForRecord(targetRecord, automation, bulkData);
+
+            // Process SMS automation
+            List<TwilioSF.TwilioSendSMS.SmsDetail> smsDetails = RI_CommAutomationSMSHelper.prepareSMSMessagesForRecord(
+                targetRecord,
+                automation,
+                bulkData
+            );
+            // Convert to wrappers with target record ID
+            for (TwilioSF.TwilioSendSMS.SmsDetail smsDetail : smsDetails) {
+                result.smsDetailWrappers.add(
+                    new RI_CommAutomationSMSHelper.SMSDetailWrapper(smsDetail, targetRecord.Id)
+                );
+            }
+
+            Logger.info('Successfully processed record: ' + recordId);
+        } catch (Exception e) {
+            result.success = false;
+            result.errorMessage = e.getMessage();
+            Logger.error('Error processing record ' + targetRecord.Id + ': ' + e.getMessage(), e);
+        }
+
+        return result;
+    }
     /**
      * @description Prepares email message for a single target record (without sending)
      * @param targetRecord The target record to process

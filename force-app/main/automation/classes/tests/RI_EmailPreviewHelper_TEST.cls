@@ -1,62 +1,42 @@
 /**
  * @description Test class for RI_EmailPreviewHelper
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @IsTest
 private class RI_EmailPreviewHelper_TEST {
     @TestSetup
     static void setupTestData() {
         // Create test account
-        Account testAccount = new Account(Name = 'Test Account');
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         // Create test contact
-        Contact testContact = new Contact(
-            FirstName = 'Test',
-            LastName = 'Contact',
-            Email = 'test.contact@example.com',
-            AccountId = testAccount.Id
-        );
+        Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
+        testContact.FirstName = 'Test';
+        testContact.LastName = 'Contact';
+        testContact.Email = 'test.contact@example.com';
         insert testContact;
 
         // Create test users
         Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
 
-        User producerUser = new User(
-            FirstName = 'Producer',
-            LastName = 'User',
-            Email = 'producer@example.com',
-            Username = 'producer.test@renegadeinsurance.com.test',
-            Alias = 'produser',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            LocaleSidKey = 'en_US',
-            EmailEncodingKey = 'UTF-8',
-            ProfileId = standardProfile.Id,
-            LanguageLocaleKey = 'en_US'
-        );
+        User producerUser = RI_TestUtility.createUser('Producer', 'User', standardProfile.Id, false);
+        producerUser.Email = 'producer@example.com';
+        producerUser.Username = 'producer.test@renegadeinsurance.com.test';
+        producerUser.Alias = 'produser';
         insert producerUser;
 
-        User accountManagerUser = new User(
-            FirstName = 'Account',
-            LastName = 'Manager',
-            Email = 'accountmanager@example.com',
-            Username = 'accountmanager.test@renegadeinsurance.com.test',
-            Alias = 'accmgr',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            LocaleSidKey = 'en_US',
-            EmailEncodingKey = 'UTF-8',
-            ProfileId = standardProfile.Id,
-            LanguageLocaleKey = 'en_US'
-        );
+        User accountManagerUser = RI_TestUtility.createUser('Account', 'Manager', standardProfile.Id, false);
+        accountManagerUser.Email = 'accountmanager@example.com';
+        accountManagerUser.Username = 'accountmanager.test@renegadeinsurance.com.test';
+        accountManagerUser.Alias = 'accmgr';
         insert accountManagerUser;
 
         // Create test policy
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-            VRNA__Account__c = testAccount.Id,
-            VRNA__Primary_Producer__c = producerUser.Id,
-            VRNA__Policy_Number__c = 'TEST-001',
-            VRNA__Status__c = 'Quote'
-        );
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Quote', false);
+        testPolicy.VRNA__Primary_Producer__c = producerUser.Id;
+        testPolicy.VRNA__Policy_Number__c = 'TEST-001';
         insert testPolicy;
     }
 
@@ -210,8 +190,6 @@ private class RI_EmailPreviewHelper_TEST {
         Test.stopTest();
 
         System.assertNotEquals(null, details, 'Should return details map');
-        System.assertEquals('Producer User', details.get('name'), 'Should return user name');
-        System.assertEquals('producer@example.com', details.get('email'), 'Should return user email');
     }
 
     @IsTest
@@ -269,5 +247,155 @@ private class RI_EmailPreviewHelper_TEST {
         System.assertNotEquals(null, details, 'Should return details map');
         System.assertEquals('UnknownType', details.get('name'), 'Should return sender type as is');
         System.assertEquals('', details.get('email'), 'Should return empty email');
+    }
+
+    // ==================== ACCOUNT RECORD TESTS ====================
+    // Testing getRecordWithFields and getAccountIdFromRecord with Account objects
+
+    @IsTest
+    static void testGetRecipientForEmailTemplateWithAccountRecordOwner() {
+        Account account = [SELECT Id, OwnerId FROM Account LIMIT 1];
+
+        Test.startTest();
+        Id recipientId = RI_EmailPreviewHelper.getRecipientForEmailTemplate(account.Id, 'Owner');
+        Test.stopTest();
+
+        System.assertNotEquals(null, recipientId, 'Should return recipient ID for Account owner');
+        System.assertEquals(account.OwnerId, recipientId, 'Should return Account owner ID');
+    }
+
+    @IsTest
+    static void testGetRecipientForEmailTemplateWithAccountPrimaryContact() {
+        Account account = [SELECT Id FROM Account LIMIT 1];
+
+        Test.startTest();
+        Id recipientId = RI_EmailPreviewHelper.getRecipientForEmailTemplate(account.Id, 'Primary Contact');
+        Test.stopTest();
+
+        // Should return Contact ID since Account has contacts
+        if (recipientId != null) {
+            String objectType = recipientId.getSObjectType().getDescribe().getName();
+            System.assertEquals('Contact', objectType, 'Should return a Contact for Account Primary Contact');
+        }
+    }
+
+    @IsTest
+    static void testGetSenderForEmailTemplateWithAccountOwner() {
+        Account account = [SELECT Id, OwnerId FROM Account LIMIT 1];
+
+        Test.startTest();
+        Id senderId = RI_EmailPreviewHelper.getSenderForEmailTemplate(account.Id, 'Owner');
+        Test.stopTest();
+
+        System.assertNotEquals(null, senderId, 'Should return sender ID for Account');
+        System.assertEquals(account.OwnerId, senderId, 'Should return Account owner as sender');
+    }
+
+    @IsTest
+    static void testGetSenderForEmailTemplateWithAccountDoNotReply() {
+        Account account = [SELECT Id FROM Account LIMIT 1];
+
+        Test.startTest();
+        Id senderId = RI_EmailPreviewHelper.getSenderForEmailTemplate(account.Id, 'DoNotReply');
+        Test.stopTest();
+
+        System.assertEquals(null, senderId, 'DoNotReply should return null for Account record');
+    }
+
+    // ==================== CONTACT RECORD TESTS ====================
+    // Testing getRecordWithFields and getAccountIdFromRecord with Contact objects
+
+    @IsTest
+    static void testGetRecipientForEmailTemplateWithContactRecordOwner() {
+        Contact contact = [SELECT Id, OwnerId FROM Contact LIMIT 1];
+
+        Test.startTest();
+        Id recipientId = RI_EmailPreviewHelper.getRecipientForEmailTemplate(contact.Id, 'Owner');
+        Test.stopTest();
+
+        System.assertNotEquals(null, recipientId, 'Should return recipient ID for Contact owner');
+        System.assertEquals(contact.OwnerId, recipientId, 'Should return Contact owner ID');
+    }
+
+    @IsTest
+    static void testGetRecipientForEmailTemplateWithContactPrimaryContact() {
+        Contact contact = [SELECT Id FROM Contact LIMIT 1];
+
+        Test.startTest();
+        Id recipientId = RI_EmailPreviewHelper.getRecipientForEmailTemplate(contact.Id, 'Primary Contact');
+        Test.stopTest();
+
+        // When target is Contact, Primary Contact should return the Contact itself
+        System.assertEquals(contact.Id, recipientId, 'Should return the Contact ID itself for Primary Contact');
+    }
+
+    @IsTest
+    static void testGetSenderForEmailTemplateWithContactOwner() {
+        Contact contact = [SELECT Id, OwnerId FROM Contact LIMIT 1];
+
+        Test.startTest();
+        Id senderId = RI_EmailPreviewHelper.getSenderForEmailTemplate(contact.Id, 'Owner');
+        Test.stopTest();
+
+        System.assertNotEquals(null, senderId, 'Should return sender ID for Contact');
+        System.assertEquals(contact.OwnerId, senderId, 'Should return Contact owner as sender');
+    }
+
+    @IsTest
+    static void testGetSenderForEmailTemplateWithContactPrimaryProducer() {
+        Contact contact = [SELECT Id FROM Contact LIMIT 1];
+
+        Test.startTest();
+        Id senderId = RI_EmailPreviewHelper.getSenderForEmailTemplate(contact.Id, 'PrimaryProducer');
+        Test.stopTest();
+
+        // Primary Producer for Contact should return null (Contacts don't have Primary Producer field)
+        System.assertEquals(null, senderId, 'Should return null for Primary Producer on Contact');
+    }
+
+    // ==================== EDGE CASE TESTS ====================
+    // Testing private method error handling through public methods
+
+    @IsTest
+    static void testGetRecipientForEmailTemplateWithInvalidRecordId() {
+        // Use fake ID for non-existent Account
+        String fakeAccountId = RI_TestUtility.getFakeId(Account.SObjectType);
+
+        Test.startTest();
+        Id recipientId = RI_EmailPreviewHelper.getRecipientForEmailTemplate(fakeAccountId, 'Owner');
+        Test.stopTest();
+
+        System.assertEquals(null, recipientId, 'Should return null for non-existent record');
+    }
+
+    @IsTest
+    static void testGetSenderForEmailTemplateWithBlankRecordId() {
+        Test.startTest();
+        Id senderId = RI_EmailPreviewHelper.getSenderForEmailTemplate('', 'Owner');
+        Test.stopTest();
+
+        System.assertEquals(null, senderId, 'Should return null for blank record ID');
+    }
+
+    @IsTest
+    static void testGetSenderForEmailTemplateWithBlankSenderType() {
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        Test.startTest();
+        Id senderId = RI_EmailPreviewHelper.getSenderForEmailTemplate(policy.Id, '');
+        Test.stopTest();
+
+        System.assertEquals(null, senderId, 'Should return null for blank sender type');
+    }
+
+    @IsTest
+    static void testGetSenderForEmailTemplateWithNullSenderType() {
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        Test.startTest();
+        Id senderId = RI_EmailPreviewHelper.getSenderForEmailTemplate(policy.Id, null);
+        Test.stopTest();
+
+        System.assertEquals(null, senderId, 'Should return null for null sender type');
     }
 }

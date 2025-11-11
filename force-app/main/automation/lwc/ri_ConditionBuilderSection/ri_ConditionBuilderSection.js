@@ -2,6 +2,8 @@ import { LightningElement, track, api } from 'lwc';
 import hasGeneratedConditionAccess from "@salesforce/customPermission/Bypass_Object_Validation_Rules";
 
 export default class RI_ConditionBuilderSection extends LightningElement {
+    @api targetObject = 'VRNA__Policy__c';
+    @api targetObjectOptions = [];
     @api whereClause = '';
     @api conditionValidationMessage = '';
     @api conditionValidationVariant = '';
@@ -21,6 +23,14 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     @api userFilters = [];
     
     @track isExpanded = false;
+    @api isEditing = false; // Track if we're in edit/clone mode
+    
+    connectedCallback() {
+        // Expand section if in edit/clone mode
+        if (this.isEditing) {
+            this.isExpanded = true;
+        }
+    }
     
     get accordionIcon() {
         return this.isExpanded ? 'utility:down' : 'utility:right';
@@ -46,6 +56,33 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     
     handleToggle() {
         this.isExpanded = !this.isExpanded;
+        
+        // Scroll into view when expanding
+        if (this.isExpanded) {
+            this.scrollToSection();
+        }
+    }
+
+    // Public method to expand and scroll to this section
+    @api
+    expandAndScroll() {
+        this.isExpanded = true;
+        this.scrollToSection();
+    }
+
+    scrollToSection() {
+        setTimeout(() => {
+            const section = this.template.querySelector('.modal-section-box');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 150);
+    }
+    
+    handleTargetObjectChange(event) {
+        this.dispatchEvent(new CustomEvent('targetobjectchange', {
+            detail: { value: event.detail.value }
+        }));
     }
     
     handleConditionFieldChange(event) {
@@ -70,7 +107,8 @@ export default class RI_ConditionBuilderSection extends LightningElement {
         this.dispatchEvent(new CustomEvent('conditionvaluechange', {
             detail: { 
                 id: event.target.dataset.id,
-                value: event.detail.value || event.detail.checked 
+                value: event.detail.value,
+                checked: event.detail.checked
             }
         }));
     }
@@ -205,5 +243,13 @@ export default class RI_ConditionBuilderSection extends LightningElement {
         if (this.conditionValidationVariant === 'success' && this.conditionValidationMessage) {
             this.dispatchEvent(new CustomEvent('conditioncountclick'));
         }
+    }
+
+    handleBack() {
+        this.dispatchEvent(new CustomEvent('navigateback'));
+    }
+
+    handleNext() {
+        this.dispatchEvent(new CustomEvent('navigatenext'));
     }
 }

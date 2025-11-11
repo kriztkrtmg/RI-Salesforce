@@ -1,7 +1,8 @@
 /**
  * @description Helper class for building recipient records for email automation
  *              Handles recipient data collection and querying
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationRecipientBuilder {
     /**

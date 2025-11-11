@@ -4,7 +4,9 @@
     <description>The content of the SMS message template.</description>
     <externalId>false</externalId>
     <label>Body</label>
+    <length>2000</length>
     <required>false</required>
     <trackTrending>false</trackTrending>
-    <type>TextArea</type>
+    <type>LongTextArea</type>
+    <visibleLines>5</visibleLines>
 </CustomField>

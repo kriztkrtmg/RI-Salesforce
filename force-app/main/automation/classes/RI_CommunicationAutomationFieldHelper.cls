@@ -1,82 +1,61 @@
 /**
  * @description Helper class for Communication Automation field operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommunicationAutomationFieldHelper {
+    /**
+     * @description Returns field options for the specified object
+     * @param objectName The API name of the object
+     * @return List<Map<String, Object>> List of field options
+     */
+    public static List<Map<String, Object>> getFieldOptions(String objectName) {
+        Logger.info('RI_CommunicationAutomationFieldHelper.getFieldOptions called with objectName: ' + objectName);
+        if (objectName == 'Account') {
+            Logger.info('Calling getAccountFieldOptions()');
+            return getAccountFieldOptions();
+        } else {
+            Logger.info('Calling getPolicyFieldOptions()');
+            return getPolicyFieldOptions();
+        }
+    }
+
+    /**
+     * @description Returns a curated list of fields for Account object for building conditions
+     * @return List<Map<String, Object>> List of field options for Account object
+     */
+    public static List<Map<String, Object>> getAccountFieldOptions() {
+        return RI_AccountFieldOptions.getFieldOptions();
+    }
+
     /**
      * @description Returns a curated list of fields for Policy object for building conditions
      * @return List<Map<String, Object>> List of field options for Policy object
      */
     public static List<Map<String, Object>> getPolicyFieldOptions() {
-        List<Map<String, Object>> results = new List<Map<String, Object>>();
-        try {
-            Schema.SObjectType sObjType = Schema.getGlobalDescribe().get('VRNA__Policy__c');
-            if (sObjType == null) {
-                return results;
-            }
-            Schema.DescribeSObjectResult d = sObjType.getDescribe();
-            Map<String, Schema.SObjectField> fields = d.fields.getMap();
-
-            // Only allow specific fields for condition builder
-            List<String> fieldNames = new List<String>{
-                'VRNA__Status__c',
-                'VRNA__House__c',
-                'CCV_Policy__c',
-                'VRNA__Effective_Date__c',
-                'VRNA__Expiration_Date__c',
-                'VRNA__Primary_Producer__c',
-                'VRNA__AM__c',
-                'VRNA__Policy_Type__c',
-                'VRNA__Department__c',
-                'VRNA__Branch__c',
-                'VRNA__Agency__c',
-                'RecordTypeId',
-                'VRNA__Policy_Issuing_State_picklist__c',
-                'VRNA__Cancellation_Date__c',
-                'VRNA__Account__c',
-                'Account_Tier__c',
-                'VRNA__Target_Premium__c',
-                'VRNA__Initial_Premium_Amount__c'
-            };
-
-            // Allowed types for condition builder
-            Set<Schema.DisplayType> allowed = new Set<Schema.DisplayType>{
-                Schema.DisplayType.String,
-                Schema.DisplayType.TextArea,
-                Schema.DisplayType.Email,
-                Schema.DisplayType.Phone,
-                Schema.DisplayType.Picklist,
-                Schema.DisplayType.MultiPicklist,
-                Schema.DisplayType.Id,
-                Schema.DisplayType.Reference,
-                Schema.DisplayType.Currency,
-                Schema.DisplayType.Double,
-                Schema.DisplayType.Integer,
-                Schema.DisplayType.Percent,
-                Schema.DisplayType.Date,
-                Schema.DisplayType.Datetime,
-                Schema.DisplayType.Boolean
-            };
-
-            // Create a list to sort by label
-            List<Map<String, Object>> fieldList = new List<Map<String, Object>>();
-
-            // Process specific fields from the include list
-            fieldList = processSpecificFields(fieldNames, fields, allowed);
-
-            // Sort by label
-            fieldList.sort(new FieldLabelComparator());
-            results.addAll(fieldList);
-
-            return results;
-        } catch (Exception e) {
-            Logger.error('Error getting policy field options: ' + e.getMessage(), e);
-            return results;
-        }
+        return RI_PolicyFieldOptions.getFieldOptions();
     }
 
     /**
      * @description Comparator class for sorting fields by label
+     * @author Binod Mishra
+     */
+    public class FieldLabelComparatorPublic implements Comparator<Map<String, Object>> {
+        /**
+         * @description Compares two field maps by their label values
+         * @param a First field map
+         * @param b Second field map
+         * @return Integer Comparison result
+         */
+        public Integer compare(Map<String, Object> a, Map<String, Object> b) {
+            String labelA = (String) a.get('label');
+            String labelB = (String) b.get('label');
+            return labelA.compareTo(labelB);
+        }
+    }
+
+    /**
+     * @description Comparator class for sorting fields by label (deprecated - use FieldLabelComparatorPublic)
      * @author Binod Mishra
      */
     private class FieldLabelComparator implements Comparator<Map<String, Object>> {
@@ -94,16 +73,19 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
     }
 
     /**
-     * @description Processes specific fields and builds field information list
+     * @description Processes specific fields and builds field information list (public for use by field option classes)
      * @param fieldNames List of field names to include
      * @param fields Map of all field schema information
      * @param allowed Set of allowed field types
+     * @param objectName The API name of the object
      * @return List<Map<String, Object>> List of processed field information
      */
-    private static List<Map<String, Object>> processSpecificFields(
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static List<Map<String, Object>> processSpecificFieldsPublic(
         List<String> fieldNames,
         Map<String, Schema.SObjectField> fields,
-        Set<Schema.DisplayType> allowed
+        Set<Schema.DisplayType> allowed,
+        String objectName
     ) {
         List<Map<String, Object>> fieldList = new List<Map<String, Object>>();
 
@@ -126,7 +108,7 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
                 continue;
             }
 
-            Map<String, Object> fieldInfo = buildFieldInfo(fd);
+            Map<String, Object> fieldInfo = buildFieldInfo(fd, objectName);
             fieldList.add(fieldInfo);
         }
 
@@ -136,25 +118,47 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
     /**
      * @description Builds field information map from field describe result
      * @param fd The field describe result
+     * @param objectName The API name of the object
      * @return Map<String, Object> The field information map
      */
-    private static Map<String, Object> buildFieldInfo(Schema.DescribeFieldResult fd) {
+    private static Map<String, Object> buildFieldInfo(Schema.DescribeFieldResult fd, String objectName) {
         Map<String, Object> fieldInfo = new Map<String, Object>();
         fieldInfo.put('value', fd.getName());
-        fieldInfo.put('label', fd.getLabel());
+
+        // Get custom label override or use default label
+        String fieldLabel = getCustomFieldLabel(fd.getName(), fd.getLabel());
+        fieldInfo.put('label', fieldLabel);
+
         fieldInfo.put('type', fd.getType().name());
         fieldInfo.put('required', fd.isNillable() == false);
         fieldInfo.put('defaultValue', fd.getDefaultValue());
 
         // Add field type-specific properties
-        buildRecordTypeInfo(fieldInfo, fd);
+        buildRecordTypeInfo(fieldInfo, fd, objectName);
 
         return fieldInfo;
     }
 
+    /**
+     * @description Gets custom label override for specific fields
+     * @param fieldName The API name of the field
+     * @param defaultLabel The default label from schema
+     * @return String The custom label or default label
+     */
+    private static String getCustomFieldLabel(String fieldName, String defaultLabel) {
+        // Custom label overrides for better readability
+        Map<String, String> customLabels = new Map<String, String>{
+            'OwnerId' => 'Owner',
+            'RecordTypeId' => 'Record Type'
+        };
+
+        return customLabels.containsKey(fieldName) ? customLabels.get(fieldName) : defaultLabel;
+    }
+
     private static Map<String, Object> buildRecordTypeInfo(
         Map<String, Object> fieldInfo,
-        Schema.DescribeFieldResult fd
+        Schema.DescribeFieldResult fd,
+        String objectName
     ) {
         switch on fd.getType() {
             when PICKLIST, MULTIPICKLIST {
@@ -170,8 +174,13 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
                 fieldInfo.put('inputType', 'checkbox');
                 fieldInfo.put('isBoolean', true);
             }
-            when DATE, DATETIME {
+            when DATE {
                 fieldInfo.put('dataType', 'Date');
+                fieldInfo.put('inputType', 'date');
+                fieldInfo.put('isDate', true);
+            }
+            when DATETIME {
+                fieldInfo.put('dataType', 'DateTime');
                 fieldInfo.put('inputType', 'date');
                 fieldInfo.put('isDate', true);
             }
@@ -182,7 +191,7 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
                 fieldInfo.put('isPercent', fd.getType() == Schema.DisplayType.Percent);
             }
             when REFERENCE {
-                buildLookupTypeInfo(fieldInfo, fd);
+                buildLookupTypeInfo(fieldInfo, fd, objectName);
             }
             when STRING, TEXTAREA, EMAIL, PHONE {
                 fieldInfo.put('dataType', fd.getType().name());
@@ -216,7 +225,8 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
 
     private static Map<String, Object> buildLookupTypeInfo(
         Map<String, Object> fieldInfo,
-        Schema.DescribeFieldResult fd
+        Schema.DescribeFieldResult fd,
+        String objectName
     ) {
         fieldInfo.put('dataType', 'Lookup');
         fieldInfo.put('inputType', 'multiselect');
@@ -235,7 +245,7 @@ public with sharing class RI_CommunicationAutomationFieldHelper {
             fieldInfo.put('dataType', 'Record Type');
             fieldInfo.put('isRecordType', true);
 
-            List<Map<String, String>> recordTypeOptions = getRecordTypeOptions('VRNA__Policy__c');
+            List<Map<String, String>> recordTypeOptions = getRecordTypeOptions(objectName);
             fieldInfo.put('picklistValues', recordTypeOptions);
         }
         return fieldInfo;

@@ -1,6 +1,7 @@
 /**
  * @description Helper class for Communication Automation lifecycle operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationLifecycleHelper {
     /**
@@ -17,7 +18,7 @@ public with sharing class RI_CommAutomationLifecycleHelper {
                 return 'Automation is not accessible.';
             }
             Communication_Automation__c automation = [
-                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c
+                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, Next_Execution_Time__c
                 FROM Communication_Automation__c
                 WHERE Id = :automationId
                 LIMIT 1
@@ -31,16 +32,32 @@ public with sharing class RI_CommAutomationLifecycleHelper {
             update automation;
 
             try {
+                Logger.info(
+                    'LifecycleHelper.startAutomation - ' +
+                        automation.Name +
+                        ' (ID: ' +
+                        automation.Id +
+                        ', Frequency: ' +
+                        automation.Schedule_Frequency__c +
+                        ', Execution Time: ' +
+                        automation.Execution_Time__c +
+                        ')'
+                );
+
                 String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+
                 if (String.isNotBlank(jobId)) {
-                    Logger.info('Successfully scheduled automation: ' + automation.Name + ' with job ID: ' + jobId);
                     return 'Automation started and scheduled successfully';
                 } else {
-                    Logger.info('Failed to get job ID for automation: ' + automation.Name);
+                    Logger.warn('LifecycleHelper.startAutomation - No job ID returned for: ' + automation.Name);
                     return 'Automation started but scheduling failed';
                 }
             } catch (Exception e) {
-                Logger.error('Error scheduling automation: ' + e.getMessage(), e);
+                Logger.error(
+                    'LifecycleHelper.startAutomation - Error: ' + e.getMessage() + ' | ' + e.getStackTraceString(),
+                    e
+                );
+                Logger.saveLog();
                 return 'Automation started but scheduling failed: ' + e.getMessage();
             }
         } catch (Exception e) {

@@ -17,41 +17,41 @@ export default class RI_TaskDueDateModal extends LightningElement {
 
     get dateLiteralOptions() {
         return [
-            { label: 'Today', value: 'TODAY' },
-            { label: 'Yesterday', value: 'YESTERDAY' },
-            { label: 'Tomorrow', value: 'TOMORROW' },
-            { label: 'Last Week', value: 'LAST_WEEK' },
-            { label: 'This Week', value: 'THIS_WEEK' },
-            { label: 'Next Week', value: 'NEXT_WEEK' },
-            { label: 'Last Month', value: 'LAST_MONTH' },
-            { label: 'This Month', value: 'THIS_MONTH' },
-            { label: 'Next Month', value: 'NEXT_MONTH' },
-            { label: 'Last 90 Days', value: 'LAST_90_DAYS' },
-            { label: 'Next 90 Days', value: 'NEXT_90_DAYS' },
-            { label: 'Last 7 Days', value: 'N_DAYS_AGO:7' },
-            { label: 'Last 30 Days', value: 'N_DAYS_AGO:30' },
-            { label: 'Last 60 Days', value: 'N_DAYS_AGO:60' },
-            { label: 'Last 1 Week', value: 'N_WEEKS_AGO:1' },
-            { label: 'Last 2 Weeks', value: 'N_WEEKS_AGO:2' },
-            { label: 'Last 1 Month', value: 'N_MONTHS_AGO:1' },
-            { label: 'Last 3 Months', value: 'N_MONTHS_AGO:3' },
-            { label: 'Last 6 Months', value: 'N_MONTHS_AGO:6' },
-            { label: 'Last 1 Quarter', value: 'N_QUARTERS_AGO:1' },
-            { label: 'Last 2 Quarters', value: 'N_QUARTERS_AGO:2' },
-            { label: 'Last 1 Year', value: 'N_YEARS_AGO:1' },
-            { label: 'Last 2 Years', value: 'N_YEARS_AGO:2' },
-            { label: 'This Quarter', value: 'THIS_QUARTER' },
-            { label: 'Last Quarter', value: 'LAST_QUARTER' },
-            { label: 'Next Quarter', value: 'NEXT_QUARTER' },
-            { label: 'This Year', value: 'THIS_YEAR' },
-            { label: 'Last Year', value: 'LAST_YEAR' },
-            { label: 'Next Year', value: 'NEXT_YEAR' },
-            { label: 'This Fiscal Quarter', value: 'THIS_FISCAL_QUARTER' },
-            { label: 'Last Fiscal Quarter', value: 'LAST_FISCAL_QUARTER' },
-            { label: 'Next Fiscal Quarter', value: 'NEXT_FISCAL_QUARTER' },
-            { label: 'This Fiscal Year', value: 'THIS_FISCAL_YEAR' },
-            { label: 'Last Fiscal Year', value: 'LAST_FISCAL_YEAR' },
-            { label: 'Next Fiscal Year', value: 'NEXT_FISCAL_YEAR' }
+            { label: 'Today', value: 'TODAY' }
+            // { label: 'Yesterday', value: 'YESTERDAY' },
+            // { label: 'Tomorrow', value: 'TOMORROW' },
+            // { label: 'Last Week', value: 'LAST_WEEK' },
+            // { label: 'This Week', value: 'THIS_WEEK' },
+            // { label: 'Next Week', value: 'NEXT_WEEK' },
+            // { label: 'Last Month', value: 'LAST_MONTH' },
+            // { label: 'This Month', value: 'THIS_MONTH' },
+            // { label: 'Next Month', value: 'NEXT_MONTH' },
+            // { label: 'Last 90 Days', value: 'LAST_90_DAYS' },
+            // { label: 'Next 90 Days', value: 'NEXT_90_DAYS' },
+            // { label: 'Last 7 Days', value: 'N_DAYS_AGO:7' },
+            // { label: 'Last 30 Days', value: 'N_DAYS_AGO:30' },
+            // { label: 'Last 60 Days', value: 'N_DAYS_AGO:60' },
+            // { label: 'Last 1 Week', value: 'N_WEEKS_AGO:1' },
+            // { label: 'Last 2 Weeks', value: 'N_WEEKS_AGO:2' },
+            // { label: 'Last 1 Month', value: 'N_MONTHS_AGO:1' },
+            // { label: 'Last 3 Months', value: 'N_MONTHS_AGO:3' },
+            // { label: 'Last 6 Months', value: 'N_MONTHS_AGO:6' },
+            // { label: 'Last 1 Quarter', value: 'N_QUARTERS_AGO:1' },
+            // { label: 'Last 2 Quarters', value: 'N_QUARTERS_AGO:2' },
+            // { label: 'Last 1 Year', value: 'N_YEARS_AGO:1' },
+            // { label: 'Last 2 Years', value: 'N_YEARS_AGO:2' },
+            // { label: 'This Quarter', value: 'THIS_QUARTER' },
+            // { label: 'Last Quarter', value: 'LAST_QUARTER' },
+            // { label: 'Next Quarter', value: 'NEXT_QUARTER' },
+            // { label: 'This Year', value: 'THIS_YEAR' },
+            // { label: 'Last Year', value: 'LAST_YEAR' },
+            // { label: 'Next Year', value: 'NEXT_YEAR' },
+            // { label: 'This Fiscal Quarter', value: 'THIS_FISCAL_QUARTER' },
+            // { label: 'Last Fiscal Quarter', value: 'LAST_FISCAL_QUARTER' },
+            // { label: 'Next Fiscal Quarter', value: 'NEXT_FISCAL_QUARTER' },
+            // { label: 'This Fiscal Year', value: 'THIS_FISCAL_YEAR' },
+            // { label: 'Last Fiscal Year', value: 'LAST_FISCAL_YEAR' },
+            // { label: 'Next Fiscal Year', value: 'NEXT_FISCAL_YEAR' }
         ];
     }
 
@@ -91,10 +91,6 @@ export default class RI_TaskDueDateModal extends LightningElement {
         if (this.dueDateValue !== this.previousDueDateValue ||
             this.dueDateLiteral !== this.previousDueDateLiteral ||
             this.dynamicDays !== this.previousDynamicDays) {
-            console.log('Due date modal: API properties changed, updating internal values');
-            console.log('dueDateValue:', this.dueDateValue);
-            console.log('dueDateLiteral:', this.dueDateLiteral);
-            console.log('dynamicDays:', this.dynamicDays);
             this.initializeValues();
         }
     }
@@ -149,10 +145,6 @@ export default class RI_TaskDueDateModal extends LightningElement {
 
     // Public method to refresh values when modal opens
     @api refreshValues() {
-        console.log('Due date modal: refreshValues called');
-        console.log('dueDateValue:', this.dueDateValue);
-        console.log('dueDateLiteral:', this.dueDateLiteral);
-        console.log('dynamicDays:', this.dynamicDays);
         this.initializeValues();
     }
 }

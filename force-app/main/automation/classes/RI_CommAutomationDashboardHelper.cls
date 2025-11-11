@@ -1,6 +1,7 @@
 /**
  * @description Helper class for Communication Automation dashboard and summary operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationDashboardHelper {
     /**
@@ -12,26 +13,13 @@ public with sharing class RI_CommAutomationDashboardHelper {
             if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
                 return new Map<String, Integer>();
             }
-            // Get all automations
+            // Get all automations (excluding Immediate which don't need scheduling)
             List<Communication_Automation__c> automations = [
-                SELECT Id, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, Next_Execution_Time__c
+                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, Next_Execution_Time__c
                 FROM Communication_Automation__c
-                WHERE Id != NULL AND Schedule_Frequency__c != 'Immediate'
+                WHERE Schedule_Frequency__c != 'Immediate'
             ];
 
-            return getAutomationSummaryCounts(automations);
-        } catch (Exception e) {
-            return new Map<String, Integer>();
-        }
-    }
-
-    /**
-     * @description Gets summary counts for a list of automations
-     * @param automations List of automations
-     * @return Map<String, Integer> Summary counts for active, inactive, daily, and today
-     */
-    private static Map<String, Integer> getAutomationSummaryCounts(List<Communication_Automation__c> automations) {
-        try {
             Map<String, Integer> summaryCounts = new Map<String, Integer>();
             Integer activeCount = 0;
             Integer inactiveCount = 0;
@@ -42,19 +30,19 @@ public with sharing class RI_CommAutomationDashboardHelper {
             for (Communication_Automation__c automation : automations) {
                 if (automation.Is_Active__c == true) {
                     activeCount++;
-                } else {
-                    inactiveCount++;
-                }
-
-                if (automation.Is_Active__c == true && automation.Schedule_Frequency__c == 'Daily') {
-                    dailyCount++;
-                }
-
-                // Check if automation is triggering today based on Next_Execution_Time__c
-                if (automation.Is_Active__c == true && automation.Next_Execution_Time__c != null) {
-                    if (automation.Next_Execution_Time__c.date() == today) {
+                    switch on automation.Schedule_Frequency__c {
+                        when 'Daily' {
+                            dailyCount++;
+                        }
+                    }
+                    if (
+                        automation.Next_Execution_Time__c != null &&
+                        automation.Next_Execution_Time__c.date() == today
+                    ) {
                         todayCount++;
                     }
+                } else {
+                    inactiveCount++;
                 }
             }
 

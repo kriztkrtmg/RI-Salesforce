@@ -1,6 +1,7 @@
 /**
  * @description Utility class for retrieving recipient and sender details
  * @author Renegade
+ * @date 2025
  */
 public with sharing class RI_EmailPreviewDetailsUtil {
     /**

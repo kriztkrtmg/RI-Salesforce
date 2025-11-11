@@ -1,6 +1,7 @@
 /**
  * @description Handler class for creating and updating related automation records
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutoRelatedRecordHandler {
     /**
@@ -44,15 +45,11 @@ public with sharing class RI_CommAutoRelatedRecordHandler {
     ) {
         try {
             // SMS automation
-            if (
-                automationData.enableSMS &&
-                (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
-            ) {
+            if (automationData.enableSMS && String.isNotBlank(automationData.smsTemplate)) {
                 SMS_Automation__c smsAuto = new SMS_Automation__c(
                     Communication_Automation__c = automationId,
                     SMS_Template__c = automationData.smsTemplate,
                     Recipient_Type__c = automationData.smsRecipientType,
-                    Phone_Field__c = automationData.smsPhoneField,
                     Custom_Message__c = automationData.smsCustomMessage
                 );
                 relatedRecords.add(smsAuto);
@@ -139,7 +136,6 @@ public with sharing class RI_CommAutoRelatedRecordHandler {
     ) {
         existingSMS.SMS_Template__c = automationData.smsTemplate;
         existingSMS.Recipient_Type__c = automationData.smsRecipientType;
-        existingSMS.Phone_Field__c = automationData.smsPhoneField;
         existingSMS.Custom_Message__c = automationData.smsCustomMessage;
     }
 

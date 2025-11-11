@@ -42,6 +42,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         markAsLost: false,
         documentRequest: false,
     };
+    @track bulkActionResult = null;
+    @track showBulkResultModal = false;
     @track activeFilterSections = [];
     @track filters = {
         limitSize: null,
@@ -701,6 +703,11 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         );
     }
 
+    handleBulkResultModalClose() {
+        this.showBulkResultModal = false;
+        this.bulkActionResult = null;
+    }
+
     handleRowSelection(event) {
         this.selectedRows = event.detail.dispatchedRows;
     }
@@ -766,15 +773,13 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             }
 
             // Call the Apex method to send portal links
-            await sendPortalLinks({ policyIds: policyIds });
+            const result = await sendPortalLinks({ policyIds: policyIds });
             
-            this.showToast(
-                'Success',
-                `Portal links sent successfully.`,
-                'success'
-            );
+            // Show detailed result modal
+            this.bulkActionResult = result;
+            this.showBulkResultModal = true;
             
-            // Clear selection after successful operation
+            // Clear selection after operation
             this.selectedRows = [];
             this.clearTableSelection();
             

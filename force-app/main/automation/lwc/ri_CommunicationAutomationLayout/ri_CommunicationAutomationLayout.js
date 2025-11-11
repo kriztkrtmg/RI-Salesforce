@@ -11,8 +11,11 @@ import stopAutomation from '@salesforce/apex/RI_CommAutomationLifecycleControlle
 import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.deleteAutomation';
 
 // Dashboard operations
-import getAutomationRecords from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecords';
 import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
+
+// SMS template operations
+import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
+import getSMSTemplateById from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplateById';
 import getAutomationSummaryCounts from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationSummaryCounts';
 
 // Import field reference
@@ -44,8 +47,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     @track showRecordsModal = false;
     @track recordsModalAutomationId = null;
     @track recordsModalAutomationName = '';
-    @track recordsList = [];
-    @track isLoadingRecords = false;
+    @track targetObject = '';
     
     // Loading states
     @track isLoadingAutomations = false;
@@ -57,45 +59,25 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
 
     // User timezone
     @track userTimezone = '';
+    @track currentEstTime = '';
+    estTimeInterval;
 
     // Preview modal state
     @track showPreviewModal = false;
 
-    // Computed property to determine if current automation targets VRNA__Policy__c
-    get isPolicyObject() {
-        if (!this.recordsList || this.recordsList.length === 0) {
-            return false;
-        }
-        return this.recordsList[0].objectApiName === 'VRNA__Policy__c';
-    }
-
     // Open modal with records for an automation
-    async handleOpenRecordsModal(event) {
-        const automationId = event.currentTarget.dataset.id;
-        const automationName = event.currentTarget.dataset.name || '';
-
-        this.recordsModalAutomationId = automationId;
-        this.recordsModalAutomationName = automationName;
+    handleOpenRecordsModal(event) {
+        this.recordsModalAutomationId = event.currentTarget.dataset.id;
+        this.recordsModalAutomationName = event.currentTarget.dataset.name || '';
+        this.targetObject = event.currentTarget.dataset.targetObject || '';
         this.showRecordsModal = true;
-        this.isLoadingRecords = true;
-        this.recordsList = [];
-
-        try {
-            const records = await getAutomationRecords({ automationId: automationId, maxRecords: 200 });
-            this.recordsList = Array.isArray(records) ? records : [];
-        } catch (error) {
-            this.showToast('Error', error.body?.message || 'Failed to load records', 'error');
-            this.recordsList = [];
-        } finally {
-            this.isLoadingRecords = false;
-        }
     }
 
-    handleCloseRecordsModal() {
+    handleCloseRecordsModal(event) {
         this.showRecordsModal = false;
         this.recordsModalAutomationId = null;
         this.recordsModalAutomationName = '';
-        this.recordsList = [];
+        this.targetObject = '';
     }
 
     // Handle lifecycle section expansion to load record counts
@@ -431,6 +413,10 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.showToast('Error', 'Automation not found', 'error');
             return;
         }
+        if (automation.Is_Active__c) {
+            this.showToast('Warning', 'Please deactivate the automation before deleting. Active automations cannot be deleted.', 'warning');
+            return;
+        }
         
         // Show detailed deletion confirmation
         const confirmed = await this.showDeleteConfirmation(automation);
@@ -553,10 +539,70 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         this.editingAutomationId = null; // This resets both editing and cloning state
     }
 
-    handleAutomationCreated() {
+    async handleAutomationCreated(event) {
         // Don't show duplicate toast - the modal already shows the appropriate message
-        this.loadAllAutomations(false);
+        const automationId = event?.detail?.automationId;
+        
+        if (automationId) {
+            await this.loadSingleAutomation(automationId);
+        } else {
+            await this.loadAllAutomations(false);
+        }
+        
         this.isEditing = false;
+    }
+
+    // Load a single automation and add/update it in the list
+    async loadSingleAutomation(automationId) {
+        try {
+            // Reuse getAllAutomations and find the specific one
+            const allAutomations = await getAllAutomations();
+            const automation = allAutomations.find(a => a.Id === automationId);
+            
+            if (!automation) {
+                await this.loadAllAutomations(false);
+                return;
+            }
+            // Add computed properties
+            const fullDescription = automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c;
+            const enrichedAutomation = {
+                ...automation,
+                channels: this.extractChannels(automation),
+                targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
+                formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
+                formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
+                formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
+                formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
+                recordCount: '-',
+                recordCountLoaded: false,
+                displayDescription: this.truncateDescription(fullDescription),
+                fullDescription: fullDescription
+            };
+
+            // Check if automation already exists (edit case)
+            const index = this.allAutomations.findIndex(a => a.Id === automationId);
+            
+            if (index !== -1) {
+                // Update existing automation
+                this.allAutomations = [
+                    ...this.allAutomations.slice(0, index),
+                    enrichedAutomation,
+                    ...this.allAutomations.slice(index + 1)
+                ];
+            } else {
+                // Add new automation at the beginning
+                this.allAutomations = [enrichedAutomation, ...this.allAutomations];
+            }
+
+            this.filterAutomations();
+            
+            // Load record count for the newly added/updated automation
+            await this.loadSingleAutomationRecordCount(automationId);
+        } catch (error) {
+            console.error('%c✗ Error loading single automation:', 'color: red; font-weight: bold', error);
+            // Fallback to full reload if error occurs
+            await this.loadAllAutomations(false);
+        }
     }
 
     // Edit automation handler
@@ -625,8 +671,45 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
 
     // Lifecycle methods
     async connectedCallback() {
-        this.userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        this.userTimezone = 'America/New_York'; // Always use EST/EDT
+        this.updateCurrentEstTime();
+        // Update EST time every second
+        this.estTimeInterval = setInterval(() => {
+            this.updateCurrentEstTime();
+        }, 1000);
         await this.loadAllAutomations();
+    }
+
+    disconnectedCallback() {
+        // Clear interval when component is destroyed
+        if (this.estTimeInterval) {
+            clearInterval(this.estTimeInterval);
+        }
+    }
+
+    updateCurrentEstTime() {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: this.userTimezone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+        
+        const parts = formatter.formatToParts(now);
+        const month = parts.find(p => p.type === 'month').value;
+        const day = parts.find(p => p.type === 'day').value;
+        const year = parts.find(p => p.type === 'year').value;
+        const hour = parts.find(p => p.type === 'hour').value;
+        const minute = parts.find(p => p.type === 'minute').value;
+        const second = parts.find(p => p.type === 'second').value;
+        const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
+        
+        this.currentEstTime = `${month}/${day}/${year} ${hour}:${minute}:${second} ${dayPeriod} EST`;
     }
 
     // Load all automations
@@ -640,17 +723,21 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.allAutomations = Array.isArray(automations) ? automations : [];
             
             // Add computed properties to each automation
-            this.allAutomations = this.allAutomations.map(automation => ({
-                ...automation,
-                channels: this.extractChannels(automation),
-                targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
-                formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
-                formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
-                formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
-                formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
-                recordCount: this.getRecordCountForAutomation(),
-                displayDescription: automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c
-            }));
+            this.allAutomations = this.allAutomations.map(automation => {
+                const fullDescription = automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c;
+                return {
+                    ...automation,
+                    channels: this.extractChannels(automation),
+                    targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
+                    formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
+                    formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
+                    formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
+                    formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
+                    recordCount: this.getRecordCountForAutomation(),
+                    displayDescription: this.truncateDescription(fullDescription),
+                    fullDescription: fullDescription
+                };
+            });
             
             this.filterAutomations();
             await this.loadRecordCounts();
@@ -731,7 +818,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         
         const filteredAutomations = this.allAutomations.filter(automation => {
             const automationSection = this.getAutomationSection(automation);
-            console.log('Automation:', automation.Name, 'Section:', automationSection, 'Matches:', automationSection === sectionName);
             return automationSection === sectionName;
         });
         
@@ -817,10 +903,17 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
             
-            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { 
+            return date.toLocaleDateString('en-US', { 
+                timeZone: this.userTimezone,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }) + ' ' + date.toLocaleTimeString('en-US', { 
+                timeZone: this.userTimezone,
                 hour: '2-digit', 
-                minute: '2-digit' 
-            });
+                minute: '2-digit',
+                hour12: true
+            }) + ' EST';
         } catch (error) {
             console.error('Error formatting date:', error);
             return null;
@@ -833,15 +926,24 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
             
-            // Show shorter format: "MM/DD HH:MM AM/PM"
-            const month = (date.getMonth() + 1).toString().padStart(2, '0');
-            const day = date.getDate().toString().padStart(2, '0');
-            const hours = date.getHours();
-            const minutes = date.getMinutes().toString().padStart(2, '0');
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-            const displayHours = hours % 12 || 12;
+            // Format in EST timezone: "MM/DD HH:MM AM/PM EST"
+            const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: this.userTimezone,
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
             
-            return `${month}/${day} ${displayHours}:${minutes} ${ampm}`;
+            const parts = formatter.formatToParts(date);
+            const month = parts.find(p => p.type === 'month').value;
+            const day = parts.find(p => p.type === 'day').value;
+            const hour = parts.find(p => p.type === 'hour').value;
+            const minute = parts.find(p => p.type === 'minute').value;
+            const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
+            
+            return `${month}/${day} ${hour}:${minute} ${dayPeriod} EST`;
         } catch (error) {
             console.error('Error formatting date:', error);
             return null;
@@ -854,10 +956,18 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
             
-            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { 
+            // Format full date and time in EST timezone
+            return date.toLocaleDateString('en-US', { 
+                timeZone: this.userTimezone,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }) + ' ' + date.toLocaleTimeString('en-US', { 
+                timeZone: this.userTimezone,
                 hour: '2-digit', 
-                minute: '2-digit' 
-            });
+                minute: '2-digit',
+                hour12: true
+            }) + ' EST';
         } catch (error) {
             console.error('Error formatting date:', error);
             return null;
@@ -879,7 +989,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     }
 
     // Preview automation handler
-    handlePreviewAutomation(event) {
+    async handlePreviewAutomation(event) {
         const automationId = event.currentTarget.dataset.id;
         const automation = this.allAutomations.find(a => a.Id === automationId);
         
@@ -888,13 +998,59 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             return;
         }
 
+        // Load SMS template data if SMS automation exists
+        if (automation.SMS_Automations__r && automation.SMS_Automations__r.length > 0) {
+            await this.loadSMSTemplateData(automation);
+        }
+
         this.selectedAutomation = automation;
         this.showPreviewModal = true;
+    }
+
+    // Load SMS template data for preview
+    async loadSMSTemplateData(automation) {
+        try {
+            const smsAuto = automation.SMS_Automations__r[0];
+            const templateId = smsAuto.SMS_Template__c;
+            
+            if (templateId) {
+                // Get template name and body
+                const templateData = await getSMSTemplateById({ templateId: templateId });
+                
+                // Get template preview with merge fields resolved
+                let templatePreview = '';
+                if (this.recordId) {
+                    templatePreview = await getSMSTemplatePreview({ 
+                        templateId: templateId, 
+                        recordId: this.recordId 
+                    });
+                }
+                
+                // Add SMS template data to automation object
+                automation.smsTemplateName = templateData.name || '';
+                automation.smsTemplateBody = templatePreview || templateData.body || '';
+                automation.smsRecipientType = smsAuto.Recipient_Type__c;
+                automation.smsCustomMessage = smsAuto.Custom_Message__c;
+            }
+        } catch (error) {
+            console.error('Error loading SMS template data:', error);
+        }
     }
 
     // Close preview modal handler
     handleClosePreview() {
         this.showPreviewModal = false;
         this.selectedAutomation = null;
+    }
+
+    // Truncate description to 50 characters
+    truncateDescription(description) {
+        if (!description) {
+            return '';
+        }
+        if (description.length > 50) {
+            return description.substring(0, 50) + '...';
+        }
+        return description;
     }
 }

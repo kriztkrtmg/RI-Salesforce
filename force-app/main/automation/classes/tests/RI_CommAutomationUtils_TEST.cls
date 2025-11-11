@@ -66,24 +66,13 @@ private class RI_CommAutomationUtils_TEST {
     static void testProcessDynamicDatesWithTodayPlusFormat() {
         Test.startTest();
 
-        String result = RI_CommunicationAutomationUtils.processDynamicDates('CreatedDate = TODAY_PLUS_5');
+        String result = RI_CommunicationAutomationUtils.processDynamicDates('CreatedDate = TODAY_MINUS_5');
 
         Test.stopTest();
 
-        System.assertNotEquals('CreatedDate = TODAY_PLUS_5', result, 'Should replace TODAY_PLUS_5 with actual date');
-        System.assert(result.contains('CreatedDate ='), 'Should preserve field name');
-    }
-
-    @IsTest
-    static void testProcessDynamicDatesWithTodayPlusOldFormat() {
-        Test.startTest();
-
-        String result = RI_CommunicationAutomationUtils.processDynamicDates('CreatedDate = TODAY + 3');
-
-        Test.stopTest();
-
-        // The method doesn't handle the old format, so it returns the original string
-        System.assertEquals('CreatedDate = TODAY + 3', result, 'Should preserve original string for old format');
+        System.assertNotEquals('TODAY_MINUS_5', result, 'Should replace TODAY_MINUS_5 with actual date range');
+        System.assert(result.contains('CreatedDate >='), 'Should expand to range with >= operator');
+        System.assert(result.contains('AND'), 'Should include AND for range');
     }
 
     @IsTest
@@ -147,7 +136,8 @@ private class RI_CommAutomationUtils_TEST {
 
         Test.stopTest();
 
-        System.assertEquals('CreatedDate = TODAY_PLUS_ABC', result, 'Should not replace invalid number');
+        // Invalid number gets expanded to range but literals aren't processed (invalid)
+        System.assert(result.contains('CreatedDate >='), 'Should expand to range syntax even with invalid number');
     }
 
     @IsTest
@@ -158,8 +148,8 @@ private class RI_CommAutomationUtils_TEST {
 
         Test.stopTest();
 
-        // The method doesn't handle negative numbers, so it returns the original string
-        System.assertEquals(result.contains('CreatedDate = 20'), true, 'Should return the date for negative numbers');
+        // Should expand to range even with malformed number
+        System.assert(result.contains('CreatedDate >='), 'Should expand to range syntax');
     }
 
     @IsTest

@@ -2,6 +2,7 @@
  * @description Helper class for RI_CommAutomationScheduler
  *              Contains methods for automation loading, query building, and data collection
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationSchedulerHelper {
@@ -140,7 +141,8 @@ public with sharing class RI_CommAutomationSchedulerHelper {
             }
             when 'VRNA__Policy__c' {
                 conditions.add('VRNA__Account__r.Automated_Insured_Communication__c = TRUE');
-                // conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
+                conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
+                conditions.add('CCV_Policy__c = FALSE');
             }
         }
         if (Test.isRunningTest()) {

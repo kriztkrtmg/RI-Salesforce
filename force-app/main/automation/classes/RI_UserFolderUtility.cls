@@ -1,6 +1,7 @@
 /**
  * @description Utility class for managing user-specific folders for email templates
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_UserFolderUtility {
     /**
@@ -9,11 +10,6 @@ public with sharing class RI_UserFolderUtility {
      */
     public static Id getOrCreateUserEmailTemplateFolder() {
         try {
-            // In test context, just return any available email template folder
-            if (Test.isRunningTest()) {
-                return getDefaultEmailTemplateFolder();
-            }
-
             // Get current user information
             User currentUser = [
                 SELECT Id, Name, Username
@@ -33,6 +29,10 @@ public with sharing class RI_UserFolderUtility {
                 LIMIT 1
             ];
 
+            // In test context, just return any available email template folder
+            if (Test.isRunningTest()) {
+                return getDefaultEmailTemplateFolder();
+            }
             if (!userEmailFolders.isEmpty()) {
                 return userEmailFolders[0].Id;
             }

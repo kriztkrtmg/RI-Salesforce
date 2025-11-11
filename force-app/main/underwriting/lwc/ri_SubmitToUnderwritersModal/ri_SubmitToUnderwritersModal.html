@@ -2,10 +2,12 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 08-27-2025
-  @last modified by  : Sumee
+  @last modified on  : 10-16-2025
+  @last modified by  : Sankalpa KC
 -->
 <template>
+    <!-- Only render modal content if status is checked and modal should be shown -->
+    <template if:true={shouldShowModal}>
     <!-- HEADER -->
     <header class="slds-modal__header">
         <lightning-button-icon
@@ -14,12 +16,55 @@
             onclick={closeModal}
             class="slds-modal__close"
         ></lightning-button-icon>
-        <h2 class="slds-text-heading_medium">Please provide additional information</h2>
+        <h2 class="slds-text-heading_medium">{modalTitle}</h2>
     </header>
-    <c-loading-status is-loading={isLoading} message="Loading policy data..."></c-loading-status>
     <!-- BODY -->
     <div class="slds-modal__content slds-p-around_medium">
-        <lightning-accordion allow-multiple-sections-open active-section-name={activeSections}>
+
+        <!-- RESUBMIT FORM (when status is "Needs Info") -->
+        <template if:true={showResubmitForm}>
+            <div class="slds-form-element">
+                <label class="slds-form-element__label slds-text-heading_small">
+                    Required Information from Underwriter
+                </label>
+                <div class="slds-form-element__control">
+                    <div class="slds-box slds-box_xx-small slds-theme_shade slds-p-around_small">
+                        <div class="required-info-content">
+                            <template if:true={requiredInformation}>
+                                <lightning-formatted-rich-text 
+                                    value={requiredInformation}
+                                    class="slds-rich-text-editor__output">
+                                </lightning-formatted-rich-text>
+                            </template>
+                            <template if:false={requiredInformation}>
+                                <p class="slds-text-color_weak">No additional information required.</p>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="slds-form-element slds-m-top_medium">
+                <label class="slds-form-element__label slds-text-heading_small">
+                    Your Response
+                    <abbr class="slds-required" title="required">*</abbr>
+                </label>
+                <div class="slds-form-element__control">
+                    <lightning-input-rich-text
+                        value={agentResponse}
+                        onchange={handleAgentResponseChange}
+                        placeholder="Please provide your response to the underwriter's request..."
+                        formats="bold italic underline strikethrough list bullet number align font size color link image table">
+                    </lightning-input-rich-text>
+                </div>
+            </div>
+        </template>
+
+        <!-- INITIAL SUBMISSION FORM (when no submission or not "Needs Info") -->
+        <template if:true={showInitialForm}>
+        <!-- BASIC INFORMATION SECTION (kept mounted; hidden when not active) -->
+        <div class={basicSectionClasses}>
+            <lightning-accordion allow-multiple-sections-open active-section-name={activeSections}>
             <!-- BUSINESS INFO -->
             <lightning-accordion-section name="business" label="Business Information">
                 <div class="slds-grid slds-wrap slds-gutters">
@@ -267,98 +312,6 @@
                         ></lightning-input>
                     </div>
                 </div>
-                
-                <!-- Multiple Risk Locations Section -->
-                <div class="slds-m-top_medium">
-                    <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
-                        <h3 class="slds-text-heading_small">Additional Risk Locations</h3>
-                        <lightning-button
-                            label="Add Risk Location"
-                            variant="neutral"
-                            onclick={addRiskLocation}
-                            icon-name="utility:add"
-                            size="small"
-                        ></lightning-button>
-                    </div>
-                    
-                    <!-- Existing Risk Locations -->
-                    <template if:true={hasExistingRiskLocations}>
-                        <div class="slds-m-bottom_medium">
-                            <h4 class="slds-text-heading_x-small slds-m-bottom_small">Existing Risk Locations:</h4>
-                            <div class="slds-box slds-theme_shade">
-                                <template for:each={existingRiskLocations} for:item="existingLocation">
-                                    <div key={existingLocation.id} class="slds-m-bottom_x-small">
-                                        <div class="slds-text-body_small slds-text-color_weak">
-                                            Risk Location {existingLocation.locationNumber}:
-                                        </div>
-                                        <div class="slds-text-body_regular slds-m-top_xx-small">
-                                            {existingLocation.fullAddress}
-                                        </div>
-                                    </div>
-                                </template>
-                            </div>
-                        </div>
-                    </template>
-                    
-                    <template if:true={hasRiskLocations}>
-                        <div class="risk-locations-container">
-                            <template for:each={riskLocations} for:item="location" for:index="index">
-                                <div key={location.id} class="slds-box slds-m-bottom_small risk-location-item">
-                                    <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
-                                        <h4 class="slds-text-heading_x-small">Risk Location {location.locationNumber}</h4>
-                                        <lightning-button
-                                            label="Remove"
-                                            variant="destructive-text"
-                                            onclick={removeRiskLocation}
-                                            data-index={index}
-                                            icon-name="utility:delete"
-                                            size="small"
-                                        ></lightning-button>
-                                    </div>
-                                    
-                                    <div class="slds-grid slds-wrap slds-gutters">
-                                        <div class="slds-col slds-size_1-of-1">
-                                            <lightning-input-address
-                                                label="Full Address"
-                                                name="riskLocationAddress"
-                                                address-label="Address"
-                                                street-label="Street"
-                                                city-label="City"
-                                                province-label="State/Province"
-                                                country-label="Country"
-                                                postal-code-label="ZIP Code"
-                                                street={location.street}
-                                                city={location.city}
-                                                state={location.state}
-                                                province={location.state}
-                                                country={location.country}
-                                                postal-code={location.postalCode}
-                                                onchange={handleRiskLocationChange}
-                                                data-index={index}
-                                                show-address-lookup
-                                                required
-                                                message-when-value-missing="Address is required"
-                                            ></lightning-input-address>
-                                        </div>
-                                    </div>
-                                </div>
-                            </template>
-                        </div>
-                    </template>
-                    
-                    <template if:false={hasRiskLocations}>
-                        <div class="slds-text-align_center slds-p-around_medium">
-                            <template if:true={hasExistingRiskLocations}>
-                                <p class="slds-text-color_weak">No new risk locations added in this session.</p>
-                                <p class="slds-text-color_weak slds-text-body_small">Click "Add Risk Location" to add additional risk locations.</p>
-                            </template>
-                            <template if:false={hasExistingRiskLocations}>
-                                <p class="slds-text-color_weak">No additional risk locations added yet.</p>
-                                <p class="slds-text-color_weak slds-text-body_small">Click "Add Risk Location" to add multiple risk locations.</p>
-                            </template>
-                        </div>
-                    </template>
-                </div>
             </lightning-accordion-section>
 
             <!-- PRIOR CARRIER INFO -->
@@ -464,17 +417,79 @@
                     </div>
                 </div>
             </lightning-accordion-section>
-        </lightning-accordion>
+            </lightning-accordion>
+        </div>
+
+        <!-- SCHEDULES SECTION (kept mounted; hidden when not active) -->
+        <div class={schedulesSectionClasses}>
+            <div class="slds-m-top_medium">
+                <c-ri_-schedules-accordion record-id={computedRecordId}></c-ri_-schedules-accordion>
+            </div>
+        </div>
+    </template>
     </div>
 
-    <!-- FOOTER -->
-    <footer class="slds-modal__footer">
-        <lightning-button
-            variant="neutral"
-            label="Cancel"
-            onclick={closeModal}
-            class="slds-m-right_small"
-        ></lightning-button>
-        <lightning-button variant="brand" label="Save" onclick={submitForm}></lightning-button>
-    </footer>
+        <!-- FOOTER -->
+        <footer class="slds-modal__footer">
+            <lightning-button
+                variant="neutral"
+                label="Cancel"
+                onclick={closeModal}
+                class="slds-m-right_small"
+                disabled={isLoading}
+            ></lightning-button>
+            <template if:true={showBackButton}>
+                <lightning-button
+                    variant="neutral"
+                    label="Previous"
+                    onclick={goBack}
+                    class="slds-m-right_small"
+                ></lightning-button>
+            </template>
+            <lightning-button variant="brand" label={submitButtonLabel} onclick={submitForm} disabled={isLoading}></lightning-button>
+        </footer>
+        <template if:true={isLoading}>
+            <div class="ri-loader__overlay">
+                <div class="ri-loader__backdrop"></div>
+                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                    <div class="ri-loader__message">Loading policy data...</div>
+            </div>
+        </template>
+    </template>
+    
+    <!-- Warning message when submission exists but status is not "Needs Info" -->
+    <template if:true={showWarningMessage}>
+        <div class="slds-modal__container warning-modal-container">
+            <header class="slds-modal__header slds-modal__header_compact">
+                <h2 class="slds-text-heading_small">Warning</h2>
+            </header>
+            <div class="slds-modal__content slds-p-around_small">
+                <div class="slds-text-align_center">
+                    <lightning-icon 
+                        icon-name="utility:warning" 
+                        alternative-text="Warning" 
+                        size="x-small"
+                        class="slds-m-bottom_xx-small"
+                        variant="warning">
+                    </lightning-icon>
+                    <p class="slds-text-body_small slds-m-bottom_xx-small slds-text-color_default">
+                        This policy is already submitted to underwriters.
+                    </p>
+                    <p class="slds-text-body_small slds-text-color_weak">
+                        You can only resubmit when the underwriter requests additional information.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </template>
+    <template if:false={isStatusChecked}>
+        <div class="slds-modal__container">
+            <div class="slds-is-relative slds-p-around_large">
+                <lightning-spinner alternative-text="Checking submission status..." size="medium"></lightning-spinner>
+                <div class="slds-text-align_center slds-p-top_medium">
+                    <p>Checking submission status...</p>
+                </div>
+            </div>
+        </div>
+    </template>
 </template>

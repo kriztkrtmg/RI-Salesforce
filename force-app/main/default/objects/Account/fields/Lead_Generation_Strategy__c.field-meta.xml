@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lead_Generation_Strategy__c</fullName>
+    <externalId>false</externalId>
+    <label>Lead Generation Strategy</label>
+    <description>Describes the strategy or methods used for generating leads for this employee.</description>
+    <inlineHelpText>Describe the specific methods, channels, or strategies used to generate leads. Examples: referrals, digital marketing, networking events, partnerships, cold calling, social media, etc.</inlineHelpText>
+    <length>2000</length>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>4</visibleLines>
+</CustomField>

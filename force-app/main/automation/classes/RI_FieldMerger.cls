@@ -2,6 +2,7 @@
  * @description Custom field merger class for HTML email templates
  *              Replaces merge field placeholders with actual data from object maps
  * @author Renegade
+ * @date 2025
  */
 public class RI_FieldMerger {
     /**
@@ -18,12 +19,12 @@ public class RI_FieldMerger {
 
         String mergedHtml = htmlTemplate;
 
-        // Process each object record
-        for (String objectName : objectRecords.keySet()) {
-            SObject record = objectRecords.get(objectName);
-            if (record != null) {
-                mergedHtml = RI_FieldMergerHelper.mergeSObjectFields(mergedHtml, objectName, record);
-            }
+        // Process System fields first (they don't depend on records)
+        mergedHtml = RI_FieldMergerHelper.mergeSystemFields(mergedHtml);
+
+        // Simple pattern-based merge: Find all [!ObjectName.FieldPath] and replace with values
+        if (objectRecords != null && !objectRecords.isEmpty()) {
+            mergedHtml = RI_FieldMergerHelper.mergeAllFields(mergedHtml, objectRecords);
         }
 
         return mergedHtml;
@@ -83,6 +84,8 @@ public class RI_FieldMerger {
             return decimalValue.setScale(2).toPlainString();
         } else if (fieldValue instanceof Double) {
             return String.valueOf(fieldValue);
+        } else if (fieldValue instanceof SObject) {
+            return '';
         } else {
             return String.valueOf(fieldValue);
         }
@@ -113,16 +116,11 @@ public class RI_FieldMerger {
 
             for (String fieldName : fieldDefinitions.keySet()) {
                 Map<String, Object> fieldInfo = new Map<String, Object>();
-                fieldInfo.put('value', '{!' + objectName + '.' + fieldName + '}');
+                fieldInfo.put('value', '[!' + objectName + '.' + fieldName + ']'); // Use [!] instead of {!} to avoid Salesforce stripping
                 fieldInfo.put('label', fieldDefinitions.get(fieldName)); // Use our centralized field labels
                 fieldInfo.put('type', objectName);
                 fieldInfo.put('icon', RI_FieldMergerHelper.getFieldIcon(objectName));
                 mergeFields.add(fieldInfo);
-            }
-
-            // Add relationship fields for Policy object
-            if (objectName == 'VRNA__Policy__c') {
-                mergeFields.addAll(RI_FieldMergerHelper.getPolicyRelationshipFields());
             }
         } catch (Exception e) {
             // If schema access fails, return empty list

@@ -1,7 +1,8 @@
 /**
  * @description Helper class for loading automation configurations
  *              Handles complex automation loading with proper error handling
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationLoader {
     /**
@@ -64,7 +65,7 @@ public with sharing class RI_CommAutomationLoader {
                     FROM Email_Automations__r
                 ),
                 (
-                    SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                    SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
                     FROM SMS_Automations__r
                 ),
                 (

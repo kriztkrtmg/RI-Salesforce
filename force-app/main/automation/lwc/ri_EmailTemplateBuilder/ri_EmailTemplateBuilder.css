@@ -2,7 +2,7 @@
     padding: 1rem;
     background-color: #f8f9fa;
     min-height: 100vh;
-    min-width: 1000;
+    min-width: 1400px;
 }
 
 .sidebar-container {
@@ -13,6 +13,39 @@
 .merge-fields-container {
     max-height: 400px;
     overflow-y: auto;
+}
+
+/* Search input with icons */
+.slds-input-has-icon_left-right {
+    position: relative;
+}
+
+.slds-input-has-icon_left-right .slds-input {
+    padding-left: 2.25rem;
+    padding-right: 2.25rem;
+}
+
+.slds-input-has-icon_left-right .slds-input__icon_left {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.slds-input-has-icon_left-right .slds-input__icon_right {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: auto;
+    z-index: 1;
+    cursor: pointer;
+}
+
+.slds-icon-utility-clear:hover {
+    color: #ea001e !important;
 }
 
 .merge-field-category {
@@ -79,6 +112,36 @@
     overflow: hidden;
 }
 
+.split-view-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    padding: 1rem;
+    overflow: hidden;
+}
+
+.editor-section {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.preview-section {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid #dddbda;
+    padding-left: 1rem;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.preview-header {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #dddbda;
+    margin-bottom: 0.75rem;
+}
+
 .rich-text-toolbar {
     padding: 0.75rem;
     background-color: #f8f9fa;
@@ -124,10 +187,13 @@
 .email-content-area {
     min-height: 500px;
     position: relative;
+    display: flex;
+    flex-direction: column;
 }
 
 .rich-text-editor {
     min-height: 500px;
+    max-height: none;
     padding: 1rem;
     border: none;
     outline: none;
@@ -136,6 +202,10 @@
     line-height: 1.5;
     color: #181818;
     background-color: #ffffff;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
+    overflow-y: auto;
 }
 
 .rich-text-editor:empty:before {
@@ -149,17 +219,20 @@
 }
 
 .email-preview {
-    padding: 1rem;
     min-height: 500px;
     background-color: #ffffff;
+    flex: 1;
 }
 
 .preview-content {
     border: 1px solid #dddbda;
     border-radius: 0.25rem;
-    padding: 1rem;
+    padding: 1.5rem;
     background-color: #ffffff;
-    min-height: 400px;
+    min-height: 500px;
+    overflow-y: auto;
+    font-family: 'Salesforce Sans', Arial, sans-serif;
+    line-height: 1.6;
 }
 
 /* Drag and Drop Styles */
@@ -398,5 +471,11 @@ body.dragging-merge-field .rich-text-editor {
     -webkit-user-modify: read-only !important;
     -moz-user-modify: read-only !important;
     user-modify: read-only !important;
+}
+
+/* Backdrop blur effect */
+.backdrop-blur {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
 }
 

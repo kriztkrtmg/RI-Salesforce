@@ -1,12 +1,14 @@
 /**
  * @description Handler class for Task Automation operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommTaskAutomations {
     /**
      * @description Updates task automation records
      * @param automationId The automation ID
      * @param automationData The automation data
+     * @date 2025
      */
     public static void updateTaskAutomations(
         String automationId,
@@ -36,7 +38,6 @@ public with sharing class RI_CommTaskAutomations {
             ];
 
             processTaskAutomationLogic(existingTasks, automationData, automationId);
-            // Note: We don't delete existing records when automation is disabled - they remain for future use
         } catch (Exception e) {
             Logger.error('Error updating task automations: ' + e.getMessage(), e);
             return;
@@ -48,6 +49,7 @@ public with sharing class RI_CommTaskAutomations {
      * @param existingTasks List of existing task automation records
      * @param automationData The automation data
      * @param automationId The automation ID
+     * @date 2025
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void processTaskAutomationLogic(
@@ -71,6 +73,11 @@ public with sharing class RI_CommTaskAutomations {
             RI_CommAutoRelatedRecordHandler.createTaskAutomation(automationData, automationId, taskRecords);
             if (!taskRecords.isEmpty()) {
                 insert taskRecords;
+            }
+        } else if (!existingTasks.isEmpty() && !automationData.enableTask) {
+            // Delete existing task automation when disabled
+            if (Schema.sObjectType.Task_Automation__c.isDeletable()) {
+                delete existingTasks;
             }
         }
     }

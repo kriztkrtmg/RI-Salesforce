@@ -18,26 +18,17 @@ private class RI_CommAutomationSchedulingHelper_TEST {
             VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
             insert testPolicy;
 
-            // Create test automation
-            Communication_Automation__c testAutomation = new Communication_Automation__c(
-                Name = 'Test Scheduling Automation',
-                Target_Object__c = 'VRNA__Policy__c',
-                Where_Clause__c = 'VRNA__Status__c = \'New\'',
-                Lifecycle_Stage__c = 'Onboarding',
-                Schedule_Frequency__c = 'Daily',
-                Execution_Time__c = DateTime.now().addDays(1),
-                Is_Active__c = true
+            // Create test automation using RI_TestUtility
+            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+                'Test Scheduling Automation',
+                'VRNA__Policy__c'
             );
+            testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
             insert testAutomation;
 
-            // Create email automation
-            Email_Automation__c emailAuto = new Email_Automation__c(
-                Communication_Automation__c = testAutomation.Id,
-                Email_Template__c = null,
-                Sender_Type__c = 'DoNotReply',
-                Recipient_Type__c = 'Primary Contact',
-                Contact_Field__c = 'Email'
-            );
+            // Create email automation using RI_TestUtility
+            Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
+            emailAuto.Contact_Field__c = 'Email';
             insert emailAuto;
         }
     }
@@ -45,7 +36,7 @@ private class RI_CommAutomationSchedulingHelper_TEST {
     @IsTest
     static void testHandleSchedulingUpdateWithDailyFrequency() {
         Communication_Automation__c automation = [
-            SELECT Id, Execution_Time__c, Is_Active__c
+            SELECT Id, Name, Execution_Time__c, Is_Active__c, Schedule_Frequency__c, Next_Execution_Time__c
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -76,7 +67,7 @@ private class RI_CommAutomationSchedulingHelper_TEST {
     @IsTest
     static void testHandleSchedulingUpdateWithNonDailyFrequency() {
         Communication_Automation__c automation = [
-            SELECT Id, Execution_Time__c, Is_Active__c
+            SELECT Id, Name, Execution_Time__c, Is_Active__c, Schedule_Frequency__c, Next_Execution_Time__c
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -107,7 +98,7 @@ private class RI_CommAutomationSchedulingHelper_TEST {
     @IsTest
     static void testHandleSchedulingUpdateWithOnceFrequency() {
         Communication_Automation__c automation = [
-            SELECT Id, Execution_Time__c, Is_Active__c
+            SELECT Id, Name, Execution_Time__c, Is_Active__c, Schedule_Frequency__c, Next_Execution_Time__c
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -138,7 +129,7 @@ private class RI_CommAutomationSchedulingHelper_TEST {
     @IsTest
     static void testHandleSchedulingUpdateWithActiveAutomation() {
         Communication_Automation__c automation = [
-            SELECT Id, Execution_Time__c, Is_Active__c
+            SELECT Id, Name, Execution_Time__c, Is_Active__c, Schedule_Frequency__c, Next_Execution_Time__c
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -173,7 +164,7 @@ private class RI_CommAutomationSchedulingHelper_TEST {
     @IsTest
     static void testHandleSchedulingUpdateWithInactiveAutomation() {
         Communication_Automation__c automation = [
-            SELECT Id, Execution_Time__c, Is_Active__c
+            SELECT Id, Name, Execution_Time__c, Is_Active__c, Schedule_Frequency__c, Next_Execution_Time__c
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -208,7 +199,7 @@ private class RI_CommAutomationSchedulingHelper_TEST {
     @IsTest
     static void testHandleSchedulingUpdateWithNullExecutionTime() {
         Communication_Automation__c automation = [
-            SELECT Id, Execution_Time__c, Is_Active__c
+            SELECT Id, Name, Execution_Time__c, Is_Active__c, Schedule_Frequency__c, Next_Execution_Time__c
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -239,7 +230,7 @@ private class RI_CommAutomationSchedulingHelper_TEST {
     @IsTest
     static void testHandleSchedulingUpdateWithEmptyExecutionTime() {
         Communication_Automation__c automation = [
-            SELECT Id, Execution_Time__c, Is_Active__c
+            SELECT Id, Name, Execution_Time__c, Is_Active__c, Schedule_Frequency__c, Next_Execution_Time__c
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -270,7 +261,7 @@ private class RI_CommAutomationSchedulingHelper_TEST {
     @IsTest
     static void testHandleSchedulingUpdateWithInvalidExecutionTime() {
         Communication_Automation__c automation = [
-            SELECT Id, Execution_Time__c, Is_Active__c
+            SELECT Id, Name, Execution_Time__c, Is_Active__c, Schedule_Frequency__c, Next_Execution_Time__c
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -301,7 +292,7 @@ private class RI_CommAutomationSchedulingHelper_TEST {
     @IsTest
     static void testHandleSchedulingUpdateWithDifferentFrequencies() {
         Communication_Automation__c automation = [
-            SELECT Id, Execution_Time__c, Is_Active__c
+            SELECT Id, Name, Execution_Time__c, Is_Active__c, Schedule_Frequency__c, Next_Execution_Time__c
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -336,7 +327,7 @@ private class RI_CommAutomationSchedulingHelper_TEST {
     @IsTest
     static void testHandleSchedulingUpdateWithExceptionHandling() {
         Communication_Automation__c automation = [
-            SELECT Id, Execution_Time__c, Is_Active__c
+            SELECT Id, Name, Execution_Time__c, Is_Active__c, Schedule_Frequency__c, Next_Execution_Time__c
             FROM Communication_Automation__c
             LIMIT 1
         ];
