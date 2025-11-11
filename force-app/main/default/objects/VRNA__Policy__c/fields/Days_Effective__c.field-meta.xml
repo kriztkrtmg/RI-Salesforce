@@ -3,8 +3,15 @@
     <fullName>Days_Effective__c</fullName>
     <description>Number of days the policy was in effect based on the effective date</description>
     <externalId>false</externalId>
-    <formula>Today()-  VRNA__Effective_Date__c</formula>
-    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <formula>IF(
+    TODAY() &lt; VRNA__Effective_Date__c,
+    0,
+    IF(
+        TODAY() &lt;= VRNA__Expiration_Date__c,
+        (TODAY() - VRNA__Effective_Date__c) + 1,
+        (VRNA__Expiration_Date__c - VRNA__Effective_Date__c) + 1
+    )
+)</formula>
     <label>Days Effective</label>
     <precision>18</precision>
     <required>false</required>
