@@ -15,7 +15,17 @@ public with sharing class RI_CommAutomationDashboardHelper {
             }
             // Get all automations (excluding Immediate which don't need scheduling)
             List<Communication_Automation__c> automations = [
-                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, Next_Execution_Time__c
+                SELECT
+                    Id,
+                    Name,
+                    Is_Active__c,
+                    Schedule_Frequency__c,
+                    Execution_Time__c,
+                    Next_Execution_Time__c,
+                    Target_Agencies__c,
+                    Target_Producers__c,
+                    OwnerId,
+                    Type__c
                 FROM Communication_Automation__c
                 WHERE Schedule_Frequency__c != 'Immediate'
             ];
@@ -116,7 +126,16 @@ public with sharing class RI_CommAutomationDashboardHelper {
 
             // Get automations for the specified IDs
             List<Communication_Automation__c> automations = [
-                SELECT Id, Name, Target_Object__c, Where_Clause__c, Is_Active__c
+                SELECT
+                    Id,
+                    Name,
+                    Target_Object__c,
+                    Where_Clause__c,
+                    Is_Active__c,
+                    Target_Agencies__c,
+                    Target_Producers__c,
+                    OwnerId,
+                    Type__c
                 FROM Communication_Automation__c
                 WHERE Id IN :automationIds
             ];

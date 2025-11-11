@@ -2,7 +2,11 @@
     <div class="modal-section-box">
         <div class="section-header accordion-header" onclick={handleToggle}>
             <h3 class="slds-text-heading_small">Basic Detail</h3>
-            <lightning-icon icon-name={accordionIcon} size="small" class="accordion-icon"></lightning-icon>
+            <lightning-icon
+                icon-name={accordionIcon}
+                size="small"
+                class="accordion-icon"
+            ></lightning-icon>
         </div>
         <div class={contentClass} data-section="basicInfo">
             <div class="slds-grid slds-gutters">
@@ -12,27 +16,7 @@
                         value={automationName}
                         onchange={handleAutomationNameChange}
                     ></lightning-input>
-                    
-                    <!-- Owner Lookup (only visible for System Administrators) -->
-                    <template if:true={shouldShowOwnerField}>
-                        <lightning-record-picker
-                            label="Owner"
-                            object-api-name="User"
-                            value={ownerId}
-                            onchange={handleOwnerChange}
-                            placeholder="Search Users..."
-                            filters={userFilterCriteria}
-                        ></lightning-record-picker>
-                    </template>
-                    
-                    <lightning-combobox
-                        label="Who do you want to assign this automation to?"
-                        value={automationRole}
-                        options={roleOptions}
-                        onchange={handleRoleChange}
-                        required
-                    ></lightning-combobox>
-                    
+
                     <lightning-combobox
                         label="Lifecycle Stage"
                         value={lifecycleStage}
@@ -48,7 +32,7 @@
                             </div>
                         </div>
                     </template>
-                    
+
                     <lightning-combobox
                         label="Schedule Frequency"
                         value={scheduleFrequency}
@@ -57,9 +41,8 @@
                         required
                     ></lightning-combobox>
                 </div>
-                
+
                 <div class="slds-col slds-size_1-of-2">
-                    
                     <template if:true={showExecutionTime}>
                         <div class="execution-time-container">
                             <div class="execution-time-row">
@@ -87,13 +70,13 @@
                             </div>
                         </template>
                     </template>
-                    
+
                     <lightning-textarea
                         label="Description"
                         value={description}
                         onchange={handleDescriptionChange}
                     ></lightning-textarea>
-                    <br>
+                    <br />
                     <lightning-input
                         type="checkbox"
                         label="Active"
@@ -102,13 +85,23 @@
                     ></lightning-input>
                 </div>
             </div>
-            
+
             <!-- Navigation Buttons -->
             <template if:true={isExpanded}>
                 <div class="slds-m-top_medium slds-text-align_right section-navigation">
-                    <lightning-button 
-                        variant="brand" 
-                        label="Next" 
+                    <template if:true={showBackButton}>
+                        <lightning-button
+                            variant="neutral"
+                            label="Back"
+                            icon-name="utility:back"
+                            icon-position="left"
+                            onclick={handleBack}
+                            class="back-button"
+                        ></lightning-button>
+                    </template>
+                    <lightning-button
+                        variant="brand"
+                        label="Next"
                         icon-name="utility:forward"
                         icon-position="right"
                         onclick={handleNext}

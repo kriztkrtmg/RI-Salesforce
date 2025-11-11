@@ -41,6 +41,10 @@ public with sharing class RI_CommAutomationSchedulerHelper {
             Logger.info('Processed Where Clause: ' + whereClause);
         }
 
+        // Apply agency/producer filters
+        whereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(whereClause, automation);
+        Logger.info('Where Clause with Target Filters: ' + whereClause);
+
         // Build the base query with dynamic fields
         String fieldList = RI_CommAutomationDataBuilder.buildDynamicFieldList(targetObject);
 

@@ -59,7 +59,9 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track isActive = true;
     @track description = '';
     @track ownerId = userId; // Default to current user
-    @track automationRole = 'Producer'; // Default to Producer
+    @track automationType = 'Custom'; // Default to Custom
+    @track targetAgencies = ''; // Comma-separated agency names
+    @track targetProducers = ''; // Comma-separated producer IDs
     @track whereClause = '';
     @track conditionValidationMessage = '';
     @track conditionValidationVariant = '';
@@ -142,6 +144,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         conditionBuilder: false
     };
 
+    @track showBackToPermission = false;
 
     // Modal title based on mode
     get modalTitle() {
@@ -154,8 +157,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
     
-    // Show owner field only when opened from old admin panel (not from lifecycle view for NEW automations)
-    // For clones, always show the owner field
     get showOwnerField() {
         // If cloning (editingAutomationId is set but not editing), always show owner field
         const isCloning = this.editingAutomationId && !this.isEditing;
@@ -367,7 +368,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.isActive = automationData.isActive || false;
         this.description = automationData.description || '';
         this.ownerId = automationData.ownerId || userId;
-        this.automationRole = automationData.automationRole || 'Producer';
+        this.automationType = automationData.automationType || 'Custom';
+        this.targetAgencies = automationData.targetAgencies || '';
+        this.targetProducers = automationData.targetProducers || '';
         this.whereClause = automationData.whereClause || '';
         
         // Reload field options for the target object (in case it's different from default)
@@ -1307,9 +1310,47 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
     
     handleOwnerChange(event) {
-        // The event comes from our custom child component which passes value in detail.value
-        const newOwnerId = event.detail.value;
-        this.ownerId = newOwnerId;
+        const newOwnerId = event.detail.value || event.detail.recordId;
+        if (newOwnerId) {
+            this.ownerId = newOwnerId;
+        }
+    }
+
+    handleAutomationTypeChange(event) {
+        this.automationType = event.detail.value;
+    }
+
+    handleTargetAgenciesChange(event) {
+        this.targetAgencies = event.detail.value;
+    }
+
+    handleTargetProducersChange(event) {
+        this.targetProducers = event.detail.value;
+    }
+
+    handleNavigateFromPermission() {
+        // Expand and scroll the basic info section (if component exposes method)
+        const basicSectionCmp = this.template.querySelector('c-ri-_-basic-info-section');
+        if (basicSectionCmp && basicSectionCmp.expandAndScroll) {
+            basicSectionCmp.expandAndScroll();
+        } else if (basicSectionCmp) {
+            // Fallback: find DOM section manually
+            const basicInfoSection = basicSectionCmp.template?.querySelector('[data-section="basicInfo"]');
+            if (basicInfoSection) {
+                basicInfoSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    }
+
+    handleNavigateToPermission() {
+        // Scroll back to Permission section
+        const permissionSectionCmp = this.template.querySelector('c-ri-_-permission-section');
+        if (permissionSectionCmp) {
+            const section = permissionSectionCmp.template?.querySelector('[data-section="permission"]');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
     }
 
     handleAutomationNameChange(event) {
@@ -1384,8 +1425,11 @@ export default class RI_AddAutomationModal extends LightningElement {
             }
 
             const result = await validateCondition({ 
-                targetObject: this.targetObject, 
-                whereClause: finalWhereClause
+                targetObject: this.targetObject,
+                whereClause: finalWhereClause,
+                targetAgencies: this.targetAgencies || null,
+                targetProducers: this.targetProducers || null,
+                ownerId: this.ownerId || null
             });
             
             if (result && result.success) {
@@ -1490,8 +1534,11 @@ export default class RI_AddAutomationModal extends LightningElement {
             }
 
             const result = await validateCondition({ 
-                targetObject: this.targetObject, 
-                whereClause: finalWhereClause
+                targetObject: this.targetObject,
+                whereClause: finalWhereClause,
+                targetAgencies: this.targetAgencies || null,
+                targetProducers: this.targetProducers || null,
+                ownerId: this.ownerId || null
             });
             
             // Update the validation message and variant for consistency
@@ -2395,7 +2442,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                 isActive: this.isActive,
                 description: this.description,
                 ownerId: this.ownerId,
-                automationRole: this.automationRole,
+                automationType: this.automationType,
+                targetAgencies: this.targetAgencies,
+                targetProducers: this.targetProducers,
                 whereClause: finalWhereClause,
 
                 enableEmail: this.enableEmail,
@@ -2466,7 +2515,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                 enableSMS: this.enableSMS,
                 enableTask: this.enableTask,
                 excludeAutomationId: this.isEditing ? this.editingAutomationId : null,
-
+                targetAgencies: this.targetAgencies?.length ? this.targetAgencies : null,
+                targetProducers: this.targetProducers?.length ? this.targetProducers : null,
+                ownerId: this.ownerId || null
             });
             return result;
         } catch (error) {
@@ -2533,6 +2584,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                 isActive: this.isActive,
                 description: this.description,
                 ownerId: this.ownerId,
+                automationType: this.automationType,
+                targetAgencies: this.targetAgencies,
+                targetProducers: this.targetProducers,
                 whereClause: finalWhereClause,
 
                 enableEmail: this.enableEmail,
@@ -4030,8 +4084,6 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.targetObject = targetObjectMap[this.defaultTargetObject] || this.targetObject;
         }
         
-        // No longer setting default primary producer condition
-        // Role-based filtering is now applied automatically on save based on the Role__c field
     }
 
     async loadTaskRecordTypeOptions() {
@@ -4222,9 +4274,10 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
-    // Handle role change
-    handleRoleChange(event) {
-        this.automationRole = event.detail.value;
+    handlePermissionSettings(event) {
+        if (event && event.detail) {
+            this.showBackToPermission = !!event.detail.showBackButton;
+        }
     }
 
 }

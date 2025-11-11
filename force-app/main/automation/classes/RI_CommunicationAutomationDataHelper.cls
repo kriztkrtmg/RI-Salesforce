@@ -122,6 +122,9 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         // Process dynamic date replacements
         whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
 
+        // Apply agency/producer targeting filters
+        whereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(whereClause, automation);
+
         // Build the count query
         String countQuery = 'SELECT COUNT() FROM ' + targetObject;
 
@@ -149,12 +152,12 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         }
 
         // Get the actual records to filter out skipped ones
-        // Include fields needed for producer eligibility filtering
+        // Include fields needed for producer eligibility and agency filtering
         String selectFields = 'SELECT Id';
         if (targetObject == 'VRNA__Policy__c') {
-            selectFields += ', VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c';
+            selectFields += ', VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Agency__c';
         } else if (targetObject == 'Account') {
-            selectFields += ', VRNA__Primary_Producer__c';
+            selectFields += ', VRNA__Primary_Producer__c, Agency__c, OwnerId';
         }
 
         String recordsQuery = countQuery.replace('SELECT COUNT()', selectFields);

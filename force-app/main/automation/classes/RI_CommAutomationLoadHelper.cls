@@ -24,7 +24,9 @@ public with sharing class RI_CommAutomationLoadHelper {
                     Is_Active__c,
                     Description__c,
                     OwnerId,
-                    Role__c,
+                    Type__c,
+                    Target_Agencies__c,
+                    Target_Producers__c,
                     Where_Clause__c,
                     Is_Reschedule__c,
                     Reschedule_Reason__c,
@@ -90,7 +92,9 @@ public with sharing class RI_CommAutomationLoadHelper {
         data.executionTime = '';
         data.isActive = false;
         data.description = '';
-        data.automationRole = 'Producer';
+        data.automationType = 'Custom';
+        data.targetAgencies = '';
+        data.targetProducers = '';
         data.whereClause = '';
         data.isReschedule = false;
         data.rescheduleReason = '';
@@ -139,15 +143,10 @@ public with sharing class RI_CommAutomationLoadHelper {
         data.isActive = automation.Is_Active__c;
         data.description = automation.Description__c;
         data.ownerId = automation.OwnerId;
-        data.automationRole = String.isNotBlank(automation.Role__c) ? automation.Role__c : 'Producer';
-
-        // Remove role-based filter from whereClause for UI display
-        data.whereClause = RI_CommAutomationRoleFilter.removeRoleBasedFilter(
-            automation.Where_Clause__c,
-            data.automationRole,
-            automation.OwnerId
-        );
-
+        data.whereClause = automation.Where_Clause__c;
+        data.automationType = String.isNotBlank(automation.Type__c) ? automation.Type__c : 'Custom';
+        data.targetAgencies = automation.Target_Agencies__c;
+        data.targetProducers = automation.Target_Producers__c;
         data.isReschedule = automation.Is_Reschedule__c;
         data.rescheduleReason = automation.Reschedule_Reason__c;
 
@@ -237,7 +236,7 @@ public with sharing class RI_CommAutomationLoadHelper {
      * @description Retrieves all communication automations ordered by creation date
      * @return List<Communication_Automation__c> List of all automations
      */
-    @SuppressWarnings('PMD.ApexCRUDViolation')
+    @SuppressWarnings('PMD.ApexCRUDViolation,PMD.ApexSOQLInjection')
     public static List<Communication_Automation__c> getAllAutomations() {
         try {
             Logger.info('=== GETTING ALL AUTOMATIONS ===');
@@ -256,11 +255,15 @@ public with sharing class RI_CommAutomationLoadHelper {
             List<Id> visibleOwnerIds = RI_CommAutomationUserPermissions.getVisibleOwnerIds();
             Boolean showAll = visibleOwnerIds.isEmpty(); // Empty list means show all
 
+            // Check if user is admin
+            Boolean isAdmin = RI_CommAutomationUserPermissions.isSystemAdministrator();
+
             String query =
                 'SELECT ' +
                 'Id, Name, Target_Object__c, Lifecycle_Stage__c, Schedule_Frequency__c, ' +
-                'Execution_Time__c, Is_Active__c, Description__c, Where_Clause__c, ' +
-                'Last_Execution_Time__c, Next_Execution_Time__c, Is_Reschedule__c, Reschedule_Reason__c, Role__c, ' +
+                'Execution_Time__c, Is_Active__c, Description__c, Where_Clause__c, Type__c, ' +
+                'Target_Agencies__c, Target_Producers__c, ' +
+                'Last_Execution_Time__c, Next_Execution_Time__c, Is_Reschedule__c, Reschedule_Reason__c, ' +
                 '(SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c FROM Email_Automations__r), ' +
                 '(SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c FROM SMS_Automations__r), ' +
                 '(SELECT Id, Task_Subject__c, Task_Description__c, Task_Type__c, Task_Priority__c, ' +
@@ -268,6 +271,11 @@ public with sharing class RI_CommAutomationLoadHelper {
                 'Dynamic_Days__c, Task_Record_Type__c FROM Task_Automations__r) ' +
                 'FROM Communication_Automation__c ' +
                 'WHERE Id != NULL AND Schedule_Frequency__c != \'Immediate\'';
+
+            // Non-admin users should not see Standard automations
+            if (!isAdmin) {
+                query += ' AND (Type__c = \'Custom\' OR Type__c = NULL)';
+            }
 
             // Add owner filter if not admin
             if (!showAll) {

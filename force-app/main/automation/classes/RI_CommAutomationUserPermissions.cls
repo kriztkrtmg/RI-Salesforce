@@ -112,11 +112,15 @@ public with sharing class RI_CommAutomationUserPermissions {
         Set<Id> userIds = new Set<Id>();
 
         try {
+            if (!Schema.sObjectType.Agency_Member__c.isAccessible()) {
+                return userIds;
+            }
+
             // Find the manager's agency membership
             List<Agency_Member__c> managerMemberships = [
                 SELECT Agency__c
                 FROM Agency_Member__c
-                WHERE User__c = :managerId AND Active_Status__c = 'true'
+                WHERE User__c = :managerId AND Active_Status__c = 'Active'
                 LIMIT 1
             ];
 
@@ -131,7 +135,7 @@ public with sharing class RI_CommAutomationUserPermissions {
             List<Agency_Member__c> agencyMembers = [
                 SELECT User__c
                 FROM Agency_Member__c
-                WHERE Agency__c = :agencyId AND Active_Status__c = 'true' AND User__c != NULL
+                WHERE Agency__c = :agencyId AND Active_Status__c = 'Active' AND User__c != NULL
             ];
 
             for (Agency_Member__c member : agencyMembers) {
@@ -149,8 +153,11 @@ public with sharing class RI_CommAutomationUserPermissions {
      * @description Checks if the current user has System Administrator profile
      * @return Boolean True if user is System Administrator
      */
-    private static Boolean isSystemAdministrator() {
+    public static Boolean isSystemAdministrator() {
         try {
+            if (!Schema.sObjectType.User.isAccessible()) {
+                return false;
+            }
             User currentUser = [
                 SELECT Profile.Name
                 FROM User
@@ -186,7 +193,7 @@ public with sharing class RI_CommAutomationUserPermissions {
                     Agency__r.Agency_Manager__c,
                     Agency__r.Agency_Owner_Name__c
                 FROM Agency_Member__c
-                WHERE User__c = :userId AND Active_Status__c = 'true'
+                WHERE User__c = :userId AND Active_Status__c = 'Active'
                 LIMIT 1
             ];
 
@@ -210,5 +217,113 @@ public with sharing class RI_CommAutomationUserPermissions {
             Logger.error('Error checking Agency Manager status: ' + e.getMessage(), e);
             return false;
         }
+    }
+
+    /**
+     * @description Gets the list of agencies that the current user owns or manages
+     * @return List<Id> List of agency IDs the user can select
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Agency__c> getUserAgencies() {
+        List<Agency__c> agencies = new List<Agency__c>();
+
+        try {
+            if (
+                !Schema.sObjectType.Agency__c.isAccessible() ||
+                !Schema.sObjectType.Account.isAccessible() ||
+                !Schema.sObjectType.RecordType.isAccessible()
+            ) {
+                return agencies;
+            }
+
+            Id currentUserId = UserInfo.getUserId();
+
+            // Admins can access all agencies
+            if (isSystemAdministrator()) {
+                agencies = [
+                    SELECT Id, Name
+                    FROM Agency__c
+                    ORDER BY Name ASC
+                    LIMIT 1000
+                ];
+                return agencies;
+            }
+
+            // Get employee account for current user
+            List<Account> employeeAccounts = [
+                SELECT Id
+                FROM Account
+                WHERE
+                    RecordType.DeveloperName IN ('Employee', 'Employee_Account')
+                    AND VRNA__Producers_User_Record__c = :currentUserId
+                LIMIT 1
+            ];
+
+            if (employeeAccounts.isEmpty()) {
+                return agencies;
+            }
+
+            Id employeeAccountId = employeeAccounts[0].Id;
+
+            // Get agencies where user is manager or owner
+            agencies = [
+                SELECT Id, Name
+                FROM Agency__c
+                WHERE Agency_Manager__c = :employeeAccountId OR Agency_Owner_Name__c = :employeeAccountId
+                ORDER BY Name ASC
+                LIMIT 1000
+            ];
+        } catch (Exception e) {
+            Logger.error('Error getting user agencies: ' + e.getMessage(), e);
+        }
+
+        return agencies;
+    }
+
+    /**
+     * @description Gets the list of producers/users in the specified agencies
+     * @param agencyIds Comma-separated list of agency IDs
+     * @return List<Map<String, String>> List of user options with id, name, and email
+     */
+    @AuraEnabled
+    public static List<Map<String, String>> getAgencyProducers(String agencyIds) {
+        List<Map<String, String>> producerOptions = new List<Map<String, String>>();
+
+        try {
+            if (String.isBlank(agencyIds)) {
+                return producerOptions;
+            }
+
+            // Parse comma-separated IDs
+            List<String> agencyIdList = agencyIds.split(',');
+            Set<Id> agencyIdSet = new Set<Id>();
+            for (String agencyId : agencyIdList) {
+                if (String.isNotBlank(agencyId.trim())) {
+                    agencyIdSet.add((Id) agencyId.trim());
+                }
+            }
+
+            // Get active agency members
+            List<Agency_Member__c> members = [
+                SELECT User__c, User__r.Name, User__r.Email
+                FROM Agency_Member__c
+                WHERE Agency__c IN :agencyIdSet AND Active_Status__c = 'Active' AND User__c != NULL
+                ORDER BY User__r.Name ASC
+            ];
+
+            for (Agency_Member__c member : members) {
+                producerOptions.add(
+                    new Map<String, String>{
+                        'id' => member.User__c,
+                        'name' => member.User__r.Name,
+                        'email' => member.User__r.Email
+                    }
+                );
+            }
+        } catch (Exception e) {
+            Logger.error('Error getting agency producers: ' + e.getMessage(), e);
+        }
+
+        return producerOptions;
     }
 }

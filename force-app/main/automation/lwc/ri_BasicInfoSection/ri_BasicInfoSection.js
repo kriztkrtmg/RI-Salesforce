@@ -1,5 +1,4 @@
-import { LightningElement, track, api, wire } from 'lwc';
-import getUserRolePermissions from '@salesforce/apex/RI_CommAutomationUserPermissions.getUserRolePermissions';
+import { LightningElement, track, api } from 'lwc';
 
 export default class RI_BasicInfoSection extends LightningElement {
     @api automationName = '';
@@ -9,9 +8,8 @@ export default class RI_BasicInfoSection extends LightningElement {
     @api isActive = false;
     @api description = '';
     @api ownerId = '';
-    @api automationRole = 'Producer';
-    @api showOwnerField = false;
     @api userTimezone = '';
+    @api showBackButton = false;
     @api lifecycleStageError = '';
     @api executionTimeError = '';
     @api showExecutionTime = false;
@@ -24,53 +22,6 @@ export default class RI_BasicInfoSection extends LightningElement {
     // Options for comboboxes
     @api lifecycleStageOptions = [];
     @api scheduleFrequencyOptions = [];
-    
-    // Wire user role permissions
-    @wire(getUserRolePermissions)
-    userRolePermissions;
-    
-    // Role labels mapping
-    roleLabels = {
-        'Producer': 'My Automations',
-        'Agency Member': 'Member of my Agency',
-        'Agency Manager': 'All the members of my agency',
-        'Admin': 'Admin'
-    };
-    
-    // Role options - from user permissions
-    get roleOptions() {
-        if (this.userRolePermissions && this.userRolePermissions.data) {
-            const availableRoles = this.userRolePermissions.data.availableRoles;
-            return availableRoles.map(role => ({
-                label: this.roleLabels[role] || role,
-                value: role
-            }));
-        }
-        
-        // Fallback to Producer only if data isn't loaded
-        return [{ label: 'My Automations', value: 'Producer' }];
-    }
-    
-    // Determine if owner field should be shown
-    get shouldShowOwnerField() {
-        if (this.userRolePermissions && this.userRolePermissions.data) {
-            return this.userRolePermissions.data.canSelectOwner;
-        }
-        return false;
-    }
-    
-    // Filter criteria for User lookup
-    get userFilterCriteria() {
-        return {
-            criteria: [
-                {
-                    fieldPath: 'IsActive',
-                    operator: 'eq',
-                    value: true
-                }
-            ]
-        };
-    }
     
     connectedCallback() {
         this.updateCurrentEstTime();
@@ -184,21 +135,11 @@ export default class RI_BasicInfoSection extends LightningElement {
         }));
     }
     
-    handleRoleChange(event) {
-        this.dispatchEvent(new CustomEvent('rolechange', {
-            detail: { value: event.detail.value }
-        }));
-    }
-    
-    handleOwnerChange(event) {
-        // lightning-record-picker uses event.detail.recordId for the selected record
-        const newOwnerId = event.detail.recordId;
-        this.dispatchEvent(new CustomEvent('ownerchange', {
-            detail: { value: newOwnerId }
-        }));
-    }
-
     handleNext() {
         this.dispatchEvent(new CustomEvent('navigatenext'));
+    }
+
+    handleBack() {
+        this.dispatchEvent(new CustomEvent('navigateback'));
     }
 }

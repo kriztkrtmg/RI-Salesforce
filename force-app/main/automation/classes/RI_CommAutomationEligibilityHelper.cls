@@ -5,6 +5,31 @@
  * @date 2025
  */
 public with sharing class RI_CommAutomationEligibilityHelper {
+    public static String applyAgencyProducerFilters(String baseWhereClause, Communication_Automation__c automation) {
+        if (automation == null) {
+            return baseWhereClause;
+        }
+
+        return RI_CommAutomationTargetFilter.applyTargetFilters(baseWhereClause, automation);
+    }
+
+    public static String applyAgencyProducerFilters(
+        String targetObject,
+        String baseWhereClause,
+        String targetAgencies,
+        String targetProducers,
+        Id ownerId
+    ) {
+        Communication_Automation__c tempAutomation = new Communication_Automation__c(
+            Target_Object__c = targetObject,
+            Target_Agencies__c = targetAgencies,
+            Target_Producers__c = targetProducers,
+            OwnerId = ownerId
+        );
+
+        return applyAgencyProducerFilters(baseWhereClause, tempAutomation);
+    }
+
     /**
      * @description Filters account records based on Producer Employee Account communication eligibility
      * Checks Primary Producer's Employee Account Automated_Insured_Communication__c flag

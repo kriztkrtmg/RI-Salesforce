@@ -39,7 +39,10 @@ public with sharing class RI_CommAutomationRecordsHelper {
             }
 
             String targetObject = automation.Target_Object__c;
-            String whereClause = automation.Where_Clause__c;
+            String whereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(
+                automation.Where_Clause__c,
+                automation
+            );
 
             if (String.isBlank(targetObject)) {
                 Logger.warn(

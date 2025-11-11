@@ -58,10 +58,12 @@ public with sharing class RI_CommAutomationLoader {
                 Is_Active__c,
                 Description__c,
                 OwnerId,
-                Role__c,
                 Where_Clause__c,
                 Last_Execution_Time__c,
                 Next_Execution_Time__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                Type__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r

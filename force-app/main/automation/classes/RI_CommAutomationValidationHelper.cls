@@ -14,7 +14,10 @@ public with sharing class RI_CommAutomationValidationHelper {
     @SuppressWarnings('PMD.ApexSOQLInjection')
     public static RI_CommAutomationWrapperHelper.ConditionValidationResult validateCondition(
         String targetObject,
-        String whereClause
+        String whereClause,
+        String targetAgencies,
+        String targetProducers,
+        Id ownerId
     ) {
         try {
             if (String.isBlank(targetObject)) {
@@ -40,11 +43,22 @@ public with sharing class RI_CommAutomationValidationHelper {
                 whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
             }
 
+            Communication_Automation__c mockAutomation = new Communication_Automation__c(
+                Target_Object__c = targetObject,
+                Target_Agencies__c = targetAgencies,
+                Target_Producers__c = targetProducers,
+                OwnerId = ownerId
+            );
+
+            // Apply targeting filters first
+            whereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(whereClause, mockAutomation);
+
             // Append communication flags for relevant objects
             String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
                 whereClause,
                 targetObject
             );
+            Logger.info('Final Where Clause for validation: ' + finalWhereClause);
 
             String countQuery = 'SELECT COUNT() FROM ' + targetObject;
             List<String> whereConditions = new List<String>();
@@ -61,9 +75,9 @@ public with sharing class RI_CommAutomationValidationHelper {
 
             String selectFields = 'Id';
             if (targetObject == 'VRNA__Policy__c') {
-                selectFields += ', VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c';
+                selectFields += ', VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Agency__c';
             } else if (targetObject == 'Account') {
-                selectFields += ', VRNA__Primary_Producer__c';
+                selectFields += ', VRNA__Primary_Producer__c, Agency__c';
             }
 
             // Query records (limit to 1000 for validation)
@@ -91,6 +105,13 @@ public with sharing class RI_CommAutomationValidationHelper {
         }
     }
 
+    public static RI_CommAutomationWrapperHelper.ConditionValidationResult validateCondition(
+        String targetObject,
+        String whereClause
+    ) {
+        return validateCondition(targetObject, whereClause, null, null, null);
+    }
+
     /**
      * @description Checks for duplicate automation based on criteria
      * @param targetObject The target object
@@ -110,7 +131,10 @@ public with sharing class RI_CommAutomationValidationHelper {
         Boolean enableEmail,
         Boolean enableSMS,
         Boolean enableTask,
-        String excludeAutomationId
+        String excludeAutomationId,
+        String targetAgencies,
+        String targetProducers,
+        Id ownerId
     ) {
         try {
             Logger.info('=== CHECKING FOR DUPLICATE AUTOMATION ===');
@@ -142,7 +166,10 @@ public with sharing class RI_CommAutomationValidationHelper {
                 normalizedWhereClause,
                 enableEmail,
                 enableSMS,
-                enableTask
+                enableTask,
+                targetAgencies,
+                targetProducers,
+                ownerId
             );
 
             Map<String, Object> result = new Map<String, Object>();
@@ -160,6 +187,29 @@ public with sharing class RI_CommAutomationValidationHelper {
         }
     }
 
+    public static Map<String, Object> checkDuplicateAutomation(
+        String targetObject,
+        String whereClause,
+        String lifecycleStage,
+        Boolean enableEmail,
+        Boolean enableSMS,
+        Boolean enableTask,
+        String excludeAutomationId
+    ) {
+        return checkDuplicateAutomation(
+            targetObject,
+            whereClause,
+            lifecycleStage,
+            enableEmail,
+            enableSMS,
+            enableTask,
+            excludeAutomationId,
+            null,
+            null,
+            null
+        );
+    }
+
     /**
      * @description Finds duplicate automations based on where clause and communication types
      * @param existingAutomations List of existing automations to check
@@ -174,7 +224,10 @@ public with sharing class RI_CommAutomationValidationHelper {
         String normalizedWhereClause,
         Boolean enableEmail,
         Boolean enableSMS,
-        Boolean enableTask
+        Boolean enableTask,
+        String targetAgencies,
+        String targetProducers,
+        Id ownerId
     ) {
         List<Map<String, Object>> duplicates = new List<Map<String, Object>>();
 

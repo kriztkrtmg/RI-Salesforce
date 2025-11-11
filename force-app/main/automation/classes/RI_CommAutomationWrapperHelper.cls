@@ -39,6 +39,15 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Role of the automation (Producer, Agency Manager, Agency Member, Admin) */
         @AuraEnabled
         public String automationRole { get; set; }
+        /** @description Type of automation (Custom or Standard) */
+        @AuraEnabled
+        public String automationType { get; set; }
+        /** @description Comma-separated list of target agency IDs */
+        @AuraEnabled
+        public String targetAgencies { get; set; }
+        /** @description Comma-separated list of target producer user IDs */
+        @AuraEnabled
+        public String targetProducers { get; set; }
         /** @description Where clause for the automation */
         @AuraEnabled
         public String whereClause { get; set; }
