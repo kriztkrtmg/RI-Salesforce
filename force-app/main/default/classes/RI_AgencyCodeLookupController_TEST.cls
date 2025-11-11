@@ -35,8 +35,8 @@ private class RI_AgencyCodeLookupController_TEST {
             agency1.Id = null;
             insert agency1;
             
-            // Create Agency for House Policy
-            Agency__c agency2 = RI_TestUtility.createAgency('Platform');
+            // Create Agency for House Policy (matches policy agency name for Platform branch logic)
+            Agency__c agency2 = RI_TestUtility.createAgency('Renegade Insurance LLC');
             agency2.Id = null;
             insert agency2;
             
