@@ -12,7 +12,7 @@ public with sharing class RI_BrizaCredentialController {
      */
     @AuraEnabled(cacheable=true)
     public static Map<String, List<Map<String, String>>> getCredentialKeys() {
-        Map<String, List<Map<String, String>>> credentialKeys = RI_BrizaConfig.CREDENTIAL_KEYS;
+        Map<String, List<Map<String, String>>> credentialKeys = RI_BrizaConfig.PUBLIC_CREDENTIAL_KEYS;
         Map<String, String> brizaCarrierMappers = RI_BrizaHelper.getBrizaCarrierMappers(credentialKeys.keySet());
         Map<String, List<Map<String, String>>> filteredCredentialKeys = new Map<String, List<Map<String, String>>>();
         for (String key : credentialKeys.keySet()) {
@@ -146,12 +146,13 @@ public with sharing class RI_BrizaCredentialController {
      *
      * @param brokerageId The ID of the brokerage to update the credential for
      * @param credentialId The ID of the credential to update
-     * @param requestBody The request body containing the credentials to update
+     * @param requestBody The request body containing the public credentials to update
      * @return Boolean True if the credential was updated successfully, false otherwise
      */
     @AuraEnabled
     public static Boolean updateCredential(String brokerageId, String credentialId, Map<String, Object> requestBody) {
-        return RI_BrizaService.updateCredential(brokerageId, credentialId, requestBody);
+        Map<String, Object> mergedRequestBody = RI_BrizaCredentialService.mergePrivateCredentials(requestBody);
+        return RI_BrizaService.updateCredential(brokerageId, credentialId, mergedRequestBody);
     }
 
     /**
@@ -169,13 +170,15 @@ public with sharing class RI_BrizaCredentialController {
     /**
      * @description Creates a new credential for a specific brokerage.
      *
-     * @param requestBody The request body containing the credentials to create
+     * @param requestBody The request body containing the public credentials to create
      * @return Boolean True if the credential was created successfully, false otherwise
      */
     @AuraEnabled
     public static Boolean createCredential(Map<String, Object> requestBody) {
         User user = RI_BrizaUserHelper.getUserDetails(UserInfo.getUserId());
         String brokerageId = user.Briza_BrokerageId__c;
-        return RI_BrizaService.createCredential(brokerageId, requestBody);
+
+        Map<String, Object> mergedRequestBody = RI_BrizaCredentialService.mergePrivateCredentials(requestBody);
+        return RI_BrizaService.createCredential(brokerageId, mergedRequestBody);
     }
 }

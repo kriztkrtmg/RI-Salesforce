@@ -56,6 +56,12 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
             // Update status dates (in before trigger, records are writable)
             if (us.Status__c != oldUs.Status__c) {
                 RI_UnderwritingSubmissionService.updateStatusDates(us);
+
+                // Clear Required_Information__c when status changes FROM "Needs Info" to another status
+                // This allows UW to enter fresh questions for subsequent rounds
+                if (oldUs.Status__c == 'Needs Info' && us.Status__c != 'Needs Info') {
+                    us.Required_Information__c = null;
+                }
             }
         }
     }
@@ -96,6 +102,11 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
         // Create note if status is 'Needs Info' and Required_Information__c is not blank
         if (shouldCreateNote(submission)) {
             RI_UnderwritingSubmissionService.createNoteForStatusChange(submission);
+        }
+
+        // Create task when status changes to "Needs Info"
+        if (submission.Status__c == 'Needs Info' && oldSubmission.Status__c != 'Needs Info') {
+            RI_UnderwritingSubmissionService.createNeedsInfoTask(submission);
         }
 
         // Send notification for status changes

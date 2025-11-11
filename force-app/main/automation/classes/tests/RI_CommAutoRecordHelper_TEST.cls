@@ -221,15 +221,11 @@ private class RI_CommAutoRecordHelper_TEST {
     @IsTest
     static void testGetRecordNameWithCommunicationAutomation() {
         // Create a Communication_Automation__c record
-        Communication_Automation__c automation = new Communication_Automation__c(
-            Name = 'Test Automation Record',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation Record',
+            'VRNA__Policy__c'
         );
+        automation.Where_Clause__c = 'Id != null';
         insert automation;
 
         Test.startTest();

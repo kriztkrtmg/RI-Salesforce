@@ -198,7 +198,7 @@ private class RI_RenewalPipelineQueryService_TEST {
         Test.stopTest();
 
         // Verify
-        System.assertEquals(1, policies.size(), 'Should return all test policies when no filters applied');
+        System.assertEquals(2, policies.size(), 'Should return all test policies when no filters applied');
     }
 
     @isTest
@@ -253,7 +253,7 @@ private class RI_RenewalPipelineQueryService_TEST {
         Test.stopTest();
 
         // Verify
-        System.assertEquals(1, policies.size(), 'Should return policies for the selected billing company');
+        System.assertEquals(2, policies.size(), 'Should return policies for the selected billing company');
         System.assertEquals(
             carrierAcct.Id,
             policies[0].VRNA__Billing_Company__c,
@@ -272,7 +272,7 @@ private class RI_RenewalPipelineQueryService_TEST {
         Test.stopTest();
 
         // Verify
-        System.assertEquals(1, policies.size(), 'Should return only house policies');
+        System.assertEquals(2, policies.size(), 'Should return only house policies');
         System.assertEquals(true, policies[0].VRNA__House__c, 'Policy should be a house policy');
     }
 
@@ -306,7 +306,7 @@ private class RI_RenewalPipelineQueryService_TEST {
         Test.stopTest();
 
         // Verify
-        System.assertEquals(1, policies.size(), 'Should return policies matching the LOB filter');
+        System.assertEquals(2, policies.size(), 'Should return policies matching the LOB filter');
     }
 
     @isTest
@@ -347,7 +347,7 @@ private class RI_RenewalPipelineQueryService_TEST {
         Test.stopTest();
 
         // Verify
-        System.assertEquals(1, count, 'Should count all test policies when no filters applied');
+        System.assertEquals(2, count, 'Should count all test policies when no filters applied');
     }
 
     @isTest

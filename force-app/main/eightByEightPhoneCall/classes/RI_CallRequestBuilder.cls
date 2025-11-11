@@ -6,31 +6,6 @@
 public with sharing class RI_CallRequestBuilder {
     /**
      * @description
-     * Map of branch names to their corresponding 8x8 queue IDs.
-     */
-    private static final Map<String, String> BRANCH_TO_QUEUE_MAP = new Map<String, String>{
-        'Active Auto Insurance' => '236',
-        'All-Star Insurance' => '236',
-        'Charleston' => '111',
-        'Durbin Creek Insurance' => '111',
-        'First Avenue Insurance' => '238',
-        'Florida United Insurance' => '238',
-        'Gary L Harrington Insurance' => '239',
-        'Golden Insurance' => '238',
-        'HIG Insurance' => '237',
-        'Insurance Holding Co.' => '250',
-        'Janus Insurance Group' => '111',
-        'JSI & Associates, LLC' => '241',
-        'Leon Insurance' => '238',
-        'Mckenzie Insurance Services LLC' => '243',
-        'Peacock Insurance Agency' => '243',
-        'Platform' => '111',
-        'Savannah' => '243',
-        'Bellwether Risk Management, LLC' => '111'
-    };
-
-    /**
-     * @description
      * Builds a call request DTO with all necessary information.
      *
      * @param recordId - ID of the Policy, Account, or Task record
@@ -124,17 +99,16 @@ public with sharing class RI_CallRequestBuilder {
             SELECT
                 Id,
                 VRNA__Account__c,
-                Agency_Phones__c,
-                VRNA__Branch__c,
                 VRNA__Account__r.Name,
-                VRNA__Account__r.Normalized_Phone_Number__c
+                VRNA__Account__r.Normalized_Phone_Number__c,
+                Related_Branch__r.Phone__c,
+                Related_Branch__r.OB_Queue_Id__c
             FROM VRNA__Policy__c
             WHERE Id = :policyId
             LIMIT 1
         ];
 
         request.accountId = policy.VRNA__Account__c;
-        request.callerId = '1' + policy.Agency_Phones__c;
         request.accountName = policy.VRNA__Account__r.Name;
 
         // Validate phone number
@@ -143,8 +117,17 @@ public with sharing class RI_CallRequestBuilder {
         }
         request.contactNumber = policy.VRNA__Account__r.Normalized_Phone_Number__c;
 
-        // Set queue ID based on branch
-        setQueueId(policy.VRNA__Branch__c, request);
+        // Set phone and queue ID based on branch
+        if (
+            policy.Related_Branch__r != null &&
+            String.isNotBlank(policy.Related_Branch__r.OB_Queue_Id__c) &&
+            String.isNotBlank(policy.Related_Branch__r.Phone__c)
+        ) {
+            request.callerId = '1' + policy.Related_Branch__r.Phone__c;
+            request.queueId = policy.Related_Branch__r.OB_Queue_Id__c;
+        } else {
+            throwException('Outbound calling is not set up for your agency. Please contact Product Support Team.');
+        }
     }
 
     /**
@@ -169,7 +152,13 @@ public with sharing class RI_CallRequestBuilder {
 
         // Query account details
         Account account = [
-            SELECT Id, RecordTypeId, Branch_Phones__c, Branch__c, Name, Normalized_Phone_Number__c
+            SELECT
+                Id,
+                RecordTypeId,
+                Name,
+                Normalized_Phone_Number__c,
+                Related_Branch__r.Phone__c,
+                Related_Branch__r.OB_Queue_Id__c
             FROM Account
             WHERE Id = :accountId
             LIMIT 1
@@ -179,7 +168,6 @@ public with sharing class RI_CallRequestBuilder {
             throwException('Call Insured functionality is not available for this account type.');
         }
 
-        request.callerId = '1' + account.Branch_Phones__c;
         request.accountName = account.Name;
 
         // Validate phone number
@@ -188,24 +176,17 @@ public with sharing class RI_CallRequestBuilder {
         }
         request.contactNumber = account.Normalized_Phone_Number__c;
 
-        // Set queue ID based on branch
-        setQueueId(account.Branch__c, request);
-    }
-
-    /**
-     * @description
-     * Sets the queue ID based on the branch name
-     *
-     * @param branch - The branch name
-     * @param request - The call request object to update
-     * @throws AuraHandledException - if branch is not on 8x8 platform
-     */
-    private static void setQueueId(String branch, RI_CallRequestDTO request) {
-        String queueId = BRANCH_TO_QUEUE_MAP.get(branch);
-        if (String.isBlank(queueId)) {
-            throwException('This functionality is only available for users on the 8x8 platform.');
+        // Set phone and queue ID based on branch
+        if (
+            account.Related_Branch__r != null &&
+            String.isNotBlank(account.Related_Branch__r.Phone__c) &&
+            String.isNotBlank(account.Related_Branch__r.OB_Queue_Id__c)
+        ) {
+            request.callerId = '1' + account.Related_Branch__r.Phone__c;
+            request.queueId = account.Related_Branch__r.OB_Queue_Id__c;
+        } else {
+            throwException('Outbound calling is not set up for your agency. Please contact Product Support Team.');
         }
-        request.queueId = queueId;
     }
 
     /**

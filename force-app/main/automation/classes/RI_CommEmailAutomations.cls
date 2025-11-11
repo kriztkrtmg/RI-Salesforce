@@ -58,6 +58,11 @@ public with sharing class RI_CommEmailAutomations {
             (String.isNotBlank(automationData.emailTemplateId) || String.isNotBlank(automationData.emailSenderType))
         ) {
             createEmailAutomation(automationData, automationId);
+        } else if (!existingEmails.isEmpty() && !automationData.enableEmail) {
+            // Delete existing email automation when disabled
+            if (Schema.sObjectType.Email_Automation__c.isDeletable()) {
+                delete existingEmails;
+            }
         }
     }
 

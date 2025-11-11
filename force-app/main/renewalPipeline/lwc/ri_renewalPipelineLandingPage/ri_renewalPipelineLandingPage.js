@@ -26,7 +26,7 @@ const DEFAULT_FILTERS = {
 	offsetSize: null,
 	searchTerm: "",
 	quickFilters: {
-		Stage: ["Renewal Prep", "Policy Review", "Quoting", "Proposal", "Pending"]
+		Stage: ["Renewal Prep", "Policy Review", "Quoting", "Proposal", "Pending", "Submission to Carrier(s)"]
 	},
 	sortBy: 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
 	sortDirection: 'ASC'

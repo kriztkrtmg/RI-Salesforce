@@ -13,6 +13,7 @@ public class RI_RenewalPipelineConstants {
         'Renewal Prep',
         'Policy Review',
         'Quoting',
+        'Submission to Carrier(s)',
         'Proposal',
         'Pending',
         'Renewed',
@@ -27,6 +28,7 @@ public class RI_RenewalPipelineConstants {
         'Renewal Prep',
         'Policy Review',
         'Quoting',
+        'Submission to Carrier(s)',
         'Proposal',
         'Pending',
         'Lost',
@@ -64,7 +66,7 @@ public class RI_RenewalPipelineConstants {
      */
     public static final String POLICY_QUERY_FIELDS =
         'Id, Name, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Policy_Type__c, ' +
-        'VRNA__Initial_Premium_Amount__c, VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c, VRNA__Policy_Number__c, ' +
+        'VRNA__Initial_Premium_Amount__c, VRNA__Superseded_By__c, VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c, VRNA__Policy_Number__c, ' +
         'VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.CCV_Policy__c, ' +
         'VRNA__Prior_Expired_Policy__r.Risk_Category__c, VRNA__Department__c, VRNA__Billing_Company__c, ' +
         'VRNA__Prior_Expired_Policy__r.Coverage_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Risk_Profile_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c, ' +
@@ -87,6 +89,7 @@ public class RI_RenewalPipelineConstants {
         'Renewal Prep' => new List<String>{ 'Renewal Prep' },
         'Policy Review' => new List<String>{ 'Policy Review' },
         'Quoting' => new List<String>{ 'Quoting' },
+        'Submission to Carrier(s)' => new List<String>{ 'Submission to Carrier(s)' },
         'Proposal' => new List<String>{ 'Proposal' },
         'Pending' => new List<String>{ 'Pending' },
         'Renewed' => new List<String>{ 'Renewal' },
@@ -101,6 +104,7 @@ public class RI_RenewalPipelineConstants {
         'Renewal Prep' => VALID_RECORD_TYPES,
         'Policy Review' => VALID_RECORD_TYPES,
         'Quoting' => VALID_RECORD_TYPES,
+        'Submission to Carrier(s)' => VALID_RECORD_TYPES,
         'Proposal' => VALID_RECORD_TYPES,
         'Pending' => VALID_RECORD_TYPES,
         'Renewed' => new List<String>{ 'Written_PL', 'Written_P_and_C', 'Written_Basic_Benefits' },

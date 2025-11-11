@@ -36,32 +36,30 @@ public with sharing class RI_AccountFieldExtractor {
             fields.put('BillingCity', record.get('BillingCity'));
             fields.put('BillingPostalCode', record.get('BillingPostalCode'));
 
-            // Created Date
-            fields.put('CreatedDate', record.get('CreatedDate'));
+            // Debug: Log ID values before extraction
+            Logger.info(
+                'Account Record - Producer ID: ' +
+                    record.get('VRNA__Primary_Producer__c') +
+                    ', Account Manager ID: ' +
+                    record.get('VRNA__Account_Manager__c')
+            );
 
             // Producer Name and URL
-            if (record.getSObject('VRNA__Primary_Producer__r') != null) {
-                fields.put('Producer', record.getSObject('VRNA__Primary_Producer__r').get('Name'));
-                String producerId = (String) record.get('VRNA__Primary_Producer__c');
-                fields.put('ProducerId', producerId);
-                fields.put('ProducerUrl', '/lightning/r/User/' + producerId + '/view');
-            }
+            RI_RelationshipFieldExtractor.extractProducerFields(record, fields);
 
             // Account Manager Name and URL
-            if (record.getSObject('VRNA__Account_Manager__r') != null) {
-                fields.put('AccountManager', record.getSObject('VRNA__Account_Manager__r').get('Name'));
-                String accountManagerId = (String) record.get('VRNA__Account_Manager__c');
-                fields.put('AccountManagerId', accountManagerId);
-                fields.put('AccountManagerUrl', '/lightning/r/User/' + accountManagerId + '/view');
-            }
+            RI_RelationshipFieldExtractor.extractAccountManagerFields(record, fields);
 
             // Owner Name and URL
-            if (record.getSObject('Owner') != null) {
-                fields.put('OwnerName', record.getSObject('Owner').get('Name'));
-                String ownerId = (String) record.get('OwnerId');
-                fields.put('OwnerId', ownerId);
-                fields.put('OwnerUrl', '/lightning/r/User/' + ownerId + '/view');
-            }
+            RI_RelationshipFieldExtractor.extractOwnerFields(record, fields);
+
+            // Debug: Log extracted values
+            Logger.info(
+                'Account Fields Extracted - Producer: ' +
+                    fields.get('Producer') +
+                    ', Account Manager: ' +
+                    fields.get('AccountManager')
+            );
         } catch (Exception e) {
             Logger.error('Error extracting account fields: ' + e.getMessage(), e);
         }

@@ -10,8 +10,8 @@ private class RI_SMSMessageResolver_TEST {
      */
     @isTest
     static void testGetAccountIdForRecordAccount() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         Map<String, Object> bulkData = new Map<String, Object>();
@@ -30,11 +30,12 @@ private class RI_SMSMessageResolver_TEST {
      */
     @isTest
     static void testGetAccountIdForRecordPolicy() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(Name = 'Test Policy', VRNA__Account__c = testAccount.Id);
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
+        testPolicy.Name = 'Test Policy';
         insert testPolicy;
 
         Map<String, Object> bulkData = new Map<String, Object>();
@@ -53,27 +54,22 @@ private class RI_SMSMessageResolver_TEST {
      */
     @isTest
     static void testGetResolvedSMSMessageNormal() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-            Name = 'Test Policy',
-            VRNA__Account__c = testAccount.Id,
-            VRNA__Policy_Number__c = 'POL-12345'
-        );
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
+        testPolicy.Name = 'Test Policy';
+        testPolicy.VRNA__Policy_Number__c = 'POL-12345';
         insert testPolicy;
 
-        SMS_Template__c template = new SMS_Template__c(
-            Name = 'Test SMS Template',
-            Body__c = 'Hello {!Account.Name}, your policy {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+        SMS_Template__c template = RI_TestUtility.createSMSTemplate(
+            'Test SMS Template',
+            'Hello [!Account.Name], your policy [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            SMS_Template__c = template.Id,
-            Recipient_Type__c = 'Contact Mobile'
-        );
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
 
         // Prepare bulk data
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
@@ -102,14 +98,14 @@ private class RI_SMSMessageResolver_TEST {
      */
     @isTest
     static void testGetResolvedSMSMessageMissingTemplate() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            SMS_Template__c = RI_TestUtility.getFakeId(Schema.SMS_Template__c.SObjectType), // Non-existent ID
-            Recipient_Type__c = 'Contact Mobile'
-        );
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(
+            null,
+            RI_TestUtility.getFakeId(Schema.SMS_Template__c.SObjectType)
+        ); // Non-existent ID
 
         Map<String, Object> bulkData = new Map<String, Object>();
         bulkData.put('smsTemplateMap', new Map<Id, SMS_Template__c>());
@@ -128,20 +124,14 @@ private class RI_SMSMessageResolver_TEST {
      */
     @isTest
     static void testGetResolvedSMSMessageBlankBody() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        SMS_Template__c template = new SMS_Template__c(
-            Name = 'Test SMS Template',
-            Body__c = '' // Blank body
-        );
+        SMS_Template__c template = RI_TestUtility.createSMSTemplate('Test SMS Template', ''); // Blank body
         insert template;
 
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            SMS_Template__c = template.Id,
-            Recipient_Type__c = 'Contact Mobile'
-        );
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
 
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
         smsTemplateMap.put(template.Id, template);
@@ -163,8 +153,8 @@ private class RI_SMSMessageResolver_TEST {
      */
     @isTest
     static void testPrepareRecipientRecordsWithContact() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         Contact testContact = new Contact(
@@ -182,16 +172,13 @@ private class RI_SMSMessageResolver_TEST {
         );
         insert testPolicy;
 
-        SMS_Template__c template = new SMS_Template__c(
-            Name = 'Test SMS Template',
-            Body__c = 'Hello {!Contact.FirstName} {!Contact.LastName}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+        SMS_Template__c template = RI_TestUtility.createSMSTemplate(
+            'Test SMS Template',
+            'Hello [!Contact.FirstName] [!Contact.LastName], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            SMS_Template__c = template.Id,
-            Recipient_Type__c = 'Contact Mobile'
-        );
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
 
         // Prepare bulk data with recipientRecordsMap containing Contact
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
@@ -221,8 +208,8 @@ private class RI_SMSMessageResolver_TEST {
      */
     @isTest
     static void testPrepareRecipientRecordsWithUser() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         Profile producerProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
@@ -251,16 +238,14 @@ private class RI_SMSMessageResolver_TEST {
         );
         insert testPolicy;
 
-        SMS_Template__c template = new SMS_Template__c(
-            Name = 'Test SMS Template',
-            Body__c = 'Hello {!User.FirstName} {!User.LastName}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+        SMS_Template__c template = RI_TestUtility.createSMSTemplate(
+            'Test SMS Template',
+            'Hello [!User.FirstName] [!User.LastName], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            SMS_Template__c = template.Id,
-            Recipient_Type__c = 'Primary Producer'
-        );
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
+        smsAuto.Recipient_Type__c = 'Primary Producer';
 
         // Prepare bulk data with recipientRecordsMap containing User
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
@@ -301,16 +286,13 @@ private class RI_SMSMessageResolver_TEST {
         );
         insert testPolicy;
 
-        SMS_Template__c template = new SMS_Template__c(
-            Name = 'Test SMS Template',
-            Body__c = 'Account: {!Account.Name}, Type: {!Account.Type}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+        SMS_Template__c template = RI_TestUtility.createSMSTemplate(
+            'Test SMS Template',
+            'Account: [!Account.Name], Type: [!Account.Type], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            SMS_Template__c = template.Id,
-            Recipient_Type__c = 'Contact Mobile'
-        );
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
 
         // Prepare bulk data with accountMap
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
@@ -376,16 +358,13 @@ private class RI_SMSMessageResolver_TEST {
         );
         insert testPolicy;
 
-        SMS_Template__c template = new SMS_Template__c(
-            Name = 'Test SMS Template',
-            Body__c = 'Contact: {!Contact.FirstName}, Agent: {!User.FirstName}, Account: {!Account.Name}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+        SMS_Template__c template = RI_TestUtility.createSMSTemplate(
+            'Test SMS Template',
+            'Contact: [!Contact.FirstName], Agent: [!User.FirstName], Account: [!Account.Name], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            SMS_Template__c = template.Id,
-            Recipient_Type__c = 'Contact Mobile'
-        );
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
 
         // Prepare bulk data with ALL data sources
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
@@ -421,8 +400,8 @@ private class RI_SMSMessageResolver_TEST {
      */
     @isTest
     static void testPrepareRecipientRecordsWithoutAccountMap() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         Contact testContact = new Contact(
@@ -440,16 +419,13 @@ private class RI_SMSMessageResolver_TEST {
         );
         insert testPolicy;
 
-        SMS_Template__c template = new SMS_Template__c(
-            Name = 'Test SMS Template',
-            Body__c = 'Hello {!Contact.FirstName}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+        SMS_Template__c template = RI_TestUtility.createSMSTemplate(
+            'Test SMS Template',
+            'Hello [!Contact.FirstName], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            SMS_Template__c = template.Id,
-            Recipient_Type__c = 'Contact Mobile'
-        );
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
 
         // Prepare bulk data WITHOUT accountMap but WITH recipientRecordsMap
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
@@ -479,8 +455,8 @@ private class RI_SMSMessageResolver_TEST {
      */
     @isTest
     static void testPrepareRecipientRecordsWithNullAccountId() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         VRNA__Policy__c testPolicy = new VRNA__Policy__c(
@@ -490,16 +466,13 @@ private class RI_SMSMessageResolver_TEST {
         );
         insert testPolicy;
 
-        SMS_Template__c template = new SMS_Template__c(
-            Name = 'Test SMS Template',
-            Body__c = 'Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+        SMS_Template__c template = RI_TestUtility.createSMSTemplate(
+            'Test SMS Template',
+            'Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            SMS_Template__c = template.Id,
-            Recipient_Type__c = 'Contact Mobile'
-        );
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
 
         // Prepare bulk data with accountMap but policy has null account
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();
@@ -527,8 +500,8 @@ private class RI_SMSMessageResolver_TEST {
      */
     @isTest
     static void testPrepareRecipientRecordsWithNullRecipientMap() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         VRNA__Policy__c testPolicy = new VRNA__Policy__c(
@@ -538,16 +511,13 @@ private class RI_SMSMessageResolver_TEST {
         );
         insert testPolicy;
 
-        SMS_Template__c template = new SMS_Template__c(
-            Name = 'Test SMS Template',
-            Body__c = 'Account: {!Account.Name}, Policy: {!VRNA__Policy__c.VRNA__Policy_Number__c}'
+        SMS_Template__c template = RI_TestUtility.createSMSTemplate(
+            'Test SMS Template',
+            'Account: [!Account.Name], Policy: [!VRNA__Policy__c.VRNA__Policy_Number__c]'
         );
         insert template;
 
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            SMS_Template__c = template.Id,
-            Recipient_Type__c = 'Contact Mobile'
-        );
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(null, template.Id);
 
         // Prepare bulk data with accountMap but WITHOUT recipientRecordsMap
         Map<Id, SMS_Template__c> smsTemplateMap = new Map<Id, SMS_Template__c>();

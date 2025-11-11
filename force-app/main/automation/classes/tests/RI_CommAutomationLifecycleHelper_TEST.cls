@@ -18,13 +18,11 @@ private class RI_CommAutomationLifecycleHelper_TEST {
             VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
             insert testPolicy;
 
-            // Create test automation
-            Communication_Automation__c testAutomation = new Communication_Automation__c();
-            testAutomation.Name = 'Test Lifecycle Automation';
-            testAutomation.Target_Object__c = 'VRNA__Policy__c';
-            testAutomation.Lifecycle_Stage__c = 'Onboarding';
-            testAutomation.Schedule_Frequency__c = 'Daily';
-            testAutomation.Execution_Time__c = DateTime.now().addDays(1);
+            // Create test automation using RI_TestUtility
+            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+                'Test Lifecycle Automation',
+                'VRNA__Policy__c'
+            );
             testAutomation.Is_Active__c = false;
             testAutomation.Where_Clause__c = 'Id = \'' + testPolicy.Id + '\'';
             insert testAutomation;

@@ -15,6 +15,7 @@ export const stageColors = {
 	'Pre-Qualification': { bg: '#e0f7fa', text: '#00796b' },
 	'Renewal Prep': { bg: '#e0f7fa', text: '#00796b' },
 	'Quoting': { bg: '#e6f7b2', text: '#7a9a01' },
+	'Submission to Carrier(s)': { bg: '#a1d2fa', text: '#0056b3' },
 	'Proposal': { bg: '#c8f7c5', text: '#218c5a' },
 	'Pending': { bg: '#d0f5e8', text: '#218c5a' },
 	'Expired': { bg: '#5f5f5f', text: '#f5f5f5' },

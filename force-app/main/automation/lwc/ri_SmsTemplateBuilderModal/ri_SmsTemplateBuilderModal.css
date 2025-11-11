@@ -35,6 +35,12 @@
     visibility: visible;
 }
 
+/* Backdrop blur effect */
+.backdrop-blur {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
 .template-builder-slider {
     position: fixed !important;
     top: 0 !important;

@@ -28,11 +28,6 @@ public with sharing class RI_CommAutomationSchedulerUtils {
                     ')'
             );
 
-            // Special handling for "Once" automations with past execution times
-            if (automation.Schedule_Frequency__c == 'Once' && automation.Execution_Time__c <= DateTime.now()) {
-                return null;
-            }
-
             // Remove any existing schedule for this automation
             removeAutomationSchedule(automation.Id);
 
@@ -117,12 +112,6 @@ public with sharing class RI_CommAutomationSchedulerUtils {
             Integer year = executionTime.year();
             Integer month = executionTime.month();
             Integer day = executionTime.day();
-
-            // Check if the execution time is in the future
-            DateTime now = DateTime.now();
-            if (executionTime <= now) {
-                return null;
-            }
 
             String cronExpression = '0 ' + minute + ' ' + hour + ' ' + day + ' ' + month + ' ? ' + year;
             return cronExpression;

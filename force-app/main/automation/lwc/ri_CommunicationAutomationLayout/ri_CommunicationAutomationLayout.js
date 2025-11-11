@@ -4,7 +4,6 @@ import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 
 // Core operations
 import getAllAutomations from '@salesforce/apex/RI_CommAutomationCoreController.getAllAutomations';
-import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loadAutomation';
 
 // Lifecycle operations
 import startAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.startAutomation';
@@ -48,6 +47,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     @track showRecordsModal = false;
     @track recordsModalAutomationId = null;
     @track recordsModalAutomationName = '';
+    @track targetObject = '';
     
     // Loading states
     @track isLoadingAutomations = false;
@@ -59,6 +59,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
 
     // User timezone
     @track userTimezone = '';
+    @track currentEstTime = '';
+    estTimeInterval;
 
     // Preview modal state
     @track showPreviewModal = false;
@@ -67,13 +69,15 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     handleOpenRecordsModal(event) {
         this.recordsModalAutomationId = event.currentTarget.dataset.id;
         this.recordsModalAutomationName = event.currentTarget.dataset.name || '';
+        this.targetObject = event.currentTarget.dataset.targetObject || '';
         this.showRecordsModal = true;
     }
 
-    handleCloseRecordsModal() {
+    handleCloseRecordsModal(event) {
         this.showRecordsModal = false;
         this.recordsModalAutomationId = null;
         this.recordsModalAutomationName = '';
+        this.targetObject = '';
     }
 
     // Handle lifecycle section expansion to load record counts
@@ -560,6 +564,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 return;
             }
             // Add computed properties
+            const fullDescription = automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c;
             const enrichedAutomation = {
                 ...automation,
                 channels: this.extractChannels(automation),
@@ -570,7 +575,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
                 recordCount: '-',
                 recordCountLoaded: false,
-                displayDescription: automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c
+                displayDescription: this.truncateDescription(fullDescription),
+                fullDescription: fullDescription
             };
 
             // Check if automation already exists (edit case)
@@ -665,8 +671,45 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
 
     // Lifecycle methods
     async connectedCallback() {
-        this.userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        this.userTimezone = 'America/New_York'; // Always use EST/EDT
+        this.updateCurrentEstTime();
+        // Update EST time every second
+        this.estTimeInterval = setInterval(() => {
+            this.updateCurrentEstTime();
+        }, 1000);
         await this.loadAllAutomations();
+    }
+
+    disconnectedCallback() {
+        // Clear interval when component is destroyed
+        if (this.estTimeInterval) {
+            clearInterval(this.estTimeInterval);
+        }
+    }
+
+    updateCurrentEstTime() {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: this.userTimezone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+        
+        const parts = formatter.formatToParts(now);
+        const month = parts.find(p => p.type === 'month').value;
+        const day = parts.find(p => p.type === 'day').value;
+        const year = parts.find(p => p.type === 'year').value;
+        const hour = parts.find(p => p.type === 'hour').value;
+        const minute = parts.find(p => p.type === 'minute').value;
+        const second = parts.find(p => p.type === 'second').value;
+        const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
+        
+        this.currentEstTime = `${month}/${day}/${year} ${hour}:${minute}:${second} ${dayPeriod} EST`;
     }
 
     // Load all automations
@@ -680,17 +723,21 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.allAutomations = Array.isArray(automations) ? automations : [];
             
             // Add computed properties to each automation
-            this.allAutomations = this.allAutomations.map(automation => ({
-                ...automation,
-                channels: this.extractChannels(automation),
-                targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
-                formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
-                formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
-                formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
-                formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
-                recordCount: this.getRecordCountForAutomation(),
-                displayDescription: automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c
-            }));
+            this.allAutomations = this.allAutomations.map(automation => {
+                const fullDescription = automation.Is_Reschedule__c ? automation.Reschedule_Reason__c : automation.Description__c;
+                return {
+                    ...automation,
+                    channels: this.extractChannels(automation),
+                    targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
+                    formattedNextExecution: this.formatDateTimeShort(automation.Next_Execution_Time__c),
+                    formattedNextExecutionFull: this.formatDateTimeFull(automation.Next_Execution_Time__c),
+                    formattedLastExecution: this.formatDateTimeShort(automation.Last_Execution_Time__c),
+                    formattedLastExecutionFull: this.formatDateTimeFull(automation.Last_Execution_Time__c),
+                    recordCount: this.getRecordCountForAutomation(),
+                    displayDescription: this.truncateDescription(fullDescription),
+                    fullDescription: fullDescription
+                };
+            });
             
             this.filterAutomations();
             await this.loadRecordCounts();
@@ -856,10 +903,17 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
             
-            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { 
+            return date.toLocaleDateString('en-US', { 
+                timeZone: this.userTimezone,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }) + ' ' + date.toLocaleTimeString('en-US', { 
+                timeZone: this.userTimezone,
                 hour: '2-digit', 
-                minute: '2-digit' 
-            });
+                minute: '2-digit',
+                hour12: true
+            }) + ' EST';
         } catch (error) {
             console.error('Error formatting date:', error);
             return null;
@@ -872,15 +926,24 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
             
-            // Show shorter format: "MM/DD HH:MM AM/PM"
-            const month = (date.getMonth() + 1).toString().padStart(2, '0');
-            const day = date.getDate().toString().padStart(2, '0');
-            const hours = date.getHours();
-            const minutes = date.getMinutes().toString().padStart(2, '0');
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-            const displayHours = hours % 12 || 12;
+            // Format in EST timezone: "MM/DD HH:MM AM/PM EST"
+            const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: this.userTimezone,
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
             
-            return `${month}/${day} ${displayHours}:${minutes} ${ampm}`;
+            const parts = formatter.formatToParts(date);
+            const month = parts.find(p => p.type === 'month').value;
+            const day = parts.find(p => p.type === 'day').value;
+            const hour = parts.find(p => p.type === 'hour').value;
+            const minute = parts.find(p => p.type === 'minute').value;
+            const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
+            
+            return `${month}/${day} ${hour}:${minute} ${dayPeriod} EST`;
         } catch (error) {
             console.error('Error formatting date:', error);
             return null;
@@ -893,10 +956,18 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             const date = new Date(dateTimeString);
             if (isNaN(date.getTime())) return null;
             
-            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { 
+            // Format full date and time in EST timezone
+            return date.toLocaleDateString('en-US', { 
+                timeZone: this.userTimezone,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }) + ' ' + date.toLocaleTimeString('en-US', { 
+                timeZone: this.userTimezone,
                 hour: '2-digit', 
-                minute: '2-digit' 
-            });
+                minute: '2-digit',
+                hour12: true
+            }) + ' EST';
         } catch (error) {
             console.error('Error formatting date:', error);
             return null;
@@ -970,5 +1041,16 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     handleClosePreview() {
         this.showPreviewModal = false;
         this.selectedAutomation = null;
+    }
+
+    // Truncate description to 50 characters
+    truncateDescription(description) {
+        if (!description) {
+            return '';
+        }
+        if (description.length > 50) {
+            return description.substring(0, 50) + '...';
+        }
+        return description;
     }
 }

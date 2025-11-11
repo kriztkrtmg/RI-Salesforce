@@ -168,11 +168,9 @@ public with sharing class RI_OnboardingSequenceController {
             if (objectType == 'VRNA__Policy__c') {
                 VRNA__Policy__c policy = RI_CommAutomationSMSTemplateHelper.queryPolicyWithRelationships(recordIdObj);
                 Contact contact = RI_CommAutomationSMSTemplateHelper.queryPrimaryContact(policy.VRNA__Account__c);
-                Account account = policy.getSObject('VRNA__Account__r') != null
-                    ? (Account) policy.getSObject('VRNA__Account__r')
-                    : null;
-                bodyContent = RI_FieldMerger.mergeTemplate(bodyContent, contact, null, policy, account);
-                subjectContent = RI_FieldMerger.mergeTemplate(subjectContent, contact, null, policy, account);
+                // Don't extract standalone Account from Policy - all Account fields come through Policy relationship
+                bodyContent = RI_FieldMerger.mergeTemplate(bodyContent, contact, null, policy, null);
+                subjectContent = RI_FieldMerger.mergeTemplate(subjectContent, contact, null, policy, null);
             } else if (objectType == 'Account') {
                 Account account = RI_CommAutomationSMSTemplateHelper.queryAccountWithFields(recordIdObj);
                 Contact contact = RI_CommAutomationSMSTemplateHelper.queryPrimaryContact(recordIdObj);
@@ -262,6 +260,8 @@ public with sharing class RI_OnboardingSequenceController {
         public Boolean isReschedule;
         @AuraEnabled
         public String rescheduleReason;
+        @AuraEnabled
+        public DateTime nextExecutionTime;
 
         // SMS configuration
         @AuraEnabled
