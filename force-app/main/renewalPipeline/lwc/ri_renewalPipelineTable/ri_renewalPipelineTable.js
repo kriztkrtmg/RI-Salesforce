@@ -321,7 +321,7 @@ const FUTURE_DUE_COLUMNS = [
     }
 ];
 
-export default class RenewalPipelineTable extends LightningElement {
+export default class RenewalPipelineTable extends NavigationMixin(LightningElement) {
     @api policies
     @api loading
     @api isQuickFiltersCollapsed
@@ -391,9 +391,15 @@ export default class RenewalPipelineTable extends LightningElement {
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
+            'Submission to Carrier(s)': [
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
+                { label: 'Mark as Lost', eventName: 'markaslost' }
+            ],
             'Non-Renewed': [
                 { label: 'Remarket', eventName: 'remarket' },
-                { label: 'Update Follow Up', eventName: 'updatefollowup' }
+                { label: 'Update Follow Up', eventName: 'updatefollowup' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' }
             ]
         };
     }
