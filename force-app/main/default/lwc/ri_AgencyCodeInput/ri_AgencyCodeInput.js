@@ -33,6 +33,10 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     @track carrierSearchKey = '';
     @track showCarrierDropdown = false;
     
+    // Manual agency code input
+    @track manualAgencyCode = '';
+    @track showManualInput = false;
+    
     agencyCodeValue = '';
     wiredPolicyResult;
     blurTimeout;
@@ -98,12 +102,25 @@ export default class Ri_AgencyCodeInput extends LightningElement {
                     formattedState: this.formatState(option.state)
                 }));
                 this.filteredOptions = this.options;
+                
+                // Show manual input ONLY if no options are available
+                if (this.options.length === 0) {
+                    // Only show manual input when carrier selector is NOT required
+                    this.showManualInput = !this.showCarrierSelector;
+                    this.manualAgencyCode = '';
+                } else {
+                    // Options available, hide manual input
+                    this.showManualInput = false;
+                }
             })
             .catch(error => {
                 console.error('Error loading agency codes:', error);
                 this.showToast('Error', 'Error loading agency codes: ' + this.getErrorMessage(error), 'error');
                 this.options = [];
                 this.filteredOptions = [];
+                // Only show manual input when carrier selector is NOT required
+                this.showManualInput = !this.showCarrierSelector;
+                this.manualAgencyCode = '';
             })
             .finally(() => {
                 this.loading = false;
@@ -162,6 +179,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         this.searchKey = '';
         this.showDropdown = false;
         this.showSelectedValue = true;
+        this.showManualInput = false; // Hide manual input when option is selected
     }
     
     clearSearch() {
@@ -178,7 +196,15 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     handleUpdate() {
-        if (this.billedViaBroker || !this.selectedOption) return;
+        if (this.billedViaBroker) return;
+        
+        // If called from manual input with carrier selector, delegate to handleSaveBoth
+        if (this.showCarrierSelector && this.showManualInput && this.manualAgencyCode) {
+            this.handleSaveBoth();
+            return;
+        }
+        
+        if (!this.selectedOption) return;
         
         const newAgencyCode = this.selectedOption.code;
         
@@ -226,6 +252,10 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     get isUpdateDisabled() {
+        // For manual input when carrier selector is visible
+        if (this.showCarrierSelector && this.showManualInput) {
+            return this.isManualSaveDisabled;
+        }
         return !this.selectedOption || this.loading;
     }
     
@@ -300,6 +330,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         this.filteredCarrierOptions = this.carrierOptions.slice(0, 3);
         this.options = [];
         this.filteredOptions = [];
+        this.showManualInput = false; // Hide manual input when carrier is cleared
     }
     
     loadAgencyCodesForCarrier() {
@@ -315,11 +346,22 @@ export default class Ri_AgencyCodeInput extends LightningElement {
                 formattedState: this.formatState(option.state)
             }));
             this.filteredOptions = this.options;
+            
+            // Show manual input ONLY if no options are available
+            if (this.options.length === 0) {
+                this.showManualInput = true;
+                this.manualAgencyCode = '';
+            } else {
+                // Options available, hide manual input
+                this.showManualInput = false;
+            }
         })
         .catch(error => {
             this.showToast('Error', 'Error loading agency codes: ' + this.getErrorMessage(error), 'error');
             this.options = [];
             this.filteredOptions = [];
+            this.showManualInput = true;
+            this.manualAgencyCode = '';
         })
         .finally(() => {
             this.loading = false;
@@ -334,8 +376,13 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             return;
         }
         
-        if (!this.selectedOption) {
-            this.showToast('Error', 'Please select an Agency Code', 'error');
+        // Get agency code from either selected option or manual input
+        const agencyCodeToSave = this.selectedOption 
+            ? this.selectedOption.code 
+            : (this.manualAgencyCode ? this.manualAgencyCode.trim() : null);
+        
+        if (!agencyCodeToSave) {
+            this.showToast('Error', 'Please select or enter an Agency Code', 'error');
             return;
         }
         
@@ -344,16 +391,18 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         saveBillingCompanyAndAgencyCode({
             policyId: this.recordId,
             billingCompanyId: this.selectedCarrierId,
-            agencyCode: this.selectedOption.code
+            agencyCode: agencyCodeToSave
         })
         .then(() => {
             this.showToast('Success', 'Billing Company and Agency Code updated successfully', 'success');
-            this.agencyCodeValue = this.selectedOption.code;
+            this.agencyCodeValue = agencyCodeToSave;
             this.showCarrierSelector = false;
+            this.showManualInput = false;
             return refreshApex(this.wiredPolicyResult);
         })
         .then(() => {
             this.clearSelection();
+            this.manualAgencyCode = '';
             this.selectedCarrierId = null;
             this.selectedCarrier = null;
             this.carrierSearchKey = '';
@@ -390,5 +439,64 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     get shouldShowComponent() {
         // Hide component if billed via broker
         return !this.billedViaBroker;
+    }
+    
+    // Manual agency code handlers
+    handleManualAgencyCodeChange(event) {
+        this.manualAgencyCode = event.target.value;
+    }
+    
+    handleManualAgencyCodeSave() {
+        if (this.billedViaBroker) return;
+        
+        if (!this.manualAgencyCode || this.manualAgencyCode.trim() === '') {
+            this.showToast('Error', 'Please enter an Agency Code', 'error');
+            return;
+        }
+        
+        // If carrier selector is visible, reuse handleSaveBoth for both billing company and agency code
+        if (this.showCarrierSelector && this.selectedCarrierId) {
+            this.handleSaveBoth();
+            return;
+        }
+        
+        const newAgencyCode = this.manualAgencyCode.trim();
+        
+        // Check if the value has actually changed
+        if (newAgencyCode === this.agencyCodeValue) {
+            this.showToast('Info', 'No changes to save', 'info');
+            this.manualAgencyCode = '';
+            return;
+        }
+        
+        this.loading = true;
+        this.agencyCodeValue = newAgencyCode;
+        
+        saveAgencyCode({ 
+            policyId: this.recordId, 
+            agencyCode: this.agencyCodeValue 
+        })
+        .then(() => {
+            this.showToast('Success', 'Agency Code updated successfully', 'success');
+            this.manualAgencyCode = '';
+            return refreshApex(this.wiredPolicyResult);
+        })
+        .catch(error => {
+            this.showToast('Error', 'Error saving agency code: ' + this.getErrorMessage(error), 'error');
+        })
+        .finally(() => {
+            this.loading = false;
+        });
+    }
+    
+    get isManualSaveDisabled() {
+        const hasAgencyCode = this.manualAgencyCode && this.manualAgencyCode.trim() !== '';
+        
+        // If carrier selector is visible, also check that a carrier is selected
+        if (this.showCarrierSelector) {
+            return this.loading || !hasAgencyCode || !this.selectedCarrierId;
+        }
+        
+        return this.loading || !hasAgencyCode;
     }
 }

@@ -30,27 +30,29 @@ public without sharing class RI_AgencyCodeCarrierService {
         if (String.isBlank(policy.VRNA__Branch__c) && String.isBlank(policy.VRNA__Agency__c)) {
             return new List<Carrier_Code__c>();
         }
-        
-        // Priority 1: Try Branch first
+ 
+        // Special handling: Platform branch uses agency-based matching only
+        if (String.isNotBlank(policy.VRNA__Branch__c) && policy.VRNA__Branch__c.trim().equalsIgnoreCase('Platform')) {
+            return String.isNotBlank(policy.VRNA__Agency__c)
+                ? queryByAgencyName(
+                    policy.VRNA__Agency__c,
+                    policy.VRNA__Billing_Company__c,
+                    policy.VRNA__Policy_Issuing_State_picklist__c
+                )
+                : new List<Carrier_Code__c>();
+        }
+
+        // Non-platform branches search strictly by branch name when provided
         if (String.isNotBlank(policy.VRNA__Branch__c)) {
-            List<Carrier_Code__c> results = queryByAgencyName(
+            return queryByAgencyName(
                 policy.VRNA__Branch__c,
                 policy.VRNA__Billing_Company__c,
                 policy.VRNA__Policy_Issuing_State_picklist__c
             );
-            if (!results.isEmpty()) {
-                return results;
-            }
         }
-        
-        // Priority 2: Fallback to Agency if Branch returned no results
-        return String.isNotBlank(policy.VRNA__Agency__c)
-            ? queryByAgencyName(
-                policy.VRNA__Agency__c,
-                policy.VRNA__Billing_Company__c,
-                policy.VRNA__Policy_Issuing_State_picklist__c
-            )
-            : new List<Carrier_Code__c>();
+ 
+        // Branch not provided and not a Platform policy – no carrier codes available
+        return new List<Carrier_Code__c>();
     }
     
     /**
@@ -95,9 +97,7 @@ public without sharing class RI_AgencyCodeCarrierService {
             new List<RI_AgencyCodeLookupController.AgencyCodeOption>();
         
         for (Carrier_Code__c cc : carrierCodes) {
-            String agencyCode = String.isNotBlank(cc.Associated_Master_Parent_Code__c) 
-                ? cc.Associated_Master_Parent_Code__c 
-                : cc.Name;
+            String agencyCode = cc.Name;
             
             options.add(new RI_AgencyCodeLookupController.AgencyCodeOption(
                 cc.Id,
@@ -131,4 +131,3 @@ public without sharing class RI_AgencyCodeCarrierService {
         return String.join(parts, ' - ');
     }
 }
-

@@ -653,6 +653,36 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Target_Market__c</fieldItem>
+                <identifier>RecordTarget_Market_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Lead_Generation_Strategy__c</fieldItem>
+                <identifier>RecordLead_Generation_Strategy_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.What_Makes_You_a_Great_Insurance_Agent__c</fieldItem>
+                <identifier>RecordWhat_Makes_You_a_Great_Insurance_Agent_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-d71f4fe8-4a6d-4553-803d-48e757cb83f1</name>
         <type>Facet</type>
     </flexiPageRegions>

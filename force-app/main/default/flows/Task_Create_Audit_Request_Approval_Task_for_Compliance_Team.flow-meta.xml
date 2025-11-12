@@ -43,7 +43,6 @@
         </inputParameters>
         <nameSegment>submit</nameSegment>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Notify_Compliance_About_Audit_Approval_Request</name>
@@ -84,7 +83,6 @@
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -241,8 +239,7 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description
-	>If Audit Request Task is completed within 5 days by Producer, then “Audit Request Approval“  should be created to Compliance Team and the Compliance Team should be notified.</description>
+    <description>If Audit Request Task is completed within 5 days by Producer, then “Audit Request Approval“  should be created to Compliance Team and the Compliance Team should be notified.</description>
     <environments>Default</environments>
     <formulas>
         <name>Notification_Body</name>
@@ -257,16 +254,6 @@
     &quot;Internal Audit Queue has requested your approval for the compliance audit.&quot;,
 
     {!$Record.Owner:User.FirstName} &amp; &quot; &quot; &amp; {!$Record.Owner:User.LastName} &amp; &quot; has requested your approval for the compliance audit.&quot;
-)</expression>
-    </formulas>
-    <formulas>
-        <name>Task_Due_Date</name>
-        <dataType>Date</dataType>
-        <expression>CASE(
-  WEEKDAY(TODAY()), 
-  0, TODAY() + 5,
-  1, TODAY() + 4,
-  TODAY() + 6
 )</expression>
     </formulas>
     <interviewLabel>Task - Create Audit Request Task for Producer {!$Flow.CurrentDateTime}</interviewLabel>
@@ -443,7 +430,7 @@
         <connector>
             <targetReference>Get_Policy</targetReference>
         </connector>
-        <filterLogic>1 AND 2 AND (3 OR 4)</filterLogic>
+        <filterLogic>1 AND 2 AND (3 OR 4 OR 5)</filterLogic>
         <filters>
             <field>Status</field>
             <operator>EqualTo</operator>
@@ -472,6 +459,13 @@
                 <stringValue>Action Required: Failed Policy Audit</stringValue>
             </value>
         </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Failed Policy Audit</stringValue>
+            </value>
+        </filters>
         <object>Task</object>
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
@@ -483,14 +477,6 @@
         <isCollection>true</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
-    </variables>
-    <variables>
-        <name>Audit_Request_Approval_Task</name>
-        <dataType>SObject</dataType>
-        <isCollection>false</isCollection>
-        <isInput>false</isInput>
-        <isOutput>false</isOutput>
-        <objectType>Task</objectType>
     </variables>
     <variables>
         <name>Notification_Recipients</name>
