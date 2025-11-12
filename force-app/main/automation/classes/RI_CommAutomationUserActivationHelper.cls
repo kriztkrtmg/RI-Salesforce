@@ -123,6 +123,8 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                 OwnerId,
                 Owner.Name,
                 Owner.ProfileId,
+                Type__c,
+                Owner.Profile.Name,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -148,7 +150,11 @@ public with sharing class RI_CommAutomationUserActivationHelper {
         List<Communication_Automation__c> filteredAutomations = new List<Communication_Automation__c>();
 
         for (Communication_Automation__c automation : allAutomations) {
-            if (ownerIdSet.contains(automation.OwnerId)) {
+            if (
+                ownerIdSet.contains(automation.OwnerId) ||
+                (automation.Type__c == 'Custom' &&
+                automation.Owner.Profile.Name == 'System Administrator')
+            ) {
                 filteredAutomations.add(automation);
             }
         }

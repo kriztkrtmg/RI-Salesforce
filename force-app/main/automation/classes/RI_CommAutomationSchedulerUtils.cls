@@ -170,8 +170,15 @@ public with sharing class RI_CommAutomationSchedulerUtils {
                 Schema.sObjectType.Communication_Automation__c.isUpdateable()
             ) {
                 DateTime nextExecution = RI_CommAutomationSchedulerHelper.getNextExecutionTimeFromJob(automation.Id);
-                automation.Next_Execution_Time__c = nextExecution;
-                update automation;
+                if (nextExecution != null) {
+                    automation.Next_Execution_Time__c = nextExecution;
+                    update automation;
+                } else {
+                    Logger.info(
+                        'scheduleJobAndUpdateAutomation - No next execution time returned for automation: ' +
+                        automation.Id
+                    );
+                }
             }
 
             return jobId;
