@@ -1,0 +1,301 @@
+<!--
+  @description       : UW Contact Lookup Component
+                       Lookup-style interface to search/select existing contacts or create new ones
+                       Similar to ri_AgencyCodeInput
+  @author            : Ranjan Koirala
+  @last modified on  : 11-12-2025
+-->
+<template>
+    <lightning-card title="Underwriting Contact Lookup" icon-name="standard:contact">
+        <!-- Info Box -->
+        <div class="slds-p-horizontal_small slds-p-top_x-small">
+            <div class="slds-text-color_weak slds-text-body_small slds-box">
+                <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                <span><i>Search and select an existing Underwriting Contact or create a new one. Updates the Policy record.</i></span> <br>
+                <span><strong>Underwriting Contact is Required for Agency Billed CL Policies.</strong></span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="slds-p-around_medium" style="position:relative;">
+            
+            <!-- Billing Company Selector (shown when billing company is missing) -->
+            <template lwc:if={showBillingCompanySelector}>
+                <div class="slds-m-bottom_medium" style="position: relative;">
+                    <div class="slds-text-body_small slds-m-bottom_small">
+                        Please select a Billing Company before selecting a Underwriting Contact.
+                    </div>
+                    
+                    <div class="slds-form-element">
+                        <label class="slds-form-element__label" for="billing-company-search">
+                            <abbr class="slds-required" title="required">* </abbr>Billing Company
+                        </label>
+                        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
+                            <lightning-icon 
+                                icon-name="standard:account" 
+                                size="x-small" 
+                                class="slds-icon slds-input__icon slds-input__icon_left">
+                            </lightning-icon>
+                            <input
+                                id="billing-company-search"
+                                type="text"
+                                class="slds-input"
+                                placeholder="Search Billing Company..."
+                                value={billingCompanyInputValue}
+                                onkeyup={handleBillingCompanySearchChange}
+                                onfocus={handleBillingCompanyFocus}
+                                onblur={handleBillingCompanyBlur}
+                                disabled={loading}
+                                autocomplete="off"
+                            />
+                            <template lwc:if={showBillingCompanyClearButton}>
+                                <button 
+                                    class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" 
+                                    title="Clear" 
+                                    onclick={clearBillingCompanySearch}
+                                    tabindex="-1">
+                                    <lightning-icon icon-name="utility:clear" size="x-small"></lightning-icon>
+                                    <span class="slds-assistive-text">Clear</span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                    
+                    <!-- Billing Company Dropdown Results -->
+                    <template lwc:if={showBillingCompanyDropdown}>
+                        <div class="slds-dropdown slds-dropdown_fluid search-results-container">
+                            <ul class="slds-listbox slds-listbox_vertical" role="listbox">
+                                <template for:each={filteredBillingCompanyOptions} for:item="company">
+                                    <li key={company.id} role="presentation" class="slds-listbox__item">
+                                        <div 
+                                            class="slds-listbox__option"
+                                            role="option"
+                                            onclick={handleBillingCompanyOptionClick}
+                                            data-id={company.id}>
+                                            <span class="slds-media slds-listbox__option_entity">
+                                                <span class="slds-media__figure">
+                                                    <lightning-icon icon-name="standard:account" size="small"></lightning-icon>
+                                                </span>
+                                                <span class="slds-media__body">
+                                                    <span class="slds-listbox__option-text">
+                                                        <strong>{company.name}</strong>
+                                                    </span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </template>
+                </div>
+            </template>
+            
+            <!-- Contact Search (shown when billing company exists or is selected) -->
+            <template lwc:if={hasContacts}>
+                <div class="slds-form-element">
+                    <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
+                        <lightning-icon 
+                            icon-name="utility:search" 
+                            size="x-small" 
+                            class="slds-icon slds-input__icon slds-input__icon_left">
+                        </lightning-icon>
+                        <input
+                            id="uw-contact-input"
+                            type="text"
+                            class="slds-input"
+                            placeholder="Search Underwriting Contact..."
+                            value={searchKey}
+                            onkeyup={handleSearchKeyChange}
+                            onkeydown={handleKeyDown}
+                            onfocus={handleFocus}
+                            onblur={handleBlur}
+                            disabled={isDisabled}
+                            autocomplete="off"
+                        />
+                        <template lwc:if={searchKey}>
+                            <button 
+                                class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" 
+                                title="Clear" 
+                                onclick={clearSearch}
+                                tabindex="-1">
+                                <lightning-icon icon-name="utility:clear" size="x-small"></lightning-icon>
+                                <span class="slds-assistive-text">Clear</span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Loading Spinner -->
+                <template lwc:if={loading}>
+                    <div class="slds-is-relative slds-p-vertical_x-small">
+                        <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                    </div>
+                </template>
+
+                <!-- Dropdown Results -->
+                <template lwc:if={showDropdown}>
+                    <div class="slds-dropdown slds-dropdown_fluid search-results-container">
+                        <ul class="slds-listbox slds-listbox_vertical" role="listbox">
+                            <template for:each={filteredContacts} for:item="contact">
+                                <li key={contact.id} role="presentation" class="slds-listbox__item">
+                                    <div 
+                                        class="slds-listbox__option"
+                                        role="option"
+                                        onclick={handleContactClick}
+                                        data-id={contact.id}>
+                                        <span class="slds-media slds-listbox__option_entity">
+                                            <span class="slds-media__figure">
+                                                <lightning-icon icon-name="standard:contact" size="small"></lightning-icon>
+                                            </span>
+                                            <span class="slds-media__body">
+                                                <span class="slds-listbox__option-text">
+                                                    <strong>{contact.name}</strong>
+                                                    <template lwc:if={contact.email}>
+                                                        <br>
+                                                        <small class="slds-text-body_x-small slds-text-color_weak">
+                                                            Email: {contact.email}
+                                                        </small>
+                                                    </template>
+                                                    <template lwc:if={contact.phone}>
+                                                        <br>
+                                                        <small class="slds-text-body_x-small slds-text-color_weak">
+                                                            Phone: {contact.phone}
+                                                        </small>
+                                                    </template>
+                                                    <template lwc:if={contact.title}>
+                                                        <br>
+                                                        <small class="slds-text-body_x-small slds-text-color_weak">
+                                                            Contact Type: {contact.title}
+                                                        </small>
+                                                    </template>
+                                                </span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                </template>
+
+                <!-- Selected Value Display -->
+                <template lwc:if={showSelectedValue}>
+                    <div class="slds-p-top_medium">
+                        <div class="slds-box slds-theme_shade">
+                            <div>
+                                <div class="slds-m-bottom_xx-small">
+                                    <span class="slds-text-heading_small">
+                                        <strong>Selected Contact:</strong> {selectedContact.name}
+                                    </span>
+                                </div>
+                                <template lwc:if={selectedContact.email}>
+                                    <div class="slds-m-top_xx-small">
+                                        <small class="slds-text-body_small slds-text-color_weak">
+                                            <strong>Email:</strong> {selectedContact.email}
+                                        </small>
+                                    </div>
+                                </template>
+                                <template lwc:if={selectedContact.phone}>
+                                    <div class="slds-m-top_xx-small">
+                                        <small class="slds-text-body_small slds-text-color_weak">
+                                            <strong>Phone:</strong> {selectedContact.phone}
+                                        </small>
+                                    </div>
+                                </template>
+                            </div>
+                            <div class="slds-p-top_small slds-text-align_right">
+                                <lightning-button 
+                                    variant="neutral" 
+                                    label="Clear" 
+                                    onclick={clearSelection}
+                                    class="slds-m-right_small">
+                                </lightning-button>
+                                <lightning-button 
+                                    variant="brand" 
+                                    label="Update Underwriting Contact" 
+                                    onclick={handleUpdate}
+                                    disabled={isUpdateDisabled}>
+                                </lightning-button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </template>
+            
+            <!-- Create New Contact Section -->
+            <template lwc:else>
+                <div class="slds-text-color_weak slds-p-around_small slds-box">
+                    <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                    No contacts found for this Billing Company. You can create a new contact below.
+                </div>
+            </template>
+            
+            <!-- Create New Contact Form -->
+            <div class="slds-m-top_medium">
+                <template lwc:if={showCreateForm}>
+                    <div class="slds-box slds-theme_shade">
+                        <div class="slds-text-heading_small slds-m-bottom_small">
+                            Create a New Underwriting Contact
+                        </div>
+                        <div class="slds-text-body_small slds-m-bottom_small">
+                            <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                            A new Contact will be created with Record Type "Business" and Contact Type "Underwriter" linked to {displayBillingCompanyName}.
+                        </div>
+                        
+                        <lightning-input
+                            label="First Name"
+                            value={firstName}
+                            onchange={handleFirstNameChange}
+                            required>
+                        </lightning-input>
+                        
+                        <lightning-input
+                            label="Last Name"
+                            value={lastName}
+                            onchange={handleLastNameChange}
+                            required>
+                        </lightning-input>
+                        
+                        <lightning-input
+                            type="email"
+                            label="Email"
+                            value={email}
+                            onchange={handleEmailChange}>
+                        </lightning-input>
+                        
+                        <lightning-input
+                            type="tel"
+                            label="Phone"
+                            value={phone}
+                            onchange={handlePhoneChange}>
+                        </lightning-input>
+                        
+                        <div class="slds-m-top_medium slds-text-align_right">
+                            <lightning-button 
+                                variant="neutral" 
+                                label="Cancel" 
+                                onclick={handleToggleCreateForm}
+                                class="slds-m-right_small">
+                            </lightning-button>
+                            <lightning-button 
+                                variant="brand" 
+                                label="Create & Link Contact" 
+                                onclick={handleCreateContact}
+                                disabled={isCreateDisabled}>
+                            </lightning-button>
+                        </div>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <lightning-button 
+                        variant="neutral" 
+                        label="Create New Contact" 
+                        icon-name="utility:add"
+                        onclick={handleToggleCreateForm}>
+                    </lightning-button>
+                </template>
+            </div>
+        </div>
+    </lightning-card>
+</template>
