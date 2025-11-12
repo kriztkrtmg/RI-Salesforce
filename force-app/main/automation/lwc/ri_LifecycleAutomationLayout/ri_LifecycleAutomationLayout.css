@@ -370,7 +370,7 @@
     margin-bottom: 18px;
     transition: all 0.2s;
     min-height: 60px;
-    overflow: hidden;
+    overflow: visible;
 }
 
 .automation-card:hover {
@@ -597,10 +597,29 @@
 
 .card-toggle {
     display: flex;
-    flex-direction: row;
     align-items: center;
     justify-content: center;
     min-width: 50px;
+}
+
+.actions-group {
+    gap: 8px;
+}
+
+.automation-menu-wrapper {
+    position: relative;
+    display: flex;
+}
+
+.automation-action-menu {
+    --slds-c-button-color-border: transparent;
+    --slds-c-button-text-color: #64748b;
+    --slds-c-button-color-border-hover: transparent;
+    --slds-c-button-color-background-hover: #f1f5f9;
+}
+
+.automation-action-menu:hover {
+    --slds-c-button-text-color: #1e293b;
 }
 
 .toggle-label {

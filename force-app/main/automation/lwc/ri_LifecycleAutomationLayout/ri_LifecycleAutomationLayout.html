@@ -372,14 +372,39 @@
                                     </template>
                                 </div>
 
-                                <!-- Toggle -->
-                                <div class="card-toggle">
+                                <!-- Toggle and Actions -->
+                                <div class="card-toggle actions-group">
                                     <c-ri-_-custom-toggle
                                         checked={automation.Is_Active__c}
                                         data-id={automation.Id}
                                         onchange={handleToggleAutomation}
                                         disabled={loadingAutomationId}
                                     ></c-ri-_-custom-toggle>
+                                    <div class="automation-menu-wrapper">
+                                        <lightning-button-menu
+                                            alternative-text="Automation Actions"
+                                            icon-name="utility:threedots_vertical"
+                                            menu-alignment="right"
+                                            class="automation-action-menu"
+                                            onselect={handleAutomationMenuSelect}
+                                            data-id={automation.Id}
+                                        >
+                                            <lightning-menu-item
+                                                value="edit"
+                                                label="Edit"
+                                                disabled={automation.disableEdit}
+                                            ></lightning-menu-item>
+                                            <lightning-menu-item
+                                                value="clone"
+                                                label="Clone"
+                                            ></lightning-menu-item>
+                                            <lightning-menu-item
+                                                value="delete"
+                                                label="Delete"
+                                                disabled={automation.disableDelete}
+                                            ></lightning-menu-item>
+                                        </lightning-button-menu>
+                                    </div>
                                 </div>
                             </div>
                         </div>

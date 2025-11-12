@@ -1,6 +1,7 @@
 import { LightningElement, track, wire, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getPicklistValues } from 'lightning/uiObjectInfoApi';
+import userId from '@salesforce/user/Id';
 
 // User-specific operations
 import getAutomationsForUser from '@salesforce/apex/RI_CommAutoUserActivationController.getAutomationsForUser';
@@ -26,6 +27,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track isLoadingAutomations = false;
     @track loadingAutomationId = null;
     @track isStoppingAll = false;
+    currentUserId = userId;
     
     // Modal state
     @track showAddAutomationModal = false;
@@ -172,6 +174,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const channels = this.extractChannels(automation);
                 const scheduleFrequencyLabel = this.normalizeLabel(automation.Schedule_Frequency__c);
                 const automationTypeLabel = this.normalizeLabel(automation.Type__c || 'Custom');
+                const disableEdit = !this.canEditAutomation(automation);
+                const disableDelete = !this.canDeleteAutomation(automation);
                 return {
                     ...automation,
                     userActivationId: wrapper.userActivationId,
@@ -186,6 +190,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     timelineDate: this.formatDateForTimeline(automation.Next_Execution_Time__c),
                     scheduleFrequencyLabel,
                     automationTypeLabel,
+                    disableEdit,
+                    disableDelete,
                     recordCount: '-',
                     recordCountLoaded: false
                 };
@@ -270,6 +276,39 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
         const label = value.replace(/_/g, ' ').toLowerCase();
         return label.replace(/\b\w/g, char => char.toUpperCase());
+    }
+
+    canEditAutomation(automation) {
+        const isOwner = automation.OwnerId === this.currentUserId;
+        return isOwner && automation.Is_Active__c === false;
+    }
+
+    canDeleteAutomation(automation) {
+        const isOwner = automation.OwnerId === this.currentUserId;
+        return isOwner && automation.Is_Active__c === false;
+    }
+
+    handleAutomationMenuSelect(event) {
+        const action = event.detail.value;
+        const automationId = event.target.dataset.id;
+
+        if (!automationId) {
+            return;
+        }
+
+        switch (action) {
+            case 'edit':
+                this.handleEditAutomation({ currentTarget: { dataset: { id: automationId } } });
+                break;
+            case 'clone':
+                this.handleCloneAutomation({ currentTarget: { dataset: { id: automationId } } });
+                break;
+            case 'delete':
+                this.handleDeleteAutomation({ currentTarget: { dataset: { id: automationId } } });
+                break;
+            default:
+                break;
+        }
     }
 
     formatDateTime(dateTimeString) {
