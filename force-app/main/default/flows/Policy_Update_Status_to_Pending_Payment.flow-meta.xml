@@ -2,92 +2,44 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>60.0</apiVersion>
     <decisions>
-        <name>Is_Policy</name>
-        <label>Is Policy Reinstated?</label>
-        <locationX>50</locationX>
-        <locationY>911</locationY>
+        <name>Is_the_Policy_Reinstated</name>
+        <label>Is the Policy Reinstated?</label>
+        <locationX>182</locationX>
+        <locationY>647</locationY>
         <defaultConnector>
-            <targetReference>Update_Policy_Status_and_Record_Type</targetReference>
+            <targetReference>Update_Policy_Status_to_Pending_and_Record_Type_to_Remarket</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Policy_Reinstated</name>
-            <conditionLogic>or</conditionLogic>
+            <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Policy_change.VRNA__Type__c</leftValueReference>
+                <leftValueReference>Get_Latest_PCH_record.VRNA__Type__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Reinstatement</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Policy_change</leftValueReference>
+                <leftValueReference>Get_Latest_PCH_record</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <connector>
+                <targetReference>Update_the_Status_to_Renewal</targetReference>
+            </connector>
             <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
-        <description>
-            Checks two options:
-1. if the flow is triggered by the Update operation and the policy status is changed during that update.
-2. if the flow is for Before Insert case.
-        </description>
-        <name>Operation_Type</name>
-        <label>Operation Type</label>
-        <locationX>50</locationX>
-        <locationY>395</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Before_Update_Case</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record__Prior</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Status__c</leftValueReference>
-                <operator>IsChanged</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Remarket_record_type</targetReference>
-            </connector>
-            <label>Before Update Case</label>
-        </rules>
-        <rules>
-            <name>Before_Insert_Case</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record__Prior</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Remarket_record_type</targetReference>
-            </connector>
-            <label>Before Insert Case</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description>
-            Check if the Policy is upserted by Veruna Admin and the Issuing carrier of the policy doesn &apos; t have
-            Bypass_Pending_Payment_on_Downloads__c checked.
-        </description>
+        <description>Check if the Policy is upserted by Veruna Admin and the Issuing carrier of the policy doesn &apos; t have
+            Bypass_Pending_Payment_on_Downloads__c checked.</description>
         <name>Upsert_By_Veruna_Admin_and_Issuing_carrier_cannot_Bypass</name>
         <label>Upsert By Veruna Admin and Issuing carrier cannot Bypass</label>
-        <locationX>270</locationX>
-        <locationY>287</locationY>
+        <locationX>380</locationX>
+        <locationY>323</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -142,16 +94,14 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Operation_Type</targetReference>
+                <targetReference>Get_Remarket_Record_Type</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>
-        When a Renewal Policy from Download is inserted or updated then based on the value of Bypass Pending Payment of
+    <description>When a Renewal Policy from Download is inserted or updated then based on the value of Bypass Pending Payment of
         the issuing carrier, status of the same Policy is Determined. If Bypass is checked then go to Renewal otherwise
-        status will be Bound / Pending.
-    </description>
+        status will be Bound / Pending.</description>
     <environments>Default</environments>
     <formulas>
         <description>Finds appropriate record type from written to remarket.</description>
@@ -188,13 +138,13 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <name>Get_Policy_change</name>
-        <label>Get Policy change record</label>
-        <locationX>50</locationX>
-        <locationY>803</locationY>
+        <name>Get_Latest_PCH_record</name>
+        <label>Get Latest PCH record</label>
+        <locationX>182</locationX>
+        <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Is_Policy</targetReference>
+            <targetReference>Is_the_Policy_Reinstated</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -202,6 +152,20 @@
             <operator>EqualTo</operator>
             <value>
                 <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Is_Pushed__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Finished</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -212,13 +176,13 @@
     </recordLookups>
     <recordLookups>
         <description>Gets the Remarket Record type from the Written Record type</description>
-        <name>Get_Remarket_record_type</name>
-        <label>Get Remarket record type</label>
-        <locationX>50</locationX>
-        <locationY>695</locationY>
+        <name>Get_Remarket_Record_Type</name>
+        <label>Get Remarket Record Type</label>
+        <locationX>182</locationX>
+        <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Policy_change</targetReference>
+            <targetReference>Get_Latest_PCH_record</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -247,14 +211,14 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
-        <name>Update_Policy_Status_and_Record_Type</name>
-        <label>Update Policy Status and Record Type</label>
-        <locationX>182</locationX>
-        <locationY>1019</locationY>
+        <name>Update_Policy_Status_to_Pending_and_Record_Type_to_Remarket</name>
+        <label>Update Policy Status to Pending and Record Type to Remarket</label>
+        <locationX>314</locationX>
+        <locationY>755</locationY>
         <inputAssignments>
             <field>RecordTypeId</field>
             <value>
-                <elementReference>Get_Remarket_record_type.Id</elementReference>
+                <elementReference>Get_Remarket_Record_Type.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -265,27 +229,33 @@
         </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>
+    <recordUpdates>
+        <name>Update_the_Status_to_Renewal</name>
+        <label>Update the Status to Renewal</label>
+        <locationX>50</locationX>
+        <locationY>755</locationY>
+        <inputAssignments>
+            <field>VRNA__Status__c</field>
+            <value>
+                <stringValue>Renewal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
     <start>
-        <locationX>144</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Upsert_By_Veruna_Admin_and_Issuing_carrier_cannot_Bypass</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Renewal</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Issuing_Carrier__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </filters>
+        <filterFormula>AND(
+    ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Renewal&quot;),
+    NOT(ISBLANK({!$Record.VRNA__Issuing_Carrier__c})),
+    OR(
+        ISNEW(),
+        ISCHANGED({!$Record.VRNA__Status__c})
+    )
+)</filterFormula>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
