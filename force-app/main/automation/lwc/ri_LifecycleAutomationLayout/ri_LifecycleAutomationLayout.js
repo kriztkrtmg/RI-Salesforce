@@ -6,6 +6,8 @@ import userId from '@salesforce/user/Id';
 // User-specific operations
 import getAutomationsForUser from '@salesforce/apex/RI_CommAutoUserActivationController.getAutomationsForUser';
 import toggleUserAutomation from '@salesforce/apex/RI_CommAutoUserActivationController.toggleUserAutomation';
+import startAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.startAutomation';
+import stopAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.stopAutomation';
 import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
 
 // SMS template operations
@@ -44,6 +46,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track showPreviewModal = false;
     @track selectedAutomation = null;
     @track selectedChannel = null;
+
+    isAdmin = false;
 
     // Wire service for lifecycle stage picklist values
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: LIFECYCLE_STAGE_FIELD })
@@ -167,6 +171,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         try {
             const result = await getAutomationsForUser();
             this.allAutomations = Array.isArray(result) ? result : [];
+            this.isAdmin = this.allAutomations.some(wrapper => wrapper?.isAdmin);
             
             // Add computed properties to each automation
             this.allAutomations = this.allAutomations.map(wrapper => {
@@ -174,13 +179,20 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const channels = this.extractChannels(automation);
                 const scheduleFrequencyLabel = this.normalizeLabel(automation.Schedule_Frequency__c);
                 const automationTypeLabel = this.normalizeLabel(automation.Type__c || 'Custom');
+                const isOwner = automation.OwnerId === this.currentUserId;
+                const isAutomationActive = automation.Is_Active__c;
+                const isUserActivated = wrapper.isUserActivated;
+                const displayActiveState = this.isAdmin ? isAutomationActive : (isOwner ? isAutomationActive : isUserActivated);
                 const disableEdit = !this.canEditAutomation(automation);
                 const disableDelete = !this.canDeleteAutomation(automation);
+                const disableToggle = this.shouldDisableToggle(automation);
+
                 return {
                     ...automation,
                     userActivationId: wrapper.userActivationId,
-                    isUserActivated: wrapper.isUserActivated,
-                    Is_Active__c: wrapper.isUserActivated, // Use user activation status for toggle
+                    isUserActivated,
+                    isAutomationActive,
+                    Is_Active__c: displayActiveState,
                     channels: channels,
                     hasEmail: channels.includes('Email'),
                     hasSMS: channels.includes('SMS'),
@@ -192,6 +204,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     automationTypeLabel,
                     disableEdit,
                     disableDelete,
+                    disableToggle,
                     recordCount: '-',
                     recordCountLoaded: false
                 };
@@ -279,13 +292,28 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
     canEditAutomation(automation) {
+        if (this.isAdmin) {
+            return automation.Is_Active__c === false;
+        }
         const isOwner = automation.OwnerId === this.currentUserId;
         return isOwner && automation.Is_Active__c === false;
     }
 
     canDeleteAutomation(automation) {
+        if (this.isAdmin) {
+            return automation.Is_Active__c === false;
+        }
         const isOwner = automation.OwnerId === this.currentUserId;
         return isOwner && automation.Is_Active__c === false;
+    }
+
+    shouldDisableToggle(automation) {
+        if (this.isAdmin) {
+            return false;
+        }
+        const isOwner = automation.OwnerId === this.currentUserId;
+        const isAutomationActive = automation.Is_Active__c;
+        return !isOwner && !isAutomationActive;
     }
 
     handleAutomationMenuSelect(event) {
@@ -301,7 +329,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 this.handleEditAutomation({ currentTarget: { dataset: { id: automationId } } });
                 break;
             case 'clone':
-                this.handleCloneAutomation({ currentTarget: { dataset: { id: automationId } } });
+                this.handleCloneAutomationQuick(automationId);
                 break;
             case 'delete':
                 this.handleDeleteAutomation({ currentTarget: { dataset: { id: automationId } } });
@@ -309,6 +337,23 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             default:
                 break;
         }
+    }
+
+    handleCloneAutomationQuick(automationId) {
+        if (!automationId) {
+            return;
+        }
+
+        this.isEditing = false;
+        this.editingAutomationId = automationId;
+        this.showAddAutomationModal = true;
+
+        requestAnimationFrame(() => {
+            const modal = this.template.querySelector('c-ri-_-add-automation-modal');
+            if (modal && modal.loadAutomationDataForCloning) {
+                modal.loadAutomationDataForCloning();
+            }
+        });
     }
 
     formatDateTime(dateTimeString) {
@@ -531,14 +576,37 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             // Stop all active automations
             for (const automation of activeAutomations) {
                 try {
-                    await toggleUserAutomation({ 
-                        automationId: automation.Id,
-                        isActive: false 
-                    });
+                    const isOwner = automation.OwnerId === this.currentUserId;
+                    const isAdmin = this.isAdmin;
+                    
+                    // If admin or owner, stop the actual automation job
+                    if (isOwner || isAdmin) {
+                        await stopAutomation({ automationId: automation.Id });
+                        
+                        // Update automation state
+                        automation.isAutomationActive = false;
+                        automation.Is_Active__c = false;
+                        
+                        // Ensure user activation is synced for owner
+                        if (isOwner && automation.isUserActivated) {
+                            await toggleUserAutomation({ 
+                                automationId: automation.Id,
+                                isActive: false 
+                            });
+                        }
+                        
+                        automation.isUserActivated = false;
+                    } else {
+                        // For non-owners, just toggle user activation
+                        await toggleUserAutomation({ 
+                            automationId: automation.Id,
+                            isActive: false 
+                        });
+                        
+                        automation.isUserActivated = false;
+                    }
                     
                     // Update local state
-                    automation.Is_Active__c = false;
-                    automation.isUserActivated = false;
                     this.updateAutomationRecordCount(automation.Id, 0, true);
                     
                     successCount++;
@@ -558,6 +626,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     'warning'
                 );
             }
+
+            // Reload automations to reflect updated state
+            await this.loadAllAutomations();
 
         } catch (error) {
             this.showToast('Error', 'Failed to stop automations: ' + error.message, 'error');
@@ -589,10 +660,20 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     async handleToggleAutomation(event) {
         const automationId = event.currentTarget.dataset.id;
         const newState = event.detail.checked;
+        const toggleElement = event.target;
         
         const automation = this.allAutomations.find(a => a.Id === automationId);
         if (!automation) {
             this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+
+        const isOwner = automation.OwnerId === this.currentUserId;
+        const isAdmin = this.isAdmin;
+        const isAutomationActive = automation.isAutomationActive;
+
+        if (!isAdmin && !isOwner && !isAutomationActive) {
+            event.target.checked = false;
             return;
         }
 
@@ -605,23 +686,65 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         }
 
         this.loadingAutomationId = automationId;
+        if (toggleElement) {
+            toggleElement.disabled = true;
+        }
         
         try {
-            const activationId = await toggleUserAutomation({ 
-                automationId: automationId,
-                isActive: newState 
-            });
-            
-            this.showToast(
-                'Success', 
-                `Automation ${newState ? 'activated' : 'deactivated'} for your records!`, 
-                'success'
-            );
-            
-            // Update local state
-            automation.Is_Active__c = newState;
-            automation.isUserActivated = newState;
-            automation.userActivationId = activationId;
+            if (isOwner || isAdmin) {
+                if (newState) {
+                    await startAutomation({ automationId });
+                } else {
+                    await stopAutomation({ automationId });
+                }
+
+                automation.isAutomationActive = newState;
+                automation.Is_Active__c = newState;
+                automation.disableToggle = this.shouldDisableToggle(automation);
+
+                // Ensure the owner has a user activation record mirroring the automation state
+                if (!isAdmin) {
+                    if (automation.isUserActivated !== newState) {
+                        await toggleUserAutomation({
+                            automationId,
+                            isActive: newState
+                        });
+                    }
+                } else if (!isOwner && newState && automation.isUserActivated !== newState) {
+                    // Ensure admin sees automation as active in personal view
+                    await toggleUserAutomation({
+                        automationId,
+                        isActive: true
+                    });
+                }
+
+                automation.isUserActivated = newState;
+                automation.userActivationId = newState ? automation.userActivationId : null;
+
+                this.showToast(
+                    'Success',
+                    `Automation ${newState ? 'activated' : 'deactivated'} successfully!`,
+                    'success'
+                );
+
+                await this.loadAllAutomations();
+                return;
+            } else {
+                const activationId = await toggleUserAutomation({ 
+                    automationId: automationId,
+                    isActive: newState 
+                });
+                
+                this.showToast(
+                    'Success', 
+                    `Automation ${newState ? 'activated' : 'deactivated'} for your records!`, 
+                    'success'
+                );
+
+                automation.isUserActivated = newState;
+                automation.userActivationId = activationId;
+                automation.Is_Active__c = newState;
+            }
 
             // Load record count if activated
             if (newState) {
@@ -635,6 +758,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             this.showToast('Error', error.body?.message || error.message || 'Failed to toggle automation', 'error');
         } finally {
             this.loadingAutomationId = null;
+            if (!isOwner && toggleElement) {
+                toggleElement.disabled = automation.disableToggle;
+            }
         }
     }
 

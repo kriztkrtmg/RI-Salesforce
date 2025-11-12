@@ -319,6 +319,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 automationName: automationData.automationName ? `${automationData.automationName} (Copy)` : 'New Automation (Copy)',
                 isActive: false, // Start as inactive
                 ownerId: userId, // Reset owner to current user for clones
+                automationType: 'Custom',
                 whereClause: this.removeRecordIdFromWhereClause(automationData.whereClause) // Remove record-specific conditions
             };
             

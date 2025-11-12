@@ -21,6 +21,17 @@ public with sharing class RI_CommAutomationUserFilterHelper {
             return records;
         }
 
+        // If automation is Standard type and created by admin, skip user activation filter
+        // Standard admin automations run for all producers without user activation check
+        Boolean isAdminCreatedStandard =
+            automation.Type__c == 'Standard' &&
+            automation.Owner.Profile.Name == 'System Administrator';
+
+        if (isAdminCreatedStandard) {
+            Logger.info('Skipping user activation filter for Standard admin automation: ' + automation.Name);
+            return records;
+        }
+
         // Extract record IDs
         List<Id> recordIds = new List<Id>();
         for (SObject record : records) {

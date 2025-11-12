@@ -348,7 +348,7 @@
 /* Workflow Content */
 .workflow-content {
     flex: 1;
-    padding: 40px 60px;
+    padding: 30px 40px;
     overflow-y: auto;
 }
 

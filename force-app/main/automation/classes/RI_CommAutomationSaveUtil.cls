@@ -207,9 +207,19 @@ public with sharing class RI_CommAutomationSaveUtil {
             : false;
         existingAutomation.Description__c = automationData.description;
 
-        // Update owner if provided, otherwise keep existing
+        // Update owner if provided and user is admin, otherwise keep existing
+        // Agency Managers/Owners cannot reassign automations
         if (String.isNotBlank(automationData.ownerId)) {
-            existingAutomation.OwnerId = automationData.ownerId;
+            Boolean isAdmin = RI_CommAutomationUserPermissions.isSystemAdministrator();
+            if (isAdmin) {
+                existingAutomation.OwnerId = automationData.ownerId;
+            } else {
+                // Non-admin users cannot change owner
+                Logger.info(
+                    'Non-admin user attempted to change automation owner. Keeping existing owner: ' +
+                    existingAutomation.OwnerId
+                );
+            }
         }
 
         // Update type if provided, otherwise keep existing

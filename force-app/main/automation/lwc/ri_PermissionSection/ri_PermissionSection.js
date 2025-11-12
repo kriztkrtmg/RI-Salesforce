@@ -412,6 +412,27 @@ export default class RiPermissionSection extends LightningElement {
         };
     }
 
+    // Show owner field only for admins, or for agency managers/owners when creating (not editing)
+    get showOwnerField() {
+        // Admin can always see and change owner
+        if (this.isSystemAdministrator) {
+            return true;
+        }
+        // Agency Managers/Owners can see owner when creating, but not when editing
+        // Regular users cannot see owner field
+        return !this.isEditing;
+    }
+
+    // Disable owner field for non-admins when editing
+    get isOwnerFieldDisabled() {
+        // Admin can always change owner
+        if (this.isSystemAdministrator) {
+            return false;
+        }
+        // Non-admins cannot change owner when editing
+        return this.isEditing;
+    }
+
     // Show error toast
     showError(message) {
         this.dispatchEvent(new ShowToastEvent({

@@ -21,8 +21,10 @@ public with sharing class RI_CommAutomationUserActivationHelper {
             // Get user activations for current user
             Map<Id, Communication_Automation_User_Activation__c> userActivationsMap = getUserActivationsMap(userId);
 
+            Boolean isAdmin = RI_CommAutomationUserPermissions.isSystemAdministrator();
+
             // Build response with user activation status
-            return buildAutomationStatusList(globallyActiveAutomations, userActivationsMap);
+            return buildAutomationStatusList(globallyActiveAutomations, userActivationsMap, isAdmin);
         } catch (Exception e) {
             Logger.error('Error getting automations for user: ' + e.getMessage(), e);
             Logger.saveLog();
@@ -76,9 +78,34 @@ public with sharing class RI_CommAutomationUserActivationHelper {
     @SuppressWarnings('PMD.ApexSOQLInjection')
     public static Integer getUserActivationRecordCount(String automationId, String targetObject, String whereClause) {
         try {
+            // Check CRUD permissions
+            if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
+                Logger.error('User does not have access to Communication_Automation__c');
+                return 0;
+            }
+
+            // Query automation to check type
+            Communication_Automation__c automation = [
+                SELECT Id, Type__c, Owner.Profile.Name
+                FROM Communication_Automation__c
+                WHERE Id = :automationId
+                LIMIT 1
+            ];
+
             // First get all records matching the automation's where clause
             String query = buildRecordQuery(targetObject, whereClause);
             List<SObject> allMatchingRecords = Database.query(query);
+
+            // If automation is Standard type and created by admin, skip user activation filter
+            // Standard admin automations run for all producers without user activation check
+            Boolean isAdminCreatedStandard =
+                automation.Type__c == 'Standard' &&
+                automation.Owner.Profile.Name == 'System Administrator';
+
+            if (isAdminCreatedStandard) {
+                Logger.info('Skipping user activation filter for Standard admin automation count: ' + automationId);
+                return allMatchingRecords.size();
+            }
 
             List<Id> recordIds = extractRecordIds(allMatchingRecords);
 
@@ -106,6 +133,9 @@ public with sharing class RI_CommAutomationUserActivationHelper {
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static List<Communication_Automation__c> queryGloballyActiveAutomations() {
         List<Id> visibleOwnerIds = RI_CommAutomationUserPermissions.getVisibleOwnerIds();
+        Boolean isAdmin = RI_CommAutomationUserPermissions.isSystemAdministrator();
+        Boolean isAgencyManager = !isAdmin && RI_CommAutomationUserPermissions.isAgencyManager(UserInfo.getUserId());
+        Id currentUserId = UserInfo.getUserId();
 
         List<Communication_Automation__c> allAutomations = [
             SELECT
@@ -138,11 +168,12 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
-            WHERE Is_Active__c = TRUE AND Schedule_Frequency__c != 'Immediate'
+            WHERE Schedule_Frequency__c != 'Immediate'
             ORDER BY Lifecycle_Stage__c, CreatedDate DESC
         ];
 
-        if (visibleOwnerIds.isEmpty()) {
+        // Admin can see all automations
+        if (isAdmin) {
             return allAutomations;
         }
 
@@ -150,11 +181,28 @@ public with sharing class RI_CommAutomationUserActivationHelper {
         List<Communication_Automation__c> filteredAutomations = new List<Communication_Automation__c>();
 
         for (Communication_Automation__c automation : allAutomations) {
-            if (
-                ownerIdSet.contains(automation.OwnerId) ||
-                (automation.Type__c == 'Custom' &&
-                automation.Owner.Profile.Name == 'System Administrator')
-            ) {
+            Boolean shouldInclude = false;
+
+            // Agency Manager/Owner can see:
+            // - Their own automations
+            // - Automations assigned to them
+            // - Automations created by their agency members
+            if (isAgencyManager) {
+                if (ownerIdSet.contains(automation.OwnerId) || automation.OwnerId == currentUserId) {
+                    shouldInclude = true;
+                }
+            } else {
+                // Regular users can see:
+                // - Their own automations
+                // - All Custom automations created by admins (Standard admin automations are not visible)
+                if (automation.OwnerId == currentUserId) {
+                    shouldInclude = true;
+                } else if (automation.Type__c == 'Custom' && automation.Owner.Profile.Name == 'System Administrator') {
+                    shouldInclude = true;
+                }
+            }
+
+            if (shouldInclude) {
                 filteredAutomations.add(automation);
             }
         }
@@ -194,7 +242,8 @@ public with sharing class RI_CommAutomationUserActivationHelper {
      */
     private static List<RI_CommAutoUserActivationController.AutomationWithUserStatus> buildAutomationStatusList(
         List<Communication_Automation__c> automations,
-        Map<Id, Communication_Automation_User_Activation__c> userActivationsMap
+        Map<Id, Communication_Automation_User_Activation__c> userActivationsMap,
+        Boolean isAdmin
     ) {
         List<RI_CommAutoUserActivationController.AutomationWithUserStatus> result = new List<RI_CommAutoUserActivationController.AutomationWithUserStatus>();
 
@@ -203,6 +252,7 @@ public with sharing class RI_CommAutomationUserActivationHelper {
             wrapper.automation = automation;
             wrapper.userActivationId = null;
             wrapper.isUserActivated = false;
+            wrapper.isAdmin = isAdmin;
 
             if (userActivationsMap.containsKey(automation.Id)) {
                 Communication_Automation_User_Activation__c userActivation = userActivationsMap.get(automation.Id);

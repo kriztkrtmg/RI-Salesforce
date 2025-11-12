@@ -87,12 +87,21 @@ public with sharing class RI_CommAutomationUserPermissions {
                 return new List<Id>(); // Empty list means "no filter" - show all
             }
 
-            // Step 2: Agency Managers can see automations from all their agency members
+            // Step 2: Agency Managers/Owners can see:
+            // - Their own automations
+            // - Automations assigned to them
+            // - Automations created by their agency members
             if (isAgencyManager(currentUserId)) {
-                return new List<Id>(getAgencyMemberUserIds(currentUserId));
+                Set<Id> visibleUserIds = getAgencyMemberUserIds(currentUserId);
+                // Also include automations assigned to the manager
+                visibleUserIds.add(currentUserId);
+                return new List<Id>(visibleUserIds);
             }
 
-            // Step 3: Regular users can only see their own automations
+            // Step 3: Regular users can see:
+            // - All Custom automations created by admins
+            // - Their own automations
+            // Note: Standard admin automations are handled separately in query
             ownerIds.add(currentUserId);
         } catch (Exception e) {
             Logger.error('Error getting visible owner IDs: ' + e.getMessage(), e);
@@ -197,7 +206,7 @@ public with sharing class RI_CommAutomationUserPermissions {
      * @param userId The user ID to check
      * @return Boolean True if user is an Agency Manager
      */
-    private static Boolean isAgencyManager(Id userId) {
+    public static Boolean isAgencyManager(Id userId) {
         try {
             // Check if Agency_Member__c object is accessible
             if (!Schema.sObjectType.Agency_Member__c.isAccessible()) {

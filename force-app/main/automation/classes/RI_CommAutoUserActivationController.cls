@@ -52,5 +52,7 @@ public with sharing class RI_CommAutoUserActivationController {
         public String userActivationId;
         @AuraEnabled
         public Boolean isUserActivated;
+        @AuraEnabled
+        public Boolean isAdmin;
     }
 }

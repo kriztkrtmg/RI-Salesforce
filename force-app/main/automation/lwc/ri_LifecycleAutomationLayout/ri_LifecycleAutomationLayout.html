@@ -378,7 +378,7 @@
                                         checked={automation.Is_Active__c}
                                         data-id={automation.Id}
                                         onchange={handleToggleAutomation}
-                                        disabled={loadingAutomationId}
+                                        disabled={automation.disableToggle}
                                     ></c-ri-_-custom-toggle>
                                     <div class="automation-menu-wrapper">
                                         <lightning-button-menu

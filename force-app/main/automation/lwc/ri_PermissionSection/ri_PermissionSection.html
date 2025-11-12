@@ -70,7 +70,7 @@
                     </template>
                 </div>
                 <div class="selection-column">
-                    <template if:true={canSelectProducers}>
+                    <template if:true={showOwnerField}>
                         <lightning-record-picker
                             label="Owner"
                             object-api-name="User"
@@ -79,6 +79,7 @@
                             placeholder="Search Users..."
                             filters={userFilterCriteria}
                             required
+                            disabled={isOwnerFieldDisabled}
                         ></lightning-record-picker>
                         <div
                             class="slds-form-element slds-m-top_small selection-block {memberContainerClass}"
