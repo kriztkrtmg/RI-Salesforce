@@ -1,7 +1,7 @@
 /**
  * @description       : Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
- * @last modified on  : 10-26-2025
+ * @last modified on  : 11-12-2025
  **/
 public without sharing class RI_DocusealWebhookTriggerHandler {
     /**
@@ -189,13 +189,10 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
      * @description Updates a list of submissions.
      * @param submissions List of ESign Submissions to update.
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void updateSubmissions(List<ESign_Submission__c> submissions) {
         if (submissions.isEmpty()) {
             return;
-        }
-        if (!Schema.sObjectType.ESign_Submission__c.isUpdateable()) {
-            Logger.debug('Insufficient permissions to update ESign_Submission__c records');
-            Logger.saveLog();
         }
         try {
             update submissions;

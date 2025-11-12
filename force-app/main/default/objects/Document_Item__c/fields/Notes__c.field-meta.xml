@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Notes__c</fullName>
     <label>Notes</label>
-    <length>1200</length>
+    <length>5000</length>
     <type>LongTextArea</type>
     <visibleLines>3</visibleLines>
 </CustomField>

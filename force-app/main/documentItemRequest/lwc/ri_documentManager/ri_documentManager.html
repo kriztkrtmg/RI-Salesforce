@@ -2,7 +2,7 @@
   @description       : Document Manager Component for Policy, Account, and Submission objects
   @author            : Arijeet
   @group             : Document Manager
-  @last modified on  : 11-11-2025
+  @last modified on  : 11-12-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -29,14 +29,26 @@
 
             <!-- Search Filter -->
             <template if:true={allDocumentTypes.length}>
-                <div class="slds-m-bottom_medium">
-                    <lightning-input
-                        type="search"
-                        placeholder="Search by document name, type, or status..."
-                        value={searchTerm}
-                        onchange={handleSearchChange}
-                        variant="label-hidden">
-                    </lightning-input>
+                <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_medium">
+                    <div class="slds-col slds-grow slds-grow slds-m-top_xxx-small">
+                        <lightning-input
+                            type="search"
+                            placeholder="Search by document name, type, or status..."
+                            value={searchTerm}
+                            onchange={handleSearchChange}
+                            variant="label-hidden">
+                        </lightning-input>
+                    </div>
+                    <div class="slds-col slds-no-flex slds-m-left_small">
+                        <lightning-button-icon
+                            icon-name="utility:refresh"
+                            variant="border-filled"
+                            size="large"
+                            alternative-text="Refresh documents"
+                            title="Refresh documents"
+                            onclick={handleRefreshClick}>
+                        </lightning-button-icon>
+                    </div>
                 </div>
             </template>
 
@@ -103,12 +115,22 @@
                                             <div class="document-actions">
                                                 <template if:true={doc.isUploaded}>
                                                     <div class="completed-actions">
-                                                        <span
-                                                            class="slds-badge clickable-pill preview-pill"
-                                                            data-id={doc._tempId}
-                                                            onclick={handlePreviewDocument}>
-                                                            Preview
-                                                        </span>
+                                                        <template if:true={doc.canPreview}>
+                                                            <span
+                                                                class="slds-badge clickable-pill preview-pill"
+                                                                data-id={doc._tempId}
+                                                                onclick={handlePreviewDocument}>
+                                                                Preview
+                                                            </span>
+                                                        </template>
+                                                        <template if:false={doc.canPreview}>
+                                                            <span
+                                                                class="slds-badge clickable-pill download-pill"
+                                                                data-id={doc._tempId}
+                                                                onclick={handleDownloadDocument}>
+                                                                Download
+                                                            </span>
+                                                        </template>
                                                         <span
                                                             class="slds-badge clickable-pill delete-pill"
                                                             data-id={doc._tempId}

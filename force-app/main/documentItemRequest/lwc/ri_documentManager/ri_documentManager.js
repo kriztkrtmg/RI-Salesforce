@@ -2,6 +2,8 @@ import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { refreshApex } from '@salesforce/apex';
 import { getRecord } from 'lightning/uiRecordApi';
+import Id from '@salesforce/user/Id';
+import userNameFIELD from '@salesforce/schema/User.Name';
 
 // Document Mapper Controller
 import getDocumentMapperForCustomer from '@salesforce/apex/RI_DocumentMapperController.getDocumentMapperForCustomer';
@@ -52,6 +54,15 @@ export default class Ri_documentManager extends LightningElement {
 
     falseValue = false;
     fileAccept = '.pdf,.doc,.docx,.jpg,.jpeg,.png';
+
+    @wire(getRecord, { recordId: Id, fields: [userNameFIELD]})
+    currentUserInfo({error, data}) {
+        if (data) {
+            this.currentUserName = data.fields.Name.value;
+        } else if (error) {
+            this.error = error ;
+        }
+    }
 
     // For Policy objects, fetch the record to get Department and Policy Type
     @wire(getRecord, {
@@ -232,6 +243,7 @@ export default class Ri_documentManager extends LightningElement {
                     vdocsDocId: item?.VDocs_Document_ID__c,
                     isRequired: item?.Is_Required__c || false,
                     isInternal: item?.Is_Internal__c || !mapper.isCustomerFacing,
+                    canPreview: this.canPreviewDocument(item?.Uploaded_File_Name__c),
                     eSignSubmissionId: item?.ESign_Submission_ID__c,
                     notes: item?.Notes__c,
                     hasNotes: item?.Notes__c && item.Notes__c.trim().length > 0,
@@ -293,6 +305,7 @@ export default class Ri_documentManager extends LightningElement {
                     formattedDate: this.formatDateForDisplay(lastUpdated),
                     uploadedFileName: item.Uploaded_File_Name__c,
                     vdocsDocId: item.VDocs_Document_ID__c,
+                    canPreview: this.canPreviewDocument(item.Uploaded_File_Name__c),
                     isInternal: item.Is_Internal__c,
                     eSignSubmissionId: item.ESign_Submission_ID__c,
                     notes: item.Notes__c,
@@ -353,6 +366,17 @@ export default class Ri_documentManager extends LightningElement {
 
     handleSearchChange(event) {
         this.searchTerm = event.target.value;
+    }
+
+    async handleRefreshClick() {
+        this.isLoading = true;
+        try {
+            await refreshApex(this.wiredDocumentItemsResult);
+        } catch (error) {
+            this.showToast('Error', error?.body?.message || 'Failed to refresh documents', 'error');
+        } finally {
+            this.isLoading = false;
+        }
     }
 
     get completedDocumentsCount() {
@@ -563,7 +587,7 @@ export default class Ri_documentManager extends LightningElement {
                 itemId: itemId,
                 vdocsDocId: uploadResult.docId,
                 fileName: file.name,
-                reason: 'Document uploaded by user'
+                reason: 'Document uploaded by ' + this.currentUserName
             });
 
             // 4. Refresh document items
@@ -668,6 +692,18 @@ export default class Ri_documentManager extends LightningElement {
         }
     }
 
+    handleDownloadDocument(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (!documentData || !documentData.vdocsDocId) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        this.downloadDocument(documentData);
+    }
+
     async downloadVdocs(docId) {
         const url = await getSynergyVDocsBaseUrl();
         const downloadUrl = `${url}/download?docId=${docId}`;
@@ -684,6 +720,46 @@ export default class Ri_documentManager extends LightningElement {
         }
 
         return await response.blob();
+    }
+
+    async downloadDocument(documentData) {
+        if (!documentData?.vdocsDocId) {
+            this.showToast('Error', 'Document not available for download', 'error');
+            return;
+        }
+
+        this.isLoading = true;
+        const fileName = documentData.uploadedFileName || documentData.name || 'Document';
+
+        try {
+            const blob = await this.downloadVdocs(documentData.vdocsDocId);
+            const blobUrl = URL.createObjectURL(blob);
+            this.triggerDownload(blobUrl, fileName);
+        } catch (error) {
+            console.error('Download error:', error);
+            this.showToast('Error', `Document download failed: ${error.message}`, 'error');
+        } finally {
+            setTimeout(() => {
+                this.isLoading = false;
+            }, 2000);
+        }
+    }
+
+    triggerDownload(url, fileName) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    canPreviewDocument(fileName) {
+        if (!fileName) {
+            return false;
+        }
+        const extension = fileName.split('.').pop().toLowerCase();
+        return ENABLE_PREVIEW_LIST.includes(extension);
     }
 
     getFileType(fileName) {
@@ -1002,7 +1078,7 @@ export default class Ri_documentManager extends LightningElement {
                     itemId: createdItems[0].Id,
                     vdocsDocId: documentId,
                     fileName: fileName,
-                    reason: notes || 'Document uploaded by user'
+                    reason: notes || 'Document uploaded by ' + this.currentUserName
                 });
             }
 

@@ -218,6 +218,12 @@ private class RI_DocumentItemController_TEST {
                 'Agent - Manual'
             );
 
+            Document_Item__c seedItem = items[0];
+            seedItem.VDocs_Document_ID__c = 'VD-12345';
+            update seedItem;
+            Document_Item__c verifySeed = [SELECT VDocs_Document_ID__c FROM Document_Item__c WHERE Id = :items[0].Id];
+            System.assertEquals('VD-12345', verifySeed.VDocs_Document_ID__c, 'Seed VDocs ID should be set');
+
             Test.startTest();
             Document_Item__c updatedItem = RI_DocumentItemController.markAsUploaded(
                 items[0].Id,
@@ -516,6 +522,9 @@ private class RI_DocumentItemController_TEST {
             List<Document_Item__c> items3 = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id, 'Policy', requests, 'Agent - Manual'
             );
+            Document_Item__c seededUpload = items3[0];
+            seededUpload.VDocs_Document_ID__c = 'VD-CANCEL-001';
+            update seededUpload;
             RI_DocumentItemController.markAsUploaded(items3[0].Id, 'VD-CANCEL-001', 'test.pdf');
 
             // Cancel all three items
@@ -762,6 +771,9 @@ private class RI_DocumentItemController_TEST {
             System.assertNotEquals(null, requestedItem.Requested_By__c, 'Requested by should be set');
 
             // Then upload the file
+            Document_Item__c uploadSeed = [SELECT Id FROM Document_Item__c WHERE Id = :items[0].Id];
+            uploadSeed.VDocs_Document_ID__c = 'VD-UPLOAD-789';
+            update uploadSeed;
             Document_Item__c uploadedItem = RI_DocumentItemController.markAsUploaded(
                 items[0].Id,
                 'VD-UPLOAD-789',
@@ -830,6 +842,9 @@ private class RI_DocumentItemController_TEST {
                 requests,
                 'Agent - Manual'
             );
+            Document_Item__c seeded = items[0];
+            seeded.VDocs_Document_ID__c = 'VD-DELETE-001';
+            update seeded;
             RI_DocumentItemController.markAsUploadedWithNote(items[0].Id, 'VD-DELETE-001', 'test.pdf', 'Uploading file for testing deletion');
             RI_DocumentItemController.updateDocumentStatusWithReason(items[0].Id, 'Deleted', null, null, null, 'Agent deleted because information incomplete');
             List<Document_Item__c> deletedItems = [SELECT Id, Status__c, Cancelled_Date__c, Cancelled_By__c, Notes__c FROM Document_Item__c WHERE Id = :items[0].Id];
@@ -840,6 +855,51 @@ private class RI_DocumentItemController_TEST {
             System.assert(deletedItems[0].Notes__c.contains('information incomplete'), 'Notes should include provided deletion reason');
 
             Test.stopTest();
+        }
+    }
+
+    /**
+     * @description Test updating status using only e-sign submission id
+     */
+    @isTest
+    static void testUpdateStatusWithESignSubmissionId() {
+        User testUser = getTestUser();
+        VRNA__Policy__c testPolicy = getTestPolicy();
+        Document_Mapper__c mapper = getTestMapper();
+
+        System.runAs(testUser) {
+            List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
+                testPolicy.Id,
+                'Policy',
+                requests,
+                'Agent - Manual'
+            );
+            // Seed submission id via controller method
+            RI_DocumentItemController.markAsESignRequested(items[0].Id, 'ESIGN-TEST-001');
+
+            Test.startTest();
+            RI_DocumentItemController.updateDocumentStatusWithReason(
+                null,
+                'Cancelled',
+                null,
+                null,
+                'ESIGN-TEST-001',
+                'Customer cancelled e-sign request'
+            );
+            Test.stopTest();
+
+            Document_Item__c updatedItem = [
+                SELECT Status__c, Cancelled_Date__c, Cancelled_By__c, Notes__c, ESign_Submission_ID__c
+                FROM Document_Item__c
+                WHERE Id = :items[0].Id
+            ];
+
+            System.assertEquals('Cancelled', updatedItem.Status__c, 'Status should update using submission id');
+            System.assertNotEquals(null, updatedItem.Cancelled_Date__c, 'Cancelled date should be stamped');
+            System.assertEquals(UserInfo.getUserId(), updatedItem.Cancelled_By__c, 'Cancelled by should reflect current user');
+            System.assert(updatedItem.Notes__c.contains('Customer cancelled e-sign request'), 'Reason should be appended to notes');
+            System.assertEquals('ESIGN-TEST-001', updatedItem.ESign_Submission_ID__c, 'Submission id should remain on the record');
         }
     }
 }

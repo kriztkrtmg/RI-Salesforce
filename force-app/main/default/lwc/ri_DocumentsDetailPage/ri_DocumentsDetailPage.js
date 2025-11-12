@@ -10,6 +10,9 @@ import updateDocumentStatusWithReason from "@salesforce/apex/RI_DocumentItemCont
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { refreshApex } from "@salesforce/apex";
 import LightningConfirm from 'lightning/confirm';
+import Id from '@salesforce/user/Id';
+import userNameFIELD from '@salesforce/schema/User.Name';
+import { getRecord } from 'lightning/uiRecordApi';
 
 
 const ENABLE_PREVIEW_LIST = ['jpeg','jpg','pdf'];
@@ -61,6 +64,15 @@ export default class DocumentList extends LightningElement {
 			}
 		}
 	];
+
+	@wire(getRecord, { recordId: Id, fields: [userNameFIELD]})
+	currentUserInfo({error, data}) {
+		if (data) {
+			this.currentUserName = data.fields.Name.value;
+		} else if (error) {
+			this.error = error ;
+		}
+	}
 
 	@wire(getDocumentTypeOptions)
 	wiredDocumentTypeOptions(result) {
@@ -159,6 +171,7 @@ export default class DocumentList extends LightningElement {
 
 	handleDelete(row) {
 		this.isLoading = true;
+
 		deleteDocument({ docId: row.docId })
 			.then(() => {
 				// Sync deletion with Document_Item__c if it exists (using vdocsDocId)
@@ -168,11 +181,11 @@ export default class DocumentList extends LightningElement {
 					vdocsDocId: row.docId,
 					fileName: null,
 					eSignSubmissionId: null,
-					reason: 'Document deleted by user'
+					reason: 'Document deleted by ' + this.currentUserName
 				})
 				.catch((error) => {
 					// Log but don't fail - document item may not exist (legacy upload)
-					console.log('@@Document Item sync note: ' + error);
+					console.log('@@Document Item sync note: ' + JSON.stringify(error.message || error.body));
 				});
 			})
 			.then(() => {

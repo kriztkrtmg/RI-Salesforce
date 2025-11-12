@@ -6,7 +6,7 @@
  * @last modified on 10-26-2025
  */
 @SuppressWarnings('PMD.CyclomaticComplexity,PMD.CognitiveComplexity')
-public with sharing class RI_DocumentItemService {
+public without sharing class RI_DocumentItemService {
 
     /**
      * @description Wrapper class for document item creation request
@@ -317,17 +317,41 @@ public with sharing class RI_DocumentItemService {
         String reasonNote
     ) {
         try {
-            Logger.debug('Updating document status to: ' + status);
 
-            Document_Item__c item = [
-                SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
-                       Parent_Field_API_Name__c, Notes__c, VDocs_Document_ID__c,
-                       Uploaded_File_Name__c
-                FROM Document_Item__c
-                WHERE Id = :itemId
-                LIMIT 1
-            ];
-
+            Document_Item__c item;
+            if(itemId != null && String.isNotBlank(itemId)) {
+                item = [
+                    SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
+                        Parent_Field_API_Name__c, Notes__c, VDocs_Document_ID__c,
+                        Uploaded_File_Name__c, Cancelled_Date__c, Cancelled_By__c
+                    FROM Document_Item__c
+                    WHERE Id = :itemId
+                    LIMIT 1
+                ];
+                Logger.debug('@@Document item found by ID: ' + item.Id);
+            }
+            else if (vdocsDocId != null && String.isNotBlank(vdocsDocId)) {
+                item = [
+                    SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
+                           Parent_Field_API_Name__c, Notes__c, VDocs_Document_ID__c,
+                           Uploaded_File_Name__c, Cancelled_Date__c, Cancelled_By__c
+                    FROM Document_Item__c
+                    WHERE VDocs_Document_ID__c = :vdocsDocId
+                    LIMIT 1
+                ];
+                Logger.debug('@@Document item found by VDocs document ID: ' + item.Id);
+            }
+            else if (eSignSubmissionId != null && String.isNotBlank(eSignSubmissionId)) {
+                item = [
+                    SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
+                           Parent_Field_API_Name__c, Notes__c, ESign_Submission_ID__c,
+                           Cancelled_Date__c, Cancelled_By__c
+                    FROM Document_Item__c
+                    WHERE ESign_Submission_ID__c = :eSignSubmissionId
+                    LIMIT 1
+                ];
+                Logger.debug('@@Document item found by E-Sign submission ID: ' + item.Id);
+            }
             item.Status__c = status;
 
             // Set appropriate fields based on status
@@ -354,22 +378,8 @@ public with sharing class RI_DocumentItemService {
             }
 
             if (!String.isBlank(reasonNote)) {
-                String actionLabel;
-                switch on status {
-                    when 'Deleted' {
-                        actionLabel = 'Deletion Reason';
-                    }
-                    when 'Cancelled' {
-                        actionLabel = 'Cancellation Reason';
-                    }
-                    when else {
-                        actionLabel = 'Status Update';
-                    }
-                }
-
-                String timestamp = DateTime.now().format('MMM,dd yyyy HH:mm:ss');
-                String entry = '\n\n[' + timestamp + ' - ' + actionLabel + ': ' + reasonNote.trim() + ']';
-                item.Notes__c = String.isBlank(item.Notes__c) ? entry.trim() : item.Notes__c + entry;
+                item.Notes__c = appendReasonNote(item.Notes__c, status, reasonNote);
+                Logger.debug('@@Updated document item notes: ' + item.Notes__c);
             }
 
             update item;
@@ -377,17 +387,17 @@ public with sharing class RI_DocumentItemService {
             // Update parent record field for completion statuses
             if (status == 'Uploaded' || status == 'E-Sign Completed') {
                 updateParentRecordField(item);
+
             }
 
             return item;
-
         } catch (Exception e) {
-            Logger.error('Error updating document status: ' + e.getMessage());
+            Logger.error('@@Error updating document status: ' + e.getMessage());
+            Logger.error('@@Stack trace: ' + e.getStackTraceString());
             throw new AuraHandledException('Failed to update document status: ' + e.getMessage());
         } finally {
             Logger.saveLog();
-        }
-    }
+        }    }
 
     /**
      * @description Get document items for a parent record
@@ -468,6 +478,44 @@ public with sharing class RI_DocumentItemService {
             Logger.saveLog();
         }
 
+    }
+
+    private static String appendReasonNote(String existingNotes, String status, String reasonNote) {
+        if (String.isBlank(reasonNote)) {
+            return existingNotes;
+        }
+
+        try{
+            String actionLabel;
+            switch on status {
+                when 'Deleted' {
+                    actionLabel = 'Deletion Reason';
+                }
+                when 'Cancelled' {
+                    actionLabel = 'Cancellation Reason';
+                }
+                when else {
+                    actionLabel = 'Status Update';
+                }
+            }
+
+            String trimmedReason = reasonNote.trim();
+            String currentNotes = existingNotes == null ? '' : existingNotes;
+
+            if (!String.isBlank(currentNotes) && currentNotes.trim() == trimmedReason) {
+                currentNotes = '';
+            }
+
+            String timestamp = DateTime.now().format('MMM,dd yyyy HH:mm:ss');
+            String entry = '\n\n[' + timestamp + ' - ' + actionLabel + ': ' + trimmedReason + ']';
+
+            return String.isBlank(currentNotes) ? entry.trim() : currentNotes + entry;
+        }
+        catch (Exception e) {
+            Logger.error('@@Error appending reason note: ' + e.getMessage());
+            Logger.error('@@Stack trace: ' + e.getStackTraceString());
+            return existingNotes;
+        }
     }
 }
 

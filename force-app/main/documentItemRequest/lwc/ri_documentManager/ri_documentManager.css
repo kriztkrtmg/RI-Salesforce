@@ -305,6 +305,21 @@
   border-color: #514f4d !important;
 }
 
+.slds-badge.download-pill,
+.slds-badge.download-pill:link,
+.slds-badge.download-pill:visited {
+  background-color: #1589ee !important;
+  color: white !important;
+  border-color: #1589ee !important;
+}
+
+.slds-badge.download-pill:hover,
+.slds-badge.download-pill:focus {
+  background-color: #0b6fb3 !important;
+  color: white !important;
+  border-color: #0b6fb3 !important;
+}
+
 /* Completed actions on one line */
 .completed-actions {
   display: flex;

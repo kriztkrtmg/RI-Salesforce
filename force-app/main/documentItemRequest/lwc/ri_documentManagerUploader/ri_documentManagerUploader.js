@@ -104,10 +104,6 @@ export default class RiDocumentManagerUploader extends LightningElement {
             }));
             this.selectedFiles = [...this.selectedFiles, ...newFiles];
 
-            // Clear the document type and notes fields after adding files
-            this.documentType = '';
-            this.fileNotes = '';
-
             // Clear the file input
             event.target.value = '';
 
