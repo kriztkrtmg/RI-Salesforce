@@ -491,16 +491,60 @@
     white-space: nowrap;
 }
 
+/* Combined Channel Pill */
+.channel-pill-combined {
+    display: inline-flex;
+    align-items: center;
+    background-color: #f8f9fb;
+    border: 1px solid #d8dce6;
+    border-radius: 14px;
+    padding: 0;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.channel-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    transition: all 0.2s ease;
+}
+
+.channel-separator {
+    color: #d8dce6;
+    font-size: 14px;
+    font-weight: 300;
+    padding: 0 2px;
+    user-select: none;
+}
+
 .channel-icon {
     color: #6b7280;
+    transition: color 0.2s ease;
 }
 
 .channel-text {
     font-size: 12px;
     font-weight: 600;
     color: #6b7280;
+    transition: color 0.2s ease;
 }
 
+.channel-item.clickable-channel {
+    cursor: pointer;
+}
+
+.channel-item.clickable-channel:hover {
+    background-color: #e0e7ff;
+}
+
+.channel-item.clickable-channel:hover .channel-icon,
+.channel-item.clickable-channel:hover .channel-text {
+    color: #3b82f6;
+}
+
+/* Legacy support for individual channel tags */
 .channel-tag.clickable-channel {
     cursor: pointer;
     transition: all 0.2s ease;

@@ -253,53 +253,66 @@
                                     </template>
                                 </div>
 
-                                <!-- Channels -->
+                                <!-- Channels - Combined Pill -->
                                 <div class="card-channels">
-                                    <template if:true={automation.hasEmail}>
-                                        <div
-                                            class="channel-tag clickable-channel"
-                                            data-id={automation.Id}
-                                            data-channel="email"
-                                            onclick={handleChannelClick}
-                                        >
-                                            <lightning-icon
-                                                icon-name="utility:email"
-                                                size="xx-small"
-                                                class="channel-icon"
-                                            ></lightning-icon>
-                                            <span class="channel-text">Email</span>
-                                        </div>
-                                    </template>
-                                    <template if:true={automation.hasSMS}>
-                                        <div
-                                            class="channel-tag clickable-channel"
-                                            data-id={automation.Id}
-                                            data-channel="sms"
-                                            onclick={handleChannelClick}
-                                        >
-                                            <lightning-icon
-                                                icon-name="utility:sms"
-                                                size="xx-small"
-                                                class="channel-icon"
-                                            ></lightning-icon>
-                                            <span class="channel-text">SMS</span>
-                                        </div>
-                                    </template>
-                                    <template if:true={automation.hasTask}>
-                                        <div
-                                            class="channel-tag clickable-channel"
-                                            data-id={automation.Id}
-                                            data-channel="task"
-                                            onclick={handleChannelClick}
-                                        >
-                                            <lightning-icon
-                                                icon-name="utility:task"
-                                                size="xx-small"
-                                                class="channel-icon"
-                                            ></lightning-icon>
-                                            <span class="channel-text">Task</span>
-                                        </div>
-                                    </template>
+                                    <div class="channel-pill-combined">
+                                        <template if:true={automation.hasEmail}>
+                                            <div
+                                                class="channel-item clickable-channel"
+                                                data-id={automation.Id}
+                                                data-channel="email"
+                                                onclick={handleChannelClick}
+                                            >
+                                                <lightning-icon
+                                                    icon-name="utility:email"
+                                                    size="xx-small"
+                                                    class="channel-icon"
+                                                ></lightning-icon>
+                                                <span class="channel-text">Email</span>
+                                            </div>
+                                            <template if:true={automation.hasSMS}>
+                                                <span class="channel-separator">|</span>
+                                            </template>
+                                            <template if:false={automation.hasSMS}>
+                                                <template if:true={automation.hasTask}>
+                                                    <span class="channel-separator">|</span>
+                                                </template>
+                                            </template>
+                                        </template>
+                                        <template if:true={automation.hasSMS}>
+                                            <div
+                                                class="channel-item clickable-channel"
+                                                data-id={automation.Id}
+                                                data-channel="sms"
+                                                onclick={handleChannelClick}
+                                            >
+                                                <lightning-icon
+                                                    icon-name="utility:sms"
+                                                    size="xx-small"
+                                                    class="channel-icon"
+                                                ></lightning-icon>
+                                                <span class="channel-text">SMS</span>
+                                            </div>
+                                            <template if:true={automation.hasTask}>
+                                                <span class="channel-separator">|</span>
+                                            </template>
+                                        </template>
+                                        <template if:true={automation.hasTask}>
+                                            <div
+                                                class="channel-item clickable-channel"
+                                                data-id={automation.Id}
+                                                data-channel="task"
+                                                onclick={handleChannelClick}
+                                            >
+                                                <lightning-icon
+                                                    icon-name="utility:task"
+                                                    size="xx-small"
+                                                    class="channel-icon"
+                                                ></lightning-icon>
+                                                <span class="channel-text">Task</span>
+                                            </div>
+                                        </template>
+                                    </div>
                                 </div>
 
                                 <!-- Pills Container -->
