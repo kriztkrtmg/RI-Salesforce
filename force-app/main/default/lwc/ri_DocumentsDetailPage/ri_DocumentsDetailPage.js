@@ -19,6 +19,7 @@ const ENABLE_PREVIEW_LIST = ['jpeg','jpg','pdf'];
 
 export default class DocumentList extends LightningElement {
 	@api recordId;
+	@track currentUserName;
 	@track documents = [];
 	@track error;
 	@track documentType = null;

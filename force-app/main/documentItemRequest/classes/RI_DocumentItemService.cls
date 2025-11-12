@@ -352,6 +352,10 @@ public without sharing class RI_DocumentItemService {
                 ];
                 Logger.debug('@@Document item found by E-Sign submission ID: ' + item.Id);
             }
+            else{
+                Logger.error('@@No document item found');
+                return null;
+            }
             item.Status__c = status;
 
             // Set appropriate fields based on status

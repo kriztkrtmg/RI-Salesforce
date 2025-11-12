@@ -473,17 +473,6 @@
         <field>Account.Certifications__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.Citizenship__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.City__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>true</editable>
         <field>Account.Claims_Link__c</field>
         <readable>true</readable>
@@ -2281,11 +2270,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Country__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.Demotech_Rating__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

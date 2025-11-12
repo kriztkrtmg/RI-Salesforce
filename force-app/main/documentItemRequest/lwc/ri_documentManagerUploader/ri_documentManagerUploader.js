@@ -2,7 +2,7 @@
  * @description       : Simplified document uploader for Document Manager - upload ad-hoc documents with type and notes
  * @author            : Arijeet
  * @group             : Document Management
- * @last modified on  : 11-11-2025
+ * @last modified on  : 11-12-2025
  * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track } from 'lwc';
@@ -97,7 +97,7 @@ export default class RiDocumentManagerUploader extends LightningElement {
             const newFiles = Array.from(files).map(file => ({
                 name: file.name,
                 file: file,
-                extension: file.name.split('.').pop(),
+                extension: file.name.includes('.') ? file.name.split('.').pop() : '',
                 documentType: this.documentType,
                 documentTypeLabel: this.getDocumentTypeLabel(this.documentType),
                 notes: noteText

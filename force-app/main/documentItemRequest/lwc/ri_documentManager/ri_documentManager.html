@@ -30,7 +30,7 @@
             <!-- Search Filter -->
             <template if:true={allDocumentTypes.length}>
                 <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_medium">
-                    <div class="slds-col slds-grow slds-grow slds-m-top_xxx-small">
+                    <div class="slds-col slds-grow slds-m-top_xxx-small">
                         <lightning-input
                             type="search"
                             placeholder="Search by document name, type, or status..."
@@ -55,7 +55,7 @@
             <!-- All Documents in Single Table -->
             <template if:true={filteredDocumentTypes.length}>
                 <div class="document-section">
-                    <div class="document-table-container scrollable-table">
+                    <div class="document-table-container">
                         <table class="document-table">
                             <thead>
                                 <tr>
@@ -117,24 +117,33 @@
                                                     <div class="completed-actions">
                                                         <template if:true={doc.canPreview}>
                                                             <span
+                                                                role="button"
                                                                 class="slds-badge clickable-pill preview-pill"
                                                                 data-id={doc._tempId}
-                                                                onclick={handlePreviewDocument}>
+                                                                aria-label="Preview {doc.name}"
+                                                                onclick={handlePreviewDocument}
+                                                                tabindex="0">
                                                                 Preview
                                                             </span>
                                                         </template>
                                                         <template if:false={doc.canPreview}>
                                                             <span
+                                                                role="button"
                                                                 class="slds-badge clickable-pill download-pill"
                                                                 data-id={doc._tempId}
-                                                                onclick={handleDownloadDocument}>
+                                                                aria-label="Download {doc.name}"
+                                                                onclick={handleDownloadDocument}
+                                                                tabindex="0">
                                                                 Download
                                                             </span>
                                                         </template>
                                                         <span
+                                                            role="button"
                                                             class="slds-badge clickable-pill delete-pill"
                                                             data-id={doc._tempId}
-                                                            onclick={handleDeleteDocument}>
+                                                            aria-label="Delete {doc.name}"
+                                                            onclick={handleDeleteDocument}
+                                                            tabindex="0">
                                                             Delete
                                                         </span>
                                                     </div>
@@ -142,23 +151,32 @@
 
                                                 <template if:true={doc.isRequested}>
                                                     <span
+                                                        role="button"
                                                         class="slds-badge clickable-pill reminder-pill"
                                                         data-id={doc._tempId}
-                                                        onclick={handleSendReminder}>
+                                                        aria-label="Send Reminder for {doc.name}"
+                                                        onclick={handleSendReminder}
+                                                        tabindex="0">
                                                         Send Reminder
                                                     </span>
                                                     <span
+                                                        role="button"
                                                         class="slds-badge clickable-pill cancel-request-pill slds-m-left_none"
                                                         data-id={doc._tempId}
-                                                        onclick={handleCancelRequest}>
+                                                        aria-label="Cancel Request for {doc.name}"
+                                                        onclick={handleCancelRequest}
+                                                        tabindex="0">
                                                         Cancel Request
                                                     </span>
                                                 </template>
                                                 <template if:true={doc.isESignRequested}>
                                                     <span
+                                                        role="button"
                                                         class="slds-badge clickable-pill cancel-request-pill slds-m-left_none"
                                                         data-id={doc._tempId}
-                                                        onclick={handleCancelRequest}>
+                                                        aria-label="Cancel E-Sign for {doc.name}"
+                                                        onclick={handleCancelRequest}
+                                                        tabindex="0">
                                                         Cancel E-Sign
                                                     </span>
                                                 </template>
@@ -169,17 +187,23 @@
                                                             object-api-name={objectApiName}
                                                             document-type={doc.name}
                                                             onesignrequested={handleESignRequested}>
-                                                            <span class="slds-badge clickable-pill esign-button-pill">
+                                                            <span
+                                                                class="slds-badge clickable-pill esign-button-pill"
+                                                                aria-label="Request for e-Sign for {doc.name}"
+                                                                tabindex="0">
                                                                 Request for e-Sign
                                                             </span>
                                                         </c-ri-_-compliance-documents-e-sign>
                                                     </template>
                                                     <template if:true={doc.isCustomerFacing}>
                                                         <span
-                                                        class="slds-badge clickable-pill"
-                                                        data-id={doc._tempId}
-                                                        onclick={handleRequestDocument}>
-                                                        Request for Upload
+                                                            role="button"
+                                                            class="slds-badge clickable-pill"
+                                                            aria-label="Request for Upload for {doc.name}"
+                                                            data-id={doc._tempId}
+                                                            onclick={handleRequestDocument}
+                                                            tabindex="0">
+                                                            Request for Upload
                                                     </span>
                                                     </template>
                                                         <label class="slds-badge slds-badge_lightest clickable-upload-pill slds-m-left_none">
@@ -188,6 +212,7 @@
                                                                 hidden
                                                                 accept={fileAccept}
                                                                 onchange={handleFileChange}
+                                                                aria-label="Upload {doc.name}"
                                                                 data-id={doc._tempId}
                                                             />
                                                             Upload
@@ -195,9 +220,12 @@
                                                 </template>
                                                 <template if:true={doc.hasNotes}>
                                                     <span
+                                                        role="button"
                                                         class="slds-badge clickable-pill notes-pill slds-m-left_none"
                                                         data-id={doc._tempId}
-                                                        onclick={handleViewNotes}>
+                                                        aria-label="View Notes for {doc.name}"
+                                                        onclick={handleViewNotes}
+                                                        tabindex="0">
                                                         View Notes
                                                     </span>
                                                 </template>
@@ -219,12 +247,16 @@
         <template if:true={hasSelectedDocuments}>
             <span
                 class="slds-badge clickable-pill action-pill brand-pill slds-m-right_small"
+                aria-label="Request Selected Documents"
+                tabindex="0"
                 onclick={handleRequestSelectedDocuments}>
                 Request Selected Documents
             </span>
         </template>
         <span
             class="slds-badge clickable-pill action-pill upload-pill"
+            aria-label="Upload Additional Documents"
+            tabindex="0"
             onclick={handleOpenUploadModal}>
             Upload Additional Documents
         </span>

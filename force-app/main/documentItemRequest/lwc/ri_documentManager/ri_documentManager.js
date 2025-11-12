@@ -31,7 +31,7 @@ import getSynergyVDocsBaseUrl from '@salesforce/apex/RI_DocumentUploadController
 // E-Sign
 import recallSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.recallSubmission';
 
-const ENABLE_PREVIEW_LIST = ['jpeg', 'jpg', 'pdf'];
+const ENABLE_PREVIEW_LIST = ['jpeg', 'jpg', 'pdf', 'png'];
 
 export default class Ri_documentManager extends LightningElement {
     @api recordId;           // Parent record ID (Policy, Account, or Submission)
