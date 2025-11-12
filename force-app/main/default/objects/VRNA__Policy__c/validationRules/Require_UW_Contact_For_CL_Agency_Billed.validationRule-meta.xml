@@ -11,5 +11,5 @@
         OR(ISBLANK(UW_Contact__c), ISNULL(UW_Contact__c))
     )</errorConditionFormula>
     <errorDisplayField>UW_Contact__c</errorDisplayField>
-    <errorMessage>UW Contact is required for CL policies when the policy is marked as Written (Sold) and billing type is Agency.</errorMessage>
+    <errorMessage>UW Contact is required for CL policies when the policy is marked as Written (Sold) and billing type is Agency. Please use the Underwriting Contact Lookup Utility on the sidebar to add it before proceeding.</errorMessage>
 </ValidationRule>
