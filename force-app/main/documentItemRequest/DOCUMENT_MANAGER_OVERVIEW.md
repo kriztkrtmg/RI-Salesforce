@@ -227,7 +227,7 @@ Document_Mapper__c (Template)  →  Document_Item__c (Instance)  →  VDocs/E-Si
 
 ```
 ┌────────────────────────────────────────────┐
-│  🔍 Search documents...                     │
+│  🔍 Search documents...           ↻ Refresh │
 ├────────────────────────────────────────────┤
 │  ┌──────────────────────────────────────┐  │
 │  │ Document Name 1  ✓ Uploaded          │  │ ← Scrollable
@@ -245,8 +245,10 @@ Document_Mapper__c (Template)  →  Document_Item__c (Instance)  →  VDocs/E-Si
 - **Search bar**: Filter documents by name, type, label, or status
 - **Scrollable table**: Fixed height with sticky header
 - **Action buttons outside table**: Always accessible, not buried
+- **Inline refresh**: Refresh button keeps data current without forcing a full page reload
 - **Pill-styled buttons**: Modern, compact, inverted color theme
 - **Confirmation modals**: For destructive actions (delete, cancel)
+- **Preview vs download clarity**: Previewable documents surface a `Preview` pill, while others expose a dedicated `Download` pill that reuses the legacy download helper
 - **Responsive design**: Works on all screen sizes
 
 ### 6. **Confirmation Dialogues**
@@ -310,6 +312,12 @@ Document_Mapper__c (Template)  →  Document_Item__c (Instance)  →  VDocs/E-Si
 - **Configuration**: Set `Parent_Field_API_Name__c` on `Document_Mapper__c` to specify which field to update
 - **Flexible**: Each document type can update a different field
 - **Supported statuses**: Triggers on "Uploaded" and "E-Sign Completed"
+
+### 11. **Reason-Driven Status History**
+
+- **Contextual tracking**: Cancellations, deletions, and manual uploads can capture an agent-supplied reason that is timestamped and appended to the document notes.
+- **Multi-source resolution**: `updateDocumentStatusWithReason` can now find the matching `Document_Item__c` by `Id`, `VDocs_Document_ID__c`, or `ESign_Submission_ID__c`, keeping legacy flows and new components aligned.
+- **Smart note formatting**: Duplicate “initial” notes are automatically suppressed so users only see the consolidated, chronological “Status Update” entry.
 
 ---
 
@@ -377,6 +385,9 @@ public static void updateFromESignWebhook(...) // Called by webhooks
 public static Document_Item__c updateDocumentStatus(...)
 public static List<Document_Item__c> getDocumentItems(...)
 ```
+
+- **Reason-aware updates**: `updateDocumentStatusWithReason(...)` centralizes all status transitions (upload, delete, cancel, e-sign) and supports lookups via `Id`, `VDocs_Document_ID__c`, or `ESign_Submission_ID__c`.
+- **Note helper**: Dedicated logic formats and appends timestamped notes, preventing duplication while preserving the latest reason supplied by agents.
 
 #### **RI_DocumentItemController** (LWC Controller)
 
@@ -668,6 +679,6 @@ The **`ri_documentManager`** component represents a significant evolution in doc
 ---
 
 **Document Version**: 1.0
-**Last Updated**: October 29, 2025
+**Last Updated**: November 12, 2025
 **Author**: Arijeet Chakravarty
 **Component Location**: `force-app/main/documentItemRequest/`
