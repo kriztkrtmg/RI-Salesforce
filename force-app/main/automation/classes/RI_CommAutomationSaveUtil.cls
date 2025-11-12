@@ -56,6 +56,35 @@ public with sharing class RI_CommAutomationSaveUtil {
     }
 
     /**
+     * @description Creates a Communication_Automation_User_Activation__c record for the current user when they are the owner
+     * @param automationId The automation Id
+     * @param ownerId Owner Id of the automation
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static void createSelfActivationRecord(String automationId, Id ownerId) {
+        if (
+            String.isBlank(automationId) ||
+            ownerId == null ||
+            ownerId != UserInfo.getUserId() ||
+            !Schema.sObjectType.Communication_Automation_User_Activation__c.isCreateable()
+        ) {
+            return;
+        }
+
+        Communication_Automation_User_Activation__c activationRecord = new Communication_Automation_User_Activation__c(
+            Communication_Automation__c = automationId,
+            User__c = ownerId,
+            Is_Active__c = true
+        );
+
+        try {
+            insert activationRecord;
+        } catch (Exception e) {
+            Logger.error('createSelfActivationRecord - Error creating activation record: ' + e.getMessage(), e);
+        }
+    }
+
+    /**
      * @description Parses the execution time based on schedule frequency
      * @param automationData The automation configuration data
      * @return DateTime The parsed execution time

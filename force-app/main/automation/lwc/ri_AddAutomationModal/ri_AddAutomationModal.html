@@ -20,24 +20,26 @@
                         <!-- Form content -->
                         <div class="workflow-container">
                                 <!-- Permission Section -->
-                                <div class="workflow-section">
-                                    <c-ri-_-permission-section
-                                        is-editing={isEditing}
-                                        owner-id={ownerId}
-                                        automation-type={automationType}
-                                        target-agencies={targetAgencies}
-                                        target-producers={targetProducers}
-                                        onownerchange={handleOwnerChange}
-                                        onautomationtypechange={handleAutomationTypeChange}
-                                        ontargetagencieschange={handleTargetAgenciesChange}
-                                        ontargetproducerschange={handleTargetProducersChange}
-                                        onnavigatenext={handleNavigateFromPermission}
-                                        onpermissionsready={handlePermissionSettings}
-                                    ></c-ri-_-permission-section>
-                                </div>
+                                <template if:true={permissionSectionVisible}>
+                                    <div class="workflow-section">
+                                        <c-ri-_-permission-section
+                                            is-editing={isEditing}
+                                            owner-id={ownerId}
+                                            automation-type={automationType}
+                                            target-agencies={targetAgencies}
+                                            target-producers={targetProducers}
+                                            onownerchange={handleOwnerChange}
+                                            onautomationtypechange={handleAutomationTypeChange}
+                                            ontargetagencieschange={handleTargetAgenciesChange}
+                                            ontargetproducerschange={handleTargetProducersChange}
+                                            onnavigatenext={handleNavigateFromPermission}
+                                            onpermissionsready={handlePermissionSettings}
+                                        ></c-ri-_-permission-section>
+                                    </div>
 
-                                <!-- Connector -->
-                                <div class="workflow-connector"></div>
+                                    <!-- Connector -->
+                                    <div class="workflow-connector"></div>
+                                </template>
 
                                 <!-- Basic Information Section -->
                                 <div class="workflow-section">

@@ -14,8 +14,8 @@ export default class RI_BasicInfoSection extends LightningElement {
     @api executionTimeError = '';
     @api showExecutionTime = false;
     
-    @track isExpanded = true; // Always expanded as it's the first section
-    @api isEditing = false; // Track if we're in edit/clone mode
+    @track isExpanded = !this.showBackButton;
+    @api isEditing = false;
     @track currentEstTime = '';
     estTimeInterval;
     

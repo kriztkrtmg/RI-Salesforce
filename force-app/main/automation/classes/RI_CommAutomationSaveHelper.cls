@@ -21,6 +21,9 @@ public with sharing class RI_CommAutomationSaveHelper {
             // Insert the automation
             insert automation;
 
+            // Create self activation when owner matches current user
+            RI_CommAutomationSaveUtil.createSelfActivationRecord(automation.Id, automation.OwnerId);
+
             // Schedule the automation if it's active and not on-demand
             RI_CommAutomationSaveUtil.scheduleAutomationIfActive(automation, automationData);
 

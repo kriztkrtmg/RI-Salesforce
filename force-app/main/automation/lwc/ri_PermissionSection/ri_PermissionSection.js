@@ -194,9 +194,13 @@ export default class RiPermissionSection extends LightningElement {
     }
 
     notifyPermissionsReady() {
-        const canShowBackButton = this.isSystemAdministrator || this.canSelectAgencies;
+        const canShowPermissionSection = this.isSystemAdministrator || this.canSelectAgencies;
+        const canShowBackButton = canShowPermissionSection;
         this.dispatchEvent(new CustomEvent('permissionsready', {
-            detail: { showBackButton: canShowBackButton }
+            detail: {
+                showBackButton: canShowBackButton,
+                showPermissionSection: canShowPermissionSection
+            }
         }));
     }
 

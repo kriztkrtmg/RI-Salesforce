@@ -145,6 +145,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     };
 
     @track showBackToPermission = false;
+    @track permissionSectionVisible = true;
 
     // Modal title based on mode
     get modalTitle() {
@@ -4276,7 +4277,11 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handlePermissionSettings(event) {
         if (event && event.detail) {
-            this.showBackToPermission = !!event.detail.showBackButton;
+            const showSection = event.detail.showPermissionSection !== undefined
+                ? !!event.detail.showPermissionSection
+                : true;
+            this.permissionSectionVisible = showSection;
+            this.showBackToPermission = showSection && !!event.detail.showBackButton;
         }
     }
 

@@ -90,6 +90,7 @@ public with sharing class RI_CommAutomationValidationHelper {
                 targetObject
             );
             Integer recordCount = filteredRecords.size();
+            Logger.saveLog();
 
             return new RI_CommAutomationWrapperHelper.ConditionValidationResult(
                 true,

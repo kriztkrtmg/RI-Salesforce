@@ -21,7 +21,9 @@
                         ></lightning-combobox>
                     </template>
                     <template if:true={canSelectAgencies}>
-                        <div class="slds-form-element slds-m-top_small selection-block {agencyContainerClass}">
+                        <div
+                            class="slds-form-element slds-m-top_small selection-block {agencyContainerClass}"
+                        >
                             <label class="slds-form-element__label">
                                 Target Agencies
                                 <span class="slds-text-color_weak">(Optional)</span>
@@ -68,17 +70,19 @@
                     </template>
                 </div>
                 <div class="selection-column">
-                    <lightning-record-picker
-                        label="Owner"
-                        object-api-name="User"
-                        value={ownerId}
-                        onchange={handleOwnerChange}
-                        placeholder="Search Users..."
-                        filters={userFilterCriteria}
-                        required
-                    ></lightning-record-picker>
                     <template if:true={canSelectProducers}>
-                        <div class="slds-form-element slds-m-top_small selection-block {memberContainerClass}">
+                        <lightning-record-picker
+                            label="Owner"
+                            object-api-name="User"
+                            value={ownerId}
+                            onchange={handleOwnerChange}
+                            placeholder="Search Users..."
+                            filters={userFilterCriteria}
+                            required
+                        ></lightning-record-picker>
+                        <div
+                            class="slds-form-element slds-m-top_small selection-block {memberContainerClass}"
+                        >
                             <label class="slds-form-element__label">
                                 Target Members
                                 <span class="slds-text-color_weak">(Optional)</span>
@@ -120,13 +124,6 @@
                                 ></lightning-combobox>
                             </div>
                             <div class="help-text slds-m-top_x-small">{producerHelpText}</div>
-                        </div>
-                    </template>
-
-                    <template if:false={canSelectProducers}>
-                        <div class="help-text slds-m-top_small">
-                            Select agencies to choose specific members or leave blank to include all
-                            members.
                         </div>
                     </template>
                 </div>
