@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>New_Business_Flag__c</fullName>
+    <description>Auto-classifies policies as New Business when: Agency Business Type = &apos;New Business&apos;, Status = &apos;New&apos;/&apos;Pending Cancellation&apos;/&apos;Non-Renewed&apos;, Record Type = &apos;Written&apos;, Monoline/Package = &apos;Monoline&apos;/&apos;Package Parent&apos;, Prior Expired Policy = Blank, CCV = False</description>
+    <externalId>false</externalId>
+    <formula>AND(
+    ISPICKVAL(VRNA__Agency_Business_Type__c, &quot;New Business&quot;),
+    OR(
+        ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Pending Cancellation&quot;),
+        ISPICKVAL(VRNA__Status__c, &quot;Non-Renewed&quot;)
+    ),
+    OR(
+        RecordType.DeveloperName = &quot;Written_PL&quot;,
+        RecordType.DeveloperName = &quot;Written_P_and_C&quot;,
+        RecordType.DeveloperName = &quot;Written_Benefits&quot;
+    ),
+    OR(
+        ISPICKVAL(VRNA__Package_Type__c, &quot;Monoline&quot;),
+        ISPICKVAL(VRNA__Package_Type__c, &quot;Package Parent&quot;)
+    ),
+    ISBLANK(VRNA__Prior_Expired_Policy__c),
+    NOT(CCV_Policy__c)
+)</formula>
+    <label>New Business Flag</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

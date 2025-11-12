@@ -1,9 +1,9 @@
 /**
- * @description       : 
+ * @description       : Activities component for the record page
  * @author            : Sumee
- * @group             : 
- * @last modified on  : 09-24-2025
- * @last modified by  : Sankalpa KC
+ * @group             : Activities
+ * @last modified on  : 11-10-2025
+ * @last modified by  : Arijeet
 **/
 import { LightningElement, api, wire, track } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
@@ -12,7 +12,7 @@ export default class RiActivities extends LightningElement {
     @api recordId;
     @api objectApiName;
     @track isPackagePolicy = false;
-    
+
 	@wire(getRecord, { recordId: "$policyRecordId", fields: ['VRNA__Policy__c.VRNA__Package_Type__c'] })
     wiredPolicyPackageRecord(result) {
 		const { data } = result;
@@ -85,7 +85,7 @@ export default class RiActivities extends LightningElement {
     }
 
     get showWaiverRequests() {
-        return !this.isUnderwritingSubmission;
+        return this.isPolicy;
     }
 
     get showDocumentRequest() {
