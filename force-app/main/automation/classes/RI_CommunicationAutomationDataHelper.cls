@@ -115,7 +115,7 @@ public with sharing class RI_CommunicationAutomationDataHelper {
      * @param automation The automation record
      * @return List<SObject> The queried records
      */
-    private static List<SObject> buildRecordsQueryForAutomation(Communication_Automation__c automation) {
+    public static List<SObject> buildRecordsQueryForAutomation(Communication_Automation__c automation) {
         String targetObject = automation.Target_Object__c;
         String whereClause = automation.Where_Clause__c;
 

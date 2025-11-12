@@ -58,6 +58,7 @@ public with sharing class RI_CommAutomationLoader {
                 Is_Active__c,
                 Description__c,
                 OwnerId,
+                Owner.Profile.Name,
                 Where_Clause__c,
                 Last_Execution_Time__c,
                 Next_Execution_Time__c,

@@ -27,6 +27,9 @@ import filterCompatibleEmailTemplates from '@salesforce/apex/RI_TemplateFilterUt
 // Dashboard operations
 import getRecordName from '@salesforce/apex/RI_CommAutomationDashboardController.getRecordName';
 
+// User permissions
+import getUserRolePermissions from '@salesforce/apex/RI_CommAutomationUserPermissions.getUserRolePermissions';
+
 // Import field references
 import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
 import TARGET_OBJECT_FIELD from '@salesforce/schema/Communication_Automation__c.Target_Object__c';
@@ -75,6 +78,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track showTemplateBuilderModal = false;
     @track templateBuilderRecipientType = 'Primary Contact';
     @track templateBuilderTargetObjectType = 'VRNA__Policy__c';
+    @track isAdmin = false;
     @track conditionRows = [
         { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
             { label: '=', value: '=' },
@@ -301,6 +305,16 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
+    // Wire user permissions to detect admin status
+    @wire(getUserRolePermissions)
+    wiredPermissions({ error, data }) {
+        if (data) {
+            this.isAdmin = data.canSelectAllRoles || false;
+        } else if (error) {
+            console.error('Error loading user permissions:', error);
+        }
+    }
+
     // Load automation data for cloning
     async loadAutomationForCloning() {
         try {
@@ -314,12 +328,14 @@ export default class RI_AddAutomationModal extends LightningElement {
             ]);
             
             // Modify the data for cloning
+            // For admins, preserve original owner and automation type
+            // For non-admins, reset to current user and Custom
             const clonedData = {
                 ...automationData,
                 automationName: automationData.automationName ? `${automationData.automationName} (Copy)` : 'New Automation (Copy)',
                 isActive: false, // Start as inactive
-                ownerId: userId, // Reset owner to current user for clones
-                automationType: 'Custom',
+                ownerId: this.isAdmin ? automationData.ownerId : userId, // Preserve owner for admins, reset for others
+                automationType: this.isAdmin ? automationData.automationType : 'Custom', // Preserve type for admins, reset for others
                 whereClause: this.removeRecordIdFromWhereClause(automationData.whereClause) // Remove record-specific conditions
             };
             
@@ -1457,6 +1473,12 @@ export default class RI_AddAutomationModal extends LightningElement {
     handleConditionCountClick() {
         if (this.conditionValidationVariant !== 'success') {
             return; // Only show records if validation was successful
+        }
+
+        // Don't open modal if there's no whereClause or it's empty
+        if (!this.whereClause || this.whereClause.trim() === '') {
+            this.showToast('Warning', 'Please build a condition first before viewing records.', 'warning');
+            return;
         }
 
         this.recordsModalAutomationName = `Records Matching Condition: ${this.targetObject}`;

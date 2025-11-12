@@ -61,15 +61,28 @@ public with sharing class RI_CommAutomationDashboardController {
      * @param targetObject The target object API name (e.g., VRNA__Policy__c)
      * @param whereClause The where clause to filter records (without the WHERE keyword)
      * @param maxRecords Optional max number of records to return (defaults to 200)
+     * @param targetAgencies Comma-separated agency names for filtering
+     * @param targetProducers Comma-separated producer IDs for filtering
+     * @param ownerId Owner ID for default producer filtering
      * @return List<RI_CommAutomationWrapperHelper.AutomationListRecord> List of matching records
      */
     @AuraEnabled
     public static List<RI_CommAutomationWrapperHelper.AutomationListRecord> getAutomationRecordsForValidation(
         String targetObject,
         String whereClause,
-        Integer maxRecords
+        Integer maxRecords,
+        String targetAgencies,
+        String targetProducers,
+        Id ownerId
     ) {
-        return RI_CommAutomationRecordsHelper.getAutomationRecords(targetObject, whereClause, maxRecords);
+        return RI_CommAutomationRecordsHelper.getAutomationRecords(
+            targetObject,
+            whereClause,
+            maxRecords,
+            targetAgencies,
+            targetProducers,
+            ownerId
+        );
     }
 
     /**

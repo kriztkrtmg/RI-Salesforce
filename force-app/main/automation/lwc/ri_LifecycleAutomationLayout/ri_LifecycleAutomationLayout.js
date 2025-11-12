@@ -8,6 +8,7 @@ import getAutomationsForUser from '@salesforce/apex/RI_CommAutoUserActivationCon
 import toggleUserAutomation from '@salesforce/apex/RI_CommAutoUserActivationController.toggleUserAutomation';
 import startAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.startAutomation';
 import stopAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.stopAutomation';
+import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.deleteAutomation';
 import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
 
 // SMS template operations
@@ -292,19 +293,23 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
     canEditAutomation(automation) {
+        // Admin can edit all automations
         if (this.isAdmin) {
-            return automation.Is_Active__c === false;
+            return true;
         }
+        // Owners can only edit their own automations
         const isOwner = automation.OwnerId === this.currentUserId;
-        return isOwner && automation.Is_Active__c === false;
+        return isOwner;
     }
 
     canDeleteAutomation(automation) {
+        // Admin can delete all automations
         if (this.isAdmin) {
-            return automation.Is_Active__c === false;
+            return true;
         }
+        // Owners can only delete their own automations
         const isOwner = automation.OwnerId === this.currentUserId;
-        return isOwner && automation.Is_Active__c === false;
+        return isOwner;
     }
 
     shouldDisableToggle(automation) {
@@ -339,6 +344,37 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         }
     }
 
+    async handleEditAutomation(event) {
+        const automationId = event.currentTarget.dataset.id;
+        
+        try {
+            // Get the automation to check if it's active
+            const automation = this.allAutomations.find(a => a.Id === automationId);
+            
+            if (automation && automation.Is_Active__c && !this.isAdmin) {
+                // Show warning that automation needs to be deactivated first (only for non-admins)
+                this.showToast('Warning', 'Please deactivate the automation before editing. Active automations cannot be modified.', 'warning');
+                return;
+            }
+            
+            // Set editing mode and show modal
+            this.isEditing = true;
+            this.editingAutomationId = automationId;
+            this.showAddAutomationModal = true;
+            
+            // Wait for the modal to be rendered, then load the data
+            setTimeout(() => {
+                const modal = this.template.querySelector('c-ri-_-add-automation-modal');
+                if (modal && modal.loadAutomationData) {
+                    modal.loadAutomationData();
+                }
+            }, 200);
+            
+        } catch (error) {
+            this.showToast('Error', error.body?.message || 'Failed to load automation for editing', 'error');
+        }
+    }
+
     handleCloneAutomationQuick(automationId) {
         if (!automationId) {
             return;
@@ -353,6 +389,75 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             if (modal && modal.loadAutomationDataForCloning) {
                 modal.loadAutomationDataForCloning();
             }
+        });
+    }
+
+    async handleDeleteAutomation(event) {
+        const automationId = event.currentTarget.dataset.id;
+        
+        // Find the automation details
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+
+        // Check if automation is active (only block non-admins)
+        if (automation.Is_Active__c && !this.isAdmin) {
+            this.showToast('Warning', 'Please deactivate the automation before deleting. Active automations cannot be deleted.', 'warning');
+            return;
+        }
+        
+        // Show detailed deletion confirmation
+        const confirmed = await this.showDeleteConfirmation(automation);
+        if (!confirmed) {
+            return;
+        }
+
+        this.loadingAutomationId = automationId;
+        
+        try {
+            await deleteAutomation({ automationId });
+            this.showToast('Success', 'Automation deleted successfully!', 'success');
+            
+            // Refresh the automation list
+            await this.loadAllAutomations();
+        } catch (error) {
+            this.showToast('Error', error.body?.message || 'Failed to delete automation', 'error');
+        } finally {
+            this.loadingAutomationId = null;
+        }
+    }
+
+    // Show detailed deletion confirmation
+    showDeleteConfirmation(automation) {
+        return new Promise((resolve) => {
+            // Build communication types text
+            const communicationTypes = automation.channels || [];
+            const communicationText = communicationTypes.length > 0 
+                ? communicationTypes.join(', ') 
+                : 'No communication types configured';
+            
+            // Build confirmation message
+            let message = `Are you sure you want to delete the automation "${automation.Name}"?\n\n`;
+            message += `⚠️  This action cannot be undone!\n\n`;
+            message += `📅 Next Scheduled Execution: ${automation.formattedNextExecution || 'Not scheduled'}\n`;
+            message += `📊 Total Records Affected: ${automation.recordCount || 0}\n`;
+            message += `📧 Communication Types: ${communicationText}\n`;
+            message += `🎯 Target Object: ${automation.targetObjectLabel || automation.Target_Object__c}\n`;
+            
+            if (automation.Description__c) {
+                message += `📝 Description: ${automation.Description__c}\n`;
+            }
+            
+            if (automation.Lifecycle_Stage__c) {
+                message += `🔄 Lifecycle Stage: ${automation.Lifecycle_Stage__c}\n`;
+            }
+            
+            message += `\nThis will permanently delete the automation and all its associated communication configurations.`;
+            
+            const confirmed = confirm(message);
+            resolve(confirmed);
         });
     }
 
