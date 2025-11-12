@@ -226,6 +226,27 @@
     background-color: #ffffff;
 }
 
+.refresh-button {
+    min-width: 32px;
+    height: 32px;
+}
+
+/* Align and size the search input to match buttons */
+.search-input {
+    align-self: center;
+    min-width: 380px;
+    /* SLDS design tokens to control lightning-input visuals */
+    --slds-c-input-sizing-height: 32px;
+    --slds-c-input-radius-border: 6px;
+    --slds-c-input-spacing-block-start: 0.125rem;
+    --slds-c-input-spacing-block-end: 0.125rem;
+    --slds-c-input-color-border: #d8dce6;
+    /* Remove default form-element margins */
+    --slds-c-form-element-spacing-margin-block-start: 0;
+    --slds-c-form-element-spacing-margin-block-end: 0;
+    margin: 0;
+}
+
 .filter-dropdown {
     border-radius: 6px;
 }

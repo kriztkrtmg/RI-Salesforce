@@ -102,6 +102,21 @@
                                 checked={isAllFilter}
                             ></lightning-menu-item>
                             <lightning-menu-item
+                                value="my-automations"
+                                label="My Automations"
+                                checked={isMyAutomationsFilter}
+                            ></lightning-menu-item>
+                            <lightning-menu-item
+                                value="custom"
+                                label="Custom"
+                                checked={isCustomFilter}
+                            ></lightning-menu-item>
+                            <lightning-menu-item
+                                value="standard"
+                                label="Standard"
+                                checked={isStandardFilter}
+                            ></lightning-menu-item>
+                            <lightning-menu-item
                                 value="triggering-today"
                                 label="Triggering Today"
                                 checked={isTodayFilter}
@@ -126,6 +141,22 @@
                         disabled={isStoppingAll}
                         class="stop-all-button"
                     ></lightning-button>
+                    <lightning-button
+                        icon-name="utility:refresh"
+                        variant="border-filled"
+                        title="Refresh"
+                        onclick={handleRefresh}
+                        class="refresh-button"
+                    ></lightning-button>
+                    <lightning-input
+                        type="search"
+                        value={searchQuery}
+                        onchange={handleSearchChange}
+                        placeholder="Search automations..."
+                        label="Search"
+                        variant="label-hidden"
+                        class="search-input"
+                    ></lightning-input>
                 </div>
                 <div class="header-right">
                     <lightning-button

@@ -30,6 +30,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track isLoadingAutomations = false;
     @track loadingAutomationId = null;
     @track isStoppingAll = false;
+    @track searchQuery = '';
     currentUserId = userId;
     
     // Modal state
@@ -113,6 +114,12 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             automations = automations.filter(a => a.Is_Active__c === true);
         } else if (this.selectedFilter === 'inactive') {
             automations = automations.filter(a => a.Is_Active__c === false);
+        } else if (this.selectedFilter === 'my-automations') {
+            automations = automations.filter(a => a.OwnerId === this.currentUserId);
+        } else if (this.selectedFilter === 'custom') {
+            automations = automations.filter(a => (a.Type__c == null || a.Type__c === 'Custom'));
+        } else if (this.selectedFilter === 'standard') {
+            automations = automations.filter(a => a.Type__c === 'Standard');
         } else if (this.selectedFilter === 'triggering-today') {
             const today = new Date().toISOString().split('T')[0];
             automations = automations.filter(a => {
@@ -121,6 +128,16 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     return nextExecutionDate === today;
                 }
                 return false;
+            });
+        }
+
+        // Apply search query (case-insensitive) against Name and Owner.Name
+        const query = (this.searchQuery || '').trim().toLowerCase();
+        if (query) {
+            automations = automations.filter(a => {
+                const name = (a.Name || '').toLowerCase();
+                const ownerName = (a.Owner && a.Owner.Name ? a.Owner.Name.toLowerCase() : '');
+                return name.includes(query) || ownerName.includes(query);
             });
         }
 
@@ -139,6 +156,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     get selectedFilterLabel() {
         const filterLabels = {
             'all': 'All',
+            'my-automations': 'My Automations',
+            'custom': 'Custom',
+            'standard': 'Standard',
             'triggering-today': 'Triggering Today',
             'active': 'Active',
             'inactive': 'Inactive'
@@ -148,6 +168,18 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     get isAllFilter() {
         return this.selectedFilter === 'all';
+    }
+
+    get isMyAutomationsFilter() {
+        return this.selectedFilter === 'my-automations';
+    }
+
+    get isCustomFilter() {
+        return this.selectedFilter === 'custom';
+    }
+
+    get isStandardFilter() {
+        return this.selectedFilter === 'standard';
     }
 
     get isTodayFilter() {
@@ -589,6 +621,11 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     handleFilterSelect(event) {
         this.selectedFilter = event.detail.value;
+        // Reset page state or other computations if required
+    }
+
+    handleSearchChange(event) {
+        this.searchQuery = event.target.value;
     }
 
     handleAddAutomation() {
