@@ -105,15 +105,9 @@ public with sharing class RI_CommAutomationUserActivationHelper {
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static List<Communication_Automation__c> queryGloballyActiveAutomations() {
-        String currentUserId = UserInfo.getUserId();
+        List<Id> visibleOwnerIds = RI_CommAutomationUserPermissions.getVisibleOwnerIds();
 
-        // Get System Administrator profile IDs
-        Set<Id> sysAdminProfileIds = new Set<Id>();
-        for (Profile p : [SELECT Id FROM Profile WHERE Name = 'System Administrator']) {
-            sysAdminProfileIds.add(p.Id);
-        }
-
-        return [
+        List<Communication_Automation__c> allAutomations = [
             SELECT
                 Id,
                 Name,
@@ -142,13 +136,24 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
-            WHERE
-                Is_Active__c = TRUE
-                AND Schedule_Frequency__c != 'Immediate'
-                AND (Owner.ProfileId IN :sysAdminProfileIds
-                OR OwnerId = :currentUserId)
+            WHERE Is_Active__c = TRUE AND Schedule_Frequency__c != 'Immediate'
             ORDER BY Lifecycle_Stage__c, CreatedDate DESC
         ];
+
+        if (visibleOwnerIds.isEmpty()) {
+            return allAutomations;
+        }
+
+        Set<Id> ownerIdSet = new Set<Id>(visibleOwnerIds);
+        List<Communication_Automation__c> filteredAutomations = new List<Communication_Automation__c>();
+
+        for (Communication_Automation__c automation : allAutomations) {
+            if (ownerIdSet.contains(automation.OwnerId)) {
+                filteredAutomations.add(automation);
+            }
+        }
+
+        return filteredAutomations;
     }
 
     /**

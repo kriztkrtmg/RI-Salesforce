@@ -234,6 +234,82 @@ private class RI_CommAutomationUserPermissions_TEST {
     }
 
     @IsTest
+    static void testGetVisibleOwnerIdsForAgencyManagerMultipleAgencies() {
+        User adminUser = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        User agencyManagerUser = [SELECT Id FROM User WHERE LastName = 'AgencyManager' LIMIT 1];
+        Account managerEmployeeAccount = [
+            SELECT Id
+            FROM Account
+            WHERE Name = 'Manager Employee Account'
+            LIMIT 1
+        ];
+
+        User secondAgencyMemberUser;
+        System.runAs(adminUser) {
+            Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+
+            secondAgencyMemberUser = new User(
+                ProfileId = standardProfile.Id,
+                LastName = 'SecondAgencyMember',
+                Email = 'secondagencymember@test.com',
+                Username = 'secondagencymember@test.com' + System.currentTimeMillis(),
+                CompanyName = 'Test Company',
+                Title = 'Agency Member',
+                Alias = 'sambr',
+                TimeZoneSidKey = 'America/Los_Angeles',
+                EmailEncodingKey = 'UTF-8',
+                LanguageLocaleKey = 'en_US',
+                LocaleSidKey = 'en_US',
+                IsActive = true
+            );
+            insert secondAgencyMemberUser;
+
+            Account secondMemberEmployeeAccount = RI_TestUtility.createEmployeeAccount(
+                'Second Member Employee Account',
+                secondAgencyMemberUser.Id
+            );
+            secondMemberEmployeeAccount.VRNA__Active_Employee__c = true;
+            insert secondMemberEmployeeAccount;
+
+            Agency__c secondAgency = RI_TestUtility.createAgency('Second Test Agency');
+            secondAgency.Id = null;
+            secondAgency.Agency_Manager__c = managerEmployeeAccount.Id;
+            secondAgency.Agency_Owner_Name__c = managerEmployeeAccount.Id;
+            insert secondAgency;
+
+            Agency_Member__c secondAgencyManagerMembership = RI_TestUtility.createAgencyMember(
+                secondAgency.Id,
+                agencyManagerUser.Id,
+                'Agency Manager'
+            );
+            secondAgencyManagerMembership.Id = null;
+            secondAgencyManagerMembership.Employee_Record_Account__c = managerEmployeeAccount.Id;
+            insert secondAgencyManagerMembership;
+
+            Agency_Member__c secondAgencyMemberMembership = RI_TestUtility.createAgencyMember(
+                secondAgency.Id,
+                secondAgencyMemberUser.Id,
+                'Producer'
+            );
+            secondAgencyMemberMembership.Id = null;
+            secondAgencyMemberMembership.Employee_Record_Account__c = secondMemberEmployeeAccount.Id;
+            insert secondAgencyMemberMembership;
+        }
+
+        Test.startTest();
+        List<Id> visibleOwnerIds;
+        System.runAs(agencyManagerUser) {
+            visibleOwnerIds = RI_CommAutomationUserPermissions.getVisibleOwnerIds();
+        }
+        Test.stopTest();
+
+        System.assert(
+            visibleOwnerIds.contains(secondAgencyMemberUser.Id),
+            'Agency manager should see members from all managed agencies'
+        );
+    }
+
+    @IsTest
     static void testGetUserRolePermissionsForAgencyMemberNoMembership() {
         User agencyMemberUser = [SELECT Id FROM User WHERE LastName = 'AgencyMember' LIMIT 1];
 

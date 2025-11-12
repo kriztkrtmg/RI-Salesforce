@@ -110,32 +110,50 @@ public with sharing class RI_CommAutomationUserPermissions {
      */
     private static Set<Id> getAgencyMemberUserIds(Id managerId) {
         Set<Id> userIds = new Set<Id>();
+        if (managerId != null) {
+            userIds.add(managerId);
+        }
 
         try {
             if (!Schema.sObjectType.Agency_Member__c.isAccessible()) {
                 return userIds;
             }
 
-            // Find the manager's agency membership
+            // Find all agency memberships for this user where they are active
             List<Agency_Member__c> managerMemberships = [
-                SELECT Agency__c
+                SELECT
+                    Agency__c,
+                    Employee_Record_Account__c,
+                    Agency__r.Agency_Manager__c,
+                    Agency__r.Agency_Owner_Name__c
                 FROM Agency_Member__c
                 WHERE User__c = :managerId AND Active_Status__c = 'Active'
-                LIMIT 1
             ];
 
             if (managerMemberships.isEmpty()) {
-                userIds.add(managerId);
                 return userIds;
             }
 
-            Id agencyId = managerMemberships[0].Agency__c;
+            Set<Id> agencyIds = new Set<Id>();
+            for (Agency_Member__c membership : managerMemberships) {
+                if (
+                    membership.Agency__c != null &&
+                    (membership.Employee_Record_Account__c == membership.Agency__r.Agency_Manager__c ||
+                    membership.Employee_Record_Account__c == membership.Agency__r.Agency_Owner_Name__c)
+                ) {
+                    agencyIds.add(membership.Agency__c);
+                }
+            }
+
+            if (agencyIds.isEmpty()) {
+                return userIds;
+            }
 
             // Get all active members of this agency
             List<Agency_Member__c> agencyMembers = [
                 SELECT User__c
                 FROM Agency_Member__c
-                WHERE Agency__c = :agencyId AND Active_Status__c = 'Active' AND User__c != NULL
+                WHERE Agency__c IN :agencyIds AND Active_Status__c = 'Active' AND User__c != NULL
             ];
 
             for (Agency_Member__c member : agencyMembers) {
@@ -143,7 +161,9 @@ public with sharing class RI_CommAutomationUserPermissions {
             }
         } catch (Exception e) {
             Logger.error('Error getting agency member user IDs: ' + e.getMessage(), e);
-            userIds.add(managerId);
+            if (managerId != null) {
+                userIds.add(managerId);
+            }
         }
 
         return userIds;
