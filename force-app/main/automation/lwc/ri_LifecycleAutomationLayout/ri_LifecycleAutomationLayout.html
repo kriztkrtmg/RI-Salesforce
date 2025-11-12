@@ -324,7 +324,7 @@
                                     <!-- Target Object Pill -->
                                     <div class="info-pill target-pill">
                                         <lightning-icon
-                                            icon-name="utility:record"
+                                            icon-name="utility:campaign"
                                             size="xx-small"
                                             class="pill-icon"
                                         ></lightning-icon>
@@ -332,6 +332,30 @@
                                             {automation.targetObjectLabel}
                                         </span>
                                     </div>
+                                    <template if:true={automation.scheduleFrequencyLabel}>
+                                        <div class="info-pill">
+                                            <lightning-icon
+                                                icon-name="utility:clock"
+                                                size="xx-small"
+                                                class="pill-icon"
+                                            ></lightning-icon>
+                                            <span class="pill-text">
+                                                {automation.scheduleFrequencyLabel}
+                                            </span>
+                                        </div>
+                                    </template>
+                                    <template if:true={automation.automationTypeLabel}>
+                                        <div class="info-pill">
+                                            <lightning-icon
+                                                icon-name="utility:button_choice"
+                                                size="xx-small"
+                                                class="pill-icon"
+                                            ></lightning-icon>
+                                            <span class="pill-text">
+                                                {automation.automationTypeLabel}
+                                            </span>
+                                        </div>
+                                    </template>
                                 </div>
 
                                 <!-- Schedule Date/Time -->

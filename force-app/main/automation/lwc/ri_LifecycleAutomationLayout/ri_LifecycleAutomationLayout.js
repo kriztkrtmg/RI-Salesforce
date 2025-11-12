@@ -170,6 +170,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             this.allAutomations = this.allAutomations.map(wrapper => {
                 const automation = wrapper.automation;
                 const channels = this.extractChannels(automation);
+                const scheduleFrequencyLabel = this.normalizeLabel(automation.Schedule_Frequency__c);
+                const automationTypeLabel = this.normalizeLabel(automation.Type__c || 'Custom');
                 return {
                     ...automation,
                     userActivationId: wrapper.userActivationId,
@@ -182,6 +184,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
                     formattedNextExecution: this.formatDateTime(automation.Next_Execution_Time__c),
                     timelineDate: this.formatDateForTimeline(automation.Next_Execution_Time__c),
+                    scheduleFrequencyLabel,
+                    automationTypeLabel,
                     recordCount: '-',
                     recordCountLoaded: false
                 };
@@ -257,6 +261,15 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             'Account': 'Account'
         };
         return objectMap[targetObjectValue] || targetObjectValue;
+    }
+
+    normalizeLabel(value) {
+        if (!value) {
+            return '';
+        }
+
+        const label = value.replace(/_/g, ' ').toLowerCase();
+        return label.replace(/\b\w/g, char => char.toUpperCase());
     }
 
     formatDateTime(dateTimeString) {
