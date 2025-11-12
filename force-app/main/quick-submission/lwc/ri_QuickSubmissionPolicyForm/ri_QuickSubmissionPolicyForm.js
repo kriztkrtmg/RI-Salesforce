@@ -260,57 +260,102 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         }
     }
 
-    // Date validation helper - validates and shows errors only when called from validateFields()
-    validateDateField(fieldName, showErrors = true) {
-        if (!this.policyData[fieldName]) {
-            return true; // Empty fields are handled separately
-        }
+    /**
+     * Normalize a date (remove time component)
+     * @param {string|Date} date - The date to normalize
+     * @returns {Date} - Normalized date with time set to midnight
+     */
+    normalizeDate(date) {
+        const d = new Date(date);
+        d.setHours(0, 0, 0, 0);
+        return d;
+    }
 
-        const fieldValue = new Date(this.policyData[fieldName]);
-        fieldValue.setHours(0, 0, 0, 0);
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        let isValid = true;
+    /**
+     * Format a date for display
+     * @param {Date} date - The date to format
+     * @returns {string} - Formatted date string
+     */
+    formatDate(date) {
+        return date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        });
+    }
+
+    /**
+     * Main date validation method - validates and shows errors only when called from validateFields()
+     * @param {string} fieldName - The name of the date field to validate
+     * @param {boolean} showErrors - Whether to show error messages (default: true)
+     * @returns {boolean} - Returns true if valid, false otherwise
+     */
+    validateDateField(fieldName, showErrors = true) {
+        const value = this.policyData[fieldName];
+        if (!value) return true; // Empty handled elsewhere
+
+        const fieldValue = this.normalizeDate(value);
+        const today = this.normalizeDate(new Date());
         let errorMessage = '';
 
-        if (fieldName === 'expirationDate' && this.policyData.effectiveDate) {
-            const effectiveDate = new Date(this.policyData.effectiveDate);
-            effectiveDate.setHours(0, 0, 0, 0);
-            
-            if (fieldValue <= effectiveDate) {
-                isValid = false;
-                errorMessage = 'Expiration Date must be later than Effective Date';
-            }
+        switch (fieldName) {
+            case 'expirationDate':
+                errorMessage = this.validateExpirationDate(fieldValue);
+                break;
+            case 'policyBoundDate':
+                errorMessage = this.validatePolicyBoundDate(fieldValue, today);
+                break;
+            default:
+                return true; // No validation rule for other fields
         }
 
-        if (fieldName === 'policyBoundDate') {
-            // Check if after effective date
-            if (this.policyData.effectiveDate) {
-                const effectiveDate = new Date(this.policyData.effectiveDate);
-                effectiveDate.setHours(0, 0, 0, 0);
-                
-                if (fieldValue > effectiveDate) {
-                    isValid = false;
-                    const effectiveDateFormatted = effectiveDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                    errorMessage = `Value must be ${effectiveDateFormatted} or earlier.`;
-                }
+        const isValid = !errorMessage;
+        if (showErrors) {
+            if (isValid) {
+                this.clearFieldError(fieldName);
+            } else {
+                this.showErrorMessage(fieldName, errorMessage);
             }
-
-            // Check if in the future
-            if (fieldValue > today) {
-                isValid = false;
-                const todayFormatted = today.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                errorMessage = `Value must be ${todayFormatted} or earlier.`;
-            }
-        }
-
-        if (!isValid && showErrors) {
-            this.showErrorMessage(fieldName, errorMessage);
-        } else if (isValid && showErrors) {
-            this.clearFieldError(fieldName);
         }
 
         return isValid;
+    }
+
+    /**
+     * Specific rule: expirationDate must be > effectiveDate
+     * @param {Date} expirationDate - The expiration date to validate
+     * @returns {string} - Error message if invalid, empty string if valid
+     */
+    validateExpirationDate(expirationDate) {
+        const { effectiveDate } = this.policyData;
+        if (!effectiveDate) return '';
+        const effective = this.normalizeDate(effectiveDate);
+        if (expirationDate <= effective) {
+            return 'Expiration Date must be later than Effective Date';
+        }
+        return '';
+    }
+
+    /**
+     * Specific rule: policyBoundDate must not be after effectiveDate or in future
+     * @param {Date} boundDate - The bound date to validate
+     * @param {Date} today - Today's date (normalized)
+     * @returns {string} - Error message if invalid, empty string if valid
+     */
+    validatePolicyBoundDate(boundDate, today) {
+        const { effectiveDate } = this.policyData;
+        // Check if after effective date
+        if (effectiveDate) {
+            const effective = this.normalizeDate(effectiveDate);
+            if (boundDate > effective) {
+                return `Value must be ${this.formatDate(effective)} or earlier.`;
+            }
+        }
+        // Check if in the future
+        if (boundDate > today) {
+            return `Value must be ${this.formatDate(today)} or earlier.`;
+        }
+        return '';
     }
 
     validateFields() {
