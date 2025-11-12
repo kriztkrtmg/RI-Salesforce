@@ -8,16 +8,27 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
     @track policiesData = [];
     followUpReasonOptions = [];
     @track isPicklistLoading = true;
+    @track validationError = '';
 
     connectedCallback() {
         if (this.selectedPolicies) {
             this.policiesData = this.selectedPolicies.map((policy) => ({
                 policyId: policy.Id,
                 displayName: policy.Name,
-                currentFollowUpDate: policy?.Policy_Follow_Up_Date__c ? this.formatDate(policy?.Policy_Follow_Up_Date__c) : "",
-                currentFollowUpReason: policy.Policy_Follow_Up_Reason__c,
+                currentFollowUpDate: this.getFollowUpDate(policy),
+                currentFollowUpReason: this.getFollowUpReason(policy),
                 newFollowUpDate: null,
-                newFollowUpReason: policy.Policy_Follow_Up_Reason__c,
+                newFollowUpReason: this.getFollowUpReason(policy),
+                supersededPolicy: (policy?.VRNA__Status__c === 'Non-Renewed' && policy?.VRNA__Superseded_By__c)
+                    ? policy?.VRNA__Superseded_By__c
+                    : null,
+                priorExpiredPolicy: (policy?.VRNA__Prior_Expired_Policy__c && policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Status__c === 'Non-Renewed')
+                    ? policy?.VRNA__Prior_Expired_Policy__c
+                    : null,
+                context: null,
+                calculatedEffectiveDate: this.formatDate(this.getCalculatedEffectiveDate(policy)),
+                isValid: true,
+                validationMessage: '',
             }));
         }
     }
@@ -61,6 +72,16 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
 
         if (policyIndex !== -1) {
             this.policiesData[policyIndex].newFollowUpDate = selectedDate;
+
+            const validation = this.validateFollowUpDates(this.policiesData[policyIndex]);
+            this.policiesData[policyIndex].isValid = validation.isValid;
+            this.policiesData[policyIndex].validationMessage = validation.message;
+
+            // Clear global error if all become valid
+            if (validation.isValid && !this.policiesData.some(p => !p.isValid)) {
+                this.validationError = '';
+            }
+
             this.policiesData = [...this.policiesData];
         }
     }
@@ -81,22 +102,88 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
 
     handleUpdateFollowUp() {
         try {
-            const updateFollowUpData = this.policiesData.map((policy) => ({
+            const hasInvalidDates = this.policiesData.some(policy => !policy.isValid);
+            if (hasInvalidDates) {
+                this.validationError = 'Please ensure follow-up dates are before their respective effective dates.';
+                return;
+            };
+
+            // Clear error if validation passes
+            this.validationError = '';
+
+            const selectedRecords = this.policiesData.map((policy) => ({
                 policyId: policy.policyId,
                 newFollowUpDate: policy.newFollowUpDate,
                 newFollowUpReason: policy.newFollowUpReason,
+                supersededPolicy: policy.supersededPolicy,
+                priorExpiredPolicy: policy.priorExpiredPolicy,
+                context: policy.context
             }));
+
+            // Expand records: if supersededPolicy or priorExpiredPolicy exists, create a record for it
+            // Explicitly introduced for Non-Renewed policies.
+            const expandedData = selectedRecords.flatMap((policy) => {
+                const records = [policy];
+                
+                if (policy.supersededPolicy) {
+                    records.push({
+                        policyId: policy.supersededPolicy,
+                        newFollowUpDate: policy.newFollowUpDate,
+                        newFollowUpReason: policy.newFollowUpReason,
+                        supersededPolicy: policy.supersededPolicy,
+                        priorExpiredPolicy: policy.priorExpiredPolicy,
+                        context: 'child'
+                    });
+                }
+
+                if (policy.priorExpiredPolicy) {
+                    records.push({
+                        policyId: policy.priorExpiredPolicy,
+                        newFollowUpDate: policy.newFollowUpDate,
+                        newFollowUpReason: policy.newFollowUpReason,
+                        supersededPolicy: policy.supersededPolicy,
+                        priorExpiredPolicy: policy.priorExpiredPolicy,
+                        context: 'parent'
+                    });
+                }
+                return records;
+            });
+
+            const filteredData = expandedData.reduce((uniqueData, current) => {
+                const existingIndex = uniqueData.findIndex(item => item.policyId === current.policyId);
+                
+                if (existingIndex === -1) {
+                    // No duplicate found, add it
+                    uniqueData.push(current);
+                } else {
+                    const existing = uniqueData[existingIndex];                    
+                    // Priority: parent > null > child
+                    // Replace if current has higher priority than existing
+                    if (current.context === 'parent') {
+                        // Parent always wins, replace existing
+                        uniqueData[existingIndex] = current;
+                    } else if (current.context === null && existing.context === 'child') {
+                        // Null context replaces child context
+                        uniqueData[existingIndex] = current;
+                    }
+                    // If current is 'child', don't replace (lowest priority)
+                }
+                return uniqueData;
+            }, []);
+
             this.dispatchEvent(
                 new CustomEvent('updatefollowup', {
                     detail: {
-                        updateFollowUpData: updateFollowUpData,
+                        updateFollowUpData: filteredData,
                     },
                 })
             );
+
             logInteraction({ actionName: 'Follow-up Updated', description: 'Follow-up updated successfully: ', numberOfRecords: this.policiesData.length });
         }
         catch (error) {
             console.error('Error updating follow up.', error);
+            this.validationError = 'An error occurred while updating follow-up details. Please try again.';
         }
     }
 
@@ -116,5 +203,55 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
 
     get isButtonDisabled() {
         return this.policiesData.some(policy => !policy.newFollowUpDate || !policy.newFollowUpReason);
+    }
+
+    getFollowUpDate(policy) {
+        return (policy?.VRNA__Status__c === 'Non-Renewed' && policy?.VRNA__Superseded_By__c)
+            ? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c
+                ? this.formatDate(policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Date__c) : "")
+            : (policy?.Policy_Follow_Up_Date__c ? this.formatDate(policy?.Policy_Follow_Up_Date__c) : "");
+    }
+
+    getFollowUpReason(policy) {
+        return (policy?.VRNA__Status__c === 'Non-Renewed' && policy?.VRNA__Superseded_By__c)
+            ? (policy?.VRNA__Superseded_By__r?.Policy_Follow_Up_Reason__c || null)
+            : (policy?.Policy_Follow_Up_Reason__c || null);
+    }
+
+    getCalculatedEffectiveDate(policy) {
+        if (policy?.VRNA__Status__c === 'Non-Renewed') {
+            if (policy?.VRNA__Superseded_By__c && policy?.VRNA__Superseded_By__r?.VRNA__Effective_Date__c) {
+                return policy?.VRNA__Superseded_By__r?.VRNA__Effective_Date__c;
+            } else {
+                return policy?.VRNA__Expiration_Date__c;
+            }
+        } else {
+            if (policy?.VRNA__Effective_Date__c) {
+                return policy?.VRNA__Effective_Date__c;
+            } else if (policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Status__c === 'Non-Renewed' &&  policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c) {
+                return policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c;
+            } else {
+                return null;
+            }
+        }
+    }
+
+
+    validateFollowUpDates(policy) {
+        if (!policy.newFollowUpDate || !policy.calculatedEffectiveDate) {
+            return { isValid: true, message: '' };
+        }
+
+        const followUpDate = new Date(policy.newFollowUpDate);
+        const effectiveDate = new Date(policy.calculatedEffectiveDate);
+
+        if (followUpDate >= effectiveDate) {
+            return {
+                isValid: false,
+                message: 'Follow-up date must be before the effective date.'
+            }
+        }
+
+        return { isValid: true, message: '' };
     }
 }

@@ -24,6 +24,7 @@
                 <div class="table-headers">
                     <label class="field-label">Opportunity:</label>
                     <label class="field-label">Current FollowUp</label>
+                    <label class="field-label">Effective Date:</label>
                     <label class="field-label required">New FollowUp Date:</label>
                     <label class="field-label required">New FollowUp Reason:</label>
                 </div>
@@ -54,6 +55,13 @@
                                     variant="label-hidden"
                                 ></lightning-input>
                             </div>
+                            <!-- Calculated Effective Date -->
+                            <lightning-input
+                                type="text"
+                                value={policyData.calculatedEffectiveDate}
+                                read-only
+                                variant="label-hidden"
+                            ></lightning-input>
                             <!-- New Follow Up Date -->
                             <lightning-input
                                     type="date"
@@ -74,6 +82,22 @@
                         </div>
                     </template>
                 </div>
+
+                <!-- Validation Error Message -->
+                <template if:true={validationError}>
+                    <div class="validation-error-container">
+                        <span class="validation-error-message">
+                            <lightning-icon 
+                                icon-name="utility:error" 
+                                alternative-text="Error" 
+                                size="x-small" 
+                                variant="error"
+                            ></lightning-icon>
+                            {validationError}
+                        </span>
+                    </div>
+                </template>
+
                 <!-- Action Buttons -->
                 <div class="button-container">
                     <lightning-button

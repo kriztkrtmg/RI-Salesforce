@@ -40,7 +40,7 @@
 /* Table Headers */
 .table-headers {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
     align-items: center;
     justify-items: start;
     background-color: #f1f3f4;
@@ -67,7 +67,7 @@
 
 .policy-form-row {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
     gap: 1rem;
     align-items: start;
     min-height: 4.25rem;
@@ -128,4 +128,21 @@
     justify-content: center;
     z-index: 1000;
     border-radius: 0.5rem;
+}
+
+.validation-error-container {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    background-color: #fef5f5;
+    border: 1px solid #e74c3c;
+    border-radius: 0.25rem;
+}
+
+.validation-error-message {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #c0392b;
+    font-size: 0.875rem;
+    font-weight: 500;
 }
