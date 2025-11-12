@@ -183,9 +183,18 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const isOwner = automation.OwnerId === this.currentUserId;
                 const isAutomationActive = automation.Is_Active__c;
                 const isUserActivated = wrapper.isUserActivated;
-                const displayActiveState = this.isAdmin ? isAutomationActive : (isOwner ? isAutomationActive : isUserActivated);
+                const isStandard = automation.Type__c === 'Standard';
+                
+                // For Standard automations, show automation's active state to everyone
+                // For Custom automations, show user activation for non-owners
+                const displayActiveState = isStandard 
+                    ? isAutomationActive 
+                    : (this.isAdmin ? isAutomationActive : (isOwner ? isAutomationActive : isUserActivated));
+                
                 const disableEdit = !this.canEditAutomation(automation);
                 const disableDelete = !this.canDeleteAutomation(automation);
+                const disableClone = !this.canCloneAutomation(automation);
+                const disableRecordList = !this.canViewRecordList(automation);
                 const disableToggle = this.shouldDisableToggle(automation);
 
                 return {
@@ -205,6 +214,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     automationTypeLabel,
                     disableEdit,
                     disableDelete,
+                    disableClone,
+                    disableRecordList,
                     disableToggle,
                     recordCount: '-',
                     recordCountLoaded: false
@@ -297,6 +308,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (this.isAdmin) {
             return true;
         }
+        // Non-admins cannot edit Standard automations
+        if (automation.Type__c === 'Standard') {
+            return false;
+        }
         // Owners can only edit their own automations
         const isOwner = automation.OwnerId === this.currentUserId;
         return isOwner;
@@ -307,15 +322,52 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (this.isAdmin) {
             return true;
         }
+        // Non-admins cannot delete Standard automations
+        if (automation.Type__c === 'Standard') {
+            return false;
+        }
         // Owners can only delete their own automations
         const isOwner = automation.OwnerId === this.currentUserId;
         return isOwner;
+    }
+
+    canCloneAutomation(automation) {
+        // Admin can clone all automations
+        if (this.isAdmin) {
+            return true;
+        }
+        // Non-admins cannot clone Standard automations
+        if (automation.Type__c === 'Standard') {
+            return false;
+        }
+        // Everyone can clone Custom automations
+        return true;
+    }
+
+    canViewRecordList(automation) {
+        // Admin can view record list for all automations
+        if (this.isAdmin) {
+            return true;
+        }
+        // Non-admins cannot view record list for Standard automations
+        if (automation.Type__c === 'Standard') {
+            return false;
+        }
+        // Everyone can view record list for Custom automations
+        return true;
     }
 
     shouldDisableToggle(automation) {
         if (this.isAdmin) {
             return false;
         }
+        
+        // For Standard automations, disable toggle for non-admins
+        if (automation.Type__c === 'Standard') {
+            return true;
+        }
+        
+        // For Custom automations, disable if not owner and automation is inactive
         const isOwner = automation.OwnerId === this.currentUserId;
         const isAutomationActive = automation.Is_Active__c;
         return !isOwner && !isAutomationActive;
@@ -377,6 +429,12 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     handleCloneAutomationQuick(automationId) {
         if (!automationId) {
+            return;
+        }
+
+        // Check if user can clone this automation (button should already be disabled, but check as safety)
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (automation && !this.canCloneAutomation(automation)) {
             return;
         }
 
@@ -573,7 +631,15 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
     handleOpenRecordsModal(event) {
-        this.recordsModalAutomationId = event.currentTarget.dataset.id;
+        const automationId = event.currentTarget.dataset.id;
+        
+        // Check if user can view record list for this automation (pill should already be non-clickable, but check as safety)
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (automation && !this.canViewRecordList(automation)) {
+            return;
+        }
+        
+        this.recordsModalAutomationId = automationId;
         this.recordsModalAutomationName = event.currentTarget.dataset.name || '';
         this.targetObject = event.currentTarget.dataset.targetObject || '';
         this.showRecordsModal = true;
@@ -776,8 +842,16 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         const isOwner = automation.OwnerId === this.currentUserId;
         const isAdmin = this.isAdmin;
         const isAutomationActive = automation.isAutomationActive;
+        const isStandard = automation.Type__c === 'Standard';
 
-        if (!isAdmin && !isOwner && !isAutomationActive) {
+        // Prevent toggling Standard automations for non-admins
+        if (isStandard && !isAdmin) {
+            event.target.checked = !newState; // Revert toggle
+            return;
+        }
+
+        // For Custom automations, prevent toggling if not owner/admin and automation is inactive
+        if (!isStandard && !isAdmin && !isOwner && !isAutomationActive) {
             event.target.checked = false;
             return;
         }

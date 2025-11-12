@@ -194,10 +194,12 @@ public with sharing class RI_CommAutomationUserActivationHelper {
             } else {
                 // Regular users can see:
                 // - Their own automations
-                // - All Custom automations created by admins (Standard admin automations are not visible)
+                // - All Custom automations created by admins
+                // - All Standard automations created by admins (now visible to everyone)
                 if (automation.OwnerId == currentUserId) {
                     shouldInclude = true;
-                } else if (automation.Type__c == 'Custom' && automation.Owner.Profile.Name == 'System Administrator') {
+                } else if (automation.Owner.Profile.Name == 'System Administrator') {
+                    // Show both Custom and Standard admin automations
                     shouldInclude = true;
                 }
             }

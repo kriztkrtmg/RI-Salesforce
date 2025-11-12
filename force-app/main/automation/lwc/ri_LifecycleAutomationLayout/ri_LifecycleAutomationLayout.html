@@ -306,20 +306,38 @@
                                 <div class="pills-container">
                                     <!-- Record Count Pill - Clickable -->
                                     <template if:true={automation.Is_Active__c}>
-                                        <div
-                                            class="info-pill clickable"
-                                            data-id={automation.Id}
-                                            data-name={automation.Name}
-                                            data-target-object={automation.Target_Object__c}
-                                            onclick={handleOpenRecordsModal}
-                                        >
-                                            <lightning-icon
-                                                icon-name="utility:database"
-                                                size="xx-small"
-                                                class="pill-icon"
-                                            ></lightning-icon>
-                                            <span class="pill-text">{automation.recordCount}</span>
-                                        </div>
+                                        <template if:true={automation.disableRecordList}>
+                                            <div
+                                                class="info-pill"
+                                                data-id={automation.Id}
+                                                data-name={automation.Name}
+                                                data-target-object={automation.Target_Object__c}
+                                                title="You do not have permission to view records for Standard automations"
+                                            >
+                                                <lightning-icon
+                                                    icon-name="utility:database"
+                                                    size="xx-small"
+                                                    class="pill-icon"
+                                                ></lightning-icon>
+                                                <span class="pill-text">{automation.recordCount}</span>
+                                            </div>
+                                        </template>
+                                        <template if:false={automation.disableRecordList}>
+                                            <div
+                                                class="info-pill clickable"
+                                                data-id={automation.Id}
+                                                data-name={automation.Name}
+                                                data-target-object={automation.Target_Object__c}
+                                                onclick={handleOpenRecordsModal}
+                                            >
+                                                <lightning-icon
+                                                    icon-name="utility:database"
+                                                    size="xx-small"
+                                                    class="pill-icon"
+                                                ></lightning-icon>
+                                                <span class="pill-text">{automation.recordCount}</span>
+                                            </div>
+                                        </template>
                                     </template>
                                     <!-- Target Object Pill -->
                                     <div class="info-pill target-pill">
@@ -397,6 +415,7 @@
                                             <lightning-menu-item
                                                 value="clone"
                                                 label="Clone"
+                                                disabled={automation.disableClone}
                                             ></lightning-menu-item>
                                             <lightning-menu-item
                                                 value="delete"

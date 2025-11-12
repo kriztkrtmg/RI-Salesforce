@@ -272,10 +272,8 @@ public with sharing class RI_CommAutomationLoadHelper {
                 'FROM Communication_Automation__c ' +
                 'WHERE Id != NULL AND Schedule_Frequency__c != \'Immediate\'';
 
-            // Non-admin users should not see Standard automations
-            if (!isAdmin) {
-                query += ' AND (Type__c = \'Custom\' OR Type__c = NULL)';
-            }
+            // Standard automations are now visible to everyone (but non-admins can't edit/delete/clone)
+            // Removed filter that excluded Standard automations for non-admins
 
             // Add owner filter if not admin
             if (!showAll) {
