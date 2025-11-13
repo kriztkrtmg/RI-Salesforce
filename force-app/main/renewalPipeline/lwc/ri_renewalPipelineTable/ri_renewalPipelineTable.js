@@ -397,9 +397,7 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Non-Renewed': [
-                { label: 'Remarket', eventName: 'remarket' },
-                { label: 'Update Follow Up', eventName: 'updatefollowup' },
-                { label: 'Send Portal Link', eventName: 'sendportallink' }
+                { label: 'Remarket', eventName: 'remarket' }
             ]
         };
     }

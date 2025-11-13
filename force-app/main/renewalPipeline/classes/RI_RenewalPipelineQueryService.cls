@@ -100,10 +100,10 @@ public with sharing class RI_RenewalPipelineQueryService {
             Decimal savedPercentage = totalPolicies > 0 ? (renewedPolicies * 100.0 / totalPolicies).setScale(1) : 0;
 
             // Get expiring data
-            Map<String, Object> expiringData = getExpiringData(params, hasCustomExpirationDateFilter);
+            Map<String, Object> expiringData = getExpiringData(params, hasCustomExpirationDateFilter, totalPolicies);
 
             // Get stage-based counts
-            Map<String, Integer> stageCounts = getStageCounts(params, hasCustomExpirationDateFilter);
+            // Map<String, Integer> stageCounts = getStageCounts(params, hasCustomExpirationDateFilter);
 
             // Get static counts (not affected by quick filters)
             Map<String, Integer> staticCounts = getStaticCounts(params, hasCustomExpirationDateFilter);
@@ -114,8 +114,8 @@ public with sharing class RI_RenewalPipelineQueryService {
             counterData.put('renewedPolicies', renewedPolicies);
             counterData.put('expiringLobs', expiringData.get('expiringLobs'));
             counterData.put('expiringPremium', expiringData.get('expiringPremium'));
-            counterData.put('needsAttention', stageCounts.get('needsAttention'));
-            counterData.put('late', stageCounts.get('late'));
+            // counterData.put('needsAttention', stageCounts.get('needsAttention'));
+            // counterData.put('late', stageCounts.get('late'));
             counterData.put('renewed', staticCounts.get('renewed'));
             counterData.put('lost', staticCounts.get('lost'));
         } catch (Exception e) {
@@ -184,12 +184,14 @@ public with sharing class RI_RenewalPipelineQueryService {
      */
     private static Map<String, Object> getExpiringData(
         RI_RenewalPipelineExtractorDto params,
-        Boolean hasCustomExpirationDateFilter
+        Boolean hasCustomExpirationDateFilter,
+        Integer totalPoliciesCount
     ) {
         Map<String, Object> expiringData = new Map<String, Object>();
 
         // Get expiring LOBs count - same as total policies count
-        Integer expiringLobs = getTotalPoliciesCount(params, hasCustomExpirationDateFilter);
+        // Integer expiringLobs = getTotalPoliciesCount(params, hasCustomExpirationDateFilter);
+        Integer expiringLobs = totalPoliciesCount;
 
         // Get expiring premium - sum of premium from total policies
         QueryBuilder expiringPremiumQueryBuilder = new QueryBuilder();
@@ -225,51 +227,51 @@ public with sharing class RI_RenewalPipelineQueryService {
      * @param hasCustomExpirationDateFilter Boolean Whether custom expiration date filters are applied
      * @return Map<String, Integer> Stage counts
      */
-    private static Map<String, Integer> getStageCounts(
-        RI_RenewalPipelineExtractorDto params,
-        Boolean hasCustomExpirationDateFilter
-    ) {
-        Map<String, Integer> stageCounts = new Map<String, Integer>();
+    // private static Map<String, Integer> getStageCounts(
+    //     RI_RenewalPipelineExtractorDto params,
+    //     Boolean hasCustomExpirationDateFilter
+    // ) {
+    //     Map<String, Integer> stageCounts = new Map<String, Integer>();
 
-        // Get Needs Attention count
-        QueryBuilder needsAttentionQueryBuilder = new QueryBuilder();
-        needsAttentionQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
+    //     // Get Needs Attention count
+    //     QueryBuilder needsAttentionQueryBuilder = new QueryBuilder();
+    //     needsAttentionQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
 
-        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
-            needsAttentionQueryBuilder.addQuickFilters(params.quickFilters);
-        }
+    //     if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
+    //         needsAttentionQueryBuilder.addQuickFilters(params.quickFilters);
+    //     }
 
-        if (params != null) {
-            needsAttentionQueryBuilder.addAllFilters(params);
-        }
+    //     if (params != null) {
+    //         needsAttentionQueryBuilder.addAllFilters(params);
+    //     }
 
-        needsAttentionQueryBuilder.addUserAccessFilter().addCustomCondition('Renewal_Stage__c = \'Needs Attention\'');
+    //     needsAttentionQueryBuilder.addUserAccessFilter().addCustomCondition('Renewal_Stage__c = \'Needs Attention\'');
 
-        String needsAttentionQuery = needsAttentionQueryBuilder.build();
-        Integer needsAttention = Database.countQuery(needsAttentionQuery);
+    //     String needsAttentionQuery = needsAttentionQueryBuilder.build();
+    //     Integer needsAttention = Database.countQuery(needsAttentionQuery);
 
-        // Get Late count
-        QueryBuilder lateQueryBuilder = new QueryBuilder();
-        lateQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
+    //     // Get Late count
+    //     QueryBuilder lateQueryBuilder = new QueryBuilder();
+    //     lateQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
 
-        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
-            lateQueryBuilder.addQuickFilters(params.quickFilters);
-        }
+    //     if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
+    //         lateQueryBuilder.addQuickFilters(params.quickFilters);
+    //     }
 
-        if (params != null) {
-            lateQueryBuilder.addAllFilters(params);
-        }
+    //     if (params != null) {
+    //         lateQueryBuilder.addAllFilters(params);
+    //     }
 
-        lateQueryBuilder.addUserAccessFilter().addCustomCondition('Renewal_Stage__c = \'Late\'');
+    //     lateQueryBuilder.addUserAccessFilter().addCustomCondition('Renewal_Stage__c = \'Late\'');
 
-        String lateQuery = lateQueryBuilder.build();
-        Integer late = Database.countQuery(lateQuery);
+    //     String lateQuery = lateQueryBuilder.build();
+    //     Integer late = Database.countQuery(lateQuery);
 
-        stageCounts.put('needsAttention', needsAttention);
-        stageCounts.put('late', late);
+    //     stageCounts.put('needsAttention', needsAttention);
+    //     stageCounts.put('late', late);
 
-        return stageCounts;
-    }
+    //     return stageCounts;
+    // }
 
     /**
      * @description Gets static counts (Renewed, Lost) - not affected by quick filters
@@ -382,6 +384,7 @@ public with sharing class RI_RenewalPipelineQueryService {
          */
         public QueryBuilder addBaseConditions() {
             conditions.add('CCV_Policy__c = false');
+            conditions.add('Policy_Follow_Up_Date__c != null');
             //conditions.add('VRNA__Prior_Expired_Policy__c != null');
             return this;
         }

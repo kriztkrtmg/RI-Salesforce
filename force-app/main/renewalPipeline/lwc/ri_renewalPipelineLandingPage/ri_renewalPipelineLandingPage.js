@@ -472,8 +472,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			savedPercentage: 0,
 			expiringLobs: 0,
 			expiringPremium: 0,
-			needsAttention: 0,
-			late: 0,
+			// needsAttention: 0,
+			// late: 0,
 			renewed: 0,
 			lost: 0
 		};
