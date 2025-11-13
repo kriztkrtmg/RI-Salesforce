@@ -104,7 +104,7 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
         try {
             const hasInvalidDates = this.policiesData.some(policy => !policy.isValid);
             if (hasInvalidDates) {
-                this.validationError = 'Please ensure follow-up dates are before their respective effective dates.';
+                this.validationError = 'Please ensure follow-up dates are before their respective renewal dates.';
                 return;
             };
 
