@@ -42,6 +42,13 @@ public with sharing class RI_CommAutoUserActivationController {
         );
     }
 
+    @AuraEnabled
+    public static List<RI_CommAutomationWrapperHelper.AutomationSubscriberInfo> getAutomationSubscribers(
+        String automationId
+    ) {
+        return RI_CommAutomationUserActivationHelper.getAutomationSubscribers(automationId);
+    }
+
     /**
      * @description Wrapper class for automation with user activation status
      */
@@ -54,5 +61,9 @@ public with sharing class RI_CommAutoUserActivationController {
         public Boolean isUserActivated;
         @AuraEnabled
         public Boolean isAdmin;
+        @AuraEnabled
+        public Integer subscriptionCount;
+        @AuraEnabled
+        public Boolean showSubscriptionPill;
     }
 }

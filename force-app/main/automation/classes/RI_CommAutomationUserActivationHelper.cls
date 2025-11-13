@@ -23,8 +23,36 @@ public with sharing class RI_CommAutomationUserActivationHelper {
 
             Boolean isAdmin = RI_CommAutomationUserPermissions.isSystemAdministrator();
 
+            // Pre-compute subscription counts for admin-owned custom automations (admin viewers only)
+            Map<Id, Integer> subscriptionCounts = new Map<Id, Integer>();
+            if (isAdmin) {
+                Set<Id> adminOwnedCustomAutomationIds = new Set<Id>();
+                for (Communication_Automation__c automation : globallyActiveAutomations) {
+                    if (
+                        automation != null &&
+                        automation.Type__c == 'Custom' &&
+                        automation.Owner != null &&
+                        automation.Owner.Profile != null &&
+                        automation.Owner.Profile.Name == 'System Administrator'
+                    ) {
+                        adminOwnedCustomAutomationIds.add(automation.Id);
+                    }
+                }
+
+                if (!adminOwnedCustomAutomationIds.isEmpty()) {
+                    subscriptionCounts = RI_CommAutomationUserFilterHelper.countActiveUserSubscriptions(
+                        adminOwnedCustomAutomationIds
+                    );
+                }
+            }
+
             // Build response with user activation status
-            return buildAutomationStatusList(globallyActiveAutomations, userActivationsMap, isAdmin);
+            return buildAutomationStatusList(
+                globallyActiveAutomations,
+                userActivationsMap,
+                isAdmin,
+                subscriptionCounts
+            );
         } catch (Exception e) {
             Logger.error('Error getting automations for user: ' + e.getMessage(), e);
             Logger.saveLog();
@@ -122,6 +150,38 @@ public with sharing class RI_CommAutomationUserActivationHelper {
             Logger.saveLog();
             return 0;
         }
+    }
+
+    public static List<RI_CommAutomationWrapperHelper.AutomationSubscriberInfo> getAutomationSubscribers(
+        String automationId
+    ) {
+        List<RI_CommAutomationWrapperHelper.AutomationSubscriberInfo> subscribers = new List<RI_CommAutomationWrapperHelper.AutomationSubscriberInfo>();
+
+        if (String.isBlank(automationId)) {
+            return subscribers;
+        }
+
+        if (!RI_CommAutomationUserPermissions.isSystemAdministrator()) {
+            return subscribers;
+        }
+
+        Id automationIdValue;
+        try {
+            automationIdValue = (Id) automationId;
+        } catch (Exception ex) {
+            Logger.error('Invalid automation Id provided for subscriber lookup: ' + ex.getMessage(), ex);
+            return subscribers;
+        }
+
+        List<Communication_Automation_User_Activation__c> activations = RI_CommAutomationUserFilterHelper.getActiveUserSubscriptions(
+            automationIdValue
+        );
+
+        for (Communication_Automation_User_Activation__c activation : activations) {
+            subscribers.add(new RI_CommAutomationWrapperHelper.AutomationSubscriberInfo(activation));
+        }
+
+        return subscribers;
     }
 
     // ========== Private Helper Methods ==========
@@ -245,7 +305,8 @@ public with sharing class RI_CommAutomationUserActivationHelper {
     private static List<RI_CommAutoUserActivationController.AutomationWithUserStatus> buildAutomationStatusList(
         List<Communication_Automation__c> automations,
         Map<Id, Communication_Automation_User_Activation__c> userActivationsMap,
-        Boolean isAdmin
+        Boolean isAdmin,
+        Map<Id, Integer> subscriptionCounts
     ) {
         List<RI_CommAutoUserActivationController.AutomationWithUserStatus> result = new List<RI_CommAutoUserActivationController.AutomationWithUserStatus>();
 
@@ -255,11 +316,26 @@ public with sharing class RI_CommAutomationUserActivationHelper {
             wrapper.userActivationId = null;
             wrapper.isUserActivated = false;
             wrapper.isAdmin = isAdmin;
+            wrapper.subscriptionCount = 0;
+            wrapper.showSubscriptionPill = false;
 
             if (userActivationsMap.containsKey(automation.Id)) {
                 Communication_Automation_User_Activation__c userActivation = userActivationsMap.get(automation.Id);
                 wrapper.userActivationId = userActivation.Id;
                 wrapper.isUserActivated = userActivation.Is_Active__c;
+            }
+
+            if (
+                isAdmin &&
+                automation.Type__c == 'Custom' &&
+                automation.Owner != null &&
+                automation.Owner.Profile != null &&
+                automation.Owner.Profile.Name == 'System Administrator'
+            ) {
+                wrapper.showSubscriptionPill = true;
+                if (subscriptionCounts != null && subscriptionCounts.containsKey(automation.Id)) {
+                    wrapper.subscriptionCount = subscriptionCounts.get(automation.Id);
+                }
             }
 
             result.add(wrapper);

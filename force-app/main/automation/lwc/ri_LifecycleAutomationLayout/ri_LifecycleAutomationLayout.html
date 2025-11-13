@@ -383,6 +383,22 @@
                                             </div>
                                         </template>
                                     </template>
+                                    <template if:true={automation.showSubscriptionPill}>
+                                        <div
+                                            class="info-pill clickable"
+                                            data-id={automation.Id}
+                                            data-name={automation.Name}
+                                            onclick={handleOpenSubscribersModal}
+                                            title="Active user subscriptions"
+                                        >
+                                            <lightning-icon
+                                                icon-name="utility:groups"
+                                                size="xx-small"
+                                                class="pill-icon"
+                                            ></lightning-icon>
+                                            <span class="pill-text">{automation.subscriptionCount}</span>
+                                        </div>
+                                    </template>
                                     <!-- Target Object Pill -->
                                     <div class="info-pill target-pill">
                                         <lightning-icon
@@ -510,6 +526,14 @@
         target-object={targetObject}
         onclose={handleCloseRecordsModal}
     ></c-ri-_-automation-records-modal>
+
+    <c-ri_-automation-subscribers-modal
+        show-modal={showSubscribersModal}
+        automation-name={subscriberModalAutomationName}
+        subscribers={subscriberList}
+        is-loading={isLoadingSubscribers}
+        onclose={handleCloseSubscribersModal}
+    ></c-ri_-automation-subscribers-modal>
 
     <!-- Automation Preview Component -->
     <c-ri-_-automation-preview

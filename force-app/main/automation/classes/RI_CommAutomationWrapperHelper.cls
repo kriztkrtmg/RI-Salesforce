@@ -295,4 +295,31 @@ public with sharing class RI_CommAutomationWrapperHelper {
             this.recordCount = recordCount;
         }
     }
+
+    public class AutomationSubscriberInfo {
+        @AuraEnabled
+        public String userId;
+        @AuraEnabled
+        public String userName;
+        @AuraEnabled
+        public String userEmail;
+        @AuraEnabled
+        public String profileName;
+        @AuraEnabled
+        public String filterType;
+        @AuraEnabled
+        public DateTime activatedOn;
+
+        public AutomationSubscriberInfo(Communication_Automation_User_Activation__c activation) {
+            this.userId = activation.User__c;
+            this.userName = activation.User__r != null ? activation.User__r.Name : null;
+            this.userEmail = activation.User__r != null ? activation.User__r.Email : null;
+            this.profileName = activation.User__r != null &&
+                activation.User__r.Profile != null
+                ? activation.User__r.Profile.Name
+                : null;
+            this.filterType = activation.Filter_Type__c;
+            this.activatedOn = activation.CreatedDate;
+        }
+    }
 }

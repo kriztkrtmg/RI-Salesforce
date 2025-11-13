@@ -236,4 +236,56 @@ public with sharing class RI_CommAutomationUserFilterHelper {
 
         return true; // Default to include if no matching filter
     }
+
+    public static Map<Id, Integer> countActiveUserSubscriptions(Set<Id> automationIds) {
+        Map<Id, Integer> counts = new Map<Id, Integer>();
+
+        if (automationIds == null || automationIds.isEmpty()) {
+            return counts;
+        }
+
+        try {
+            for (AggregateResult aggregate : [
+                SELECT Communication_Automation__c automationId, COUNT(Id) total
+                FROM Communication_Automation_User_Activation__c
+                WHERE Communication_Automation__c IN :automationIds AND Is_Active__c = TRUE
+                GROUP BY Communication_Automation__c
+            ]) {
+                Id automationId = (Id) aggregate.get('automationId');
+                Integer total = ((Decimal) aggregate.get('total')).intValue();
+                counts.put(automationId, total);
+            }
+        } catch (Exception e) {
+            Logger.error('Error counting user activations: ' + e.getMessage(), e);
+        }
+
+        return counts;
+    }
+
+    public static Integer countActiveUserSubscriptions(Id automationId) {
+        if (automationId == null) {
+            return 0;
+        }
+
+        Map<Id, Integer> counts = countActiveUserSubscriptions(new Set<Id>{ automationId });
+        return counts.containsKey(automationId) ? counts.get(automationId) : 0;
+    }
+
+    public static List<Communication_Automation_User_Activation__c> getActiveUserSubscriptions(Id automationId) {
+        if (automationId == null) {
+            return new List<Communication_Automation_User_Activation__c>();
+        }
+
+        try {
+            return [
+                SELECT Id, User__c, User__r.Name, User__r.Email, User__r.Profile.Name, Filter_Type__c, CreatedDate
+                FROM Communication_Automation_User_Activation__c
+                WHERE Communication_Automation__c = :automationId AND Is_Active__c = TRUE
+                ORDER BY User__r.Name
+            ];
+        } catch (Exception e) {
+            Logger.error('Error retrieving user activations: ' + e.getMessage(), e);
+            return new List<Communication_Automation_User_Activation__c>();
+        }
+    }
 }

@@ -6,6 +6,7 @@ import userId from '@salesforce/user/Id';
 // User-specific operations
 import getAutomationsForUser from '@salesforce/apex/RI_CommAutoUserActivationController.getAutomationsForUser';
 import toggleUserAutomation from '@salesforce/apex/RI_CommAutoUserActivationController.toggleUserAutomation';
+import getAutomationSubscribers from '@salesforce/apex/RI_CommAutoUserActivationController.getAutomationSubscribers';
 import startAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.startAutomation';
 import stopAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.stopAutomation';
 import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.deleteAutomation';
@@ -43,6 +44,13 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track recordsModalAutomationId = null;
     @track recordsModalAutomationName = '';
     @track targetObject = '';
+
+    // Subscribers modal state
+    @track showSubscribersModal = false;
+    @track subscriberModalAutomationId = null;
+    @track subscriberModalAutomationName = '';
+    @track subscriberList = [];
+    @track isLoadingSubscribers = false;
     
     // Preview modal state
     @track showPreviewModal = false;
@@ -229,6 +237,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const disableRecordList = !this.canViewRecordList(automation);
                 const disableToggle = this.shouldDisableToggle(automation);
                 const toggleTooltip = this.getToggleTooltip(automation, disableToggle, isOwner);
+                const subscriptionCount = wrapper.subscriptionCount != null ? wrapper.subscriptionCount : 0;
+                const showSubscriptionPill = wrapper.showSubscriptionPill === true;
 
                 return {
                     ...automation,
@@ -251,6 +261,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     disableRecordList,
                     disableToggle,
                     toggleTooltip,
+                    subscriptionCount,
+                    showSubscriptionPill,
                     recordCount: '-',
                     recordCountLoaded: false
                 };
@@ -702,11 +714,44 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         this.showRecordsModal = true;
     }
 
+    async handleOpenSubscribersModal(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const automationName = event.currentTarget.dataset.name || '';
+
+        if (!automationId) {
+            return;
+        }
+
+        this.subscriberModalAutomationId = automationId;
+        this.subscriberModalAutomationName = automationName;
+        this.showSubscribersModal = true;
+        this.isLoadingSubscribers = true;
+        this.subscriberList = [];
+
+        try {
+            const subscribers = await getAutomationSubscribers({ automationId });
+            this.subscriberList = Array.isArray(subscribers) ? subscribers : [];
+        } catch (error) {
+            console.error('Error loading automation subscribers:', error);
+            this.showToast('Error', error.body?.message || 'Failed to load subscribers', 'error');
+        } finally {
+            this.isLoadingSubscribers = false;
+        }
+    }
+
     handleCloseRecordsModal() {
         this.showRecordsModal = false;
         this.recordsModalAutomationId = null;
         this.recordsModalAutomationName = '';
         this.targetObject = '';
+    }
+
+    handleCloseSubscribersModal() {
+        this.showSubscribersModal = false;
+        this.subscriberModalAutomationId = null;
+        this.subscriberModalAutomationName = '';
+        this.subscriberList = [];
+        this.isLoadingSubscribers = false;
     }
 
     async handleChannelClick(event) {
