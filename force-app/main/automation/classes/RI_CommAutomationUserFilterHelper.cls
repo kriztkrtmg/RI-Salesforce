@@ -6,6 +6,12 @@
  */
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ApexSOQLInjection')
 public with sharing class RI_CommAutomationUserFilterHelper {
+    private static Boolean bypassThisTransaction = false;
+
+    public static void setBypassForCurrentContext(Boolean value) {
+        bypassThisTransaction = value;
+    }
+
     /**
      * @description Filters records based on user activations (overload for SObject list)
      *              Used by scheduler processor
@@ -17,7 +23,7 @@ public with sharing class RI_CommAutomationUserFilterHelper {
         List<SObject> records,
         Communication_Automation__c automation
     ) {
-        if (records == null || records.isEmpty() || automation == null) {
+        if (records == null || records.isEmpty() || automation == null || bypassThisTransaction) {
             return records;
         }
 
@@ -66,6 +72,9 @@ public with sharing class RI_CommAutomationUserFilterHelper {
         List<Id> recordIds,
         String targetObject
     ) {
+        if (bypassThisTransaction) {
+            return recordIds;
+        }
         try {
             // Get all active user activations with User relationship (single query, no loops)
             List<Communication_Automation_User_Activation__c> userActivations = [

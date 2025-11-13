@@ -374,20 +374,13 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (automation.Type__c === 'Standard') {
             return false;
         }
-        // Everyone can clone Custom automations
-        return true;
+        // Only the owner can clone custom automations
+        const isOwner = automation.OwnerId === this.currentUserId;
+        return isOwner;
     }
 
     canViewRecordList(automation) {
-        // Admin can view record list for all automations
-        if (this.isAdmin) {
-            return true;
-        }
-        // Non-admins cannot view record list for Standard automations
-        if (automation.Type__c === 'Standard') {
-            return false;
-        }
-        // Everyone can view record list for Custom automations
+        // All users can view the record list
         return true;
     }
 

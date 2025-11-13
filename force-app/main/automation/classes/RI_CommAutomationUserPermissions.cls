@@ -178,6 +178,8 @@ public with sharing class RI_CommAutomationUserPermissions {
         return userIds;
     }
 
+    private static Map<Id, Boolean> adminProfileCache = new Map<Id, Boolean>();
+
     /**
      * @description Checks if the current user has System Administrator profile
      * @return Boolean True if user is System Administrator
@@ -187,14 +189,21 @@ public with sharing class RI_CommAutomationUserPermissions {
             if (!Schema.sObjectType.User.isAccessible()) {
                 return false;
             }
+            Id currentUserId = UserInfo.getUserId();
+            if (adminProfileCache.containsKey(currentUserId)) {
+                return adminProfileCache.get(currentUserId);
+            }
+
             User currentUser = [
                 SELECT Profile.Name
                 FROM User
-                WHERE Id = :UserInfo.getUserId()
+                WHERE Id = :currentUserId
                 LIMIT 1
             ];
 
-            return currentUser.Profile.Name == 'System Administrator';
+            Boolean isAdmin = currentUser.Profile.Name == 'System Administrator';
+            adminProfileCache.put(currentUserId, isAdmin);
+            return isAdmin;
         } catch (Exception e) {
             Logger.error('Error checking System Administrator profile: ' + e.getMessage(), e);
             return false;

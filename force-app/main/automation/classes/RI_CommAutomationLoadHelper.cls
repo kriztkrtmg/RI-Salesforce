@@ -262,7 +262,7 @@ public with sharing class RI_CommAutomationLoadHelper {
                 'SELECT ' +
                 'Id, Name, Target_Object__c, Lifecycle_Stage__c, Schedule_Frequency__c, ' +
                 'Execution_Time__c, Is_Active__c, Description__c, Where_Clause__c, Type__c, ' +
-                'Target_Agencies__c, Target_Producers__c, ' +
+                'Target_Agencies__c, Target_Producers__c, OwnerId, Owner.Name, Owner.Profile.Name, ' +
                 'Last_Execution_Time__c, Next_Execution_Time__c, Is_Reschedule__c, Reschedule_Reason__c, ' +
                 '(SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c FROM Email_Automations__r), ' +
                 '(SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c FROM SMS_Automations__r), ' +

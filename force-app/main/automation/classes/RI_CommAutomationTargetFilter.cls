@@ -15,9 +15,19 @@ public with sharing class RI_CommAutomationTargetFilter {
 
         Boolean hasAgencyTargets = String.isNotBlank(automation.Target_Agencies__c);
         Boolean hasProducerTargets = String.isNotBlank(automation.Target_Producers__c);
+        Boolean ownerIsAdmin = false;
+        if (automation.Owner != null && automation.Owner.Profile != null) {
+            ownerIsAdmin = automation.Owner.Profile.Name == 'System Administrator';
+        } else if (
+            automation.OwnerId == UserInfo.getUserId() && RI_CommAutomationUserPermissions.isSystemAdministrator()
+        ) {
+            ownerIsAdmin = true;
+        }
+
         Boolean shouldDefaultToOwner =
             !hasAgencyTargets &&
             !hasProducerTargets &&
+            !ownerIsAdmin &&
             String.isNotBlank(automation.OwnerId);
 
         Logger.info(

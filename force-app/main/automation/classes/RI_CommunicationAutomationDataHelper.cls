@@ -51,17 +51,54 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                 currentExecutionDate
             );
 
-            // Apply producer eligibility filtering (same as scheduler)
-            List<SObject> producerFilteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
-                filteredRecords,
-                automation.Target_Object__c
-            );
+            Boolean skipProducerFilter = RI_CommAutomationUserPermissions.isSystemAdministrator();
+            if (
+                !skipProducerFilter &&
+                automation != null &&
+                automation.Owner != null &&
+                automation.Owner.Profile != null
+            ) {
+                skipProducerFilter = automation.Owner.Profile.Name == 'System Administrator';
+            }
 
-            // Apply user activation filtering
-            List<SObject> userFilteredRecords = RI_CommAutomationUserFilterHelper.filterRecordsByUserActivations(
-                producerFilteredRecords,
-                automation
-            );
+            List<SObject> producerFilteredRecords;
+            if (skipProducerFilter) {
+                // Admin-owned automations or admin viewers can view all records without producer eligibility filtering
+                producerFilteredRecords = filteredRecords;
+            } else {
+                // Apply producer eligibility filtering (same as scheduler)
+                producerFilteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                    filteredRecords,
+                    automation.Target_Object__c
+                );
+            }
+
+            // Skip user activation filter only when calculating counts for admin viewers; scheduling still enforces filters
+            Boolean bypassUserFilter = false;
+            if (automation != null) {
+                if (RI_CommAutomationUserPermissions.isSystemAdministrator()) {
+                    bypassUserFilter = true;
+                } else if (automation.Owner != null && automation.Owner.Profile != null) {
+                    bypassUserFilter = automation.Owner.Profile.Name == 'System Administrator';
+                }
+            }
+
+            if (bypassUserFilter) {
+                RI_CommAutomationUserFilterHelper.setBypassForCurrentContext(true);
+            }
+            List<SObject> userFilteredRecords;
+            try {
+                userFilteredRecords = bypassUserFilter
+                    ? producerFilteredRecords
+                    : RI_CommAutomationUserFilterHelper.filterRecordsByUserActivations(
+                          producerFilteredRecords,
+                          automation
+                      );
+            } finally {
+                if (bypassUserFilter) {
+                    RI_CommAutomationUserFilterHelper.setBypassForCurrentContext(false);
+                }
+            }
 
             Integer recordCount = userFilteredRecords.size();
 
@@ -90,17 +127,53 @@ public with sharing class RI_CommunicationAutomationDataHelper {
                 skippedRecordIds
             );
 
-            // Apply producer eligibility filtering (same as scheduler)
-            List<SObject> producerFilteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
-                filteredRecords,
-                automation.Target_Object__c
-            );
+            Boolean skipProducerFilter = RI_CommAutomationUserPermissions.isSystemAdministrator();
+            if (
+                !skipProducerFilter &&
+                automation != null &&
+                automation.Owner != null &&
+                automation.Owner.Profile != null
+            ) {
+                skipProducerFilter = automation.Owner.Profile.Name == 'System Administrator';
+            }
 
-            // Apply user activation filtering
-            List<SObject> userFilteredRecords = RI_CommAutomationUserFilterHelper.filterRecordsByUserActivations(
-                producerFilteredRecords,
-                automation
-            );
+            List<SObject> producerFilteredRecords;
+            if (skipProducerFilter) {
+                producerFilteredRecords = filteredRecords;
+            } else {
+                // Apply producer eligibility filtering (same as scheduler)
+                producerFilteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                    filteredRecords,
+                    automation.Target_Object__c
+                );
+            }
+
+            // Skip user activation filter only when calculating counts for admin viewers
+            Boolean bypassUserFilter = false;
+            if (automation != null) {
+                if (RI_CommAutomationUserPermissions.isSystemAdministrator()) {
+                    bypassUserFilter = true;
+                } else if (automation.Owner != null && automation.Owner.Profile != null) {
+                    bypassUserFilter = automation.Owner.Profile.Name == 'System Administrator';
+                }
+            }
+
+            if (bypassUserFilter) {
+                RI_CommAutomationUserFilterHelper.setBypassForCurrentContext(true);
+            }
+            List<SObject> userFilteredRecords;
+            try {
+                userFilteredRecords = bypassUserFilter
+                    ? producerFilteredRecords
+                    : RI_CommAutomationUserFilterHelper.filterRecordsByUserActivations(
+                          producerFilteredRecords,
+                          automation
+                      );
+            } finally {
+                if (bypassUserFilter) {
+                    RI_CommAutomationUserFilterHelper.setBypassForCurrentContext(false);
+                }
+            }
 
             Integer recordCount = userFilteredRecords.size();
 
