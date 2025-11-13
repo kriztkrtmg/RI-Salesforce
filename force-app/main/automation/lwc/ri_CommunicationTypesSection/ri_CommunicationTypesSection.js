@@ -153,7 +153,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api isEditing = false; // Track if we're in edit/clone mode
     
     get accordionIcon() {
-        return this.isExpanded ? 'utility:down' : 'utility:right';
+        return this.isExpanded ? 'utility:collapse_all' : 'utility:expand_all';
     }
     
     get contentClass() {

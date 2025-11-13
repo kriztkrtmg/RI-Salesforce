@@ -11,7 +11,7 @@ export default class RiPermissionSection extends LightningElement {
     @api targetAgencies = '';
     @api targetProducers = '';
     
-    @track isExpanded = true;
+    @track isExpanded = false;
     @track isSystemAdministrator = false;
     @track canSelectAgencies = false;
     @track canSelectProducers = false;
@@ -368,7 +368,7 @@ export default class RiPermissionSection extends LightningElement {
 
     // Getters
     get accordionIcon() {
-        return this.isExpanded ? 'utility:chevrondown' : 'utility:chevronright';
+        return this.isExpanded ? 'utility:collapse_all' : 'utility:expand_all';
     }
 
     get contentClass() {

@@ -4126,46 +4126,23 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Watch for modal visibility changes
     renderedCallback() {
         if (this.showModal) {
-            // Load record name if we have a recordId
-            if (this.recordId && !this.recordName) {
-                this.loadRecordName();
-            } else {
-                this.computeAutomationName();
+            if (!this._modalRenderedOnce) {
+                this._modalRenderedOnce = true;
             }
-            
-            // If lifecycle stage is set and we haven't loaded filtered templates yet, reload them
-            if (this.lifecycleStage && !this._hasLoadedFilteredTemplates) {
-                console.log('Reloading templates for lifecycle stage:', this.lifecycleStage);
-                this.loadEmailTemplates();
-                this.loadSMSTemplates();
-                this._hasLoadedFilteredTemplates = true;
-            }
-            
-            // Configure lifecycle settings if lifecycle stage is already set
-            // Removed automatic condition prefilling based on lifecycle stage
-            // if (this.lifecycleStage) {
-            //     this.configureLifecycleSettings();
-            // }
-            
-            // Add attribute to prevent body scroll and trigger animations
+
             this.template.host.setAttribute('data-modal-open', 'true');
-            
-            // Force a reflow to ensure animations work
             setTimeout(() => {
                 const modal = this.template.querySelector('.slds-modal');
                 if (modal) {
                     modal.classList.add('slds-fade-in-open');
                 }
             }, 10);
-            
-            // Initialize accordion state when modal opens
+
             this.initializeAccordionState();
         } else {
-            // Remove attribute to restore body scroll
             this.template.host.removeAttribute('data-modal-open');
         }
 
-        // Handle sliding panel animation for records modal
         if (this.showRecordsModal) {
             // Add the show class after a brief delay to trigger the animation
             setTimeout(() => {
@@ -4179,27 +4156,12 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Initialize accordion state
     initializeAccordionState() {
-        // Ensure all sections are expanded by default
         this.accordionState = {
-            basicInfo: true,
-            agentFiltering: true,
-            communicationTypes: true,
-            conditionBuilder: true
+            basicInfo: false,
+            agentFiltering: false,
+            communicationTypes: false,
+            conditionBuilder: false
         };
-        
-        // Remove any collapsed classes that might be present
-        setTimeout(() => {
-            const accordionContents = this.template.querySelectorAll('.accordion-content');
-            const accordionHeaders = this.template.querySelectorAll('.accordion-header');
-            
-            accordionContents.forEach(content => {
-                content.classList.remove('collapsed');
-            });
-            
-            accordionHeaders.forEach(header => {
-                header.classList.remove('collapsed');
-            });
-        }, 50);
     }
 
     calculateDateFromToday(daysToAdd) {

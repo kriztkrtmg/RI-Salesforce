@@ -33,7 +33,7 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     }
     
     get accordionIcon() {
-        return this.isExpanded ? 'utility:down' : 'utility:right';
+        return this.isExpanded ? 'utility:collapse_all' : 'utility:expand_all';
     }
     
     get contentClass() {
