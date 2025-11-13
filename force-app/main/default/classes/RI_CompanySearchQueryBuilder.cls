@@ -209,7 +209,7 @@ public with sharing class RI_CompanySearchQueryBuilder {
             'Additional_Qualifier_c__c,' +
             'Promotions__c,' +
             'Renegade_Appointment__c,' +
-            'Accepting_Appointments__c,' +
+            'Accepting_Appointment__c,' +
             'Appointment_Fees__c,' +
             'Additional_Qualifier__c,' +
             'Rater_Available__c,' +

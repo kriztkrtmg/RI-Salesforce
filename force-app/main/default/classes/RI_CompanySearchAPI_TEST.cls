@@ -35,7 +35,7 @@ private class RI_CompanySearchAPI_TEST {
         // Create carrier attributes for carrier1
         Carrier_Attribute__c attr1 = RI_TestUtility.createCarrierAttribute(carrier1.Id, 'LEMONADE', 'Homeowners', 'CA');
         attr1.Sub_LOBs__c = 'HO3';
-        attr1.Accepting_Appointments__c = true;
+        attr1.Accepting_Appointment__c = 'Yes';
         attr1.Rater_Available__c = true;
         attr1.Additional_Qualifier__c = 'Standard';
         attr1.Additional_Qualifier_c__c = 'Personal';
@@ -44,7 +44,7 @@ private class RI_CompanySearchAPI_TEST {
 
         Carrier_Attribute__c attr2 = RI_TestUtility.createCarrierAttribute(carrier1.Id, 'LEMONADE', 'Homeowners', 'CA');
         attr2.Sub_LOBs__c = 'HO5';
-        attr2.Accepting_Appointments__c = true;
+        attr2.Accepting_Appointment__c = 'Yes';
         attr2.Rater_Available__c = true;
         attr2.Additional_Qualifier__c = 'Preferred';
         attr2.Commission_Percent__c = '14.0';
@@ -52,13 +52,13 @@ private class RI_CompanySearchAPI_TEST {
         // Create carrier attributes for carrier2
         Carrier_Attribute__c attr3 = RI_TestUtility.createCarrierAttribute(carrier2.Id, 'ORION', 'Homeowners', 'TX');
         attr3.Sub_LOBs__c = 'HO4';
-        attr3.Accepting_Appointments__c = false;
+        attr3.Accepting_Appointment__c = 'No';
         attr3.Rater_Available__c = false;
         attr3.Commission_Percent__c = '12.0';
 
         Carrier_Attribute__c attr4 = RI_TestUtility.createCarrierAttribute(carrier2.Id, 'ORION', 'Homeowners', 'CA');
         attr4.Sub_LOBs__c = 'HO3';
-        attr4.Accepting_Appointments__c = true;
+        attr4.Accepting_Appointment__c = 'Yes';
         attr4.Rater_Available__c = true;
         attr4.Commission_Percent__c = '12.5';
         attr4.Discounts__c = 'Automatic Payments Discount';
