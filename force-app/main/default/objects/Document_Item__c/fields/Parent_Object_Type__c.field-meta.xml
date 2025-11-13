@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Parent_Object_Type__c</fullName>
+    <description>Type of parent object (e.g., Policy, Account, Submission). Used with Parent_Record_Id__c for polymorphic relationship.</description>
+    <externalId>false</externalId>
+    <label>Parent Object Type</label>
+    <length>50</length>
+    <required>true</required>
+    <trackHistory>true</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
