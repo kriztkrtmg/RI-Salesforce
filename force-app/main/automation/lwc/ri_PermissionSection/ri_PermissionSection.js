@@ -375,6 +375,17 @@ export default class RiPermissionSection extends LightningElement {
         return this.isExpanded ? 'section-content expanded' : 'section-content collapsed';
     }
 
+    @api
+    expandAndScroll() {
+        this.isExpanded = true;
+        setTimeout(() => {
+            const section = this.template.querySelector('.modal-section-box');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 150);
+    }
+
     get producerPlaceholder() {
         if (this.selectedAgencyPills.length === 0) {
             return 'Select agencies first...';

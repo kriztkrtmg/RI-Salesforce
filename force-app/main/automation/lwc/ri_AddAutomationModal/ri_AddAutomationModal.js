@@ -297,6 +297,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     
             
             await this.populateFormWithAutomationData(automationData);
+            this.expandAllSections();
         } catch (error) {
             console.error('Error loading automation data:', error);
             this.showToast('Error', error.body?.message || 'Failed to load automation data', 'error');
@@ -340,6 +341,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             };
             
             await this.populateFormWithAutomationData(clonedData);
+            this.expandAllSections();
         } catch (error) {
             console.error('Error loading automation data for cloning:', error);
             this.showToast('Error', error.body?.message || 'Failed to load automation data for cloning', 'error');
@@ -4268,6 +4270,30 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.permissionSectionVisible = showSection;
             this.showBackToPermission = showSection && !!event.detail.showBackButton;
         }
+    }
+
+    expandAllSections() {
+        requestAnimationFrame(() => {
+            const permissionSection = this.template.querySelector('c-ri-_-permission-section');
+            if (permissionSection && permissionSection.expandAndScroll) {
+                permissionSection.expandAndScroll();
+            }
+
+            const basicInfoSection = this.template.querySelector('c-ri-_-basic-info-section');
+            if (basicInfoSection && basicInfoSection.expandAndScroll) {
+                basicInfoSection.expandAndScroll();
+            }
+
+            const conditionBuilderSection = this.template.querySelector('c-ri-_-condition-builder-section');
+            if (conditionBuilderSection && conditionBuilderSection.expandAndScroll) {
+                conditionBuilderSection.expandAndScroll();
+            }
+
+            const communicationSection = this.template.querySelector('c-ri-_-communication-types-section');
+            if (communicationSection && communicationSection.expandAndScroll) {
+                communicationSection.expandAndScroll();
+            }
+        });
     }
 
 }

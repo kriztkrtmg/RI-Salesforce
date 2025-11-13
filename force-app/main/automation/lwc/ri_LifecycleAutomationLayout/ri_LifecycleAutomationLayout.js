@@ -228,6 +228,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const disableClone = !this.canCloneAutomation(automation);
                 const disableRecordList = !this.canViewRecordList(automation);
                 const disableToggle = this.shouldDisableToggle(automation);
+                const toggleTooltip = this.getToggleTooltip(automation, disableToggle, isOwner);
 
                 return {
                     ...automation,
@@ -249,6 +250,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     disableClone,
                     disableRecordList,
                     disableToggle,
+                    toggleTooltip,
                     recordCount: '-',
                     recordCountLoaded: false
                 };
@@ -403,6 +405,31 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         const isOwner = automation.OwnerId === this.currentUserId;
         const isAutomationActive = automation.Is_Active__c;
         return !isOwner && !isAutomationActive;
+    }
+
+    getToggleTooltip(automation, disableToggle, isOwner) {
+        if (!disableToggle) {
+            return '';
+        }
+
+        const isStandard = automation.Type__c === 'Standard';
+        if (isStandard && !this.isAdmin) {
+            return 'Standard automation controlled by admin.';
+        }
+
+        const owner = automation.Owner || {};
+        const ownerProfile = owner.Profile ? owner.Profile.Name : '';
+        const ownerName = owner.Name || 'the owner';
+
+        if (!this.isAdmin && ownerProfile === 'System Administrator') {
+            return 'Automation controlled by admin.';
+        }
+
+        if (!this.isAdmin && !isOwner) {
+            return `Automation controlled by ${ownerName}.`;
+        }
+
+        return '';
     }
 
     handleAutomationMenuSelect(event) {
@@ -974,7 +1001,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             this.showToast('Error', error.body?.message || error.message || 'Failed to toggle automation', 'error');
         } finally {
             this.loadingAutomationId = null;
-            if (!isOwner && toggleElement) {
+            if (toggleElement) {
                 toggleElement.disabled = automation.disableToggle;
             }
         }

@@ -3,15 +3,17 @@ import { LightningElement, api } from 'lwc';
 export default class RiCustomToggle extends LightningElement {
     @api checked = false;
     @api disabled = false;
+    @api tooltip = '';
 
-    handleToggleClick() {
-        if (this.disabled) return;
-        
-        this.checked = !this.checked;
-        
-        // Dispatch custom event with the new checked state
+    handleToggleClick(event) {
+        event.preventDefault();
+        if (this.disabled) {
+            return;
+        }
+
+        const newState = !this.checked;
         this.dispatchEvent(new CustomEvent('change', {
-            detail: { checked: this.checked }
+            detail: { checked: newState }
         }));
     }
 
