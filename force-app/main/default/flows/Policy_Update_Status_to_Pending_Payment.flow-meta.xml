@@ -2,35 +2,32 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>60.0</apiVersion>
     <decisions>
-        <name>Is_the_Policy_Reinstated</name>
-        <label>Is the Policy Reinstated?</label>
+        <name>Is_Transaction_Code_RWQ_or_RWL</name>
+        <label>Is Transaction Code RWQ or RWL?</label>
         <locationX>182</locationX>
         <locationY>647</locationY>
-        <defaultConnector>
-            <targetReference>Update_Policy_Status_to_Pending_and_Record_Type_to_Remarket</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
-            <name>Policy_Reinstated</name>
-            <conditionLogic>and</conditionLogic>
+            <name>RWQ_RWL</name>
+            <conditionLogic>or</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Latest_PCH_record.VRNA__Type__c</leftValueReference>
+                <leftValueReference>Get_Download_Details.VRNA__Transaction_Code__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Reinstatement</stringValue>
+                    <stringValue>RWQ</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>Get_Latest_PCH_record</leftValueReference>
-                <operator>IsNull</operator>
+                <leftValueReference>Get_Download_Details.VRNA__Transaction_Code__c</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <stringValue>RWL</stringValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_the_Status_to_Renewal</targetReference>
+                <targetReference>Update_Policy_Status_to_Pending_and_Record_Type_to_Remarket</targetReference>
             </connector>
-            <label>Yes</label>
+            <label>RWQ or RWL</label>
         </rules>
     </decisions>
     <decisions>
@@ -43,7 +40,7 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
-            <conditionLogic>1 AND 2 AND  7 AND ((3 AND 5) OR (4 AND 6))</conditionLogic>
+            <conditionLogic>1 AND 2 AND 5 AND ((3 AND 4))</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.VRNA__Issuing_Carrier__r.Download_Enabled__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -66,21 +63,7 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.LastModifiedBy.FirstName</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Veruna</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
                 <leftValueReference>$User.LastName</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Admin</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.LastModifiedBy.LastName</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Admin</stringValue>
@@ -138,38 +121,24 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
-        <name>Get_Latest_PCH_record</name>
-        <label>Get Latest PCH record</label>
+        <name>Get_Download_Details</name>
+        <label>Get Download Details</label>
         <locationX>182</locationX>
         <locationY>539</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Is_the_Policy_Reinstated</targetReference>
+            <targetReference>Is_Transaction_Code_RWQ_or_RWL</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>VRNA__Policy__c</field>
+            <field>VRNA__System_Policy__c</field>
             <operator>EqualTo</operator>
             <value>
                 <elementReference>$Record.Id</elementReference>
             </value>
         </filters>
-        <filters>
-            <field>VRNA__Is_Pushed__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Finished</stringValue>
-            </value>
-        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>VRNA__Change_Request_Endorsement__c</object>
+        <object>VRNA__Policy_Download_Detail__c</object>
         <sortField>CreatedDate</sortField>
         <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
@@ -182,7 +151,7 @@
         <locationY>431</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Latest_PCH_record</targetReference>
+            <targetReference>Get_Download_Details</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -213,7 +182,7 @@
     <recordUpdates>
         <name>Update_Policy_Status_to_Pending_and_Record_Type_to_Remarket</name>
         <label>Update Policy Status to Pending and Record Type to Remarket</label>
-        <locationX>314</locationX>
+        <locationX>50</locationX>
         <locationY>755</locationY>
         <inputAssignments>
             <field>RecordTypeId</field>
@@ -229,19 +198,6 @@
         </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>
-    <recordUpdates>
-        <name>Update_the_Status_to_Renewal</name>
-        <label>Update the Status to Renewal</label>
-        <locationX>50</locationX>
-        <locationY>755</locationY>
-        <inputAssignments>
-            <field>VRNA__Status__c</field>
-            <value>
-                <stringValue>Renewal</stringValue>
-            </value>
-        </inputAssignments>
-        <inputReference>$Record</inputReference>
-    </recordUpdates>
     <start>
         <locationX>254</locationX>
         <locationY>0</locationY>
@@ -250,10 +206,14 @@
         </connector>
         <filterFormula>AND(
     ISPICKVAL({!$Record.VRNA__Status__c}, &quot;Renewal&quot;),
+    BEGINS({!$Record.RecordType.DeveloperName}, &quot;Written&quot;),
     NOT(ISBLANK({!$Record.VRNA__Issuing_Carrier__c})),
     OR(
         ISNEW(),
-        ISCHANGED({!$Record.VRNA__Status__c})
+        AND(
+            ISCHANGED({!$Record.VRNA__Status__c}),
+            ISCHANGED({!$Record.RecordType.DeveloperName})
+        )
     )
 )</filterFormula>
         <object>VRNA__Policy__c</object>
