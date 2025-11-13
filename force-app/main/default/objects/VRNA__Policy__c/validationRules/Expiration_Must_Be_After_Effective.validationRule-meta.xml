@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Expiration_Must_Be_After_Effective</fullName>
-    <active>true</active>
+    <active>false</active>
     <description>Ensures that the policy Expiration Date occurs after the Effective Date.</description>
     <errorConditionFormula>AND(
 $Permission.Bypass_Object_Validation_Rules = FALSE,
