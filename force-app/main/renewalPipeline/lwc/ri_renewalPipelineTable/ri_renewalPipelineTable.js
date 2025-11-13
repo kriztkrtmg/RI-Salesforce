@@ -324,7 +324,7 @@ const FUTURE_DUE_COLUMNS = [
 export default class RenewalPipelineTable extends NavigationMixin(LightningElement) {
     @api policies
     @api loading
-    @api isQuickFiltersCollapsed
+    // @api isQuickFiltersCollapsed
     @api tableSelector;
 
     @track modals = {
