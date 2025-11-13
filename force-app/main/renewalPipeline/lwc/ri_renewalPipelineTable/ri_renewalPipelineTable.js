@@ -815,6 +815,8 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
             'priorExpiredPolicyExpirationDate': 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
             'priorExpiredPolicyPremium': 'VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c',
             'carrierDisplay': 'VRNA__Billing_Company__r.Name',
+            'followUpDate': 'Policy_Follow_Up_Date__c',
+            'followUpReason': 'Policy_Follow_Up_Reason__c',
         };
 
         const mappedField = fieldMapping[fieldName] || fieldName;

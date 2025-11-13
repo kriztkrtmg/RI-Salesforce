@@ -28,7 +28,7 @@ const DEFAULT_FILTERS = {
 	quickFilters: {
 		Stage: ["Renewal Prep", "Policy Review", "Quoting", "Proposal", "Pending", "Submission to Carrier(s)"]
 	},
-	sortBy: 'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c',
+	sortBy: 'Policy_Follow_Up_Date__c',
 	sortDirection: 'ASC'
 };
 
@@ -427,6 +427,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async loadData(category) {
 		try {
 			const params = this.buildQueryParams();
+			console.log('Params from loadData:', params);
 			if (category === 'dueToday') {
 				const dueTodayData = await getRenewalPipelineData({ params: params, category: 'dueToday' });
 				this.dueToday = this.transformPolicyData(dueTodayData);
@@ -677,7 +678,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		this.filters = {
 			...this.filters,
 			sortBy: event.detail.sortBy,
-			sortDirection: event.detail.sortDirection
+			sortDirection: event.detail.sortDirection,
+			sortFields: event.detail.sortFields
 		};
 		
 		// Reset to first page when sorting changes
