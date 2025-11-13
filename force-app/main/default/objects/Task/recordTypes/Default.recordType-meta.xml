@@ -121,6 +121,10 @@
     <picklistValues>
         <picklist>Type</picklist>
         <values>
+            <fullName>Audit Requirement</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Billing</fullName>
             <default>false</default>
         </values>
@@ -149,6 +153,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Compliance Audit</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Conversation</fullName>
             <default>false</default>
         </values>
@@ -163,7 +171,11 @@
         <values>
             <fullName>Document Collection</fullName>
             <default>false</default>
-        </values>       
+        </values>
+        <values>
+            <fullName>Failed Policy Audit</fullName>
+            <default>false</default>
+        </values>
         <values>
             <fullName>Loss Runs</fullName>
             <default>false</default>
