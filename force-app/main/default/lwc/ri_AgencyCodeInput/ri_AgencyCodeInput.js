@@ -72,12 +72,6 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             this.currentBillingCompanyName = billingCompanyDisplay;
             this.initialBillingCompanyId = billingCompany;
             this.initialBillingCompanyName = billingCompanyDisplay;
-            
-            // If billed via broker, don't perform any operations
-            if (billedViaBroker) {
-                return;
-            }
-            
             // Update agencyCodeValue from the record (this is our source of truth)
             this.agencyCodeValue = agencyCode || '';
             
@@ -205,8 +199,6 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     handleUpdate() {
-        if (this.billedViaBroker) return;
-        
         // If called from manual input with carrier selector, delegate to handleSaveBoth
         if (this.showCarrierSelector && this.showManualInput && this.manualAgencyCode) {
             this.handleSaveBoth();
@@ -399,8 +391,6 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     handleSaveBoth() {
-        if (this.billedViaBroker) return;
-        
         if (!this.selectedCarrierId) {
             this.showToast('Error', 'Please select a Billing Company', 'error');
             return;
@@ -469,8 +459,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     get shouldShowComponent() {
-        // Hide component if billed via broker
-        return !this.billedViaBroker;
+        return true;
     }
     
     syncSelectedCarrierWithInitial(forceLoadCodes = false) {
@@ -504,8 +493,6 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     handleManualAgencyCodeSave() {
-        if (this.billedViaBroker) return;
-        
         if (!this.manualAgencyCode || this.manualAgencyCode.trim() === '') {
             this.showToast('Error', 'Please enter an Agency Code', 'error');
             return;
