@@ -10,5 +10,5 @@ NOT(ISBLANK(VRNA__Expiration_Date__c)),
 VRNA__Expiration_Date__c &lt;= VRNA__Effective_Date__c
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Expiration_Date__c</errorDisplayField>
-    <errorMessage>The policy expiration date must be greater than the policy effective date.</errorMessage>
+    <errorMessage>Expiration date must be greater than the effective date.</errorMessage>
 </ValidationRule>
