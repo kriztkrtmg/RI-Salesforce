@@ -216,7 +216,7 @@ public with sharing class RI_CompanySearchTransformer {
         detail.state = record.State__c;
         detail.lob = record.Appointed_LOBs__c;
         detail.subLobs = record.Sub_LOBs__c;
-        detail.acceptingAppointments = record.Accepting_Appointments__c;
+        detail.acceptingAppointments = parseBooleanPicklist(record.Accepting_Appointment__c);
         detail.additionalQualifier = record.Additional_Qualifier__c;
         detail.raterAvailable = record.Rater_Available__c;
         detail.appointmentFees = String.valueOf(record.Appointment_Fees__c);
@@ -267,6 +267,26 @@ public with sharing class RI_CompanySearchTransformer {
             if (attr.lobType == lobType) {
                 return attr;
             }
+        }
+        return null;
+    }
+
+    /**
+     * @description Converts picklist string values like "Yes"/"No" into Boolean
+     * @param value The picklist value to convert
+     * @return Boolean representation or null if not recognizable
+     */
+    private static Boolean parseBooleanPicklist(String value) {
+        if (String.isBlank(value)) {
+            return null;
+        }
+
+        String normalized = value.trim();
+        if ('Yes'.equalsIgnoreCase(normalized) || 'True'.equalsIgnoreCase(normalized)) {
+            return true;
+        }
+        if ('No'.equalsIgnoreCase(normalized) || 'False'.equalsIgnoreCase(normalized)) {
+            return false;
         }
         return null;
     }

@@ -57,7 +57,6 @@
                 onchange={handleFieldChange}
                 type="date"
                 required
-                min={policyData.effectiveDate}
                 message-when-value-missing="Expiration Date is required"
                 class={expirationDateClass}
             ></lightning-input>
@@ -70,7 +69,6 @@
                 onchange={handleFieldChange}
                 type="date"
                 required
-                max={now}
                 message-when-value-missing="Policy Bound Date is required"
                 class={policyBoundDateClass}
             ></lightning-input>

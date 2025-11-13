@@ -233,6 +233,22 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         // Clear validation error for the field being changed
         this.clearFieldError(name);
         
+        // Real-time date validation - show errors immediately when invalid values are entered
+        if (name === 'effectiveDate' || name === 'expirationDate' || name === 'policyBoundDate') {
+            // Validate immediately and show errors
+            this.validateDateField(name, true);
+            
+            // When effective date changes, re-validate dependent fields
+            if (name === 'effectiveDate') {
+                if (this.policyData.expirationDate) {
+                    this.validateDateField('expirationDate', true);
+                }
+                if (this.policyData.policyBoundDate) {
+                    this.validateDateField('policyBoundDate', true);
+                }
+            }
+        }
+        
         // Check for duplicates when policy number, effective date, carrier, or policy type changes
         if (name === 'policyNumber' || name === 'effectiveDate' || name === 'carrier' || name === 'policyCoverageType') {
             // Clear any existing duplicate error first
@@ -242,6 +258,104 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
             // Trigger duplicate check
             this.debounceDuplicateCheck();
         }
+    }
+
+    /**
+     * Normalize a date (remove time component)
+     * @param {string|Date} date - The date to normalize
+     * @returns {Date} - Normalized date with time set to midnight
+     */
+    normalizeDate(date) {
+        const d = new Date(date);
+        d.setHours(0, 0, 0, 0);
+        return d;
+    }
+
+    /**
+     * Format a date for display
+     * @param {Date} date - The date to format
+     * @returns {string} - Formatted date string
+     */
+    formatDate(date) {
+        return date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        });
+    }
+
+    /**
+     * Main date validation method - validates and shows errors only when called from validateFields()
+     * @param {string} fieldName - The name of the date field to validate
+     * @param {boolean} showErrors - Whether to show error messages (default: true)
+     * @returns {boolean} - Returns true if valid, false otherwise
+     */
+    validateDateField(fieldName, showErrors = true) {
+        const value = this.policyData[fieldName];
+        if (!value) return true; // Empty handled elsewhere
+
+        const fieldValue = this.normalizeDate(value);
+        const today = this.normalizeDate(new Date());
+        let errorMessage = '';
+
+        switch (fieldName) {
+            case 'expirationDate':
+                errorMessage = this.validateExpirationDate(fieldValue);
+                break;
+            case 'policyBoundDate':
+                errorMessage = this.validatePolicyBoundDate(fieldValue, today);
+                break;
+            default:
+                return true; // No validation rule for other fields
+        }
+
+        const isValid = !errorMessage;
+        if (showErrors) {
+            if (isValid) {
+                this.clearFieldError(fieldName);
+            } else {
+                this.showErrorMessage(fieldName, errorMessage);
+            }
+        }
+
+        return isValid;
+    }
+
+    /**
+     * Specific rule: expirationDate must be > effectiveDate
+     * @param {Date} expirationDate - The expiration date to validate
+     * @returns {string} - Error message if invalid, empty string if valid
+     */
+    validateExpirationDate(expirationDate) {
+        const { effectiveDate } = this.policyData;
+        if (!effectiveDate) return '';
+        const effective = this.normalizeDate(effectiveDate);
+        if (expirationDate <= effective) {
+            return 'Expiration Date must be later than Effective Date';
+        }
+        return '';
+    }
+
+    /**
+     * Specific rule: policyBoundDate must not be after effectiveDate or in future
+     * @param {Date} boundDate - The bound date to validate
+     * @param {Date} today - Today's date (normalized)
+     * @returns {string} - Error message if invalid, empty string if valid
+     */
+    validatePolicyBoundDate(boundDate, today) {
+        const { effectiveDate } = this.policyData;
+        // Check if after effective date
+        if (effectiveDate) {
+            const effective = this.normalizeDate(effectiveDate);
+            if (boundDate > effective) {
+                return `Value must be ${this.formatDate(effective)} or earlier.`;
+            }
+        }
+        // Check if in the future
+        if (boundDate > today) {
+            return `Value must be ${this.formatDate(today)} or earlier.`;
+        }
+        return '';
     }
 
     validateFields() {
@@ -263,11 +377,17 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
             isValid = false;
             missingFields.push("Expiration Date");
             this.showErrorMessage("expirationDate", "Expiration Date is required");
+        } else if (!this.validateDateField('expirationDate', true)) {
+            isValid = false;
+            missingFields.push("Expiration Date");
         }
         if (!this.policyData.policyBoundDate) {
             isValid = false;
             missingFields.push("Policy Bound Date");
             this.showErrorMessage("policyBoundDate", "Policy Bound Date is required");
+        } else if (!this.validateDateField('policyBoundDate', true)) {
+            isValid = false;
+            missingFields.push("Policy Bound Date");
         }
         if (!this.policyData.policyNumber) {
             isValid = false;
