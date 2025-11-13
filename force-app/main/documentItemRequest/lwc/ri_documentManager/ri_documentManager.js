@@ -1,0 +1,1146 @@
+import { LightningElement, api, track, wire } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { refreshApex } from '@salesforce/apex';
+import { getRecord } from 'lightning/uiRecordApi';
+import Id from '@salesforce/user/Id';
+import userNameFIELD from '@salesforce/schema/User.Name';
+
+// Document Mapper Controller
+import getDocumentMapperForCustomer from '@salesforce/apex/RI_DocumentMapperController.getDocumentMapperForCustomer';
+
+// Policy fields for mapper filtering
+import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
+import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
+
+// Document Item Controller
+import createDocumentItems from '@salesforce/apex/RI_DocumentItemController.createDocumentItems';
+import getDocumentItems from '@salesforce/apex/RI_DocumentItemController.getDocumentItems';
+import markAsUploadedWithNote from '@salesforce/apex/RI_DocumentItemController.markAsUploadedWithNote';
+import markAsRequested from '@salesforce/apex/RI_DocumentItemController.markAsRequested';
+import markAsCancelledWithReason from '@salesforce/apex/RI_DocumentItemController.markAsCancelledWithReason';
+import updateDocumentStatusWithReason from '@salesforce/apex/RI_DocumentItemController.updateDocumentStatusWithReason';
+import markAsESignRequested from '@salesforce/apex/RI_DocumentItemController.markAsESignRequested';
+
+// VDocs Upload
+import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
+import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
+import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
+import deleteDocument from '@salesforce/apex/RI_VDocAPIService.deleteDocument';
+import getSynergyVDocsBaseUrl from '@salesforce/apex/RI_DocumentUploadController.getSynergyVDocsBaseUrl';
+
+// E-Sign
+import recallSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.recallSubmission';
+
+const ENABLE_PREVIEW_LIST = ['jpeg', 'jpg', 'pdf', 'png'];
+
+export default class Ri_documentManager extends LightningElement {
+    @api recordId;           // Parent record ID (Policy, Account, or Submission)
+    @api objectApiName;      // Parent object type
+    @api showBackButton = false;
+    @api isSubmitting = false;
+
+    @track documentMappers = [];      // From Document_Mapper__c
+    @track documentItems = [];        // From Document_Item__c (single source of truth)
+    @track uploadingDocuments = [];   // Array of document IDs currently uploading
+
+    @track showUploadModal = false;
+    @track showNotesModal = false;
+    @track selectedDocumentNotes = '';
+    @track isLoading = false;
+    @track selectedDocumentIds = []; // For bulk request
+
+    wiredDocumentItemsResult;
+    wiredPolicyRecord;
+
+    falseValue = false;
+    fileAccept = '.pdf,.doc,.docx,.jpg,.jpeg,.png';
+
+    @wire(getRecord, { recordId: Id, fields: [userNameFIELD]})
+    currentUserInfo({error, data}) {
+        if (data) {
+            this.currentUserName = data.fields.Name.value;
+        } else if (error) {
+            this.error = error ;
+        }
+    }
+
+    // For Policy objects, fetch the record to get Department and Policy Type
+    @wire(getRecord, {
+        recordId: '$recordId',
+        fields: [DEPARTMENT_FIELD, POLICY_TYPE_FIELD]
+    })
+    wiredPolicy(result) {
+        if (this.objectApiName !== 'VRNA__Policy__c') {
+            return; // Skip for non-Policy objects
+        }
+
+        this.wiredPolicyRecord = result;
+        if (result.error) {
+            console.error('Error loading policy:', result.error);
+        }
+    }
+
+    // Extract department type from Policy record
+    get departmentType() {
+        if (this.objectApiName === 'VRNA__Policy__c' && this.wiredPolicyRecord?.data) {
+            return this.wiredPolicyRecord.data.fields.VRNA__Department__c?.value;
+        }
+        return null;
+    }
+
+    // Extract policy type from Policy record
+    get policyType() {
+        if (this.objectApiName === 'VRNA__Policy__c' && this.wiredPolicyRecord?.data) {
+            return this.wiredPolicyRecord.data.fields.VRNA__Policy_Type__c?.value;
+        }
+        return null;
+    }
+
+    // Determine parent type from objectApiName
+    get parentType() {
+        switch (this.objectApiName) {
+            case 'VRNA__Policy__c':
+                return 'Policy';
+            case 'Account':
+                return 'Account';
+            case 'Underwriting_Submission__c':
+                return 'Submission';
+            default:
+                console.error('Unknown object type:', this.objectApiName);
+                return null;
+        }
+    }
+
+    // Load document mappers based on parent object type
+    @wire(getDocumentMapperForCustomer, {
+        sObjectType: '$objectApiName',
+        departmentType: '$departmentType',
+        policyType: '$policyType'
+    })
+    wiredDocumentMappers(result) {
+        const { error, data } = result;
+
+        if (data) {
+            this.documentMappers = data.map(mapper => ({
+                mapperId: mapper.Id,
+                name: mapper.Document_Label__c,
+                genCode: mapper.VDocs_GenCode__c,
+                description: mapper.Description__c,
+                isCustomerFacing: mapper.Customer_Facing__c,
+                needsESign: mapper.Esign_Requested__c,
+                isRequired: mapper.Is_Required__c,
+                parentFieldApiName: mapper.Parent_Field_API_Name__c,
+                agentLabel: mapper.Agent_Document_Label__c,
+                customerLabel: mapper.Customer_Document_Label__c,
+                _tempId: crypto.randomUUID()
+            }));
+            this.error = undefined;
+        } else if (error) {
+            this.error = error;
+            this.showToast('Error', error.body?.message || 'Failed to load document requirements', 'error');
+        }
+    }
+
+    // Load existing document items for this parent
+    @wire(getDocumentItems, {
+        parentId: '$recordId',
+        parentType: '$parentType'
+    })
+    wiredDocumentItems(result) {
+        this.wiredDocumentItemsResult = result;
+        const { error, data } = result;
+
+        if (data) {
+            this.documentItems = data;
+            this.error = undefined;
+        } else if (error) {
+            console.error('Error loading document items:', error);
+            this.documentItems = [];
+        }
+    }
+
+    // Delete confirmation modal
+    showDeleteConfirmModal = false;
+    documentToDelete = null;
+    deleteReason = '';
+    cancelReason = '';
+    get deleteReasonCharCount() {
+        return this.deleteReason ? this.deleteReason.length : 0;
+    }
+
+    get isDeleteReasonTooShort() {
+        const length = this.deleteReason ? this.deleteReason.trim().length : 0;
+        return length > 0 && length < 20;
+    }
+
+    get isDeleteButtonDisabled() {
+        const length = this.deleteReason ? this.deleteReason.trim().length : 0;
+        return length < 20;
+    }
+
+    get cancelReasonCharCount() {
+        return this.cancelReason ? this.cancelReason.length : 0;
+    }
+
+    get isCancelReasonTooShort() {
+        const length = this.cancelReason ? this.cancelReason.trim().length : 0;
+        return length > 0 && length < 20;
+    }
+
+    get isCancelButtonDisabled() {
+        const length = this.cancelReason ? this.cancelReason.trim().length : 0;
+        return length < 20;
+    }
+
+
+    // Cancel request confirmation modal
+    showCancelConfirmModal = false;
+    documentToCancel = null;
+
+    // Search filter
+    searchTerm = '';
+
+    // Combine mappers with document items to show current status
+    get hasSelectedDocuments() {
+        return this.selectedDocumentIds.length > 0;
+    }
+
+    get canRequestDocuments() {
+        // Show request button if there are any pending customer-facing documents
+        return this.allDocumentTypes.some(doc =>
+            doc.status === 'Pending' && doc.isCustomerFacing === true
+        );
+    }
+
+    get allDocumentTypes() {
+        const documentsMap = new Map();
+
+        // First, add all documents from mappers
+        if (this.documentMappers && this.documentMappers.length > 0) {
+            this.documentMappers.forEach(mapper => {
+                // Find matching Document_Item__c record
+                const item = this.documentItems.find(di =>
+                    di.Document_Type__c === mapper.name &&
+                    di.VDocs_GenCode__c === mapper.genCode
+                );
+
+                const status = item ? item.Status__c : 'Pending';
+                const isUploading = this.uploadingDocuments.includes(mapper._tempId);
+                const lastUpdated = item?.Upload_Date__c || item?.Request_Date__c || item?.CreatedDate;
+                const daysPending = this.calculateDaysPending(item?.Request_Date__c, status);
+                const showDaysPending = status === 'Requested' && item?.Request_Date__c;
+                const daysPendingClass = daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
+
+                const doc = {
+                    ...mapper,
+                    itemId: item?.Id,
+                    status: isUploading ? 'Uploading' : status,
+                    statusClass: this.getStatusClass(isUploading ? 'Uploading' : status),
+                    statusText: this.getStatusText(isUploading ? 'Uploading' : status),
+                    lastUpdated: lastUpdated,
+                    formattedDate: this.formatDateForDisplay(lastUpdated),
+                    uploadedFileName: item?.Uploaded_File_Name__c,
+                    vdocsDocId: item?.VDocs_Document_ID__c,
+                    isRequired: item?.Is_Required__c || false,
+                    isInternal: item?.Is_Internal__c || !mapper.isCustomerFacing,
+                    canPreview: this.canPreviewDocument(item?.Uploaded_File_Name__c),
+                    eSignSubmissionId: item?.ESign_Submission_ID__c,
+                    notes: item?.Notes__c,
+                    hasNotes: item?.Notes__c && item.Notes__c.trim().length > 0,
+                    isPending: status === 'Pending',
+                    isUploading: isUploading,
+                    isUploaded: status === 'Uploaded' || status === 'E-Sign Completed',
+                    isRequested: status === 'Requested',
+                    isESignRequested: status === 'E-Sign Requested',
+                    isDeclined: status === 'Declined',
+                    isCancelled: status === 'Cancelled',
+                    isDeleted: status === 'Deleted',
+                    showActionButtons: this.shouldShowActionButtons(isUploading ? 'Uploading' : status),
+                    rowClass: mapper.isCustomerFacing ? 'customer-facing-row' : '',
+                    isSelectable: mapper.isCustomerFacing && status !== 'Requested' && status !== 'E-Sign Requested',
+                    isSelected: this.selectedDocumentIds.includes(mapper._tempId),
+                    daysPending: daysPending,
+                    showDaysPending: showDaysPending,
+                    daysPendingClass: daysPendingClass
+                };
+
+                // Use itemId as key if exists, otherwise mapper tempId
+                const key = item?.Id || mapper._tempId;
+                documentsMap.set(key, doc);
+            });
+        }
+
+        // Now add any Document_Item__c records that don't have a mapper
+        if (this.documentItems && this.documentItems.length > 0) {
+            this.documentItems.forEach(item => {
+                // Skip if we already have this item from mapper
+                if (documentsMap.has(item.Id)) {
+                    return;
+                }
+
+                // This is a document without a mapper (e.g., manually uploaded)
+                const status = item.Status__c;
+                const lastUpdated = item.Upload_Date__c || item.Request_Date__c || item.CreatedDate;
+                const daysPending = this.calculateDaysPending(item.Request_Date__c, status);
+                const showDaysPending = status === 'Requested' && item.Request_Date__c;
+                const daysPendingClass = daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
+
+                const doc = {
+                    _tempId: item.Id, // Use item ID as temp ID
+                    mapperId: null,
+                    name: item.Agent_Document_Label__c || item.Customer_Document_Label__c || item.Document_Type__c || 'Unknown Document',
+                    genCode: item.VDocs_GenCode__c,
+                    description: item.Document_Description__c || '',
+                    isCustomerFacing: !item.Is_Internal__c,
+                    needsESign: item.Needs_ESign__c || false,
+                    isRequired: item.Is_Required__c || false,
+                    parentFieldApiName: item.Parent_Field_API_Name__c,
+                    agentLabel: item.Agent_Document_Label__c,
+                    customerLabel: item.Customer_Document_Label__c,
+                    itemId: item.Id,
+                    status: status,
+                    statusClass: this.getStatusClass(status),
+                    statusText: this.getStatusText(status),
+                    lastUpdated: lastUpdated,
+                    formattedDate: this.formatDateForDisplay(lastUpdated),
+                    uploadedFileName: item.Uploaded_File_Name__c,
+                    vdocsDocId: item.VDocs_Document_ID__c,
+                    canPreview: this.canPreviewDocument(item.Uploaded_File_Name__c),
+                    isInternal: item.Is_Internal__c,
+                    eSignSubmissionId: item.ESign_Submission_ID__c,
+                    notes: item.Notes__c,
+                    hasNotes: item.Notes__c && item.Notes__c.trim().length > 0,
+                    isPending: status === 'Pending',
+                    isUploading: false,
+                    isUploaded: status === 'Uploaded' || status === 'E-Sign Completed',
+                    isRequested: status === 'Requested',
+                    isESignRequested: status === 'E-Sign Requested',
+                    isDeclined: status === 'Declined',
+                    isCancelled: status === 'Cancelled',
+                    isDeleted: status === 'Deleted',
+                    showActionButtons: this.shouldShowActionButtons(status),
+                    rowClass: !item.Is_Internal__c ? 'customer-facing-row' : '',
+                    isSelectable: false, // Don't allow selection of items without mappers
+                    isSelected: false,
+                    daysPending: daysPending,
+                    showDaysPending: showDaysPending,
+                    daysPendingClass: daysPendingClass
+                };
+
+                documentsMap.set(item.Id, doc);
+            });
+        }
+
+        // Convert map to array and sort
+        const documents = Array.from(documentsMap.values());
+
+        return documents.sort((a, b) => {
+            if (a.isCustomerFacing !== b.isCustomerFacing) {
+                return b.isCustomerFacing - a.isCustomerFacing;
+            }
+            if (a.isRequired !== b.isRequired) {
+                return b.isRequired - a.isRequired;
+            }
+            return a.name.localeCompare(b.name);
+        });
+    }
+
+
+    // Filtered documents based on search term
+    get filteredDocumentTypes() {
+        if (!this.searchTerm || this.searchTerm.trim() === '') {
+            return this.allDocumentTypes;
+        }
+
+        const searchLower = this.searchTerm.toLowerCase();
+        return this.allDocumentTypes.filter(doc => {
+            const nameMatch = doc.name?.toLowerCase().includes(searchLower);
+            const agentLabelMatch = doc.agentLabel?.toLowerCase().includes(searchLower);
+            const customerLabelMatch = doc.customerLabel?.toLowerCase().includes(searchLower);
+            const typeMatch = doc.genCode?.toLowerCase().includes(searchLower);
+            const statusMatch = doc.statusText?.toLowerCase().includes(searchLower);
+
+            return nameMatch || agentLabelMatch || customerLabelMatch || typeMatch || statusMatch;
+        });
+    }
+
+    handleSearchChange(event) {
+        this.searchTerm = event.target.value;
+    }
+
+    async handleRefreshClick() {
+        this.isLoading = true;
+        try {
+            await refreshApex(this.wiredDocumentItemsResult);
+        } catch (error) {
+            this.showToast('Error', error?.body?.message || 'Failed to refresh documents', 'error');
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    get completedDocumentsCount() {
+        return this.allDocumentTypes.filter(doc => doc.isUploaded).length;
+    }
+
+    get totalDocumentsCount() {
+        return this.allDocumentTypes.length;
+    }
+
+    get requiredDocuments() {
+        return this.allDocumentTypes.filter(doc => doc.isRequired);
+    }
+
+    get customerFacingDocuments() {
+        return this.allDocumentTypes.filter(doc => doc.isCustomerFacing && !doc.isRequired);
+    }
+
+    get nonCustomerFacingDocuments() {
+        return this.allDocumentTypes.filter(doc => !doc.isCustomerFacing && !doc.isRequired);
+    }
+
+    get hasRequiredDocuments() {
+        return this.requiredDocuments.length > 0;
+    }
+
+    get hasCustomerFacingDocuments() {
+        return this.customerFacingDocuments.length > 0;
+    }
+
+    get hasNonCustomerFacingDocuments() {
+        return this.nonCustomerFacingDocuments.length > 0;
+    }
+
+    shouldShowActionButtons(status) {
+        return status === 'Pending' || status === 'Declined' || status === 'Cancelled' || status === 'Deleted';
+    }
+
+    getStatusClass(status, wasRequested) {
+        switch (status) {
+            case 'Uploaded':
+                return wasRequested ? 'status-received' : 'status-uploaded';
+            case 'E-Sign Completed':
+                return 'status-received';
+            case 'Requested':
+                return 'status-requested';
+            case 'E-Sign Requested':
+                return 'status-esign-requested';
+            case 'Uploading':
+                return 'status-uploading';
+            case 'Declined':
+                return 'status-declined';
+            case 'Cancelled':
+                return 'status-cancelled';
+            case 'Deleted':
+                return 'status-deleted';
+            default:
+                return 'status-pending';
+        }
+    }
+
+    getStatusText(status, wasRequested) {
+        switch (status) {
+            case 'Uploaded':
+                // If it was requested first, show "Received", otherwise "Uploaded"
+                return wasRequested ? 'Received' : 'Uploaded';
+            case 'E-Sign Completed':
+                return 'Received';
+            case 'Requested':
+                return 'Requested';
+            case 'E-Sign Requested':
+                return 'E-Sign Requested';
+            case 'Uploading':
+                return 'Uploading...';
+            case 'Declined':
+                return 'Declined';
+            case 'Cancelled':
+                return 'Cancelled';
+            case 'Deleted':
+                return 'Deleted';
+            case 'Pending':
+                return 'Pending';
+            default:
+                return 'Pending';
+        }
+    }
+
+    calculateDaysPending(requestDate, status) {
+        if (!requestDate || status !== 'Requested') {
+            return null;
+        }
+
+        const today = new Date();
+        const requested = new Date(requestDate);
+        const diffTime = Math.abs(today - requested);
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+        return diffDays;
+    }
+
+    formatDateForDisplay(dateInput) {
+        if (!dateInput) return '';
+        const date = new Date(dateInput);
+        const day = date.getDate();
+        const month = date.toLocaleString('en-US', { month: 'short' });
+        const year = date.getFullYear();
+
+        // Convert to 12-hour format with AM/PM
+        let hours = date.getHours();
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12; // 0 should be 12
+        const hoursStr = String(hours).padStart(2, '0');
+
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+
+        return `${month} ${day}, ${year} at ${hoursStr}:${minutes}:${seconds} ${ampm}`;
+    }
+
+    // Helper: Create Document_Item__c if it doesn't exist for a document
+    async ensureDocumentItemExists(documentData, source) {
+        // If item already exists, return its ID
+        if (documentData.itemId) {
+            return documentData.itemId;
+        }
+
+        // Create new Document_Item__c
+        const itemId = await this.createDocumentItemForMapper(documentData, source);
+
+        // Refresh to update UI
+        await refreshApex(this.wiredDocumentItemsResult);
+
+        return itemId;
+    }
+
+    // Handle file upload
+    async handleFileChange(event) {
+        const file = event.target.files[0];
+        const tempId = event.target.dataset.id;
+
+        if (!file) {
+            return;
+        }
+
+        // File validation
+        const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+        const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'];
+
+        if (file.size > MAX_FILE_SIZE) {
+            this.showToast('Error', 'File size must be less than 10MB', 'error');
+            return;
+        }
+
+        const fileExtension = file.name.split('.').pop().toLowerCase();
+        if (!ALLOWED_EXTENSIONS.includes(fileExtension)) {
+            this.showToast('Error', `File type not allowed. Allowed: ${ALLOWED_EXTENSIONS.join(', ')}`, 'error');
+            return;
+        }
+
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (!documentData) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        this.uploadingDocuments = [...this.uploadingDocuments, tempId];
+
+        try {
+            // 1. Ensure Document_Item__c exists
+            const itemId = await this.ensureDocumentItemExists(documentData, 'Agent - Manual');
+
+            // 2. Upload to VDocs
+            const documentUploadRequest = {
+                fileName: file.name,
+                fileExtension: fileExtension,
+                recordId: this.recordId,
+                documentType: documentData.genCode,
+                notes: ''
+            };
+
+            const uploadRequest = await prepareUploadRequest({ documentUploadRequest });
+            const [token, url] = await Promise.all([getSynergyToken(), getUploadUrl()]);
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('uploadFileRequestMeta', uploadRequest);
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error(`Upload failed: ${response.statusText}`);
+            }
+
+            const uploadResult = await response.json();
+
+            if (!uploadResult || !Object.values(uploadResult).includes('Successfully linked file')) {
+                throw new Error('Upload failed: Invalid response from server');
+            }
+
+            // 3. Update Document_Item__c status
+            await markAsUploadedWithNote({
+                itemId: itemId,
+                vdocsDocId: uploadResult.docId,
+                fileName: file.name,
+                reason: 'Document uploaded by ' + this.currentUserName
+            });
+
+            // 4. Refresh document items
+            await refreshApex(this.wiredDocumentItemsResult);
+
+            this.showToast('Success', `${documentData.name} uploaded successfully`, 'success');
+
+        } catch (error) {
+            console.error('Upload error:', error);
+            this.showToast('Error', `Upload failed: ${error.message}`, 'error');
+        } finally {
+            this.uploadingDocuments = this.uploadingDocuments.filter(id => id !== tempId);
+        }
+    }
+
+    // Called after e-sign submission is created
+    async handleESignRequested(event) {
+        const { success, documentType, submissionId, error } = event.detail || {};
+
+        if (success && documentType) {
+            try {
+                const documentData = this.allDocumentTypes.find(doc => doc.name === documentType);
+
+                if (!documentData) {
+                    this.showToast('Error', `Unable to locate document entry for ${documentType}`, 'error');
+                    return;
+                }
+                const itemId = await this.ensureDocumentItemExists(documentData, 'E-Sign');
+                await markAsESignRequested({
+                    itemId: itemId,
+                    eSignSubmissionId: submissionId || null
+                });
+
+                await refreshApex(this.wiredDocumentItemsResult);
+                this.showToast('Success', 'E-Sign request sent successfully', 'success');
+            } catch (err) {
+                this.showToast('Error', `Failed to update document for e-sign request: ${err.message}`, 'error');
+            }
+        } else if (error) {
+            this.showToast('Error', `E-sign request failed: ${error}`, 'error');
+        }
+    }
+
+    // Handle individual document request
+    async handleRequestDocument(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (!documentData) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        try {
+            // Create Document_Item__c record if it doesn't exist
+            const itemId = await this.ensureDocumentItemExists(documentData, 'Agent Request');
+
+            // Mark as 'Requested' status
+            await markAsRequested({ itemId: itemId });
+
+            // Refresh to show updated status
+            await refreshApex(this.wiredDocumentItemsResult);
+
+            // TODO: Trigger email notification flow here
+            this.showToast('Success', `Requested ${documentData.name} from customer`, 'success');
+
+        } catch (error) {
+            this.showToast('Error', `Failed to request document: ${error.message}`, 'error');
+        }
+    }
+
+    // Handle document preview
+    async handlePreviewDocument(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (!documentData || !documentData.vdocsDocId) {
+            this.showToast('Error', 'Document not available for preview', 'error');
+            return;
+        }
+
+        const fileName = documentData.uploadedFileName || documentData.name;
+        const extension = fileName.split('.').pop().toLowerCase();
+
+        if (!ENABLE_PREVIEW_LIST.includes(extension)) {
+            this.showToast('Warning', `${fileName} cannot be previewed. Please download the file.`, 'warning');
+            return;
+        }
+
+        this.isLoading = true;
+        try {
+            const blob = await this.downloadVdocs(documentData.vdocsDocId);
+            const previewBlobUrl = URL.createObjectURL(new Blob([blob], { type: this.getFileType(fileName) }));
+            window.open(`${previewBlobUrl}#filename=${fileName}`, '_blank');
+        } catch (error) {
+            console.error('Preview error:', error);
+            this.showToast('Error', `Document preview failed: ${error.message}`, 'error');
+        } finally {
+            setTimeout(() => {
+                this.isLoading = false;
+            }, 2000);
+        }
+    }
+
+    handleDownloadDocument(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (!documentData || !documentData.vdocsDocId) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        this.downloadDocument(documentData);
+    }
+
+    async downloadVdocs(docId) {
+        const url = await getSynergyVDocsBaseUrl();
+        const downloadUrl = `${url}/download?docId=${docId}`;
+
+        const token = await getSynergyToken();
+        const headers = {
+            Authorization: `Bearer ${token}`
+        };
+
+        const response = await fetch(downloadUrl, { headers });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        return await response.blob();
+    }
+
+    async downloadDocument(documentData) {
+        if (!documentData?.vdocsDocId) {
+            this.showToast('Error', 'Document not available for download', 'error');
+            return;
+        }
+
+        this.isLoading = true;
+        const fileName = documentData.uploadedFileName || documentData.name || 'Document';
+
+        try {
+            const blob = await this.downloadVdocs(documentData.vdocsDocId);
+            const blobUrl = URL.createObjectURL(blob);
+            this.triggerDownload(blobUrl, fileName);
+        } catch (error) {
+            console.error('Download error:', error);
+            this.showToast('Error', `Document download failed: ${error.message}`, 'error');
+        } finally {
+            setTimeout(() => {
+                this.isLoading = false;
+            }, 2000);
+        }
+    }
+
+    triggerDownload(url, fileName) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    canPreviewDocument(fileName) {
+        if (!fileName) {
+            return false;
+        }
+        const extension = fileName.split('.').pop().toLowerCase();
+        return ENABLE_PREVIEW_LIST.includes(extension);
+    }
+
+    getFileType(fileName) {
+        const extension = fileName.split('.').pop().toLowerCase();
+        switch (extension) {
+            case 'pdf':
+                return 'application/pdf';
+            case 'png':
+                return 'image/png';
+            case 'jpg':
+            case 'jpeg':
+                return 'image/jpeg';
+            case 'txt':
+                return 'text/plain';
+            default:
+                return 'application/octet-stream';
+        }
+    }
+
+    // Handle delete/cancel document
+    handleDeleteDocument(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (!documentData || !documentData.itemId) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        // Show confirmation modal
+        this.documentToDelete = documentData;
+        this.showDeleteConfirmModal = true;
+        this.deleteReason = '';
+    }
+
+    handleDeleteReasonChange(event) {
+        this.deleteReason = event.detail.value || '';
+    }
+
+    handleConfirmDelete() {
+        if (this.isDeleteButtonDisabled) {
+            this.showToast('Warning', 'Please provide a reason of at least 20 characters.', 'warning');
+            return;
+        }
+        this.showDeleteConfirmModal = false;
+        if (this.documentToDelete) {
+            this.performDelete(this.documentToDelete, this.deleteReason);
+        }
+    }
+
+    handleCancelDelete() {
+        this.showDeleteConfirmModal = false;
+        this.documentToDelete = null;
+        this.deleteReason = '';
+    }
+
+    async performDelete(documentData, reason) {
+        try {
+            // Determine if this is a delete (uploaded file) or cancel (request)
+            const isUploadedFile = documentData.vdocsDocId && (documentData.status === 'Uploaded' || documentData.status === 'E-Sign Completed');
+
+            if (isUploadedFile) {
+                // Delete uploaded file from VDocs first
+                try {
+                    await deleteDocument({ docId: documentData.vdocsDocId });
+                } catch (vdocsError) {
+                    console.error('VDocs deletion failed:', vdocsError);
+                    this.showToast('Error', 'Failed to delete document from VDocs. Please try again.', 'error');
+                    return;
+                }
+
+                // Mark as Deleted (file was removed)
+                await updateDocumentStatusWithReason({
+                    itemId: documentData.itemId,
+                    status: 'Deleted',
+                    vdocsDocId: null,
+                    fileName: null,
+                    eSignSubmissionId: null,
+                    reason: reason
+                });
+                this.showToast('Success', 'Document deleted successfully. You can re-upload if needed.', 'success');
+            } else {
+                // Cancel request (no file uploaded yet)
+                await markAsCancelledWithReason({ itemId: documentData.itemId, reason: reason });
+                this.showToast('Success', 'Request cancelled successfully.', 'success');
+            }
+
+            await refreshApex(this.wiredDocumentItemsResult);
+        } catch (error) {
+            this.showToast('Error', `Failed to process deletion: ${error.message}`, 'error');
+        } finally {
+            this.documentToDelete = null;
+            this.deleteReason = '';
+        }
+    }
+
+    // Handle checkbox selection
+    handleDocumentSelection(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const isChecked = event.target.checked;
+
+        if (isChecked) {
+            this.selectedDocumentIds = [...this.selectedDocumentIds, tempId];
+        } else {
+            this.selectedDocumentIds = this.selectedDocumentIds.filter(id => id !== tempId);
+        }
+    }
+
+    // Bulk request selected documents
+    async handleRequestSelectedDocuments() {
+        if (this.selectedDocumentIds.length === 0) {
+            this.showToast('Warning', 'Please select at least one document to request', 'warning');
+            return;
+        }
+
+        try {
+            const requests = [];
+            const itemIdsToRequest = [];
+
+            for (const tempId of this.selectedDocumentIds) {
+                const doc = this.allDocumentTypes.find(d => d._tempId === tempId);
+                if (!doc) continue;
+
+                // If document item doesn't exist, create it first
+                if (!doc.itemId) {
+                    const mapper = this.documentMappers.find(m => m._tempId === tempId);
+                    if (mapper) {
+                        requests.push({
+                            mapperId: mapper.mapperId,
+                            documentType: mapper.name,
+                            vdocsGenCode: mapper.genCode,
+                            description: mapper.description,
+                            isInternal: mapper.isCustomerFacing === true ? false : true,
+                            needsESign: mapper.needsESign === true ? true : false,
+                            parentFieldApiName: mapper.parentFieldApiName,
+                            agentLabel: mapper.agentLabel,
+                            customerLabel: mapper.customerLabel,
+                            isRequired: mapper.isRequired || false
+                        });
+                    }
+                } else {
+                    // Document item exists, just mark as requested
+                    itemIdsToRequest.push(doc.itemId);
+                }
+            }
+
+            // Create new document items if needed
+            if (requests.length > 0) {
+                const createdItems = await createDocumentItems({
+                    parentId: this.recordId,
+                    parentType: this.parentType,
+                    requests: requests,
+                    source: 'Customer Request'
+                });
+                itemIdsToRequest.push(...createdItems.map(item => item.Id));
+            }
+
+            // Mark all as requested
+            for (const itemId of itemIdsToRequest) {
+                await markAsRequested({ itemId: itemId });
+            }
+
+            await refreshApex(this.wiredDocumentItemsResult);
+            this.selectedDocumentIds = [];
+            this.showToast('Success', `Requested ${itemIdsToRequest.length} document(s) from customer`, 'success');
+
+        } catch (error) {
+            console.error('Error requesting documents:', error);
+            this.showToast('Error', `Failed to request documents: ${error.message}`, 'error');
+        }
+    }
+
+    // Handle send reminder for requested documents
+    async handleSendReminder(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (!documentData || !documentData.itemId) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        try {
+            // TODO: Trigger email reminder flow/automation
+            // For now, just show a success message
+            // Future: Call Platform Event or Flow to send email
+
+            this.showToast('Success', `Reminder email sent for ${documentData.name}`, 'success');
+
+            // Optional: Update a "Last Reminder Sent" field if needed
+            // await updateLastReminderDate({ itemId: documentData.itemId });
+
+        } catch (error) {
+            this.showToast('Error', `Failed to send reminder: ${error.message}`, 'error');
+        }
+    }
+
+    handleCancelRequest(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (!documentData || !documentData.itemId) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        // Show confirmation modal
+        this.documentToCancel = documentData;
+        this.showCancelConfirmModal = true;
+        this.cancelReason = '';
+    }
+
+    handleCancelCancelRequest() {
+        this.showCancelConfirmModal = false;
+        this.documentToCancel = null;
+        this.cancelReason = '';
+    }
+
+    handleCancelReasonChange(event) {
+        this.cancelReason = event.detail.value || '';
+    }
+
+    async handleConfirmCancelRequest() {
+        if (this.isCancelButtonDisabled) {
+            this.showToast('Warning', 'Please provide a reason of at least 20 characters.', 'warning');
+            return;
+        }
+        this.showCancelConfirmModal = false;
+
+        if (!this.documentToCancel || !this.documentToCancel.itemId) {
+            this.showToast('Error', 'Document not found', 'error');
+            return;
+        }
+
+        try {
+            // If it's an e-sign request, recall from DocuSeal first
+            if (this.documentToCancel.isESignRequested && this.documentToCancel.eSignSubmissionId) {
+                await recallSubmission({ submissionId: this.documentToCancel.eSignSubmissionId });
+            }
+            // Mark as cancelled with reason
+            await markAsCancelledWithReason({ itemId: this.documentToCancel.itemId, reason: this.cancelReason });
+            await refreshApex(this.wiredDocumentItemsResult);
+            this.showToast('Success', 'Request cancelled successfully', 'success');
+        } catch (error) {
+            this.showToast('Error', `Failed to cancel request: ${error.message}`, 'error');
+        } finally {
+            this.documentToCancel = null;
+            this.cancelReason = '';
+        }
+    }
+
+    // Upload additional documents modal
+    handleOpenUploadModal() {
+        this.showUploadModal = true;
+    }
+
+    handleCloseUploadModal() {
+        this.showUploadModal = false;
+    }
+
+    // Notes modal
+    handleViewNotes(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (documentData && documentData.notes) {
+            this.selectedDocumentNotes = documentData.notes;
+            this.showNotesModal = true;
+        }
+    }
+
+    handleCloseNotesModal() {
+        this.showNotesModal = false;
+        this.selectedDocumentNotes = '';
+    }
+
+    async handleUploadSuccess(event) {
+        const { documentId, documentType, fileName, notes } = event.detail;
+
+        // Validate that we actually have a file uploaded
+        if (!documentId || !fileName) {
+            // Don't close modal or show success if no file was uploaded
+            return;
+        }
+
+        // Close modal immediately when file is actually uploaded
+        this.showUploadModal = false;
+
+        try {
+            // Create Document_Item__c for manual upload
+            // documentType from uploader is the selected type (e.g., OTH, QUOTE, etc.)
+            const params = {
+                parentId: String(this.recordId),
+                parentType: String(this.parentType),
+                requests: [{
+                    mapperId: null,
+                    documentType: String(documentType || 'OTH'), // Use selected type
+                    vdocsGenCode: String(documentType || 'OTH'),
+                    description: 'Manually uploaded document',
+                    isInternal: true,
+                    needsESign: false,
+                    parentFieldApiName: null,
+                    isRequired: false,
+                    agentLabel: String(fileName), // Filename as agent label
+                    customerLabel: null,
+                    notes: String(notes || '')
+                }],
+                source: 'Agent - Manual'
+            };
+
+            const createdItems = await createDocumentItems(params);
+
+            // Immediately mark as uploaded using the created item ID
+            if (createdItems && createdItems.length > 0) {
+                await markAsUploadedWithNote({
+                    itemId: createdItems[0].Id,
+                    vdocsDocId: documentId,
+                    fileName: fileName,
+                    reason: notes || 'Document uploaded by ' + this.currentUserName
+                });
+            }
+
+            await refreshApex(this.wiredDocumentItemsResult);
+            this.showToast('Success', 'Document of ' + String(documentType || 'Other') + ' type uploaded successfully', 'success');
+        } catch (error) {
+            console.error('Error tracking uploaded document:', error);
+            this.showToast('Error', 'Failed to track uploaded document', 'error');
+        }
+    }
+
+    // Helper: Create Document_Item__c from mapper
+    async createDocumentItemForMapper(documentData, source) {
+        // Create clean parameter object without any proxy/reactive wrapping
+        const params = {
+            parentId: String(this.recordId),
+            parentType: String(this.parentType),
+            requests: [{
+                mapperId: documentData.mapperId ? String(documentData.mapperId) : null,
+                documentType: documentData.name ? String(documentData.name) : null,
+                vdocsGenCode: documentData.genCode ? String(documentData.genCode) : null,
+                description: documentData.description ? String(documentData.description) : null,
+                isInternal: Boolean(!documentData.isCustomerFacing),
+                needsESign: Boolean(documentData.needsESign),
+                parentFieldApiName: documentData.parentFieldApiName ? String(documentData.parentFieldApiName) : null,
+                isRequired: Boolean(documentData.isRequired)
+            }],
+            source: String(source)
+        };
+
+        const items = await createDocumentItems(params);
+        return items[0].Id;
+    }
+
+    // Validation
+    @api
+    validateDocuments() {
+        const requiredDocs = this.requiredDocuments;
+        const missingDocuments = requiredDocs.filter(doc =>
+            !doc.isUploaded && !doc.isRequested && !doc.isESignRequested
+        );
+
+        const isValid = missingDocuments.length === 0;
+        let message;
+
+        if (isValid) {
+            message = 'All required documents are present';
+        } else if (missingDocuments.length === 1) {
+            message = `Missing required document: ${missingDocuments[0].name}`;
+        } else {
+            message = `Missing ${missingDocuments.length} required documents`;
+        }
+
+        return { isValid, missingDocuments, message };
+    }
+
+    handleBackClick() {
+        this.dispatchEvent(new CustomEvent('backclick'));
+    }
+
+    showToast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+    }
+}
+

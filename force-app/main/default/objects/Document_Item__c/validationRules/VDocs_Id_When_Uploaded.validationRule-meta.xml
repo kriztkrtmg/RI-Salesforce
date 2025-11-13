@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <description>Require VDocs Document ID when status is Uploaded</description>
+    <errorConditionFormula>AND(TEXT(Status__c) = "Uploaded", ISBLANK(VDocs_Document_ID__c))</errorConditionFormula>
+    <errorDisplayField>VDocs_Document_ID__c</errorDisplayField>
+    <errorMessage>VDocs Document ID required when status is Uploaded.</errorMessage>
+    <fullName>VDocs_Id_When_Uploaded</fullName>
+</ValidationRule>

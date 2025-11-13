@@ -1,9 +1,9 @@
 /**
- * @description       : 
+ * @description       : This component is used to upload documents to the VDocs API.
  * @author            : Binod Mishra
- * @group             : 
- * @last modified on  : 09-02-2025
- * @last modified by  : Sumee
+ * @group             : Document Management
+ * @last modified on  : 11-12-2025
+ * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -45,7 +45,7 @@ export default class RiDocumentUploader extends LightningElement {
     @track fileNotes = '';
     @track documentTypeOptions = [];
     @api shareDocumentWithAgent = false;
-    
+
     // Detect if we're in UW context
     get isUnderwritingSubmission() {
         return this.objectApiName === 'Underwriting_Submission__c';
@@ -175,6 +175,7 @@ export default class RiDocumentUploader extends LightningElement {
                         documentName: this.documentName,
                         documentType: this.documentType,
                         fileName: result[0].fileName,
+                        notes: this.fileNotes,
                         complianceData: {
                             documentsRelatedRisk: this.documentType,
                             policyDocumentsUploaded: true,
@@ -221,14 +222,10 @@ export default class RiDocumentUploader extends LightningElement {
                 notes: this.fileNotes // Store notes with each file
             }));
             this.selectedFiles = [...this.selectedFiles, ...newFiles];
-            
-            // Clear the document type and notes fields after adding files
-            this.documentType = '';
-            this.fileNotes = '';
-            
+
             // Clear the file input
             event.target.value = '';
-            
+
             // Clear any previous errors
             this.fileError = '';
         }
@@ -320,9 +317,9 @@ export default class RiDocumentUploader extends LightningElement {
             if (this.isErrorAndOmissionChecked) {
                 this.handleCreateEvent(fileData.name, result.docId);
             }
-            
+
             // Remove individual success toast - will be shown after all uploads complete
-            
+
             // Dispatch event for successful upload
             this.dispatchEvent(new CustomEvent('uploadsuccess', {
                 detail: {
@@ -330,6 +327,7 @@ export default class RiDocumentUploader extends LightningElement {
                     documentName: this.documentName,
                     documentType: fileData.documentType, // Use the documentType from the fileData
                     fileName: fileData.name,
+                    notes: fileData.notes, // Use file-specific notes that were captured when file was added
                     complianceData: {
                         documentsRelatedRisk: fileData.documentType, // Use the documentType from the fileData
                         policyDocumentsUploaded: true,
@@ -372,7 +370,7 @@ export default class RiDocumentUploader extends LightningElement {
 
     handleShareWithAgentToggle(event) {
         this.shareDocumentWithAgent = event.target.checked;
-        
+
         // Automatically check E&O when sharing with agent
         if (this.shareDocumentWithAgent) {
             this.isErrorAndOmissionChecked = true;
