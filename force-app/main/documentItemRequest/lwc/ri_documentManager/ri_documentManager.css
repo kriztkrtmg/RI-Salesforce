@@ -1,0 +1,602 @@
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0 0 0.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.document-count {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #6c757d;
+}
+
+.document-table-container {
+  flex: 1;
+  max-height: 640px;
+  overflow-y: auto;
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+}
+
+/* Custom scrollbar styling */
+.document-table-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.document-table-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.document-table-container::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.document-table-container::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+.document-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.5);
+  table-layout: fixed;
+}
+
+.col-select {
+  width: 40px;
+  text-align: center;
+}
+
+.checkbox-cell {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.col-days-pending {
+  width: 120px;
+  text-align: center;
+}
+
+.days-pending-cell {
+  text-align: center;
+  vertical-align: middle;
+  font-weight: 600;
+}
+
+.days-pending-normal {
+  color: #3e3e3c;
+}
+
+.days-pending-overdue {
+  color: #ea001e;
+  font-weight: 700;
+}
+
+.days-pending-na {
+  color: #a8a8a8;
+  font-style: italic;
+}
+
+/* Notes Modal */
+.notes-modal {
+  padding: 0.75rem;
+}
+
+.delete-confirm-modal {
+  padding: 0.5rem 0.75rem;
+  max-width: 420px;
+}
+
+.notes-content {
+  min-height: 100px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 1rem;
+  background-color: #f3f3f3;
+  border-radius: 4px;
+  margin: 1rem 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.modal-content {
+  padding: 0.5rem 0;
+  margin: 0.5rem 0;
+}
+
+.modal-content p {
+  margin-bottom: 0.5rem;
+}
+
+/* Compact modal styles for delete confirmation */
+.modal-content-compact {
+  padding: 0;
+  margin: 0.5rem 0 0.75rem 0;
+}
+
+.modal-content-compact p {
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.modal-content-compact p:last-child {
+  margin-bottom: 0;
+  margin-top: 0.5rem;
+}
+
+.delete-reason-section {
+  margin-top: 1rem;
+}
+
+.delete-reason-section .slds-textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.textarea-helper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+
+.character-count {
+  font-size: 0.75rem;
+  color: #6b6d70;
+}
+
+.validation-message {
+  font-size: 0.75rem;
+  color: #c23934;
+}
+
+.modal-title-small {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #232A40;
+}
+
+.modal-footer-compact {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+  gap: 0.5rem;
+}
+
+.modal-footer-compact .slds-button {
+  font-size: 0.875rem !important;
+  padding: 0.5rem 1rem !important;
+}
+
+.notes-footer, .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+/* Card padding and rounded corners */
+.slds-card {
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+}
+
+/* Action Buttons Container */
+.action-buttons-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  background-color: #f3f3f3;
+  border-radius: 0.5rem;
+}
+
+/* Action pill buttons - smaller size */
+.action-pill {
+  padding: 0.5rem 1.25rem !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  border-radius: 20px !important;
+  transition: all 0.2s ease !important;
+}
+
+/* Brand pill - solid blue */
+.brand-pill {
+  background-color: #0070d2 !important;
+  color: white !important;
+  border: 2px solid #0070d2 !important;
+}
+
+.brand-pill:hover {
+  background-color: #005fb2 !important;
+  border-color: #005fb2 !important;
+}
+
+/* Upload pill - inverted (blue border/text, white fill) */
+.upload-pill {
+  background-color: white !important;
+  color: #0070d2 !important;
+  border: 2px solid #0070d2 !important;
+}
+
+.upload-pill:hover {
+  background-color: #f3f3f3 !important;
+  color: #005fb2 !important;
+  border-color: #005fb2 !important;
+}
+
+/* Sticky header for scrollable table */
+.document-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: #f8f9fa;
+}
+
+.document-table th {
+  background-color: #f8f9fa;
+  padding: 0.375rem 0.5rem;
+  text-align: left;
+  font-weight: 600;
+  color: #495057;
+  border-bottom: 1px solid #dee2e6;
+}
+
+/* Header alignment to match column content */
+.document-table th.col-type { text-align: left; }
+.document-table th.col-status { text-align: center; }
+.document-table th.col-last-action { text-align: center; }
+.document-table th.col-next-step { text-align: left; }
+
+.document-table td {
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid #f1f3f4;
+  vertical-align: middle;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Next Step column styling */
+.document-table .next-step-column {
+  display: flex;
+  flex-direction: column; /* Stack buttons vertically */
+  align-items: flex-start;
+  gap: 0.5rem;
+  text-align: left;
+  min-width: 150px;
+}
+
+.document-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.slds-badge.notes-pill,
+.slds-badge.notes-pill:link,
+.slds-badge.notes-pill:visited {
+  background-color: #706e6b !important;
+  color: white !important;
+  border-color: #706e6b !important;
+}
+
+.slds-badge.notes-pill:hover,
+.slds-badge.notes-pill:focus {
+  background-color: #514f4d !important;
+  color: white !important;
+  border-color: #514f4d !important;
+}
+
+.slds-badge.download-pill,
+.slds-badge.download-pill:link,
+.slds-badge.download-pill:visited {
+  background-color: #1589ee !important;
+  color: white !important;
+  border-color: #1589ee !important;
+}
+
+.slds-badge.download-pill:hover,
+.slds-badge.download-pill:focus {
+  background-color: #0b6fb3 !important;
+  color: white !important;
+  border-color: #0b6fb3 !important;
+}
+
+/* Completed actions on one line */
+.completed-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Delete pill - red */
+.slds-badge.delete-pill,
+.slds-badge.delete-pill:link,
+.slds-badge.delete-pill:visited {
+  background-color: white !important;
+  color: #ba0517 !important;
+  border-color: #ba0517 !important;
+}
+
+.slds-badge.delete-pill:hover,
+.slds-badge.delete-pill:focus {
+  background-color: #8c0000 !important;
+  color: white !important;
+  border-color: #8c0000 !important;
+}
+
+/* Preview pill - grey */
+.slds-badge.preview-pill,
+.slds-badge.preview-pill:link,
+.slds-badge.preview-pill:visited {
+  background-color: #706e6b !important;
+  color: white !important;
+  border-color: #706e6b !important;
+}
+
+.slds-badge.preview-pill:hover,
+.slds-badge.preview-pill:focus {
+  background-color: #514f4d !important;
+  border-color: #514f4d !important;
+}
+
+.slds-badge.esign-button-pill,
+.slds-badge.esign-button-pill:link,
+.slds-badge.esign-button-pill:visited {
+  background-color: #4a01d3 !important;
+  color: white !important;
+  border-color: #4a01d3 !important;
+}
+
+.slds-badge.esign-button-pill:hover,
+.slds-badge.esign-button-pill:focus {
+  background-color: #6119e5 !important;
+  border-color: #6119e5 !important;
+}
+
+/* Send Reminder button - orange/amber for reminders */
+.slds-badge.reminder-pill,
+.slds-badge.reminder-pill:link,
+.slds-badge.reminder-pill:visited {
+  background-color: #ff9f00 !important;
+  color: white !important;
+  border-color: #ff9f00 !important;
+  cursor: pointer !important;
+  padding: 0.25rem 0.75rem !important;
+  margin: 0 !important;
+}
+
+.slds-badge.reminder-pill:hover,
+.slds-badge.reminder-pill:focus {
+  background-color: #e68a00 !important;
+  border-color: #e68a00 !important;
+}
+
+.slds-badge.cancel-request-pill,
+.slds-badge.cancel-request-pill:link,
+.slds-badge.cancel-request-pill:visited {
+  background-color: #ea001e !important;
+  color: white !important;
+  border-color: #ea001e !important;
+  cursor: pointer !important;
+  padding: 0.375rem 0.75rem !important;
+  border-radius: 20px !important;
+}
+
+.slds-badge.cancel-request-pill:hover,
+.slds-badge.cancel-request-pill:focus {
+  background-color: #c9000d !important;
+  border-color: #c9000d !important;
+}
+
+/* Received status (from customer) - green */
+.status-received {
+  background-color: #4bca81;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.document-table tr:hover {
+  background-color: #f8f9fa;
+}
+
+/* Customer-facing documents - light pale green */
+.document-table tr[data-customer-facing="true"] {
+  background-color: #f0f9f4;
+}
+
+.document-table tr[data-customer-facing="true"]:hover {
+  background-color: #e8f5e8;
+}
+
+/* Non-customer-facing documents - light pale blue */
+.document-table tr[data-customer-facing="false"] {
+  background-color: #f0f7ff;
+}
+
+.document-table tr[data-customer-facing="false"]:hover {
+  background-color: #e6f2ff;
+}
+
+.document-name {
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.required-indicator {
+  color: #dc3545;
+  font-weight: bold;
+  margin-left: 0.25rem;
+}
+
+.customer-facing-icon {
+  margin-right: 0.5rem;
+  cursor: help;
+  background-color: #0176d3;
+  border-radius: 50%;
+  padding: 0.1rem;
+}
+
+.document-status {
+  text-align: center;
+}
+
+.document-date {
+  color: #6c757d;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.clickable-pill {
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background-color: #0176d3 !important;
+  color: white !important;
+  border: 1px solid #0176d3;
+}
+
+.clickable-pill:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(1, 118, 211, 0.3);
+  background-color: #014486 !important;
+  border-color: #014486;
+}
+
+.clickable-upload-pill {
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background-color: #f3f3f3 !important;
+  color: #3e3e3c !important;
+  border: 1px solid #dddbda;
+}
+
+.clickable-upload-pill:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background-color: #e5e5e5 !important;
+  border-color: #c9c7c5;
+}
+
+.delete-button {
+  padding: 6px;
+  background-color: #E6E9F0;
+  border-radius: 4px;
+}
+
+/* Status indicators */
+.status-uploaded {
+  background-color: #E6E9F0;
+  color: #191919;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.status-requested {
+  background-color: #FCF2CF;
+  color: #914123;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.status-pending {
+  background-color: #E0E5EE;
+  color: #3E3E3C;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.status-uploading {
+  background-color: #fff3cd;
+  color: #856404;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  animation: pulse 1.5s infinite;
+  text-align: center;
+}
+
+.status-esign-requested {
+  background-color: #D4FAD4;
+  color: #0A5E0E;
+  padding: 0.25rem 0.5rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.status-declined {
+  background-color: #F8D7DA;
+  color: #721C24;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.status-cancelled {
+  background-color: #F8D7DA;
+  color: #721C24;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.status-deleted {
+  background-color: #c23934;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* Upload modal styles */
+.upload-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 500px;
+}
+
+.modal-title {
+  margin: 0 0 0.5rem 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #232A40;
+}
