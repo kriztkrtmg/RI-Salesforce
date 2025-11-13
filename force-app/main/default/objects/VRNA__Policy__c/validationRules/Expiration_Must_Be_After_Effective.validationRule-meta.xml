@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Expiration_Must_Be_After_Effective</fullName>
+    <active>true</active>
+    <description>Ensures that the policy Expiration Date occurs after the Effective Date.</description>
+    <errorConditionFormula>AND(
+$Permission.Bypass_Object_Validation_Rules = FALSE,
+NOT(ISBLANK(VRNA__Effective_Date__c)),
+NOT(ISBLANK(VRNA__Expiration_Date__c)),
+VRNA__Expiration_Date__c &lt;= VRNA__Effective_Date__c
+)</errorConditionFormula>
+    <errorDisplayField>VRNA__Expiration_Date__c</errorDisplayField>
+    <errorMessage>The policy expiration date must be greater than the policy effective date.</errorMessage>
+</ValidationRule>
