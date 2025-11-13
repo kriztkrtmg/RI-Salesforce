@@ -4,7 +4,7 @@
  * @author Binod Mishra
  * @date 2025
  */
-public with sharing class RI_CommAutomationSchedulerUtils {
+public without sharing class RI_CommAutomationSchedulerUtils {
     /**
      * @description Schedules an automation based on its frequency and execution time
      * @param automation The automation to schedule

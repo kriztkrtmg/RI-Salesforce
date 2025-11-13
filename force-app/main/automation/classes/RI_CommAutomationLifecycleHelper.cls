@@ -108,6 +108,7 @@ public with sharing class RI_CommAutomationLifecycleHelper {
             automation.Is_Active__c = false;
             update automation;
 
+            Logger.saveLog();
             return 'Automation stopped and removed from scheduler successfully';
         } catch (Exception e) {
             Logger.error('Error stopping automation: ' + e.getMessage(), e);
