@@ -261,7 +261,7 @@ private class RI_CommAutomationUserFilterHelper_TEST {
     @IsTest
     static void testFilterRecordsByUserActivationsWithSObjectList() {
         Communication_Automation__c automation = [
-            SELECT Id, Target_Object__c
+            SELECT Id, Target_Object__c, Type__c
             FROM Communication_Automation__c
             WHERE Target_Object__c = 'VRNA__Policy__c'
             LIMIT 1
@@ -359,5 +359,73 @@ private class RI_CommAutomationUserFilterHelper_TEST {
         Test.stopTest();
 
         System.assertEquals(policyIds.size(), filteredIds.size(), 'Should return all records for unknown object');
+    }
+
+    @IsTest
+    static void testCountActiveUserSubscriptionsForSet() {
+        // Get the two automations created in setup
+        List<Communication_Automation__c> automations = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Target_Object__c IN ('Account', 'VRNA__Policy__c')
+            ORDER BY Target_Object__c
+            LIMIT 2
+        ];
+        System.assertEquals(2, automations.size(), 'Expected two automations from test setup');
+
+        Set<Id> automationIds = new Set<Id>();
+        for (Communication_Automation__c autoRec : automations) {
+            automationIds.add(autoRec.Id);
+        }
+
+        Test.startTest();
+        Map<Id, Integer> counts = RI_CommAutomationUserFilterHelper.countActiveUserSubscriptions(automationIds);
+        Test.stopTest();
+
+        System.assertNotEquals(null, counts, 'Counts map should not be null');
+        // Each automation in setup has two active activations
+        for (Id autoId : automationIds) {
+            System.assertEquals(2, counts.get(autoId), 'Each automation should have two active user subscriptions');
+        }
+    }
+
+    @IsTest
+    static void testCountActiveUserSubscriptionsSingleAndNull() {
+        Communication_Automation__c automation = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Target_Object__c = 'VRNA__Policy__c'
+            LIMIT 1
+        ];
+
+        Test.startTest();
+        Integer countForValid = RI_CommAutomationUserFilterHelper.countActiveUserSubscriptions(automation.Id);
+        Integer countForNull = RI_CommAutomationUserFilterHelper.countActiveUserSubscriptions((Id) null);
+        Test.stopTest();
+
+        System.assertEquals(2, countForValid, 'Single automation count should be two for policy automation');
+        System.assertEquals(0, countForNull, 'Null automationId should return 0');
+    }
+
+    @IsTest
+    static void testGetActiveUserSubscriptions() {
+        Communication_Automation__c automation = [
+            SELECT Id
+            FROM Communication_Automation__c
+            WHERE Target_Object__c = 'Account'
+            LIMIT 1
+        ];
+
+        Test.startTest();
+        List<Communication_Automation_User_Activation__c> activations = RI_CommAutomationUserFilterHelper.getActiveUserSubscriptions(
+            automation.Id
+        );
+        List<Communication_Automation_User_Activation__c> emptyResult = RI_CommAutomationUserFilterHelper.getActiveUserSubscriptions(
+            (Id) null
+        );
+        Test.stopTest();
+
+        System.assertEquals(2, activations.size(), 'Account automation should have two active user activations');
+        System.assertEquals(0, emptyResult.size(), 'Null automationId should return empty list');
     }
 }

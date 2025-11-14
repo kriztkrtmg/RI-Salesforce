@@ -130,6 +130,7 @@ public with sharing class RI_CommAutomationUserPermissions {
      * @param managerId The agency manager's user ID
      * @return Set<Id> Set of user IDs in the agency
      */
+    @TestVisible
     private static Set<Id> getAgencyMemberUserIds(Id managerId) {
         Set<Id> userIds = new Set<Id>();
         if (managerId != null) {
