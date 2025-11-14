@@ -312,7 +312,14 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testGetRecordCountForAutomation() {
         Communication_Automation__c testAutomation = [
-            SELECT Id, Target_Object__c, Where_Clause__c
+            SELECT
+                Id,
+                Target_Object__c,
+                Where_Clause__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                OwnerId,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -329,7 +336,14 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testGetRecordCountForAutomationWithComplexWhereClause() {
         Communication_Automation__c testAutomation = [
-            SELECT Id, Target_Object__c, Where_Clause__c
+            SELECT
+                Id,
+                Target_Object__c,
+                Where_Clause__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                OwnerId,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -350,7 +364,14 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testGetRecordCountForAutomationWithEmptyWhereClause() {
         Communication_Automation__c testAutomation = [
-            SELECT Id, Target_Object__c, Where_Clause__c
+            SELECT
+                Id,
+                Target_Object__c,
+                Where_Clause__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                OwnerId,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -371,7 +392,14 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testGetRecordCountForAutomationWithNullWhereClause() {
         Communication_Automation__c testAutomation = [
-            SELECT Id, Target_Object__c, Where_Clause__c
+            SELECT
+                Id,
+                Target_Object__c,
+                Where_Clause__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                OwnerId,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1

@@ -134,6 +134,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
         DateTime executionTime;
         String automationName;
         String automationDescription;
+        String scheduleFrequency;
     }
 
     /**
@@ -154,10 +155,14 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
             details.executionTime = DateTime.now();
             details.automationName = originalAutomation.Name + ' (Immediate)';
             details.automationDescription = originalAutomation.Description__c + ' (Triggered immediately)';
+            // Immediate record-specific executions run once via immediate batch and should be marked as Immediate
+            details.scheduleFrequency = 'Immediate';
         } else {
             details.executionTime = parseExecutionDateTime(executionDateTime);
             details.automationName = originalAutomation.Name + ' (Rescheduled)';
             details.automationDescription = originalAutomation.Description__c + ' (Rescheduled for specific record)';
+            // Scheduled record-specific executions should use Once so cron expression can be generated
+            details.scheduleFrequency = 'Once';
         }
 
         return details;
@@ -212,7 +217,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
             Name = executionDetails.automationName,
             Target_Object__c = originalAutomation.Target_Object__c,
             Lifecycle_Stage__c = originalAutomation.Lifecycle_Stage__c,
-            Schedule_Frequency__c = 'Immediate', // Set to immediate for temporary automations
+            Schedule_Frequency__c = executionDetails.scheduleFrequency,
             Execution_Time__c = executionDetails.executionTime,
             Next_Execution_Time__c = executionDetails.executionTime, // Set next execution time to the same as execution time
             Is_Active__c = true,
