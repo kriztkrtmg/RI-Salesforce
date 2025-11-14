@@ -28,7 +28,17 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
     @track _openDropdowns = []; // Track which dropdowns are open
     _initialized = false;
     // @api isCollapsed;
+    _filterClickHandler;
     @api counterData;
+
+    connectedCallback() {
+        this._filterClickHandler = this.handleClickOutside.bind(this);
+        document.addEventListener('click', this._filterClickHandler);
+    }
+
+    disconnectedCallback() {
+        document.removeEventListener('click', this._filterClickHandler);
+    }
 
     filters = [
         // Stage Filters
@@ -266,6 +276,15 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         return this._selectedFilters.length > 0;
     }
 
+    handleClickOutside(event) {
+        const dropdownWrapper = this.template.querySelector('.dropdown-filters-wrapper');
+        if (dropdownWrapper && !dropdownWrapper.contains(event.target)) {
+            if (this._openDropdowns.length > 0) {
+                this._openDropdowns = [];
+            }
+        }
+    }
+
     // get selectedFiltersWithStyles() {
     //     return this.filters
     //         .filter(filter => this._selectedFilters.includes(filter.value))
@@ -292,6 +311,7 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
 
     // Handle category dropdown toggle
     handleCategoryClick(event) {
+        event.stopPropagation();
         const category = event.currentTarget.dataset.category;
         if (this._openDropdowns.includes(category)) {
             // Close the dropdown
@@ -304,6 +324,7 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
 
     // Handle filter selection from dropdown
     handleDropdownFilterClick(event) {
+        event.stopPropagation();
         const selectedValue = event.currentTarget.dataset.value;
         let newFilters = [...this._selectedFilters];
 

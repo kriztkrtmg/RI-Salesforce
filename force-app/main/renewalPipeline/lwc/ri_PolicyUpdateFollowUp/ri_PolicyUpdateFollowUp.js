@@ -2,6 +2,8 @@ import { LightningElement, api, track, wire } from 'lwc';
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
+var DT = new Date();
+const TODAY_DATE = `${DT.getFullYear()}-${String(DT.getMonth() + 1).padStart(2, "0")}-${String(DT.getDate()).padStart(2, "0")}`;
 export default class Ri_PolicyUpdateFollowUp extends LightningElement {
     @api selectedPolicies = [];
     @api isLoading;
@@ -9,6 +11,7 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
     followUpReasonOptions = [];
     @track isPicklistLoading = true;
     @track validationError = '';
+    todaysDate = TODAY_DATE;
 
     connectedCallback() {
         if (this.selectedPolicies) {
@@ -73,17 +76,36 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
         if (policyIndex !== -1) {
             this.policiesData[policyIndex].newFollowUpDate = selectedDate;
 
+            // Validate against today's date first
+            const isBeforeToday = this.isDateBeforeToday(selectedDate);
             const validation = this.validateFollowUpDates(this.policiesData[policyIndex]);
-            this.policiesData[policyIndex].isValid = validation.isValid;
-            this.policiesData[policyIndex].validationMessage = validation.message;
 
-            // Clear global error if all become valid
-            if (validation.isValid && !this.policiesData.some(p => !p.isValid)) {
+            if(isBeforeToday) {
+                this.policiesData[policyIndex].isValid = false;
+                this.policiesData[policyIndex].validationMessage = `Value must be ${this.formatDate(this.todaysDate)} or later.`;
+            } else {
+                this.policiesData[policyIndex].isValid = validation.isValid;
+                this.policiesData[policyIndex].validationMessage = validation.message;
+            }
+
+            // Update global error message
+            if (!this.policiesData[policyIndex].isValid) {
+                this.validationError = this.policiesData[policyIndex].validationMessage;
+            } else if (!this.policiesData.some(p => !p.isValid)) {
                 this.validationError = '';
             }
 
             this.policiesData = [...this.policiesData];
         }
+    }
+
+    isDateBeforeToday(dateString) {
+        if (!dateString) return false;
+        
+        const selectedDate = new Date(dateString);
+        const today = new Date(this.todaysDate);
+        
+        return selectedDate < today;
     }
 
     handleFollowUpReason(event) {
@@ -104,7 +126,7 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
         try {
             const hasInvalidDates = this.policiesData.some(policy => !policy.isValid);
             if (hasInvalidDates) {
-                this.validationError = 'Please ensure follow-up dates are before their respective renewal dates.';
+                this.validationError = 'Please ensure follow-up dates are before their respective effective dates.';
                 return;
             };
 
@@ -202,7 +224,8 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
 	}
 
     get isButtonDisabled() {
-        return this.policiesData.some(policy => !policy.newFollowUpDate || !policy.newFollowUpReason);
+        return this.policiesData.some(policy =>
+            !policy.newFollowUpDate || !policy.newFollowUpReason || !policy.isValid);
     }
 
     getFollowUpDate(policy) {

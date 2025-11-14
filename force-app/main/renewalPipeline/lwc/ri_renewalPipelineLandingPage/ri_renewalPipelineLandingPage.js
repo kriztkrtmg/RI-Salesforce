@@ -75,6 +75,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	// @track selectedRows = [];
 	// @track modals = { bulkAction: false };
 	timeoutId;
+	@track hasFiltersFromMoreFilters = false;
 
 	// Lifecycle methods
 	connectedCallback() {
@@ -121,12 +122,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		return `justify-content: ${this.isQuickFiltersCollapsed ? 'flex-start' : 'space-between'};`;
 	}
 
-	get hasActiveMoreFilters() {
-		return this.activeFilterSections && this.activeFilterSections.length > 0;
-	}
-
 	get moreFiltersStyle() {
-		return this.hasActiveMoreFilters ? 'filter-button active' : 'filter-button';
+		return this.hasFiltersFromMoreFilters ? 'filter-button active' : 'filter-button';
 	}
 
 	// Bulk action getters
@@ -163,6 +160,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			// Update active filter sections if we have filters
 			if (this.hasActiveFilters()) {
 				this.activeFilterSections = this.getActiveFilterSections();
+				this.hasFiltersFromMoreFilters = this.activeFilterSections.length > 0;
 			}
 			
 		} catch (error) {
@@ -227,6 +225,15 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		if (this.filters.lobFilter?.length > 0) {
 			activeSections.push('lob');
 		}
+		if (this.filters.branchFilter?.length > 0) {
+			activeSections.push('branch');
+		}
+		if (this.filters.departmentFilter?.length > 0) {
+			activeSections.push('department');
+		}
+		if (this.filters.csrFilter?.length > 0) {
+			activeSections.push('csr');
+		}
 		
 		return activeSections;
 	}
@@ -288,6 +295,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			...this.filters,
 			...filterChanges
 		};
+
+		// Check if there are any active filters from More Filters section
+		this.hasFiltersFromMoreFilters = this.getActiveFilterSections().length > 0;
 		
 		// Persist filters
 		this.persistFilters();
@@ -435,7 +445,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async loadData(category) {
 		try {
 			const params = this.buildQueryParams();
-			console.log('Params from loadData:', params);
 			if (category === 'dueToday') {
 				const dueTodayData = await getRenewalPipelineData({ params: params, category: 'dueToday' });
 				this.dueToday = this.transformPolicyData(dueTodayData);
