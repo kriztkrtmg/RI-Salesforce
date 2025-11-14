@@ -13,7 +13,7 @@ import updateFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.updateFo
 import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
-const DUE_TODAY_COLUMNS = [
+const COLUMNS = [
     {
         label: 'Status',
         fieldName: 'VRNA__Status__c',
@@ -44,211 +44,6 @@ const DUE_TODAY_COLUMNS = [
         }
     },
     { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
-    {
-        label: 'Follow Up Reason',
-        fieldName: 'followUpReason',
-        type: 'text',
-        sortable: true
-    },
-    {
-        label: 'Renewal Premium',
-        fieldName: 'premiumAmount',
-        type: 'premiumCell',
-        wrapText: true,
-        cellAttributes: { alignment: 'right' },
-        typeAttributes: {
-            premiumAmount: { fieldName: 'premiumAmount' },
-            premiumChange: { fieldName: 'premiumChange' },
-            changeClass: { fieldName: 'changeClass' },
-            premiumAmountClass: { fieldName: 'premiumAmountClass' }
-        }
-    },
-    {
-        label: 'Carrier',
-        fieldName: 'carrierDisplay',
-        type: 'carrierLink', // custom type for hyperlink logic
-        sortable: true,
-        typeAttributes: {
-            carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
-            carrierDisplay: { fieldName: 'carrierDisplay' },
-            policyNumber: { fieldName: 'policyNumber' } // Pass policy number
-        },
-        wrapText: true
-    },
-    {
-        label: 'Summary',
-        fieldName: 'policySummary',
-        type: 'policySummaryCell',
-        hideDefaultActions: true,
-        wrapText: true,
-        typeAttributes: {
-            policySummary: { fieldName: 'policySummary' },
-            renewalSummary: { fieldName: 'comparisonSummary' },
-            renewalSummaryReceived: { fieldName: 'renewalSummaryReceived' }
-        }
-    },
-    {
-        label: 'Activities',
-        fieldName: 'communication',
-        type: 'communicationButton',
-        hideDefaultActions: true,
-        typeAttributes: {
-            rowId: { fieldName: 'Id' }
-        }
-    },
-    {
-        label: "Next Actions",
-        fieldName: "nextBestActions",
-        type: "nextActionCell",
-        wrapText: true,
-        initialWidth: 210,
-        hideDefaultActions: true,
-        typeAttributes: {
-            rowId: { fieldName: 'Id' },
-            actionButtons: { fieldName: 'nextBestActions' }
-        }
-    }
-];
-
-const OVERDUE_COLUMNS = [
-    {
-        label: 'Status',
-        fieldName: 'VRNA__Status__c',
-        type: 'customStage',
-        sortable: true,
-        initialWidth: 150,
-        typeAttributes: {
-            stageValue: { fieldName: 'VRNA__Status__c' }
-        },
-        hideDefaultActions: true
-    },
-    {
-        label: 'Policy',
-        fieldName: 'policyLink',
-        type: 'url',
-        wrapText: true,
-        sortable: true,
-        typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
-    },
-    {
-        label: 'Producer / AM',
-        fieldName: 'producerAM',
-        type: 'producerAndAccountManager',
-        wrapText: true,
-        typeAttributes: {
-            producer: { fieldName: 'primaryProducer' },
-            accountManager: { fieldName: 'accountManager' }
-        }
-    },
-    { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', sortable: true },
-    {
-        label: 'Follow Up Date',
-        fieldName: 'followUpDate',
-        type: 'text',
-        sortable: true
-    },
-    {
-        label: 'Follow Up Reason',
-        fieldName: 'followUpReason',
-        type: 'text',
-        sortable: true
-    },
-    {
-        label: 'Renewal Premium',
-        fieldName: 'premiumAmount',
-        type: 'premiumCell',
-        wrapText: true,
-        cellAttributes: { alignment: 'right' },
-        typeAttributes: {
-            premiumAmount: { fieldName: 'premiumAmount' },
-            premiumChange: { fieldName: 'premiumChange' },
-            changeClass: { fieldName: 'changeClass' },
-            premiumAmountClass: { fieldName: 'premiumAmountClass' }
-        }
-    },
-    {
-        label: 'Carrier',
-        fieldName: 'carrierDisplay',
-        type: 'carrierLink', // custom type for hyperlink logic
-        sortable: true,
-        typeAttributes: {
-            carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
-            carrierDisplay: { fieldName: 'carrierDisplay' },
-            policyNumber: { fieldName: 'policyNumber' } // Pass policy number
-        },
-        wrapText: true
-    },
-    {
-        label: 'Summary',
-        fieldName: 'policySummary',
-        type: 'policySummaryCell',
-        hideDefaultActions: true,
-        wrapText: true,
-        typeAttributes: {
-            policySummary: { fieldName: 'policySummary' },
-            renewalSummary: { fieldName: 'comparisonSummary' },
-            renewalSummaryReceived: { fieldName: 'renewalSummaryReceived' }
-        }
-    },
-    {
-        label: 'Activities',
-        fieldName: 'communication',
-        type: 'communicationButton',
-        hideDefaultActions: true,
-        typeAttributes: {
-            rowId: { fieldName: 'Id' }
-        }
-    },
-    {
-        label: "Next Actions",
-        fieldName: "nextBestActions",
-        type: "nextActionCell",
-        wrapText: true,
-        initialWidth: 210,
-        hideDefaultActions: true,
-        typeAttributes: {
-            rowId: { fieldName: 'Id' },
-            actionButtons: { fieldName: 'nextBestActions' }
-        }
-    }
-];
-
-const FUTURE_DUE_COLUMNS = [
-    {
-        label: 'Status',
-        fieldName: 'VRNA__Status__c',
-        type: 'customStage',
-        sortable: true,
-        initialWidth: 150,
-        typeAttributes: {
-            stageValue: { fieldName: 'VRNA__Status__c' }
-        },
-        hideDefaultActions: true
-    },
-    {
-        label: 'Policy',
-        fieldName: 'policyLink',
-        type: 'url',
-        wrapText: true,
-        sortable: true,
-        typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
-    },
-    {
-        label: 'Producer / AM',
-        fieldName: 'producerAM',
-        type: 'producerAndAccountManager',
-        wrapText: true,
-        typeAttributes: {
-            producer: { fieldName: 'primaryProducer' },
-            accountManager: { fieldName: 'accountManager' }
-        }
-    },
-    {
-        label: 'Expiry Date',
-        fieldName: 'priorExpiredPolicyExpirationDate',
-        type: 'text',
-        sortable: true
-    },
     {
         label: 'Follow Up Date',
         fieldName: 'followUpDate',
@@ -410,16 +205,8 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
     }
 
     get columns() {
-        switch(this.tableSelector) {
-            case 'dueToday':
-                return DUE_TODAY_COLUMNS;
-            case 'futureDue':
-                return FUTURE_DUE_COLUMNS;
-            case 'overDue':
-                return OVERDUE_COLUMNS;
-            default:
-                return DUE_TODAY_COLUMNS;
-        }
+        // If we need to config columns per accordion, we can leverage tableSelector
+        return COLUMNS;
     }
 
     get processedPolicies() {

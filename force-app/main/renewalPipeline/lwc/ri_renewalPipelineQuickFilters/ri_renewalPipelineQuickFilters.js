@@ -342,9 +342,9 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         this._selectedFilters = newFilters;
         
         // Close the dropdown after selection
-        if (clickedFilter) {
-            this._openDropdowns = this._openDropdowns.filter(c => c !== clickedFilter.category);
-        }
+        // if (clickedFilter) {
+        //     this._openDropdowns = this._openDropdowns.filter(c => c !== clickedFilter.category);
+        // }
         
         // Group selected filters by category
         const groupedSelectedFilters = this.filters
