@@ -175,10 +175,18 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
                 this.automation.Last_Execution_Time__c = DateTime.now();
 
                 // For "Once" frequency, deactivate the automation after execution
-                if (this.automation.Schedule_Frequency__c == 'Once') {
+                if (
+                    this.automation.Schedule_Frequency__c == 'Once' ||
+                    this.automation.Schedule_Frequency__c == 'Immediate'
+                ) {
                     this.automation.Is_Active__c = false;
                     this.automation.Next_Execution_Time__c = null; // No next execution for "Once" automations
-                    Logger.info('Deactivated "Once" frequency automation: ' + this.automation.Name);
+                    Logger.info(
+                        'Deactivated ' +
+                            this.automation.Schedule_Frequency__c +
+                            ' automation after immediate execution: ' +
+                            this.automation.Name
+                    );
                 }
 
                 update this.automation;
