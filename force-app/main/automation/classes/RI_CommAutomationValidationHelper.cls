@@ -6,10 +6,13 @@
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationValidationHelper {
     /**
-     * @description Validates a condition (where clause) against a target object and returns record count
-     * @param targetObject API name of the SObject (e.g., Account)
-     * @param whereClause The condition to validate (without the WHERE keyword)
-     * @return RI_CommAutomationWrapperHelper.ConditionValidationResult The validation result
+     * @description Validates a condition (where clause) against a target object and returns record count.
+     * @param targetObject API name of the SObject (e.g., Account).
+     * @param whereClause The condition to validate (without the WHERE keyword).
+     * @param targetAgencies Comma-separated agency identifiers used for scoping.
+     * @param targetProducers Comma-separated producer identifiers used for scoping.
+     * @param ownerId Automation owner Id used when defaulting producer scope.
+     * @return Condition validation result with status and record count.
      */
     @SuppressWarnings('PMD.ApexSOQLInjection')
     public static RI_CommAutomationWrapperHelper.ConditionValidationResult validateCondition(
@@ -84,10 +87,12 @@ public with sharing class RI_CommAutomationValidationHelper {
             String recordQuery = countQuery.replace('COUNT()', selectFields) + ' LIMIT 1000';
             List<sObject> records = Database.query(recordQuery);
 
-            // Apply producer eligibility filtering using existing scheduler processor method
-            List<sObject> filteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+            Boolean skipProducerFilter = RI_CommAutomationUserPermissions.isSystemAdministrator();
+            List<sObject> filteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
+                mockAutomation,
                 records,
-                targetObject
+                skipProducerFilter,
+                true // bypass user activation during validation previews
             );
             Integer recordCount = filteredRecords.size();
             Logger.saveLog();
@@ -106,6 +111,12 @@ public with sharing class RI_CommAutomationValidationHelper {
         }
     }
 
+    /**
+     * @description Convenience overload that validates conditions without targeting filters.
+     * @param targetObject API name of the SObject (e.g., Account).
+     * @param whereClause The condition to validate (without the WHERE keyword).
+     * @return Condition validation result with status and record count.
+     */
     public static RI_CommAutomationWrapperHelper.ConditionValidationResult validateCondition(
         String targetObject,
         String whereClause
@@ -114,15 +125,18 @@ public with sharing class RI_CommAutomationValidationHelper {
     }
 
     /**
-     * @description Checks for duplicate automation based on criteria
-     * @param targetObject The target object
-     * @param whereClause The where clause
-     * @param lifecycleStage The lifecycle stage
-     * @param enableEmail Whether email is enabled
-     * @param enableSMS Whether SMS is enabled
-     * @param enableTask Whether task is enabled
-     * @param excludeAutomationId Automation ID to exclude from check
-     * @return Map<String, Object> The duplicate check result
+     * @description Checks for duplicate automation based on criteria.
+     * @param targetObject The target object.
+     * @param whereClause The where clause used by the automation.
+     * @param lifecycleStage The lifecycle stage.
+     * @param enableEmail Whether email is enabled.
+     * @param enableSMS Whether SMS is enabled.
+     * @param enableTask Whether task is enabled.
+     * @param excludeAutomationId Automation ID to exclude from the check.
+     * @param targetAgencies Comma-separated agency identifiers used for scoping.
+     * @param targetProducers Comma-separated producer identifiers used for scoping.
+     * @param ownerId Automation owner Id used when defaulting producer scope.
+     * @return Map containing duplicate flag and metadata about matching automations.
      */
     @SuppressWarnings('PMD.ExcessiveParameterList, PMD.ApexSOQLInjection')
     public static Map<String, Object> checkDuplicateAutomation(
@@ -188,6 +202,17 @@ public with sharing class RI_CommAutomationValidationHelper {
         }
     }
 
+    /**
+     * @description Convenience overload that checks duplicates without targeting context.
+     * @param targetObject The target object.
+     * @param whereClause The where clause used by the automation.
+     * @param lifecycleStage The lifecycle stage.
+     * @param enableEmail Whether email is enabled.
+     * @param enableSMS Whether SMS is enabled.
+     * @param enableTask Whether task is enabled.
+     * @param excludeAutomationId Automation ID to exclude from the check.
+     * @return Map containing duplicate flag and metadata about matching automations.
+     */
     public static Map<String, Object> checkDuplicateAutomation(
         String targetObject,
         String whereClause,
@@ -212,13 +237,16 @@ public with sharing class RI_CommAutomationValidationHelper {
     }
 
     /**
-     * @description Finds duplicate automations based on where clause and communication types
-     * @param existingAutomations List of existing automations to check
-     * @param normalizedWhereClause The normalized where clause to compare against
-     * @param enableEmail Whether email is enabled in the new automation
-     * @param enableSMS Whether SMS is enabled in the new automation
-     * @param enableTask Whether task is enabled in the new automation
-     * @return List<Map<String, Object>> List of duplicate automation information
+     * @description Finds duplicate automations based on where clause and communication types.
+     * @param existingAutomations List of existing automations to check.
+     * @param normalizedWhereClause The normalized where clause to compare against.
+     * @param enableEmail Whether email is enabled in the new automation.
+     * @param enableSMS Whether SMS is enabled in the new automation.
+     * @param enableTask Whether task is enabled in the new automation.
+     * @param targetAgencies Comma-separated agency identifiers used for scoping.
+     * @param targetProducers Comma-separated producer identifiers used for scoping.
+     * @param ownerId Automation owner Id used when defaulting producer scope.
+     * @return List of duplicate automation information maps.
      */
     private static List<Map<String, Object>> findDuplicateAutomations(
         List<Communication_Automation__c> existingAutomations,

@@ -83,9 +83,10 @@ public with sharing class RI_CommAutomationTargetFilter {
 
     /**
      * @description Adds producer filter to WHERE clause
-     * @param whereClause The current WHERE clause
-     * @param automation The automation configuration
-     * @return String The WHERE clause with producer filter added
+     * @param whereClause The current WHERE clause.
+     * @param automation The automation configuration driving targeting.
+     * @param includeOwnerByDefault Whether to include the automation owner when no producers are specified.
+     * @return String The WHERE clause with producer filter added.
      */
     private static String addProducerFilter(
         String whereClause,

@@ -42,6 +42,11 @@ public with sharing class RI_CommAutoUserActivationController {
         );
     }
 
+    /**
+     * @description Retrieves subscriber details for the specified automation.
+     * @param automationId The automation Id whose subscribers should be returned.
+     * @return List of subscriber details including user and activation metadata.
+     */
     @AuraEnabled
     public static List<RI_CommAutomationWrapperHelper.AutomationSubscriberInfo> getAutomationSubscribers(
         String automationId

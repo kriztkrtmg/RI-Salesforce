@@ -296,6 +296,9 @@ public with sharing class RI_CommAutomationWrapperHelper {
         }
     }
 
+    /**
+     * @description Wrapper containing user subscription information for automations.
+     */
     public class AutomationSubscriberInfo {
         @AuraEnabled
         public String userId;
@@ -310,6 +313,10 @@ public with sharing class RI_CommAutomationWrapperHelper {
         @AuraEnabled
         public DateTime activatedOn;
 
+        /**
+         * @description Builds the wrapper from an active user activation record.
+         * @param activation User activation record supplying subscriber details.
+         */
         public AutomationSubscriberInfo(Communication_Automation_User_Activation__c activation) {
             this.userId = activation.User__c;
             this.userName = activation.User__r != null ? activation.User__r.Name : null;

@@ -67,6 +67,7 @@ public with sharing class RI_CommAutomationDashboardController {
      * @return List<RI_CommAutomationWrapperHelper.AutomationListRecord> List of matching records
      */
     @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static List<RI_CommAutomationWrapperHelper.AutomationListRecord> getAutomationRecordsForValidation(
         String targetObject,
         String whereClause,

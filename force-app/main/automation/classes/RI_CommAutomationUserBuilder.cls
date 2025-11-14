@@ -10,6 +10,7 @@ public with sharing class RI_CommAutomationUserBuilder {
      * @param producerIds Set of producer user IDs
      * @return Map<Id, User> Map of producer user IDs to User records
      */
+    @SuppressWarnings('PMD.ApexSOQLInjection')
     public static Map<Id, User> buildProducerUserMap(Set<Id> producerIds) {
         if (producerIds.isEmpty() || !Schema.sObjectType.User.isAccessible()) {
             return new Map<Id, User>();
@@ -29,6 +30,7 @@ public with sharing class RI_CommAutomationUserBuilder {
      * @param accountManagerIds Set of account manager user IDs
      * @return Map<Id, User> Map of account manager user IDs to User records
      */
+    @SuppressWarnings('PMD.ApexSOQLInjection')
     public static Map<Id, User> buildAccountManagerUserMap(Set<Id> accountManagerIds) {
         if (accountManagerIds.isEmpty() || !Schema.sObjectType.User.isAccessible()) {
             return new Map<Id, User>();
@@ -48,6 +50,7 @@ public with sharing class RI_CommAutomationUserBuilder {
      * @param csrIds Set of CSR user IDs
      * @return Map<Id, User> Map of CSR user IDs to User records
      */
+    @SuppressWarnings('PMD.ApexSOQLInjection')
     public static Map<Id, User> buildCSRUserMap(Set<Id> csrIds) {
         if (csrIds.isEmpty() || !Schema.sObjectType.User.isAccessible()) {
             return new Map<Id, User>();

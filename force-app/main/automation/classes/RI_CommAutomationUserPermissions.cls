@@ -5,17 +5,28 @@
  */
 public with sharing class RI_CommAutomationUserPermissions {
     /**
+     * @description Cache of userIds mapped to their System Administrator status for reuse.
+     */
+    private static Map<Id, Boolean> adminProfileCache = new Map<Id, Boolean>();
+
+    /**
      * @description Wrapper class for user role permissions
      */
+
     public class UserRolePermissions {
+        /** @description Whether the user can select all role options. */
         @AuraEnabled
         public Boolean canSelectAllRoles { get; set; }
+        /** @description Whether the user can select agency-level roles. */
         @AuraEnabled
         public Boolean canSelectAgencyRoles { get; set; }
+        /** @description Whether the user can select themselves as owner. */
         @AuraEnabled
         public Boolean canSelectOwner { get; set; }
+        /** @description List of role values available to the user. */
         @AuraEnabled
         public List<String> availableRoles { get; set; }
+        /** @description Default role value that should be preselected. */
         @AuraEnabled
         public String defaultRole { get; set; }
 
@@ -177,8 +188,6 @@ public with sharing class RI_CommAutomationUserPermissions {
 
         return userIds;
     }
-
-    private static Map<Id, Boolean> adminProfileCache = new Map<Id, Boolean>();
 
     /**
      * @description Checks if the current user has System Administrator profile

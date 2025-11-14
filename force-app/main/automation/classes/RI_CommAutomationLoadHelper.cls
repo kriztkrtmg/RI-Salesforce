@@ -255,9 +255,6 @@ public with sharing class RI_CommAutomationLoadHelper {
             List<Id> visibleOwnerIds = RI_CommAutomationUserPermissions.getVisibleOwnerIds();
             Boolean showAll = visibleOwnerIds.isEmpty(); // Empty list means show all
 
-            // Check if user is admin
-            Boolean isAdmin = RI_CommAutomationUserPermissions.isSystemAdministrator();
-
             String query =
                 'SELECT ' +
                 'Id, Name, Target_Object__c, Lifecycle_Stage__c, Schedule_Frequency__c, ' +

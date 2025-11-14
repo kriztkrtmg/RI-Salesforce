@@ -5,6 +5,12 @@
  * @date 2025
  */
 public with sharing class RI_CommAutomationEligibilityHelper {
+    /**
+     * @description Applies agency and producer filters using the automation metadata.
+     * @param baseWhereClause The original WHERE clause (without the WHERE keyword).
+     * @param automation The automation whose targeting settings should be applied.
+     * @return Updated WHERE clause reflecting agency and producer filters.
+     */
     public static String applyAgencyProducerFilters(String baseWhereClause, Communication_Automation__c automation) {
         if (automation == null) {
             return baseWhereClause;
@@ -13,6 +19,16 @@ public with sharing class RI_CommAutomationEligibilityHelper {
         return RI_CommAutomationTargetFilter.applyTargetFilters(baseWhereClause, automation);
     }
 
+    /**
+     * @description Applies agency and producer filters by constructing a mock automation context.
+     * @param targetObject The target object API name driving eligibility.
+     * @param baseWhereClause The base WHERE clause (without the WHERE keyword).
+     * @param targetAgencies Comma-separated agency names supplied by the user.
+     * @param targetProducers Comma-separated producer Ids supplied by the user.
+     * @param ownerId Owner Id used when defaulting producer scope.
+     * @return Updated WHERE clause reflecting the provided targeting options.
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static String applyAgencyProducerFilters(
         String targetObject,
         String baseWhereClause,

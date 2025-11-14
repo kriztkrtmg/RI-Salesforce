@@ -8,6 +8,10 @@
 public with sharing class RI_CommAutomationUserFilterHelper {
     private static Boolean bypassThisTransaction = false;
 
+    /**
+     * @description Enables or disables user activation filtering for the current transaction.
+     * @param value True to bypass user activation checks; false to enforce them.
+     */
     public static void setBypassForCurrentContext(Boolean value) {
         bypassThisTransaction = value;
     }
@@ -237,6 +241,11 @@ public with sharing class RI_CommAutomationUserFilterHelper {
         return true; // Default to include if no matching filter
     }
 
+    /**
+     * @description Counts active user subscriptions for the given set of automation Ids.
+     * @param automationIds Automation Ids whose active subscriber totals are required.
+     * @return Map keyed by automation Id with active subscriber counts.
+     */
     public static Map<Id, Integer> countActiveUserSubscriptions(Set<Id> automationIds) {
         Map<Id, Integer> counts = new Map<Id, Integer>();
 
@@ -262,6 +271,11 @@ public with sharing class RI_CommAutomationUserFilterHelper {
         return counts;
     }
 
+    /**
+     * @description Convenience overload returning the active subscription count for a single automation.
+     * @param automationId The automation Id to evaluate.
+     * @return Active subscriber count (0 if none found).
+     */
     public static Integer countActiveUserSubscriptions(Id automationId) {
         if (automationId == null) {
             return 0;
@@ -271,6 +285,11 @@ public with sharing class RI_CommAutomationUserFilterHelper {
         return counts.containsKey(automationId) ? counts.get(automationId) : 0;
     }
 
+    /**
+     * @description Retrieves the active user activation records for the specified automation.
+     * @param automationId The automation Id whose subscribers will be returned.
+     * @return List of active Communication_Automation_User_Activation__c records.
+     */
     public static List<Communication_Automation_User_Activation__c> getActiveUserSubscriptions(Id automationId) {
         if (automationId == null) {
             return new List<Communication_Automation_User_Activation__c>();

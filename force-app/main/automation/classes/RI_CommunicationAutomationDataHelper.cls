@@ -43,62 +43,16 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         try {
             List<SObject> allRecords = buildRecordsQueryForAutomation(automation);
 
-            // Filter out records that should be skipped based on Skipped_Automation__c records
-            Date currentExecutionDate = Date.today();
-            List<SObject> filteredRecords = RI_SkippedAutomationHandler.filterAlreadySkippedRecords(
-                automation.Id,
+            Boolean skipProducerFilter =
+                RI_CommAutomationUserPermissions.isSystemAdministrator() || isAdminOwner(automation);
+            Boolean bypassUserFilter = skipProducerFilter;
+
+            List<SObject> userFilteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
+                automation,
                 allRecords,
-                currentExecutionDate
+                skipProducerFilter,
+                bypassUserFilter
             );
-
-            Boolean skipProducerFilter = RI_CommAutomationUserPermissions.isSystemAdministrator();
-            if (
-                !skipProducerFilter &&
-                automation != null &&
-                automation.Owner != null &&
-                automation.Owner.Profile != null
-            ) {
-                skipProducerFilter = automation.Owner.Profile.Name == 'System Administrator';
-            }
-
-            List<SObject> producerFilteredRecords;
-            if (skipProducerFilter) {
-                // Admin-owned automations or admin viewers can view all records without producer eligibility filtering
-                producerFilteredRecords = filteredRecords;
-            } else {
-                // Apply producer eligibility filtering (same as scheduler)
-                producerFilteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
-                    filteredRecords,
-                    automation.Target_Object__c
-                );
-            }
-
-            // Skip user activation filter only when calculating counts for admin viewers; scheduling still enforces filters
-            Boolean bypassUserFilter = false;
-            if (automation != null) {
-                if (RI_CommAutomationUserPermissions.isSystemAdministrator()) {
-                    bypassUserFilter = true;
-                } else if (automation.Owner != null && automation.Owner.Profile != null) {
-                    bypassUserFilter = automation.Owner.Profile.Name == 'System Administrator';
-                }
-            }
-
-            if (bypassUserFilter) {
-                RI_CommAutomationUserFilterHelper.setBypassForCurrentContext(true);
-            }
-            List<SObject> userFilteredRecords;
-            try {
-                userFilteredRecords = bypassUserFilter
-                    ? producerFilteredRecords
-                    : RI_CommAutomationUserFilterHelper.filterRecordsByUserActivations(
-                          producerFilteredRecords,
-                          automation
-                      );
-            } finally {
-                if (bypassUserFilter) {
-                    RI_CommAutomationUserFilterHelper.setBypassForCurrentContext(false);
-                }
-            }
 
             Integer recordCount = userFilteredRecords.size();
 
@@ -121,59 +75,16 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         try {
             List<SObject> allRecords = buildRecordsQueryForAutomation(automation);
 
-            // Filter out records that should be skipped using pre-fetched skipped record IDs
-            List<SObject> filteredRecords = RI_SkippedAutomationHandler.filterSkippedRecordsOptimized(
+            Boolean skipProducerFilter =
+                RI_CommAutomationUserPermissions.isSystemAdministrator() || isAdminOwner(automation);
+            Boolean bypassUserFilter = skipProducerFilter;
+
+            List<SObject> userFilteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
+                automation,
                 allRecords,
-                skippedRecordIds
+                skipProducerFilter,
+                bypassUserFilter
             );
-
-            Boolean skipProducerFilter = RI_CommAutomationUserPermissions.isSystemAdministrator();
-            if (
-                !skipProducerFilter &&
-                automation != null &&
-                automation.Owner != null &&
-                automation.Owner.Profile != null
-            ) {
-                skipProducerFilter = automation.Owner.Profile.Name == 'System Administrator';
-            }
-
-            List<SObject> producerFilteredRecords;
-            if (skipProducerFilter) {
-                producerFilteredRecords = filteredRecords;
-            } else {
-                // Apply producer eligibility filtering (same as scheduler)
-                producerFilteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
-                    filteredRecords,
-                    automation.Target_Object__c
-                );
-            }
-
-            // Skip user activation filter only when calculating counts for admin viewers
-            Boolean bypassUserFilter = false;
-            if (automation != null) {
-                if (RI_CommAutomationUserPermissions.isSystemAdministrator()) {
-                    bypassUserFilter = true;
-                } else if (automation.Owner != null && automation.Owner.Profile != null) {
-                    bypassUserFilter = automation.Owner.Profile.Name == 'System Administrator';
-                }
-            }
-
-            if (bypassUserFilter) {
-                RI_CommAutomationUserFilterHelper.setBypassForCurrentContext(true);
-            }
-            List<SObject> userFilteredRecords;
-            try {
-                userFilteredRecords = bypassUserFilter
-                    ? producerFilteredRecords
-                    : RI_CommAutomationUserFilterHelper.filterRecordsByUserActivations(
-                          producerFilteredRecords,
-                          automation
-                      );
-            } finally {
-                if (bypassUserFilter) {
-                    RI_CommAutomationUserFilterHelper.setBypassForCurrentContext(false);
-                }
-            }
 
             Integer recordCount = userFilteredRecords.size();
 
@@ -237,5 +148,12 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         recordsQuery += ' LIMIT 10000'; // Reasonable limit for counting
 
         return Database.query(recordsQuery);
+    }
+
+    private static Boolean isAdminOwner(Communication_Automation__c automation) {
+        return automation != null &&
+            automation.Owner != null &&
+            automation.Owner.Profile != null &&
+            automation.Owner.Profile.Name == 'System Administrator';
     }
 }

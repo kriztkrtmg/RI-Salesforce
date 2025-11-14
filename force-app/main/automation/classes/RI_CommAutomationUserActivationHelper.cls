@@ -152,6 +152,11 @@ public with sharing class RI_CommAutomationUserActivationHelper {
         }
     }
 
+    /**
+     * @description Retrieves the list of users who have activated a custom automation.
+     * @param automationId The automation identifier to retrieve subscribers for.
+     * @return List of subscriber detail wrappers.
+     */
     public static List<RI_CommAutomationWrapperHelper.AutomationSubscriberInfo> getAutomationSubscribers(
         String automationId
     ) {
@@ -298,10 +303,13 @@ public with sharing class RI_CommAutomationUserActivationHelper {
 
     /**
      * @description Builds list of automations with user activation status
-     * @param automations List of automations
-     * @param userActivationsMap Map of user activations
-     * @return List of automation wrappers with status
+     * @param automations List of automations being evaluated.
+     * @param userActivationsMap Map of user-activation records keyed by automation Id.
+     * @param isAdmin Indicates whether the current user is a system administrator.
+     * @param subscriptionCounts Pre-computed active subscriber counts keyed by automation Id.
+     * @return List of automation wrappers with status metadata for the current user.
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private static List<RI_CommAutoUserActivationController.AutomationWithUserStatus> buildAutomationStatusList(
         List<Communication_Automation__c> automations,
         Map<Id, Communication_Automation_User_Activation__c> userActivationsMap,
