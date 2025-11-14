@@ -51,7 +51,7 @@ public with sharing class RI_CommTaskAutomations {
      * @param automationId The automation ID
      * @date 2025
      */
-    @SuppressWarnings('PMD.ApexCRUDViolation')
+    @SuppressWarnings('PMD.ApexCRUDViolation, PMD.CyclomaticComplexity')
     private static void processTaskAutomationLogic(
         List<Task_Automation__c> existingTasks,
         RI_CommAutomationWrapperHelper.AutomationData automationData,

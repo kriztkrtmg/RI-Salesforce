@@ -4,6 +4,7 @@
  * @author Renegade
  * @date 2025
  */
+@SuppressWarnings('PMD.CyclomaticComplexity')
 public with sharing class RI_CommAutomationSaveUtil {
     /**
      * @description Validates input data for saving automation

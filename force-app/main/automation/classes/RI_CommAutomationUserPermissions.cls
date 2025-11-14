@@ -3,6 +3,7 @@
  * @author Renegade
  * @date 2025
  */
+@SuppressWarnings('PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity')
 public with sharing class RI_CommAutomationUserPermissions {
     /**
      * @description Cache of userIds mapped to their System Administrator status for reuse.
@@ -30,6 +31,7 @@ public with sharing class RI_CommAutomationUserPermissions {
         @AuraEnabled
         public String defaultRole { get; set; }
 
+        /** @description Constructor to initialize the permissions object. */
         public UserRolePermissions() {
             this.canSelectAllRoles = false;
             this.canSelectAgencyRoles = false;

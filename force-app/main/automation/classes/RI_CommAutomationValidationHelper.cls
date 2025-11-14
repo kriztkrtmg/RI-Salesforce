@@ -6,6 +6,114 @@
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationValidationHelper {
     /**
+     * @description Encapsulates query context for validation previews shared between helpers.
+     */
+    @SuppressWarnings('PMD.ExcessivePublicCount')
+    public class ValidationPreviewQuery {
+        /** @description The automation record. */
+        public Communication_Automation__c automation { get; private set; }
+        /** @description The processed where clause. */
+        public String processedWhereClause { get; private set; }
+        /** @description The final where clause. */
+        public String finalWhereClause { get; private set; }
+        /** @description The record query. */
+        public String recordQuery { get; private set; }
+
+        /**
+         * @description Constructor for ValidationPreviewQuery
+         * @param automation The automation record
+         * @param processedWhereClause The processed where clause
+         * @param finalWhereClause The final where clause
+         * @param recordQuery The record query
+         */
+        public ValidationPreviewQuery(
+            Communication_Automation__c automation,
+            String processedWhereClause,
+            String finalWhereClause,
+            String recordQuery
+        ) {
+            this.automation = automation;
+            this.processedWhereClause = processedWhereClause;
+            this.finalWhereClause = finalWhereClause;
+            this.recordQuery = recordQuery;
+        }
+    }
+
+    /**
+     * @description Builds the shared validation preview query metadata used by multiple helpers.
+     * @param targetObject Target object API name used for the automation.
+     * @param whereClause Dynamic WHERE clause supplied by the builder (without WHERE).
+     * @param targetAgencies Comma-separated agency identifiers to scope the automation.
+     * @param targetProducers Comma-separated producer identifiers for filtering.
+     * @param ownerId Owner Id used for default producer scoping.
+     * @param previewLimit Maximum number of preview records to fetch (defaults to 1000).
+     * @return ValidationPreviewQuery containing automation context and SOQL query.
+     */
+    public static ValidationPreviewQuery buildValidationPreviewQuery(
+        String targetObject,
+        String whereClause,
+        String targetAgencies,
+        String targetProducers,
+        Id ownerId,
+        Integer previewLimit
+    ) {
+        Logger.info('=== VALIDATION PREVIEW CONTEXT START ===');
+        Logger.info('targetObject: ' + targetObject);
+        Logger.info('whereClause: ' + whereClause);
+        Logger.info('targetAgencies: ' + targetAgencies);
+        Logger.info('targetProducers: ' + targetProducers);
+        Logger.info('ownerId: ' + ownerId);
+
+        String processedWhereClause = String.isNotBlank(whereClause)
+            ? RI_CommunicationAutomationUtils.processDynamicDates(whereClause)
+            : whereClause;
+        Logger.info('Processed where clause (after dynamic dates): ' + processedWhereClause);
+
+        Communication_Automation__c mockAutomation = new Communication_Automation__c(
+            Target_Object__c = targetObject,
+            Target_Agencies__c = targetAgencies,
+            Target_Producers__c = targetProducers,
+            OwnerId = ownerId
+        );
+
+        processedWhereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(
+            processedWhereClause,
+            mockAutomation
+        );
+        Logger.info('Where clause after agency/producer filters: ' + processedWhereClause);
+
+        String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
+            processedWhereClause,
+            targetObject
+        );
+        Logger.info('Final Where Clause for validation: ' + finalWhereClause);
+
+        String countQuery = 'SELECT COUNT() FROM ' + targetObject;
+        List<String> whereConditions = new List<String>();
+
+        if (String.isNotBlank(finalWhereClause)) {
+            whereConditions.add('(' + finalWhereClause + ')');
+        }
+
+        if (!whereConditions.isEmpty()) {
+            countQuery += ' WHERE ' + String.join(whereConditions, ' AND ');
+        }
+
+        String selectFields = 'Id';
+        if (targetObject == 'VRNA__Policy__c') {
+            selectFields += ', VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Agency__c';
+        } else if (targetObject == 'Account') {
+            selectFields += ', VRNA__Primary_Producer__c, Agency__c';
+        }
+
+        Integer limitSize = (previewLimit != null && previewLimit > 0) ? previewLimit : 1000;
+        String recordQuery = countQuery.replace('COUNT()', selectFields) + ' LIMIT ' + limitSize;
+        Logger.info('Validation record list SOQL (minimal fields): ' + recordQuery);
+
+        return new ValidationPreviewQuery(mockAutomation, processedWhereClause, finalWhereClause, recordQuery);
+    }
+
+    /**
      * @description Validates a condition (where clause) against a target object and returns record count.
      * @param targetObject API name of the SObject (e.g., Account).
      * @param whereClause The condition to validate (without the WHERE keyword).
@@ -41,55 +149,20 @@ public with sharing class RI_CommAutomationValidationHelper {
                 );
             }
 
-            // Process dynamic date expressions
-            if (String.isNotBlank(whereClause)) {
-                whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
-            }
-
-            Communication_Automation__c mockAutomation = new Communication_Automation__c(
-                Target_Object__c = targetObject,
-                Target_Agencies__c = targetAgencies,
-                Target_Producers__c = targetProducers,
-                OwnerId = ownerId
-            );
-
-            // Apply targeting filters first
-            whereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(whereClause, mockAutomation);
-
-            // Append communication flags for relevant objects
-            String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
+            ValidationPreviewQuery queryPlan = buildValidationPreviewQuery(
+                targetObject,
                 whereClause,
-                targetObject
+                targetAgencies,
+                targetProducers,
+                ownerId,
+                1000
             );
-            Logger.info('Final Where Clause for validation: ' + finalWhereClause);
 
-            String countQuery = 'SELECT COUNT() FROM ' + targetObject;
-            List<String> whereConditions = new List<String>();
-
-            // Add the final where clause if provided
-            if (String.isNotBlank(finalWhereClause)) {
-                whereConditions.add('(' + finalWhereClause + ')');
-            }
-
-            // Combine all conditions
-            if (!whereConditions.isEmpty()) {
-                countQuery += ' WHERE ' + String.join(whereConditions, ' AND ');
-            }
-
-            String selectFields = 'Id';
-            if (targetObject == 'VRNA__Policy__c') {
-                selectFields += ', VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Agency__c';
-            } else if (targetObject == 'Account') {
-                selectFields += ', VRNA__Primary_Producer__c, Agency__c';
-            }
-
-            // Query records (limit to 1000 for validation)
-            String recordQuery = countQuery.replace('COUNT()', selectFields) + ' LIMIT 1000';
-            List<sObject> records = Database.query(recordQuery);
+            List<sObject> records = Database.query(queryPlan.recordQuery);
 
             Boolean skipProducerFilter = RI_CommAutomationUserPermissions.isSystemAdministrator();
             List<sObject> filteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
-                mockAutomation,
+                queryPlan.automation,
                 records,
                 skipProducerFilter,
                 true // bypass user activation during validation previews

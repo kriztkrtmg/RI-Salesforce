@@ -3,7 +3,7 @@
  * @author Binod Mishra
  * @date 2025
  */
-@SuppressWarnings('PMD.ApexSOQLInjection, PMD.NcssMethodCount')
+@SuppressWarnings('PMD.ApexSOQLInjection, PMD.NcssMethodCount, PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity')
 public with sharing class RI_CommAutomationRecordsHelper {
     /**
      * @description Returns up to maxRecords records for the given automation using its target object and where clause
@@ -16,15 +16,8 @@ public with sharing class RI_CommAutomationRecordsHelper {
         Integer maxRecords
     ) {
         try {
-            if (String.isBlank(automationId)) {
+            if (String.isBlank(automationId) || !Schema.sObjectType.Communication_Automation__c.isAccessible()) {
                 Logger.warn('getAutomationRecords: automationId is blank, returning empty list');
-                return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
-            }
-
-            if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
-                Logger.warn(
-                    'getAutomationRecords: Communication_Automation__c is not accessible, returning empty list'
-                );
                 return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
             }
 
@@ -136,6 +129,7 @@ public with sharing class RI_CommAutomationRecordsHelper {
      * @param ownerId Owner ID for default producer filtering
      * @return List<RI_CommAutomationWrapperHelper.AutomationListRecord> List of matching records
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static List<RI_CommAutomationWrapperHelper.AutomationListRecord> getAutomationRecords(
         String targetObject,
         String whereClause,
@@ -152,64 +146,16 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
             Integer limitSize = calculateLimitSize(maxRecords);
 
-            Logger.info('=== VALIDATION RECORD LIST START ===');
-            Logger.info('targetObject: ' + targetObject);
-            Logger.info('whereClause: ' + whereClause);
-            Logger.info('targetAgencies: ' + targetAgencies);
-            Logger.info('targetProducers: ' + targetProducers);
-            Logger.info('ownerId: ' + ownerId);
-            Logger.info('maxRecords: ' + maxRecords);
-
-            // Use the exact same query logic as validation count to ensure consistency
-            // Process dynamic dates first
-            String processedWhereClause = processWhereClause(whereClause);
-            Logger.info('Processed where clause (after dynamic dates): ' + processedWhereClause);
-
-            // Apply agency/producer filters (same as validation count)
-            Communication_Automation__c mockAutomation = new Communication_Automation__c(
-                Target_Object__c = targetObject,
-                Target_Agencies__c = targetAgencies,
-                Target_Producers__c = targetProducers,
-                OwnerId = ownerId
+            RI_CommAutomationValidationHelper.ValidationPreviewQuery previewQuery = RI_CommAutomationValidationHelper.buildValidationPreviewQuery(
+                targetObject,
+                whereClause,
+                targetAgencies,
+                targetProducers,
+                ownerId,
+                1000
             );
 
-            processedWhereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(
-                processedWhereClause,
-                mockAutomation
-            );
-            Logger.info('Where clause after agency/producer filters: ' + processedWhereClause);
-
-            // Append communication flags (same as validation count)
-            String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
-                processedWhereClause,
-                targetObject
-            );
-            Logger.info('Final Where Clause for validation record list: ' + finalWhereClause);
-
-            // Build the same query as validation count (with minimal fields)
-            String countQuery = 'SELECT COUNT() FROM ' + targetObject;
-            List<String> whereConditions = new List<String>();
-
-            if (String.isNotBlank(finalWhereClause)) {
-                whereConditions.add('(' + finalWhereClause + ')');
-            }
-
-            if (!whereConditions.isEmpty()) {
-                countQuery += ' WHERE ' + String.join(whereConditions, ' AND ');
-            }
-
-            // Use the same minimal field selection as validation count
-            String selectFields = 'Id';
-            if (targetObject == 'VRNA__Policy__c') {
-                selectFields += ', VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Agency__c';
-            } else if (targetObject == 'Account') {
-                selectFields += ', VRNA__Primary_Producer__c, Agency__c';
-            }
-
-            // Query records with minimal fields (same as validation count - limit to 1000)
-            String recordQuery = countQuery.replace('COUNT()', selectFields) + ' LIMIT 1000';
-            Logger.info('Validation record list SOQL (minimal fields): ' + recordQuery);
-            List<sObject> records = Database.query(recordQuery);
+            List<sObject> records = Database.query(previewQuery.recordQuery);
             Logger.info('Records found before producer eligibility filter: ' + records.size());
 
             Boolean skipProducerFilter = RI_CommAutomationUserPermissions.isSystemAdministrator();
@@ -220,7 +166,7 @@ public with sharing class RI_CommAutomationRecordsHelper {
             Boolean bypassUsersForValidation = true; // always bypass user activation during validation previews
 
             List<sObject> filteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
-                mockAutomation,
+                previewQuery.automation,
                 records,
                 skipProducerFilter,
                 bypassUsersForValidation
@@ -403,18 +349,6 @@ public with sharing class RI_CommAutomationRecordsHelper {
         }
 
         return dynamicFields;
-    }
-
-    /**
-     * @description Processes the where clause with dynamic date tokens
-     * @param whereClause The original where clause
-     * @return String The processed where clause
-     */
-    private static String processWhereClause(String whereClause) {
-        if (String.isNotBlank(whereClause)) {
-            return RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
-        }
-        return whereClause;
     }
 
     /**

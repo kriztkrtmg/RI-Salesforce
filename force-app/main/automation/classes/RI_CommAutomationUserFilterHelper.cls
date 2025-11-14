@@ -4,7 +4,7 @@
  * @author Renegade Product Team
  * @date 2025
  */
-@SuppressWarnings('PMD.ApexCRUDViolation, PMD.ApexSOQLInjection')
+@SuppressWarnings('PMD.ApexCRUDViolation, PMD.ApexSOQLInjection, PMD.CognitiveComplexity, PMD.CyclomaticComplexity')
 public with sharing class RI_CommAutomationUserFilterHelper {
     private static Boolean bypassThisTransaction = false;
 

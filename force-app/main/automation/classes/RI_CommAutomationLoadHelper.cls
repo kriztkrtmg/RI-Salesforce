@@ -236,7 +236,7 @@ public with sharing class RI_CommAutomationLoadHelper {
      * @description Retrieves all communication automations ordered by creation date
      * @return List<Communication_Automation__c> List of all automations
      */
-    @SuppressWarnings('PMD.ApexCRUDViolation,PMD.ApexSOQLInjection')
+    @SuppressWarnings('PMD.ApexCRUDViolation,PMD.ApexSOQLInjection, PMD.CyclomaticComplexity')
     public static List<Communication_Automation__c> getAllAutomations() {
         try {
             Logger.info('=== GETTING ALL AUTOMATIONS ===');

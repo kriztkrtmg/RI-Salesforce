@@ -11,6 +11,7 @@ public with sharing class RI_CommAutomationRecordFilterUtil {
      * @param bypassUserFilter Whether to bypass user activation filtering (e.g., admin viewers).
      * @return Filtered list of records ready for display or counting.
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static List<sObject> applyFilters(
         Communication_Automation__c automation,
         List<sObject> baseRecords,

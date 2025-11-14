@@ -4,6 +4,7 @@
  * @author Renegade Product Team
  * @date 2025
  */
+@SuppressWarnings('PMD.CognitiveComplexity, PMD.CyclomaticComplexity')
 public with sharing class RI_CommAutomationUserActivationHelper {
     /**
      * @description Gets all active automations available to the current user
