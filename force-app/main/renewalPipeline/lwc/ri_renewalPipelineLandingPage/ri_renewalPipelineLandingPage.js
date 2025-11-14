@@ -121,6 +121,14 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		return `justify-content: ${this.isQuickFiltersCollapsed ? 'flex-start' : 'space-between'};`;
 	}
 
+	get hasActiveMoreFilters() {
+		return this.activeFilterSections && this.activeFilterSections.length > 0;
+	}
+
+	get moreFiltersStyle() {
+		return this.hasActiveMoreFilters ? 'filter-button active' : 'filter-button';
+	}
+
 	// Bulk action getters
 	// get selectedPoliciesLength() {
 	// 	return this.selectedRows.length;

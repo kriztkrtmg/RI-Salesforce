@@ -108,8 +108,12 @@
     color: #232A40;
 }
 
+.filter-button.active {
+    background-color: #afe2f7;
+    color: #232A40;
+}
+
 .filter-button:hover {
-    background-color: rgb(241, 241, 241);
     border-color: #999;
 }
 
