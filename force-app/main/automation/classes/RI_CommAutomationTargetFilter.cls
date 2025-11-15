@@ -131,10 +131,10 @@ public with sharing class RI_CommAutomationTargetFilter {
 
         if (targetObject == 'VRNA__Policy__c') {
             Logger.info('buildAgencyFilter -> targetObject=VRNA__Policy__c, ids=' + agencyIdList);
-            return 'VRNA__Agency__c IN (' + agencyIdList + ')';
+            return 'VRNA__Branch__c IN (' + agencyIdList + ')';
         } else if (targetObject == 'Account') {
             Logger.info('buildAgencyFilter -> targetObject=Account, ids=' + agencyIdList);
-            return 'Agency__c IN (' + agencyIdList + ')';
+            return 'Branch__c IN (' + agencyIdList + ')';
         }
 
         Logger.info('buildAgencyFilter -> unsupported targetObject=' + targetObject + ', returning empty filter.');

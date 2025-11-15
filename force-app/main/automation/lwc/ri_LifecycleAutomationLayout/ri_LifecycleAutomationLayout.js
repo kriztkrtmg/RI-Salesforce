@@ -162,6 +162,38 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     // Filter getters
     get selectedFilterLabel() {
+        return this.buildFilterLabel(this.selectedFilter);
+    }
+
+    get allFilterLabel() {
+        return this.buildFilterLabel('all');
+    }
+
+    get myAutomationsFilterLabel() {
+        return this.buildFilterLabel('my-automations');
+    }
+
+    get customFilterLabel() {
+        return this.buildFilterLabel('custom');
+    }
+
+    get standardFilterLabel() {
+        return this.buildFilterLabel('standard');
+    }
+
+    get triggeringTodayFilterLabel() {
+        return this.buildFilterLabel('triggering-today');
+    }
+
+    get activeFilterLabel() {
+        return this.buildFilterLabel('active');
+    }
+
+    get inactiveFilterLabel() {
+        return this.buildFilterLabel('inactive');
+    }
+
+    buildFilterLabel(filterKey) {
         const filterLabels = {
             'all': 'All',
             'my-automations': 'My Automations',
@@ -171,7 +203,39 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             'active': 'Active',
             'inactive': 'Inactive'
         };
-        return filterLabels[this.selectedFilter] || 'All';
+
+        const baseLabel = filterLabels[filterKey] || 'All';
+        const count = this.getFilterCount(filterKey);
+
+        // Always show count in parentheses for consistency
+        return `${baseLabel} (${count})`;
+    }
+
+    getFilterCount(filterKey) {
+        let automations = this.allAutomations;
+
+        if (filterKey === 'active') {
+            automations = automations.filter(a => a.Is_Active__c === true);
+        } else if (filterKey === 'inactive') {
+            automations = automations.filter(a => a.Is_Active__c === false);
+        } else if (filterKey === 'my-automations') {
+            automations = automations.filter(a => a.OwnerId === this.currentUserId);
+        } else if (filterKey === 'custom') {
+            automations = automations.filter(a => (a.Type__c == null || a.Type__c === 'Custom'));
+        } else if (filterKey === 'standard') {
+            automations = automations.filter(a => a.Type__c === 'Standard');
+        } else if (filterKey === 'triggering-today') {
+            const today = new Date().toISOString().split('T')[0];
+            automations = automations.filter(a => {
+                if (a.Is_Active__c === true && a.Next_Execution_Time__c) {
+                    const nextExecutionDate = a.Next_Execution_Time__c.split('T')[0];
+                    return nextExecutionDate === today;
+                }
+                return false;
+            });
+        }
+
+        return automations.length;
     }
 
     get isAllFilter() {
