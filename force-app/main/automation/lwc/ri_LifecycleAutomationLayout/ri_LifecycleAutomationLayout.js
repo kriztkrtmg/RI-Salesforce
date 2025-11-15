@@ -212,7 +212,15 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
     getFilterCount(filterKey) {
-        let automations = this.allAutomations;
+        // Start from automations scoped to the currently selected lifecycle stage
+        // and (optionally) selected target object.
+        let automations = this.allAutomations.filter(
+            a => a.Lifecycle_Stage__c === this.selectedCategory
+        );
+
+        if (this.selectedTargetObject) {
+            automations = automations.filter(a => a.targetObjectLabel === this.selectedTargetObject);
+        }
 
         if (filterKey === 'active') {
             automations = automations.filter(a => a.Is_Active__c === true);

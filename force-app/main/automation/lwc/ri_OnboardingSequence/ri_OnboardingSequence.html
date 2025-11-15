@@ -2,7 +2,6 @@
     <div class="slds-p-around_medium">
         <!-- Header with Add Automation Button -->
         <div class="slds-grid slds-grid_align-spread slds-m-bottom_medium">
-            <h2 class="slds-text-heading_medium">Onboarding Sequence</h2>
             <!-- <lightning-button
                 variant="brand"
                 label="Add Automation"
@@ -24,7 +23,7 @@
             <!-- All Automations -->
             <div class="automation-section">
                 <div class="section-header">
-                    <h3 class="slds-text-heading_small slds-m-bottom_small">UPCOMING</h3>
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">UPCOMING COMMUNICATIONS</h3>
                 </div>
 
                 <template if:true={hasAutomations}>
@@ -128,7 +127,7 @@
                                                 </div>
                                                 <div class="dropdown-item" onclick={handleTriggerNow} data-id={automation.id}>
                                                     <lightning-icon icon-name="utility:play" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                                    Run Automation
+                                                    Run Automation Now
                                                 </div>
                                             </div>
                                         </template>
