@@ -4071,12 +4071,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     async connectedCallback() {
         this.userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         
-        // Set defaults from lifecycle view (only when not editing)
-        if (!this.isEditing && !this._hasSetDefaults) {
-            this.setDefaultsFromLifecycleView();
-            this._hasSetDefaults = true;
-        }
-        
         // Only load non-template data initially
         await Promise.all([
             this.loadPolicyFields(this.targetObject),
@@ -4125,9 +4119,15 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
-    // Watch for modal visibility changes
+    // Watch for modal visibility changes and apply defaults from lifecycle view
     renderedCallback() {
         if (this.showModal) {
+            // Apply lifecycle defaults once each time the modal is opened for a new automation
+            if (!this.isEditing && !this.editingAutomationId && this.defaultLifecycleStage && !this._hasSetDefaults) {
+                this.setDefaultsFromLifecycleView();
+                this._hasSetDefaults = true;
+            }
+
             if (!this._modalRenderedOnce) {
                 this._modalRenderedOnce = true;
             }
@@ -4143,6 +4143,8 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.initializeAccordionState();
         } else {
             this.template.host.removeAttribute('data-modal-open');
+            // Allow defaults to be reapplied next time the modal is opened from lifecycle
+            this._hasSetDefaults = false;
         }
 
         if (this.showRecordsModal) {
