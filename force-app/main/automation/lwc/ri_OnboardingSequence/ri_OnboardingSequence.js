@@ -207,7 +207,10 @@ export default class RiOnboardingSequence extends LightningElement {
 
 
     handleToggleAutomation(event) {
-        const automationId = event.target.dataset.id;
+        // For the custom toggle, the dataset lives on the LWC element, not the inner div
+        const source = event.currentTarget || event.target;
+        const automationId = source && source.dataset ? source.dataset.id : null;
+
         // Support both lightning-input toggle and custom toggle events
         const isEnabled =
             event.detail && typeof event.detail.checked === 'boolean'
@@ -227,8 +230,8 @@ export default class RiOnboardingSequence extends LightningElement {
         // Show detailed confirmation
         const confirmed = this.showOnboardingToggleConfirmation(automation, isEnabled);
         if (!confirmed) {
-            // Revert UI toggle if cancelled
-            event.target.checked = !isEnabled;
+            // Revert UI toggle if cancelled (restore previous onboarding state)
+            this.updateAutomationStatus(automationId, !isEnabled);
             return;
         }
 
@@ -239,17 +242,21 @@ export default class RiOnboardingSequence extends LightningElement {
             recordId: this.recordId,
             isEnabled: isEnabled
         })
-            .then(() => {
-                this.showToast('Success', `Automation ${isEnabled ? 'enabled' : 'disabled'} successfully`, 'success');
+            .then(async () => {
+                this.showToast(
+                    'Success',
+                    `Automation ${isEnabled ? 'enabled' : 'disabled'} successfully`,
+                    'success'
+                );
 
-                // Update only the specific automation locally (no full reload)
-                this.updateAutomationStatus(automationId, isEnabled);
+                // Reload from server so onboarding status reflects current skipped automation state
+                await this.loadAutomations();
                 this.loading = false;
             })
             .catch(error => {
                 this.showToast('Error', error.body?.message || 'Error updating automation', 'error');
-                // Revert the toggle on error
-                event.target.checked = !isEnabled;
+                // Revert the toggle on error (restore previous onboarding state)
+                this.updateAutomationStatus(automationId, !isEnabled);
                 this.loading = false;
             })
             .finally(() => {
