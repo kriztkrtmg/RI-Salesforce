@@ -263,6 +263,12 @@ public with sharing class RI_OnboardingSequenceController {
         @AuraEnabled
         public DateTime nextExecutionTime;
 
+        // Owner information
+        @AuraEnabled
+        public Id ownerId;
+        @AuraEnabled
+        public String ownerName;
+
         // SMS configuration
         @AuraEnabled
         public String smsTemplateId;
@@ -302,6 +308,12 @@ public with sharing class RI_OnboardingSequenceController {
         public Boolean hasSMS;
         @AuraEnabled
         public Boolean hasTask;
+
+        // User-context flags
+        @AuraEnabled
+        public Boolean isAdmin;
+        @AuraEnabled
+        public Boolean isOwner;
     }
 
     /**

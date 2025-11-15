@@ -12,6 +12,7 @@ export default class RiOnboardingSequence extends LightningElement {
     @track error;
     @track showPreviewModal = false;
     @track selectedAutomation = null;
+    @track selectedChannel = null; // 'email', 'sms', 'task'
     @track showAddAutomationModal = false;
     @track showRescheduleModal = false;
     @track newExecutionDateTime = '';
@@ -134,6 +135,7 @@ export default class RiOnboardingSequence extends LightningElement {
                 // Handle null or invalid execution time
                 let executionDate = null;
                 let formattedExecutionDateTime = '';
+                let timelineDate = null;
                 
                 // Check for executionTime (from Apex controller)
                 if (automation.nextExecutionTime) {
@@ -156,6 +158,11 @@ export default class RiOnboardingSequence extends LightningElement {
                             hour12: true
                         });
                         formattedExecutionDateTime = `${dateStr}, ${timeStr} EST`;
+                        // Build timeline-style date object for left calendar
+                        const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+                        const month = monthNames[executionDate.getMonth()];
+                        const day = executionDate.getDate().toString().padStart(2, '0');
+                        timelineDate = { month, day };
                     }
                 } else if (automation.formattedExecutionDate) {
                     // Fallback to original property if executionTime is not available
@@ -164,14 +171,20 @@ export default class RiOnboardingSequence extends LightningElement {
                 
                 
                 // Create a new object with computed properties
-                const fullDescription = automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description');
+                const fullDescription = automation.isReschedule
+                    ? automation.rescheduleReason
+                    : (automation.description || automation.appliesTo || 'No description');
+                const canManageOnboarding = automation.isAdmin === true || automation.isOwner === true;
                 const enhancedAutomation = {
                     ...automation,
                     isEnabled: automation.isOnboardingEnabled, // Use the onboarding status
                     formattedExecutionDateTime: formattedExecutionDateTime,
                     executionDate: executionDate, // Store for sorting
                     displayDescription: this.truncateDescription(fullDescription),
-                    fullDescription: fullDescription
+                    fullDescription: fullDescription,
+                    canManageOnboarding,
+                    manageDisabled: !canManageOnboarding,
+                    timelineDate
                 };
                 
                 this.allAutomations.push(enhancedAutomation);
@@ -195,7 +208,11 @@ export default class RiOnboardingSequence extends LightningElement {
 
     handleToggleAutomation(event) {
         const automationId = event.target.dataset.id;
-        const isEnabled = event.target.checked;
+        // Support both lightning-input toggle and custom toggle events
+        const isEnabled =
+            event.detail && typeof event.detail.checked === 'boolean'
+                ? event.detail.checked
+                : event.target.checked;
 
         // Find automation details for confirmation
         const automation =
@@ -295,22 +312,26 @@ export default class RiOnboardingSequence extends LightningElement {
         }, 0);
     }
 
-    handlePreview(event) {
-        const automationId = event.target.dataset.id;
+    handleClosePreview() {
+        this.showPreviewModal = false;
+        this.selectedAutomation = null;
+        this.selectedChannel = null;
+    }
+
+    handleChannelClick(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const channelType = event.currentTarget.dataset.channel; // 'email' | 'sms' | 'task'
+
         const automation = this.allAutomations.find(a => a.id === automationId);
-        
+
         if (!automation) {
             this.showToast('Error', 'Automation not found', 'error');
             return;
         }
 
         this.selectedAutomation = automation;
+        this.selectedChannel = channelType;
         this.showPreviewModal = true;
-    }
-
-    handleClosePreview() {
-        this.showPreviewModal = false;
-        this.selectedAutomation = null;
     }
 
     toggleAutomationDetails(event) {
@@ -337,27 +358,68 @@ export default class RiOnboardingSequence extends LightningElement {
         const automationId = event.currentTarget.dataset.id;
         const automation = this.allAutomations.find(a => a.id === automationId);
         
-        if (automation) {
-            this.selectedAutomationForReschedule = automation;
-            this.showRescheduleModal = true;
-            
-            // Close the dropdown
-            automation.showDropdown = false;
-            this.allAutomations = [...this.allAutomations];
+        if (!automation) {
+            return;
         }
+
+        if (!automation.canManageOnboarding) {
+            this.showToast('Permission Denied', 'Only admins or the automation owner can reschedule this automation.', 'warning');
+            return;
+        }
+
+        this.selectedAutomationForReschedule = automation;
+        this.showRescheduleModal = true;
+        
+        // Close the dropdown
+        automation.showDropdown = false;
+        this.allAutomations = [...this.allAutomations];
     }
 
     handleTriggerNow(event) {
         const automationId = event.currentTarget.dataset.id;
         const automation = this.allAutomations.find(a => a.id === automationId);
         
-        if (automation) {
+        if (!automation) {
+            return;
+        }
+
+        if (!automation.canManageOnboarding) {
+            this.showToast('Permission Denied', 'Only admins or the automation owner can run this automation now.', 'warning');
+            return;
+        }
+
+        this.selectedAutomationForTrigger = automation;
+        this.showTriggerModal = true;
+        
+        // Close the dropdown
+        automation.showDropdown = false;
+        this.allAutomations = [...this.allAutomations];
+    }
+
+    handleOnboardingMenuSelect(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const action = event.detail.value;
+        const automation = this.allAutomations.find(a => a.id === automationId);
+
+        if (!automation) {
+            return;
+        }
+
+        if (!automation.canManageOnboarding) {
+            this.showToast(
+                'Permission Denied',
+                'Only admins or the automation owner can manage this automation.',
+                'warning'
+            );
+            return;
+        }
+
+        if (action === 'reschedule') {
+            this.selectedAutomationForReschedule = automation;
+            this.showRescheduleModal = true;
+        } else if (action === 'run-now') {
             this.selectedAutomationForTrigger = automation;
             this.showTriggerModal = true;
-            
-            // Close the dropdown
-            automation.showDropdown = false;
-            this.allAutomations = [...this.allAutomations];
         }
     }
 

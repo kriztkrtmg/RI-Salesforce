@@ -50,6 +50,8 @@ public with sharing class RI_OnboardingSequenceHelper {
                 Next_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
+                OwnerId,
+                Owner.Name,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -287,6 +289,14 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
         data.isReschedule = automation.Is_Reschedule__c;
         data.rescheduleReason = automation.Reschedule_Reason__c;
+
+        // Owner info
+        data.ownerId = automation.OwnerId;
+        data.ownerName = automation.Owner != null ? automation.Owner.Name : null;
+
+        // User-context flags
+        data.isAdmin = RI_CommAutomationUserPermissions.isSystemAdministrator();
+        data.isOwner = automation.OwnerId == UserInfo.getUserId();
 
         // Set email configuration if available
         if (!automation.Email_Automations__r.isEmpty()) {

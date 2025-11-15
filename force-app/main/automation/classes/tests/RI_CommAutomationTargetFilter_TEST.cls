@@ -33,7 +33,7 @@ private class RI_CommAutomationTargetFilter_TEST {
             Test.stopTest();
 
             System.assert(result.contains('Status__c = \'Active\''), 'Base where clause should be preserved');
-            System.assert(result.contains('VRNA__Agency__c IN'), 'Agency filter should be applied for VRNA__Policy__c');
+            System.assert(result.contains('VRNA__Branch__c IN'), 'Agency filter should be applied for VRNA__Policy__c');
             System.assert(
                 result.contains('VRNA__Primary_Producer__c IN'),
                 'Producer filter should be applied for VRNA__Policy__c'
