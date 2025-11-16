@@ -101,7 +101,8 @@ public with sharing class RI_CommAutomationLifecycleHelper {
                 Logger.info('Successfully removed schedule for automation: ' + automation.Name);
             } catch (Exception e) {
                 Logger.error('Error removing automation schedule: ' + e.getMessage(), e);
-                // Continue with stopping the automation even if schedule removal fails
+                Logger.saveLog();
+                throw new AuraHandledException('Error stopping automation: ' + e.getMessage());
             }
 
             // Set automation to inactive

@@ -54,14 +54,10 @@ public without sharing class RI_CommAutomationSchedulerUtils {
      * @description Removes the schedule for a specific automation
      * @param automationId The ID of the automation
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     public static void removeAutomationSchedule(Id automationId) {
         try {
             String jobNamePattern = 'Communication Automation - % (' + automationId + ')';
-
-            // Get all jobs for this automation regardless of state
-            if (!Schema.sObjectType.CronTrigger.isAccessible()) {
-                return;
-            }
 
             List<CronTrigger> existingJobs = [
                 SELECT Id, CronJobDetail.Name, State, CronJobDetailId
