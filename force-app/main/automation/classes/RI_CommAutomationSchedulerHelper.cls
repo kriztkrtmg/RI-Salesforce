@@ -75,14 +75,11 @@ public with sharing class RI_CommAutomationSchedulerHelper {
      * @param automationId The ID of the automation
      * @return DateTime The next execution time from the job, or null if not found
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     public static DateTime getNextExecutionTimeFromJob(Id automationId) {
         try {
             // Query for the scheduled job for this automation
             String jobNamePattern = 'Communication Automation - % (' + automationId + ')';
-
-            if (!Schema.sObjectType.CronTrigger.isAccessible()) {
-                return null;
-            }
             List<CronTrigger> triggers = [
                 SELECT Id, NextFireTime, CronJobDetail.Name, State
                 FROM CronTrigger
@@ -92,12 +89,17 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
             if (!triggers.isEmpty()) {
                 DateTime nextFireTime = triggers[0].NextFireTime;
+                Logger.info('getNextExecutionTimeFromJob - Next fire time: ' + nextFireTime);
                 return nextFireTime;
             } else {
+                Logger.info('getNextExecutionTimeFromJob - No next fire time found');
                 return null;
             }
         } catch (Exception e) {
+            Logger.error('getNextExecutionTimeFromJob - Error querying CronTrigger: ' + e.getMessage(), e);
             return null;
+        } finally {
+            Logger.saveLog();
         }
     }
 

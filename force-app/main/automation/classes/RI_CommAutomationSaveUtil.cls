@@ -80,15 +80,20 @@ public with sharing class RI_CommAutomationSaveUtil {
         }
 
         try {
-            // Avoid creating a duplicate activation if one already exists for this owner/automation.
+            // Find any existing activation for this owner/automation (active or inactive).
             List<Communication_Automation_User_Activation__c> existing = [
-                SELECT Id
+                SELECT Id, Is_Active__c
                 FROM Communication_Automation_User_Activation__c
-                WHERE Communication_Automation__c = :automationId AND User__c = :ownerId AND Is_Active__c = TRUE
+                WHERE Communication_Automation__c = :automationId AND User__c = :ownerId
                 LIMIT 1
             ];
 
             if (!existing.isEmpty()) {
+                Communication_Automation_User_Activation__c activation = existing[0];
+                if (!activation.Is_Active__c) {
+                    activation.Is_Active__c = true;
+                    update activation;
+                }
                 return;
             }
 
