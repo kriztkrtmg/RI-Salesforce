@@ -50,8 +50,11 @@ public with sharing class RI_OnboardingSequenceHelper {
                 Next_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
+                Target_Agencies__c,
+                Target_Producers__c,
                 OwnerId,
                 Owner.Name,
+                Owner.Profile.Name,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -207,8 +210,7 @@ public with sharing class RI_OnboardingSequenceHelper {
 
             String whereClause = automation.Where_Clause__c;
             if (String.isBlank(whereClause)) {
-                Logger.info('No where clause specified, record matches by default');
-                return true;
+                Logger.info('No where clause specified, record matches by default (before target filters)');
             }
 
             Logger.info('Processing where clause: ' + whereClause);
@@ -217,9 +219,16 @@ public with sharing class RI_OnboardingSequenceHelper {
             String processedWhereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
             Logger.info('Processed where clause: ' + processedWhereClause);
 
+            // Apply agency/producer targeting (owner / target agencies / target producers)
+            String targetedWhereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(
+                processedWhereClause,
+                automation
+            );
+            Logger.info('Targeted where clause: ' + targetedWhereClause);
+
             // Append communication flags for relevant objects
             String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
-                processedWhereClause,
+                targetedWhereClause,
                 objectType
             );
             Logger.info('Final where clause: ' + finalWhereClause);

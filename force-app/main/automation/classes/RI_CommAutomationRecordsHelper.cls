@@ -454,13 +454,12 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
     private static Boolean shouldBypassUserFilter(Communication_Automation__c automation) {
         if (automation == null) {
-            return RI_CommAutomationUserPermissions.isSystemAdministrator();
+            return false;
         }
 
-        if (RI_CommAutomationUserPermissions.isSystemAdministrator()) {
-            return true;
-        }
-
+        // Only bypass user activation filtering when the automation OWNER is an admin.
+        // Admin viewers looking at non-admin-owned automations should still have user
+        // activation taken into account so counts/lists match what will actually run.
         return automation.Owner != null &&
             automation.Owner.Profile != null &&
             automation.Owner.Profile.Name == 'System Administrator';

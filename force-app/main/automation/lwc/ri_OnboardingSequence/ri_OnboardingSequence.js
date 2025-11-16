@@ -135,6 +135,7 @@ export default class RiOnboardingSequence extends LightningElement {
                 // Handle null or invalid execution time
                 let executionDate = null;
                 let formattedExecutionDateTime = '';
+                let displayExecutionTime = '';
                 let timelineDate = null;
                 
                 // Check for executionTime (from Apex controller)
@@ -144,7 +145,7 @@ export default class RiOnboardingSequence extends LightningElement {
                     if (isNaN(executionDate.getTime())) {
                         executionDate = null;
                     } else {
-                        // Format to show both date and time in EST (e.g., "Dec 15, 2024, 2:30 PM EST")
+                        // Format to show both date and time in EST for internal use
                         const dateStr = executionDate.toLocaleDateString('en-US', {
                             timeZone: 'America/New_York',
                             month: 'short',
@@ -158,6 +159,8 @@ export default class RiOnboardingSequence extends LightningElement {
                             hour12: true
                         });
                         formattedExecutionDateTime = `${dateStr}, ${timeStr} EST`;
+                        // For card display we only want the time
+                        displayExecutionTime = `${timeStr} EST`;
                         // Build timeline-style date object for left calendar
                         const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
                         const month = monthNames[executionDate.getMonth()];
@@ -167,6 +170,13 @@ export default class RiOnboardingSequence extends LightningElement {
                 } else if (automation.formattedExecutionDate) {
                     // Fallback to original property if executionTime is not available
                     formattedExecutionDateTime = automation.formattedExecutionDate;
+                    // Try to extract just the time portion if possible
+                    const parts = automation.formattedExecutionDate.split(',');
+                    if (parts.length >= 2) {
+                        displayExecutionTime = parts[parts.length - 1].trim();
+                    } else {
+                        displayExecutionTime = automation.formattedExecutionDate;
+                    }
                 }
                 
                 
@@ -179,6 +189,7 @@ export default class RiOnboardingSequence extends LightningElement {
                     ...automation,
                     isEnabled: automation.isOnboardingEnabled, // Use the onboarding status
                     formattedExecutionDateTime: formattedExecutionDateTime,
+                    displayExecutionTime: displayExecutionTime,
                     executionDate: executionDate, // Store for sorting
                     displayDescription: this.truncateDescription(fullDescription),
                     fullDescription: fullDescription,
@@ -195,6 +206,7 @@ export default class RiOnboardingSequence extends LightningElement {
                     ...automation,
                     isEnabled: automation.isOnboardingEnabled || true, // Default to true if not set
                     formattedExecutionDateTime: automation.formattedExecutionDate || '',
+                    displayExecutionTime: automation.formattedExecutionDate || '',
                     executionDate: null,
                     displayDescription: automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description')
                 };

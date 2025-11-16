@@ -166,6 +166,11 @@
     color: #706e6b;
 }
 
+.lifecycle-label {
+    font-weight: 500;
+    color: #4b5563;
+}
+
 .automation-actions {
     display: flex;
     align-items: center;

@@ -118,12 +118,16 @@
                                             </template>
                                         </div>
                                         <div class="automation-details">
-                                            <span class="applies-to" title={automation.fullDescription}>
-                                                {automation.displayDescription}
+                                            <span class="applies-to">
+                                                {automation.appliesTo}
+                                            </span>
+                                            <div class="detail-separator"></div>
+                                            <span class="lifecycle-label">
+                                                {automation.lifecycleStage}
                                             </span>
                                             <div class="detail-separator"></div>
                                             <span class="execution-datetime">
-                                                {automation.formattedExecutionDateTime}
+                                                {automation.displayExecutionTime}
                                             </span>
                                         </div>
                                     </div>
