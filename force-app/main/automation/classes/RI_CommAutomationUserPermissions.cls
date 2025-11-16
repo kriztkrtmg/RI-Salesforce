@@ -197,27 +197,37 @@ public with sharing class RI_CommAutomationUserPermissions {
      * @return Boolean True if user is System Administrator
      */
     public static Boolean isSystemAdministrator() {
+        return isSystemAdministratorUser(UserInfo.getUserId());
+    }
+
+    /**
+     * @description Checks if the specified user has the System Administrator profile.
+     *              Uses a simple cache to avoid repeated queries.
+     * @param userId The user Id to evaluate.
+     * @return Boolean True if the user has the System Administrator profile.
+     */
+    public static Boolean isSystemAdministratorUser(Id userId) {
         try {
-            if (!Schema.sObjectType.User.isAccessible()) {
+            if (userId == null || !Schema.sObjectType.User.isAccessible()) {
                 return false;
             }
-            Id currentUserId = UserInfo.getUserId();
-            if (adminProfileCache.containsKey(currentUserId)) {
-                return adminProfileCache.get(currentUserId);
+
+            if (adminProfileCache.containsKey(userId)) {
+                return adminProfileCache.get(userId);
             }
 
-            User currentUser = [
+            User usr = [
                 SELECT Profile.Name
                 FROM User
-                WHERE Id = :currentUserId
+                WHERE Id = :userId
                 LIMIT 1
             ];
 
-            Boolean isAdmin = currentUser.Profile.Name == 'System Administrator';
-            adminProfileCache.put(currentUserId, isAdmin);
+            Boolean isAdmin = usr.Profile.Name == 'System Administrator';
+            adminProfileCache.put(userId, isAdmin);
             return isAdmin;
         } catch (Exception e) {
-            Logger.error('Error checking System Administrator profile: ' + e.getMessage(), e);
+            Logger.error('Error checking System Administrator profile for user ' + userId + ': ' + e.getMessage(), e);
             return false;
         }
     }

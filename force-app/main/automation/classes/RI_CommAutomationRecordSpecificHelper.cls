@@ -338,14 +338,37 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
             // For immediate execution, extract the record ID from the where clause
             String recordId = extractRecordIdFromWhereClause(newAutomation.Where_Clause__c);
             if (String.isNotBlank(recordId)) {
-                // Execute the automation immediately using the dedicated immediate batch class
-                Database.executeBatch(new RI_CommAutomationImmediateBatch(newAutomation.Id, recordId), 10);
-                Logger.info('Immediate batch queued for automation: ' + newAutomation.Name + ', record: ' + recordId);
+                try {
+                    // Execute the automation immediately using the dedicated immediate batch class
+                    Database.executeBatch(new RI_CommAutomationImmediateBatch(newAutomation.Id, recordId), 10);
+                    Logger.info(
+                        'Immediate batch queued for automation: ' +
+                            newAutomation.Name +
+                            ', record: ' +
+                            recordId +
+                            ', by user ' +
+                            UserInfo.getUserId()
+                    );
+                    Logger.saveLog();
+                } catch (Exception e) {
+                    Logger.error(
+                        'Error queuing immediate batch for automation ' +
+                            newAutomation.Id +
+                            ' as user ' +
+                            UserInfo.getUserId() +
+                            ': ' +
+                            e.getMessage(),
+                        e
+                    );
+                    Logger.saveLog();
+                    throw new AuraHandledException('Error starting immediate automation: ' + e.getMessage());
+                }
             } else {
                 Logger.error(
                     'Could not extract record ID from where clause for immediate execution: ' +
                     newAutomation.Where_Clause__c
                 );
+                Logger.saveLog();
             }
         } else {
             // Schedule the new automation

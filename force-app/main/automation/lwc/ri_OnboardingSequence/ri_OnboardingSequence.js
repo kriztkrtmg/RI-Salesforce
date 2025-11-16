@@ -631,8 +631,8 @@ export default class RiOnboardingSequence extends LightningElement {
                 const automationId = this.selectedAutomationForTrigger.id;
                 this.handleCloseTriggerModal();
                 
-                // Turn OFF the toggle after immediate trigger
-                this.turnOffToggle(automationId);
+                // Turn OFF the toggle in the data model so UI updates without full refresh
+                this.updateAutomationStatus(automationId, false);
             })
             .catch(error => {
                 console.error('Error triggering automation:', error);
@@ -652,8 +652,8 @@ export default class RiOnboardingSequence extends LightningElement {
             });
             this.showToast('Success', 'Automation triggered successfully!', 'success');
             
-            // Turn OFF the toggle after immediate trigger
-            this.turnOffToggle(automation.id);
+            // Turn OFF the toggle in the data model so UI updates without full refresh
+            this.updateAutomationStatus(automation.id, false);
         } catch (error) {
             console.error('Error triggering automation:', error);
             this.showToast('Error', error.body?.message || 'Failed to trigger automation', 'error');

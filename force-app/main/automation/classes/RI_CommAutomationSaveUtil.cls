@@ -57,28 +57,48 @@ public with sharing class RI_CommAutomationSaveUtil {
     }
 
     /**
-     * @description Creates a Communication_Automation_User_Activation__c record for the current user when they are the owner
-     * @param automationId The automation Id
-     * @param ownerId Owner Id of the automation
+     * @description Creates a Communication_Automation_User_Activation__c record for the automation owner
+     *              when the owner is a non-admin user. This ensures that newly created automations owned
+     *              by standard users start with an active self-subscription so user-activation filters
+     *              do not block execution/counts by default. Admin-owned automations are intentionally
+     *              excluded so admins are not treated as producers unless they explicitly subscribe.
+     * @param automationId The automation Id for which to create the activation.
+     * @param ownerId Owner Id of the automation.
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static void createSelfActivationRecord(String automationId, Id ownerId) {
+        if (String.isBlank(automationId) || ownerId == null) {
+            return;
+        }
+
+        // Do not auto-subscribe admin owners; they should opt in explicitly.
         if (
-            String.isBlank(automationId) ||
-            ownerId == null ||
-            ownerId != UserInfo.getUserId() ||
+            RI_CommAutomationUserPermissions.isSystemAdministratorUser(ownerId) ||
             !Schema.sObjectType.Communication_Automation_User_Activation__c.isCreateable()
         ) {
             return;
         }
 
-        Communication_Automation_User_Activation__c activationRecord = new Communication_Automation_User_Activation__c(
-            Communication_Automation__c = automationId,
-            User__c = ownerId,
-            Is_Active__c = true
-        );
-
         try {
+            // Avoid creating a duplicate activation if one already exists for this owner/automation.
+            List<Communication_Automation_User_Activation__c> existing = [
+                SELECT Id
+                FROM Communication_Automation_User_Activation__c
+                WHERE Communication_Automation__c = :automationId AND User__c = :ownerId AND Is_Active__c = TRUE
+                LIMIT 1
+            ];
+
+            if (!existing.isEmpty()) {
+                return;
+            }
+
+            Communication_Automation_User_Activation__c activationRecord = new Communication_Automation_User_Activation__c(
+                Communication_Automation__c = automationId,
+                User__c = ownerId,
+                Is_Active__c = true,
+                Filter_Type__c = 'Producer'
+            );
+
             insert activationRecord;
         } catch (Exception e) {
             Logger.error('createSelfActivationRecord - Error creating activation record: ' + e.getMessage(), e);
