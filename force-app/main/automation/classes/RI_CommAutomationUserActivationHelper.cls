@@ -234,9 +234,16 @@ public with sharing class RI_CommAutomationUserActivationHelper {
             // Agency Manager/Owner can see:
             // - Their own automations
             // - Automations assigned to them
-            // - Automations created by their agency members
+            // - Automations created by their agency members (ownerId in visibleOwnerIds)
+            // - All admin-owned automations (same as producer view)
             if (isAgencyManager) {
-                if (ownerIdSet.contains(automation.OwnerId) || automation.OwnerId == currentUserId) {
+                if (
+                    ownerIdSet.contains(automation.OwnerId) ||
+                    automation.OwnerId == currentUserId ||
+                    (automation.Owner != null &&
+                    automation.Owner.Profile != null &&
+                    automation.Owner.Profile.Name == 'System Administrator')
+                ) {
                     shouldInclude = true;
                 }
             } else {
@@ -246,7 +253,11 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                 // - All Standard automations created by admins (now visible to everyone)
                 if (automation.OwnerId == currentUserId) {
                     shouldInclude = true;
-                } else if (automation.Owner.Profile.Name == 'System Administrator') {
+                } else if (
+                    automation.Owner != null &&
+                    automation.Owner.Profile != null &&
+                    automation.Owner.Profile.Name == 'System Administrator'
+                ) {
                     // Show both Custom and Standard admin automations
                     shouldInclude = true;
                 }

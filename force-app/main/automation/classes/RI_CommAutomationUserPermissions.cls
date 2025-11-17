@@ -239,37 +239,53 @@ public with sharing class RI_CommAutomationUserPermissions {
      */
     public static Boolean isAgencyManager(Id userId) {
         try {
-            // Check if Agency_Member__c object is accessible
-            if (!Schema.sObjectType.Agency_Member__c.isAccessible()) {
-                return false;
+            // Prefer Agency_Member__c when accessible; otherwise fall back to Agency__c-based check.
+            Boolean hasAgencyMemberAccess = Schema.sObjectType.Agency_Member__c.isAccessible();
+            Logger.info('isAgencyManager - Agency_Member__c accessible = ' + hasAgencyMemberAccess);
+
+            if (hasAgencyMemberAccess) {
+                // Step 1: Find all active Agency_Member__c records for this user
+                // (user may belong to multiple agencies; they are a manager if they manage ANY of them)
+                List<Agency_Member__c> userMemberships = [
+                    SELECT
+                        Id,
+                        Agency__c,
+                        Employee_Record_Account__c,
+                        Agency__r.Agency_Manager__c,
+                        Agency__r.Agency_Owner_Name__c
+                    FROM Agency_Member__c
+                    WHERE User__c = :userId AND Active_Status__c = 'Active'
+                ];
+
+                if (userMemberships.isEmpty()) {
+                    Logger.info('isAgencyManager - no active Agency_Member__c rows for user');
+                } else {
+                    // Step 2: Check if this user is the agency manager/owner for ANY of their agencies
+                    for (Agency_Member__c membership : userMemberships) {
+                        if (
+                            membership.Employee_Record_Account__c == membership.Agency__r.Agency_Manager__c ||
+                            membership.Employee_Record_Account__c == membership.Agency__r.Agency_Owner_Name__c
+                        ) {
+                            Logger.info(
+                                'isAgencyManager - user is manager/owner via Agency_Member__c for agency ' +
+                                membership.Agency__c
+                            );
+                            return true;
+                        }
+                    }
+                    Logger.info(
+                        'isAgencyManager - user has Agency_Member__c rows but none where they are manager/owner'
+                    );
+                }
             }
 
-            // Step 1: Find the Agency_Member__c record for this user
-            List<Agency_Member__c> userMemberships = [
-                SELECT
-                    Id,
-                    Agency__c,
-                    Employee_Record_Account__c,
-                    Agency__r.Agency_Manager__c,
-                    Agency__r.Agency_Owner_Name__c
-                FROM Agency_Member__c
-                WHERE User__c = :userId AND Active_Status__c = 'Active'
-                LIMIT 1
-            ];
-
-            if (userMemberships.isEmpty()) {
-                return false;
-            }
-
-            Agency_Member__c userMembership = userMemberships[0];
-
-            // Step 2: Check if this user is the agency manager
-            // Compare Employee_Record_Account__c with Agency__c.Agency_Manager__c
-            if (
-                userMembership.Employee_Record_Account__c == userMembership.Agency__r.Agency_Manager__c ||
-                userMembership.Employee_Record_Account__c == userMembership.Agency__r.Agency_Owner_Name__c
-            ) {
-                return true;
+            // Fallback: if Agency_Member__c is not accessible or didn't prove manager status,
+            // use getUserAgencies() (which relies on Agency__c + employee account) for the
+            // CURRENT user only. If they have at least one managed agency, treat as manager.
+            if (userId == UserInfo.getUserId()) {
+                List<Agency__c> agencies = getUserAgencies();
+                Logger.info('isAgencyManager - fallback getUserAgencies() returned ' + agencies.size() + ' agencies');
+                return !agencies.isEmpty();
             }
 
             return false;
