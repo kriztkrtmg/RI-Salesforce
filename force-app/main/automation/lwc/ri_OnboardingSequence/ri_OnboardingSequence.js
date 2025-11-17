@@ -184,7 +184,10 @@ export default class RiOnboardingSequence extends LightningElement {
                 const fullDescription = automation.isReschedule
                     ? automation.rescheduleReason
                     : (automation.description || automation.appliesTo || 'No description');
-                const canManageOnboarding = automation.isAdmin === true || automation.isOwner === true;
+                const isStandard = automation.automationType === 'Standard';
+                const baseCanManage = automation.isAdmin === true || automation.isOwner === true;
+                // For standard automations, disable management actions even for admin/owner
+                const canManageOnboarding = baseCanManage && !isStandard;
                 const enhancedAutomation = {
                     ...automation,
                     isEnabled: automation.isOnboardingEnabled, // Use the onboarding status
@@ -195,6 +198,8 @@ export default class RiOnboardingSequence extends LightningElement {
                     fullDescription: fullDescription,
                     canManageOnboarding,
                     manageDisabled: !canManageOnboarding,
+                    isStandard: isStandard,
+                    toggleDisabled: !canManageOnboarding,
                     timelineDate
                 };
                 
@@ -236,6 +241,13 @@ export default class RiOnboardingSequence extends LightningElement {
         
         if (!automation) {
             this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+
+        // Do not allow toggling for Standard automations (toggle is already disabled in the template)
+        if (automation.automationType === 'Standard') {
+            // No toast/message, just ignore any events that might fire
+            this.updateAutomationStatus(automationId, automation.isOnboardingEnabled);
             return;
         }
 

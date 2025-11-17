@@ -309,6 +309,10 @@ public with sharing class RI_OnboardingSequenceController {
         @AuraEnabled
         public Boolean hasTask;
 
+        // Automation type (Custom/Standard)
+        @AuraEnabled
+        public String automationType;
+
         // User-context flags
         @AuraEnabled
         public Boolean isAdmin;

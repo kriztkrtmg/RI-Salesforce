@@ -52,6 +52,7 @@ public with sharing class RI_OnboardingSequenceHelper {
                 Reschedule_Reason__c,
                 Target_Agencies__c,
                 Target_Producers__c,
+                Type__c,
                 OwnerId,
                 Owner.Name,
                 Owner.Profile.Name,
@@ -298,6 +299,9 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
         data.isReschedule = automation.Is_Reschedule__c;
         data.rescheduleReason = automation.Reschedule_Reason__c;
+
+        // Automation type (default to Custom if blank)
+        data.automationType = String.isNotBlank(automation.Type__c) ? automation.Type__c : 'Custom';
 
         // Owner info
         data.ownerId = automation.OwnerId;

@@ -434,12 +434,17 @@ export default class RiPermissionSection extends LightningElement {
         return !this.isEditing;
     }
 
-    // Disable owner field for non-admins when editing
+    // Disable owner field:
+    // - For admins: disabled for Standard (or any non-Custom) automation types
+    // - For non-admins: disabled while editing
     get isOwnerFieldDisabled() {
-        // Admin can always change owner
+        const typeValue = (this.automationType || '').toLowerCase();
+
         if (this.isSystemAdministrator) {
-            return false;
+            // Only allow editing when explicitly Custom
+            return typeValue !== 'custom';
         }
+
         // Non-admins cannot change owner when editing
         return this.isEditing;
     }
