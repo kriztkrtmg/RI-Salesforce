@@ -141,7 +141,11 @@ private class RI_DocumentItemController_TEST {
             Test.stopTest();
 
             System.assertEquals(1, items.size(), 'Should create 1 document item');
-            System.assertEquals(String.valueOf(testAccount.Id), items[0].Parent_Record_Id__c, 'Parent should be account');
+            System.assertEquals(
+                String.valueOf(testAccount.Id),
+                items[0].Parent_Record_Id__c,
+                'Parent should be account'
+            );
             System.assertEquals('Account', items[0].Parent_Object_Type__c, 'Parent type should be Account');
         }
     }
@@ -167,7 +171,11 @@ private class RI_DocumentItemController_TEST {
             Test.stopTest();
 
             System.assertEquals(1, items.size(), 'Should create 1 document item');
-            System.assertEquals(String.valueOf(testSubmission.Id), items[0].Parent_Record_Id__c, 'Parent should be submission');
+            System.assertEquals(
+                String.valueOf(testSubmission.Id),
+                items[0].Parent_Record_Id__c,
+                'Parent should be submission'
+            );
             System.assertEquals('Submission', items[0].Parent_Object_Type__c, 'Parent type should be Submission');
         }
     }
@@ -185,15 +193,10 @@ private class RI_DocumentItemController_TEST {
             Test.startTest();
             try {
                 List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-                RI_DocumentItemController.createDocumentItems(
-                    testPolicy.Id,
-                    'InvalidType',
-                    requests,
-                    'Agent - Manual'
-                );
+                RI_DocumentItemController.createDocumentItems(testPolicy.Id, 'InvalidType', requests, 'Agent - Manual');
                 System.assert(false, 'Should have thrown AuraHandledException');
             } catch (Exception ex) {
-                System.Assert.isNotNull(ex.getMessage(),'Should throw error for invalid parent type');
+                System.Assert.isNotNull(ex.getMessage(), 'Should throw error for invalid parent type');
             }
             Test.stopTest();
         }
@@ -269,7 +272,11 @@ private class RI_DocumentItemController_TEST {
                 WHERE Id = :items[0].Id
             ];
             System.assertEquals('E-Sign Requested', updatedItem.Status__c, 'Status should be E-Sign Requested');
-            System.assertEquals('ES-TEST-MARK-001', updatedItem.ESign_Submission_ID__c, 'E-Sign Submission ID should be set');
+            System.assertEquals(
+                'ES-TEST-MARK-001',
+                updatedItem.ESign_Submission_ID__c,
+                'E-Sign Submission ID should be set'
+            );
             System.assertNotEquals(null, updatedItem.Request_Date__c, 'Request date should be set');
         }
     }
@@ -287,14 +294,31 @@ private class RI_DocumentItemController_TEST {
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
 
             // Setup: Create and mark as e-sign requested BEFORE Test.startTest
-            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(testPolicy.Id, 'Policy', requests, 'E-Sign');
+            List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
+                testPolicy.Id,
+                'Policy',
+                requests,
+                'E-Sign'
+            );
             Id itemId = items[0].Id;
             RI_DocumentItemController.markAsESignRequested(itemId, 'ES-ISOLATED-TEST');
 
             // Verify setup
-            Document_Item__c beforeWebhook = [SELECT Status__c, ESign_Submission_ID__c FROM Document_Item__c WHERE Id = :itemId];
-            System.assertEquals('E-Sign Requested', beforeWebhook.Status__c, 'Initial status should be E-Sign Requested');
-            System.assertEquals('ES-ISOLATED-TEST', beforeWebhook.ESign_Submission_ID__c, 'Submission ID should be set');
+            Document_Item__c beforeWebhook = [
+                SELECT Status__c, ESign_Submission_ID__c
+                FROM Document_Item__c
+                WHERE Id = :itemId
+            ];
+            System.assertEquals(
+                'E-Sign Requested',
+                beforeWebhook.Status__c,
+                'Initial status should be E-Sign Requested'
+            );
+            System.assertEquals(
+                'ES-ISOLATED-TEST',
+                beforeWebhook.ESign_Submission_ID__c,
+                'Submission ID should be set'
+            );
 
             Test.startTest();
 
@@ -305,7 +329,11 @@ private class RI_DocumentItemController_TEST {
             Test.stopTest();
 
             // Verify final status
-            Document_Item__c afterCompleted = [SELECT Status__c, Completed_Date__c FROM Document_Item__c WHERE Id = :itemId];
+            Document_Item__c afterCompleted = [
+                SELECT Status__c, Completed_Date__c
+                FROM Document_Item__c
+                WHERE Id = :itemId
+            ];
             System.assertEquals('E-Sign Completed', afterCompleted.Status__c, 'Status should be E-Sign Completed');
             System.assertNotEquals(null, afterCompleted.Completed_Date__c, 'Completed date should be set');
 
@@ -337,7 +365,10 @@ private class RI_DocumentItemController_TEST {
             Test.startTest();
             List<Document_Item__c> policyItems = RI_DocumentItemController.getDocumentItems(testPolicy.Id, 'Policy');
             List<Document_Item__c> accountItems = RI_DocumentItemController.getDocumentItems(testAccount.Id, 'Account');
-            List<Document_Item__c> submissionItems = RI_DocumentItemController.getDocumentItems(testSubmission.Id, 'Submission');
+            List<Document_Item__c> submissionItems = RI_DocumentItemController.getDocumentItems(
+                testSubmission.Id,
+                'Submission'
+            );
             Test.stopTest();
 
             System.assertEquals(1, policyItems.size(), 'Should retrieve 1 policy item');
@@ -345,7 +376,11 @@ private class RI_DocumentItemController_TEST {
             System.assertEquals(1, submissionItems.size(), 'Should retrieve 1 submission item');
             System.assertEquals('Policy', policyItems[0].Parent_Object_Type__c, 'Parent type should be Policy');
             System.assertEquals('Account', accountItems[0].Parent_Object_Type__c, 'Parent type should be Account');
-            System.assertEquals('Submission', submissionItems[0].Parent_Object_Type__c, 'Parent type should be Submission');
+            System.assertEquals(
+                'Submission',
+                submissionItems[0].Parent_Object_Type__c,
+                'Parent type should be Submission'
+            );
         }
     }
 
@@ -378,7 +413,9 @@ private class RI_DocumentItemController_TEST {
             }
 
             Test.startTest();
-            List<RI_DocumentItemService.DocumentItemRequest> requests = RI_DocumentItemController.createRequestsFromMappers(mapperIds);
+            List<RI_DocumentItemService.DocumentItemRequest> requests = RI_DocumentItemController.createRequestsFromMappers(
+                mapperIds
+            );
             List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
@@ -413,7 +450,9 @@ private class RI_DocumentItemController_TEST {
             insert mapper;
 
             Test.startTest();
-            List<RI_DocumentItemService.DocumentItemRequest> requests = RI_DocumentItemController.createRequestsFromMappers(new List<Id>{ mapper.Id });
+            List<RI_DocumentItemService.DocumentItemRequest> requests = RI_DocumentItemController.createRequestsFromMappers(
+                new List<Id>{ mapper.Id }
+            );
             List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
@@ -443,26 +482,13 @@ private class RI_DocumentItemController_TEST {
         System.runAs(testUser) {
             // Create items with different statuses
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-            RI_DocumentItemController.createDocumentItems(
-                testPolicy.Id,
-                'Policy',
-                requests,
-                'Agent - Manual'
-            );
+            RI_DocumentItemController.createDocumentItems(testPolicy.Id, 'Policy', requests, 'Agent - Manual');
 
             List<RI_DocumentItemService.DocumentItemRequest> requests2 = createRequestsFromMapper(mapper.Id);
-            RI_DocumentItemController.createDocumentItems(
-                testPolicy.Id,
-                'Policy',
-                requests2,
-                'E-Sign'
-            );
+            RI_DocumentItemController.createDocumentItems(testPolicy.Id, 'Policy', requests2, 'E-Sign');
 
             Test.startTest();
-            List<Document_Item__c> items = RI_DocumentItemController.getDocumentItems(
-                testPolicy.Id,
-                'Policy'
-            );
+            List<Document_Item__c> items = RI_DocumentItemController.getDocumentItems(testPolicy.Id, 'Policy');
             Test.stopTest();
 
             System.assertEquals(2, items.size(), 'Should retrieve 2 document items');
@@ -502,25 +528,33 @@ private class RI_DocumentItemController_TEST {
         Document_Mapper__c mapper = getTestMapper();
 
         System.runAs(testUser) {
-
             Test.startTest();
             // Create multiple document items in different states
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
 
             // Item 1: Pending state
             List<Document_Item__c> items1 = RI_DocumentItemController.createDocumentItems(
-                testPolicy.Id, 'Policy', requests, 'Agent - Manual'
+                testPolicy.Id,
+                'Policy',
+                requests,
+                'Agent - Manual'
             );
 
             // Item 2: E-Sign Requested state
             List<Document_Item__c> items2 = RI_DocumentItemController.createDocumentItems(
-                testPolicy.Id, 'Policy', requests, 'E-Sign'
+                testPolicy.Id,
+                'Policy',
+                requests,
+                'E-Sign'
             );
             RI_DocumentItemController.markAsESignRequested(items2[0].Id, 'ES-CANCEL-001');
 
             // Item 3: Uploaded state
             List<Document_Item__c> items3 = RI_DocumentItemController.createDocumentItems(
-                testPolicy.Id, 'Policy', requests, 'Agent - Manual'
+                testPolicy.Id,
+                'Policy',
+                requests,
+                'Agent - Manual'
             );
             Document_Item__c seededUpload = items3[0];
             seededUpload.VDocs_Document_ID__c = 'VD-CANCEL-001';
@@ -536,8 +570,13 @@ private class RI_DocumentItemController_TEST {
 
             // Verify all are cancelled with proper audit fields
             List<Document_Item__c> cancelledItems = [
-                SELECT Status__c, Cancelled_Date__c, Cancelled_By__c,
-                       ESign_Submission_ID__c, VDocs_Document_ID__c, Notes__c
+                SELECT
+                    Status__c,
+                    Cancelled_Date__c,
+                    Cancelled_By__c,
+                    ESign_Submission_ID__c,
+                    VDocs_Document_ID__c,
+                    Notes__c
                 FROM Document_Item__c
                 WHERE Id IN (:items1[0].Id, :items2[0].Id, :items3[0].Id)
                 ORDER BY CreatedDate
@@ -552,11 +591,22 @@ private class RI_DocumentItemController_TEST {
             }
 
             System.assertNotEquals(null, cancelledItems[0].Notes__c, 'Cancellation notes should be set');
-            System.assert(cancelledItems[0].Notes__c.contains('information incomplete'), 'Notes should include provided cancellation reason');
+            System.assert(
+                cancelledItems[0].Notes__c.contains('information incomplete'),
+                'Notes should include provided cancellation reason'
+            );
 
             // Verify original data is preserved
-            System.assertEquals('ES-CANCEL-001', cancelledItems[1].ESign_Submission_ID__c, 'E-Sign ID should be preserved');
-            System.assertEquals('VD-CANCEL-001', cancelledItems[2].VDocs_Document_ID__c, 'VDocs ID should be preserved');
+            System.assertEquals(
+                'ES-CANCEL-001',
+                cancelledItems[1].ESign_Submission_ID__c,
+                'E-Sign ID should be preserved'
+            );
+            System.assertEquals(
+                'VD-CANCEL-001',
+                cancelledItems[2].VDocs_Document_ID__c,
+                'VDocs ID should be preserved'
+            );
         }
     }
 
@@ -622,7 +672,9 @@ private class RI_DocumentItemController_TEST {
 
             Test.startTest();
             List<Id> mapperIds = new List<Id>{ mapper1.Id, mapper2.Id, mapper3.Id };
-            List<RI_DocumentItemService.DocumentItemRequest> requests = RI_DocumentItemController.createRequestsFromMappers(mapperIds);
+            List<RI_DocumentItemService.DocumentItemRequest> requests = RI_DocumentItemController.createRequestsFromMappers(
+                mapperIds
+            );
             List<Document_Item__c> items = RI_DocumentItemController.createDocumentItems(
                 testPolicy.Id,
                 'Policy',
@@ -643,16 +695,40 @@ private class RI_DocumentItemController_TEST {
             // ORDER: COI (index 0), DRVLIC (index 1), LOSSRUN (index 2)
 
             // Verify mapper3 (COI) - both fallback
-            System.assertEquals('Certificate of Insurance', createdItems[0].Agent_Document_Label__c, 'Agent label should fallback');
-            System.assertEquals(null, createdItems[0].Customer_Document_Label__c, 'Customer label should be null when not set');
+            System.assertEquals(
+                'Certificate of Insurance',
+                createdItems[0].Agent_Document_Label__c,
+                'Agent label should fallback'
+            );
+            System.assertEquals(
+                null,
+                createdItems[0].Customer_Document_Label__c,
+                'Customer label should be null when not set'
+            );
 
             // Verify mapper1 (Driver License - DRVLIC) - has explicit labels
-            System.assertEquals('Driver License (Agent)', createdItems[1].Agent_Document_Label__c, 'Agent label should match mapper');
-            System.assertEquals('Driver License (Customer)', createdItems[1].Customer_Document_Label__c, 'Customer label should match mapper');
+            System.assertEquals(
+                'Driver License (Agent)',
+                createdItems[1].Agent_Document_Label__c,
+                'Agent label should match mapper'
+            );
+            System.assertEquals(
+                'Driver License (Customer)',
+                createdItems[1].Customer_Document_Label__c,
+                'Customer label should match mapper'
+            );
 
             // Verify mapper2 (Loss Runs - LOSSRUN) - agent label fallback
-            System.assertEquals('Loss Runs', createdItems[2].Agent_Document_Label__c, 'Agent label should fallback to Document_Label__c');
-            System.assertEquals('Claims History', createdItems[2].Customer_Document_Label__c, 'Customer label should match mapper');
+            System.assertEquals(
+                'Loss Runs',
+                createdItems[2].Agent_Document_Label__c,
+                'Agent label should fallback to Document_Label__c'
+            );
+            System.assertEquals(
+                'Claims History',
+                createdItems[2].Customer_Document_Label__c,
+                'Customer label should match mapper'
+            );
         }
     }
 
@@ -680,12 +756,7 @@ private class RI_DocumentItemController_TEST {
             Test.startTest();
             // Re-create the same document type
             List<RI_DocumentItemService.DocumentItemRequest> newRequests = createRequestsFromMapper(mapper.Id);
-            RI_DocumentItemController.createDocumentItems(
-                testPolicy.Id,
-                'Policy',
-                newRequests,
-                'Agent - Manual'
-            );
+            RI_DocumentItemController.createDocumentItems(testPolicy.Id, 'Policy', newRequests, 'Agent - Manual');
             Test.stopTest();
 
             // Should have 2 items total (1 cancelled, 1 new pending)
@@ -695,8 +766,12 @@ private class RI_DocumentItemController_TEST {
             Integer cancelledCount = 0;
             Integer pendingCount = 0;
             for (Document_Item__c item : allItems) {
-                if (item.Status__c == 'Cancelled') {cancelledCount++;}
-                if (item.Status__c == 'Pending') {pendingCount++;}
+                if (item.Status__c == 'Cancelled') {
+                    cancelledCount++;
+                }
+                if (item.Status__c == 'Pending') {
+                    pendingCount++;
+                }
             }
             System.assertEquals(1, cancelledCount, 'Should have 1 cancelled item');
             System.assertEquals(1, pendingCount, 'Should have 1 pending item');
@@ -735,8 +810,16 @@ private class RI_DocumentItemController_TEST {
             System.assertEquals(1, items.size(), 'Should create 1 ad-hoc document item');
             System.assertEquals('Other Document', items[0].Document_Type__c, 'Document type should match request');
             System.assertEquals('OTH', items[0].VDocs_GenCode__c, 'GenCode should match request');
-            System.assertEquals('Other Doc (Agent View)', items[0].Agent_Document_Label__c, 'Agent label should match request');
-            System.assertEquals('Other Doc (Customer View)', items[0].Customer_Document_Label__c, 'Customer label should match request');
+            System.assertEquals(
+                'Other Doc (Agent View)',
+                items[0].Agent_Document_Label__c,
+                'Agent label should match request'
+            );
+            System.assertEquals(
+                'Other Doc (Customer View)',
+                items[0].Customer_Document_Label__c,
+                'Customer label should match request'
+            );
         }
     }
 
@@ -765,7 +848,11 @@ private class RI_DocumentItemController_TEST {
 
             // Test markAsRequested first
             RI_DocumentItemController.markAsRequested(items[0].Id);
-            Document_Item__c requestedItem = [SELECT Status__c, Request_Date__c, Requested_By__c FROM Document_Item__c WHERE Id = :items[0].Id];
+            Document_Item__c requestedItem = [
+                SELECT Status__c, Request_Date__c, Requested_By__c
+                FROM Document_Item__c
+                WHERE Id = :items[0].Id
+            ];
             System.assertEquals('Requested', requestedItem.Status__c, 'Status should be Requested');
             System.assertNotEquals(null, requestedItem.Request_Date__c, 'Request date should be set');
             System.assertNotEquals(null, requestedItem.Requested_By__c, 'Requested by should be set');
@@ -798,18 +885,10 @@ private class RI_DocumentItemController_TEST {
 
         System.runAs(testUser) {
             List<RI_DocumentItemService.DocumentItemRequest> requests = createRequestsFromMapper(mapper.Id);
-            RI_DocumentItemController.createDocumentItems(
-                testPolicy.Id,
-                'Policy',
-                requests,
-                'Agent - Manual'
-            );
+            RI_DocumentItemController.createDocumentItems(testPolicy.Id, 'Policy', requests, 'Agent - Manual');
 
             Test.startTest();
-            List<Document_Item__c> items = RI_DocumentItemController.getDocumentItems(
-                testPolicy.Id,
-                'Policy'
-            );
+            List<Document_Item__c> items = RI_DocumentItemController.getDocumentItems(testPolicy.Id, 'Policy');
             Test.stopTest();
 
             System.assertEquals(1, items.size(), 'Should retrieve 1 item');
@@ -845,14 +924,37 @@ private class RI_DocumentItemController_TEST {
             Document_Item__c seeded = items[0];
             seeded.VDocs_Document_ID__c = 'VD-DELETE-001';
             update seeded;
-            RI_DocumentItemController.markAsUploadedWithNote(items[0].Id, 'VD-DELETE-001', 'test.pdf', 'Uploading file for testing deletion');
-            RI_DocumentItemController.updateDocumentStatusWithReason(items[0].Id, 'Deleted', null, null, null, 'Agent deleted because information incomplete');
-            List<Document_Item__c> deletedItems = [SELECT Id, Status__c, Cancelled_Date__c, Cancelled_By__c, Notes__c FROM Document_Item__c WHERE Id = :items[0].Id];
+            RI_DocumentItemController.markAsUploadedWithNote(
+                items[0].Id,
+                'VD-DELETE-001',
+                'test.pdf',
+                'Uploading file for testing deletion'
+            );
+            RI_DocumentItemController.updateDocumentStatusWithReason(
+                items[0].Id,
+                'Deleted',
+                null,
+                null,
+                null,
+                'Agent deleted because information incomplete'
+            );
+            List<Document_Item__c> deletedItems = [
+                SELECT Id, Status__c, Cancelled_Date__c, Cancelled_By__c, Notes__c
+                FROM Document_Item__c
+                WHERE Id = :items[0].Id
+            ];
             System.assertEquals(1, deletedItems.size(), 'Should retrieve the deleted document item');
             System.assertEquals('Deleted', deletedItems[0].Status__c, 'Status should be Deleted');
             System.assertNotEquals(null, deletedItems[0].Cancelled_Date__c, 'Cancelled date should be set');
-            System.assertEquals(UserInfo.getUserId(), deletedItems[0].Cancelled_By__c, 'Cancelled by should be current user');
-            System.assert(deletedItems[0].Notes__c.contains('information incomplete'), 'Notes should include provided deletion reason');
+            System.assertEquals(
+                UserInfo.getUserId(),
+                deletedItems[0].Cancelled_By__c,
+                'Cancelled by should be current user'
+            );
+            System.assert(
+                deletedItems[0].Notes__c.contains('information incomplete'),
+                'Notes should include provided deletion reason'
+            );
 
             Test.stopTest();
         }
@@ -897,10 +999,20 @@ private class RI_DocumentItemController_TEST {
 
             System.assertEquals('Cancelled', updatedItem.Status__c, 'Status should update using submission id');
             System.assertNotEquals(null, updatedItem.Cancelled_Date__c, 'Cancelled date should be stamped');
-            System.assertEquals(UserInfo.getUserId(), updatedItem.Cancelled_By__c, 'Cancelled by should reflect current user');
-            System.assert(updatedItem.Notes__c.contains('Customer cancelled e-sign request'), 'Reason should be appended to notes');
-            System.assertEquals('ESIGN-TEST-001', updatedItem.ESign_Submission_ID__c, 'Submission id should remain on the record');
+            System.assertEquals(
+                UserInfo.getUserId(),
+                updatedItem.Cancelled_By__c,
+                'Cancelled by should reflect current user'
+            );
+            System.assert(
+                updatedItem.Notes__c.contains('Customer cancelled e-sign request'),
+                'Reason should be appended to notes'
+            );
+            System.assertEquals(
+                'ESIGN-TEST-001',
+                updatedItem.ESign_Submission_ID__c,
+                'Submission id should remain on the record'
+            );
         }
     }
 }
-

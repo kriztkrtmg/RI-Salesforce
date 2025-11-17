@@ -7,7 +7,6 @@
  * @version 1.0
  */
 public with sharing class RI_CompanySearchQueryBuilder {
-
     /**
      * @description Finds matching Carrier Account IDs based on the specific business logic
      * @param filters The search criteria
@@ -54,10 +53,10 @@ public with sharing class RI_CompanySearchQueryBuilder {
      */
     private static Boolean hasSearchFilters(RI_CompanySearchDTOs.FilterRequest filters) {
         return String.isNotBlank(filters.insuranceLine) ||
-               String.isNotBlank(filters.state) ||
-               String.isNotBlank(filters.policyType) ||
-               String.isNotBlank(filters.query) ||
-               String.isNotBlank(filters.search);
+            String.isNotBlank(filters.state) ||
+            String.isNotBlank(filters.policyType) ||
+            String.isNotBlank(filters.query) ||
+            String.isNotBlank(filters.search);
     }
 
     /**
@@ -123,12 +122,24 @@ public with sharing class RI_CompanySearchQueryBuilder {
         String query = String.escapeSingleQuotes(filters.query);
 
         String queryCondition =
-            '(Carrier__r.Name LIKE \'%' + query + '%\' ' +
-            'OR Carrier__r.Carrier_Short_Name__c LIKE \'%' + query + '%\' ' +
-            'OR Appointed_LOBs__c LIKE \'%' + query + '%\' ' +
-            'OR Sub_LOBs__c LIKE \'%' + query + '%\' ' +
-            'OR Additional_Qualifier__c LIKE \'%' + query + '%\' ' +
-            'OR Additional_Qualifier_c__c LIKE \'%' + query + '%\')';
+            '(Carrier__r.Name LIKE \'%' +
+            query +
+            '%\' ' +
+            'OR Carrier__r.Carrier_Short_Name__c LIKE \'%' +
+            query +
+            '%\' ' +
+            'OR Appointed_LOBs__c LIKE \'%' +
+            query +
+            '%\' ' +
+            'OR Sub_LOBs__c LIKE \'%' +
+            query +
+            '%\' ' +
+            'OR Additional_Qualifier__c LIKE \'%' +
+            query +
+            '%\' ' +
+            'OR Additional_Qualifier_c__c LIKE \'%' +
+            query +
+            '%\')';
 
         if (String.isNotBlank(filters.state)) {
             String state = String.escapeSingleQuotes(filters.state);
@@ -147,10 +158,18 @@ public with sharing class RI_CompanySearchQueryBuilder {
         String searchTerm = String.escapeSingleQuotes(filters.search);
 
         String searchCondition =
-            '(Carrier__r.Name LIKE \'%' + searchTerm + '%\' ' +
-            'OR Carrier__r.Carrier_Short_Name__c LIKE \'%' + searchTerm + '%\' ' +
-            'OR Appointed_LOBs__c LIKE \'%' + searchTerm + '%\' ' +
-            'OR Sub_LOBs__c LIKE \'%' + searchTerm + '%\')';
+            '(Carrier__r.Name LIKE \'%' +
+            searchTerm +
+            '%\' ' +
+            'OR Carrier__r.Carrier_Short_Name__c LIKE \'%' +
+            searchTerm +
+            '%\' ' +
+            'OR Appointed_LOBs__c LIKE \'%' +
+            searchTerm +
+            '%\' ' +
+            'OR Sub_LOBs__c LIKE \'%' +
+            searchTerm +
+            '%\')';
 
         if (String.isNotBlank(filters.state)) {
             String state = String.escapeSingleQuotes(filters.state);
@@ -177,7 +196,7 @@ public with sharing class RI_CompanySearchQueryBuilder {
 
         // Build the SOQL string
         String soql =
-        'SELECT ' +
+            'SELECT ' +
             'Id,' +
             'Carrier__c,' +
             'Carrier__r.Name,' +
@@ -215,7 +234,8 @@ public with sharing class RI_CompanySearchQueryBuilder {
             'Rater_Available__c,' +
             'Discounts__c,' +
             'Commission_Percent__c ' +
-        'FROM Carrier_Attribute__c ' + whereClause;
+            'FROM Carrier_Attribute__c ' +
+            whereClause;
 
         return Database.query(soql);
     }
