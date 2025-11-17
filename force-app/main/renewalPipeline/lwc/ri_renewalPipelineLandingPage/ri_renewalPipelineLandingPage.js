@@ -311,6 +311,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleResetFilters() {
 		this.filters = { ...DEFAULT_FILTERS };
+		this.hasFiltersFromMoreFilters = false;
 		
 		// Clear persisted filters
 		this.clearPersistedFilters();
