@@ -1,5 +1,5 @@
 import { LightningElement, api, wire, track } from 'lwc';
-import { getRecord } from 'lightning/uiRecordApi';
+import { getRecord, getRecordNotifyChange } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { refreshApex } from '@salesforce/apex';
 import getAgencyCodeOptions from '@salesforce/apex/RI_AgencyCodeLookupController.getAgencyCodeOptions';
@@ -23,9 +23,12 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     @track loading = false;
     @track showDropdown = false;
     @track showSelectedValue = false;
+    @track currentBillingCompanyName = '';
+    initialBillingCompanyId = null;
+    initialBillingCompanyName = '';
     
     // Billing company fields
-    @track showCarrierSelector = false;
+    @track showCarrierSelector = true;
     @track selectedCarrierId = null;
     @track selectedCarrier = null;
     @track carrierOptions = [];
@@ -59,27 +62,27 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             const agencyCode = result.data.fields.VRNA__Agency_Code__c?.value;
             const billedViaBroker = result.data.fields.Billed_Via_Broker__c?.value;
             const primaryProducer = result.data.fields.VRNA__Primary_Producer__c?.value;
-            const billingCompany = result.data.fields.VRNA__Billing_Company__c?.value;
+            const billingCompanyField = result.data.fields.VRNA__Billing_Company__c;
+            const billingCompany = billingCompanyField?.value;
             const isHouse = result.data.fields.VRNA__House__c?.value;
+            const billingCompanyDisplay = billingCompanyField?.displayValue || '';
             
             // Store billedViaBroker value
             this.billedViaBroker = billedViaBroker;
-            
-            // If billed via broker, don't perform any operations
-            if (billedViaBroker) {
-                return;
-            }
-            
+            this.currentBillingCompanyName = billingCompanyDisplay;
+            this.initialBillingCompanyId = billingCompany;
+            this.initialBillingCompanyName = billingCompanyDisplay;
             // Update agencyCodeValue from the record (this is our source of truth)
             this.agencyCodeValue = agencyCode || '';
             
-            // Check if we need to show carrier selector
-            // Show selector when: billing company is missing AND (it's a house account OR has a producer)
-            this.showCarrierSelector = !billingCompany && (isHouse || primaryProducer);
+            // Always show carrier selector
+            this.showCarrierSelector = true;
+            this.syncSelectedCarrierWithInitial();
             
-            // Load carrier options if needed
-            if (this.showCarrierSelector && this.carrierOptions.length === 0) {
+            if (this.carrierOptions.length === 0) {
                 this.loadAvailableCarriers();
+            } else if (this.initialBillingCompanyId) {
+                this.loadAgencyCodesForCarrier();
             }
             
             // Load agency code options when both producer and billing company exist, or when it's a house account
@@ -196,8 +199,6 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     handleUpdate() {
-        if (this.billedViaBroker) return;
-        
         // If called from manual input with carrier selector, delegate to handleSaveBoth
         if (this.showCarrierSelector && this.showManualInput && this.manualAgencyCode) {
             this.handleSaveBoth();
@@ -224,6 +225,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         })
         .then(() => {
             this.showToast('Success', 'Agency Code updated successfully', 'success');
+            getRecordNotifyChange([{ recordId: this.recordId }]);
             return refreshApex(this.wiredPolicyResult);
         })
         .then(() => this.clearSelection())
@@ -272,6 +274,8 @@ export default class Ri_AgencyCodeInput extends LightningElement {
                 }));
                 // Limit to 3 items for initial display
                 this.filteredCarrierOptions = this.carrierOptions.slice(0, 3);
+
+                this.syncSelectedCarrierWithInitial(true);
             })
             .catch(error => {
                 this.showToast('Error', 'Error loading carriers: ' + this.getErrorMessage(error), 'error');
@@ -317,6 +321,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         if (carrier) {
             this.selectedCarrierId = carrier.id;
             this.selectedCarrier = carrier;
+            this.currentBillingCompanyName = carrier.name;
             this.carrierSearchKey = '';
             this.showCarrierDropdown = false;
             this.loadAgencyCodesForCarrier();
@@ -327,6 +332,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         this.carrierSearchKey = '';
         this.selectedCarrierId = null;
         this.selectedCarrier = null;
+        this.currentBillingCompanyName = '';
         this.filteredCarrierOptions = this.carrierOptions.slice(0, 3);
         this.options = [];
         this.filteredOptions = [];
@@ -368,9 +374,23 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         });
     }
     
+    handleChangeBillingCompany() {
+        this.showCarrierSelector = true;
+        this.selectedCarrierId = this.initialBillingCompanyId;
+        this.selectedCarrier = this.initialBillingCompanyName ? { id: this.initialBillingCompanyId, name: this.initialBillingCompanyName, label: this.initialBillingCompanyName } : null;
+        this.carrierSearchKey = '';
+        this.options = [];
+        this.filteredOptions = [];
+        this.showManualInput = false;
+        this.manualAgencyCode = '';
+        if (this.carrierOptions.length === 0) {
+            this.loadAvailableCarriers();
+        } else if (this.selectedCarrierId) {
+            this.loadAgencyCodesForCarrier();
+        }
+    }
+    
     handleSaveBoth() {
-        if (this.billedViaBroker) return;
-        
         if (!this.selectedCarrierId) {
             this.showToast('Error', 'Please select a Billing Company', 'error');
             return;
@@ -396,16 +416,18 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         .then(() => {
             this.showToast('Success', 'Billing Company and Agency Code updated successfully', 'success');
             this.agencyCodeValue = agencyCodeToSave;
-            this.showCarrierSelector = false;
             this.showManualInput = false;
+            getRecordNotifyChange([{ recordId: this.recordId }]);
             return refreshApex(this.wiredPolicyResult);
         })
         .then(() => {
             this.clearSelection();
             this.manualAgencyCode = '';
-            this.selectedCarrierId = null;
-            this.selectedCarrier = null;
             this.carrierSearchKey = '';
+            this.syncSelectedCarrierWithInitial();
+            if (this.selectedCarrierId) {
+                this.loadAgencyCodesForCarrier();
+            }
         })
         .catch(error => {
             this.showToast('Error', 'Error updating policy: ' + this.getErrorMessage(error), 'error');
@@ -437,8 +459,32 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     get shouldShowComponent() {
-        // Hide component if billed via broker
-        return !this.billedViaBroker;
+        return true;
+    }
+    
+    syncSelectedCarrierWithInitial(forceLoadCodes = false) {
+        if (!this.initialBillingCompanyId) {
+            this.selectedCarrierId = null;
+            this.selectedCarrier = null;
+            this.currentBillingCompanyName = '';
+            return;
+        }
+
+        const matchedCarrier = this.carrierOptions.find(carrier => carrier.id === this.initialBillingCompanyId);
+        if (matchedCarrier) {
+            this.selectedCarrierId = matchedCarrier.id;
+            this.selectedCarrier = matchedCarrier;
+            this.currentBillingCompanyName = matchedCarrier.name;
+            if (forceLoadCodes) {
+                this.loadAgencyCodesForCarrier();
+            }
+        } else {
+            this.selectedCarrierId = this.initialBillingCompanyId;
+            this.selectedCarrier = this.initialBillingCompanyName
+                ? { id: this.initialBillingCompanyId, name: this.initialBillingCompanyName, label: this.initialBillingCompanyName }
+                : null;
+            this.currentBillingCompanyName = this.initialBillingCompanyName || '';
+        }
     }
     
     // Manual agency code handlers
@@ -447,8 +493,6 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     }
     
     handleManualAgencyCodeSave() {
-        if (this.billedViaBroker) return;
-        
         if (!this.manualAgencyCode || this.manualAgencyCode.trim() === '') {
             this.showToast('Error', 'Please enter an Agency Code', 'error');
             return;
@@ -479,6 +523,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         .then(() => {
             this.showToast('Success', 'Agency Code updated successfully', 'success');
             this.manualAgencyCode = '';
+            getRecordNotifyChange([{ recordId: this.recordId }]);
             return refreshApex(this.wiredPolicyResult);
         })
         .catch(error => {

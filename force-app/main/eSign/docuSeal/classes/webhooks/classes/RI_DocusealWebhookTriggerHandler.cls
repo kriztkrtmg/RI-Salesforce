@@ -159,9 +159,15 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 submission.Completed_Form_URL__c = entry.Completed_Form_URL__c;
 
                 // Update parent record fields when document is completed
-                String parentId = submission.Linked_Policy__c != null ? submission.Linked_Policy__c : submission.Linked_Account__c;
+                String parentId = submission.Linked_Policy__c != null
+                    ? submission.Linked_Policy__c
+                    : submission.Linked_Account__c;
                 String parentObjectType = submission.Linked_Policy__c != null ? 'VRNA__Policy__c' : 'Account';
-                RI_DocuSealService.updateParentRecordOnDocumentCompletion(entry.Document_Type__c, parentId, parentObjectType);
+                RI_DocuSealService.updateParentRecordOnDocumentCompletion(
+                    entry.Document_Type__c,
+                    parentId,
+                    parentObjectType
+                );
 
                 // Update Document_Item__c tracking
                 RI_DocumentItemService.updateFromESignWebhook(submission.Submission_ID__c, 'Completed');

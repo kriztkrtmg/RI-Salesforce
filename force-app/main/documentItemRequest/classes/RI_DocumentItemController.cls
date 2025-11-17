@@ -7,7 +7,6 @@
  */
 @SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_DocumentItemController {
-
     /**
      * @description Create Document_Item__c records from document requests
      * @param parentId ID of the parent record (Policy, Account, or Submission)
@@ -59,7 +58,12 @@ public with sharing class RI_DocumentItemController {
      */
     @AuraEnabled
     @SuppressWarnings('PMD.ExcessiveParameterList')
-    public static Document_Item__c markAsUploadedWithNote(Id itemId, String vdocsDocId, String fileName, String reason) {
+    public static Document_Item__c markAsUploadedWithNote(
+        Id itemId,
+        String vdocsDocId,
+        String fileName,
+        String reason
+    ) {
         return RI_DocumentItemService.markAsUploadedWithNote(itemId, vdocsDocId, fileName, reason);
     }
 
@@ -121,7 +125,14 @@ public with sharing class RI_DocumentItemController {
         String eSignSubmissionId,
         String reason
     ) {
-        return RI_DocumentItemService.updateDocumentStatusWithReason(itemId, status, vdocsDocId, fileName, eSignSubmissionId, reason);
+        return RI_DocumentItemService.updateDocumentStatusWithReason(
+            itemId,
+            status,
+            vdocsDocId,
+            fileName,
+            eSignSubmissionId,
+            reason
+        );
     }
 
     /**
@@ -135,4 +146,3 @@ public with sharing class RI_DocumentItemController {
         return RI_DocumentItemService.getDocumentItems(parentId, parentType);
     }
 }
-

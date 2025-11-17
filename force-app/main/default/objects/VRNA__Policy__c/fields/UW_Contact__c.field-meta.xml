@@ -7,7 +7,7 @@
         Carrier Representative. 
         Note: If you want to create a new Contact, please make sure to associate it with the respective Billing Carrier Account while creating the Contact.
     </inlineHelpText>
-    <label>UW Contact</label>
+    <label>Underwriting Contact</label>
     <lookupFilter>
         <active>true</active>
         <filterItems>
