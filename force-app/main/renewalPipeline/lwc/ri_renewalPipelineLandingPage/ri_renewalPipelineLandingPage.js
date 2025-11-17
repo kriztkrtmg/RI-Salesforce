@@ -46,6 +46,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	dueToday = [];
 	futureDue = [];
 	overDue = [];
+	renewedData = [];
 	error;
 	loading = true;
 	pageSize = DEFAULT_PAGE_SIZE;
@@ -397,9 +398,11 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const dueTodayCount = await getRenewalPipelineCount({ params: countParams , category: 'dueToday'});
 			const futureDueCount = await getRenewalPipelineCount({ params: countParams , category: 'futureDue'});
 			const overDueCount = await getRenewalPipelineCount({ params: countParams , category: 'overDue'});
+			const renewedCount = await getRenewalPipelineCount({ params: countParams , category: 'renewed'});
 			this.totalDueTodayCount = dueTodayCount;
 			this.totalFutureDueCount = futureDueCount;
 			this.totalOverDueCount = overDueCount;
+			this.totalRenewedCount = renewedCount;
 			// const allCount = await getRenewalPipelineCount({ params: countParams , category: 'all'});
 			// this.totalRecords = allCount;
 			// this.totalPages = Math.ceil(this.totalRecords / this.pageSize);
@@ -454,13 +457,18 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			} else if (category === 'overDue') {
 				const overDueData = await getRenewalPipelineData({ params: params, category: 'overDue' });
 				this.overDue = this.transformPolicyData(overDueData);
+			} else if (category === 'renewed') {
+				const renewedData = await getRenewalPipelineData({ params: params, category: 'renewed' });
+				this.renewedData = this.transformPolicyData(renewedData);
 			} else {
 				const dueTodayData = await getRenewalPipelineData({ params: params, category: 'dueToday' });
 				const futureDueData = await getRenewalPipelineData({ params: params, category: 'futureDue' });
 				const overDueData = await getRenewalPipelineData({ params: params, category: 'overDue' });
+				const renewedData = await getRenewalPipelineData({ params: params, category: 'renewed' });
 				this.dueToday = this.transformPolicyData(dueTodayData);
 				this.futureDue = this.transformPolicyData(futureDueData);
 				this.overDue = this.transformPolicyData(overDueData);
+				this.renewedData = this.transformPolicyData(renewedData);
 				// const allData = await getRenewalPipelineData({ params: params, category: 'all' });
 				// this.policies = this.transformPolicyData(allData);
 			}
@@ -681,6 +689,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			this.dueToday = [];
 			this.futureDue = [];
 			this.overDue = [];
+			this.renewedData = [];
 		} finally {
 			this.loading = false;
 		}

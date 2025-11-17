@@ -27,7 +27,7 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         // Add quick filters if present
         if (params.quickFilters != null && !params.quickFilters.isEmpty()) {
-            queryBuilder.addQuickFilters(params.quickFilters);
+            queryBuilder.addQuickFilters(params.quickFilters, category);
         }
 
         // Add new filters
@@ -66,7 +66,7 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         // Add quick filters if present
         if (params.quickFilters != null && !params.quickFilters.isEmpty()) {
-            queryBuilder.addQuickFilters(params.quickFilters);
+            queryBuilder.addQuickFilters(params.quickFilters, category);
         }
 
         // Add new filters
@@ -137,12 +137,12 @@ public with sharing class RI_RenewalPipelineQueryService {
         Boolean hasCustomExpirationDateFilter
     ) {
         QueryBuilder totalQueryBuilder = new QueryBuilder();
-        totalQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
+        totalQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions().addCategoryFilter('all');
 
         // Add stage filter using constants for record type calculations
         Map<String, List<String>> hardcodedQuickFilters = new Map<String, List<String>>();
         hardcodedQuickFilters.put('Stage', RI_RenewalPipelineConstants.VALID_STATUSES);
-        totalQueryBuilder.addQuickFilters(hardcodedQuickFilters);
+        totalQueryBuilder.addQuickFilters(hardcodedQuickFilters, 'all');
 
         if (params != null) {
             totalQueryBuilder.addAllFilters(params);
@@ -164,7 +164,11 @@ public with sharing class RI_RenewalPipelineQueryService {
         Boolean hasCustomExpirationDateFilter
     ) {
         QueryBuilder renewedQueryBuilder = new QueryBuilder();
-        renewedQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions().addQuickFilters(null); // Ensure superseded condition is added
+        renewedQueryBuilder.selectCount()
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions()
+            .addQuickFilters(null, 'all')
+            .addCategoryFilter('all'); // Ensure superseded condition is added
 
         if (params != null) {
             renewedQueryBuilder.addAllFilters(params);
@@ -199,12 +203,13 @@ public with sharing class RI_RenewalPipelineQueryService {
                 'SUM(VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) totalPremium'
             )
             .fromObject('VRNA__Policy__c')
-            .addBaseConditions();
+            .addBaseConditions()
+            .addCategoryFilter('all');
 
         // Add stage filter using constants for record type calculations
         Map<String, List<String>> hardcodedQuickFilters = new Map<String, List<String>>();
         hardcodedQuickFilters.put('Stage', RI_RenewalPipelineConstants.VALID_STATUSES);
-        expiringPremiumQueryBuilder.addQuickFilters(hardcodedQuickFilters);
+        expiringPremiumQueryBuilder.addQuickFilters(hardcodedQuickFilters, 'all');
 
         if (params != null) {
             expiringPremiumQueryBuilder.addAllFilters(params);
@@ -287,7 +292,11 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         // Get static Renewed count
         QueryBuilder staticRenewedQueryBuilder = new QueryBuilder();
-        staticRenewedQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions().addQuickFilters(null); // Ensure superseded condition is added
+        staticRenewedQueryBuilder.selectCount()
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions()
+            .addQuickFilters(null, 'all')
+            .addCategoryFilter('all'); // Ensure superseded condition is added
 
         if (params != null) {
             staticRenewedQueryBuilder.addAllFilters(params);
@@ -300,7 +309,10 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         // Get static Lost count
         QueryBuilder staticLostQueryBuilder = new QueryBuilder();
-        staticLostQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions().addQuickFilters(null); // Ensure superseded condition is added
+        staticLostQueryBuilder.selectCount()
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions()
+            .addQuickFilters(null, 'all'); // Ensure superseded condition is added
 
         if (params != null) {
             staticLostQueryBuilder.addAllFilters(params);
@@ -396,7 +408,7 @@ public with sharing class RI_RenewalPipelineQueryService {
          */
         public QueryBuilder addCategoryFilter(String category) {
             if (category == null || category == 'all') {
-                return this;
+                conditions.add('Policy_Follow_Up_Date__c != null');
             }
             if (category == 'dueToday') {
                 conditions.add('Policy_Follow_Up_Date__c = TODAY');
@@ -404,6 +416,9 @@ public with sharing class RI_RenewalPipelineQueryService {
                 conditions.add('Policy_Follow_Up_Date__c > TODAY');
             } else if (category == 'overDue') {
                 conditions.add('Policy_Follow_Up_Date__c < TODAY');
+            } else if (category == 'renewed') {
+                conditions.add('Policy_Follow_Up_Date__c != null');
+                conditions.add('VRNA__Status__c = \'Renewal\'');
             }
             return this;
         }
@@ -425,9 +440,13 @@ public with sharing class RI_RenewalPipelineQueryService {
          * @param quickFilters Map of filter categories to selected values
          * @return QueryBuilder for chaining
          */
-        public QueryBuilder addQuickFilters(Map<String, List<String>> quickFilters) {
+        public QueryBuilder addQuickFilters(Map<String, List<String>> quickFilters, String category) {
             // Always ensure superseded condition is added
             List<String> stageFilters = quickFilters != null ? quickFilters.get('Stage') : null;
+            // If the category is 'renewed', override stageFilters with only 'Renewed'
+            if (category == 'renewed') {
+                stageFilters = new List<String>{ 'Renewed' };
+            }
             addSupersededCondition(stageFilters);
 
             // Add other filter conditions if quickFilters are provided

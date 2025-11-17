@@ -84,13 +84,13 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             // color: stageColors['Pending'].bg,
             // textColor: stageColors['Pending'].text
         },
-        {
-            label: 'Renewed',
-            value: 'Renewed',
-            category: 'Stage',
-            // color: stageColors['Renewed'].bg,
-            // textColor: stageColors['Renewed'].text
-        },
+        // {
+        //     label: 'Renewed',
+        //     value: 'Renewed',
+        //     category: 'Stage',
+        //     color: stageColors['Renewed'].bg,
+        //     textColor: stageColors['Renewed'].text
+        // },
         {
             label: 'Lost',
             value: 'Lost',
@@ -277,11 +277,12 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
     }
 
     handleClickOutside(event) {
+        if (this._openDropdowns.length === 0) {
+            return;
+        }
         const dropdownWrapper = this.template.querySelector('.dropdown-filters-wrapper');
         if (dropdownWrapper && !dropdownWrapper.contains(event.target)) {
-            if (this._openDropdowns.length > 0) {
-                this._openDropdowns = [];
-            }
+            this._openDropdowns = [];
         }
     }
 

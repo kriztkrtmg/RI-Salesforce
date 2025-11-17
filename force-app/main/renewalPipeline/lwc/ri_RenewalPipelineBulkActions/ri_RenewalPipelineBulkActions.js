@@ -5,9 +5,15 @@
  * @last modified on  : 09-24-2025
  * @last modified by  : Kishan
 **/
-import { LightningElement } from 'lwc';
+import { LightningElement, api } from 'lwc';
 
 export default class ri_RenewalPipelineBulkActions extends LightningElement {
+    @api category;
+
+    get isRenewedCategory() {
+        return this.category == 'renewed';
+    }
+
     handleSendPortalLink() {
         this.dispatchEvent(new CustomEvent('sendportallink'));
     }

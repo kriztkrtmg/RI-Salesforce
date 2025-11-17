@@ -56,10 +56,29 @@
             onrefreshdata={handleRefreshData}
             >
         </c-ri-_-renewal-accordion-section>
+
+        <c-ri-_-renewal-accordion-section
+            loading={loading}
+            page-size={pageSize}
+            category="renewed"
+            title="Renewed"
+            total-count={totalRenewedCount}
+            policies={renewedData}
+            is-open={openRenewed}
+            page-number={renewedPageNumber}
+            selected-rows-length={selectedRenewedRowsLength}
+            onsectiontoggle={handleSectionToggle}
+            onrowselection={handleRowSelection}
+            onopenbulkaction={handleOpenBulkActionModal}
+            onsectionpagenavigate={handleSectionPageNavigate}
+            onrefreshdata={handleRefreshData}
+            >
+        </c-ri-_-renewal-accordion-section>
         
         <!-- Bulk Action Modal -->
         <c-sliding-modal is-open={isBulkActionModalOpen} onclosemodal={handleCloseBulkActionModal}>
             <c-ri-_-renewal-pipeline-bulk-actions
+                category={currentBulkActionCategory}
                 onsendportallink={handleSendPortalLink}
                 onbulkupdatefollowup={openUpdateFollowUpModal}>
             </c-ri-_-renewal-pipeline-bulk-actions>

@@ -23,17 +23,19 @@
                     ></lightning-button>
                 </div>
             </div>
-            <div class="action-row data-row">
-                <div class="action-category">Follow-up</div>
-                <div class="action-buttons">
-                    <lightning-button 
-                        label="Update Follow-up" 
-                        variant="brand" 
-                        onclick={handleBulkUpdateFollowUp}
-                        icon-name="utility:record_update"
-                    ></lightning-button>
+            <template if:false={isRenewedCategory}>
+                <div class="action-row data-row">
+                    <div class="action-category">Follow-up</div>
+                    <div class="action-buttons">
+                        <lightning-button 
+                            label="Update Follow-up" 
+                            variant="brand" 
+                            onclick={handleBulkUpdateFollowUp}
+                            icon-name="utility:record_update"
+                        ></lightning-button>
+                    </div>
                 </div>
-            </div>
+            </template>
         </div>
     </div>
 

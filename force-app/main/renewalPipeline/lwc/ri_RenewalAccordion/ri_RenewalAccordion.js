@@ -26,6 +26,13 @@ export default class Ri_RenewalAccordion extends LightningElement {
     @track selectedFutureDueRows = [];
     openFutureDue = false;
     futureDuePageNumber = 1;
+
+    // Properties for Renewed Section
+    @api renewedData;
+    @api totalRenewedCount;
+    @track selectedRenewedRows = [];
+    openRenewed = false;
+    renewedPageNumber = 1;
     
 
     // Common Properties for All Sections
@@ -61,6 +68,13 @@ export default class Ri_RenewalAccordion extends LightningElement {
             pageNumberKey: 'futureDuePageNumber',
             dataKey: 'futureDue',
             totalCountKey: 'totalFutureDueCount'
+        },
+        renewed: {
+            openKey: 'openRenewed',
+            selectedRowsKey: 'selectedRenewedRows',
+            pageNumberKey: 'renewedPageNumber',
+            dataKey: 'renewedData',
+            totalCountKey: 'totalRenewedCount'
         }
     };
 
@@ -77,6 +91,10 @@ export default class Ri_RenewalAccordion extends LightningElement {
 
     get selectedFutureDueRowsLength() {
         return this.selectedFutureDueRows.length;
+    }
+
+    get selectedRenewedRowsLength() {
+        return this.selectedRenewedRows.length;
     }
 
     get isBulkActionModalOpen() {
