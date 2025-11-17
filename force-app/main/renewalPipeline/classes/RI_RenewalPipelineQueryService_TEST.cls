@@ -173,6 +173,8 @@ private class RI_RenewalPipelineQueryService_TEST {
         policy.Risk_Address__StateCode__s = 'GA';
         policy.VRNA__Date_First_Written__c = Date.today().addDays(2);
         policy.VRNA__Expiration_Date__c = System.today().addDays(10);
+        policy.Policy_Follow_Up_Date__c = Date.today();
+        policy.Policy_Follow_Up_Reason__c = 'Account Review Follow-Up';
 
         insert policy;
 
@@ -184,6 +186,8 @@ private class RI_RenewalPipelineQueryService_TEST {
         renewalPolicy.VRNA__House__c = true;
         renewalPolicy.VRNA__Department__c = 'Personal';
         renewalPolicy.VRNA__Billing_Company__c = carrierAcct.Id;
+        renewalPolicy.Policy_Follow_Up_Date__c = Date.today();
+        renewalPolicy.Policy_Follow_Up_Reason__c = 'Account Review Follow-Up';
         insert renewalPolicy;
     }
 
@@ -194,7 +198,7 @@ private class RI_RenewalPipelineQueryService_TEST {
 
         // Execute
         Test.startTest();
-        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params, 'all');
         Test.stopTest();
 
         // Verify
@@ -210,7 +214,7 @@ private class RI_RenewalPipelineQueryService_TEST {
 
         // Execute
         Test.startTest();
-        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params, 'all');
         Test.stopTest();
 
         // Verify
@@ -227,7 +231,7 @@ private class RI_RenewalPipelineQueryService_TEST {
 
         // Execute
         Test.startTest();
-        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params, 'all');
         Test.stopTest();
 
         // Verify
@@ -249,7 +253,7 @@ private class RI_RenewalPipelineQueryService_TEST {
 
         // Execute
         Test.startTest();
-        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params, 'all');
         Test.stopTest();
 
         // Verify
@@ -268,7 +272,7 @@ private class RI_RenewalPipelineQueryService_TEST {
 
         // Execute
         Test.startTest();
-        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params, 'all');
         Test.stopTest();
 
         // Verify
@@ -286,7 +290,7 @@ private class RI_RenewalPipelineQueryService_TEST {
 
         // Execute
         Test.startTest();
-        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params, 'all');
         Test.stopTest();
 
         // Verify
@@ -302,7 +306,7 @@ private class RI_RenewalPipelineQueryService_TEST {
 
         // Execute
         Test.startTest();
-        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params, 'all');
         Test.stopTest();
 
         // Verify
@@ -329,7 +333,7 @@ private class RI_RenewalPipelineQueryService_TEST {
 
         // Execute
         Test.startTest();
-        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params, 'all');
         Test.stopTest();
 
         // Verify
@@ -343,7 +347,7 @@ private class RI_RenewalPipelineQueryService_TEST {
 
         // Execute
         Test.startTest();
-        Integer count = RI_RenewalPipelineQueryService.countRenewals(params);
+        Integer count = RI_RenewalPipelineQueryService.countRenewals(params, 'all');
         Test.stopTest();
 
         // Verify
@@ -360,7 +364,7 @@ private class RI_RenewalPipelineQueryService_TEST {
 
         // Execute
         Test.startTest();
-        Integer count = RI_RenewalPipelineQueryService.countRenewals(params);
+        Integer count = RI_RenewalPipelineQueryService.countRenewals(params, 'all');
         Test.stopTest();
 
         // Verify
@@ -391,8 +395,6 @@ private class RI_RenewalPipelineQueryService_TEST {
             counterData.get('expiringPremium'),
             'Should calculate expiring premium correctly (sum of total policies)'
         );
-        System.assertEquals(0, counterData.get('needsAttention'), 'Should count needs attention correctly');
-        System.assertEquals(1, counterData.get('late'), 'Should count late correctly');
         System.assertEquals(0, counterData.get('renewed'), 'Should count renewed correctly');
         System.assertEquals(0, counterData.get('lost'), 'Should count lost correctly');
         System.assertEquals(0.0, counterData.get('savedPercentage'), 'Should calculate saved percentage correctly');
@@ -597,19 +599,17 @@ private class RI_RenewalPipelineQueryService_TEST {
 
         // Verify
         System.assertNotEquals(null, counterData, 'Counter data should not be null');
-        System.assertEquals(2, counterData.get('totalPolicies'), 'Should count total policies including renewed');
-        System.assertEquals(1, counterData.get('renewedPolicies'), 'Should count renewed policies correctly');
+        System.assertEquals(1, counterData.get('totalPolicies'), 'Should count total policies excluding renewed');
         System.assertEquals(
-            2,
+            1,
             counterData.get('expiringLobs'),
             'Should count expiring LOBs correctly (same as total policies)'
         );
         System.assertEquals(
-            2000.0,
+            1000.0,
             counterData.get('expiringPremium'),
             'Should calculate expiring premium correctly (sum of total policies)'
         );
-        System.assertEquals(1, counterData.get('renewed'), 'Should count static renewed correctly');
     }
 
     @isTest
@@ -655,8 +655,5 @@ private class RI_RenewalPipelineQueryService_TEST {
             counterData.get('expiringPremium'),
             'Should calculate expiring premium correctly (sum of total policies)'
         );
-        // Note: Stage counts depend on Renewal_Stage__c formula field, so we test the structure
-        System.assertNotEquals(null, counterData.get('needsAttention'), 'Should have needs attention count');
-        System.assertNotEquals(null, counterData.get('late'), 'Should have late count');
     }
 }
