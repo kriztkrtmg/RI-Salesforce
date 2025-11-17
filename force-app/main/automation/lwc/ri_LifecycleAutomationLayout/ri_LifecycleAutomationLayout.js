@@ -7,6 +7,7 @@ import userId from '@salesforce/user/Id';
 import getAutomationsForUser from '@salesforce/apex/RI_CommAutoUserActivationController.getAutomationsForUser';
 import toggleUserAutomation from '@salesforce/apex/RI_CommAutoUserActivationController.toggleUserAutomation';
 import getAutomationSubscribers from '@salesforce/apex/RI_CommAutoUserActivationController.getAutomationSubscribers';
+import getSubscriptionCounts from '@salesforce/apex/RI_CommAutoUserActivationController.getSubscriptionCounts';
 import startAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.startAutomation';
 import stopAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.stopAutomation';
 import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.deleteAutomation';
@@ -33,6 +34,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track isStoppingAll = false;
     @track searchQuery = '';
     currentUserId = userId;
+    @track isLoadingCounts = false;
     
     // Modal state
     @track showAddAutomationModal = false;
@@ -276,6 +278,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     async connectedCallback() {
         await this.loadAllAutomations();
+        // After initial load, populate counts for the default lifecycle category
+        await this.loadCountsForCurrentLifecycle();
     }
 
     async loadAllAutomations() {
@@ -309,7 +313,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const disableRecordList = !this.canViewRecordList(automation);
                 const disableToggle = this.shouldDisableToggle(automation);
                 const toggleTooltip = this.getToggleTooltip(automation, disableToggle, isOwner);
-                const subscriptionCount = wrapper.subscriptionCount != null ? wrapper.subscriptionCount : 0;
+                // subscriptionCount will be loaded lazily when the subscriber pill is opened
                 const showSubscriptionPill = wrapper.showSubscriptionPill === true;
 
                 return {
@@ -333,15 +337,13 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     disableRecordList,
                     disableToggle,
                     toggleTooltip,
-                    subscriptionCount,
+                    // subscriptionCount and recordCount are loaded lazily on demand
+                    subscriptionCount: null,
                     showSubscriptionPill,
                     recordCount: '-',
                     recordCountLoaded: false
                 };
             });
-
-            // Load record counts for active automations
-            await this.loadRecordCounts();
         } catch (error) {
             this.showToast('Error', error.body?.message || 'Failed to load automations', 'error');
             this.allAutomations = [];
@@ -350,21 +352,81 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         }
     }
 
-    async loadRecordCounts() {
+    /**
+     * @description Loads record counts (and, for admins, subscriber counts) for automations in the
+     *              currently selected lifecycle and target object. This is invoked when a lifecycle
+     *              tab is clicked so that we only query counts for visible automations.
+     */
+    async loadCountsForCurrentLifecycle() {
+        this.isLoadingCounts = true;
         try {
-            const activeAutomationIds = this.allAutomations
-                .filter(a => a.Is_Active__c === true)
-                .map(a => a.Id);
+            // Scope to automations in the selected lifecycle (and target object, if any)
+            let scopedAutomations = this.allAutomations.filter(
+                a => a.Lifecycle_Stage__c === this.selectedCategory
+            );
 
-            if (activeAutomationIds.length === 0) return;
+            if (this.selectedTargetObject) {
+                scopedAutomations = scopedAutomations.filter(
+                    a => a.targetObjectLabel === this.selectedTargetObject
+                );
+            }
 
-            const recordCounts = await getAutomationRecordCountsForSection({ automationIds: activeAutomationIds });
-            
-            recordCounts.forEach(countWrapper => {
-                this.updateAutomationRecordCount(countWrapper.automationId, countWrapper.recordCount, true);
+            // Only load counts for active automations
+            const activeScopedAutomations = scopedAutomations.filter(a => a.Is_Active__c === true);
+            const automationIds = activeScopedAutomations.map(a => a.Id);
+
+            if (automationIds.length === 0) {
+                return;
+            }
+
+            // Reset recordCountLoaded for these automations so pills show the loading state
+            activeScopedAutomations.forEach(a => {
+                a.recordCountLoaded = false;
             });
+
+            // Record counts (per automation) for this lifecycle section
+            const recordCounts = await getAutomationRecordCountsForSection({ automationIds });
+            if (Array.isArray(recordCounts)) {
+                recordCounts.forEach(countWrapper => {
+                    this.updateAutomationRecordCount(
+                        countWrapper.automationId,
+                        countWrapper.recordCount,
+                        true
+                    );
+                });
+            }
+
+            // Subscriber counts only needed for admins (for the subscription pill)
+            if (this.isAdmin) {
+                const subscriptionCounts = await getSubscriptionCounts({ automationIds });
+                if (subscriptionCounts) {
+                    activeScopedAutomations.forEach(a => {
+                        const count = subscriptionCounts[a.Id] != null ? subscriptionCounts[a.Id] : 0;
+                        a.subscriptionCount = count;
+                    });
+                }
+            }
         } catch (error) {
-            console.error('Error loading record counts:', error);
+            console.error('Error loading counts for lifecycle section:', error);
+        } finally {
+            // Ensure no pill stays in a perpetual loading state; if for some reason a count
+            // was not populated, mark it as loaded with a fallback of '-'.
+            let scopedAutomations = this.allAutomations.filter(
+                a => a.Lifecycle_Stage__c === this.selectedCategory
+            );
+            if (this.selectedTargetObject) {
+                scopedAutomations = scopedAutomations.filter(
+                    a => a.targetObjectLabel === this.selectedTargetObject
+                );
+            }
+            scopedAutomations.forEach(a => {
+                if (!a.recordCountLoaded) {
+                    a.recordCount = a.recordCount ?? '-';
+                    a.recordCountLoaded = true;
+                }
+            });
+
+            this.isLoadingCounts = false;
         }
     }
 
@@ -715,12 +777,16 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         const lifecycle = event.currentTarget.dataset.lifecycle;
         this.selectedCategory = lifecycle;
         this.selectedTargetObject = null; // Reset target object filter when changing lifecycle
+        // Load counts only for automations in the newly selected lifecycle
+        this.loadCountsForCurrentLifecycle();
     }
 
     handleTargetObjectClick(event) {
         event.stopPropagation(); // Prevent lifecycle click from firing
         const targetObject = event.currentTarget.dataset.targetobject;
         this.selectedTargetObject = this.selectedTargetObject === targetObject ? null : targetObject;
+        // When sub-category (target object) changes, reload counts for automations in this slice
+        this.loadCountsForCurrentLifecycle();
     }
 
     handleFilterSelect(event) {
@@ -752,7 +818,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         } else {
             await this.loadAllAutomations();
         }
-        
+        // After creating or updating an automation, reload counts for the
+        // currently selected lifecycle/target slice so pills stop spinning.
+        await this.loadCountsForCurrentLifecycle();
+
         this.isEditing = false;
     }
 
@@ -784,6 +853,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         this.recordsModalAutomationName = event.currentTarget.dataset.name || '';
         this.targetObject = event.currentTarget.dataset.targetObject || '';
         this.showRecordsModal = true;
+        // Lazily load the record count for this specific automation
+        this.loadSingleAutomationRecordCount(automationId);
     }
 
     async handleOpenSubscribersModal(event) {
@@ -802,7 +873,13 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
         try {
             const subscribers = await getAutomationSubscribers({ automationId });
-            this.subscriberList = Array.isArray(subscribers) ? subscribers : [];
+            const list = Array.isArray(subscribers) ? subscribers : [];
+            this.subscriberList = list;
+            // Lazily update the subscription count on the card for this automation
+            const automation = this.allAutomations.find(a => a.Id === automationId);
+            if (automation) {
+                automation.subscriptionCount = list.length;
+            }
         } catch (error) {
             console.error('Error loading automation subscribers:', error);
             this.showToast('Error', error.body?.message || 'Failed to load subscribers', 'error');
@@ -1080,7 +1157,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     'success'
                 );
 
+                // Reload automations and refresh counts for the current lifecycle slice
                 await this.loadAllAutomations();
+                await this.loadCountsForCurrentLifecycle();
                 return;
             } else {
                 const activationId = await toggleUserAutomation({ 
@@ -1099,8 +1178,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 automation.Is_Active__c = newState;
             }
 
-            // Load record count if activated
+            // Load record count if activated; for non-owner/non-admin path only
             if (newState) {
+                // show loading state in the pill until count comes back
+                this.updateAutomationRecordCount(automationId, '-', false);
                 await this.loadSingleAutomationRecordCount(automationId);
             } else {
                 this.updateAutomationRecordCount(automationId, 0, true);

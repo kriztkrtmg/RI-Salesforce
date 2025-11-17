@@ -24,30 +24,12 @@ public with sharing class RI_CommAutomationUserActivationHelper {
 
             Boolean isAdmin = RI_CommAutomationUserPermissions.isSystemAdministrator();
 
-            // Pre-compute subscription counts for admin-owned custom automations (admin viewers only)
-            Map<Id, Integer> subscriptionCounts = new Map<Id, Integer>();
-            if (isAdmin) {
-                Set<Id> adminOwnedCustomAutomationIds = new Set<Id>();
-                for (Communication_Automation__c automation : globallyActiveAutomations) {
-                    if (
-                        automation != null &&
-                        automation.Type__c == 'Custom' &&
-                        automation.Owner != null &&
-                        automation.Owner.Profile != null &&
-                        automation.Owner.Profile.Name == 'System Administrator'
-                    ) {
-                        adminOwnedCustomAutomationIds.add(automation.Id);
-                    }
-                }
+            // Build response with user activation status.
+            // Subscription counts are loaded lazily per automation when the subscriber pill is opened,
+            // so we pass null here to avoid a bulk count query on every dashboard load.
+            Map<Id, Integer> subscriptionCounts;
+            subscriptionCounts = null;
 
-                if (!adminOwnedCustomAutomationIds.isEmpty()) {
-                    subscriptionCounts = RI_CommAutomationUserFilterHelper.countActiveUserSubscriptions(
-                        adminOwnedCustomAutomationIds
-                    );
-                }
-            }
-
-            // Build response with user activation status
             return buildAutomationStatusList(
                 globallyActiveAutomations,
                 userActivationsMap,

@@ -363,7 +363,7 @@ public with sharing class RI_CommAutomationUserPermissions {
                 }
             }
 
-            // Get active agency members
+            // Get active agency members and de-duplicate producers across agencies
             List<Agency_Member__c> members = [
                 SELECT User__c, User__r.Name, User__r.Email
                 FROM Agency_Member__c
@@ -371,14 +371,18 @@ public with sharing class RI_CommAutomationUserPermissions {
                 ORDER BY User__r.Name ASC
             ];
 
+            Set<Id> addedUserIds = new Set<Id>();
             for (Agency_Member__c member : members) {
-                producerOptions.add(
-                    new Map<String, String>{
-                        'id' => member.User__c,
-                        'name' => member.User__r.Name,
-                        'email' => member.User__r.Email
-                    }
-                );
+                if (member.User__c != null && !addedUserIds.contains(member.User__c)) {
+                    addedUserIds.add(member.User__c);
+                    producerOptions.add(
+                        new Map<String, String>{
+                            'id' => member.User__c,
+                            'name' => member.User__r.Name,
+                            'email' => member.User__r.Email
+                        }
+                    );
+                }
             }
         } catch (Exception e) {
             Logger.error('Error getting agency producers: ' + e.getMessage(), e);

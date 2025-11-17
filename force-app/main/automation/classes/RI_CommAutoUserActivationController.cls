@@ -55,6 +55,19 @@ public with sharing class RI_CommAutoUserActivationController {
     }
 
     /**
+     * @description Gets active subscriber counts for the specified automations (used for lifecycle dashboard pills).
+     * @param automationIds List of automation Ids whose subscriber counts are required.
+     * @return Map keyed by automation Id with active subscriber totals.
+     */
+    @AuraEnabled(cacheable=true)
+    public static Map<Id, Integer> getSubscriptionCounts(List<Id> automationIds) {
+        if (automationIds == null || automationIds.isEmpty()) {
+            return new Map<Id, Integer>();
+        }
+        return RI_CommAutomationUserFilterHelper.countActiveUserSubscriptions(new Set<Id>(automationIds));
+    }
+
+    /**
      * @description Wrapper class for automation with user activation status
      */
     public class AutomationWithUserStatus {

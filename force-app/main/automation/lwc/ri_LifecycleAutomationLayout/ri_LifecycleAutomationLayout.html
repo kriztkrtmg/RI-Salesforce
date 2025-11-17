@@ -201,6 +201,13 @@
 
                 <!-- Workflow Content -->
                 <div class="workflow-content">
+                    <template if:true={isLoadingCounts}>
+                        <lightning-spinner
+                            size="small"
+                            alternative-text="Loading automation counts"
+                            variant="brand"
+                        ></lightning-spinner>
+                    </template>
                     <!-- Dynamic Automation Cards -->
                     <template for:each={currentAutomations} for:item="automation">
                         <div key={automation.Id} class="automation-card">
@@ -358,12 +365,21 @@
                                                 data-target-object={automation.Target_Object__c}
                                                 title="You do not have permission to view records for Standard automations"
                                             >
-                                                <lightning-icon
-                                                    icon-name="utility:database"
-                                                    size="xx-small"
-                                                    class="pill-icon"
-                                                ></lightning-icon>
-                                                <span class="pill-text">{automation.recordCount}</span>
+                                                <template if:true={automation.recordCountLoaded}>
+                                                    <lightning-icon
+                                                        icon-name="utility:database"
+                                                        size="xx-small"
+                                                        class="pill-icon"
+                                                    ></lightning-icon>
+                                                    <span class="pill-text">{automation.recordCount}</span>
+                                                </template>
+                                                <template if:false={automation.recordCountLoaded}>
+                                                    <lightning-icon
+                                                        icon-name="utility:refresh"
+                                                        size="xx-small"
+                                                        class="pill-icon pill-loading-icon"
+                                                    ></lightning-icon>
+                                                </template>
                                             </div>
                                         </template>
                                         <template if:false={automation.disableRecordList}>
@@ -374,12 +390,21 @@
                                                 data-target-object={automation.Target_Object__c}
                                                 onclick={handleOpenRecordsModal}
                                             >
-                                                <lightning-icon
-                                                    icon-name="utility:database"
-                                                    size="xx-small"
-                                                    class="pill-icon"
-                                                ></lightning-icon>
-                                                <span class="pill-text">{automation.recordCount}</span>
+                                                <template if:true={automation.recordCountLoaded}>
+                                                    <lightning-icon
+                                                        icon-name="utility:database"
+                                                        size="xx-small"
+                                                        class="pill-icon"
+                                                    ></lightning-icon>
+                                                    <span class="pill-text">{automation.recordCount}</span>
+                                                </template>
+                                                <template if:false={automation.recordCountLoaded}>
+                                                    <lightning-icon
+                                                        icon-name="utility:refresh"
+                                                        size="xx-small"
+                                                        class="pill-icon pill-loading-icon"
+                                                    ></lightning-icon>
+                                                </template>
                                             </div>
                                         </template>
                                     </template>
