@@ -2547,6 +2547,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.How_To_Access__c</fieldItem>
+                <identifier>RecordHow_To_Access_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Billing_Company_Fee_Commissionable__c</fieldItem>
                 <identifier>RecordVRNA_Billing_Company_Fee_Commissionable_cField</identifier>
                 <visibilityRule>
@@ -5455,6 +5465,16 @@
                         <rightValue>Pending</rightValue>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.How_To_Access__c</fieldItem>
+                <identifier>RecordHow_To_Access_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
