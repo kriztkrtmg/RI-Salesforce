@@ -43,7 +43,6 @@
         </inputParameters>
         <nameSegment>submit</nameSegment>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Notify_Compliance_About_Audit_Approval_Requirement</name>
@@ -84,7 +83,6 @@
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
@@ -390,7 +388,7 @@
         <connector>
             <targetReference>Get_Policy</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND 2 AND (3 OR 4)</filterLogic>
         <filters>
             <field>Status</field>
             <operator>EqualTo</operator>
@@ -410,6 +408,13 @@
             <operator>Contains</operator>
             <value>
                 <stringValue>Audit Requirement Task</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Audit Requirement</stringValue>
             </value>
         </filters>
         <object>Task</object>

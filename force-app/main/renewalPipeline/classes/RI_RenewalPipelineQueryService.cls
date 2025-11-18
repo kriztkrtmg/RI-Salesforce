@@ -32,8 +32,7 @@ public with sharing class RI_RenewalPipelineQueryService {
         // Add new filters
         queryBuilder.addAllFilters(params);
 
-        queryBuilder.addUserAccessFilter()
-            .addOrderBy(
+        queryBuilder.addOrderBy(
                 RI_PipelineSortingUtils.buildOrderByClause(
                     params.sortBy,
                     params.sortDirection,
@@ -66,8 +65,6 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         // Add new filters
         queryBuilder.addAllFilters(params);
-
-        queryBuilder.addUserAccessFilter();
 
         String query = queryBuilder.build();
         return Database.countQuery(query);
@@ -143,7 +140,6 @@ public with sharing class RI_RenewalPipelineQueryService {
             totalQueryBuilder.addAllFilters(params);
         }
 
-        totalQueryBuilder.addUserAccessFilter();
         String totalQuery = totalQueryBuilder.build();
         return Database.countQuery(totalQuery);
     }
@@ -159,13 +155,12 @@ public with sharing class RI_RenewalPipelineQueryService {
         Boolean hasCustomExpirationDateFilter
     ) {
         QueryBuilder renewedQueryBuilder = new QueryBuilder();
-        renewedQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
+        renewedQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions().addQuickFilters(null); // Ensure superseded condition is added
 
         if (params != null) {
             renewedQueryBuilder.addAllFilters(params);
         }
 
-        renewedQueryBuilder.addUserAccessFilter();
         renewedQueryBuilder.addCustomCondition('VRNA__Status__c = \'Renewal\'');
         String renewedQuery = renewedQueryBuilder.build();
         return Database.countQuery(renewedQuery);
@@ -203,7 +198,6 @@ public with sharing class RI_RenewalPipelineQueryService {
             expiringPremiumQueryBuilder.addAllFilters(params);
         }
 
-        expiringPremiumQueryBuilder.addUserAccessFilter();
         String expiringPremiumQuery = expiringPremiumQueryBuilder.build();
         AggregateResult premiumResult = Database.query(expiringPremiumQuery);
         Decimal expiringPremium = (Decimal) premiumResult.get('totalPremium') ?? 0;
@@ -238,7 +232,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             needsAttentionQueryBuilder.addAllFilters(params);
         }
 
-        needsAttentionQueryBuilder.addUserAccessFilter().addCustomCondition('Renewal_Stage__c = \'Needs Attention\'');
+        needsAttentionQueryBuilder.addCustomCondition('Renewal_Stage__c = \'Needs Attention\'');
 
         String needsAttentionQuery = needsAttentionQueryBuilder.build();
         Integer needsAttention = Database.countQuery(needsAttentionQuery);
@@ -255,7 +249,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             lateQueryBuilder.addAllFilters(params);
         }
 
-        lateQueryBuilder.addUserAccessFilter().addCustomCondition('Renewal_Stage__c = \'Late\'');
+        lateQueryBuilder.addCustomCondition('Renewal_Stage__c = \'Late\'');
 
         String lateQuery = lateQueryBuilder.build();
         Integer late = Database.countQuery(lateQuery);
@@ -280,26 +274,24 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         // Get static Renewed count
         QueryBuilder staticRenewedQueryBuilder = new QueryBuilder();
-        staticRenewedQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
+        staticRenewedQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions().addQuickFilters(null); // Ensure superseded condition is added
 
         if (params != null) {
             staticRenewedQueryBuilder.addAllFilters(params);
         }
 
-        staticRenewedQueryBuilder.addUserAccessFilter();
         staticRenewedQueryBuilder.addCustomCondition('VRNA__Status__c = \'Renewal\'');
         String staticRenewedQuery = staticRenewedQueryBuilder.build();
         Integer staticRenewed = Database.countQuery(staticRenewedQuery);
 
         // Get static Lost count
         QueryBuilder staticLostQueryBuilder = new QueryBuilder();
-        staticLostQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
+        staticLostQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions().addQuickFilters(null); // Ensure superseded condition is added
 
         if (params != null) {
             staticLostQueryBuilder.addAllFilters(params);
         }
 
-        staticLostQueryBuilder.addUserAccessFilter();
         staticLostQueryBuilder.addCustomCondition(
             '(VRNA__Status__c = \'Not Written (Not Sold)\' OR VRNA__Status__c = \'Flat Cancelled\')'
         );
@@ -378,7 +370,6 @@ public with sharing class RI_RenewalPipelineQueryService {
         public QueryBuilder addBaseConditions() {
             conditions.add('CCV_Policy__c = false');
             //conditions.add('VRNA__Prior_Expired_Policy__c != null');
-            conditions.add('VRNA__Superseded_By__c = null');
             return this;
         }
 
@@ -395,53 +386,48 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         /**
          * @description Adds quick filter conditions to the SOQL query
+         * Always ensures the superseded condition is added (default or based on stage filters)
          * @param quickFilters Map of filter categories to selected values
          * @return QueryBuilder for chaining
          */
         public QueryBuilder addQuickFilters(Map<String, List<String>> quickFilters) {
-            if (quickFilters == null || quickFilters.isEmpty()) {
-                return this;
+            // Always ensure superseded condition is added
+            List<String> stageFilters = quickFilters != null ? quickFilters.get('Stage') : null;
+            addSupersededCondition(stageFilters);
+
+            // Add other filter conditions if quickFilters are provided
+            if (quickFilters != null && !quickFilters.isEmpty()) {
+                RI_RenewalPipelineQueryFilters.addStageFilters(stageFilters, conditions);
+                RI_RenewalPipelineQueryFilters.addTagFilters(quickFilters.get('Tag'), conditions);
+                RI_RenewalPipelineQueryFilters.addTierFilters(quickFilters.get('Tier'), conditions);
+                RI_RenewalPipelineQueryFilters.addRiskFlagFilters(quickFilters.get('Risk Flag'), conditions);
+                RI_RenewalPipelineQueryFilters.addExpirationDateFilters(
+                    quickFilters.get('Expiration Date'),
+                    conditions
+                );
+                RI_RenewalPipelineQueryFilters.addPaymodeFilters(quickFilters.get('Paymode'), conditions);
             }
-            RI_RenewalPipelineQueryFilters.addStageFilters(quickFilters.get('Stage'), conditions);
-            RI_RenewalPipelineQueryFilters.addTagFilters(quickFilters.get('Tag'), conditions);
-            RI_RenewalPipelineQueryFilters.addTierFilters(quickFilters.get('Tier'), conditions);
-            RI_RenewalPipelineQueryFilters.addRiskFlagFilters(quickFilters.get('Risk Flag'), conditions);
-            RI_RenewalPipelineQueryFilters.addExpirationDateFilters(quickFilters.get('Expiration Date'), conditions);
-            RI_RenewalPipelineQueryFilters.addPaymodeFilters(quickFilters.get('Paymode'), conditions);
             return this;
         }
 
         /**
-         * @description Adds user access filter conditions to the SOQL query
+         * @description Adds the superseded condition based on selected stage filters
+         * For Non-Renewed stage, we need to show both superseded and non-superseded policies
+         * For other stages, we only show non-superseded policies
+         * If no stage filters are provided, defaults to showing only non-superseded policies
+         * @param stageFilters List of selected stage filter values (can be null)
          * @return QueryBuilder for chaining
          */
-        public QueryBuilder addUserAccessFilter() {
-            if (!hasAllDataAccess()) {
-                conditions.add(
-                    '(OwnerId = \'' +
-                        USER_ID +
-                        '\' OR VRNA__Account_Manager__c = \'' +
-                        USER_ID +
-                        '\' OR Customer_Service_Representative__c = \'' +
-                        USER_ID +
-                        '\' OR VRNA__Primary_Producer__c = \'' +
-                        USER_ID +
-                        '\')'
-                );
+        private QueryBuilder addSupersededCondition(List<String> stageFilters) {
+            Boolean hasNonRenewed = stageFilters != null && stageFilters.contains('Non-Renewed');
+            if (hasNonRenewed) {
+                // For Non-Renewed (alone or with other stages), show both superseded and non-superseded
+                conditions.add('(VRNA__Superseded_By__c = null OR VRNA__Status__c = \'Non-Renewed\')');
+            } else {
+                // For other stages or no stage filters, only show non-superseded policies
+                conditions.add('VRNA__Superseded_By__c = null');
             }
             return this;
-        }
-
-        /**
-         * @description Checks if the current user has all data access via custom permission or admin profiles
-         * @return Boolean true if user has unrestricted access, false otherwise
-         */
-        private Boolean hasAllDataAccess() {
-            // Check for custom permission first (this is safe for all users)
-            if (FeatureManagement.checkPermission('RNG_Pipeline_All_Data_Access')) {
-                return true;
-            }
-            return false;
         }
 
         /**

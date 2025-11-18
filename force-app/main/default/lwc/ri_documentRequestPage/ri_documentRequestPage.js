@@ -1,9 +1,9 @@
 /**
- * @description       : 
+ * @description       : Document Request Page component
  * @author            : Sumee
- * @group             : 
- * @last modified on  : 08-27-2025
- * @last modified by  : Sumee
+ * @group             : Document Management
+ * @last modified on  : 11-10-2025
+ * @last modified by  : Arijeet
 **/
 import { LightningElement, api, track, wire } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
@@ -36,7 +36,7 @@ export default class DocumentRequestForm extends LightningElement {
 			this.policyType = data.fields.VRNA__Policy_Type__c.value;
 		} else if (error) {
 			// If we can't access policy fields, this might be an underwriting submission
-			if (error.body && error.body.message && 
+			if (error.body && error.body.message &&
 				error.body.message.includes('VRNA__Policy__c')) {
 				// Try to get policy data from underwriting submission
 				this.getPolicyDataForUnderwritingSubmission();
@@ -51,8 +51,6 @@ export default class DocumentRequestForm extends LightningElement {
 			.then(result => {
 					if (result) {
 						this.getPolicyData(result);
-					} else {
-						this.showToast("Error", "No policy found for this underwriting submission", "error");
 					}
 				})
 				.catch(error => {

@@ -57,20 +57,34 @@
                                     message-when-value-missing={emailTemplateError}
                                 ></lightning-combobox>
                                 
-                                <div class="template-action-buttons">
+                                <div class="template-action-buttons slds-grid slds-grid_vertical-align-center">
                                     <lightning-button
                                         label="Create New Template"
                                         icon-name="utility:add"
                                         variant="brand"
                                         onclick={handleCreateTemplate}
+                                        disabled={isCreateEmailTemplateDisabled}
                                         class="create-template-button"
                                     ></lightning-button>
+                                    <template if:true={isCreateEmailTemplateDisabled}>
+                                        <div class="slds-text-body_small slds-text-color_weak slds-m-left_small">
+                                            Select Lifecycle Stage before creating email template
+                                        </div>
+                                    </template>
                                 </div>
                                 
                                 <template if:true={emailTemplateError}>
                                     <div class="slds-m-top_x-small">
                                         <div class="slds-text-body_small slds-text-color_error">
                                             {emailTemplateError}
+                                        </div>
+                                    </div>
+                                </template>
+                                
+                                <template if:true={emailTemplateWarning}>
+                                    <div class="slds-m-top_x-small">
+                                        <div class="slds-text-body_small slds-text-color_warning">
+                                            {emailTemplateWarning}
                                         </div>
                                     </div>
                                 </template>
@@ -124,11 +138,7 @@
                                             <strong>Subject:</strong>
                                             <span>{emailPreviewData.subject}</span>
                                         </div>
-                                        <div class="preview-body">
-                                            <lightning-formatted-rich-text
-                                                value={emailPreviewData.body}
-                                            ></lightning-formatted-rich-text>
-                                        </div>
+                                        <div class="preview-body" lwc:dom="manual"></div>
                                     </div>
                                 </template>
                                 <template if:false={emailPreviewData}>
@@ -161,20 +171,34 @@
                                     message-when-value-missing={smsTemplateError}
                                 ></lightning-combobox>
                                 
-                                <div class="template-action-buttons">
+                                <div class="template-action-buttons slds-grid slds-grid_vertical-align-center">
                                     <lightning-button
                                         label="Create New Template"
                                         icon-name="utility:add"
                                         variant="brand"
                                         onclick={handleCreateSmsTemplate}
+                                        disabled={isCreateSmsTemplateDisabled}
                                         class="create-template-button"
                                     ></lightning-button>
+                                    <template if:true={isCreateSmsTemplateDisabled}>
+                                        <div class="slds-text-body_small slds-text-color_weak slds-m-left_small">
+                                            Select Lifecycle Stage before creating SMS template
+                                        </div>
+                                    </template>
                                 </div>
                                 
                                 <template if:true={smsTemplateError}>
                                     <div class="slds-m-top_x-small">
                                         <div class="slds-text-body_small slds-text-color_error">
                                             {smsTemplateError}
+                                        </div>
+                                    </div>
+                                </template>
+                                
+                                <template if:true={smsTemplateWarning}>
+                                    <div class="slds-m-top_x-small">
+                                        <div class="slds-text-body_small slds-text-color_warning">
+                                            {smsTemplateWarning}
                                         </div>
                                     </div>
                                 </template>
@@ -185,7 +209,16 @@
                                 value={smsRecipientType}
                                 options={smsRecipientTypeOptions}
                                 onchange={handleSMSRecipientTypeChange}
+                                required={enableSMS}
+                                message-when-value-missing={smsRecipientTypeError}
                             ></lightning-combobox>
+                            <template if:true={smsRecipientTypeError}>
+                                <div class="slds-m-top_x-small">
+                                    <div class="slds-text-body_small slds-text-color_error">
+                                        {smsRecipientTypeError}
+                                    </div>
+                                </div>
+                            </template>
                         </div>
                         
                         <!-- Right Column: Preview -->

@@ -11,41 +11,30 @@ private class RI_CommAutoEmailTemplateHelper_TEST {
         String lifecycleStage = 'Prospective';
         List<EmailTemplate> templates = new List<EmailTemplate>();
 
-        templates.add(
-            new EmailTemplate(
-                Name = 'Zebra Template',
-                DeveloperName = 'Zebra_Template',
-                Subject = 'Zebra Subject',
-                Body = 'Zebra Body',
-                TemplateType = 'text',
-                IsActive = true,
-                FolderId = RI_EmailTemplateFolderUtility.getFolderByLifecycleStage(lifecycleStage)
-            )
-        );
+        Id folderId = RI_EmailTemplateFolderUtility.getFolderByLifecycleStage(lifecycleStage);
 
-        templates.add(
-            new EmailTemplate(
-                Name = 'Alpha Template',
-                DeveloperName = 'Alpha_Template',
-                Subject = 'Alpha Subject',
-                Body = 'Alpha Body',
-                TemplateType = 'text',
-                IsActive = true,
-                FolderId = RI_EmailTemplateFolderUtility.getFolderByLifecycleStage(lifecycleStage)
-            )
+        EmailTemplate zebraTemplate = RI_TestUtility.createEmailTemplate(
+            'Zebra Template',
+            'Zebra Subject',
+            'Zebra Body'
         );
+        zebraTemplate.FolderId = folderId;
+        zebraTemplate.TemplateType = 'text';
+        templates.add(zebraTemplate);
 
-        templates.add(
-            new EmailTemplate(
-                Name = 'Beta Template',
-                DeveloperName = 'Beta_Template',
-                Subject = 'Beta Subject',
-                Body = 'Beta Body',
-                TemplateType = 'text',
-                IsActive = true,
-                FolderId = RI_EmailTemplateFolderUtility.getFolderByLifecycleStage(lifecycleStage)
-            )
+        EmailTemplate alphaTemplate = RI_TestUtility.createEmailTemplate(
+            'Alpha Template',
+            'Alpha Subject',
+            'Alpha Body'
         );
+        alphaTemplate.FolderId = folderId;
+        alphaTemplate.TemplateType = 'text';
+        templates.add(alphaTemplate);
+
+        EmailTemplate betaTemplate = RI_TestUtility.createEmailTemplate('Beta Template', 'Beta Subject', 'Beta Body');
+        betaTemplate.FolderId = folderId;
+        betaTemplate.TemplateType = 'text';
+        templates.add(betaTemplate);
 
         insert templates;
 

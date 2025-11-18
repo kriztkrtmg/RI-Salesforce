@@ -26,6 +26,13 @@
                     <div class="slds-page-header__controls">
                         <lightning-button
                             variant="neutral"
+                            label="Import HTML"
+                            icon-name="utility:paste"
+                            onclick={handleOpenHtmlImport}
+                            class="slds-m-right_x-small"
+                        ></lightning-button>
+                        <lightning-button
+                            variant="neutral"
                             label="AI Compose"
                             icon-name="utility:magicwand"
                             onclick={handleOpenAIComposer}
@@ -101,6 +108,16 @@
                                         value={templateDescription}
                                         onchange={handleTemplateDescriptionChange}
                                     ></textarea>
+                                </div>
+                            </div>
+                            <div class="slds-form-element slds-m-top_small">
+                                <div class="slds-form-element__control">
+                                    <lightning-input
+                                        type="checkbox"
+                                        label="Use Renegade Header/Footer"
+                                        checked={useRenegadeHeaderFooter}
+                                        onchange={handleUseRenegadeHeaderFooterChange}
+                                    ></lightning-input>
                                 </div>
                             </div>
                         </div>
@@ -373,6 +390,45 @@
             onclose={handleCloseAIComposer}
             ongenerate={handleAIGenerate}
         ></c-ri_ai-email-composer>
+
+        <!-- HTML Import Modal -->
+        <template if:true={showHtmlImportModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={handleCloseHtmlImport}>
+                            <lightning-icon icon-name="utility:close" size="small" alternative-text="close"></lightning-icon>
+                            <span class="slds-assistive-text">Close</span>
+                        </button>
+                        <h2 class="slds-modal__title slds-hyphenate">Import HTML Template</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="html-import-textarea">
+                                Paste your HTML code below
+                            </label>
+                            <div class="slds-form-element__control">
+                                <lightning-textarea
+                                    id="html-import-textarea"
+                                    value={htmlImportValue}
+                                    onchange={handleHtmlImportChange}
+                                    placeholder="<html>&#10;  <body>&#10;    <h1>Your HTML here...</h1>&#10;  </body>&#10;</html>"
+                                    rows="50"
+                                ></lightning-textarea>
+                            </div>
+                            <div class="slds-form-element__help">
+                                Paste raw HTML code and it will be imported into the rich text editor
+                            </div>
+                        </div>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button variant="neutral" label="Cancel" onclick={handleCloseHtmlImport}></lightning-button>
+                        <lightning-button variant="brand" label="Import" onclick={handleImportHtml} class="slds-m-left_small"></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open backdrop-blur"></div>
+        </template>
     </div>
 </template>
 

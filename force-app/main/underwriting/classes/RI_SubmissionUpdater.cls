@@ -86,6 +86,7 @@ public with sharing class RI_SubmissionUpdater {
         responseNote.Policy__c = submission.Policy__c;
         responseNote.OwnerId = submission.OwnerId;
         responseNote.Priority__c = 'High';
+        responseNote.Share_with_Agent__c = true; // Agent responses should be visible to agents
         insert responseNote;
     }
 }

@@ -118,19 +118,9 @@ public with sharing class RI_CommAutomationAnalyzer {
      * @return Boolean indicating if org-wide emails are needed
      */
     public static Boolean analyzeNeedsOrgWideEmails(Communication_Automation__c automation) {
-        if (automation.Email_Automations__r == null) {
-            return false;
-        }
-
-        for (Email_Automation__c emailAuto : automation.Email_Automations__r) {
-            switch on emailAuto.Sender_Type__c {
-                when 'DoNotReply' {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        // Org-wide emails are needed for ALL email automations
+        // All sender types (DoNotReply, PrimaryProducer, AccountManager, Owner) use org-wide emails
+        return automation.Email_Automations__r != null && !automation.Email_Automations__r.isEmpty();
     }
 
     /**

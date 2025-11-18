@@ -1,7 +1,7 @@
 /**
  * @description       : Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
- * @last modified on  : 09-21-2025
+ * @last modified on  : 11-12-2025
  **/
 public without sharing class RI_DocusealWebhookTriggerHandler {
     /**
@@ -142,9 +142,15 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
             when 'form.viewed' {
                 submission.Opened_At__c = entry.Event_At__c;
                 submission.Status__c = entry.Status__c;
+
+                // Update Document_Item__c tracking
+                RI_DocumentItemService.updateFromESignWebhook(submission.Submission_ID__c, 'Opened');
             }
             when 'form.started' {
                 submission.Status__c = entry.Status__c;
+
+                // Update Document_Item__c tracking
+                RI_DocumentItemService.updateFromESignWebhook(submission.Submission_ID__c, 'Started');
             }
             when 'form.completed' {
                 submission.Completed_Document_URL__c = entry.Combined_Document_URL__c;
@@ -153,18 +159,33 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 submission.Completed_Form_URL__c = entry.Completed_Form_URL__c;
 
                 // Update parent record fields when document is completed
-                String parentId = submission.Linked_Policy__c != null ? submission.Linked_Policy__c : submission.Linked_Account__c;
+                String parentId = submission.Linked_Policy__c != null
+                    ? submission.Linked_Policy__c
+                    : submission.Linked_Account__c;
                 String parentObjectType = submission.Linked_Policy__c != null ? 'VRNA__Policy__c' : 'Account';
-                RI_DocuSealService.updateParentRecordOnDocumentCompletion(entry.Document_Type__c, parentId, parentObjectType);
+                RI_DocuSealService.updateParentRecordOnDocumentCompletion(
+                    entry.Document_Type__c,
+                    parentId,
+                    parentObjectType
+                );
+
+                // Update Document_Item__c tracking
+                RI_DocumentItemService.updateFromESignWebhook(submission.Submission_ID__c, 'Completed');
             }
             when 'form.declined' {
                 submission.Status__c = entry.Status__c;
                 submission.Declined_At__c = entry.Event_At__c;
                 submission.Decline_Reason__c = entry.Comments__c;
+
+                // Update Document_Item__c tracking
+                RI_DocumentItemService.updateFromESignWebhook(submission.Submission_ID__c, 'Declined');
             }
             when 'submission.archived' {
                 submission.Status__c = entry.Status__c;
                 submission.Completed_At__c = entry.Event_At__c;
+
+                // Update Document_Item__c tracking
+                RI_DocumentItemService.updateFromESignWebhook(submission.Submission_ID__c, 'Cancelled');
             }
         }
         return submission;
@@ -174,13 +195,10 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
      * @description Updates a list of submissions.
      * @param submissions List of ESign Submissions to update.
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void updateSubmissions(List<ESign_Submission__c> submissions) {
         if (submissions.isEmpty()) {
             return;
-        }
-        if (!Schema.sObjectType.ESign_Submission__c.isUpdateable()) {
-            Logger.debug('Insufficient permissions to update ESign_Submission__c records');
-            Logger.saveLog();
         }
         try {
             update submissions;

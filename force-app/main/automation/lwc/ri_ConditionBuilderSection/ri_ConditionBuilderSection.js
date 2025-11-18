@@ -107,7 +107,8 @@ export default class RI_ConditionBuilderSection extends LightningElement {
         this.dispatchEvent(new CustomEvent('conditionvaluechange', {
             detail: { 
                 id: event.target.dataset.id,
-                value: event.detail.value || event.detail.checked 
+                value: event.detail.value,
+                checked: event.detail.checked
             }
         }));
     }

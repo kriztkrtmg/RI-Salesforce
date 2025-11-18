@@ -12,7 +12,6 @@ public with sharing class RI_PolicyFieldOptions extends RI_FieldOptionsBase {
         return new List<String>{
             'VRNA__Status__c',
             'VRNA__House__c',
-            'CCV_Policy__c',
             'VRNA__Effective_Date__c',
             'VRNA__Expiration_Date__c',
             'VRNA__Primary_Producer__c',

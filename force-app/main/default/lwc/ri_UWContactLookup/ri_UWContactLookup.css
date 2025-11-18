@@ -1,0 +1,8 @@
+.selected {
+    background-color: rgb(243, 242, 242);
+}
+
+.slds-listbox__option:hover {
+    background-color: rgb(243, 242, 242);
+}
+

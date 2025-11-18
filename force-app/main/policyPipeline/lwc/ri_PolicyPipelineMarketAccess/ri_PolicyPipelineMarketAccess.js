@@ -26,7 +26,8 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     }
 
     get shouldShowUnderwriterSubmission() {
-        return this.actionRow.VRNA__Department__c === 'Trucking' && this.source === 'policyPipeline';
+        // return this.actionRow.VRNA__Department__c === 'Trucking' && this.source === 'policyPipeline';
+        return false; // currently disabled in production
     }
 
     get isBrizaAvailable() {

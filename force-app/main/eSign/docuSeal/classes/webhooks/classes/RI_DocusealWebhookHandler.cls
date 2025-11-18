@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 08-06-2025
+ * @last modified on  : 11-04-2025
  **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks/docuseal')
@@ -26,6 +26,7 @@ global without sharing class RI_DocusealWebhookHandler {
         'Wind Mitigation Form' => 'HOMEWM',
         'Subscriber Agreement' => 'SUBSAGR',
         'EFT Authorization Form' => 'EFTAF',
+        'Inspection Recommendations' => 'INSPECT',
         'Sales Deed' => 'SALEDEED',
         'Multi Policy Discount Proof' => 'MPDP',
         'No Loss Letter' => 'NLL',
@@ -314,7 +315,9 @@ global without sharing class RI_DocusealWebhookHandler {
             webhookEntry.Payload__c = req.requestBody.toString();
             webhookEntry.Event_At__c = payload.data.archived_at;
 
-            List<Map<String, String>> linkedRecordIdList = RI_DocuSealHelper.getLinkedRecordId(webhookEntry.Submission_ID__c);
+            List<Map<String, String>> linkedRecordIdList = RI_DocuSealHelper.getLinkedRecordId(
+                webhookEntry.Submission_ID__c
+            );
             Logger.debug('@@handleSubmissionArchived linkedRecordIdList: ' + JSON.serialize(linkedRecordIdList));
 
             // Create a webhook entry for each linked record

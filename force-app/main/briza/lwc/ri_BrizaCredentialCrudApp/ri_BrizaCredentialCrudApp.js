@@ -6,6 +6,7 @@ import deleteCredential from '@salesforce/apex/RI_BrizaCredentialController.dele
 export default class Ri_BrizaCredentialCrudApp extends LightningElement {
     @api isCredentialAvailable = false;
     @api carrierId = null;
+    @api carrierSlug = null;
     @api credentialId = null;
     @api brokerageId = null;
 
@@ -88,6 +89,7 @@ export default class Ri_BrizaCredentialCrudApp extends LightningElement {
             // Create the request body with the correct structure
             const requestBody = {
                 underwriterId: this.carrierId,
+                underwriterSlug: this.carrierSlug,
                 credentials: event.detail.values
             };
                 await createCredential({
@@ -107,6 +109,7 @@ export default class Ri_BrizaCredentialCrudApp extends LightningElement {
             event.stopPropagation();            
             // Create the request body with the correct structure
             const requestBody = {
+                underwriterSlug: this.carrierSlug,
                 credentials: event.detail.values
             };
             

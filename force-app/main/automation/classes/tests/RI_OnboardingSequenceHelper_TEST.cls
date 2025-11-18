@@ -15,33 +15,24 @@ private class RI_OnboardingSequenceHelper_TEST {
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
         insert testPolicy;
 
-        // Create test automation
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
         insert testAutomation;
 
-        // Create email automation
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Email_Template__c = null,
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact',
-            Contact_Field__c = 'Email'
-        );
+        // Create email automation using RI_TestUtility
+        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
+        emailAuto.Contact_Field__c = 'Email';
         insert emailAuto;
 
-        // Create SMS templates for testing
-        SMS_Template__c smsTemplate1 = new SMS_Template__c(Name = 'Test SMS Template 1', Body__c = 'Test SMS body 1');
+        // Create SMS templates for testing using RI_TestUtility
+        SMS_Template__c smsTemplate1 = RI_TestUtility.createSMSTemplate('Test SMS Template 1', 'Test SMS body 1');
         insert smsTemplate1;
 
-        SMS_Template__c smsTemplate2 = new SMS_Template__c(Name = 'Test SMS Template 2', Body__c = 'Test SMS body 2');
+        SMS_Template__c smsTemplate2 = RI_TestUtility.createSMSTemplate('Test SMS Template 2', 'Test SMS body 2');
         insert smsTemplate2;
 
         // Create skipped automation record
@@ -283,6 +274,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -336,25 +328,17 @@ private class RI_OnboardingSequenceHelper_TEST {
 
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
 
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true,
-            Is_Reschedule__c = false
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Email_Template__c = null,
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact',
-            Contact_Field__c = 'Email'
-        );
+        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
+        emailAuto.Contact_Field__c = 'Email';
         insert emailAuto;
 
         Test.startTest();
@@ -388,7 +372,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             data.rescheduleReason,
             'Should set correct reschedule reason'
         );
-        System.assertEquals('VRNA__Policy__c', data.appliesTo, 'Should set correct applies to');
+        System.assertEquals('Policy', data.appliesTo, 'Should set correct applies to');
     }
 
     @IsTest
@@ -401,6 +385,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -447,6 +432,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -477,6 +463,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -509,6 +496,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -542,6 +530,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -578,28 +567,21 @@ private class RI_OnboardingSequenceHelper_TEST {
 
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
 
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test SMS Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true,
-            Is_Reschedule__c = false
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test SMS Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
         // Get SMS template from setup
         SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c WHERE Name = 'Test SMS Template 1' LIMIT 1];
 
-        // Create SMS automation
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            SMS_Template__c = smsTemplate.Id,
-            Recipient_Type__c = 'Contact Mobile',
-            Custom_Message__c = 'Test custom SMS message'
-        );
+        // Create SMS automation using RI_TestUtility
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(testAutomation.Id, smsTemplate.Id);
+        smsAuto.Custom_Message__c = 'Test custom SMS message';
         insert smsAuto;
 
         // Query automation with SMS automation child records
@@ -611,6 +593,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -648,16 +631,13 @@ private class RI_OnboardingSequenceHelper_TEST {
 
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
 
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test No SMS Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true,
-            Is_Reschedule__c = false
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test No SMS Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
         // Query automation WITHOUT SMS automation child records
@@ -669,6 +649,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -701,31 +682,25 @@ private class RI_OnboardingSequenceHelper_TEST {
 
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
 
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Task Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true,
-            Is_Reschedule__c = false
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Task Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
-        // Create Task automation
-        Task_Automation__c taskAuto = new Task_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Task_Subject__c = 'Test Task Subject',
-            Task_Description__c = 'Test task description content',
-            Task_Type__c = 'Call',
-            Task_Priority__c = 'High',
-            Assignee_Type__c = 'Primary Producer',
-            Assignee_Queue__c = 'test_queue',
-            Due_Date_Value__c = Date.today().addDays(5),
-            Due_Date_Literal__c = 'Next Week',
-            Dynamic_Days__c = 7
-        );
+        // Create Task automation using RI_TestUtility
+        Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(testAutomation.Id);
+        taskAuto.Task_Subject__c = 'Test Task Subject';
+        taskAuto.Task_Description__c = 'Test task description content';
+        taskAuto.Task_Priority__c = 'High';
+        taskAuto.Assignee_Type__c = 'Primary Producer';
+        taskAuto.Assignee_Queue__c = 'test_queue';
+        taskAuto.Due_Date_Value__c = Date.today().addDays(5);
+        taskAuto.Due_Date_Literal__c = 'Next Week';
+        taskAuto.Dynamic_Days__c = 7;
         insert taskAuto;
 
         // Query automation with Task automation child records
@@ -737,6 +712,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -795,16 +771,13 @@ private class RI_OnboardingSequenceHelper_TEST {
 
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
 
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test No Task Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true,
-            Is_Reschedule__c = false
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test No Task Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
         // Query automation WITHOUT Task automation child records
@@ -816,6 +789,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -861,28 +835,23 @@ private class RI_OnboardingSequenceHelper_TEST {
 
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
 
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Task Automation Null Dynamic Days',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true,
-            Is_Reschedule__c = false
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Task Automation Null Dynamic Days',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
-        // Create Task automation with null Dynamic_Days__c
-        Task_Automation__c taskAuto = new Task_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Task_Subject__c = 'Test Task Subject',
-            Task_Description__c = 'Test task description',
-            Task_Type__c = 'Email',
-            Task_Priority__c = 'Normal',
-            Assignee_Type__c = 'Primary Producer',
-            Dynamic_Days__c = null
-        );
+        // Create Task automation with null Dynamic_Days__c using RI_TestUtility
+        Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(testAutomation.Id);
+        taskAuto.Task_Subject__c = 'Test Task Subject';
+        taskAuto.Task_Description__c = 'Test task description';
+        taskAuto.Task_Type__c = 'Email';
+        taskAuto.Task_Priority__c = 'Normal';
+        taskAuto.Assignee_Type__c = 'Primary Producer';
+        taskAuto.Dynamic_Days__c = null;
         insert taskAuto;
 
         // Query automation with Task automation child records
@@ -894,6 +863,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
@@ -940,50 +910,35 @@ private class RI_OnboardingSequenceHelper_TEST {
 
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', true);
 
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test All Automation Types',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true,
-            Is_Reschedule__c = false
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test All Automation Types',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Is_Reschedule__c = false;
+        testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
 
-        // Create Email automation
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Email_Template__c = null,
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact',
-            Contact_Field__c = 'Email'
-        );
+        // Create Email automation using RI_TestUtility
+        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
+        emailAuto.Contact_Field__c = 'Email';
         insert emailAuto;
 
         // Get SMS template from setup
         SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c WHERE Name = 'Test SMS Template 2' LIMIT 1];
 
-        // Create SMS automation
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            SMS_Template__c = smsTemplate.Id,
-            Recipient_Type__c = 'Contact Mobile',
-            Custom_Message__c = 'Test SMS'
-        );
+        // Create SMS automation using RI_TestUtility
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(testAutomation.Id, smsTemplate.Id);
+        smsAuto.Custom_Message__c = 'Test SMS';
         insert smsAuto;
 
-        // Create Task automation
-        Task_Automation__c taskAuto = new Task_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Task_Subject__c = 'Test Task',
-            Task_Description__c = 'Test task desc',
-            Task_Type__c = 'Call',
-            Task_Priority__c = 'High',
-            Assignee_Type__c = 'Primary Producer',
-            Dynamic_Days__c = 5
-        );
+        // Create Task automation using RI_TestUtility
+        Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(testAutomation.Id);
+        taskAuto.Task_Subject__c = 'Test Task';
+        taskAuto.Task_Description__c = 'Test task desc';
+        taskAuto.Task_Priority__c = 'High';
+        taskAuto.Assignee_Type__c = 'Primary Producer';
+        taskAuto.Dynamic_Days__c = 5;
         insert taskAuto;
 
         // Query automation with all child records
@@ -995,6 +950,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Lifecycle_Stage__c,
                 Schedule_Frequency__c,
                 Execution_Time__c,
+                Next_Execution_Time__c,
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,

@@ -157,9 +157,10 @@ public with sharing class RI_OnboardingSequenceHelper {
      */
     public static String buildRecordQuery(String objectType) {
         // Use map-based approach to reduce cyclomatic complexity
+        // Include fields needed for producer eligibility filtering
         Map<String, String> objectQueries = new Map<String, String>{
-            'VRNA__Policy__c' => 'SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Policy_Number__c, Customer_Service_Representative__c FROM VRNA__Policy__c',
-            'Account' => 'SELECT Id, Name, Type, Industry FROM Account',
+            'VRNA__Policy__c' => 'SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Policy_Number__c, Customer_Service_Representative__c, VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c FROM VRNA__Policy__c',
+            'Account' => 'SELECT Id, Name, Type, Industry, VRNA__Primary_Producer__c FROM Account',
             'Contact' => 'SELECT Id, Name, Email, AccountId, Account.Name FROM Contact',
             'Opportunity' => 'SELECT Id, Name, AccountId, Account.Name, StageName, Amount FROM Opportunity',
             'Lead' => 'SELECT Id, Name, Email, Company, Status FROM Lead'
@@ -240,6 +241,16 @@ public with sharing class RI_OnboardingSequenceHelper {
                     ' matching records)'
             );
 
+            // If record matches where clause, also check producer eligibility
+            if (matches && !matchingRecords.isEmpty()) {
+                List<SObject> filteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                    matchingRecords,
+                    objectType
+                );
+                matches = !filteredRecords.isEmpty();
+                Logger.info('Record ' + record.Id + ' after producer eligibility check: ' + matches);
+            }
+
             return matches;
         } catch (Exception e) {
             Logger.error('Error checking record criteria: ' + e.getMessage(), e);
@@ -267,9 +278,10 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.lifecycleStage = automation.Lifecycle_Stage__c;
         data.scheduleFrequency = automation.Schedule_Frequency__c;
         data.executionTime = automation.Execution_Time__c;
+        data.nextExecutionTime = automation.Next_Execution_Time__c;
         data.isActive = automation.Is_Active__c;
         data.isCompleted = automation.Last_Execution_Time__c != null;
-        data.appliesTo = objectType;
+        data.appliesTo = getObjectTypeLabel(objectType);
         data.formattedExecutionDate = RI_OnboardingSequenceUtils.formatExecutionDate(automation.Execution_Time__c);
         data.statusClass = RI_OnboardingSequenceUtils.getStatusClass(automation);
         data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
@@ -322,5 +334,20 @@ public with sharing class RI_OnboardingSequenceHelper {
         }
 
         return data;
+    }
+
+    /**
+     * @description Converts object API name to user-friendly label
+     * @param objectApiName The object API name (e.g., VRNA__Policy__c, Account)
+     * @return String The user-friendly label (e.g., Policy, Account)
+     */
+    private static String getObjectTypeLabel(String objectApiName) {
+        if (objectApiName == 'VRNA__Policy__c') {
+            return 'Policy';
+        } else if (objectApiName == 'Account') {
+            return 'Account';
+        }
+        // Fallback: return the API name if not recognized
+        return objectApiName;
     }
 }

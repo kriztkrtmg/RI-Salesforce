@@ -44,11 +44,7 @@
                                         <strong>Subject:</strong>
                                         {previewEmailSubject}
                                     </div>
-                                    <div class="email-body slds-m-top_medium">
-                                        <lightning-formatted-rich-text
-                                            value={previewEmailContent}
-                                        ></lightning-formatted-rich-text>
-                                    </div>
+                                    <div class="email-body slds-m-top_medium" lwc:dom="manual"></div>
                                 </div>
                             </template>
                         </div>
@@ -156,7 +152,7 @@
                     ></lightning-button>
                 </footer>
             </div>
-        </section>
-        <div class="slds-backdrop slds-backdrop_open"></div>
-    </template>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open backdrop-blur"></div>
+        </template>
 </template>

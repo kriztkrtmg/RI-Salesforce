@@ -6,7 +6,7 @@ export default class Ri_BrizaCredentialDatatable extends LightningDatatable {
     static customTypes = {
       crudAction: {
         template: Ri_BrizaCredentialCrudApp,
-        typeAttributes: ['isCredentialAvailable', 'credentialId', 'brokerageId', 'credentials', 'credentialFields', 'carrierId']
+        typeAttributes: ['isCredentialAvailable', 'credentialId', 'brokerageId', 'credentials', 'credentialFields', 'carrierId', 'carrierSlug']
       },
       carrierIcon: {
         template: Ri_BrizaCarrierIcon,

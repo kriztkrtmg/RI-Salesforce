@@ -130,7 +130,7 @@
                 <field>Payment_Type__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Agency_Code__c</field>
             </layoutItems>
             <layoutItems>
@@ -366,10 +366,6 @@
             <layoutItems>
                 <behavior>Readonly</behavior>
                 <field>VRNA__Billing_Frequency__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Readonly</behavior>
-                <field>How_To_Access__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

@@ -50,11 +50,15 @@ public with sharing class RI_EmailTemplateCreationHelper {
 
     /**
      * @description Generates a valid developer name from the template name
+     * Removes special characters first, then replaces spaces with underscores
      * @param templateName The template name
      * @return String The sanitized developer name
      */
     public static String generateDeveloperName(String templateName) {
-        String developerName = templateName.trim().replaceAll('[^a-zA-Z0-9_]', '_');
+        // First remove special characters, keeping only alphanumeric and spaces
+        String cleaned = templateName.trim().replaceAll('[^a-zA-Z0-9\\s]', '');
+        // Then replace spaces with underscores for valid developer name
+        String developerName = cleaned.replaceAll('\\s+', '_');
         return developerName.substring(0, Math.min(developerName.length(), 80));
     }
 
@@ -66,6 +70,7 @@ public with sharing class RI_EmailTemplateCreationHelper {
      * @param emailContent The email content
      * @param emailSubject The email subject
      * @param folderId The folder ID
+     * @param useHeaderFooter Whether to use header/footer
      * @return EmailTemplate The created template record
      */
     @SuppressWarnings('PMD.ExcessiveParameterList')
@@ -75,13 +80,14 @@ public with sharing class RI_EmailTemplateCreationHelper {
         String templateDescription,
         String emailContent,
         String emailSubject,
-        Id folderId
+        Id folderId,
+        Boolean useHeaderFooter
     ) {
         return new EmailTemplate(
             Name = templateName.trim(),
             DeveloperName = developerName,
             Description = String.isBlank(templateDescription) ? null : templateDescription.trim(),
-            HtmlValue = RI_EmailTemplateBuilderController.mergeTemplate(emailContent, emailSubject),
+            HtmlValue = RI_EmailTemplateBuilderController.mergeTemplate(emailContent, emailSubject, useHeaderFooter),
             Body = emailContent,
             IsActive = true,
             TemplateType = 'custom',

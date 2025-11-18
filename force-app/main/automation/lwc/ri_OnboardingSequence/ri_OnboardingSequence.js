@@ -22,12 +22,51 @@ export default class RiOnboardingSequence extends LightningElement {
     @track isTriggering = false;
     @track selectedAutomationForTrigger = null;
     @track triggerReason = '';
+    @track currentEstTime = '';
+    estTimeInterval;
 
     // All automations in a single list
     @track allAutomations = [];
 
     connectedCallback() {
+        this.updateCurrentEstTime();
+        // Update EST time every second
+        this.estTimeInterval = setInterval(() => {
+            this.updateCurrentEstTime();
+        }, 1000);
         this.loadAutomations();
+    }
+
+    disconnectedCallback() {
+        // Clear interval when component is destroyed
+        if (this.estTimeInterval) {
+            clearInterval(this.estTimeInterval);
+        }
+    }
+
+    updateCurrentEstTime() {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+        
+        const parts = formatter.formatToParts(now);
+        const month = parts.find(p => p.type === 'month').value;
+        const day = parts.find(p => p.type === 'day').value;
+        const year = parts.find(p => p.type === 'year').value;
+        const hour = parts.find(p => p.type === 'hour').value;
+        const minute = parts.find(p => p.type === 'minute').value;
+        const second = parts.find(p => p.type === 'second').value;
+        const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
+        
+        this.currentEstTime = `${month}/${day}/${year} ${hour}:${minute}:${second} ${dayPeriod} EST`;
     }
 
     renderedCallback() {
@@ -65,12 +104,9 @@ export default class RiOnboardingSequence extends LightningElement {
         getRecordAutomations({ recordId: this.recordId })
             .then(result => {
                 if (result && result.length > 0) {
-                    // Automations found, continue processing
-                } else {
-                    // No automations found, continue with empty array
+                    this.automations = result || [];
+                    this.processAutomations();
                 }
-                this.automations = result || [];
-                this.processAutomations();
                 this.loading = false;
             })
             .catch(error => {
@@ -100,24 +136,26 @@ export default class RiOnboardingSequence extends LightningElement {
                 let formattedExecutionDateTime = '';
                 
                 // Check for executionTime (from Apex controller)
-                if (automation.executionTime) {
-                    executionDate = new Date(automation.executionTime);
+                if (automation.nextExecutionTime) {
+                    executionDate = new Date(automation.nextExecutionTime);
                     // Check if the date is valid
                     if (isNaN(executionDate.getTime())) {
                         executionDate = null;
                     } else {
-                        // Format to show both date and time (e.g., "Dec 15, 2024, 2:30 PM")
+                        // Format to show both date and time in EST (e.g., "Dec 15, 2024, 2:30 PM EST")
                         const dateStr = executionDate.toLocaleDateString('en-US', {
+                            timeZone: 'America/New_York',
                             month: 'short',
                             day: 'numeric',
                             year: 'numeric'
                         });
                         const timeStr = executionDate.toLocaleTimeString('en-US', {
+                            timeZone: 'America/New_York',
                             hour: 'numeric',
                             minute: '2-digit',
                             hour12: true
                         });
-                        formattedExecutionDateTime = `${dateStr}, ${timeStr}`;
+                        formattedExecutionDateTime = `${dateStr}, ${timeStr} EST`;
                     }
                 } else if (automation.formattedExecutionDate) {
                     // Fallback to original property if executionTime is not available
@@ -126,12 +164,14 @@ export default class RiOnboardingSequence extends LightningElement {
                 
                 
                 // Create a new object with computed properties
+                const fullDescription = automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description');
                 const enhancedAutomation = {
                     ...automation,
                     isEnabled: automation.isOnboardingEnabled, // Use the onboarding status
                     formattedExecutionDateTime: formattedExecutionDateTime,
                     executionDate: executionDate, // Store for sorting
-                    displayDescription: automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description')
+                    displayDescription: this.truncateDescription(fullDescription),
+                    fullDescription: fullDescription
                 };
                 
                 this.allAutomations.push(enhancedAutomation);
@@ -610,5 +650,16 @@ export default class RiOnboardingSequence extends LightningElement {
         
         // Reload the automations list
         this.loadAutomations();
+    }
+
+    // Truncate description to 50 characters
+    truncateDescription(description) {
+        if (!description) {
+            return '';
+        }
+        if (description.length > 50) {
+            return description.substring(0, 50) + '...';
+        }
+        return description;
     }
 }

@@ -873,3 +873,9 @@
     --sds-c-button-icon-color-foreground-default: #0176d3;
 }
 
+/* Backdrop blur effect */
+.backdrop-blur {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
