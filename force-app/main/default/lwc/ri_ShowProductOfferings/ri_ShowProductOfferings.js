@@ -22,6 +22,7 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     @track clPicklistLoaded = false;
     @track plPicklistValues = [];
     @track clPicklistValues = [];
+    @track selectedDepartment = '';
     @track currentPolicyId;
     @track masterAccount;
     @track masterPolicy;
@@ -46,7 +47,8 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         recordId: '$recordId',
         fields: [
             "Account.VRNA__Account_Manager__c",  
-            "Account.VRNA__Primary_Producer__c"  
+            "Account.VRNA__Primary_Producer__c",
+            "Account.Record_Type_Initial__c"
         ],
         optionalFields: [
             "Account.VRNA__Account_Manager__r.IsActive", 
@@ -57,6 +59,32 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         if (data) {
             this.activeAMAccount = data.fields.VRNA__Account_Manager__r?.value?.fields?.IsActive?.value?? false;
             this.activeProducerAccount = data.fields.VRNA__Primary_Producer__r?.value?.fields?.IsActive?.value?? false;
+            
+            // Get Department from Account Record_Type_Initial__c field if recordId is an Account
+            let recordTypeInitial = data.fields.Record_Type_Initial__c?.value;
+            
+            // Fallback to recordTypeInfo if Record_Type_Initial__c is not available
+            if (!recordTypeInitial && data.recordTypeInfo && data.recordTypeInfo.developerName) {
+                const recordTypeName = data.recordTypeInfo.developerName;
+                if (recordTypeName && recordTypeName.startsWith('Individual_Account_')) {
+                    recordTypeInitial = 'Individual';
+                } else if (recordTypeName && recordTypeName.startsWith('Business_Account_')) {
+                    recordTypeInitial = 'Business';
+                }
+            }
+            
+            // Set Department based on Account record type
+            if (recordTypeInitial === 'Individual') {
+                this.selectedDepartment = 'Personal';
+            } else if (recordTypeInitial === 'Business') {
+                this.selectedDepartment = 'Commercial';
+            } else {
+                // If we can't determine, leave it empty (will show empty picklist)
+                this.selectedDepartment = '';
+            }
+            
+            // Always update policy type options when Department changes
+            this.updatePolicyTypeOptions();
 
         } else if (error) {
             console.log('error here ' + error.body.message);
@@ -72,6 +100,12 @@ export default class Ri_ShowProductOfferings extends LightningElement {
             this.housePolicy = data.fields.VRNA__House__c?.value;
             this.activeAMPolicy = data.fields.VRNA__Account_Manager__r?.value?.fields?.IsActive?.value ?? false;
             this.activeProducerPolicy = data.fields.VRNA__Primary_Producer__r?.value?.fields?.IsActive?.value ?? false;
+            
+            // Get Department from Policy if recordId is a Policy
+            if (data.fields.VRNA__Department__c?.value) {
+                this.selectedDepartment = data.fields.VRNA__Department__c.value;
+                this.updatePolicyTypeOptions();
+            }
 
         } else if (error) {
             console.log('error here ' + error.body.message);
@@ -97,14 +131,15 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         if (data) {
             this.plPicklistValues = data.values;
             this.plPicklistLoaded = true;
-            this.combinePicklistValues();
+            this.updatePolicyTypeOptions();
             this.error = undefined;
         } else if (error) {
             this.error = error;
+            this.plPicklistValues = [];
             this.plPicklistLoaded = true;
-            this.combinePicklistValues();
+            this.updatePolicyTypeOptions();
         }
-    };
+    }
 
     // Getting CL Policy Types
     @wire(getPicklistValues, { recordTypeId: '$clPolicyRecord', fieldApiName: POLICY_TYPE_C })
@@ -112,14 +147,15 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         if (data) {
             this.clPicklistValues = data.values;
             this.clPicklistLoaded = true;
-            this.combinePicklistValues();
+            this.updatePolicyTypeOptions();
             this.error = undefined;
         } else if (error) {
             this.error = error;
+            this.clPicklistValues = [];
             this.clPicklistLoaded = true;
-            this.combinePicklistValues();
+            this.updatePolicyTypeOptions();
         }
-    };
+    }
 
     @wire(getAccountOfferings, { recordId: '$recordId' })
     wiredOpportunities(result) {
@@ -138,7 +174,8 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         if (data) {
             this.policyOptions = data.map(policy => ({
                 label: `${policy.Name}`,
-                value: policy.Id
+                value: policy.Id,
+                department: policy.VRNA__Department__c
             }));
             if (data[0])
                 this.masterAccount = data[0].VRNA__Account__c;
@@ -181,6 +218,7 @@ export default class Ri_ShowProductOfferings extends LightningElement {
                 "VRNA__Policy__c.VRNA__Account_Manager__c",  
                 "VRNA__Policy__c.VRNA__Primary_Producer__c",
                 "VRNA__Policy__c.VRNA__House__c",
+                "VRNA__Policy__c.VRNA__Department__c",
             ];
         }
         return [];
@@ -197,27 +235,59 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         return [];
     }
 
-    combinePicklistValues() {
-        // Only combine when both picklists have loaded (or attempted to load)
-        if (this.plPicklistLoaded && this.clPicklistLoaded) {
+    // Method to update policy type options based on Department
+    updatePolicyTypeOptions() {
+        // Only update when both picklists have loaded (or attempted to load)
+        if (!this.plPicklistLoaded || !this.clPicklistLoaded) {
+            return;
+        }
+
+        // If Department is set, filter by Department
+        // Personal department shows Personal Lines (PL) policy types
+        if (this.selectedDepartment === 'Personal') {
+            this.policyTypeOptions = [...(this.plPicklistValues || [])];
+        } 
+        // Commercial and Trucking departments show Commercial Lines (CL) policy types
+        else if (this.selectedDepartment === 'Commercial' || this.selectedDepartment === 'Trucking') {
+            this.policyTypeOptions = [...(this.clPicklistValues || [])];
+        } else {
+            // If no department selected yet, don't show any options
+            // This prevents showing all options before Department is determined
             this.policyTypeOptions = [];
-            
-            // Add PL values if they exist
-            if (this.plPicklistValues && this.plPicklistValues.length > 0) {
-                this.policyTypeOptions = this.policyTypeOptions.concat(this.plPicklistValues);
-            }
-            
-            // Add CL values if they exist
-            if (this.clPicklistValues && this.clPicklistValues.length > 0) {
-                this.policyTypeOptions = this.policyTypeOptions.concat(this.clPicklistValues);
-            }
         }
     }
-
 
     handlePolicyChange(event) {
         this.currentOpportunity.Master_Policy__c = event.detail.value;
         this.currentPolicyId = event.detail.value;
+        
+        // Get Department from selected Master Policy
+        if (event.detail.value) {
+            this.getDepartmentFromPolicy(event.detail.value);
+        } else {
+            this.selectedDepartment = '';
+            this.updatePolicyTypeOptions();
+        }
+    }
+
+    // Get Department from Master Policy
+    getDepartmentFromPolicy(policyId) {
+        if (!policyId) {
+            this.selectedDepartment = '';
+            this.updatePolicyTypeOptions();
+            return;
+        }
+
+        // Find the policy in policyOptions to get its Department
+        const selectedPolicy = this.policyOptions.find(policy => policy.value === policyId);
+        if (selectedPolicy && selectedPolicy.department) {
+            this.selectedDepartment = selectedPolicy.department;
+            this.updatePolicyTypeOptions();
+        } else {
+            // If policy not found in policyOptions, reset Department
+            this.selectedDepartment = '';
+            this.updatePolicyTypeOptions();
+        }
     }
 
     prepareData(data) {
@@ -273,6 +343,20 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         };
         if (this.sourceType === 'Policy') {
             this.masterPolicy = this.recordId;
+            // Get Department from the Policy
+            this.getDepartmentFromPolicy(this.recordId);
+        } else {
+            // If creating from Account, Department should already be set from wiredAccount
+            // If Department is not set, it means the wire hasn't completed yet
+            // In that case, updatePolicyTypeOptions will be called when Department is set
+            // For now, ensure we update with current state
+            if (!this.selectedDepartment) {
+                // Department not set yet, will be set when wiredAccount completes
+                // Don't show any options until Department is determined
+                this.policyTypeOptions = [];
+            } else {
+                this.updatePolicyTypeOptions();
+            }
         }
         this.isModalOpen = true;
     }
@@ -283,6 +367,15 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         const opportunityId = event.target.dataset.id;
         this.currentOpportunity = { ...this.opportunities.find(opp => opp.Id === opportunityId) };
         this.currentPolicyId = this.currentOpportunity.Master_Policy__c;
+        
+        // Get Department from Master Policy if it exists
+        if (this.currentPolicyId) {
+            this.getDepartmentFromPolicy(this.currentPolicyId);
+        } else {
+            this.selectedDepartment = '';
+            this.updatePolicyTypeOptions();
+        }
+        
         if (this.currentOpportunity.Is_it_currently_Insured__c === 'Yes')
             {
             this.isCurrentlyInsured = true;

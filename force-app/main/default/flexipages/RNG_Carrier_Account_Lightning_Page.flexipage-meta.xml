@@ -755,16 +755,6 @@
                 <identifier>RecordInternal_Contact_Detail_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.How_To_Access__c</fieldItem>
-                <identifier>RecordHow_To_Access_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-85fc750f-e2a2-4607-99ea-1f6286d437ff</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1006,7 +996,7 @@
                 <componentName>lst:dynamicRelatedList</componentName>
                 <identifier>lst_dynamicRelatedList2</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
                     <criteria>
                         <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Appointment_Visibility}</leftValue>
                         <operator>EQUAL</operator>
@@ -1014,6 +1004,11 @@
                     </criteria>
                     <criteria>
                         <leftValue>{!$Permission.CustomPermission.RNG_Edit_Compliance_Task_Permission_Set}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>true</rightValue>
                     </criteria>

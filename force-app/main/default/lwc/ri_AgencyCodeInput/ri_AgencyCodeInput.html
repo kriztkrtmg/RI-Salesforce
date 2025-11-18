@@ -21,9 +21,16 @@
             <!-- Billing Company Selector (shown when carrier is missing) -->
             <template lwc:if={showCarrierSelector}>
                 <div class="slds-m-bottom_medium" style="position: relative;">
-                    <div class="slds-text-body_small slds-m-bottom_small">
-                        Please select a Billing Company before selecting an Agency Code.
-                    </div>
+                    <template lwc:if={currentBillingCompanyName}>
+                        <div class="slds-text-body_small slds-m-bottom_small">
+                            <strong>Current Billing Company:</strong> {currentBillingCompanyName}
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <div class="slds-text-body_small slds-m-bottom_small">
+                            Please select a Billing Company before selecting an Agency Code.
+                        </div>
+                    </template>
                     
                     <div class="slds-form-element">
                         <label class="slds-form-element__label" for="carrier-search">
