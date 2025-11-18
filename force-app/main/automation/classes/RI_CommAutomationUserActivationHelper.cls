@@ -450,6 +450,7 @@ public with sharing class RI_CommAutomationUserActivationHelper {
      * @param automations List of automations being evaluated.
      * @param userActivationsMap Map of user-activation records keyed by automation Id.
      * @param isAdmin Indicates whether the current user is a system administrator.
+     * @param isAgencyManager Indicates whether the current user is an agency manager.
      * @param subscriptionCounts Pre-computed active subscriber counts keyed by automation Id.
      * @return List of automation wrappers with status metadata for the current user.
      */

@@ -5,7 +5,7 @@
  * @author Binod Mishra
  * @date 2025-01-27
  */
-@SuppressWarnings('PMD.ExcessivePublicCount, PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessivePublicCount, PMD.ExcessiveParameterList, PMD.CyclomaticComplexity')
 public with sharing class RI_OnboardingSequenceController {
     /**
      * @description Gets all active communication automations that apply to a specific record
@@ -209,6 +209,7 @@ public with sharing class RI_OnboardingSequenceController {
      * @param testEmail The email address to send the test email to
      */
     @AuraEnabled
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static void sendTestAutomationEmail(
         String templateId,
         String recordId,

@@ -3,7 +3,9 @@
  * @author Renegade
  * @date 2025
  */
-@SuppressWarnings('PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity')
+@SuppressWarnings(
+    'PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity, PMD.CyclomaticComplexity, PMD.CognitiveComplexity'
+)
 public with sharing class RI_CommAutomationUserPermissions {
     /**
      * @description Cache of userIds mapped to their System Administrator status for reuse.
@@ -208,6 +210,7 @@ public with sharing class RI_CommAutomationUserPermissions {
      * @return Set<Id> Set of manager/owner User Ids
      */
     @TestVisible
+    @SuppressWarnings('PMD.CognitiveComplexity')
     private static Set<Id> getAgencyManagerUserIdsForMember(Id memberUserId) {
         Set<Id> managerUserIds = new Set<Id>();
 

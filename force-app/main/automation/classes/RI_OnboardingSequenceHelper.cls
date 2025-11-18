@@ -3,6 +3,7 @@
  * @author Binod Mishra
  * @date 2025-01-27
  */
+@SuppressWarnings('PMD.CyclomaticComplexity, PMD.CognitiveComplexity')
 public with sharing class RI_OnboardingSequenceHelper {
     /**
      * @description Validates that record ID is not blank
@@ -93,6 +94,7 @@ public with sharing class RI_OnboardingSequenceHelper {
      * @param objectType The sObject API name for the record (e.g., 'VRNA__Policy__c', 'Account')
      * @return List<Communication_Automation__c> Automations whose primary producer is subscribed
      */
+    @SuppressWarnings('PMD.CognitiveComplexity, PMD.CyclomaticComplexity')
     public static List<Communication_Automation__c> filterAutomationsByUserSubscription(
         List<Communication_Automation__c> automations,
         SObject record,
