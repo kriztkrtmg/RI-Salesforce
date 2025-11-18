@@ -43,11 +43,11 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         try {
             List<SObject> allRecords = buildRecordsQueryForAutomation(automation);
 
-            // Only bypass producer/user filters when the automation OWNER is an admin.
-            // Admin viewers looking at non-admin-owned automations should still see
-            // counts scoped to the owner's primary producer book.
+            // Only bypass producer eligibility when the automation OWNER is an admin.
+            // User activation filtering should ALWAYS be applied so counts respect
+            // which producers/users have actually subscribed to the automation.
             Boolean skipProducerFilter = isAdminOwner(automation);
-            Boolean bypassUserFilter = skipProducerFilter;
+            Boolean bypassUserFilter = false;
 
             List<SObject> userFilteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
                 automation,
@@ -77,9 +77,11 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         try {
             List<SObject> allRecords = buildRecordsQueryForAutomation(automation);
 
-            // Only bypass producer/user filters when the automation OWNER is an admin.
+            // Only bypass producer eligibility when the automation OWNER is an admin.
+            // User activation filtering should ALWAYS be applied so counts respect
+            // which producers/users have actually subscribed to the automation.
             Boolean skipProducerFilter = isAdminOwner(automation);
-            Boolean bypassUserFilter = skipProducerFilter;
+            Boolean bypassUserFilter = false;
 
             List<SObject> userFilteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
                 automation,

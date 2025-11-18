@@ -54,7 +54,9 @@ public with sharing class RI_CommAutomationRecordsHelper {
                 skipProducerFilter = automation.Owner.Profile.Name == 'System Administrator';
             }
 
-            Boolean bypassUserFilter = shouldBypassUserFilter(automation);
+            // Always apply user activation filtering so record lists reflect
+            // which producers/users have actually subscribed to the automation.
+            Boolean bypassUserFilter = false;
 
             List<sObject> userFilteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
                 automation,
@@ -453,15 +455,8 @@ public with sharing class RI_CommAutomationRecordsHelper {
     }
 
     private static Boolean shouldBypassUserFilter(Communication_Automation__c automation) {
-        if (automation == null) {
-            return false;
-        }
-
-        // Only bypass user activation filtering when the automation OWNER is an admin.
-        // Admin viewers looking at non-admin-owned automations should still have user
-        // activation taken into account so counts/lists match what will actually run.
-        return automation.Owner != null &&
-            automation.Owner.Profile != null &&
-            automation.Owner.Profile.Name == 'System Administrator';
+        // Deprecated: user activation filtering is always applied now so that
+        // counts and record lists respect which users have subscribed.
+        return false;
     }
 }

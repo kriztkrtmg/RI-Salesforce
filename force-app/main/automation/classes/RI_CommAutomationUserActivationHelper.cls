@@ -273,11 +273,13 @@ public with sharing class RI_CommAutomationUserActivationHelper {
 
     /**
      * @description Gets user activations map for the given user
+     *              Keyed by Communication_Automation__c Id, value is the activation record
+     *              (may be active or inactive - callers should inspect Is_Active__c as needed).
      * @param userId The user ID
      * @return Map of automation ID to user activation record
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
-    private static Map<Id, Communication_Automation_User_Activation__c> getUserActivationsMap(String userId) {
+    public static Map<Id, Communication_Automation_User_Activation__c> getUserActivationsMap(String userId) {
         Map<Id, Communication_Automation_User_Activation__c> userActivationsMap = new Map<Id, Communication_Automation_User_Activation__c>();
 
         List<Communication_Automation_User_Activation__c> userActivations = [

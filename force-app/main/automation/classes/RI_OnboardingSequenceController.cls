@@ -24,7 +24,16 @@ public with sharing class RI_OnboardingSequenceController {
             List<Communication_Automation__c> automations = RI_OnboardingSequenceHelper.getActiveAutomationsForObjectType(
                 objectType
             );
-            return RI_OnboardingSequenceHelper.buildRecordAutomationsList(automations, record, objectType);
+
+            // Only show automations whose primary producer (derived from the record)
+            // has explicitly subscribed to the automation via user activation.
+            List<Communication_Automation__c> subscribedAutomations = RI_OnboardingSequenceHelper.filterAutomationsByUserSubscription(
+                automations,
+                record,
+                objectType
+            );
+
+            return RI_OnboardingSequenceHelper.buildRecordAutomationsList(subscribedAutomations, record, objectType);
         } catch (Exception e) {
             throw new AuraHandledException('Error loading automations: ' + e.getMessage());
         }

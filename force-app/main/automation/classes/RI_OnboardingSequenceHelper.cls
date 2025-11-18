@@ -84,6 +84,90 @@ public with sharing class RI_OnboardingSequenceHelper {
     }
 
     /**
+     * @description Filters a list of active automations down to those the record's primary producer
+     *              has explicitly subscribed to (via active Communication_Automation_User_Activation__c),
+     *              regardless of who is viewing (admin or non-admin). If anything fails, the original
+     *              list is returned.
+     * @param automations The active automations for an object type
+     * @param record The record (e.g., Policy or Account) whose primary producer drives subscription
+     * @param objectType The sObject API name for the record (e.g., 'VRNA__Policy__c', 'Account')
+     * @return List<Communication_Automation__c> Automations whose primary producer is subscribed
+     */
+    public static List<Communication_Automation__c> filterAutomationsByUserSubscription(
+        List<Communication_Automation__c> automations,
+        SObject record,
+        String objectType
+    ) {
+        if (automations == null || automations.isEmpty() || record == null || String.isBlank(objectType)) {
+            return automations;
+        }
+
+        if (!Schema.sObjectType.Communication_Automation_User_Activation__c.isAccessible()) {
+            return automations;
+        }
+
+        try {
+            Id producerId = getPrimaryProducerForRecord(record, objectType);
+            if (producerId == null) {
+                // No producer on the record; nothing to display
+                return new List<Communication_Automation__c>();
+            }
+
+            // Get all activations for the record's primary producer, keyed by automation Id
+            Map<Id, Communication_Automation_User_Activation__c> userActivationsMap = RI_CommAutomationUserActivationHelper.getUserActivationsMap(
+                producerId
+            );
+
+            if (userActivationsMap == null || userActivationsMap.isEmpty()) {
+                // Producer has no activations; nothing to display
+                return new List<Communication_Automation__c>();
+            }
+
+            List<Communication_Automation__c> filtered = new List<Communication_Automation__c>();
+            for (Communication_Automation__c autoRec : automations) {
+                Communication_Automation_User_Activation__c activation = userActivationsMap.get(autoRec.Id);
+                if (activation != null && activation.Is_Active__c) {
+                    filtered.add(autoRec);
+                }
+            }
+
+            return filtered;
+        } catch (Exception e) {
+            // On any error, fall back to the original list
+            return automations;
+        }
+    }
+
+    /**
+     * @description Determines the primary producer user Id for a record, matching the
+     *              eligibility logic used elsewhere:
+     *              - For House policies, use Account Manager
+     *              - For non-House policies, use Primary Producer
+     *              - For Accounts, use Primary Producer
+     * @param record The record (Policy or Account)
+     * @param objectType The sObject API name for the record
+     * @return Id The primary producer User Id, or null if not available
+     */
+    private static Id getPrimaryProducerForRecord(SObject record, String objectType) {
+        if (record == null || String.isBlank(objectType)) {
+            return null;
+        }
+
+        if (objectType == 'VRNA__Policy__c') {
+            VRNA__Policy__c policy = (VRNA__Policy__c) record;
+            if (policy.VRNA__House__c == true) {
+                return policy.VRNA__Account_Manager__c;
+            }
+            return policy.VRNA__Primary_Producer__c;
+        } else if (objectType == 'Account') {
+            Account acc = (Account) record;
+            return acc.VRNA__Primary_Producer__c;
+        }
+
+        return null;
+    }
+
+    /**
      * @description Builds the list of automation data for the record
      * @param automations List of automations
      * @param record The record

@@ -300,6 +300,23 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const isAutomationActive = automation.Is_Active__c;
                 const isUserActivated = wrapper.isUserActivated;
                 const isStandard = automation.Type__c === 'Standard';
+
+                // Determine which datetime and label to show in the UI:
+                // 1) If Next_Execution_Time__c exists, show "Next Execution"
+                // 2) Else, for Once automations, show "Last Execution" using Last_Execution_Time__c (or Execution_Time__c as fallback)
+                // 3) Else, fall back to Execution_Time__c with "Next Execution" (if present)
+                let scheduleLabel = 'Next Execution';
+                let scheduleSource = automation.Next_Execution_Time__c;
+
+                if (!scheduleSource) {
+                    if (automation.Schedule_Frequency__c === 'Once') {
+                        scheduleLabel = 'Last Execution';
+                        scheduleSource = automation.Last_Execution_Time__c || automation.Execution_Time__c;
+                    } else {
+                        scheduleLabel = 'Next Execution';
+                        scheduleSource = automation.Execution_Time__c;
+                    }
+                }
                 
                 // For Standard automations, show automation's active state to everyone
                 // For Custom automations, show user activation for non-owners
@@ -327,8 +344,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     hasSMS: channels.includes('SMS'),
                     hasTask: channels.includes('Task'),
                     targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
-                    formattedNextExecution: this.formatDateTime(automation.Next_Execution_Time__c),
-                    timelineDate: this.formatDateForTimeline(automation.Next_Execution_Time__c),
+                    formattedNextExecution: this.formatDateTime(scheduleSource),
+                    timelineDate: this.formatDateForTimeline(scheduleSource),
+                    scheduleLabel,
                     scheduleFrequencyLabel,
                     automationTypeLabel,
                     disableEdit,
@@ -516,13 +534,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (this.isAdmin) {
             return true;
         }
-        // Non-admins cannot clone Standard automations
-        if (automation.Type__c === 'Standard') {
-            return false;
-        }
-        // Only the owner can clone custom automations
-        const isOwner = automation.OwnerId === this.currentUserId;
-        return isOwner;
+        // Non-admin users (standard + agency roles) can clone any visible automation.
+        return true;
     }
 
     canViewRecordList(automation) {
@@ -601,9 +614,13 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             // Get the automation to check if it's active
             const automation = this.allAutomations.find(a => a.Id === automationId);
             
-            if (automation && automation.Is_Active__c && !this.isAdmin) {
-                // Show warning that automation needs to be deactivated first (only for non-admins)
-                this.showToast('Warning', 'Please deactivate the automation before editing. Active automations cannot be modified.', 'warning');
+            if (automation && automation.Is_Active__c) {
+                // Require ALL users (including admins) to deactivate before editing
+                this.showToast(
+                    'Warning',
+                    'Please deactivate the automation before editing. Active automations cannot be modified.',
+                    'warning'
+                );
                 return;
             }
             
@@ -836,7 +853,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     }
 
     async handleRefresh() {
+        // Reload automations and then reload counts for the currently selected lifecycle slice
         await this.loadAllAutomations();
+        await this.loadCountsForCurrentLifecycle();
         this.showToast('Success', 'Refreshed automation sequence', 'success');
     }
 

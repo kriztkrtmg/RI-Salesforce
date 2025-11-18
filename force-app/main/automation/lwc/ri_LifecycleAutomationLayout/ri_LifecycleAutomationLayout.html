@@ -463,13 +463,13 @@
 
                                 <!-- Schedule Date/Time -->
                                 <div class="card-schedule">
-                                    <template if:true={automation.Next_Execution_Time__c}>
-                                        <div class="schedule-label">Next Execution</div>
+                                    <template if:true={automation.formattedNextExecution}>
+                                        <div class="schedule-label">{automation.scheduleLabel}</div>
                                         <div class="schedule-time">
                                             {automation.formattedNextExecution}
                                         </div>
                                     </template>
-                                    <template if:false={automation.Next_Execution_Time__c}>
+                                    <template if:false={automation.formattedNextExecution}>
                                         <div class="schedule-label">Schedule</div>
                                         <div class="schedule-time">Not scheduled</div>
                                     </template>
