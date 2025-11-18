@@ -1,0 +1,31 @@
+<template>
+    <div class="search-container">
+        <div class="search-input-wrapper">
+            <input 
+                type="search" 
+                class="search-input" 
+                placeholder={searchPlaceholder} 
+                value={searchTerm}
+                onkeyup={handleSearch}
+            />
+            <template if:true={searchTerm}>
+                <div class="clear-button-wrapper">
+                    <lightning-button
+                        icon-name="utility:clear" 
+                        variant="base" 
+                        title="Clear" 
+                        onclick={handleClearSearch}
+                        class="clear-button"
+                    ></lightning-button>
+                </div>
+            </template>
+            <template if:false={searchTerm}>
+                <lightning-icon
+                    icon-name="utility:search"
+                    size="x-small"
+                    class="search-icon">
+                </lightning-icon>
+            </template>
+        </div>
+    </div>
+</template>

@@ -6,7 +6,76 @@
   @last modified by  : 
 -->
 <template>
-    <div class="hello-world">
-        <h1>Hello World</h1>
-    </div>
+    <lightning-card hide-header="true">
+        <!-- Loading spinner -->
+        <template if:true={loading}>
+            <div class="slds-is-relative slds-p-around_medium">
+                <lightning-spinner alternative-text="Loading user information..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={error}>
+            <div class="slds-text-color_error slds-p-around_medium">
+                Error loading leads: {error.body.message}
+            </div>
+        </template>
+
+        <template if:false={loading}>
+
+            <div class="slds-p-around_xxx-small pipeline-container">
+                <!-- Header container -->
+                <div class="header-container">
+                  <div class="filter-container">
+                      <c-ri-_-search-bar
+                          search-term={filters.searchTerm}
+                          search-placeholder="Search by Email, Name or Phone"
+                          onsearch={handleSearch}>
+                      </c-ri-_-search-bar>
+                      <div class="quick-filter-container">
+                          <div class="filter-button-wrapper">
+                              <button
+                                  class={moreFiltersStyle}
+                                  onclick={handleOpenModal}>
+                                  <lightning-icon
+                                      icon-name="utility:filterList"
+                                      size="x-small">
+                                  </lightning-icon>
+                                  More Filters
+                              </button>
+                              <button
+                                  class="filter-button reset"
+                                  onclick={handleResetFilters}>
+                                  Reset Filters
+                              </button>
+                          </div>
+                      </div>
+                  </div>
+                </div>
+
+                <!-- Main content container -->
+                <template if:true={isAdmin}>
+
+                    <lightning-tabset onselect={handleTabSelect} selected-tab-id={selectedTabId}>
+                        
+                        <lightning-tab label="Unassigned Leads" value="unassignedLeads" id="unassignedLeads" icon-name="utility:high_velocity_sales">
+                            <div class="slds-p-around_medium">
+                                <div>Unassigned Leads</div>
+                            </div>
+                        </lightning-tab>
+                        <lightning-tab label="Assigned Leads" value="assignedLeads" id="assignedLeads" icon-name="utility:lead">
+                            <div class="slds-p-around_medium">
+                                <div>Assigned Leads</div>
+                            </div>
+                        </lightning-tab>
+                    </lightning-tabset>
+                    
+                </template>
+                <template if:false={isAdmin}>
+                    <div class="slds-p-around_medium">
+                        <div>Assigned Leads Non Admin</div>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </lightning-card>
 </template>
