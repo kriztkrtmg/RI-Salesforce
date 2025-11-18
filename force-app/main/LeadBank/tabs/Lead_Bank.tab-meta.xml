@@ -2,5 +2,6 @@
 <CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
     <label>Lead Bank</label>
     <lwcComponent>ri_LeadPipelineLandingPage</lwcComponent>
+    <target>lightning__AppPage</target>
     <motif>Custom53: Bell</motif>
 </CustomTab>
