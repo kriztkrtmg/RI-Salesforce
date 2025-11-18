@@ -58,22 +58,58 @@
                     <lightning-tabset onselect={handleTabSelect} selected-tab-id={selectedTabId}>
                         
                         <lightning-tab label="Unassigned Leads" value="unassignedLeads" id="unassignedLeads" icon-name="utility:high_velocity_sales">
-                            <div class="slds-p-around_medium">
-                                <div>Unassigned Leads</div>
-                            </div>
+                            <c-ri-_-lead-pipeline-container
+                                is-admin={isAdmin}
+                                loading={loading}
+                                page-size={pageSize}
+                                category="unassignedLead"
+                                total-count={totalUnassignedLeadCount}
+                                policies={unassignedLead}
+                                page-number={unassignedLeadPageNumber}
+                                selected-rows-length={selectedUnassignedLeadLength}
+                                onrowselection={handleRowSelection}
+                                onopenbulkaction={handleOpenBulkActionModal}
+                                onsectionpagenavigate={handleSectionPageNavigate}
+                                onrefreshdata={handleRefreshData}
+                                >
+                            </c-ri-_-lead-pipeline-container>
                         </lightning-tab>
                         <lightning-tab label="Assigned Leads" value="assignedLeads" id="assignedLeads" icon-name="utility:lead">
-                            <div class="slds-p-around_medium">
-                                <div>Assigned Leads</div>
-                            </div>
+                            <c-ri-_-lead-pipeline-container
+                                is-admin={isAdmin}
+                                loading={loading}
+                                page-size={pageSize}
+                                category="assignedLead"
+                                total-count={totalAssignedLeadCount}
+                                policies={assignedLead}
+                                page-number={assignedLeadPageNumber}
+                                selected-rows-length={selectedAssignedLeadLength}
+                                onrowselection={handleRowSelection}
+                                onopenbulkaction={handleOpenBulkActionModal}
+                                onsectionpagenavigate={handleSectionPageNavigate}
+                                onrefreshdata={handleRefreshData}
+                                >
+                            </c-ri-_-lead-pipeline-container>
                         </lightning-tab>
                     </lightning-tabset>
                     
                 </template>
                 <template if:false={isAdmin}>
-                    <div class="slds-p-around_medium">
-                        <div>Assigned Leads Non Admin</div>
-                    </div>
+                    <c-ri-_-lead-pipeline-container
+                        is-admin={isAdmin}
+                        loading={loading}
+                        page-size={pageSize}
+                        category="assignedLead"
+                        total-count={totalAssignedLeadCount}
+                        policies={assignedLead}
+                        page-number={assignedLeadPageNumber}
+                        selected-rows-length={selectedAssignedLeadLength}
+                        onrowselection={handleRowSelection}
+                        onopenbulkaction={handleOpenBulkActionModal}
+                        onsectionpagenavigate={handleSectionPageNavigate}
+                        onrefreshdata={handleRefreshData}
+                        >
+                    </c-ri-_-lead-pipeline-container>
                 </template>
             </div>
         </template>

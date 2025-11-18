@@ -19,21 +19,33 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
 
     // For admin, we need both unassigned and assigned leads
     // For non-admin, we only need assigned leads
-    unassignedLeads = [];
-    assignedLeads = [];
-    totalUnassignedLeads = 0;
-    totalAssignedLeads = 0;
-    error;
-    @track loading = true;
-    pageSize = DEFAULT_PAGE_SIZE;
-	pageNumber = 1;
-    isModalOpen = false;
+    @track unassignedLead = [];
+    totalUnassignedLeadCount = 0;
+    @track selectedUnassignedLeadRows = [];
+    unassignedLeadPageNumber = 1;
 
+    @track assignedLead = [];
+    totalAssignedLeadCount = 0;
+    @track selectedAssignedLeadRows = [];
+    assignedLeadPageNumber = 1;
+
+    pageSize = DEFAULT_PAGE_SIZE;
+    @track loading = true;
+    error;
+    pageNumber = 1;
+    isModalOpen = false;
     @track filters = { ...DEFAULT_FILTERS };
     timeoutId;
     @track activeFilterSections = [];
-
     @track isAdmin = false;
+
+    get selectedUnassignedLeadLength() {
+        return this.selectedUnassignedLeadRows.length;
+    }
+
+    get selectedAssignedLeadLength() {
+        return this.selectedAssignedLeadRows.length;
+    }
 
     connectedCallback() {
         this.fetchUserCategory().then(async () => {
@@ -47,13 +59,26 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
     }
 
     async fetchUserCategory() {
-        this.isAdmin = false;
+        this.isAdmin = true;
     }
 
     async init() {
         await this.executeWithLoading(async () => {
             await Promise.all([this.fetchTotalCount(), this.loadData()]);
         });
+    }
+
+    CATEGORIES = {
+        unassignedLeads : {
+            selectedRowsKey: 'selectedUnassignedLeads',
+            pageNumberKey: 'unassignedLeadsPageNumber',
+            dataKey: 'unassignedLeads'
+        },
+        assignedLeads : {
+            selectedRowsKey: 'selectedAssignedLeads',
+            pageNumberKey: 'assignedLeadsPageNumber',
+            dataKey: 'assignedLeads'
+        }
     }
 
     async fetchTotalCount() {
