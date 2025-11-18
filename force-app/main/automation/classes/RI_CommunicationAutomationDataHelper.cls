@@ -43,10 +43,10 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         try {
             List<SObject> allRecords = buildRecordsQueryForAutomation(automation);
 
-            // Only bypass producer eligibility when the automation OWNER is an admin.
+            // For lifecycle record counts we do not apply producer-eligibility filtering.
             // User activation filtering should ALWAYS be applied so counts respect
             // which producers/users have actually subscribed to the automation.
-            Boolean skipProducerFilter = isAdminOwner(automation);
+            Boolean skipProducerFilter = true;
             Boolean bypassUserFilter = false;
 
             List<SObject> userFilteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
@@ -77,10 +77,10 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         try {
             List<SObject> allRecords = buildRecordsQueryForAutomation(automation);
 
-            // Only bypass producer eligibility when the automation OWNER is an admin.
+            // For lifecycle record counts we do not apply producer-eligibility filtering.
             // User activation filtering should ALWAYS be applied so counts respect
             // which producers/users have actually subscribed to the automation.
-            Boolean skipProducerFilter = isAdminOwner(automation);
+            Boolean skipProducerFilter = true;
             Boolean bypassUserFilter = false;
 
             List<SObject> userFilteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
@@ -113,6 +113,11 @@ public with sharing class RI_CommunicationAutomationDataHelper {
         // Apply agency/producer targeting filters
         whereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(whereClause, automation);
 
+        // For lifecycle record counts and record lists, we intentionally do NOT append
+        // communication flags (Automated_Insured_Communication__c, Related_Branch flags,
+        // self-service producer checks, etc.). Those eligibility checks are enforced
+        // only at execution time (scheduler / immediate triggering).
+
         // Build the count query
         String countQuery = 'SELECT COUNT() FROM ' + targetObject;
 
@@ -123,18 +128,7 @@ public with sharing class RI_CommunicationAutomationDataHelper {
             conditions.add('(' + whereClause + ')');
         }
 
-        // Append communication flags for relevant objects
-        String communicationFlags = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
-            whereClause,
-            targetObject
-        );
-        if (String.isNotBlank(communicationFlags) && communicationFlags != whereClause) {
-            // If communication flags were added, replace the original where clause
-            conditions.clear();
-            conditions.add('(' + communicationFlags + ')');
-        }
-
-        // Combine all conditions
+        // Combine all conditions (without communication flags)
         if (!conditions.isEmpty()) {
             countQuery += ' WHERE ' + String.join(conditions, ' AND ');
         }

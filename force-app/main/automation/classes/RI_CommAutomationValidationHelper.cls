@@ -82,11 +82,12 @@ public with sharing class RI_CommAutomationValidationHelper {
         );
         Logger.info('Where clause after agency/producer filters: ' + processedWhereClause);
 
-        String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
-            processedWhereClause,
-            targetObject
-        );
-        Logger.info('Final Where Clause for validation: ' + finalWhereClause);
+        // For validation previews we intentionally do NOT apply communication flags
+        // (Automated_Insured_Communication__c, Related_Branch__r.Insured_Communication__c,
+        // self-service, etc.). The goal is to show how many base records match the
+        // condition + targeting, regardless of communication eligibility.
+        String finalWhereClause = processedWhereClause;
+        Logger.info('Final Where Clause for validation (without communication flags): ' + finalWhereClause);
 
         String countQuery = 'SELECT COUNT() FROM ' + targetObject;
         List<String> whereConditions = new List<String>();
@@ -160,7 +161,10 @@ public with sharing class RI_CommAutomationValidationHelper {
 
             List<sObject> records = Database.query(queryPlan.recordQuery);
 
-            Boolean skipProducerFilter = RI_CommAutomationUserPermissions.isSystemAdministrator();
+            // For validation previews, skip producer-eligibility filtering as well.
+            // We want to see all records matching the base condition + targeting,
+            // regardless of Automated_Insured_Communication__c, Related_Branch flags, etc.
+            Boolean skipProducerFilter = true;
             List<sObject> filteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
                 queryPlan.automation,
                 records,

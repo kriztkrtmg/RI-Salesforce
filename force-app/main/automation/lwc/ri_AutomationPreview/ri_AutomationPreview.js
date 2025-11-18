@@ -1,6 +1,8 @@
 import { LightningElement, api, track } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
+import sendTestAutomationEmail from '@salesforce/apex/RI_OnboardingSequenceController.sendTestAutomationEmail';
 
 export default class RI_AutomationPreview extends LightningElement {
     @api showModal = false;
@@ -35,6 +37,10 @@ export default class RI_AutomationPreview extends LightningElement {
     @track previewSenderEmail = '';
     @track previewSenderType = '';
     @track isLoading = false;
+
+    // Test email state
+    @track testEmailAddress = '';
+    @track isSendingTestEmail = false;
 
     get hasEmail() {
         // If a specific channel is selected, only show that channel
@@ -275,6 +281,19 @@ export default class RI_AutomationPreview extends LightningElement {
         return 'Unknown';
     }
 
+    get isSendTestDisabled() {
+        return (
+            !this.hasEmail ||
+            !this.testEmailAddress ||
+            this.isLoading ||
+            this.isSendingTestEmail
+        );
+    }
+
+    get testEmailButtonLabel() {
+        return this.isSendingTestEmail ? 'Sending Test…' : 'Send Test Email';
+    }
+
     connectedCallback() {
         // Email preview will be loaded by the setter when automation data is available
         // This ensures we don't load it twice
@@ -347,6 +366,54 @@ export default class RI_AutomationPreview extends LightningElement {
         const previewContainer = this.template.querySelector('.email-body');
         if (previewContainer && htmlContent) {
             previewContainer.innerHTML = htmlContent;
+        }
+    }
+
+    handleTestEmailChange(event) {
+        this.testEmailAddress = event.target.value;
+    }
+
+    async handleSendTestEmail() {
+        if (
+            !this.emailAutomation ||
+            !this.emailAutomation.Email_Template__c ||
+            !this.testEmailAddress
+        ) {
+            return;
+        }
+
+        this.isSendingTestEmail = true;
+        try {
+            await sendTestAutomationEmail({
+                templateId: this.emailAutomation.Email_Template__c,
+                recordId: this.recordId,
+                recipientType: this.emailAutomation.Recipient_Type__c || 'Primary Contact',
+                senderType: this.emailAutomation.Sender_Type__c || 'DoNotReply',
+                testEmail: this.testEmailAddress
+            });
+
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Test email sent',
+                    message: `Test email sent to ${this.testEmailAddress}`,
+                    variant: 'success'
+                })
+            );
+        } catch (error) {
+            console.error('Error sending test email:', error);
+            const message =
+                error?.body?.message ||
+                error?.message ||
+                'Failed to send test email';
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message,
+                    variant: 'error'
+                })
+            );
+        } finally {
+            this.isSendingTestEmail = false;
         }
     }
 

@@ -24,10 +24,17 @@ public with sharing class RI_CommAutomationTargetFilter {
             ownerIsAdmin = true;
         }
 
+        // Agency Managers/Owners should NOT default to their own producer scope when no
+        // explicit targets are provided. For manager-owned automations, leaving agencies
+        // and producers blank means "all members" (subject to user subscriptions).
+        Boolean ownerIsAgencyManager =
+            automation.OwnerId != null && RI_CommAutomationUserPermissions.isAgencyManager(automation.OwnerId);
+
         Boolean shouldDefaultToOwner =
             !hasAgencyTargets &&
             !hasProducerTargets &&
             !ownerIsAdmin &&
+            !ownerIsAgencyManager &&
             String.isNotBlank(automation.OwnerId);
 
         Logger.info(

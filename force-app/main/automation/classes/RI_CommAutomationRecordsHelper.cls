@@ -48,14 +48,10 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
             Logger.info('Base records found (same as count query): ' + baseRecords.size());
 
-            // Determine if producer filtering should be bypassed (admin-owned automation)
-            Boolean skipProducerFilter = false;
-            if (automation != null && automation.Owner != null && automation.Owner.Profile != null) {
-                skipProducerFilter = automation.Owner.Profile.Name == 'System Administrator';
-            }
-
-            // Always apply user activation filtering so record lists reflect
-            // which producers/users have actually subscribed to the automation.
+            // For lifecycle record lists we do not apply producer-eligibility filtering.
+            // Always apply user activation filtering so record lists reflect which
+            // producers/users have actually subscribed to the automation.
+            Boolean skipProducerFilter = true;
             Boolean bypassUserFilter = false;
 
             List<sObject> userFilteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
@@ -158,30 +154,18 @@ public with sharing class RI_CommAutomationRecordsHelper {
             );
 
             List<sObject> records = Database.query(previewQuery.recordQuery);
-            Logger.info('Records found before producer eligibility filter: ' + records.size());
+            Logger.info('Records found before eligibility/activation filters (validation): ' + records.size());
 
-            Boolean skipProducerFilter = RI_CommAutomationUserPermissions.isSystemAdministrator();
-            if (!skipProducerFilter && ownerId != null) {
-                skipProducerFilter = true; // validation uses mock automation; treat admin owner same as current admin
-            }
-
-            Boolean bypassUsersForValidation = true; // always bypass user activation during validation previews
-
-            List<sObject> filteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
-                previewQuery.automation,
-                records,
-                skipProducerFilter,
-                bypassUsersForValidation
-            );
-
-            // Now query these filtered records with full fields for display
-            if (filteredRecords.isEmpty()) {
+            // For validation record previews, we bypass both producer-eligibility and
+            // user-activation filters. We want to show raw matching records for the
+            // condition + targeting only.
+            if (records.isEmpty()) {
                 return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
             }
 
             // Extract IDs from filtered records
             Set<Id> recordIds = new Set<Id>();
-            for (sObject record : filteredRecords) {
+            for (sObject record : records) {
                 recordIds.add(record.Id);
             }
 

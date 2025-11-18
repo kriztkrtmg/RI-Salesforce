@@ -23,6 +23,7 @@ public with sharing class RI_CommAutomationUserActivationHelper {
             Map<Id, Communication_Automation_User_Activation__c> userActivationsMap = getUserActivationsMap(userId);
 
             Boolean isAdmin = RI_CommAutomationUserPermissions.isSystemAdministrator();
+            Boolean isAgencyManager = !isAdmin && RI_CommAutomationUserPermissions.isAgencyManager(userId);
 
             // Build response with user activation status.
             // Subscription counts are loaded lazily per automation when the subscriber pill is opened,
@@ -34,6 +35,7 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                 globallyActiveAutomations,
                 userActivationsMap,
                 isAdmin,
+                isAgencyManager,
                 subscriptionCounts
             );
         } catch (Exception e) {
@@ -185,6 +187,12 @@ public with sharing class RI_CommAutomationUserActivationHelper {
         Boolean isAgencyManager = !isAdmin && RI_CommAutomationUserPermissions.isAgencyManager(UserInfo.getUserId());
         Id currentUserId = UserInfo.getUserId();
 
+        // Load user context once for targeting checks
+        // Agency names (Agency__r.Name) where the current user is an active member.
+        // We intentionally work with names here to match Target_Agencies__c, which stores
+        // agency labels like "Renegade Insurance" rather than Ids.
+        Set<String> currentUserAgencyNames = getUserAgencyNames(currentUserId);
+
         List<Communication_Automation__c> allAutomations = [
             SELECT
                 Id,
@@ -203,6 +211,8 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                 Owner.ProfileId,
                 Type__c,
                 Owner.Profile.Name,
+                Target_Producers__c,
+                Target_Agencies__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -251,6 +261,8 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                 // - Their own automations
                 // - All Custom automations created by admins
                 // - All Standard automations created by admins (now visible to everyone)
+                // - Agency-manager-owned automations where the user is explicitly targeted
+                //   via Target_Producers__c or Target_Agencies__c.
                 if (automation.OwnerId == currentUserId) {
                     shouldInclude = true;
                 } else if (
@@ -259,6 +271,14 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                     automation.Owner.Profile.Name == 'System Administrator'
                 ) {
                     // Show both Custom and Standard admin automations
+                    shouldInclude = true;
+                } else if (
+                    ownerIdSet.contains(automation.OwnerId) &&
+                    (automation.Type__c == 'Custom' ||
+                    automation.Type__c == null) &&
+                    isAgencyManagerOwnedAutomation(automation) &&
+                    isUserTargetedByAutomation(automation, currentUserId, currentUserAgencyNames)
+                ) {
                     shouldInclude = true;
                 }
             }
@@ -298,6 +318,134 @@ public with sharing class RI_CommAutomationUserActivationHelper {
     }
 
     /**
+     * @description Checks if an automation is owned by an agency manager/owner.
+     *              Uses the central permission helper to determine whether the
+     *              owner is an agency manager (non-admin with managed/owned Agency__c).
+     * @param automation The automation to check
+     * @return Boolean True if owned by an agency manager/owner
+     */
+    @TestVisible
+    private static Boolean isAgencyManagerOwnedAutomation(Communication_Automation__c automation) {
+        if (automation == null || automation.OwnerId == null) {
+            return false;
+        }
+        // Do not treat admin-owned automations as agency-managed here
+        if (RI_CommAutomationUserPermissions.isSystemAdministratorUser(automation.OwnerId)) {
+            return false;
+        }
+        return RI_CommAutomationUserPermissions.isAgencyManager(automation.OwnerId);
+    }
+
+    /**
+     * @description Determines whether a user is explicitly targeted by an automation via
+     *              Target_Producers__c (user Ids) or Target_Agencies__c (agency labels).
+     *              Target_Agencies__c stores agency/branch names (e.g., "Renegade Insurance"),
+     *              so we compare against Agency__r.Name values from Agency_Member__c.
+     * @param automation The automation configuration
+     * @param userId The user Id to evaluate
+     * @param userAgencyNames Set of agency names where the user is an active member
+     * @return Boolean True if the user is targeted; false otherwise
+     */
+    @TestVisible
+    private static Boolean isUserTargetedByAutomation(
+        Communication_Automation__c automation,
+        Id userId,
+        Set<String> userAgencyNames
+    ) {
+        if (automation == null || userId == null) {
+            return false;
+        }
+
+        Boolean hasProducerTargets = String.isNotBlank(automation.Target_Producers__c);
+        Boolean hasAgencyTargets = String.isNotBlank(automation.Target_Agencies__c);
+
+        // If no explicit targets are configured for a manager-owned automation, treat all
+        // members of the manager's agencies as "targeted". queryGloballyActiveAutomations
+        // already ensures that this helper is only invoked for users whose agency manager/owner
+        // matches automation.OwnerId, so a non-empty userAgencyNames set implies membership in
+        // one of the manager's agencies.
+        if (!hasProducerTargets && !hasAgencyTargets) {
+            return userAgencyNames != null && !userAgencyNames.isEmpty();
+        }
+
+        // 1) Check explicit producer targets (user Ids stored in Target_Producers__c)
+        if (hasProducerTargets) {
+            Set<String> producerIds = parseIdSet(automation.Target_Producers__c);
+            if (producerIds.contains((String) userId)) {
+                return true;
+            }
+        }
+
+        // 2) Check agency targets via Agency_Member__c memberships by name:
+        //    if any of the user's agency names is in Target_Agencies__c, they are targeted.
+        if (hasAgencyTargets && userAgencyNames != null && !userAgencyNames.isEmpty()) {
+            Set<String> targetAgencyNames = parseIdSet(automation.Target_Agencies__c);
+            for (String agencyName : userAgencyNames) {
+                if (targetAgencyNames.contains(agencyName)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @description Returns the set of agency names (Agency__r.Name) where the user is an active member.
+     *              Used for targeting agency members when only agencies (and not explicit members)
+     *              are selected on an automation owned by an Agency Manager.
+     * @param userId The User Id
+     * @return Set<String> Agency names where the user is an active Agency_Member__c
+     */
+    @TestVisible
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static Set<String> getUserAgencyNames(Id userId) {
+        Set<String> agencyNames = new Set<String>();
+
+        if (userId == null) {
+            return agencyNames;
+        }
+
+        try {
+            List<Agency_Member__c> memberships = [
+                SELECT Agency__r.Name
+                FROM Agency_Member__c
+                WHERE User__c = :userId AND Active_Status__c = 'Active' AND Agency__c != NULL
+            ];
+
+            for (Agency_Member__c membership : memberships) {
+                if (membership.Agency__r != null && String.isNotBlank(membership.Agency__r.Name)) {
+                    agencyNames.add(membership.Agency__r.Name);
+                }
+            }
+        } catch (Exception e) {
+            Logger.error('Error getting user agency membership names: ' + e.getMessage(), e);
+        }
+
+        return agencyNames;
+    }
+
+    /**
+     * @description Parses a comma-separated list of Ids into a Set<String> with trimming.
+     * @param commaSeparatedIds Comma-separated Id list
+     * @return Set<String> Set of trimmed Id strings
+     */
+    @TestVisible
+    private static Set<String> parseIdSet(String commaSeparatedIds) {
+        Set<String> ids = new Set<String>();
+        if (String.isBlank(commaSeparatedIds)) {
+            return ids;
+        }
+        for (String rawId : commaSeparatedIds.split(',')) {
+            String trimmedId = rawId != null ? rawId.trim() : null;
+            if (String.isNotBlank(trimmedId)) {
+                ids.add(trimmedId);
+            }
+        }
+        return ids;
+    }
+
+    /**
      * @description Builds list of automations with user activation status
      * @param automations List of automations being evaluated.
      * @param userActivationsMap Map of user-activation records keyed by automation Id.
@@ -310,6 +458,7 @@ public with sharing class RI_CommAutomationUserActivationHelper {
         List<Communication_Automation__c> automations,
         Map<Id, Communication_Automation_User_Activation__c> userActivationsMap,
         Boolean isAdmin,
+        Boolean isAgencyManager,
         Map<Id, Integer> subscriptionCounts
     ) {
         List<RI_CommAutoUserActivationController.AutomationWithUserStatus> result = new List<RI_CommAutoUserActivationController.AutomationWithUserStatus>();
@@ -329,13 +478,17 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                 wrapper.isUserActivated = userActivation.Is_Active__c;
             }
 
-            if (
-                isAdmin &&
-                automation.Type__c == 'Custom' &&
+            Boolean isCustom = (automation.Type__c == 'Custom' || automation.Type__c == null);
+            Boolean isOwner = automation.OwnerId == UserInfo.getUserId();
+            Boolean isAdminOwned =
                 automation.Owner != null &&
                 automation.Owner.Profile != null &&
-                automation.Owner.Profile.Name == 'System Administrator'
-            ) {
+                automation.Owner.Profile.Name == 'System Administrator';
+
+            // Show subscription pill:
+            // - For admins: admin-owned Custom automations
+            // - For agency managers: their own Custom automations
+            if ((isAdmin && isCustom && isAdminOwned) || (isAgencyManager && isCustom && isOwner)) {
                 wrapper.showSubscriptionPill = true;
                 if (subscriptionCounts != null && subscriptionCounts.containsKey(automation.Id)) {
                     wrapper.subscriptionCount = subscriptionCounts.get(automation.Id);

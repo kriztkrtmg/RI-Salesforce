@@ -199,6 +199,50 @@ public with sharing class RI_OnboardingSequenceController {
     }
 
     /**
+     * @description Sends a one-off test email using the same template and merge logic as automation.
+     *              Uses the preview pipeline (getEmailTemplatePreview) to build the final subject/body,
+     *              then delivers it to the specified test email address (no activity is saved).
+     * @param templateId The email template ID used by the automation
+     * @param recordId The record ID (Policy, Account, etc.) to resolve merge fields
+     * @param recipientType The automation recipient type (e.g., Primary Contact)
+     * @param senderType The automation sender type (e.g., DoNotReply, PrimaryProducer)
+     * @param testEmail The email address to send the test email to
+     */
+    @AuraEnabled
+    public static void sendTestAutomationEmail(
+        String templateId,
+        String recordId,
+        String recipientType,
+        String senderType,
+        String testEmail
+    ) {
+        try {
+            if (String.isBlank(templateId) || String.isBlank(recordId) || String.isBlank(testEmail)) {
+                throw new AuraHandledException('Template ID, record ID, and test email address are required.');
+            }
+
+            // Reuse preview logic to get fully merged subject/body and recipient/sender context
+            EmailPreviewData preview = getEmailTemplatePreview(templateId, recordId, recipientType, senderType);
+
+            Messaging.SingleEmailMessage msg = new Messaging.SingleEmailMessage();
+            msg.setToAddresses(new List<String>{ testEmail });
+            msg.setSubject(preview.subject);
+            if (preview.body != null) {
+                msg.setHtmlBody(preview.body);
+            } else {
+                msg.setPlainTextBody(preview.body);
+            }
+            msg.setSaveAsActivity(false);
+
+            if (!Test.isRunningTest()) {
+                Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ msg });
+            }
+        } catch (Exception e) {
+            throw new AuraHandledException('Error sending test email: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Populates recipient and sender metadata for preview
      * @param preview The preview data object to populate
      * @param recordId The record ID

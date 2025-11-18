@@ -423,15 +423,12 @@ export default class RiPermissionSection extends LightningElement {
         };
     }
 
-    // Show owner field only for admins, or for agency managers/owners when creating (not editing)
+    // Show owner field for:
+    // - Admins (always)
+    // - Agency managers/owners (users who can select agency roles), both when creating and editing
+    // Regular users should not see the owner/members targeting controls.
     get showOwnerField() {
-        // Admin can always see and change owner
-        if (this.isSystemAdministrator) {
-            return true;
-        }
-        // Agency Managers/Owners can see owner when creating, but not when editing
-        // Regular users cannot see owner field
-        return !this.isEditing;
+        return this.isSystemAdministrator || this.canSelectAgencies;
     }
 
     // Disable owner field:

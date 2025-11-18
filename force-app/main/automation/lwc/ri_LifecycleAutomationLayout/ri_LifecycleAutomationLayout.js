@@ -552,11 +552,12 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (automation.Type__c === 'Standard') {
             return true;
         }
-        
-        // For Custom automations, disable if not owner and automation is inactive
-        const isOwner = automation.OwnerId === this.currentUserId;
-        const isAutomationActive = automation.Is_Active__c;
-        return !isOwner && !isAutomationActive;
+
+        // For Custom automations (admin-owned or agency-manager-owned), always allow
+        // non-admin users (members/producers) to toggle their own subscription state.
+        // The toggle controls the viewer's user-activation only and does not change
+        // the automation's global active state.
+        return false;
     }
 
     getToggleTooltip(automation, disableToggle, isOwner) {

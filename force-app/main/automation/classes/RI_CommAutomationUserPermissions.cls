@@ -116,6 +116,14 @@ public with sharing class RI_CommAutomationUserPermissions {
             // - Their own automations
             // Note: Standard admin automations are handled separately in query
             ownerIds.add(currentUserId);
+
+            // Also allow regular users who are agency members to see automations
+            // owned by their agency manager/owner so they can subscribe to those
+            // agency-level automations.
+            Set<Id> managerUserIds = getAgencyManagerUserIdsForMember(currentUserId);
+            if (!managerUserIds.isEmpty()) {
+                ownerIds.addAll(managerUserIds);
+            }
         } catch (Exception e) {
             Logger.error('Error getting visible owner IDs: ' + e.getMessage(), e);
             // Default to current user only on error
@@ -190,6 +198,67 @@ public with sharing class RI_CommAutomationUserPermissions {
         }
 
         return userIds;
+    }
+
+    /**
+     * @description Gets the user IDs for agency managers/owners associated with the
+     *              agencies where the specified user is an active member. This allows
+     *              agency members to see automations owned by their agency manager/owner.
+     * @param memberUserId The member's User Id
+     * @return Set<Id> Set of manager/owner User Ids
+     */
+    @TestVisible
+    private static Set<Id> getAgencyManagerUserIdsForMember(Id memberUserId) {
+        Set<Id> managerUserIds = new Set<Id>();
+
+        try {
+            if (memberUserId == null || !Schema.sObjectType.Agency_Member__c.isAccessible()) {
+                return managerUserIds;
+            }
+
+            // Find active agency memberships for this user
+            List<Agency_Member__c> memberships = [
+                SELECT Agency__c, Agency__r.Agency_Manager__c, Agency__r.Agency_Owner_Name__c
+                FROM Agency_Member__c
+                WHERE User__c = :memberUserId AND Active_Status__c = 'Active'
+            ];
+
+            if (memberships.isEmpty()) {
+                return managerUserIds;
+            }
+
+            // Collect agency manager/owner employee accounts
+            Set<Id> managerAccountIds = new Set<Id>();
+            for (Agency_Member__c membership : memberships) {
+                if (membership.Agency__r != null) {
+                    if (membership.Agency__r.Agency_Manager__c != null) {
+                        managerAccountIds.add(membership.Agency__r.Agency_Manager__c);
+                    }
+                    if (membership.Agency__r.Agency_Owner_Name__c != null) {
+                        managerAccountIds.add(membership.Agency__r.Agency_Owner_Name__c);
+                    }
+                }
+            }
+
+            if (managerAccountIds.isEmpty() || !Schema.sObjectType.Account.isAccessible()) {
+                return managerUserIds;
+            }
+
+            // Map those employee accounts back to their producer user records
+            List<Account> managerAccounts = [
+                SELECT Id, VRNA__Producers_User_Record__c
+                FROM Account
+                WHERE Id IN :managerAccountIds AND VRNA__Producers_User_Record__c != NULL
+            ];
+
+            for (Account acc : managerAccounts) {
+                managerUserIds.add(acc.VRNA__Producers_User_Record__c);
+            }
+        } catch (Exception e) {
+            Logger.error('Error getting agency manager user IDs for member: ' + e.getMessage(), e);
+        }
+
+        return managerUserIds;
     }
 
     /**
