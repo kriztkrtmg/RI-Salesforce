@@ -268,10 +268,14 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
         const followUpDate = new Date(policy.newFollowUpDate);
         const effectiveDate = new Date(policy.calculatedEffectiveDate);
 
-        if (followUpDate >= effectiveDate) {
+        // Allow follow-up date up to 30 days after calculated effective date
+        const maxAllowedDate = new Date(effectiveDate);
+        maxAllowedDate.setDate(maxAllowedDate.getDate() + 30);
+
+        if (followUpDate >= maxAllowedDate) {
             return {
                 isValid: false,
-                message: 'Follow-up date must be before the effective date.'
+                message: `Follow-up date cannot exceed ${this.formatDate(maxAllowedDate.toISOString().split('T')[0])}.`
             }
         }
 
