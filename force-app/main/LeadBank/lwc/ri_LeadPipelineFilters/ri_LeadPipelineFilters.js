@@ -39,11 +39,11 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
     static MASTER_RECORD_TYPE_ID = '012000000000000AAA';
 
     defaultTagOptions = [
-        { label: 'Hot', value: 'Hot' },
-        { label: 'Warm', value: 'Warm' },
-        { label: 'Cold', value: 'Cold' },
-        { label: 'Follow-up', value: 'Follow-up' },
-        { label: 'Qualified', value: 'Qualified' }
+        { label: 'New Lead', value: 'New Lead' },
+        { label: 'Urgent', value: 'Urgent' },
+        { label: 'Late', value: 'Late' },
+        { label: 'Bundle Lead', value: 'Bundle Lead' },
+        { label: 'High Intent', value: 'High Intent' }
     ];
 
     defaultStatusOptions = [
@@ -164,16 +164,6 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
         }
     }
 
-    handleTagSearch(event) {
-        const searchTerm = event.target.value.toLowerCase();
-        if (searchTerm) {
-            this.tagOptions = this.defaultTagOptions.filter(option =>
-                option.label.toLowerCase().includes(searchTerm)
-            );
-        } else {
-            this.tagOptions = [...this.defaultTagOptions];
-        }
-    }
 
     handleStatusSearch(event) {
         const searchTerm = event.target.value.toLowerCase();
