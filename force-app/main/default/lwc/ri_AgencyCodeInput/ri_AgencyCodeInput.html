@@ -4,7 +4,6 @@
   @last modified on  : 11-19-2025
 -->
 <template>
-    <template lwc:if={shouldShowComponent}>
         <lightning-card title="Agency Code & Underwriting Contact Lookup Utility" icon-name="standard:code_set" class="lookup-utility-card">
             <!-- Info/Description Box -->
             <div class="info-banner">
@@ -14,6 +13,26 @@
 
             <!-- Main Content -->
             <div class="main-content">
+                <!-- Error Message Display -->
+                <template if:true={submitError}>
+                    <div class="submission-error">
+                        <div class="error-container">
+                            <lightning-icon icon-name="utility:error" size="x-small" class="error-icon"></lightning-icon>
+                            <span class="error-message">{submitError}</span>
+                        </div>
+                    </div>
+                </template>
+                
+                <!-- Success Message Display -->
+                <template if:true={successMessage}>
+                    <div class="submission-success">
+                        <div class="success-container">
+                            <lightning-icon icon-name="utility:success" size="x-small" class="success-icon"></lightning-icon>
+                            <span class="success-message">{successMessage}</span>
+                        </div>
+                    </div>
+                </template>
+                
                 <!-- Billing Company Selector -->
                 <div class="section-container">
                     <div class="form-section">
@@ -153,14 +172,29 @@
 
                             <!-- Selected Value Display -->
                             <template lwc:if={showSelectedValue}>
-                                <div class="selected-display">
-                                    <lightning-icon icon-name="utility:check" size="x-small" class="selected-icon"></lightning-icon>
-                                    <span class="selected-text">
-                                        <strong>Selected Agency Code:</strong> {selectedOption.code}
-                                        <template lwc:if={selectedOption.carrierName}>
-                                            <span class="selected-meta"> ({selectedOption.carrierName})</span>
+                                <div class="selected-display selected-contact-display">
+                                    <div class="selected-contact-header">
+                                        <lightning-icon icon-name="utility:check" size="x-small" class="selected-icon"></lightning-icon>
+                                        <strong>Selected Agency Code:</strong>
+                                    </div>
+                                    <div class="selected-contact-details">
+                                        <div class="contact-detail-row">
+                                            <span class="contact-label">Code:</span>
+                                            <span class="contact-value">{selectedOption.code}</span>
+                                        </div>
+                                        <template lwc:if={selectedOption.formattedState}>
+                                            <div class="contact-detail-row">
+                                                <span class="contact-label">Appointed State:</span>
+                                                <span class="contact-value">{selectedOption.formattedState}</span>
+                                            </div>
                                         </template>
-                                    </span>
+                                        <template lwc:if={selectedOption.source}>
+                                            <div class="contact-detail-row">
+                                                <span class="contact-label">Source:</span>
+                                                <span class="contact-value">{selectedOption.source}</span>
+                                            </div>
+                                        </template>
+                                    </div>
                                 </div>
                             </template>
                         </div>
@@ -362,5 +396,4 @@
                 </div>
             </div>
         </lightning-card>
-    </template>
 </template>

@@ -3,6 +3,7 @@
  * @author Renegade
  * @date 2025-10-17
  */
+@SuppressWarnings('PMD.ExcessiveParameterList')
 public without sharing class RI_BillingCompanyService {
     /**
      * @description Get available carriers for selection based on policy context
@@ -11,13 +12,8 @@ public without sharing class RI_BillingCompanyService {
      */
     public static List<RI_AgencyCodeLookupController.CarrierOption> getAvailableCarriers(Id policyId) {
         RI_PolicyService.validateReadPermissions();
-
-        List<RI_AgencyCodeLookupController.CarrierOption> options = new List<RI_AgencyCodeLookupController.CarrierOption>();
-
         // For both House and Non-House accounts, return all active carriers
-        options = getAllActiveCarriers();
-
-        return options;
+        return getAllActiveCarriers();
     }
 
     /**
@@ -53,25 +49,15 @@ public without sharing class RI_BillingCompanyService {
      * @param agencyCode The agency code to save
      */
     public static void saveBillingCompanyAndAgencyCode(Id policyId, Id billingCompanyId, String agencyCode) {
-        RI_PolicyService.validatePolicyUpdatePermission();
-
-        VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId, VRNA__Billing_Company__c = billingCompanyId);
-
-        // Add agency code if provided
-        if (String.isNotBlank(agencyCode)) {
-            policy.VRNA__Agency_Code__c = agencyCode;
-        }
-
-        // Update with user mode to respect field-level security
-        Database.update(policy, AccessLevel.USER_MODE);
+        saveBillingCompanyAgencyCodeAndUWContact(policyId, billingCompanyId, agencyCode, null);
     }
 
     /**
      * @description Save Billing Company, Agency Code, and UW Contact to Policy in one transaction
      * @param policyId The Policy record Id
      * @param billingCompanyId The Billing Company Id to save
-     * @param agencyCode The agency code to save (can be null)
-     * @param uwContactId The UW Contact Id to save (can be null)
+     * @param agencyCode The agency code to save (can be null to clear)
+     * @param uwContactId The UW Contact Id to save (can be null to clear)
      */
     public static void saveBillingCompanyAgencyCodeAndUWContact(
         Id policyId,
@@ -83,15 +69,16 @@ public without sharing class RI_BillingCompanyService {
 
         VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId, VRNA__Billing_Company__c = billingCompanyId);
 
-        // Add agency code if provided
+        // Handle agency code - set if provided, clear if explicitly null (when agencyCode is empty string or null and we want to clear)
         if (String.isNotBlank(agencyCode)) {
             policy.VRNA__Agency_Code__c = agencyCode;
+        } else {
+            // Clear agency code if it's blank/null
+            policy.VRNA__Agency_Code__c = null;
         }
 
-        // Add UW Contact if provided
-        if (uwContactId != null) {
-            policy.UW_Contact__c = uwContactId;
-        }
+        // Handle UW Contact - always set (either to the new value or null to clear)
+        policy.UW_Contact__c = uwContactId;
 
         // Update with user mode to respect field-level security
         Database.update(policy, AccessLevel.USER_MODE);
@@ -102,8 +89,6 @@ public without sharing class RI_BillingCompanyService {
      * @return List of carrier options
      */
     private static List<RI_AgencyCodeLookupController.CarrierOption> getAllActiveCarriers() {
-        List<RI_AgencyCodeLookupController.CarrierOption> options = new List<RI_AgencyCodeLookupController.CarrierOption>();
-
         List<Account> carriers = [
             SELECT Id, Name
             FROM Account
@@ -115,6 +100,7 @@ public without sharing class RI_BillingCompanyService {
             ORDER BY Name
         ];
 
+        List<RI_AgencyCodeLookupController.CarrierOption> options = new List<RI_AgencyCodeLookupController.CarrierOption>();
         for (Account carrier : carriers) {
             options.add(new RI_AgencyCodeLookupController.CarrierOption(carrier.Id, carrier.Name, carrier.Name));
         }
@@ -151,28 +137,12 @@ public without sharing class RI_BillingCompanyService {
         Id employeeAccountId = employeeAccounts[0].Id;
 
         // Get appointments and extract unique carriers
-        List<Appointment__c> appointments;
+        String query = 'SELECT Carrier__c, Carrier__r.Name FROM Appointment__c WHERE Agent__c = :employeeAccountId AND Carrier__c != NULL';
         if (String.isNotBlank(policyState)) {
-            appointments = [
-                SELECT Carrier__c, Carrier__r.Name
-                FROM Appointment__c
-                WHERE
-                    Agent__c = :employeeAccountId
-                    AND Carrier__c != NULL
-                    AND (State__c = NULL
-                    OR State__c INCLUDES (:policyState))
-                WITH SECURITY_ENFORCED
-                ORDER BY Carrier__r.Name
-            ];
-        } else {
-            appointments = [
-                SELECT Carrier__c, Carrier__r.Name
-                FROM Appointment__c
-                WHERE Agent__c = :employeeAccountId AND Carrier__c != NULL
-                WITH SECURITY_ENFORCED
-                ORDER BY Carrier__r.Name
-            ];
+            query += ' AND (State__c = NULL OR State__c INCLUDES (:policyState))';
         }
+        query += ' WITH SECURITY_ENFORCED ORDER BY Carrier__r.Name';
+        List<Appointment__c> appointments = Database.query(query);
 
         // Create unique carrier options
         Set<Id> addedCarriers = new Set<Id>();
