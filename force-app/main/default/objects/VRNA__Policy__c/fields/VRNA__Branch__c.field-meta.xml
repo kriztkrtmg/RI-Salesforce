@@ -143,6 +143,11 @@
                 <label>Leon Insurance</label>
             </value>
             <value>
+                <fullName>Maximum Value Insurance</fullName>
+                <default>false</default>
+                <label>Maximum Value Insurance</label>
+            </value>
+            <value>
                 <fullName>Mckenzie Insurance Services LLC</fullName>
                 <default>false</default>
                 <label>Mckenzie Insurance Services LLC</label>
@@ -186,6 +191,11 @@
                 <fullName>Savannah</fullName>
                 <default>false</default>
                 <label>Savannah</label>
+            </value>
+            <value>
+                <fullName>Sui and Chin Agency</fullName>
+                <default>false</default>
+                <label>Sui and Chin Agency</label>
             </value>
             <value>
                 <fullName>The Ace Group</fullName>
@@ -333,6 +343,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Maximum Value Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Nic Schwarz</valueName>
         </valueSettings>
         <valueSettings>
@@ -346,6 +360,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Robert Brownlie Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Sui and Chin Agency</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
