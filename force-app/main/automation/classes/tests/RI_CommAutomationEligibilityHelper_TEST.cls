@@ -21,12 +21,13 @@ private class RI_CommAutomationEligibilityHelper_TEST {
         insert producer2;
 
         // Create Employee Accounts for producers using RI_TestUtility
-        // Producer 1 - Eligible (Automated_Insured_Communication__c = TRUE)
+        // Producer 1 - Eligible
         Account employeeAccount1 = RI_TestUtility.createEmployeeAccount('Producer 1 Employee Account', producer1.Id);
         employeeAccount1.Is_Self_Service_Producer__c = false;
         insert employeeAccount1;
 
-        // Producer 2 - Not Eligible (Automated_Insured_Communication__c = FALSE)
+        // Producer 2 - Was previously treated as ineligible due to Is_Self_Service_Producer__c,
+        // but self-service producers are now eligible for communication automations.
         Account employeeAccount2 = RI_TestUtility.createEmployeeAccount('Producer 2 Employee Account', producer2.Id);
         employeeAccount2.Is_Self_Service_Producer__c = true;
         insert employeeAccount2;
@@ -109,7 +110,7 @@ private class RI_CommAutomationEligibilityHelper_TEST {
         );
         Test.stopTest();
 
-        System.assertEquals(0, eligiblePolicies.size(), 'Policy with ineligible producer should be filtered out');
+        System.assertEquals(1, eligiblePolicies.size(), 'Policy with self-service producer should now be included');
     }
 
     @IsTest
@@ -154,12 +155,9 @@ private class RI_CommAutomationEligibilityHelper_TEST {
         );
         Test.stopTest();
 
-        // Should filter out only policy2 (has ineligible producer)
-        System.assertEquals(
-            2,
-            eligiblePolicies.size(),
-            'Should have 2 eligible policies (1 with eligible producer, 1 with no producer)'
-        );
+        // All three policies should now be eligible (one with producer1, one with producer2,
+        // and one with no producer)
+        System.assertEquals(3, eligiblePolicies.size(), 'All policies should be eligible (self-service allowed)');
     }
 
     @IsTest
@@ -226,7 +224,7 @@ private class RI_CommAutomationEligibilityHelper_TEST {
         );
         Test.stopTest();
 
-        System.assertEquals(0, eligibleAccounts.size(), 'Account with ineligible producer should be filtered out');
+        System.assertEquals(1, eligibleAccounts.size(), 'Account with self-service producer should now be included');
     }
 
     @IsTest
@@ -270,12 +268,8 @@ private class RI_CommAutomationEligibilityHelper_TEST {
         );
         Test.stopTest();
 
-        // Should filter out only account2 (has ineligible producer)
-        System.assertEquals(
-            2,
-            eligibleAccounts.size(),
-            'Should have 2 eligible accounts (1 with eligible producer, 1 with no producer)'
-        );
+        // All three accounts should now be eligible (producer1, producer2, and no producer)
+        System.assertEquals(3, eligibleAccounts.size(), 'All accounts should be eligible (self-service allowed)');
     }
 
     @IsTest

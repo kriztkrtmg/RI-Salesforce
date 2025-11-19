@@ -25,15 +25,35 @@ public with sharing class RI_CommAutomationOptionsController {
         return RI_CommAutomationSMSTemplateHelper.getSMSTemplates(folder);
     }
 
+    @AuraEnabled
+    public static String getSMSTemplatePreview(String templateId, String recordId) {
+        // Preserve legacy behavior: no explicit recipient type from caller.
+        // We reuse the recipient-aware helper with a default type so that
+        // merge fields still resolve in a consistent way.
+        return RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreviewWithRecipient(
+            templateId,
+            recordId,
+            'Primary Contact'
+        );
+    }
+
     /**
-     * @description Gets SMS template preview with merge fields resolved
+     * @description Gets SMS template preview with merge fields resolved, honoring the
+     *              configured recipient type from the UI. Used by newer LWCs that pass
+     *              recipientType explicitly.
      * @param templateId The ID of the SMS template
      * @param recordId The ID of the record to use for merge field resolution
+     * @param recipientType The configured recipient type
      * @return String The preview of the SMS with merge fields resolved
      */
     @AuraEnabled
-    public static String getSMSTemplatePreview(String templateId, String recordId) {
-        return RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview(templateId, recordId);
+    public static String getSMSTemplatePreviewWithRecipient(String templateId, String recordId, String recipientType) {
+        String effectiveRecipientType = String.isNotBlank(recipientType) ? recipientType : 'Primary Contact';
+        return RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreviewWithRecipient(
+            templateId,
+            recordId,
+            effectiveRecipientType
+        );
     }
 
     /**

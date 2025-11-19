@@ -155,6 +155,84 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
     }
 
     /**
+     * @description Gets SMS template preview with merge fields resolved using a specific recipient.
+     *              This mirrors the email-preview pipeline by resolving the recipient first via
+     *              RI_EmailPreviewHelper and then passing that Contact into RI_FieldMerger.
+     * @param templateId The ID of the SMS template
+     * @param recordId The ID of the record (Policy/Account/etc.) driving the automation
+     * @param recipientType The configured recipient type (e.g., Primary Contact)
+     * @return String The preview of the SMS with merge fields resolved against that recipient
+     */
+    public static String getSMSTemplatePreviewWithRecipient(String templateId, String recordId, String recipientType) {
+        try {
+            if (String.isBlank(templateId)) {
+                return 'No template selected';
+            }
+
+            Map<String, String> templateData = getSMSTemplateById(templateId);
+            String body = templateData.get('body');
+
+            if (String.isBlank(body)) {
+                return 'Template body not found';
+            }
+
+            if (String.isBlank(recordId)) {
+                return body;
+            }
+
+            Id recordIdObj = (Id) recordId;
+            String objectType = recordIdObj.getSObjectType().getDescribe().getName();
+
+            // Resolve recipient using the same helper as email previews
+            Id recipientId = RI_EmailPreviewHelper.getRecipientForEmailTemplate(recordId, recipientType);
+            Contact recipientContact = null;
+
+            if (recipientId != null && recipientId.getSObjectType() == Contact.SObjectType) {
+                // Load contact with all mergeable fields
+                if (Schema.sObjectType.Contact.isAccessible()) {
+                    Map<String, String> contactFields = RI_CommAutomationFieldDefinitions.getFieldsForObject('Contact');
+                    Set<String> fieldNames = contactFields.keySet();
+                    List<String> queryFields = new List<String>(fieldNames);
+                    String contactQuery =
+                        'SELECT ' +
+                        String.join(queryFields, ', ') +
+                        ' FROM Contact WHERE Id = :recipientId LIMIT 1';
+                    List<Contact> contacts = Database.query(contactQuery);
+                    if (!contacts.isEmpty()) {
+                        recipientContact = contacts[0];
+                    }
+                }
+            }
+
+            // Fallback to primary contact logic if we couldn't resolve recipient contact
+            if (objectType == 'VRNA__Policy__c') {
+                VRNA__Policy__c policy = queryPolicyWithRelationships(recordIdObj);
+                if (policy == null) {
+                    return body;
+                }
+                if (recipientContact == null && policy.VRNA__Account__c != null) {
+                    recipientContact = queryPrimaryContact(policy.VRNA__Account__c);
+                }
+                body = RI_FieldMerger.mergeTemplate(body, recipientContact, null, policy, null);
+            } else if (objectType == 'Account') {
+                Account account = queryAccountWithFields(recordIdObj);
+                if (account == null) {
+                    return body;
+                }
+                if (recipientContact == null) {
+                    recipientContact = queryPrimaryContact(recordIdObj);
+                }
+                body = RI_FieldMerger.mergeTemplate(body, recipientContact, null, null, account);
+            }
+
+            return body;
+        } catch (Exception e) {
+            Logger.error('Error getting SMS template preview with recipient: ' + e.getMessage());
+            return 'Error loading preview: ' + e.getMessage();
+        }
+    }
+
+    /**
      * @description Queries Policy record with relationships
      * @param policyId The policy ID
      * @return VRNA__Policy__c policy record

@@ -205,45 +205,39 @@ public with sharing class RI_OnboardingSequenceController {
     }
 
     /**
-     * @description Sends a very simple one-off test email using a specific email template.
-     *              The template's subject/body are used as-is (no record merge), and the
-     *              email is sent to the currently logged-in user's email address.
-     * @param templateId The email template ID to use
+     * @description Sends a one-off test email using already-prepared content from the preview.
+     *              Subject and body are passed in from the LWC (after merge), and the email
+     *              is sent to the currently logged-in user's email address using the
+     *              Do Not Reply org-wide email address when available.
+     * @param subject The email subject to use (may be null/blank)
+     * @param htmlBody The HTML body to send (already merged), optional
+     * @param textBody The plain-text body to send if htmlBody is blank, optional
      */
     @AuraEnabled
     @SuppressWarnings('PMD.ApexCRUDViolation')
-    public static String sendTestAutomationEmail(String templateId) {
+    public static String sendTestAutomationEmail(String subject, String htmlBody, String textBody) {
         try {
-            if (String.isBlank(templateId)) {
-                throw new AutomationException('Template is required to send a test email.');
-            }
-
             String currentUserEmail = UserInfo.getUserEmail();
             if (String.isBlank(currentUserEmail)) {
                 throw new AutomationException('Current user does not have an email address configured.');
             }
 
-            // Load template and use its subject/body directly (no record/what context)
-            EmailTemplate et = [
-                SELECT Id, Subject, HtmlValue, Body
-                FROM EmailTemplate
-                WHERE Id = :((Id) templateId)
-                LIMIT 1
-            ];
+            // Fallbacks for missing content
+            String finalSubject = String.isNotBlank(subject) ? subject : 'Test Email';
+            String finalHtmlBody = htmlBody;
+            String finalTextBody = textBody;
 
-            String subject = String.isNotBlank(et.Subject) ? et.Subject : 'Test Email';
-            String htmlBody = et.HtmlValue;
-            String textBody = et.Body;
+            if (String.isBlank(finalHtmlBody) && String.isBlank(finalTextBody)) {
+                finalTextBody = 'This is a test email.';
+            }
 
             Messaging.SingleEmailMessage msg = new Messaging.SingleEmailMessage();
             msg.setToAddresses(new List<String>{ currentUserEmail });
-            msg.setSubject(subject);
-            if (String.isNotBlank(htmlBody)) {
-                msg.setHtmlBody(htmlBody);
-            } else if (String.isNotBlank(textBody)) {
-                msg.setPlainTextBody(textBody);
-            } else {
-                msg.setPlainTextBody('This is a test email.');
+            msg.setSubject(finalSubject);
+            if (String.isNotBlank(finalHtmlBody)) {
+                msg.setHtmlBody(finalHtmlBody);
+            } else if (String.isNotBlank(finalTextBody)) {
+                msg.setPlainTextBody(finalTextBody);
             }
             msg.setSaveAsActivity(false);
 

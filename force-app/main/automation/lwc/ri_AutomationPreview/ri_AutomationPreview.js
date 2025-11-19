@@ -3,6 +3,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
 import sendTestAutomationEmail from '@salesforce/apex/RI_OnboardingSequenceController.sendTestAutomationEmail';
+import getSampleRecordIdForAutomation from '@salesforce/apex/RI_CommAutomationDashboardController.getSampleRecordIdForAutomation';
 
 export default class RI_AutomationPreview extends LightningElement {
     @api showModal = false;
@@ -231,13 +232,27 @@ export default class RI_AutomationPreview extends LightningElement {
             return;
         }
 
-        // For regular automation data, fetch template preview with merge fields resolved
+        // For regular automation data, fetch template preview with merge fields resolved.
         const templateId = this.smsAutomation?.SMS_Template__c;
-        if (templateId && this.recordId) {
+        if (templateId) {
             try {
+                // Prefer explicit recordId if provided (e.g., onboarding context); otherwise
+                // reuse the same sample-record logic used for email preview so that SMS
+                // preview is also merged against a real record.
+                let previewRecordId = this.recordId;
+                if (!previewRecordId && this.automation && this.automation.Id) {
+                    try {
+                        previewRecordId = await getSampleRecordIdForAutomation({
+                            automationId: this.automation.Id
+                        });
+                    } catch (e) {
+                        // Fallback silently if no sample record is available.
+                    }
+                }
+
                 const templatePreview = await getSMSTemplatePreview({ 
                     templateId: templateId, 
-                    recordId: this.recordId 
+                    recordId: previewRecordId 
                 });
                 this.smsTemplateBody = templatePreview || '';
                 this.smsTemplateName = this.automation.smsTemplateName || '';
@@ -328,9 +343,23 @@ export default class RI_AutomationPreview extends LightningElement {
 
         this.isLoading = true;
         try {
+            // Prefer explicit recordId when provided (e.g., onboarding sequence preview).
+            // Otherwise, for lifecycle/global previews, use a sample record that matches
+            // the automation's criteria so merge fields resolve meaningfully.
+            let previewRecordId = this.recordId;
+            if (!previewRecordId && this.automation && this.automation.Id) {
+                try {
+                    previewRecordId = await getSampleRecordIdForAutomation({
+                        automationId: this.automation.Id
+                    });
+                } catch (e) {
+                    // Fallback silently if no sample record is available
+                }
+            }
+
             const result = await getEmailTemplatePreview({
                 templateId: this.emailAutomation.Email_Template__c,
-                recordId: this.recordId, // Use the actual record ID for proper recipient resolution
+                recordId: previewRecordId,
                 recipientType: this.emailAutomation.Recipient_Type__c || 'Primary Contact',
                 senderType: this.emailAutomation.Sender_Type__c || 'DoNotReply'
             });
@@ -378,7 +407,9 @@ export default class RI_AutomationPreview extends LightningElement {
         this.isSendingTestEmail = true;
         try {
             const userEmail = await sendTestAutomationEmail({
-                templateId: this.emailAutomation.Email_Template__c
+                subject: this.previewEmailSubject || 'Test Email',
+                htmlBody: this.previewEmailContent || null,
+                textBody: null
             });
 
             this.dispatchEvent(

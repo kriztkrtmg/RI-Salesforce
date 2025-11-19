@@ -11,9 +11,10 @@ import loadAutomation from '@salesforce/apex/RI_CommAutomationCoreController.loa
 // Options operations
 import getEmailTemplatesByLifecycle from '@salesforce/apex/RI_CommAutomationOptionsController.getEmailTemplatesByLifecycle';
 import getSMSTemplates from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplates';
-import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplatePreview';
+import getSMSTemplatePreviewWithRecipient from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplatePreviewWithRecipient';
 import getFieldOptions from '@salesforce/apex/RI_CommAutomationOptionsController.getFieldOptions';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
+import getSampleRecordIdForCondition from '@salesforce/apex/RI_CommAutomationDashboardController.getSampleRecordIdForCondition';
 import getQueueOptions from '@salesforce/apex/RI_CommAutomationLoadHelper.getQueueOptions';
 import getTaskRecordTypeOptions from '@salesforce/apex/RI_CommAutomationTaskHelper.getTaskRecordTypeOptions';
 
@@ -1653,9 +1654,27 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
 
         try {
+            // Prefer explicit recordId when provided (e.g., onboarding-style entry).
+            // Otherwise, use a sample record that matches the current condition + targeting
+            // so merge fields are resolved against a real record.
+            let previewRecordId = this.recordId;
+            if (!previewRecordId && this.targetObject && this.whereClause) {
+                try {
+                    previewRecordId = await getSampleRecordIdForCondition({
+                        targetObject: this.targetObject,
+                        whereClause: this.whereClause,
+                        targetAgencies: this.targetAgencies,
+                        targetProducers: this.targetProducers,
+                        ownerId: this.ownerId
+                    });
+                } catch (e) {
+                    // Fallback silently if no sample record can be found
+                }
+            }
+
             this.selectedTemplatePreview = await getEmailTemplatePreview({ 
                 templateId: this.emailTemplateId,
-                recordId: this.recordId,
+                recordId: previewRecordId,
                 recipientType: this.emailRecipientType || 'Primary Contact',
                 senderType: this.emailSenderType || 'DoNotReply'
             });
@@ -2884,9 +2903,27 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
 
         try {
-            const preview = await getSMSTemplatePreview({ 
+            // Prefer explicit recordId when provided; otherwise, use a sample record
+            // based on the current condition + targeting, similar to email preview.
+            let previewRecordId = this.recordId;
+            if (!previewRecordId && this.targetObject && this.whereClause) {
+                try {
+                    previewRecordId = await getSampleRecordIdForCondition({
+                        targetObject: this.targetObject,
+                        whereClause: this.whereClause,
+                        targetAgencies: this.targetAgencies,
+                        targetProducers: this.targetProducers,
+                        ownerId: this.ownerId
+                    });
+                } catch (e) {
+                    // Fallback silently if no sample record can be found
+                }
+            }
+
+            const preview = await getSMSTemplatePreviewWithRecipient({ 
                 templateId: this.smsTemplate,
-                recordId: this.recordId
+                recordId: previewRecordId,
+                recipientType: this.smsRecipientType || 'Primary Contact'
             });
             
             // Store the preview data in the same structure as email

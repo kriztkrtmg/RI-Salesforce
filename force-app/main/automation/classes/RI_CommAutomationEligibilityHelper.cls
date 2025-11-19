@@ -167,14 +167,13 @@ public with sharing class RI_CommAutomationEligibilityHelper {
         }
 
         try {
-            // Query Employee Accounts for the producers
+            // Query Employee Accounts for the producers.
+            // We intentionally DO NOT filter on Is_Self_Service_Producer__c anymore;
+            // self‑service producers should be eligible for communication automations.
             List<Account> employeeAccounts = [
                 SELECT Id, VRNA__Producers_User_Record__c, Automated_Insured_Communication__c
                 FROM Account
-                WHERE
-                    VRNA__Producers_User_Record__c IN :producerIds
-                    AND Type = 'Employee'
-                    AND Is_Self_Service_Producer__c = FALSE
+                WHERE VRNA__Producers_User_Record__c IN :producerIds AND Type = 'Employee'
                 LIMIT 10000
             ];
 
