@@ -22,7 +22,6 @@
  */
 @RestResource(urlMapping='/public/api/v1/search/companies/*')
 global with sharing class RI_CompanySearchAPI {
-
     /**
      * @description Searches companies based on provided filter criteria.
      * This method processes a POST request with filter parameters and returns matching
@@ -35,7 +34,10 @@ global with sharing class RI_CompanySearchAPI {
             // Parse request body
             String requestBody = RestContext.request.requestBody.toString();
 
-            RI_CompanySearchDTOs.FilterRequest filters = (RI_CompanySearchDTOs.FilterRequest) JSON.deserialize(requestBody, RI_CompanySearchDTOs.FilterRequest.class);
+            RI_CompanySearchDTOs.FilterRequest filters = (RI_CompanySearchDTOs.FilterRequest) JSON.deserialize(
+                requestBody,
+                RI_CompanySearchDTOs.FilterRequest.class
+            );
 
             // Find matching carrier accounts
             Set<String> carrierIds = RI_CompanySearchQueryBuilder.findMatchingCarrierAccounts(filters);
@@ -51,21 +53,26 @@ global with sharing class RI_CompanySearchAPI {
             }
 
             // Fetch all carrier attributes for the found carriers
-            List<Carrier_Attribute__c> allAttributes = RI_CompanySearchQueryBuilder.fetchAllCarrierAttributes(carrierIds);
+            List<Carrier_Attribute__c> allAttributes = RI_CompanySearchQueryBuilder.fetchAllCarrierAttributes(
+                carrierIds
+            );
 
             // Transform records to response format
-            List<RI_CompanySearchDTOs.CompanySearchResponse> allCompanies = RI_CompanySearchTransformer.transformRecords(allAttributes);
+            List<RI_CompanySearchDTOs.CompanySearchResponse> allCompanies = RI_CompanySearchTransformer.transformRecords(
+                allAttributes
+            );
 
             // Apply pagination
-            RI_CompanySearchDTOs.PaginatedCompanySearchResponse paginatedResponse = applyPagination(allCompanies, filters);
+            RI_CompanySearchDTOs.PaginatedCompanySearchResponse paginatedResponse = applyPagination(
+                allCompanies,
+                filters
+            );
 
             createSuccessResponse(paginatedResponse);
-
         } catch (Exception e) {
             createErrorResponse('An error occurred: ' + e.getMessage());
         }
     }
-
 
     /**
      * @description Creates a successful REST response
@@ -109,7 +116,6 @@ global with sharing class RI_CompanySearchAPI {
         if (offset < 0) {
             offset = 0;
         }
-
 
         if (pageSize <= 0) {
             pageSize = 6;

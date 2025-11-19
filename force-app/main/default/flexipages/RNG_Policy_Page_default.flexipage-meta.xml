@@ -1371,7 +1371,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.UW_Contact__c</fieldItem>
                 <identifier>RecordUW_Contact__cField</identifier>
@@ -5296,6 +5296,25 @@
             <componentInstance>
                 <componentName>ri_AgencyCodeInput</componentName>
                 <identifier>c_ri_AgencyCodeInput</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND (NOT 2)</booleanFilter>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>LOB</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_UWContactLookup</componentName>
+                <identifier>c_ri_UWContactLookup</identifier>
                 <visibilityRule>
                     <booleanFilter>1 AND (NOT 2)</booleanFilter>
                     <criteria>

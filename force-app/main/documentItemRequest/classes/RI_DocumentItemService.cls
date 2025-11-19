@@ -7,33 +7,43 @@
  */
 @SuppressWarnings('PMD.CyclomaticComplexity,PMD.CognitiveComplexity')
 public without sharing class RI_DocumentItemService {
-
     /**
      * @description Wrapper class for document item creation request
      */
     public class DocumentItemRequest {
         /** @description Mapper ID - Optional - for audit trail */
-        @AuraEnabled public Id mapperId {get; set; }
+        @AuraEnabled
+        public Id mapperId { get; set; }
         /** @description Document Type - Required - document name */
-        @AuraEnabled public String documentType {get; set; }
+        @AuraEnabled
+        public String documentType { get; set; }
         /** @description VDocs Gen Code - Required - e.g., 'ACORD125', 'OTH' */
-        @AuraEnabled public String vdocsGenCode {get; set; }
+        @AuraEnabled
+        public String vdocsGenCode { get; set; }
         /** @description Description - Optional */
-        @AuraEnabled public String description {get; set; }
+        @AuraEnabled
+        public String description { get; set; }
         /** @description Is Internal - Required */
-        @AuraEnabled public Boolean isInternal {get; set; }
+        @AuraEnabled
+        public Boolean isInternal { get; set; }
         /** @description Needs E-Sign - Required */
-        @AuraEnabled public Boolean needsESign {get; set; }
+        @AuraEnabled
+        public Boolean needsESign { get; set; }
         /** @description Parent Field API Name - Optional - field to update on parent */
-        @AuraEnabled public String parentFieldApiName {get; set; }
+        @AuraEnabled
+        public String parentFieldApiName { get; set; }
         /** @description Agent Label - Optional - label shown to agents (defaults to documentType) */
-        @AuraEnabled public String agentLabel {get; set; }
+        @AuraEnabled
+        public String agentLabel { get; set; }
         /** @description Customer Label - Optional - label shown to customers */
-        @AuraEnabled public String customerLabel {get; set; }
+        @AuraEnabled
+        public String customerLabel { get; set; }
         /** @description Is Required - Required */
-        @AuraEnabled public Boolean isRequired {get; set; }
+        @AuraEnabled
+        public Boolean isRequired { get; set; }
         /** @description Notes - Optional - additional notes about the document */
-        @AuraEnabled public String notes {get; set; }
+        @AuraEnabled
+        public String notes { get; set; }
     }
 
     /**
@@ -94,7 +104,6 @@ public without sharing class RI_DocumentItemService {
             }
 
             return itemsToInsert;
-
         } catch (Exception e) {
             Logger.error('@@Error creating document items: ' + e.getMessage());
             Logger.error('@@Stack trace: ' + e.getStackTraceString());
@@ -111,10 +120,18 @@ public without sharing class RI_DocumentItemService {
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static List<DocumentItemRequest> createRequestsFromMappers(List<Id> mapperIds) {
         List<Document_Mapper__c> mappers = [
-            SELECT Id, Document_Label__c, VDocs_GenCode__c, Description__c,
-                Customer_Facing__c, Esign_Requested__c, Is_Required__c,
-                Parent_Field_API_Name__c, Corresponding_Field_API_Name__c,
-                Agent_Document_Label__c, Customer_Document_Label__c
+            SELECT
+                Id,
+                Document_Label__c,
+                VDocs_GenCode__c,
+                Description__c,
+                Customer_Facing__c,
+                Esign_Requested__c,
+                Is_Required__c,
+                Parent_Field_API_Name__c,
+                Corresponding_Field_API_Name__c,
+                Agent_Document_Label__c,
+                Customer_Document_Label__c
             FROM Document_Mapper__c
             WHERE Id IN :mapperIds
         ];
@@ -163,7 +180,12 @@ public without sharing class RI_DocumentItemService {
      * @return Updated Document_Item__c record
      */
     @SuppressWarnings('PMD.ExcessiveParameterList')
-    public static Document_Item__c markAsUploadedWithNote(Id itemId, String vdocsDocId, String fileName, String reason) {
+    public static Document_Item__c markAsUploadedWithNote(
+        Id itemId,
+        String vdocsDocId,
+        String fileName,
+        String reason
+    ) {
         return updateDocumentStatusWithReason(itemId, 'Uploaded', vdocsDocId, fileName, null, reason);
     }
 
@@ -227,8 +249,13 @@ public without sharing class RI_DocumentItemService {
             if (status == 'Sent' && itemId != null) {
                 Logger.debug('@@Querying document item by ID: ' + itemId);
                 items = [
-                    SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
-                           Parent_Field_API_Name__c, ESign_Submission_ID__c
+                    SELECT
+                        Id,
+                        Status__c,
+                        Parent_Record_Id__c,
+                        Parent_Object_Type__c,
+                        Parent_Field_API_Name__c,
+                        ESign_Submission_ID__c
                     FROM Document_Item__c
                     WHERE Id = :itemId
                     LIMIT 1
@@ -236,8 +263,7 @@ public without sharing class RI_DocumentItemService {
             } else {
                 Logger.debug('@@Querying document item by submission ID: ' + eSignSubmissionId);
                 items = [
-                    SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
-                           Parent_Field_API_Name__c
+                    SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c, Parent_Field_API_Name__c
                     FROM Document_Item__c
                     WHERE ESign_Submission_ID__c = :eSignSubmissionId
                 ];
@@ -268,7 +294,6 @@ public without sharing class RI_DocumentItemService {
 
             update items;
             Logger.debug('@@Updated ' + items.size() + ' document items');
-
         } catch (Exception e) {
             Logger.error('@@Error updating e-sign status: ' + e.getMessage());
             Logger.error('@@Stack trace: ' + e.getStackTraceString());
@@ -317,42 +342,61 @@ public without sharing class RI_DocumentItemService {
         String reasonNote
     ) {
         try {
-
             Document_Item__c item;
-            if(itemId != null && String.isNotBlank(itemId)) {
+            if (itemId != null && String.isNotBlank(itemId)) {
                 item = [
-                    SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
-                        Parent_Field_API_Name__c, Notes__c, VDocs_Document_ID__c,
-                        Uploaded_File_Name__c, Cancelled_Date__c, Cancelled_By__c
+                    SELECT
+                        Id,
+                        Status__c,
+                        Parent_Record_Id__c,
+                        Parent_Object_Type__c,
+                        Parent_Field_API_Name__c,
+                        Notes__c,
+                        VDocs_Document_ID__c,
+                        Uploaded_File_Name__c,
+                        Cancelled_Date__c,
+                        Cancelled_By__c
                     FROM Document_Item__c
                     WHERE Id = :itemId
                     LIMIT 1
                 ];
                 Logger.debug('@@Document item found by ID: ' + item.Id);
-            }
-            else if (vdocsDocId != null && String.isNotBlank(vdocsDocId)) {
+            } else if (vdocsDocId != null && String.isNotBlank(vdocsDocId)) {
                 item = [
-                    SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
-                           Parent_Field_API_Name__c, Notes__c, VDocs_Document_ID__c,
-                           Uploaded_File_Name__c, Cancelled_Date__c, Cancelled_By__c
+                    SELECT
+                        Id,
+                        Status__c,
+                        Parent_Record_Id__c,
+                        Parent_Object_Type__c,
+                        Parent_Field_API_Name__c,
+                        Notes__c,
+                        VDocs_Document_ID__c,
+                        Uploaded_File_Name__c,
+                        Cancelled_Date__c,
+                        Cancelled_By__c
                     FROM Document_Item__c
                     WHERE VDocs_Document_ID__c = :vdocsDocId
                     LIMIT 1
                 ];
                 Logger.debug('@@Document item found by VDocs document ID: ' + item.Id);
-            }
-            else if (eSignSubmissionId != null && String.isNotBlank(eSignSubmissionId)) {
+            } else if (eSignSubmissionId != null && String.isNotBlank(eSignSubmissionId)) {
                 item = [
-                    SELECT Id, Status__c, Parent_Record_Id__c, Parent_Object_Type__c,
-                           Parent_Field_API_Name__c, Notes__c, ESign_Submission_ID__c,
-                           Cancelled_Date__c, Cancelled_By__c
+                    SELECT
+                        Id,
+                        Status__c,
+                        Parent_Record_Id__c,
+                        Parent_Object_Type__c,
+                        Parent_Field_API_Name__c,
+                        Notes__c,
+                        ESign_Submission_ID__c,
+                        Cancelled_Date__c,
+                        Cancelled_By__c
                     FROM Document_Item__c
                     WHERE ESign_Submission_ID__c = :eSignSubmissionId
                     LIMIT 1
                 ];
                 Logger.debug('@@Document item found by E-Sign submission ID: ' + item.Id);
-            }
-            else{
+            } else {
                 Logger.error('@@No document item found');
                 return null;
             }
@@ -391,7 +435,6 @@ public without sharing class RI_DocumentItemService {
             // Update parent record field for completion statuses
             if (status == 'Uploaded' || status == 'E-Sign Completed') {
                 updateParentRecordField(item);
-
             }
 
             return item;
@@ -401,7 +444,8 @@ public without sharing class RI_DocumentItemService {
             throw new AuraHandledException('Failed to update document status: ' + e.getMessage());
         } finally {
             Logger.saveLog();
-        }    }
+        }
+    }
 
     /**
      * @description Get document items for a parent record
@@ -417,21 +461,21 @@ public without sharing class RI_DocumentItemService {
             throw new AuraHandledException('Insufficient permissions to access Document Item records');
         }
         try {
-            String query = 'SELECT Id, Name, Document_Type__c, Document_Description__c, ' +
-                          'Agent_Document_Label__c, Customer_Document_Label__c, Status__c, ' +
-                          'Is_Required__c, Is_Internal__c, Needs_ESign__c, VDocs_GenCode__c, ' +
-                          'VDocs_Document_ID__c, Uploaded_File_Name__c, Upload_Date__c, ' +
-                          'Request_Date__c, Completed_Date__c, Source__c, Notes__c, ' +
-                          'ESign_Submission_ID__c, Cancelled_Date__c, Cancelled_By__c, ' +
-                          'Parent_Record_Id__c, Parent_Object_Type__c, Parent_Field_API_Name__c ' +
-                          'FROM Document_Item__c WHERE ';
+            String query =
+                'SELECT Id, Name, Document_Type__c, Document_Description__c, ' +
+                'Agent_Document_Label__c, Customer_Document_Label__c, Status__c, ' +
+                'Is_Required__c, Is_Internal__c, Needs_ESign__c, VDocs_GenCode__c, ' +
+                'VDocs_Document_ID__c, Uploaded_File_Name__c, Upload_Date__c, ' +
+                'Request_Date__c, Completed_Date__c, Source__c, Notes__c, ' +
+                'ESign_Submission_ID__c, Cancelled_Date__c, Cancelled_By__c, ' +
+                'Parent_Record_Id__c, Parent_Object_Type__c, Parent_Field_API_Name__c ' +
+                'FROM Document_Item__c WHERE ';
 
             String parentIdStr = String.valueOf(parentId);
             query += 'Parent_Record_Id__c = :parentIdStr AND Parent_Object_Type__c = :parentType';
 
             query += ' ORDER BY Is_Required__c DESC, Document_Type__c ASC';
             return Database.query(query);
-
         } catch (Exception e) {
             Logger.error('@@Error getting document items: ' + e.getMessage());
             Logger.error('@@Stack trace: ' + e.getStackTraceString());
@@ -473,7 +517,6 @@ public without sharing class RI_DocumentItemService {
             parentRecord.put(item.Parent_Field_API_Name__c, 'Yes');
             update parentRecord;
             Logger.debug('@@Updated parent field: ' + item.Parent_Field_API_Name__c + ' to Yes on ' + sObjectType);
-
         } catch (Exception e) {
             Logger.error('@@Error updating parent field: ' + e.getMessage());
             Logger.error('@@Stack trace: ' + e.getStackTraceString());
@@ -481,7 +524,6 @@ public without sharing class RI_DocumentItemService {
         } finally {
             Logger.saveLog();
         }
-
     }
 
     private static String appendReasonNote(String existingNotes, String status, String reasonNote) {
@@ -489,7 +531,7 @@ public without sharing class RI_DocumentItemService {
             return existingNotes;
         }
 
-        try{
+        try {
             String actionLabel;
             switch on status {
                 when 'Deleted' {
@@ -514,12 +556,10 @@ public without sharing class RI_DocumentItemService {
             String entry = '\n\n[' + timestamp + ' - ' + actionLabel + ': ' + trimmedReason + ']';
 
             return String.isBlank(currentNotes) ? entry.trim() : currentNotes + entry;
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             Logger.error('@@Error appending reason note: ' + e.getMessage());
             Logger.error('@@Stack trace: ' + e.getStackTraceString());
             return existingNotes;
         }
     }
 }
-

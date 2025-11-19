@@ -8,7 +8,6 @@
  */
 @SuppressWarnings('PMD.ExcessivePublicCount')
 public with sharing class RI_CompanySearchDTOs {
-
     /**
      * @description Filter criteria for company search queries
      */
