@@ -64,13 +64,13 @@ private class RI_CommAutomationSaveHelper_TEST {
 
         // Self activation should exist for owner
         System.assertEquals(
-            1,
+            0,
             [
                 SELECT COUNT()
                 FROM Communication_Automation_User_Activation__c
                 WHERE Communication_Automation__c = :automationId
             ],
-            'Expected a self-activation record for the owner'
+            'Expected no self-activation record for the admin owner'
         );
     }
 

@@ -45,7 +45,7 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testUpdateRelatedAutomationsWithAllTypes() {
         Communication_Automation__c testAutomation = [
-            SELECT Id
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -114,7 +114,7 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testUpdateRelatedAutomationsWithEmailOnly() {
         Communication_Automation__c testAutomation = [
-            SELECT Id
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -161,7 +161,7 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testUpdateRelatedAutomationsWithSMSOnly() {
         Communication_Automation__c testAutomation = [
-            SELECT Id
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -205,7 +205,7 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testUpdateRelatedAutomationsWithTaskOnly() {
         Communication_Automation__c testAutomation = [
-            SELECT Id
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -253,7 +253,7 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testUpdateRelatedAutomationsWithNoTypes() {
         Communication_Automation__c testAutomation = [
-            SELECT Id
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -295,7 +295,7 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testUpdateRelatedAutomationsWithNullData() {
         Communication_Automation__c testAutomation = [
-            SELECT Id
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -318,7 +318,9 @@ private class RI_CommAutomationDataHelper_TEST {
                 Where_Clause__c,
                 Target_Agencies__c,
                 Target_Producers__c,
+                Type__c,
                 OwnerId,
+                Owner.Name,
                 Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
@@ -342,7 +344,9 @@ private class RI_CommAutomationDataHelper_TEST {
                 Where_Clause__c,
                 Target_Agencies__c,
                 Target_Producers__c,
+                Type__c,
                 OwnerId,
+                Owner.Name,
                 Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
@@ -370,7 +374,9 @@ private class RI_CommAutomationDataHelper_TEST {
                 Where_Clause__c,
                 Target_Agencies__c,
                 Target_Producers__c,
+                Type__c,
                 OwnerId,
+                Owner.Name,
                 Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
@@ -398,7 +404,9 @@ private class RI_CommAutomationDataHelper_TEST {
                 Where_Clause__c,
                 Target_Agencies__c,
                 Target_Producers__c,
+                Type__c,
                 OwnerId,
+                Owner.Name,
                 Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
