@@ -7,11 +7,15 @@ import saveAgencyCode from '@salesforce/apex/RI_AgencyCodeLookupController.saveA
 import getAvailableCarriers from '@salesforce/apex/RI_AgencyCodeLookupController.getAvailableCarriers';
 import getAgencyCodesForCarrier from '@salesforce/apex/RI_AgencyCodeLookupController.getAgencyCodesForCarrier';
 import saveBillingCompanyAndAgencyCode from '@salesforce/apex/RI_AgencyCodeLookupController.saveBillingCompanyAndAgencyCode';
+import saveBillingCompanyAgencyCodeAndUWContact from '@salesforce/apex/RI_AgencyCodeLookupController.saveBillingCompanyAgencyCodeAndUWContact';
+import createUWContact from '@salesforce/apex/RI_UWContactLookupController.createUWContact';
+import getUWContacts from '@salesforce/apex/RI_UWContactLookupController.getUWContacts';
 import AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
 import PRIMARY_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Primary_Producer__c';
 import BILLING_COMPANY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__c';
 import HOUSE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__House__c';
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
+import UW_CONTACT_FIELD from '@salesforce/schema/VRNA__Policy__c.UW_Contact__c';
 
 export default class Ri_AgencyCodeInput extends LightningElement {
     @api recordId;
@@ -40,9 +44,27 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     @track manualAgencyCode = '';
     @track showManualInput = false;
     
+    // UW Contact fields
+    @track uwContactSearchKey = '';
+    @track contacts = [];
+    @track filteredContacts = [];
+    @track selectedContact = null;
+    @track showUWContactDropdown = false;
+    @track showSelectedUWContact = false;
+    
+    // Create new contact form
+    @track showCreateForm = false;
+    @track firstName = '';
+    @track lastName = '';
+    @track email = '';
+    @track phone = '';
+    
     agencyCodeValue = '';
+    uwContactId = null;
+    uwContactName = null;
     wiredPolicyResult;
     blurTimeout;
+    uwContactBlurTimeout;
     billedViaBroker = false;
     
     // Wire to get policy field values for reactive updates
@@ -53,7 +75,8 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             PRIMARY_PRODUCER_FIELD, 
             BILLING_COMPANY_FIELD, 
             HOUSE_FIELD, 
-            BILLED_VIA_BROKER_FIELD
+            BILLED_VIA_BROKER_FIELD,
+            UW_CONTACT_FIELD
         ] 
     })
     wiredPolicy(result) {
@@ -66,6 +89,9 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             const billingCompany = billingCompanyField?.value;
             const isHouse = result.data.fields.VRNA__House__c?.value;
             const billingCompanyDisplay = billingCompanyField?.displayValue || '';
+            const uwContactField = result.data.fields.UW_Contact__c;
+            const uwContact = uwContactField?.value;
+            const uwContactDisplay = uwContactField?.displayValue || '';
             
             // Store billedViaBroker value
             this.billedViaBroker = billedViaBroker;
@@ -74,6 +100,9 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             this.initialBillingCompanyName = billingCompanyDisplay;
             // Update agencyCodeValue from the record (this is our source of truth)
             this.agencyCodeValue = agencyCode || '';
+            // Update UW Contact values
+            this.uwContactId = uwContact;
+            this.uwContactName = uwContactDisplay;
             
             // Always show carrier selector
             this.showCarrierSelector = true;
@@ -83,11 +112,17 @@ export default class Ri_AgencyCodeInput extends LightningElement {
                 this.loadAvailableCarriers();
             } else if (this.initialBillingCompanyId) {
                 this.loadAgencyCodesForCarrier();
+                this.loadContactsForBillingCompany(this.initialBillingCompanyId);
             }
             
             // Load agency code options when both producer and billing company exist, or when it's a house account
             if ((primaryProducer && billingCompany) || isHouse) {
                 this.loadAgencyCodeOptions();
+            }
+            
+            // Load contacts if billing company exists
+            if (billingCompany) {
+                this.loadContactsForBillingCompany(billingCompany);
             }
         } else if (result.error) {
             this.showToast('Error', 'Error loading policy details: ' + this.getErrorMessage(result.error), 'error');
@@ -325,6 +360,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             this.carrierSearchKey = '';
             this.showCarrierDropdown = false;
             this.loadAgencyCodesForCarrier();
+            this.loadContactsForBillingCompany(carrier.id);
         }
     }
     
@@ -337,6 +373,8 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         this.options = [];
         this.filteredOptions = [];
         this.showManualInput = false; // Hide manual input when carrier is cleared
+        this.contacts = [];
+        this.filteredContacts = [];
     }
     
     loadAgencyCodesForCarrier() {
@@ -401,6 +439,57 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             ? this.selectedOption.code 
             : (this.manualAgencyCode ? this.manualAgencyCode.trim() : null);
         
+        // Get UW Contact if selected
+        const uwContactToSave = this.selectedContact ? this.selectedContact.id : null;
+        
+        // If we have both agency code and UW contact, or if billing company changed, save all three together
+        const hasAgencyCode = agencyCodeToSave && agencyCodeToSave !== '';
+        const hasUWContact = uwContactToSave !== null;
+        const billingCompanyChanged = this.selectedCarrierId !== this.initialBillingCompanyId;
+        
+        // If billing company changed and we have either agency code or UW contact, save all together
+        if (billingCompanyChanged && (hasAgencyCode || hasUWContact)) {
+            this.loading = true;
+            
+            saveBillingCompanyAgencyCodeAndUWContact({
+                policyId: this.recordId,
+                billingCompanyId: this.selectedCarrierId,
+                agencyCode: agencyCodeToSave || null,
+                uwContactId: uwContactToSave
+            })
+            .then(() => {
+                this.showToast('Success', 'Billing Company, Agency Code, and UW Contact updated successfully', 'success');
+                if (agencyCodeToSave) {
+                    this.agencyCodeValue = agencyCodeToSave;
+                }
+                if (uwContactToSave) {
+                    this.uwContactId = uwContactToSave;
+                }
+                this.showManualInput = false;
+                getRecordNotifyChange([{ recordId: this.recordId }]);
+                return refreshApex(this.wiredPolicyResult);
+            })
+            .then(() => {
+                this.clearSelection();
+                this.clearUWContactSelection();
+                this.manualAgencyCode = '';
+                this.carrierSearchKey = '';
+                this.syncSelectedCarrierWithInitial();
+                if (this.selectedCarrierId) {
+                    this.loadAgencyCodesForCarrier();
+                    this.loadContactsForBillingCompany(this.selectedCarrierId);
+                }
+            })
+            .catch(error => {
+                this.showToast('Error', 'Error updating policy: ' + this.getErrorMessage(error), 'error');
+            })
+            .finally(() => {
+                this.loading = false;
+            });
+            return;
+        }
+        
+        // Otherwise, save just billing company and agency code (backward compatibility)
         if (!agencyCodeToSave) {
             this.showToast('Error', 'Please select or enter an Agency Code', 'error');
             return;
@@ -498,7 +587,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             return;
         }
         
-        // If carrier selector is visible, reuse handleSaveBoth for both billing company and agency code
+        // If carrier selector is visible, reuse handleSaveBoth for all three fields
         if (this.showCarrierSelector && this.selectedCarrierId) {
             this.handleSaveBoth();
             return;
@@ -543,5 +632,183 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         }
         
         return this.loading || !hasAgencyCode;
+    }
+    
+    // UW Contact methods
+    loadContactsForBillingCompany(accountId) {
+        if (!accountId) return;
+        
+        this.loading = true;
+        getUWContacts({ billingCompanyId: accountId })
+            .then(data => {
+                this.contacts = data || [];
+                this.filteredContacts = this.contacts;
+            })
+            .catch(error => {
+                this.showToast('Error', 'Error loading contacts: ' + this.getErrorMessage(error), 'error');
+                this.contacts = [];
+                this.filteredContacts = [];
+            })
+            .finally(() => {
+                this.loading = false;
+            });
+    }
+    
+    handleUWContactSearchChange(event) {
+        this.uwContactSearchKey = event.target.value;
+        const searchLower = this.uwContactSearchKey.toLowerCase();
+        
+        this.filteredContacts = this.uwContactSearchKey
+            ? this.contacts.filter(contact => 
+                contact.name.toLowerCase().includes(searchLower) ||
+                (contact.email && contact.email.toLowerCase().includes(searchLower))
+              )
+            : this.contacts;
+        
+        this.showUWContactDropdown = this.filteredContacts.length > 0;
+    }
+    
+    handleUWContactKeyDown(event) {
+        if (event.key === 'Enter' && this.filteredContacts.length > 0) {
+            event.preventDefault();
+            this.selectUWContact(this.filteredContacts[0]);
+        }
+    }
+    
+    handleUWContactFocus() {
+        if (this.filteredContacts.length === 0 && this.contacts.length > 0) {
+            this.filteredContacts = this.contacts;
+        }
+        if (this.filteredContacts.length > 0) {
+            this.showUWContactDropdown = true;
+        }
+    }
+    
+    handleUWContactBlur() {
+        this.uwContactBlurTimeout = setTimeout(() => {
+            this.showUWContactDropdown = false;
+        }, 300);
+    }
+    
+    handleUWContactClick(event) {
+        const contact = this.contacts.find(c => c.id === event.currentTarget.dataset.id);
+        if (contact) {
+            this.selectUWContact(contact);
+        }
+    }
+    
+    selectUWContact(contact) {
+        clearTimeout(this.uwContactBlurTimeout);
+        this.selectedContact = contact;
+        this.uwContactSearchKey = '';
+        this.showUWContactDropdown = false;
+        this.showSelectedUWContact = true;
+        this.showCreateForm = false;
+    }
+    
+    clearUWContactSearch() {
+        this.uwContactSearchKey = '';
+        this.filteredContacts = this.contacts;
+        this.showUWContactDropdown = false;
+    }
+    
+    clearUWContactSelection() {
+        this.uwContactSearchKey = '';
+        this.selectedContact = null;
+        this.showSelectedUWContact = false;
+        this.showUWContactDropdown = false;
+    }
+    
+    handleFirstNameChange(event) {
+        this.firstName = event.target.value;
+    }
+    
+    handleLastNameChange(event) {
+        this.lastName = event.target.value;
+    }
+    
+    handleEmailChange(event) {
+        this.email = event.target.value;
+    }
+    
+    handlePhoneChange(event) {
+        this.phone = event.target.value;
+    }
+    
+    handleToggleCreateForm() {
+        this.showCreateForm = !this.showCreateForm;
+        if (this.showCreateForm) {
+            this.clearUWContactSelection();
+        }
+    }
+    
+    handleCreateContact() {
+        if (!this.firstName || !this.lastName) {
+            this.showToast('Error', 'First Name and Last Name are required', 'error');
+            return;
+        }
+        
+        const billingCompanyId = this.selectedCarrierId || this.initialBillingCompanyId;
+        
+        if (!billingCompanyId) {
+            this.showToast('Error', 'Please select a Billing Company first', 'error');
+            return;
+        }
+        
+        this.loading = true;
+        
+        createUWContact({
+            policyId: this.recordId,
+            billingCompanyId: billingCompanyId,
+            firstName: this.firstName,
+            lastName: this.lastName,
+            email: this.email,
+            phone: this.phone
+        })
+        .then(contactId => {
+            this.showToast('Success', 'UW Contact created and linked successfully', 'success');
+            this.resetForm();
+            getRecordNotifyChange([{ recordId: this.recordId }]);
+            return refreshApex(this.wiredPolicyResult);
+        })
+        .then(() => {
+            if (billingCompanyId) {
+                this.loadContactsForBillingCompany(billingCompanyId);
+            }
+        })
+        .catch(error => {
+            this.showToast('Error', 'Error creating contact: ' + this.getErrorMessage(error), 'error');
+        })
+        .finally(() => {
+            this.loading = false;
+        });
+    }
+    
+    resetForm() {
+        this.firstName = '';
+        this.lastName = '';
+        this.email = '';
+        this.phone = '';
+        this.showCreateForm = false;
+    }
+    
+    get hasContacts() {
+        return this.contacts.length > 0;
+    }
+    
+    get isUWContactDisabled() {
+        return this.loading || !this.hasContacts;
+    }
+    
+    get canCreateContact() {
+        return this.firstName && this.lastName && !this.loading;
+    }
+    
+    get isCreateDisabled() {
+        return !this.canCreateContact;
+    }
+    
+    get displayBillingCompanyName() {
+        return this.currentBillingCompanyName || this.selectedCarrier?.name || 'the selected Billing Company';
     }
 }

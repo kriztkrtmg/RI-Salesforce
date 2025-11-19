@@ -1,17 +1,17 @@
 <!--
   @description       : Agency Code Lookup Utility Component
   @author            : Renegade
-  @last modified on  : 10-15-2025
+  @last modified on  : 11-19-2025
 -->
 <template>
     <template lwc:if={shouldShowComponent}>
-        <lightning-card title="Agency Code Lookup Utility" icon-name="standard:code_set">
+        <lightning-card title="Agency Code & Underwriting Contact Lookup Utility" icon-name="standard:code_set">
             <!-- Info/Description Box -->
             <div class="slds-p-horizontal_small slds-p-top_x-small">
                 <div class="slds-text-color_weak slds-text-body_small slds-box">
                     <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
-                    <span><i>Updates the Policy record.<br></i></span>
-                    <span><strong>Agency Code is required for policy submission.</strong></span>
+                    <span><i>Updates the Policy record with Billing Company, Agency Code, and Underwriting Contact.<br></i></span>
+                    <span><strong>Agency Code is required for policy submission. UW Contact is required for Agency Billed CL Policies.</strong></span>
                 </div>
             </div>
 
@@ -221,7 +221,7 @@
                                 <template lwc:if={showCarrierSelector}>
                                     <lightning-button 
                                         variant="brand" 
-                                        label="Save Billing Company & Agency Code" 
+                                        label="Save All" 
                                         onclick={handleSaveBoth}
                                         disabled={isUpdateDisabled}>
                                     </lightning-button>
@@ -267,7 +267,7 @@
                             <template lwc:if={showCarrierSelector}>
                                 <lightning-button 
                                     variant="brand" 
-                                    label="Save Billing Company & Agency Code" 
+                                    label="Save All" 
                                     onclick={handleManualAgencyCodeSave}
                                     disabled={isManualSaveDisabled}>
                                 </lightning-button>
@@ -291,6 +291,198 @@
                     </div>
                 </template>
             </template>
+            
+            <!-- UW Contact Section -->
+            <div class="slds-m-top_large">
+                <div class="slds-text-heading_small slds-m-bottom_small">
+                    Underwriting Contact
+                </div>
+                
+                <!-- Contact Search (shown when billing company exists or is selected) -->
+                <template lwc:if={hasContacts}>
+                    <div class="slds-form-element">
+                        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
+                            <lightning-icon 
+                                icon-name="utility:search" 
+                                size="x-small" 
+                                class="slds-icon slds-input__icon slds-input__icon_left">
+                            </lightning-icon>
+                            <input
+                                id="uw-contact-input"
+                                type="text"
+                                class="slds-input"
+                                placeholder="Search Underwriting Contact..."
+                                value={uwContactSearchKey}
+                                onkeyup={handleUWContactSearchChange}
+                                onkeydown={handleUWContactKeyDown}
+                                onfocus={handleUWContactFocus}
+                                onblur={handleUWContactBlur}
+                                disabled={isUWContactDisabled}
+                                autocomplete="off"
+                            />
+                            <template lwc:if={uwContactSearchKey}>
+                                <button 
+                                    class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" 
+                                    title="Clear" 
+                                    onclick={clearUWContactSearch}
+                                    tabindex="-1">
+                                    <lightning-icon icon-name="utility:clear" size="x-small"></lightning-icon>
+                                    <span class="slds-assistive-text">Clear</span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- UW Contact Dropdown Results -->
+                    <template lwc:if={showUWContactDropdown}>
+                        <div class="slds-dropdown slds-dropdown_fluid search-results-container">
+                            <ul class="slds-listbox slds-listbox_vertical" role="listbox">
+                                <template for:each={filteredContacts} for:item="contact">
+                                    <li key={contact.id} role="presentation" class="slds-listbox__item">
+                                        <div 
+                                            class="slds-listbox__option"
+                                            role="option"
+                                            onclick={handleUWContactClick}
+                                            data-id={contact.id}>
+                                            <span class="slds-media slds-listbox__option_entity">
+                                                <span class="slds-media__figure">
+                                                    <lightning-icon icon-name="standard:contact" size="small"></lightning-icon>
+                                                </span>
+                                                <span class="slds-media__body">
+                                                    <span class="slds-listbox__option-text">
+                                                        <strong>{contact.name}</strong>
+                                                        <template lwc:if={contact.email}>
+                                                            <br>
+                                                            <small class="slds-text-body_x-small slds-text-color_weak">
+                                                                Email: {contact.email}
+                                                            </small>
+                                                        </template>
+                                                        <template lwc:if={contact.phone}>
+                                                            <br>
+                                                            <small class="slds-text-body_x-small slds-text-color_weak">
+                                                                Phone: {contact.phone}
+                                                            </small>
+                                                        </template>
+                                                        <template lwc:if={contact.title}>
+                                                            <br>
+                                                            <small class="slds-text-body_x-small slds-text-color_weak">
+                                                                Contact Type: {contact.title}
+                                                            </small>
+                                                        </template>
+                                                    </span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </template>
+
+                    <!-- Selected UW Contact Display -->
+                    <template lwc:if={showSelectedUWContact}>
+                        <div class="slds-p-top_medium">
+                            <div class="slds-box slds-theme_shade">
+                                <div>
+                                    <div class="slds-m-bottom_xx-small">
+                                        <span class="slds-text-heading_small">
+                                            <strong>Selected Contact:</strong> {selectedContact.name}
+                                        </span>
+                                    </div>
+                                    <template lwc:if={selectedContact.email}>
+                                        <div class="slds-m-top_xx-small">
+                                            <small class="slds-text-body_small slds-text-color_weak">
+                                                <strong>Email:</strong> {selectedContact.email}
+                                            </small>
+                                        </div>
+                                    </template>
+                                    <template lwc:if={selectedContact.phone}>
+                                        <div class="slds-m-top_xx-small">
+                                            <small class="slds-text-body_small slds-text-color_weak">
+                                                <strong>Phone:</strong> {selectedContact.phone}
+                                            </small>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </template>
+                
+                <!-- Create New Contact Section -->
+                <template lwc:else>
+                    <div class="slds-text-color_weak slds-p-around_small slds-box">
+                        <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                        No contacts found for this Billing Company. You can create a new contact below.
+                    </div>
+                </template>
+                
+                <!-- Create New Contact Form -->
+                <div class="slds-m-top_medium">
+                    <template lwc:if={showCreateForm}>
+                        <div class="slds-box slds-theme_shade">
+                            <div class="slds-text-heading_small slds-m-bottom_small">
+                                Create a New Underwriting Contact
+                            </div>
+                            <div class="slds-text-body_small slds-m-bottom_small">
+                                <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                                A new Contact will be created with Record Type "Business" and Contact Type "Underwriter" linked to {displayBillingCompanyName}.
+                            </div>
+                            
+                            <lightning-input
+                                label="First Name"
+                                value={firstName}
+                                onchange={handleFirstNameChange}
+                                required>
+                            </lightning-input>
+                            
+                            <lightning-input
+                                label="Last Name"
+                                value={lastName}
+                                onchange={handleLastNameChange}
+                                required>
+                            </lightning-input>
+                            
+                            <lightning-input
+                                type="email"
+                                label="Email"
+                                value={email}
+                                onchange={handleEmailChange}>
+                            </lightning-input>
+                            
+                            <lightning-input
+                                type="tel"
+                                label="Phone"
+                                value={phone}
+                                onchange={handlePhoneChange}>
+                            </lightning-input>
+                            
+                            <div class="slds-m-top_medium slds-text-align_right">
+                                <lightning-button 
+                                    variant="neutral" 
+                                    label="Cancel" 
+                                    onclick={handleToggleCreateForm}
+                                    class="slds-m-right_small">
+                                </lightning-button>
+                                <lightning-button 
+                                    variant="brand" 
+                                    label="Create & Link Contact" 
+                                    onclick={handleCreateContact}
+                                    disabled={isCreateDisabled}>
+                                </lightning-button>
+                            </div>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <lightning-button 
+                            variant="neutral" 
+                            label="Create New Contact" 
+                            icon-name="utility:add"
+                            onclick={handleToggleCreateForm}>
+                        </lightning-button>
+                    </template>
+                </div>
+            </div>
         </div>
     </lightning-card>
     </template>
