@@ -40,7 +40,10 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
     @track loading = true;
     error;
     pageNumber = 1;
-    isModalOpen = false;
+    @track modals = {
+        filter: false,
+        addNew: false
+    };
     @track filters = { ...DEFAULT_FILTERS };
     timeoutId;
     @track activeFilterSections = [];
@@ -251,12 +254,35 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
         return "filter-button";
     }
 
-    handleOpenModal() {
-        this.isModalOpen = true;
+    handleOpenFilterModal() {
+        this.modals.filter = true;
     }
 
-    handleCloseModal() {
-        this.isModalOpen = false;
+    handleCloseFilterModal() {
+        this.modals.filter = false;
+    }
+
+    /**
+     * @description Handle Add New button click
+     */
+    handleAddNew() {
+        this.modals.addNew = true;
+    }
+
+    /**
+     * @description Handle close Add New modal
+     */
+    handleCloseAddNewModal() {
+        this.modals.addNew = false;
+    }
+
+    /**
+     * @description Handle lead created successfully
+     */
+    handleLeadCreated(event) {
+        this.modals.addNew = false;
+        // Refresh the data to show the new lead
+        this.init();
     }
 
     /**
@@ -280,9 +306,6 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
         await this.init();
     }
 
-    handleCloseModalFromFilter() {
-        this.isModalOpen = false;
-    }
 
     handleActiveSectionsChange(event) {
         this.activeFilterSections = event.detail.activeSections;
