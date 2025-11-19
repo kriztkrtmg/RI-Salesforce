@@ -318,11 +318,15 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     }
                 }
                 
-                // For Standard automations, show automation's active state to everyone
-                // For Custom automations, show user activation for non-owners
-                const displayActiveState = isStandard 
-                    ? isAutomationActive 
-                    : (this.isAdmin ? isAutomationActive : (isOwner ? isAutomationActive : isUserActivated));
+                // For Standard automations, show automation's active state to everyone.
+                // For Custom automations:
+                // - Admins and owners see the automation's active state.
+                // - Non-owners see active = (automation is active AND user is subscribed).
+                const displayActiveState = isStandard
+                    ? isAutomationActive
+                    : (this.isAdmin
+                        ? isAutomationActive
+                        : (isOwner ? isAutomationActive : (isAutomationActive && isUserActivated)));
                 
                 const disableEdit = !this.canEditAutomation(automation);
                 const disableDelete = !this.canDeleteAutomation(automation);
@@ -362,6 +366,15 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     recordCountLoaded: false
                 };
             });
+
+            // For non-admin users, hide inactive automations they do NOT own.
+            // This ensures that when an agency manager (or admin) deactivates an automation,
+            // it no longer appears in the members' lifecycle view unless they are the owner.
+            if (!this.isAdmin) {
+                this.allAutomations = this.allAutomations.filter(a =>
+                    a.isAutomationActive || a.OwnerId === this.currentUserId
+                );
+            }
         } catch (error) {
             this.showToast('Error', error.body?.message || 'Failed to load automations', 'error');
             this.allAutomations = [];
@@ -370,11 +383,11 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         }
     }
 
-    /**
-     * @description Loads record counts (and, for admins, subscriber counts) for automations in the
-     *              currently selected lifecycle and target object. This is invoked when a lifecycle
-     *              tab is clicked so that we only query counts for visible automations.
-     */
+        /**
+         * @description Loads record counts and, when applicable, subscriber counts for automations in
+         *              the currently selected lifecycle and target object. This is invoked when a
+         *              lifecycle tab is clicked so that we only query counts for visible automations.
+         */
     async loadCountsForCurrentLifecycle() {
         this.isLoadingCounts = true;
         try {
@@ -414,13 +427,18 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 });
             }
 
-            // Subscriber counts only needed for admins (for the subscription pill)
-            if (this.isAdmin) {
+            // Subscriber counts are needed wherever a subscription pill is visible:
+            // - Admins for admin-owned Custom automations
+            // - Agency managers for their own Custom automations
+            const anyPills = activeScopedAutomations.some(a => a.showSubscriptionPill);
+            if (anyPills) {
                 const subscriptionCounts = await getSubscriptionCounts({ automationIds });
                 if (subscriptionCounts) {
                     activeScopedAutomations.forEach(a => {
-                        const count = subscriptionCounts[a.Id] != null ? subscriptionCounts[a.Id] : 0;
-                        a.subscriptionCount = count;
+                        if (a.showSubscriptionPill) {
+                            const count = subscriptionCounts[a.Id] != null ? subscriptionCounts[a.Id] : 0;
+                            a.subscriptionCount = count;
+                        }
                     });
                 }
             }

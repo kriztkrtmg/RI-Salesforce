@@ -210,12 +210,12 @@ public with sharing class RI_CommAutomationUserPermissions {
      * @return Set<Id> Set of manager/owner User Ids
      */
     @TestVisible
-    @SuppressWarnings('PMD.CognitiveComplexity')
+    @SuppressWarnings('PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
     private static Set<Id> getAgencyManagerUserIdsForMember(Id memberUserId) {
         Set<Id> managerUserIds = new Set<Id>();
 
         try {
-            if (memberUserId == null || !Schema.sObjectType.Agency_Member__c.isAccessible()) {
+            if (memberUserId == null) {
                 return managerUserIds;
             }
 
@@ -243,7 +243,7 @@ public with sharing class RI_CommAutomationUserPermissions {
                 }
             }
 
-            if (managerAccountIds.isEmpty() || !Schema.sObjectType.Account.isAccessible()) {
+            if (managerAccountIds.isEmpty()) {
                 return managerUserIds;
             }
 

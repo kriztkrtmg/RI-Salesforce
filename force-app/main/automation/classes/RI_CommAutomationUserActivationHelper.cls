@@ -151,15 +151,42 @@ public with sharing class RI_CommAutomationUserActivationHelper {
             return subscribers;
         }
 
-        if (!RI_CommAutomationUserPermissions.isSystemAdministrator()) {
-            return subscribers;
-        }
-
         Id automationIdValue;
         try {
             automationIdValue = (Id) automationId;
         } catch (Exception ex) {
             Logger.error('Invalid automation Id provided for subscriber lookup: ' + ex.getMessage(), ex);
+            return subscribers;
+        }
+
+        // Only allow:
+        // - System Administrators, or
+        // - Agency Managers/Owners viewing their own Custom automations
+        Boolean isAdmin = RI_CommAutomationUserPermissions.isSystemAdministrator();
+        Id currentUserId = UserInfo.getUserId();
+
+        Communication_Automation__c automation;
+        try {
+            automation = [
+                SELECT Id, OwnerId, Type__c
+                FROM Communication_Automation__c
+                WHERE Id = :automationIdValue
+                LIMIT 1
+            ];
+        } catch (Exception ex) {
+            Logger.error('Error loading automation for subscriber lookup: ' + ex.getMessage(), ex);
+            return subscribers;
+        }
+
+        Boolean isOwnerAgencyManager =
+            !isAdmin &&
+            automation != null &&
+            automation.OwnerId == currentUserId &&
+            (automation.Type__c == 'Custom' ||
+            automation.Type__c == null) &&
+            RI_CommAutomationUserPermissions.isAgencyManager(currentUserId);
+
+        if (!isAdmin && !isOwnerAgencyManager) {
             return subscribers;
         }
 
@@ -187,11 +214,30 @@ public with sharing class RI_CommAutomationUserActivationHelper {
         Boolean isAgencyManager = !isAdmin && RI_CommAutomationUserPermissions.isAgencyManager(UserInfo.getUserId());
         Id currentUserId = UserInfo.getUserId();
 
-        // Load user context once for targeting checks
-        // Agency names (Agency__r.Name) where the current user is an active member.
+        Logger.info(
+            'queryGloballyActiveAutomations - currentUserId=' +
+                currentUserId +
+                ', isAdmin=' +
+                isAdmin +
+                ', isAgencyManager=' +
+                isAgencyManager
+        );
+        // Log visible owner Ids as a comma-separated String list for debugging
+        List<String> visibleOwnerIdStrings = new List<String>();
+        for (Id ownerIdVal : visibleOwnerIds) {
+            visibleOwnerIdStrings.add(String.valueOf(ownerIdVal));
+        }
+        Logger.info('queryGloballyActiveAutomations - visibleOwnerIds=' + String.join(visibleOwnerIdStrings, ','));
+
+        // Load user context once for targeting checks:
+        // agency names (Agency__r.Name) where the current user is an active member.
         // We intentionally work with names here to match Target_Agencies__c, which stores
         // agency labels like "Renegade Insurance" rather than Ids.
         Set<String> currentUserAgencyNames = getUserAgencyNames(currentUserId);
+        Logger.info(
+            'queryGloballyActiveAutomations - currentUserAgencyNames=' +
+            String.join(new List<String>(currentUserAgencyNames), ',')
+        );
 
         List<Communication_Automation__c> allAutomations = [
             SELECT
@@ -232,6 +278,8 @@ public with sharing class RI_CommAutomationUserActivationHelper {
 
         // Admin can see all automations
         if (isAdmin) {
+            // Persist query debug logs for admin view as well
+            Logger.saveLog();
             return allAutomations;
         }
 
@@ -239,6 +287,25 @@ public with sharing class RI_CommAutomationUserActivationHelper {
         List<Communication_Automation__c> filteredAutomations = new List<Communication_Automation__c>();
 
         for (Communication_Automation__c automation : allAutomations) {
+            Logger.info(
+                'queryGloballyActiveAutomations - evaluating automation Id=' +
+                    automation.Id +
+                    ', Name=' +
+                    automation.Name +
+                    ', OwnerId=' +
+                    automation.OwnerId +
+                    ', OwnerProfile=' +
+                    (automation.Owner != null &&
+                        automation.Owner.Profile != null
+                        ? automation.Owner.Profile.Name
+                        : 'null') +
+                    ', Type__c=' +
+                    automation.Type__c +
+                    ', Target_Producers__c=' +
+                    automation.Target_Producers__c +
+                    ', Target_Agencies__c=' +
+                    automation.Target_Agencies__c
+            );
             Boolean shouldInclude = false;
 
             // Agency Manager/Owner can see:
@@ -255,6 +322,7 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                     automation.Owner.Profile.Name == 'System Administrator')
                 ) {
                     shouldInclude = true;
+                    Logger.info('queryGloballyActiveAutomations - including automation for agency manager.');
                 }
             } else {
                 // Regular users can see:
@@ -276,10 +344,14 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                     ownerIdSet.contains(automation.OwnerId) &&
                     (automation.Type__c == 'Custom' ||
                     automation.Type__c == null) &&
-                    isAgencyManagerOwnedAutomation(automation) &&
                     isUserTargetedByAutomation(automation, currentUserId, currentUserAgencyNames)
                 ) {
                     shouldInclude = true;
+                    Logger.info(
+                        'queryGloballyActiveAutomations - including manager/owner automation targeted to current user.'
+                    );
+                } else {
+                    Logger.info('queryGloballyActiveAutomations - excluding automation for current user.');
                 }
             }
 
@@ -288,6 +360,8 @@ public with sharing class RI_CommAutomationUserActivationHelper {
             }
         }
 
+        // Persist debug logs for non-admin views (producers / agency managers / members)
+        Logger.saveLog();
         return filteredAutomations;
     }
 
@@ -365,13 +439,29 @@ public with sharing class RI_CommAutomationUserActivationHelper {
         // matches automation.OwnerId, so a non-empty userAgencyNames set implies membership in
         // one of the manager's agencies.
         if (!hasProducerTargets && !hasAgencyTargets) {
-            return userAgencyNames != null && !userAgencyNames.isEmpty();
+            Boolean result = userAgencyNames != null && !userAgencyNames.isEmpty();
+            Logger.info(
+                'isUserTargetedByAutomation - no explicit targets; userAgencyNames=' +
+                    (userAgencyNames != null ? String.join(new List<String>(userAgencyNames), ',') : 'null') +
+                    ', result=' +
+                    result
+            );
+            return result;
         }
 
         // 1) Check explicit producer targets (user Ids stored in Target_Producers__c)
         if (hasProducerTargets) {
             Set<String> producerIds = parseIdSet(automation.Target_Producers__c);
-            if (producerIds.contains((String) userId)) {
+            Boolean match = producerIds.contains((String) userId);
+            Logger.info(
+                'isUserTargetedByAutomation - producer targets present; userId=' +
+                    userId +
+                    ', producerIds=' +
+                    String.join(new List<String>(producerIds), ',') +
+                    ', matched=' +
+                    match
+            );
+            if (match) {
                 return true;
             }
         }
@@ -380,13 +470,27 @@ public with sharing class RI_CommAutomationUserActivationHelper {
         //    if any of the user's agency names is in Target_Agencies__c, they are targeted.
         if (hasAgencyTargets && userAgencyNames != null && !userAgencyNames.isEmpty()) {
             Set<String> targetAgencyNames = parseIdSet(automation.Target_Agencies__c);
+            Boolean anyMatch = false;
             for (String agencyName : userAgencyNames) {
                 if (targetAgencyNames.contains(agencyName)) {
-                    return true;
+                    anyMatch = true;
+                    break;
                 }
+            }
+            Logger.info(
+                'isUserTargetedByAutomation - agency targets present; userAgencyNames=' +
+                    String.join(new List<String>(userAgencyNames), ',') +
+                    ', targetAgencyNames=' +
+                    String.join(new List<String>(targetAgencyNames), ',') +
+                    ', anyMatch=' +
+                    anyMatch
+            );
+            if (anyMatch) {
+                return true;
             }
         }
 
+        Logger.info('isUserTargetedByAutomation - user NOT targeted by automation.');
         return false;
     }
 
