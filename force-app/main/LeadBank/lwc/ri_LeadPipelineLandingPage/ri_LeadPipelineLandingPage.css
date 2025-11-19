@@ -74,3 +74,33 @@
     justify-content: center;
     align-items: center;
 }
+
+.active-filters-container {
+    width: 100%;
+    padding: 0.5rem 0.5rem;
+    background-color: #f8f9fa;
+    border-radius: 0.25rem;
+    margin-top: 0.25rem;
+}
+
+.filter-chips-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+/* Hide the remove button (X) from lightning-pill components */
+.filter-chips-container lightning-pill .slds-pill__remove,
+.filter-chips-container lightning-pill button.slds-pill__remove,
+.filter-chips-container lightning-pill [class*="remove"],
+.filter-chips-container lightning-pill button[aria-label*="Remove"],
+.filter-chips-container lightning-pill button[title*="Remove"] {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    opacity: 0 !important;
+}

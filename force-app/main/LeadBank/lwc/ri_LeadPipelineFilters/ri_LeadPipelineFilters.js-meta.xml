@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>63.0</apiVersion>
+    <isExposed>false</isExposed>
+    <masterLabel>Lead Pipeline Filters</masterLabel>
+    <description>Filters for lead pipeline, including effective date, added date, LOB, risk state, tag, and status</description>
+</LightningComponentBundle>

@@ -1,11 +1,18 @@
 import { LightningElement, track } from 'lwc';
 
-
 const DEFAULT_PAGE_SIZE = 25;
 const DEFAULT_FILTERS = {
     limitSize: null,
     offsetSize: null,
-    searchTerm: ''
+    searchTerm: '',
+    effectiveDateFromFilter: '',
+    effectiveDateToFilter: '',
+    addedDateFromFilter: '',
+    addedDateToFilter: '',
+    lobFilter: [],
+    riskStateFilter: [],
+    tagFilter: [],
+    statusFilter: []
 };
 
 export default class Ri_LeadPipelineLandingPage extends LightningElement {
@@ -38,6 +45,7 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
     timeoutId;
     @track activeFilterSections = [];
     @track isAdmin = false;
+    selectedTabId = 'unassignedLeads';
 
     get selectedUnassignedLeadLength() {
         return this.selectedUnassignedLeadRows.length;
@@ -47,15 +55,105 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
         return this.selectedAssignedLeadRows.length;
     }
 
+    // Getter for filter summary chips to display on landing page
+    get filterSummaryChips() {
+        const chips = [];
+        
+        // Effective Date
+        if (this.filters.effectiveDateFromFilter || this.filters.effectiveDateToFilter) {
+            const from = this.filters.effectiveDateFromFilter || 'Any';
+            const to = this.filters.effectiveDateToFilter || 'Any';
+            chips.push({
+                label: `Effective Date: ${from} - ${to}`,
+                key: 'effectiveDate',
+                type: 'dateRange'
+            });
+        }
+
+        // Added Date
+        if (this.filters.addedDateFromFilter || this.filters.addedDateToFilter) {
+            const from = this.filters.addedDateFromFilter || 'Any';
+            const to = this.filters.addedDateToFilter || 'Any';
+            chips.push({
+                label: `Added Date: ${from} - ${to}`,
+                key: 'addedDate',
+                type: 'dateRange'
+            });
+        }
+
+        // LOB
+        if (this.filters.lobFilter && this.filters.lobFilter.length > 0) {
+            chips.push({
+                label: `LOB: ${this.filters.lobFilter.join(', ')}`,
+                key: 'lob',
+                type: 'multiSelect'
+            });
+        }
+
+        // Risk State
+        if (this.filters.riskStateFilter && this.filters.riskStateFilter.length > 0) {
+            chips.push({
+                label: `Risk State: ${this.filters.riskStateFilter.join(', ')}`,
+                key: 'riskState',
+                type: 'multiSelect'
+            });
+        }
+
+        // Tag
+        if (this.filters.tagFilter && this.filters.tagFilter.length > 0) {
+            chips.push({
+                label: `Tag: ${this.filters.tagFilter.join(', ')}`,
+                key: 'tag',
+                type: 'multiSelect'
+            });
+        }
+
+        // Status
+        if (this.filters.statusFilter && this.filters.statusFilter.length > 0) {
+            chips.push({
+                label: `Status: ${this.filters.statusFilter.join(', ')}`,
+                key: 'status',
+                type: 'multiSelect'
+            });
+        }
+
+        return chips;
+    }
+
+    get hasActiveFilters() {
+        return this.filterSummaryChips.length > 0;
+    }
+
     connectedCallback() {
-        this.fetchUserCategory().then(async () => {
-            await this.loadPersistedFilters();
+        this.fetchUserCategory().then(() => {
             this.init();
         });
     }
 
-    async loadPersistedFilters() {
-        console.log('loadPersistedFilters section');
+    /**
+     * @description Gets active filter sections based on current filters
+     */
+    getActiveFilterSections() {
+        const sections = [];
+        if (this.filters.effectiveDateFromFilter || this.filters.effectiveDateToFilter) {
+            sections.push('effectiveDate');
+        }
+        if (this.filters.addedDateFromFilter || this.filters.addedDateToFilter) {
+            sections.push('addedDate');
+        }
+        if (this.filters.lobFilter && this.filters.lobFilter.length > 0) {
+            sections.push('lob');
+        }
+        if (this.filters.riskStateFilter && this.filters.riskStateFilter.length > 0) {
+            sections.push('riskState');
+        }
+        if (this.filters.tagFilter && this.filters.tagFilter.length > 0) {
+            sections.push('tag');
+        }
+        if (this.filters.statusFilter && this.filters.statusFilter.length > 0) {
+            sections.push('status');
+        }
+        return sections;
     }
 
     async fetchUserCategory() {
@@ -136,8 +234,17 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
 			"An error occurred while loading data";
 	}
 
-    handleSearch(event) {
-        console.log('handleSearch', event);
+    /**
+     * @description Handles search functionality
+     * @param {Event} event - The event object containing search term
+     */
+    async handleSearch(event) {
+        const searchTerm = event.detail?.searchTerm || event.target?.value || '';
+        this.filters.searchTerm = searchTerm;
+        
+        // Reload data with new search term
+        this.pageNumber = 1;
+        await this.init();
     }
 
     get moreFiltersStyle() {
@@ -145,19 +252,90 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
     }
 
     handleOpenModal() {
-        console.log('handleOpenModal');
+        this.isModalOpen = true;
     }
 
-    handleResetFilters() {
-        console.log('handleResetFilters');
+    handleCloseModal() {
+        this.isModalOpen = false;
     }
 
-    fetchTotalCount() {
-        console.log('fetchTotalCount');
+    /**
+     * @description Handles general filter changes
+     * @param {Event} event - The event object containing filter changes
+     */
+    async handleFilterChange(event) {
+        const filterChanges = event.detail.filters || event.detail;
+
+        // Create a new filters object to trigger reactivity
+        this.filters = {
+            ...this.filters,
+            ...filterChanges
+        };
+        
+        // Update active filter sections
+        this.activeFilterSections = this.getActiveFilterSections();
+        
+        // Reload data with new filters
+        this.pageNumber = 1;
+        await this.init();
     }
 
-    loadData() {
-        console.log('loadData');
+    handleCloseModalFromFilter() {
+        this.isModalOpen = false;
+    }
+
+    handleActiveSectionsChange(event) {
+        this.activeFilterSections = event.detail.activeSections;
+    }
+
+    /**
+     * @description Resets all filters to their default values
+     */
+    async handleResetFilters() {
+        this.filters = { ...DEFAULT_FILTERS };
+        this.activeFilterSections = [];
+        
+        this.pageNumber = 1;
+        await this.init();
+    }
+
+    handleTabSelect(event) {
+        const selectedTab = event.detail.tabId;
+        // Handle tab selection logic here
+        console.log('Tab selected:', selectedTab);
+    }
+
+    handleRowSelection(event) {
+        const category = event.detail.category;
+        const selectedRows = event.detail.selectedRows;
+        
+        if (category === 'unassignedLead') {
+            this.selectedUnassignedLeadRows = selectedRows;
+        } else if (category === 'assignedLead') {
+            this.selectedAssignedLeadRows = selectedRows;
+        }
+    }
+
+    handleOpenBulkActionModal(event) {
+        // Handle bulk action modal opening
+        console.log('Open bulk action modal');
+    }
+
+    handleSectionPageNavigate(event) {
+        const category = event.detail.category;
+        const pageNumber = event.detail.pageNumber;
+        
+        if (category === 'unassignedLead') {
+            this.unassignedLeadPageNumber = pageNumber;
+        } else if (category === 'assignedLead') {
+            this.assignedLeadPageNumber = pageNumber;
+        }
+        
+        this.init();
+    }
+
+    handleRefreshData() {
+        this.init();
     }
 }
 
