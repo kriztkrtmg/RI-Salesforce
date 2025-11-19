@@ -13,6 +13,7 @@ public with sharing class RI_RenewalPipelineQueryService {
     /**
      * @description Builds and executes a query for renewal pipeline data
      * @param params RI_RenewalPipelineExtractorDto Parameters for filtering and pagination
+     * @param category String category of the renewal pipeline data to fetch
      * @return List<VRNA__Policy__c> List of filtered and ordered renewal policies
      */
     public static List<VRNA__Policy__c> queryRenewals(RI_RenewalPipelineExtractorDto params, String category) {
@@ -51,6 +52,7 @@ public with sharing class RI_RenewalPipelineQueryService {
     /**
      * @description Counts renewal policies matching filter criteria
      * @param params RI_RenewalPipelineExtractorDto Parameters for filtering
+     * @param category String category of the renewal pipeline data to fetch
      * @return Integer Count of matching renewal policies
      */
     public static Integer countRenewals(RI_RenewalPipelineExtractorDto params, String category) {
@@ -179,6 +181,7 @@ public with sharing class RI_RenewalPipelineQueryService {
      * @description Gets expiring data (LOBs and premium)
      * @param params RI_RenewalPipelineExtractorDto Parameters for filtering
      * @param hasCustomExpirationDateFilter Boolean Whether custom expiration date filters are applied
+     * @param totalPoliciesCount Integer Total policies count
      * @return Map<String, Object> Expiring data
      */
     private static Map<String, Object> getExpiringData(
@@ -430,6 +433,7 @@ public with sharing class RI_RenewalPipelineQueryService {
          * @description Adds quick filter conditions to the SOQL query
          * Always ensures the superseded condition is added (default or based on stage filters)
          * @param quickFilters Map of filter categories to selected values
+         * @param category String category of the renewal pipeline data to fetch
          * @return QueryBuilder for chaining
          */
         public QueryBuilder addQuickFilters(Map<String, List<String>> quickFilters, String category) {

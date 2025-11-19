@@ -9,6 +9,7 @@ public without sharing class RI_RenewalPipelineExtractor {
     /**
      * @description Retrieves paginated renewal pipeline data with optional renewal tag filtering and search functionality
      * @param params RI_RenewalPipelineExtractorDto DTO containing all filtering and pagination parameters
+     * @param category String category of the renewal pipeline data to fetch
      * @return List<VRNA__Policy__c> List of filtered and ordered renewal policies
      */
     @AuraEnabled
@@ -23,6 +24,7 @@ public without sharing class RI_RenewalPipelineExtractor {
     /**
      * @description Gets total count of renewal policies matching filter criteria
      * @param params RI_RenewalPipelineExtractorDto DTO containing all filtering parameters
+     * @param category String category of the renewal pipeline data to fetch
      * @return Integer Total count of matching renewal policies
      */
     @AuraEnabled
