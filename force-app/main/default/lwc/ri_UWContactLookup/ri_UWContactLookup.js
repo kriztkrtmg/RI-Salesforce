@@ -1,9 +1,10 @@
 import { LightningElement, api, wire, track } from 'lwc';
-import { getRecord } from 'lightning/uiRecordApi';
+import { getRecord, getRecordNotifyChange } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { refreshApex } from '@salesforce/apex';
 import createUWContact from '@salesforce/apex/RI_UWContactLookupController.createUWContact';
 import updateUWContact from '@salesforce/apex/RI_UWContactLookupController.updateUWContact';
+import saveBillingCompanyAndUWContact from '@salesforce/apex/RI_UWContactLookupController.saveBillingCompanyAndUWContact';
 import getPolicyDetails from '@salesforce/apex/RI_UWContactLookupController.getPolicyDetails';
 import getUWContacts from '@salesforce/apex/RI_UWContactLookupController.getUWContacts';
 import getAvailableBillingCompanies from '@salesforce/apex/RI_UWContactLookupController.getAvailableBillingCompanies';
@@ -29,13 +30,16 @@ export default class Ri_UWContactLookup extends LightningElement {
     @track showSelectedValue = false;
     
     // Billing company selector
-    @track showBillingCompanySelector = false;
+    @track showBillingCompanySelector = true;
     @track selectedBillingCompanyId = null;
     @track selectedBillingCompany = null;
     @track billingCompanyOptions = [];
     @track filteredBillingCompanyOptions = [];
     @track billingCompanySearchKey = '';
     @track showBillingCompanyDropdown = false;
+    @track currentBillingCompanyName = '';
+    initialBillingCompanyId = null;
+    initialBillingCompanyName = '';
     
     // Create new contact form
     @track showCreateForm = false;
@@ -60,15 +64,25 @@ export default class Ri_UWContactLookup extends LightningElement {
     wiredPolicy(result) {
         this.wiredPolicyResult = result;
         if (result.data) {
-            this.billingCompanyId = result.data.fields.VRNA__Billing_Company__c?.value;
+            const billingCompanyField = result.data.fields.VRNA__Billing_Company__c;
+            this.billingCompanyId = billingCompanyField?.value;
             this.uwContactId = result.data.fields.UW_Contact__c?.value;
+            const billingCompanyDisplay = billingCompanyField?.displayValue || '';
             
-            // Check if we need to show billing company selector
-            this.showBillingCompanySelector = !this.billingCompanyId;
+            // Store current billing company info
+            this.currentBillingCompanyName = billingCompanyDisplay;
+            this.initialBillingCompanyId = this.billingCompanyId;
+            this.initialBillingCompanyName = billingCompanyDisplay;
+            
+            // Always show billing company selector
+            this.showBillingCompanySelector = true;
+            this.syncSelectedBillingCompanyWithInitial();
             
             // Load billing company options if needed
-            if (this.showBillingCompanySelector && this.billingCompanyOptions.length === 0) {
+            if (this.billingCompanyOptions.length === 0) {
                 this.loadBillingCompanies();
+            } else if (this.initialBillingCompanyId) {
+                this.loadContactsForBillingCompany(this.initialBillingCompanyId);
             }
             
             // Load contacts if billing company exists
@@ -158,6 +172,7 @@ export default class Ri_UWContactLookup extends LightningElement {
         if (company) {
             this.selectedBillingCompanyId = company.id;
             this.selectedBillingCompany = company;
+            this.currentBillingCompanyName = company.name;
             this.billingCompanySearchKey = '';
             this.showBillingCompanyDropdown = false;
             // Load contacts for selected billing company
@@ -169,7 +184,10 @@ export default class Ri_UWContactLookup extends LightningElement {
         this.billingCompanySearchKey = '';
         this.selectedBillingCompanyId = null;
         this.selectedBillingCompany = null;
+        this.currentBillingCompanyName = '';
         this.filteredBillingCompanyOptions = this.billingCompanyOptions.slice(0, 3);
+        this.contacts = [];
+        this.filteredContacts = [];
     }
     
     /**
@@ -269,6 +287,12 @@ export default class Ri_UWContactLookup extends LightningElement {
      * @description Updates policy with selected contact
      */
     handleUpdate() {
+        // If billing company selector is visible, delegate to handleSaveBoth
+        if (this.showBillingCompanySelector && this.selectedContact) {
+            this.handleSaveBoth();
+            return;
+        }
+        
         if (!this.selectedContact) return;
         
         // Check if already set
@@ -286,6 +310,7 @@ export default class Ri_UWContactLookup extends LightningElement {
         })
         .then(() => {
             this.showToast('Success', 'UW Contact updated successfully', 'success');
+            getRecordNotifyChange([{ recordId: this.recordId }]);
             return refreshApex(this.wiredPolicyResult);
         })
         .then(() => {
@@ -294,6 +319,48 @@ export default class Ri_UWContactLookup extends LightningElement {
         })
         .catch(error => {
             this.showToast('Error', 'Error updating contact: ' + this.getErrorMessage(error), 'error');
+        })
+        .finally(() => {
+            this.loading = false;
+        });
+    }
+    
+    /**
+     * @description Save both Billing Company and UW Contact together
+     */
+    handleSaveBoth() {
+        if (!this.selectedBillingCompanyId) {
+            this.showToast('Error', 'Please select a Billing Company', 'error');
+            return;
+        }
+        
+        if (!this.selectedContact) {
+            this.showToast('Error', 'Please select a UW Contact', 'error');
+            return;
+        }
+        
+        this.loading = true;
+        
+        saveBillingCompanyAndUWContact({
+            policyId: this.recordId,
+            billingCompanyId: this.selectedBillingCompanyId,
+            contactId: this.selectedContact.id
+        })
+        .then(() => {
+            this.showToast('Success', 'Billing Company and UW Contact updated successfully', 'success');
+            getRecordNotifyChange([{ recordId: this.recordId }]);
+            return refreshApex(this.wiredPolicyResult);
+        })
+        .then(() => {
+            this.clearSelection();
+            this.billingCompanySearchKey = '';
+            this.syncSelectedBillingCompanyWithInitial();
+            if (this.selectedBillingCompanyId) {
+                this.loadContactsForBillingCompany(this.selectedBillingCompanyId);
+            }
+        })
+        .catch(error => {
+            this.showToast('Error', 'Error updating policy: ' + this.getErrorMessage(error), 'error');
         })
         .finally(() => {
             this.loading = false;
@@ -444,5 +511,51 @@ export default class Ri_UWContactLookup extends LightningElement {
     
     get isCreateDisabled() {
         return !this.canCreateContact;
+    }
+    
+    /**
+     * @description Sync selected billing company with initial value from policy
+     */
+    syncSelectedBillingCompanyWithInitial() {
+        if (!this.initialBillingCompanyId) {
+            this.selectedBillingCompanyId = null;
+            this.selectedBillingCompany = null;
+            this.currentBillingCompanyName = '';
+            return;
+        }
+
+        const matchedCompany = this.billingCompanyOptions.find(company => company.id === this.initialBillingCompanyId);
+        if (matchedCompany) {
+            this.selectedBillingCompanyId = matchedCompany.id;
+            this.selectedBillingCompany = matchedCompany;
+            this.currentBillingCompanyName = matchedCompany.name;
+        } else {
+            this.selectedBillingCompanyId = this.initialBillingCompanyId;
+            this.selectedBillingCompany = this.initialBillingCompanyName
+                ? { id: this.initialBillingCompanyId, name: this.initialBillingCompanyName, label: this.initialBillingCompanyName }
+                : null;
+            this.currentBillingCompanyName = this.initialBillingCompanyName || '';
+        }
+    }
+    
+    /**
+     * @description Handle change billing company action
+     */
+    handleChangeBillingCompany() {
+        this.showBillingCompanySelector = true;
+        this.selectedBillingCompanyId = this.initialBillingCompanyId;
+        this.selectedBillingCompany = this.initialBillingCompanyName ? { id: this.initialBillingCompanyId, name: this.initialBillingCompanyName, label: this.initialBillingCompanyName } : null;
+        this.billingCompanySearchKey = '';
+        this.contacts = [];
+        this.filteredContacts = [];
+        if (this.billingCompanyOptions.length === 0) {
+            this.loadBillingCompanies();
+        } else if (this.selectedBillingCompanyId) {
+            this.loadContactsForBillingCompany(this.selectedBillingCompanyId);
+        }
+    }
+    
+    get billingCompanyIconName() {
+        return this.selectedBillingCompany ? 'standard:account' : 'utility:search';
     }
 }

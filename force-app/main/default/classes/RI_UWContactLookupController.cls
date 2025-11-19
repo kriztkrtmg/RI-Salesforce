@@ -58,6 +58,21 @@ public with sharing class RI_UWContactLookupController {
     }
 
     /**
+     * @description Save both Billing Company and UW Contact to Policy in one transaction
+     * @param policyId The Policy record Id
+     * @param billingCompanyId The Billing Company Id to save
+     * @param contactId The Contact Id to set as UW Contact
+     */
+    @AuraEnabled
+    public static void saveBillingCompanyAndUWContact(Id policyId, Id billingCompanyId, Id contactId) {
+        try {
+            RI_UWContactLookupService.saveBillingCompanyAndUWContact(policyId, billingCompanyId, contactId);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error saving Billing Company and UW Contact: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Get Policy details including Billing Company
      * @param policyId The Policy record Id
      * @return Map containing policy details

@@ -90,6 +90,26 @@ public without sharing class RI_UWContactLookupService {
     }
 
     /**
+     * @description Save both Billing Company and UW Contact to Policy in one transaction
+     * @param policyId The Policy record Id
+     * @param billingCompanyId The Billing Company Id to save
+     * @param contactId The Contact Id to set as UW Contact
+     */
+    public static void saveBillingCompanyAndUWContact(Id policyId, Id billingCompanyId, Id contactId) {
+        RI_UWContactLookupHelper.validatePolicyUpdatePermission();
+
+        VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId, VRNA__Billing_Company__c = billingCompanyId);
+
+        // Add UW Contact if provided
+        if (contactId != null) {
+            policy.UW_Contact__c = contactId;
+        }
+
+        // Update with user mode to respect field-level security
+        Database.update(policy, AccessLevel.USER_MODE);
+    }
+
+    /**
      * @description Update Billing Company on Policy if provided and different
      * @param policy The Policy record
      * @param billingCompanyId The Billing Company Account Id (can be null)

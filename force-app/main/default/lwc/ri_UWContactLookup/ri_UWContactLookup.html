@@ -22,9 +22,16 @@
             <!-- Billing Company Selector (shown when billing company is missing) -->
             <template lwc:if={showBillingCompanySelector}>
                 <div class="slds-m-bottom_medium" style="position: relative;">
-                    <div class="slds-text-body_small slds-m-bottom_small">
-                        Please select a Billing Company before selecting a Underwriting Contact.
-                    </div>
+                    <template lwc:if={currentBillingCompanyName}>
+                        <div class="slds-text-body_small slds-m-bottom_small">
+                            <strong>Current Billing Company:</strong> {currentBillingCompanyName}
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <div class="slds-text-body_small slds-m-bottom_small">
+                            Please select a Billing Company before selecting a Underwriting Contact.
+                        </div>
+                    </template>
                     
                     <div class="slds-form-element">
                         <label class="slds-form-element__label" for="billing-company-search">
@@ -32,7 +39,7 @@
                         </label>
                         <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
                             <lightning-icon 
-                                icon-name="standard:account" 
+                                icon-name={billingCompanyIconName} 
                                 size="x-small" 
                                 class="slds-icon slds-input__icon slds-input__icon_left">
                             </lightning-icon>
@@ -205,18 +212,28 @@
                                 </template>
                             </div>
                             <div class="slds-p-top_small slds-text-align_right">
-                                <lightning-button 
-                                    variant="neutral" 
-                                    label="Clear" 
-                                    onclick={clearSelection}
-                                    class="slds-m-right_small">
-                                </lightning-button>
-                                <lightning-button 
-                                    variant="brand" 
-                                    label="Update Underwriting Contact" 
-                                    onclick={handleUpdate}
-                                    disabled={isUpdateDisabled}>
-                                </lightning-button>
+                                <template lwc:if={showBillingCompanySelector}>
+                                    <lightning-button 
+                                        variant="brand" 
+                                        label="Save Billing Company & UW Contact" 
+                                        onclick={handleSaveBoth}
+                                        disabled={isUpdateDisabled}>
+                                    </lightning-button>
+                                </template>
+                                <template lwc:else>
+                                    <lightning-button 
+                                        variant="neutral" 
+                                        label="Clear" 
+                                        onclick={clearSelection}
+                                        class="slds-m-right_small">
+                                    </lightning-button>
+                                    <lightning-button 
+                                        variant="brand" 
+                                        label="Update Underwriting Contact" 
+                                        onclick={handleUpdate}
+                                        disabled={isUpdateDisabled}>
+                                    </lightning-button>
+                                </template>
                             </div>
                         </div>
                     </div>
