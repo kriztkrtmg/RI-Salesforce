@@ -32,8 +32,7 @@ public with sharing class RI_RenewalPipelineQueryService {
         // Add new filters
         queryBuilder.addAllFilters(params);
 
-        queryBuilder.addUserAccessFilter()
-            .addOrderBy(
+        queryBuilder.addOrderBy(
                 RI_PipelineSortingUtils.buildOrderByClause(
                     params.sortBy,
                     params.sortDirection,
@@ -66,8 +65,6 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         // Add new filters
         queryBuilder.addAllFilters(params);
-
-        queryBuilder.addUserAccessFilter();
 
         String query = queryBuilder.build();
         return Database.countQuery(query);
@@ -143,7 +140,6 @@ public with sharing class RI_RenewalPipelineQueryService {
             totalQueryBuilder.addAllFilters(params);
         }
 
-        totalQueryBuilder.addUserAccessFilter();
         String totalQuery = totalQueryBuilder.build();
         return Database.countQuery(totalQuery);
     }
@@ -165,7 +161,6 @@ public with sharing class RI_RenewalPipelineQueryService {
             renewedQueryBuilder.addAllFilters(params);
         }
 
-        renewedQueryBuilder.addUserAccessFilter();
         renewedQueryBuilder.addCustomCondition('VRNA__Status__c = \'Renewal\'');
         String renewedQuery = renewedQueryBuilder.build();
         return Database.countQuery(renewedQuery);
@@ -203,7 +198,6 @@ public with sharing class RI_RenewalPipelineQueryService {
             expiringPremiumQueryBuilder.addAllFilters(params);
         }
 
-        expiringPremiumQueryBuilder.addUserAccessFilter();
         String expiringPremiumQuery = expiringPremiumQueryBuilder.build();
         AggregateResult premiumResult = Database.query(expiringPremiumQuery);
         Decimal expiringPremium = (Decimal) premiumResult.get('totalPremium') ?? 0;
@@ -238,7 +232,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             needsAttentionQueryBuilder.addAllFilters(params);
         }
 
-        needsAttentionQueryBuilder.addUserAccessFilter().addCustomCondition('Renewal_Stage__c = \'Needs Attention\'');
+        needsAttentionQueryBuilder.addCustomCondition('Renewal_Stage__c = \'Needs Attention\'');
 
         String needsAttentionQuery = needsAttentionQueryBuilder.build();
         Integer needsAttention = Database.countQuery(needsAttentionQuery);
@@ -255,7 +249,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             lateQueryBuilder.addAllFilters(params);
         }
 
-        lateQueryBuilder.addUserAccessFilter().addCustomCondition('Renewal_Stage__c = \'Late\'');
+        lateQueryBuilder.addCustomCondition('Renewal_Stage__c = \'Late\'');
 
         String lateQuery = lateQueryBuilder.build();
         Integer late = Database.countQuery(lateQuery);
@@ -286,7 +280,6 @@ public with sharing class RI_RenewalPipelineQueryService {
             staticRenewedQueryBuilder.addAllFilters(params);
         }
 
-        staticRenewedQueryBuilder.addUserAccessFilter();
         staticRenewedQueryBuilder.addCustomCondition('VRNA__Status__c = \'Renewal\'');
         String staticRenewedQuery = staticRenewedQueryBuilder.build();
         Integer staticRenewed = Database.countQuery(staticRenewedQuery);
@@ -299,7 +292,6 @@ public with sharing class RI_RenewalPipelineQueryService {
             staticLostQueryBuilder.addAllFilters(params);
         }
 
-        staticLostQueryBuilder.addUserAccessFilter();
         staticLostQueryBuilder.addCustomCondition(
             '(VRNA__Status__c = \'Not Written (Not Sold)\' OR VRNA__Status__c = \'Flat Cancelled\')'
         );
@@ -436,39 +428,6 @@ public with sharing class RI_RenewalPipelineQueryService {
                 conditions.add('VRNA__Superseded_By__c = null');
             }
             return this;
-        }
-
-        /**
-         * @description Adds user access filter conditions to the SOQL query
-         * @return QueryBuilder for chaining
-         */
-        public QueryBuilder addUserAccessFilter() {
-            if (!hasAllDataAccess()) {
-                conditions.add(
-                    '(OwnerId = \'' +
-                        USER_ID +
-                        '\' OR VRNA__Account_Manager__c = \'' +
-                        USER_ID +
-                        '\' OR Customer_Service_Representative__c = \'' +
-                        USER_ID +
-                        '\' OR VRNA__Primary_Producer__c = \'' +
-                        USER_ID +
-                        '\')'
-                );
-            }
-            return this;
-        }
-
-        /**
-         * @description Checks if the current user has all data access via custom permission or admin profiles
-         * @return Boolean true if user has unrestricted access, false otherwise
-         */
-        private Boolean hasAllDataAccess() {
-            // Check for custom permission first (this is safe for all users)
-            if (FeatureManagement.checkPermission('RNG_Pipeline_All_Data_Access')) {
-                return true;
-            }
-            return false;
         }
 
         /**
