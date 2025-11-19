@@ -13,12 +13,14 @@
                 <div class="slds-col slds-size_1-of-2">
                     <lightning-input
                         label="Name"
+                        field-level-help="Friendly name for this automation. This is shown in the lifecycle dashboard and record pages."
                         value={automationName}
                         onchange={handleAutomationNameChange}
                     ></lightning-input>
 
                     <lightning-combobox
                         label="Lifecycle Stage"
+                        field-level-help="Choose when this automation should run in the customer lifecycle (e.g., New Business, Renewal, Cross-Sell)."
                         value={lifecycleStage}
                         options={lifecycleStageOptions}
                         onchange={handleLifecycleStageChange}
@@ -35,6 +37,7 @@
 
                     <lightning-combobox
                         label="Schedule Frequency"
+                        field-level-help="Controls how often this automation runs: Once, Daily, or on other supported schedules."
                         value={scheduleFrequency}
                         options={scheduleFrequencyOptions}
                         onchange={handleScheduleFrequencyChange}
@@ -49,6 +52,7 @@
                                 <lightning-input
                                     type="datetime-local"
                                     label="Execution Start Date/Time"
+                                    field-level-help="The first date/time this automation should run, based on your time zone."
                                     value={executionTime}
                                     onchange={handleExecutionTimeChange}
                                     required={showExecutionTime}
@@ -73,6 +77,7 @@
 
                     <lightning-textarea
                         label="Description"
+                        field-level-help="Optional notes about what this automation does and how it should be used."
                         value={description}
                         onchange={handleDescriptionChange}
                     ></lightning-textarea>
@@ -80,6 +85,7 @@
                     <lightning-input
                         type="checkbox"
                         label="Active"
+                        field-level-help="Active automations will run on schedule or when triggered. Inactive automations are saved but will not execute."
                         checked={isActive}
                         onchange={handleIsActiveChange}
                     ></lightning-input>

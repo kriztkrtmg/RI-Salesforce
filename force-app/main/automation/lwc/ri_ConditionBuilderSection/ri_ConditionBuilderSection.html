@@ -13,6 +13,7 @@
             <div class="target-object-field slds-m-bottom_medium">
                 <lightning-combobox
                     label="Target Object"
+                    field-level-help="The type of record this automation should evaluate (Policy or Account)."
                     value={targetObject}
                     options={targetObjectOptions}
                     placeholder="Select target object"
@@ -26,6 +27,7 @@
                     <div class="field-selector">
                         <lightning-combobox
                             label="Field"
+                            field-level-help="Choose the field on the target object that will be evaluated in this condition."
                             data-id={row.id}
                             value={row.field}
                             options={policyFieldOptions}
@@ -36,6 +38,7 @@
                     <div class="operator-selector">
                         <lightning-combobox
                             label="Operator"
+                            field-level-help="Defines how the field is compared to the value (e.g., equals, greater than, contains)."
                             data-id={row.id}
                             value={row.operator}
                             options={row.operatorOptions}
@@ -96,6 +99,7 @@
                             <template if:false={row.isMultiSelect}>
                                 <lightning-combobox
                                     label="Value"
+                                    field-level-help="Pick the value(s) that must match for this condition to be true."
                                     data-id={row.id}
                                     value={row.value}
                                     options={row.picklistValues}
@@ -110,6 +114,8 @@
                             <div class="date-input-container">
                                 <lightning-input
                                     type="date"
+                                    label="Date"
+                                    field-level-help="Set a specific date to compare against, or use a date literal like Today or Next 30 Days."
                                     data-id={row.id}
                                     value={row.value}
                                     onchange={handleConditionValueChange}
