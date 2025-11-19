@@ -34,6 +34,9 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
     allLobOptions = [];
     allRiskStateOptions = [];
     recordTypeId;
+    
+    // Master record type ID to get all picklist values across all record types
+    static MASTER_RECORD_TYPE_ID = '012000000000000AAA';
 
     defaultTagOptions = [
         { label: 'Hot', value: 'Hot' },
@@ -61,7 +64,8 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
         }
     }
 
-    @wire(getPicklistValues, { recordTypeId: '$recordTypeId', fieldApiName: POLICY_TYPE_FIELD })
+    // Fetch LOB picklist values - using MASTER_RECORD_TYPE_ID to get all values across all record types
+    @wire(getPicklistValues, { recordTypeId: Ri_LeadPipelineFilters.MASTER_RECORD_TYPE_ID, fieldApiName: POLICY_TYPE_FIELD })
     wiredLobPicklistValues({ error, data }) {
         if (data) {
             this.allLobOptions = this.lobOptions = data.values
@@ -72,7 +76,8 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
         }
     }
 
-    @wire(getPicklistValues, { recordTypeId: '$recordTypeId', fieldApiName: RISK_STATE_FIELD })
+    // Fetch Risk State picklist values - using MASTER_RECORD_TYPE_ID to get all values across all record types
+    @wire(getPicklistValues, { recordTypeId: Ri_LeadPipelineFilters.MASTER_RECORD_TYPE_ID, fieldApiName: RISK_STATE_FIELD })
     wiredRiskStatePicklistValues({ error, data }) {
         if (data) {
             this.allRiskStateOptions = this.riskStateOptions = data.values
