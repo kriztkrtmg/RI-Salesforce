@@ -6,9 +6,9 @@
  */
 public with sharing class RI_CommAutomationOptionsController {
     /**
-     * @description Gets available email templates filtered by lifecycle stage
-     * @param lifecycleStage The lifecycle stage to filter templates by
-     * @return List<Map<String, String>> List of email templates with ID and name
+     * @description Gets available email templates filtered by lifecycle stage.
+     * @param lifecycleStage The lifecycle stage to filter templates by.
+     * @return List<Map<String, String>> List of email templates with ID and name.
      */
     @AuraEnabled
     public static List<Map<String, String>> getEmailTemplatesByLifecycle(String lifecycleStage) {
@@ -25,6 +25,13 @@ public with sharing class RI_CommAutomationOptionsController {
         return RI_CommAutomationSMSTemplateHelper.getSMSTemplates(folder);
     }
 
+    /**
+     * @description Gets an SMS template preview using the default 'Primary Contact' recipient type.
+     *              This is the legacy entry point used by existing callers and tests.
+     * @param templateId The ID of the SMS template.
+     * @param recordId The ID of the record to use for merge field resolution.
+     * @return String The preview of the SMS with merge fields resolved.
+     */
     @AuraEnabled
     public static String getSMSTemplatePreview(String templateId, String recordId) {
         // Preserve legacy behavior: no explicit recipient type from caller.

@@ -3,7 +3,9 @@
  * @author Binod Mishra
  * @date 2025
  */
-@SuppressWarnings('PMD.ApexSOQLInjection')
+@SuppressWarnings(
+    'PMD.ApexSOQLInjection, PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity'
+)
 public with sharing class RI_CommAutomationSMSTemplateHelper {
     /**
      * @description Gets SMS templates filtered by lifecycle/folder
@@ -163,6 +165,9 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
      * @param recipientType The configured recipient type (e.g., Primary Contact)
      * @return String The preview of the SMS with merge fields resolved against that recipient
      */
+    @SuppressWarnings(
+        'PMD.AvoidDeeplyNestedIfStmts, PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.NcssMethodCount, PMD.StdCyclomaticComplexity'
+    )
     public static String getSMSTemplatePreviewWithRecipient(String templateId, String recordId, String recipientType) {
         try {
             if (String.isBlank(templateId)) {

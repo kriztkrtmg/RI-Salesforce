@@ -5,7 +5,9 @@
  * @author Binod Mishra
  * @date 2025-01-27
  */
-@SuppressWarnings('PMD.ExcessivePublicCount, PMD.ExcessiveParameterList, PMD.CyclomaticComplexity')
+@SuppressWarnings(
+    'PMD.ExcessivePublicCount, PMD.ExcessiveParameterList, PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity'
+)
 public with sharing class RI_OnboardingSequenceController {
     /**
      * @description Gets all active communication automations that apply to a specific record
@@ -212,9 +214,10 @@ public with sharing class RI_OnboardingSequenceController {
      * @param subject The email subject to use (may be null/blank)
      * @param htmlBody The HTML body to send (already merged), optional
      * @param textBody The plain-text body to send if htmlBody is blank, optional
+     * @return String The email address the test message was sent to.
      */
     @AuraEnabled
-    @SuppressWarnings('PMD.ApexCRUDViolation')
+    @SuppressWarnings('PMD.ApexCRUDViolation, PMD.NcssMethodCount, PMD.StdCyclomaticComplexity')
     public static String sendTestAutomationEmail(String subject, String htmlBody, String textBody) {
         try {
             String currentUserEmail = UserInfo.getUserEmail();
