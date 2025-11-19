@@ -49,23 +49,7 @@
                                     <!-- Test Email Section -->
                                     <div class="slds-m-top_large test-email-section">
                                         <lightning-layout vertical-align="end">
-                                            <lightning-layout-item size="6" padding="horizontal-small">
-                                                <lightning-input
-                                                    type="email"
-                                                    label="Test email address"
-                                                    value={testEmailAddress}
-                                                    onchange={handleTestEmailChange}
-                                                    placeholder="name@example.com"
-                                                ></lightning-input>
-                                            </lightning-layout-item>
-                                            <lightning-layout-item padding="horizontal-small">
-                                                <lightning-button
-                                                    label={testEmailButtonLabel}
-                                                    variant="brand-outline"
-                                                    onclick={handleSendTestEmail}
-                                                    disabled={isSendTestDisabled}
-                                                ></lightning-button>
-                                            </lightning-layout-item>
+
                                         </lightning-layout>
                                     </div>
                                 </div>
@@ -168,6 +152,15 @@
                 </div>
 
                 <footer class="slds-modal__footer">
+                    <lightning-layout-item padding="horizontal-small">
+                        <lightning-button
+                            label={testEmailButtonLabel}
+                            variant="brand-outline"
+                            title="Send a test email to your own email address using the Do Not Reply org-wide email."
+                            onclick={handleSendTestEmail}
+                            disabled={isSendTestDisabled}
+                        ></lightning-button>
+                    </lightning-layout-item>
                     <lightning-button
                         variant="neutral"
                         label="Close"

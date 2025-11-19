@@ -38,8 +38,7 @@ export default class RI_AutomationPreview extends LightningElement {
     @track previewSenderType = '';
     @track isLoading = false;
 
-    // Test email state
-    @track testEmailAddress = '';
+    // Test email state (always sent to current user)
     @track isSendingTestEmail = false;
 
     get hasEmail() {
@@ -282,9 +281,11 @@ export default class RI_AutomationPreview extends LightningElement {
     }
 
     get isSendTestDisabled() {
+        // Disable if there is no email channel, no template, or while loading/sending
         return (
             !this.hasEmail ||
-            !this.testEmailAddress ||
+            !this.emailAutomation ||
+            !this.emailAutomation.Email_Template__c ||
             this.isLoading ||
             this.isSendingTestEmail
         );
@@ -369,33 +370,23 @@ export default class RI_AutomationPreview extends LightningElement {
         }
     }
 
-    handleTestEmailChange(event) {
-        this.testEmailAddress = event.target.value;
-    }
-
     async handleSendTestEmail() {
-        if (
-            !this.emailAutomation ||
-            !this.emailAutomation.Email_Template__c ||
-            !this.testEmailAddress
-        ) {
+        if (!this.emailAutomation || !this.emailAutomation.Email_Template__c) {
             return;
         }
 
         this.isSendingTestEmail = true;
         try {
-            await sendTestAutomationEmail({
-                templateId: this.emailAutomation.Email_Template__c,
-                recordId: this.recordId,
-                recipientType: this.emailAutomation.Recipient_Type__c || 'Primary Contact',
-                senderType: this.emailAutomation.Sender_Type__c || 'DoNotReply',
-                testEmail: this.testEmailAddress
+            const userEmail = await sendTestAutomationEmail({
+                templateId: this.emailAutomation.Email_Template__c
             });
 
             this.dispatchEvent(
                 new ShowToastEvent({
                     title: 'Test email sent',
-                    message: `Test email sent to ${this.testEmailAddress}`,
+                    message: userEmail
+                        ? `A test email has been sent to ${userEmail}.`
+                        : 'A test email has been sent to your user email address.',
                     variant: 'success'
                 })
             );

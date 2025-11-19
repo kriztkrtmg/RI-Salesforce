@@ -199,47 +199,80 @@ public with sharing class RI_OnboardingSequenceController {
     }
 
     /**
-     * @description Sends a one-off test email using the same template and merge logic as automation.
-     *              Uses the preview pipeline (getEmailTemplatePreview) to build the final subject/body,
-     *              then delivers it to the specified test email address (no activity is saved).
-     * @param templateId The email template ID used by the automation
-     * @param recordId The record ID (Policy, Account, etc.) to resolve merge fields
-     * @param recipientType The automation recipient type (e.g., Primary Contact)
-     * @param senderType The automation sender type (e.g., DoNotReply, PrimaryProducer)
-     * @param testEmail The email address to send the test email to
+     * @description Custom exception type for onboarding automation operations.
+     */
+    public class AutomationException extends Exception {
+    }
+
+    /**
+     * @description Sends a very simple one-off test email using a specific email template.
+     *              The template's subject/body are used as-is (no record merge), and the
+     *              email is sent to the currently logged-in user's email address.
+     * @param templateId The email template ID to use
      */
     @AuraEnabled
-    @SuppressWarnings('PMD.ExcessiveParameterList')
-    public static void sendTestAutomationEmail(
-        String templateId,
-        String recordId,
-        String recipientType,
-        String senderType,
-        String testEmail
-    ) {
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    public static String sendTestAutomationEmail(String templateId) {
         try {
-            if (String.isBlank(templateId) || String.isBlank(recordId) || String.isBlank(testEmail)) {
-                throw new AuraHandledException('Template ID, record ID, and test email address are required.');
+            if (String.isBlank(templateId)) {
+                throw new AutomationException('Template is required to send a test email.');
             }
 
-            // Reuse preview logic to get fully merged subject/body and recipient/sender context
-            EmailPreviewData preview = getEmailTemplatePreview(templateId, recordId, recipientType, senderType);
+            String currentUserEmail = UserInfo.getUserEmail();
+            if (String.isBlank(currentUserEmail)) {
+                throw new AutomationException('Current user does not have an email address configured.');
+            }
+
+            // Load template and use its subject/body directly (no record/what context)
+            EmailTemplate et = [
+                SELECT Id, Subject, HtmlValue, Body
+                FROM EmailTemplate
+                WHERE Id = :((Id) templateId)
+                LIMIT 1
+            ];
+
+            String subject = String.isNotBlank(et.Subject) ? et.Subject : 'Test Email';
+            String htmlBody = et.HtmlValue;
+            String textBody = et.Body;
 
             Messaging.SingleEmailMessage msg = new Messaging.SingleEmailMessage();
-            msg.setToAddresses(new List<String>{ testEmail });
-            msg.setSubject(preview.subject);
-            if (preview.body != null) {
-                msg.setHtmlBody(preview.body);
+            msg.setToAddresses(new List<String>{ currentUserEmail });
+            msg.setSubject(subject);
+            if (String.isNotBlank(htmlBody)) {
+                msg.setHtmlBody(htmlBody);
+            } else if (String.isNotBlank(textBody)) {
+                msg.setPlainTextBody(textBody);
             } else {
-                msg.setPlainTextBody(preview.body);
+                msg.setPlainTextBody('This is a test email.');
             }
             msg.setSaveAsActivity(false);
+
+            // Optionally set DoNotReply org-wide email address if available
+            try {
+                if (Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
+                    List<OrgWideEmailAddress> owes = [
+                        SELECT Id
+                        FROM OrgWideEmailAddress
+                        WHERE Address = 'donotreply@renegadeinsurance.com' AND IsVerified = TRUE
+                        LIMIT 1
+                    ];
+                    if (!owes.isEmpty()) {
+                        msg.setOrgWideEmailAddressId(owes[0].Id);
+                    }
+                }
+            } catch (Exception e) {
+                Logger.warn('Unable to set DoNotReply org-wide email for test send: ' + e.getMessage());
+            }
 
             if (!Test.isRunningTest()) {
                 Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ msg });
             }
+
+            // Return the email address the test was sent to
+            return currentUserEmail;
         } catch (Exception e) {
-            throw new AuraHandledException('Error sending test email: ' + e.getMessage());
+            Logger.error('Error sending test email: ' + e.getMessage(), e);
+            throw new AutomationException('Error sending test email: ' + e.getMessage());
         }
     }
 

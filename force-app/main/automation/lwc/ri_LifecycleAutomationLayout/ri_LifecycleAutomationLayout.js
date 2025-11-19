@@ -151,11 +151,29 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             });
         }
 
-        // Sort by Next_Execution_Time__c in descending order (latest first)
+        // Sort so that:
+        // 1) Active automations appear before inactive ones.
+        // 2) Within each group, automations triggering sooner (Next_Execution_Time__c)
+        //    appear first (today and upcoming dates in ascending order).
         automations.sort((a, b) => {
-            const dateA = a.Next_Execution_Time__c ? new Date(a.Next_Execution_Time__c) : new Date(0);
-            const dateB = b.Next_Execution_Time__c ? new Date(b.Next_Execution_Time__c) : new Date(0);
-            return dateB - dateA; // Descending order (latest first)
+            const activeA = a.Is_Active__c === true ? 1 : 0;
+            const activeB = b.Is_Active__c === true ? 1 : 0;
+
+            // Active first
+            if (activeA !== activeB) {
+                return activeB - activeA;
+            }
+
+            // Then by next execution time (earliest first). Ones without a next execution
+            // are treated as far in the future so they appear last within their group.
+            const tsA = a.Next_Execution_Time__c
+                ? new Date(a.Next_Execution_Time__c).getTime()
+                : Number.MAX_SAFE_INTEGER;
+            const tsB = b.Next_Execution_Time__c
+                ? new Date(b.Next_Execution_Time__c).getTime()
+                : Number.MAX_SAFE_INTEGER;
+
+            return tsA - tsB;
         });
 
         return automations;
