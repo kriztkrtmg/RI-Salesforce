@@ -60,6 +60,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track selectedChannel = null;
 
     isAdmin = false;
+    isAgencyManager = false;
 
     // Wire service for lifecycle stage picklist values
     @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: LIFECYCLE_STAGE_FIELD })
@@ -307,6 +308,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             const result = await getAutomationsForUser();
             this.allAutomations = Array.isArray(result) ? result : [];
             this.isAdmin = this.allAutomations.some(wrapper => wrapper?.isAdmin);
+            this.isAgencyManager = this.allAutomations.some(wrapper => wrapper?.isAgencyManager);
             
             // Add computed properties to each automation
             this.allAutomations = this.allAutomations.map(wrapper => {
@@ -619,6 +621,14 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         }
 
         return '';
+    }
+
+    /**
+     * @description Whether the current user can add new automations.
+     *              Only admins and agency managers can add automations.
+     */
+    get canAddAutomation() {
+        return this.isAdmin || this.isAgencyManager;
     }
 
     handleAutomationMenuSelect(event) {

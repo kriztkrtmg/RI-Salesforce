@@ -80,6 +80,8 @@ public with sharing class RI_CommAutoUserActivationController {
         @AuraEnabled
         public Boolean isAdmin;
         @AuraEnabled
+        public Boolean isAgencyManager;
+        @AuraEnabled
         public Integer subscriptionCount;
         @AuraEnabled
         public Boolean showSubscriptionPill;

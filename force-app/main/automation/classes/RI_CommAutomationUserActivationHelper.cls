@@ -574,6 +574,7 @@ public with sharing class RI_CommAutomationUserActivationHelper {
             wrapper.userActivationId = null;
             wrapper.isUserActivated = false;
             wrapper.isAdmin = isAdmin;
+            wrapper.isAgencyManager = isAgencyManager;
             wrapper.subscriptionCount = 0;
             wrapper.showSubscriptionPill = false;
 
