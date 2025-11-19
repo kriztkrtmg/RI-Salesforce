@@ -4,19 +4,18 @@
         <div class="template-builder-backdrop backdrop-blur" onclick={handleCloseModal}></div>
         <div class="template-builder-slider">
             <div class="slider-header">
-                <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread">
-                    <div>
-                        <h2>Create SMS Template</h2>
-                        <p class="slds-text-body_small slds-text-color_weak">
-                            Configure a reusable SMS template for this lifecycle stage and target object.
-                        </p>
-                    </div>
-                    <lightning-button-icon
-                        icon-name="utility:close"
-                        onclick={handleCloseModal}
-                        alternative-text="Close"
-                    ></lightning-button-icon>
+                <div class="slider-header-text">
+                    <h2>Create SMS Template</h2>
+                    <p class="slds-text-body_small slds-text-color_weak">
+                        Configure a reusable SMS template for this lifecycle stage and target object.
+                    </p>
                 </div>
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    onclick={handleCloseModal}
+                    alternative-text="Close"
+                    class="slider-close-button"
+                ></lightning-button-icon>
             </div>
             <div class="slider-content">
                 <c-ri_-sms-template-builder

@@ -337,6 +337,26 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                         scheduleSource = automation.Execution_Time__c;
                     }
                 }
+
+                // Determine status icon based on global active flag and schedule
+                // - Active (any frequency): generic send icon
+                // - Inactive & Once & no Next_Execution_Time__c: success (completed)
+                // - Inactive & Daily: pause
+                // - Other inactive: pause (fallback)
+                let statusIconName = 'utility:send';
+                let statusIconCssClass = 'card-icon';
+
+                if (!isAutomationActive) {
+                    statusIconCssClass = 'card-icon inactive';
+                    const freq = automation.Schedule_Frequency__c;
+                    if (freq === 'Once' && !automation.Next_Execution_Time__c) {
+                        statusIconName = 'utility:success';
+                    } else if (freq === 'Daily') {
+                        statusIconName = 'utility:pause';
+                    } else {
+                        statusIconName = 'utility:pause';
+                    }
+                }
                 
                 // For Standard automations, show automation's active state to everyone.
                 // For Custom automations:
@@ -373,6 +393,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     scheduleLabel,
                     scheduleFrequencyLabel,
                     automationTypeLabel,
+                    statusIconName,
+                    statusIconCssClass,
                     disableEdit,
                     disableDelete,
                     disableClone,

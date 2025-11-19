@@ -231,59 +231,13 @@
 
                             <!-- Right: Automation Details -->
                             <div class="card-details-section">
-                                <!-- Icon - Priority: Email > SMS > Task -->
-                                <template if:true={automation.Is_Active__c}>
-                                    <div class="card-icon">
-                                        <template if:true={automation.hasEmail}>
-                                            <lightning-icon
-                                                icon-name="utility:email"
-                                                size="x-small"
-                                            ></lightning-icon>
-                                        </template>
-                                        <template if:false={automation.hasEmail}>
-                                            <template if:true={automation.hasSMS}>
-                                                <lightning-icon
-                                                    icon-name="utility:app_web_messaging"
-                                                    size="x-small"
-                                                ></lightning-icon>
-                                            </template>
-                                            <template if:false={automation.hasSMS}>
-                                                <template if:true={automation.hasTask}>
-                                                    <lightning-icon
-                                                        icon-name="utility:task"
-                                                        size="x-small"
-                                                    ></lightning-icon>
-                                                </template>
-                                            </template>
-                                        </template>
-                                    </div>
-                                </template>
-                                <template if:false={automation.Is_Active__c}>
-                                    <div class="card-icon inactive">
-                                        <template if:true={automation.hasEmail}>
-                                            <lightning-icon
-                                                icon-name="utility:email"
-                                                size="x-small"
-                                            ></lightning-icon>
-                                        </template>
-                                        <template if:false={automation.hasEmail}>
-                                            <template if:true={automation.hasSMS}>
-                                                <lightning-icon
-                                                    icon-name="utility:app_web_messaging"
-                                                    size="x-small"
-                                                ></lightning-icon>
-                                            </template>
-                                            <template if:false={automation.hasSMS}>
-                                                <template if:true={automation.hasTask}>
-                                                    <lightning-icon
-                                                        icon-name="utility:task"
-                                                        size="x-small"
-                                                    ></lightning-icon>
-                                                </template>
-                                            </template>
-                                        </template>
-                                    </div>
-                                </template>
+                                <!-- Status Icon -->
+                                <div class={automation.statusIconCssClass}>
+                                    <lightning-icon
+                                        icon-name={automation.statusIconName}
+                                        size="x-small"
+                                    ></lightning-icon>
+                                </div>
 
                                 <!-- Title -->
                                 <div class="card-info">

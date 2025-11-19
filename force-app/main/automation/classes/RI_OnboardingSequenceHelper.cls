@@ -109,26 +109,29 @@ public with sharing class RI_OnboardingSequenceHelper {
         }
 
         try {
-            Id producerId = getPrimaryProducerForRecord(record, objectType);
-            if (producerId == null) {
-                // No producer on the record; nothing to display
-                return new List<Communication_Automation__c>();
-            }
-
-            // Get all activations for the record's primary producer, keyed by automation Id
-            Map<Id, Communication_Automation_User_Activation__c> userActivationsMap = RI_CommAutomationUserActivationHelper.getUserActivationsMap(
-                producerId
+            // Visibility in onboarding is driven by the CURRENT user:
+            // - If the current user OWNS an active automation, always show it.
+            // - If someone else owns it, only show when the current user has an active subscription.
+            // - Inactive automations are already excluded by getActiveAutomationsForObjectType.
+            String currentUserId = UserInfo.getUserId();
+            Map<Id, Communication_Automation_User_Activation__c> currentUserActivations = RI_CommAutomationUserActivationHelper.getUserActivationsMap(
+                currentUserId
             );
-
-            if (userActivationsMap == null || userActivationsMap.isEmpty()) {
-                // Producer has no activations; nothing to display
-                return new List<Communication_Automation__c>();
-            }
 
             List<Communication_Automation__c> filtered = new List<Communication_Automation__c>();
             for (Communication_Automation__c autoRec : automations) {
-                Communication_Automation_User_Activation__c activation = userActivationsMap.get(autoRec.Id);
-                if (activation != null && activation.Is_Active__c) {
+                Boolean isOwner = (autoRec.OwnerId == currentUserId);
+                Communication_Automation_User_Activation__c activation = currentUserActivations != null
+                    ? currentUserActivations.get(autoRec.Id)
+                    : null;
+                Boolean isSubscribed = (activation != null && activation.Is_Active__c);
+
+                // Rules:
+                // 1) If automation owned by current user and automation is active -> show it.
+                // 2) If automation owned by other and current user has subscribed -> show it.
+                // 3) If owned by whoever but automation is inactive -> never reaches here (filtered earlier).
+                // 4) If other is owner and current user unsubscribed -> do not show.
+                if (isOwner || (!isOwner && isSubscribed)) {
                     filtered.add(autoRec);
                 }
             }

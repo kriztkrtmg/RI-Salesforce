@@ -50,6 +50,7 @@
                                 <lightning-combobox
                                     label="Email Template (Select Lifecycle Stage first)"
                                     field-level-help="Select the email template that will be sent when this automation runs."
+                                    data-id="emailTemplate"
                                     value={emailTemplateId}
                                     options={emailTemplateOptions}
                                     onchange={handleEmailTemplateChange}
@@ -168,6 +169,7 @@
                                 <lightning-combobox
                                     label="SMS Template (Select Lifecycle Stage first)"
                                     field-level-help="Select the SMS template that will be sent when this automation runs."
+                                    data-id="smsTemplate"
                                     value={smsTemplate}
                                     options={smsTemplateOptions}
                                     onchange={handleSMSTemplateChange}

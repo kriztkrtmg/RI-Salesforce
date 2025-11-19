@@ -572,8 +572,11 @@ export default class RI_AddAutomationModal extends LightningElement {
         parts.forEach((part, index) => {
             try {
                 
-                // Skip if it's just an ID condition (for record-specific automations)
-                if (part.includes("Id = '") && part.includes("'")) {
+                // Skip if it's just a primary Id condition (for record-specific automations),
+                // but DO NOT skip other Id-based fields like RecordTypeId.
+                const trimmedPart = part.trim();
+                const idEqualityPattern = /^\(?\s*Id\s*=\s*'[^']*'\s*\)?$/;
+                if (idEqualityPattern.test(trimmedPart)) {
                     return;
                 }
             
@@ -1759,6 +1762,11 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.templateBuilderRecipientType = recipientType || this.emailRecipientType;
         this.templateBuilderTargetObjectType = targetObjectType || this.targetObject;
         
+        // Clear any previous email template validation error while user is creating a new one
+        if (this.fieldErrors.emailTemplate) {
+            this.fieldErrors.emailTemplate = '';
+        }
+
         this.showTemplateBuilderModal = true;
     }
 
@@ -1774,7 +1782,16 @@ export default class RI_AddAutomationModal extends LightningElement {
         if (event.detail && event.detail.templateId) {
             this.emailTemplateId = event.detail.templateId;
             // Clear validation error when template is auto-selected
-            this.emailTemplateError = '';
+            if (this.fieldErrors.emailTemplate) {
+                this.fieldErrors.emailTemplate = '';
+            }
+            // Also clear Lightning combobox validity state
+            const commSection = this.template.querySelector(
+                'c-ri-_-communication-types-section[data-communication-section]'
+            );
+            if (commSection && commSection.resetEmailTemplateValidity) {
+                commSection.resetEmailTemplateValidity();
+            }
         }
     }
 
@@ -2797,6 +2814,10 @@ export default class RI_AddAutomationModal extends LightningElement {
     handleOpenSmsTemplateBuilder() {
         this.smsTemplateBuilderRecipientType = this.smsRecipientType || 'Account';
         this.smsTemplateBuilderTargetObjectType = this.targetObject || 'VRNA__Policy__c';
+        // Clear any previous SMS template validation error while user is creating a new one
+        if (this.fieldErrors.smsTemplate) {
+            this.fieldErrors.smsTemplate = '';
+        }
         this.showSmsTemplateBuilderModal = true;
     }
 
@@ -2837,7 +2858,16 @@ export default class RI_AddAutomationModal extends LightningElement {
             // Select the newly created template
             this.smsTemplate = event.detail.templateId;
             // Clear validation error when template is auto-selected
-            this.smsTemplateError = '';
+            if (this.fieldErrors.smsTemplate) {
+                this.fieldErrors.smsTemplate = '';
+            }
+            // Also clear Lightning combobox validity state
+            const commSection = this.template.querySelector(
+                'c-ri-_-communication-types-section[data-communication-section]'
+            );
+            if (commSection && commSection.resetSmsTemplateValidity) {
+                commSection.resetSmsTemplateValidity();
+            }
         }
     }
 
@@ -4084,9 +4114,9 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
     
     /**
-     * @description Sets default values from lifecycle view
+     * @description Sets default values from lifecycle view and preloads templates
      */
-    setDefaultsFromLifecycleView() {
+    async setDefaultsFromLifecycleView() {
         // Only set defaults if we have lifecycle stage (indicates we're from lifecycle view)
         if (!this.defaultLifecycleStage) {
             return; // Don't set any defaults if not from lifecycle view
@@ -4104,6 +4134,14 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.targetObject = targetObjectMap[this.defaultTargetObject] || this.targetObject;
         }
         
+        // When coming from lifecycle view, immediately load lifecycle-filtered templates
+        // so email/SMS template picklists are populated on first open.
+        this._hasLoadedFilteredTemplates = false;
+        await Promise.all([
+            this.loadEmailTemplates(),
+            this.loadSMSTemplates()
+        ]);
+        this._hasLoadedFilteredTemplates = true;
     }
 
     async loadTaskRecordTypeOptions() {

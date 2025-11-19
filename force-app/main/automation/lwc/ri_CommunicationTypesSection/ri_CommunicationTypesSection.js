@@ -277,6 +277,29 @@ export default class RI_CommunicationTypesSection extends LightningElement {
             }
         }, 150);
     }
+
+    // Public API to force re-validation of template pickers after programmatic changes
+    @api
+    resetEmailTemplateValidity() {
+        // Defer to next tick so bound value has propagated before re-validating
+        setTimeout(() => {
+            const combo = this.template.querySelector('lightning-combobox[data-id="emailTemplate"]');
+            if (combo && combo.reportValidity) {
+                combo.reportValidity();
+            }
+        }, 0);
+    }
+
+    @api
+    resetSmsTemplateValidity() {
+        // Defer to next tick so bound value has propagated before re-validating
+        setTimeout(() => {
+            const combo = this.template.querySelector('lightning-combobox[data-id="smsTemplate"]');
+            if (combo && combo.reportValidity) {
+                combo.reportValidity();
+            }
+        }, 0);
+    }
     
     handleEmailToggle() {
         this.dispatchEvent(new CustomEvent('emailtoggle', {
