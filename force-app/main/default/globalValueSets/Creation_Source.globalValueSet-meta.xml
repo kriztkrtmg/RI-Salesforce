@@ -21,6 +21,11 @@
         <label>New Business Flow</label>
     </customValue>
     <customValue>
+        <fullName>Lead Bank</fullName>
+        <default>false</default>
+        <label>Lead Bank</label>
+    </customValue>
+    <customValue>
         <fullName>Lead Conversion</fullName>
         <default>false</default>
         <label>Lead Conversion</label>

@@ -485,7 +485,7 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
                 accountData.VRNA__Target_Premium__c = this.formData.currentPremium;
             }
             
-            accountData.Creation_Source__c = 'New Business Flow';
+            accountData.Creation_Source__c = 'Lead Bank';
             
             const policyId = await createAccountOrPolicy({ accountData: accountData });
             
