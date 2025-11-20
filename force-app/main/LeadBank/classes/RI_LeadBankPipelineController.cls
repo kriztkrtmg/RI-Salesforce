@@ -412,6 +412,12 @@ public without sharing class RI_LeadBankPipelineController {
                 'Name' => policy.Name,
                 'accountName' => policy.VRNA__Account__r?.Name,
                 'accountId' => policy.VRNA__Account__c,
+                'accountUrl' => policy.VRNA__Account__c != null
+                    ? '/lightning/r/Account/' + policy.VRNA__Account__c + '/view'
+                    : null,
+                'policyUrl' => '/lightning/r/VRNA__Policy__c/' +
+                policy.Id +
+                '/view',
                 'email' => policy.VRNA__Account__r?.VRNA__Email__c,
                 'phone' => policy.VRNA__Account__r?.Phone ?? policy.VRNA__Account__r?.VRNA__Cell_Phone__c,
                 'policyType' => policy.VRNA__Policy_Type__c,

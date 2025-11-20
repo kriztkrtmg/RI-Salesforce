@@ -75,7 +75,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     }
 
     get columns() {
-        return [
+        const baseColumns = [
             { label: 'Account', fieldName: 'accountName', type: 'text', sortable: false },
             { label: 'Policy', fieldName: 'Name', type: 'text', sortable: false },
             { label: 'Policy Type', fieldName: 'policyType', type: 'text', sortable: false },
@@ -90,6 +90,32 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             { label: 'Claimed By', fieldName: 'ownerName', type: 'text', sortable: false },
             { label: 'Actions', type: 'customAction', fixedWidth: 100, sortable: false, typeAttributes: { rowId: { fieldName: 'Id' }, actionButtons: { fieldName: 'actionButtons' } } }
         ];
+
+        // For admin view, make Account and Policy columns clickable
+        if (this.hasLeadAdminAccess) {
+            baseColumns[0] = {
+                label: 'Account',
+                fieldName: 'accountUrl',
+                type: 'url',
+                sortable: false,
+                typeAttributes: {
+                    label: { fieldName: 'accountName' },
+                    target: '_blank'
+                }
+            };
+            baseColumns[1] = {
+                label: 'Policy',
+                fieldName: 'policyUrl',
+                type: 'url',
+                sortable: false,
+                typeAttributes: {
+                    label: { fieldName: 'Name' },
+                    target: '_blank'
+                }
+            };
+        }
+
+        return baseColumns;
     }
     // Getter for filter summary chips to display on landing page
     get filterSummaryChips() {
