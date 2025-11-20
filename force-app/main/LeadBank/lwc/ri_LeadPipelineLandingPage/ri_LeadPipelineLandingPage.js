@@ -212,6 +212,14 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 searchTerm: this.filters.search,
                 ownership: this.filters.ownership,
                 statuses: this.filters.statuses,
+                effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
+                effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                addedDateFromFilter: this.filters.addedDateFromFilter,
+                addedDateToFilter: this.filters.addedDateToFilter,
+                lobFilter: this.filters.lobFilter,
+                riskStateFilter: this.filters.riskStateFilter,
+                tagFilter: this.filters.tagFilter,
+                statusFilter: this.filters.statusFilter,
                 pageSize: 50,
                 pageNumber: 1
             };

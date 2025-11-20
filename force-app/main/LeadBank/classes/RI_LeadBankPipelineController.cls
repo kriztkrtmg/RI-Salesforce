@@ -20,6 +20,30 @@ public with sharing class RI_LeadBankPipelineController {
         /** @description List of status values to filter records */
         @AuraEnabled
         public List<String> statuses { get; set; }
+        /** @description Effective date from filter */
+        @AuraEnabled
+        public String effectiveDateFromFilter { get; set; }
+        /** @description Effective date to filter */
+        @AuraEnabled
+        public String effectiveDateToFilter { get; set; }
+        /** @description Added date (CreatedDate) from filter */
+        @AuraEnabled
+        public String addedDateFromFilter { get; set; }
+        /** @description Added date (CreatedDate) to filter */
+        @AuraEnabled
+        public String addedDateToFilter { get; set; }
+        /** @description LOB (Policy Type) filter */
+        @AuraEnabled
+        public List<String> lobFilter { get; set; }
+        /** @description Risk State filter */
+        @AuraEnabled
+        public List<String> riskStateFilter { get; set; }
+        /** @description Tag filter */
+        @AuraEnabled
+        public List<String> tagFilter { get; set; }
+        /** @description Status filter (different from statuses - used in more filters) */
+        @AuraEnabled
+        public List<String> statusFilter { get; set; }
         /** @description Number of records per page for pagination */
         @AuraEnabled
         public Integer pageSize { get; set; }
@@ -82,6 +106,14 @@ public with sharing class RI_LeadBankPipelineController {
             params.searchTerm,
             params.ownership,
             params.statuses,
+            params.effectiveDateFromFilter,
+            params.effectiveDateToFilter,
+            params.addedDateFromFilter,
+            params.addedDateToFilter,
+            params.lobFilter,
+            params.riskStateFilter,
+            params.tagFilter,
+            params.statusFilter,
             limitVal,
             offsetVal
         );
@@ -109,11 +141,13 @@ public with sharing class RI_LeadBankPipelineController {
         // Check if user has Lead Admin Access
         Boolean hasLeadAdminAccess = checkLeadAdminAccess();
 
-        // Base WHERE clause for Lead Bank policies
-        String baseWhere = 'Creation_Source__c = \'Lead Bank\'';
+        // Base WHERE clause: Renegade Website referral source with specific statuses OR Lead Bank creation source
+        String baseWhere = '((VRNA__Account__r.VRNA__Referral_Source__c = \'Renegade Website\' ' +
+            'AND VRNA__Status__c IN (\'Pre-Qualification\', \'Quoting\')) ' +
+            'OR Creation_Source__c = \'Lead Bank\')';
 
         if (hasLeadAdminAccess) {
-            // Lead Admins see counts for ALL Lead Bank policies
+            // Lead Admins see counts for ALL policies matching base criteria
             counts.put('total', Database.countQuery('SELECT COUNT() FROM VRNA__Policy__c WHERE ' + baseWhere));
             counts.put(
                 'assigned',
@@ -128,17 +162,19 @@ public with sharing class RI_LeadBankPipelineController {
                 )
             );
         } else {
-            // Regular users see only their assigned leads + unassigned
+            // Regular users see only their assigned leads + unassigned (with user ownership filter)
+            String userOwnershipFilter = ' AND (OwnerId = :userId OR Lead_Assigned_To__c = :userId)';
+            
             counts.put(
                 'assigned',
                 Database.countQuery(
-                    'SELECT COUNT() FROM VRNA__Policy__c WHERE ' + baseWhere + ' AND Lead_Assigned_To__c = :userId'
+                    'SELECT COUNT() FROM VRNA__Policy__c WHERE ' + baseWhere + userOwnershipFilter + ' AND Lead_Assigned_To__c = :userId'
                 )
             );
             counts.put(
                 'unassigned',
                 Database.countQuery(
-                    'SELECT COUNT() FROM VRNA__Policy__c WHERE ' + baseWhere + ' AND Lead_Assigned_To__c = null'
+                    'SELECT COUNT() FROM VRNA__Policy__c WHERE ' + baseWhere + userOwnershipFilter + ' AND Lead_Assigned_To__c = null'
                 )
             );
             counts.put('total', counts.get('assigned') + counts.get('unassigned'));
@@ -156,6 +192,14 @@ public with sharing class RI_LeadBankPipelineController {
         String searchTerm,
         String ownership,
         List<String> statuses,
+        String effectiveDateFromFilter,
+        String effectiveDateToFilter,
+        String addedDateFromFilter,
+        String addedDateToFilter,
+        List<String> lobFilter,
+        List<String> riskStateFilter,
+        List<String> tagFilter,
+        List<String> statusFilter,
         Integer limitVal,
         Integer offsetVal
     ) {
@@ -163,8 +207,16 @@ public with sharing class RI_LeadBankPipelineController {
         Id userId = UserInfo.getUserId();
         Boolean hasLeadAdminAccess = checkLeadAdminAccess();
 
-        // Base filter: Only Lead Bank policies
-        whereClauses.add('Creation_Source__c = \'Lead Bank\'');
+        // Base filter: Renegade Website referral source with specific statuses OR Lead Bank creation source
+        String baseWhere = '((VRNA__Account__r.VRNA__Referral_Source__c = \'Renegade Website\' ' +
+            'AND VRNA__Status__c IN (\'Pre-Qualification\', \'Quoting\')) ' +
+            'OR Creation_Source__c = \'Lead Bank\')';
+        whereClauses.add(baseWhere);
+
+        // Add user ownership filter for non-admin users
+        if (!hasLeadAdminAccess) {
+            whereClauses.add('(OwnerId = :userId OR Lead_Assigned_To__c = :userId)');
+        }
 
         // Handle ownership-based filtering
         if (String.isNotBlank(ownership)) {
@@ -180,13 +232,68 @@ public with sharing class RI_LeadBankPipelineController {
             }
         }
 
-        // Handle status filtering
+        // Handle status filtering (from ownership filter)
         if (statuses != null && !statuses.isEmpty()) {
             List<String> quotedStatuses = new List<String>();
             for (String status : statuses) {
                 quotedStatuses.add('\'' + String.escapeSingleQuotes(status) + '\'');
             }
             whereClauses.add('VRNA__Status__c IN (' + String.join(quotedStatuses, ',') + ')');
+        }
+
+        // Handle status filter (from more filters modal)
+        if (statusFilter != null && !statusFilter.isEmpty()) {
+            List<String> quotedStatusFilters = new List<String>();
+            for (String status : statusFilter) {
+                quotedStatusFilters.add('\'' + String.escapeSingleQuotes(status) + '\'');
+            }
+            whereClauses.add('VRNA__Status__c IN (' + String.join(quotedStatusFilters, ',') + ')');
+        }
+
+        // Handle effective date filtering
+        if (String.isNotBlank(effectiveDateFromFilter)) {
+            whereClauses.add('VRNA__Effective_Date__c >= ' + effectiveDateFromFilter);
+        }
+        if (String.isNotBlank(effectiveDateToFilter)) {
+            whereClauses.add('VRNA__Effective_Date__c <= ' + effectiveDateToFilter);
+        }
+
+        // Handle added date (CreatedDate) filtering
+        if (String.isNotBlank(addedDateFromFilter)) {
+            // Format: YYYY-MM-DDTHH:MM:SSZ
+            whereClauses.add('CreatedDate >= ' + addedDateFromFilter + 'T00:00:00.000Z');
+        }
+        if (String.isNotBlank(addedDateToFilter)) {
+            // Format: YYYY-MM-DDTHH:MM:SSZ
+            whereClauses.add('CreatedDate <= ' + addedDateToFilter + 'T23:59:59.999Z');
+        }
+
+        // Handle LOB (Policy Type) filtering
+        if (lobFilter != null && !lobFilter.isEmpty()) {
+            List<String> quotedLobFilters = new List<String>();
+            for (String lob : lobFilter) {
+                quotedLobFilters.add('\'' + String.escapeSingleQuotes(lob) + '\'');
+            }
+            whereClauses.add('VRNA__Policy_Type__c IN (' + String.join(quotedLobFilters, ',') + ')');
+        }
+
+        // Handle Risk State filtering
+        if (riskStateFilter != null && !riskStateFilter.isEmpty()) {
+            List<String> quotedRiskStateFilters = new List<String>();
+            for (String riskState : riskStateFilter) {
+                quotedRiskStateFilters.add('\'' + String.escapeSingleQuotes(riskState) + '\'');
+            }
+            whereClauses.add('(VRNA__Policy_Issuing_State_picklist__c IN (' + String.join(quotedRiskStateFilters, ',') + 
+                ') OR VRNA__Account__r.ShippingStateCode IN (' + String.join(quotedRiskStateFilters, ',') + '))');
+        }
+
+        // Handle Tag filtering
+        if (tagFilter != null && !tagFilter.isEmpty()) {
+            List<String> quotedTagFilters = new List<String>();
+            for (String tag : tagFilter) {
+                quotedTagFilters.add('\'' + String.escapeSingleQuotes(tag) + '\'');
+            }
+            whereClauses.add('Tag__c IN (' + String.join(quotedTagFilters, ',') + ')');
         }
 
         // Handle search term
@@ -214,7 +321,7 @@ public with sharing class RI_LeadBankPipelineController {
             'VRNA__Account__r.VRNA__Referral_Source__c, ' +
             'VRNA__Policy_Type__c, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Target_Premium__c, ' +
             'VRNA__Policy_Issuing_State_picklist__c, Lead_Assigned_To__c, Lead_Assigned_To__r.Name, ' +
-            'CreatedDate, VRNA__Account__r.ShippingStateCode, OwnerId, Owner.Name ' +
+            'CreatedDate, VRNA__Account__r.ShippingStateCode, OwnerId, Owner.Name, Tag__c ' +
             'FROM VRNA__Policy__c';
 
         if (!whereClauses.isEmpty()) {
@@ -276,8 +383,7 @@ public with sharing class RI_LeadBankPipelineController {
                 'Status__c' => policy.VRNA__Status__c,
                 'Effective_Date__c' => policy.VRNA__Effective_Date__c,
                 'targetPremium' => policy.VRNA__Target_Premium__c,
-                'riskState' => policy.VRNA__Policy_Issuing_State_picklist__c ??
-                    policy.VRNA__Account__r?.ShippingStateCode,
+                'riskState' => policy.VRNA__Policy_Issuing_State_picklist__c ,
                 'assignedTo' => policy.Lead_Assigned_To__c,
                 'assignedToName' => policy.Lead_Assigned_To__r?.Name,
                 'ReferralSource' => policy.VRNA__Account__r?.VRNA__Referral_Source__c,
