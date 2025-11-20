@@ -39,7 +39,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchConstructor() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -51,7 +55,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchStartMethod() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -77,7 +85,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchExecuteMethod() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -94,7 +106,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchExecuteMethodWithEmptyScope() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -111,7 +127,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchExecuteMethodWithNullScope() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -127,7 +147,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchExecuteMethodWithInactiveAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         // Deactivate the automation
@@ -147,7 +171,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchFinishMethod() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -161,7 +189,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchFullExecution() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -182,7 +214,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithExceptionHandling() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -203,7 +239,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithMultipleRecords() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
 
         // Create multiple policies
         Account testAccount = [SELECT Id FROM Account LIMIT 1];
@@ -231,7 +271,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithOnceFrequency() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
 
         // Update automation to use "Once" frequency
         automation.Schedule_Frequency__c = 'Once';
@@ -267,7 +311,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithTaskAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id, Name, OwnerId FROM VRNA__Policy__c LIMIT 1];
 
         // Create CSR user
