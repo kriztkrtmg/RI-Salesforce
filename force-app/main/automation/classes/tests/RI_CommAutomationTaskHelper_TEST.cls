@@ -105,7 +105,11 @@ private class RI_CommAutomationTaskHelper_TEST {
     @isTest
     static void testProcessTaskAutomationWithNoTaskAutomations() {
         // Get test data
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
 
         // Delete task automation to test no tasks scenario
         List<Task_Automation__c> taskAutos = [
