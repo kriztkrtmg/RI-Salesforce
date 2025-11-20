@@ -234,21 +234,19 @@ export default class RiEmailTemplateBuilder extends LightningElement {
         })
         .then(result => {
             try {
-            this.showToast('Success', 'Email template created successfully', 'success');
-            
-                // Dispatch template created event
+                // Dispatch template created event; modal will show toast and close
                 const templateCreatedEvent = new CustomEvent('templatecreated', {
-                detail: {
-                    templateId: result,
-                    templateName: this.templateName
+                    detail: {
+                        templateId: result,
+                        templateName: this.templateName
                     },
                     bubbles: true,
                     composed: true
-            });
+                });
                 this.dispatchEvent(templateCreatedEvent);
-            
-            this.resetForm();
-            this.isLoading = false;
+
+                this.resetForm();
+                this.isLoading = false;
             } catch (error) {
                 console.error('Error in success callback:', error);
                 this.isLoading = false;

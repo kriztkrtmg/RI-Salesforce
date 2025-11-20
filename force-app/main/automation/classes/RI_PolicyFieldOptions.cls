@@ -26,7 +26,10 @@ public with sharing class RI_PolicyFieldOptions extends RI_FieldOptionsBase {
             'VRNA__Account__c',
             'Account_Tier__c',
             'VRNA__Target_Premium__c',
-            'VRNA__Initial_Premium_Amount__c'
+            'VRNA__Initial_Premium_Amount__c',
+            'VRNA__Date_First_Written__c',
+            'VRNA__Agency_Business_Type__c',
+            'VRNA__Carrier_Business_Type__c'
         };
     }
 

@@ -1,0 +1,156 @@
+<template>
+    <div class="modal-section-box">
+        <div class="section-header accordion-header" onclick={handleToggle}>
+            <h3 class="slds-text-heading_small">Permission</h3>
+            <lightning-icon
+                icon-name={accordionIcon}
+                size="small"
+                class="accordion-icon"
+            ></lightning-icon>
+        </div>
+        <div class={contentClass} data-section="permission" data-section-name="permission">
+            <div class="selection-row">
+                <div class="selection-column">
+                    <template if:true={isSystemAdministrator}>
+                        <lightning-combobox
+                            label="Automation Type"
+                            field-level-help="Choose whether this automation is Custom (owned and configured by producers/agency managers) or Standard (managed centrally by admins)."
+                            value={automationType}
+                            options={automationTypeOptions}
+                            onchange={handleAutomationTypeChange}
+                            required
+                        ></lightning-combobox>
+                    </template>
+                    <template if:true={canSelectAgencies}>
+                        <div
+                            class="slds-form-element slds-m-top_small selection-block {agencyContainerClass}"
+                        >
+                            <label class="slds-form-element__label">
+                                Target Agencies
+                                <lightning-helptext
+                                    content="Limit this automation to records in the selected agencies or branches. Leave empty to apply to all agencies you have access to."
+                                ></lightning-helptext>
+                                <span class="slds-text-color_weak">(Optional)</span>
+                            </label>
+                            <div class="slds-form-element__control">
+                                <div class="pill-container">
+                                    <template for:each={selectedAgencyPills} for:item="agency">
+                                        <span
+                                            key={agency.key}
+                                            class="slds-pill slds-m-right_xx-small slds-m-bottom_xx-small"
+                                        >
+                                            <span class="slds-pill__label">{agency.name}</span>
+                                            <button
+                                                class="slds-button slds-button_icon slds-button_icon slds-pill__remove"
+                                                data-agency-key={agency.key}
+                                                onclick={handleRemoveAgency}
+                                                title="Remove"
+                                            >
+                                                <lightning-icon
+                                                    icon-name="utility:close"
+                                                    size="x-small"
+                                                ></lightning-icon>
+                                                <span class="slds-assistive-text">
+                                                    Remove {agency.name}
+                                                </span>
+                                            </button>
+                                        </span>
+                                    </template>
+                                </div>
+
+                                <lightning-combobox
+                                    class="selection-combobox"
+                                    data-id="agencyCombo"
+                                    placeholder="Select agencies..."
+                                    options={availableAgencyOptions}
+                                    onchange={handleAgencySelect}
+                                    value={agencySelectionValue}
+                                ></lightning-combobox>
+                            </div>
+                            <div class="help-text slds-m-top_x-small">
+                                Leave empty to apply to all agencies you have access to.
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <div class="selection-column">
+                    <template if:true={showOwnerField}>
+                        <lightning-record-picker
+                            label="Owner"
+                            field-level-help="The user who owns this automation. Owners see it in their lifecycle view and are auto-subscribed (except for System Administrators)."
+                            object-api-name="User"
+                            value={ownerId}
+                            onchange={handleOwnerChange}
+                            placeholder="Search Users..."
+                            filters={userFilterCriteria}
+                            required
+                            disabled={isOwnerFieldDisabled}
+                        ></lightning-record-picker>
+                        <div
+                            class="slds-form-element slds-m-top_small selection-block {memberContainerClass}"
+                        >
+                            <label class="slds-form-element__label">
+                                Target Producers
+                                <lightning-helptext
+                                    content="Choose specific producers within the selected agencies whose records this automation should target. Leave empty to apply to all producers in the selected agencies."
+                                ></lightning-helptext>
+                                <span class="slds-text-color_weak">(Optional)</span>
+                            </label>
+                            <div class="slds-form-element__control">
+                                <div class="pill-container">
+                                    <template for:each={selectedProducerPills} for:item="producer">
+                                        <span
+                                            key={producer.key}
+                                            class="slds-pill slds-m-right_xx-small slds-m-bottom_xx-small"
+                                        >
+                                            <span class="slds-pill__label">{producer.name}</span>
+                                            <button
+                                                class="slds-button slds-button_icon slds-button_icon slds-pill__remove"
+                                                data-producer-id={producer.id}
+                                                onclick={handleRemoveProducer}
+                                                title="Remove"
+                                            >
+                                                <lightning-icon
+                                                    icon-name="utility:close"
+                                                    size="x-small"
+                                                ></lightning-icon>
+                                                <span class="slds-assistive-text">
+                                                    Remove {producer.name}
+                                                </span>
+                                            </button>
+                                        </span>
+                                    </template>
+                                </div>
+
+                                <lightning-combobox
+                                    class="selection-combobox"
+                                    data-id="memberCombo"
+                                    placeholder={producerPlaceholder}
+                                    options={availableProducerOptions}
+                                    onchange={handleProducerSelect}
+                                    value={producerSelectionValue}
+                                    disabled={isProducerDisabled}
+                                ></lightning-combobox>
+                            </div>
+                            <div class="help-text slds-m-top_x-small">{producerHelpText}</div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <template if:true={isExpanded}>
+                <div class="slds-m-top_medium slds-text-align_right section-navigation">
+                    <lightning-button
+                        variant="brand"
+                        label="Next"
+                        icon-name="utility:forward"
+                        icon-position="right"
+                        onclick={handleNext}
+                        class="next-button"
+                    ></lightning-button>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

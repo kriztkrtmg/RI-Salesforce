@@ -157,6 +157,7 @@ public with sharing class RI_CommAutomationDataBuilder {
      * @param accountIds Set of account IDs
      * @return Map<Id, List<Contact>> Map of account IDs to their contacts
      */
+    @SuppressWarnings('PMD.ApexSOQLInjection')
     public static Map<Id, List<Contact>> buildAccountContactsMap(Set<Id> accountIds) {
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
 
@@ -171,7 +172,7 @@ public with sharing class RI_CommAutomationDataBuilder {
         }
         String query =
             'SELECT ' +
-            String.escapeSingleQuotes(fieldList) +
+            fieldList +
             ' FROM Contact WHERE AccountId IN :accountIds ORDER BY AccountId, CreatedDate DESC';
 
         Logger.info('buildAccountContactsMap: Executing query: ' + query);

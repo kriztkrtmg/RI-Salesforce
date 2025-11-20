@@ -283,14 +283,26 @@ private class RI_CommAutomationImmediateBatch_TEST {
             TimeZoneSidKey = 'America/Los_Angeles',
             EmailEncodingKey = 'UTF-8',
             LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US'
+            LocaleSidKey = 'en_US',
+            IsActive = true
         );
         insert csrUser;
 
-        // Ensure policy has an owner and CSR
+        // Create Employee Account for the test user (required for producer eligibility)
+        Account employeeAccount = new Account(
+            Name = 'Test Employee Account',
+            Type = 'Employee',
+            VRNA__Producers_User_Record__c = UserInfo.getUserId(),
+            Is_Self_Service_Producer__c = false,
+            Automated_Insured_Communication__c = true
+        );
+        insert employeeAccount;
+
+        // Ensure policy has an owner, primary producer, and CSR
         if (policy.OwnerId == null) {
             policy.OwnerId = UserInfo.getUserId();
         }
+        policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
         policy.Customer_Service_Representative__c = csrUser.Id;
         update policy;
 
@@ -309,6 +321,22 @@ private class RI_CommAutomationImmediateBatch_TEST {
             WHERE Communication_Automation__c = :automation.Id
         ];
         System.assertEquals(1, createdTaskAutos.size(), 'Task automation should be created');
+
+        // Get SMS template
+        SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c LIMIT 1];
+
+        // Create SMS automation using RI_TestUtility
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(automation.Id, smsTemplate.Id);
+        smsAuto.Custom_Message__c = 'Test SMS message';
+        insert smsAuto;
+
+        // Create user activation for the current user
+        Communication_Automation_User_Activation__c userActivation = new Communication_Automation_User_Activation__c(
+            Communication_Automation__c = automation.Id,
+            User__c = UserInfo.getUserId(),
+            Is_Active__c = true
+        );
+        insert userActivation;
 
         Test.startTest();
         RI_CommAutomationImmediateBatch batch = new RI_CommAutomationImmediateBatch(automation.Id, policy.Id);
@@ -410,14 +438,26 @@ private class RI_CommAutomationImmediateBatch_TEST {
             TimeZoneSidKey = 'America/Los_Angeles',
             EmailEncodingKey = 'UTF-8',
             LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US'
+            LocaleSidKey = 'en_US',
+            IsActive = true
         );
         insert csrUser;
 
-        // Ensure policy has an owner and CSR
+        // Create Employee Account for the test user (required for producer eligibility)
+        Account employeeAccount = new Account(
+            Name = 'Test Employee Account',
+            Type = 'Employee',
+            VRNA__Producers_User_Record__c = UserInfo.getUserId(),
+            Is_Self_Service_Producer__c = false,
+            Automated_Insured_Communication__c = true
+        );
+        insert employeeAccount;
+
+        // Ensure policy has an owner, primary producer, and CSR
         if (policy.OwnerId == null) {
             policy.OwnerId = UserInfo.getUserId();
         }
+        policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
         policy.Customer_Service_Representative__c = csrUser.Id;
         update policy;
 
@@ -425,7 +465,17 @@ private class RI_CommAutomationImmediateBatch_TEST {
         Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(automation.Id);
         taskAuto.Task_Priority__c = 'High';
         taskAuto.Assignee_Type__c = 'CSR';
+        taskAuto.Due_Date_Literal__c = 'TODAY';
+        taskAuto.Dynamic_Days__c = 1;
         insert taskAuto;
+
+        // Verify task automation was created
+        List<Task_Automation__c> createdTaskAutos = [
+            SELECT Id, Communication_Automation__c, Assignee_Type__c
+            FROM Task_Automation__c
+            WHERE Communication_Automation__c = :automation.Id
+        ];
+        System.assertEquals(1, createdTaskAutos.size(), 'Task automation should be created');
 
         // Get SMS template
         SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c LIMIT 1];
@@ -434,6 +484,14 @@ private class RI_CommAutomationImmediateBatch_TEST {
         SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(automation.Id, smsTemplate.Id);
         smsAuto.Custom_Message__c = 'Test SMS message';
         insert smsAuto;
+
+        // Create user activation for the current user
+        Communication_Automation_User_Activation__c userActivation = new Communication_Automation_User_Activation__c(
+            Communication_Automation__c = automation.Id,
+            User__c = UserInfo.getUserId(),
+            Is_Active__c = true
+        );
+        insert userActivation;
 
         Test.startTest();
         RI_CommAutomationImmediateBatch batch = new RI_CommAutomationImmediateBatch(automation.Id, policy.Id);
@@ -449,11 +507,15 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
         // Verify task was created
         List<Task> createdTasks = [
-            SELECT Id, Subject, Type, Priority, Status, OwnerId, WhatId, Description
+            SELECT Id, Subject, Type, Priority, Status, OwnerId, WhatId, Description, ActivityDate
             FROM Task
             WHERE WhatId = :policy.Id
         ];
         System.assertEquals(1, createdTasks.size(), 'One task should be created');
+        System.assert(
+            createdTasks[0].Subject.startsWith('Test Task - '),
+            'Task subject should start with Test Task - '
+        );
 
         // The method should complete without throwing exceptions
         System.assert(true, 'All automation types should be processed without errors');

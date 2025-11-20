@@ -30,7 +30,8 @@ public with sharing class RI_AccountFieldOptions extends RI_FieldOptionsBase {
             'Customer_Tier__c',
             'VRNA__Referral_Source__c',
             'Lead_Source__c',
-            'VIP_Account__c'
+            'VIP_Account__c',
+            'VRNA__Date_First_Policy_Written__c'
         };
     }
 

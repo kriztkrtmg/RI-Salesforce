@@ -1,0 +1,90 @@
+<template>
+    <template if:true={showModal}>
+        <section role="dialog" tabindex="-1" aria-modal="true" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container" style="max-width: 60rem; width: 60rem;">
+                <header class="slds-modal__header">
+                    <button
+                        class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                        title="Close"
+                        onclick={handleCloseModal}
+                    >
+                        <svg class="slds-button__icon slds-button__icon_large" aria-hidden="true">
+                            <use xlink:href="/apexpages/slds/latest/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                        </svg>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <div class="slds-modal__title slds-hyphenate" id="automation-subscribers-heading">
+                        <h2 class="slds-text-heading_medium">Subscribers - {automationName}</h2>
+                    </div>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium" id="automation-subscribers-content">
+                    <template if:true={isLoading}>
+                        <div class="slds-is-relative slds-m-around_large">
+                            <lightning-spinner alternative-text="Loading subscribers..." size="medium"></lightning-spinner>
+                        </div>
+                    </template>
+                    <template if:false={isLoading}>
+                        <template if:true={hasSubscribers}>
+                            <div class="slds-scrollable_y" style="max-height: 24rem;">
+                                <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                                    <thead>
+                                        <tr class="slds-line-height_reset">
+                                            <th scope="col"><div class="slds-truncate" title="User">User</div></th>
+                                            <th scope="col"><div class="slds-truncate" title="Email">Email</div></th>
+                                            <th scope="col"><div class="slds-truncate" title="Profile">Profile</div></th>
+                                            <th scope="col"><div class="slds-truncate" title="Filter">Filter</div></th>
+                                            <th scope="col"><div class="slds-truncate" title="Activated On">Activated On</div></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={subscribersWithKeys} for:item="subscriber" for:index="index">
+                                            <tr key={subscriber.key} class="slds-hint-parent">
+                                                <td data-label="User">
+                                                    <div class="slds-truncate" title={subscriber.userName}>{subscriber.userName}</div>
+                                                </td>
+                                                <td data-label="Email">
+                                                    <div class="slds-truncate" title={subscriber.userEmail}>{subscriber.userEmail}</div>
+                                                </td>
+                                                <td data-label="Profile">
+                                                    <div class="slds-truncate" title={subscriber.profileName}>{subscriber.profileName}</div>
+                                                </td>
+                                                <td data-label="Filter">
+                                                    <div class="slds-truncate" title={subscriber.filterType}>{subscriber.filterType}</div>
+                                                </td>
+                                                <td data-label="Activated On">
+                                                    <div class="slds-truncate">
+                                                        <template if:true={subscriber.activatedOn}>
+                                                            <lightning-formatted-date-time
+                                                                value={subscriber.activatedOn}
+                                                                year="numeric"
+                                                                month="short"
+                                                                day="2-digit"
+                                                                hour="2-digit"
+                                                                minute="2-digit"
+                                                                time-zone-name="short"
+                                                            ></lightning-formatted-date-time>
+                                                        </template>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                        <template if:false={hasSubscribers}>
+                            <div class="slds-text-align_center slds-m-vertical_large">
+                                <lightning-icon icon-name="utility:info" size="large"></lightning-icon>
+                                <p class="slds-text-heading_small slds-m-top_medium">No users have subscribed to this automation.</p>
+                            </div>
+                        </template>
+                    </template>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button variant="neutral" label="Close" onclick={handleCloseModal}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

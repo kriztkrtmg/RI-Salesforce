@@ -59,6 +59,7 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
             // Build the query for target records
             String targetQuery = RI_CommAutomationSchedulerHelper.buildTargetQuery(this.automation);
             Logger.info('Built target query: ' + targetQuery);
+            Logger.saveLog();
 
             return Database.getQueryLocator(targetQuery);
         } catch (Exception e) {
@@ -84,7 +85,9 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
             this.recordsFailed += result.recordsFailed;
         } catch (Exception e) {
             Logger.error('Error in execute method: ' + e.getMessage(), e);
-            return;
+        } finally {
+            // Persist detailed processing logs for this batch execution
+            Logger.saveLog();
         }
     }
 

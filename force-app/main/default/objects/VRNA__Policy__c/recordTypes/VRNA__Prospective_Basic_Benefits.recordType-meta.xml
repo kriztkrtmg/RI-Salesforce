@@ -1507,6 +1507,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Maximum Value Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Mckenzie Insurance Services LLC</fullName>
             <default>false</default>
         </values>
@@ -1543,11 +1547,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Sui and Chin Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>The Ace Group</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Torch Insurance Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Trueguard Insurance Services LLC</fullName>
             <default>false</default>
         </values>
         <values>
