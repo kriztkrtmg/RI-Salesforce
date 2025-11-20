@@ -144,6 +144,11 @@
                 <label>Leon Insurance</label>
             </value>
             <value>
+                <fullName>Maximum Value Insurance</fullName>
+                <default>false</default>
+                <label>Maximum Value Insurance</label>
+            </value>
+            <value>
                 <fullName>Mckenzie Insurance Services LLC</fullName>
                 <default>false</default>
                 <label>Mckenzie Insurance Services LLC</label>
@@ -189,6 +194,11 @@
                 <label>Savannah</label>
             </value>
             <value>
+                <fullName>Sui and Chin Agency</fullName>
+                <default>false</default>
+                <label>Sui and Chin Agency</label>
+            </value>
+            <value>
                 <fullName>The Ace Group</fullName>
                 <default>false</default>
                 <label>The Ace Group</label>
@@ -197,6 +207,11 @@
                 <fullName>Torch Insurance Group</fullName>
                 <default>false</default>
                 <label>Torch Insurance Group</label>
+            </value>
+            <value>
+                <fullName>Trueguard Insurance Services LLC</fullName>
+                <default>false</default>
+                <label>Trueguard Insurance Services LLC</label>
             </value>
             <value>
                 <fullName>Vest Agency</fullName>
@@ -334,6 +349,10 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Maximum Value Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Nic Schwarz</valueName>
         </valueSettings>
         <valueSettings>
@@ -350,11 +369,19 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Sui and Chin Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>The Ace Group</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Torch Insurance Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Trueguard Insurance Services LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
