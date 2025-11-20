@@ -332,7 +332,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         return isSelected ? 'pill-selected' : 'pill-unselected';
     }
 
-    handleOwnershipFilter(event) {
+    async handleOwnershipFilter(event) {
         const value = event.target.dataset.value || event.target.closest('button')?.dataset.value;
         if (value !== undefined) {
             // Toggle the ownership filter
@@ -343,16 +343,14 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             }
             // Clear status filters when ownership changes
             this.filters.statuses = [];
-            this.loadData();
-            this.loadCounts();
+            await this.init();
         }
 	}
 
-    handleSearch(event) {
+    async handleSearch(event) {
         const { searchTerm } = event.detail;
         this.filters.search = searchTerm;
-        this.loadData();
-        this.loadCounts();
+        await this.init();
     }
 
     handleSort(event) {
@@ -417,10 +415,9 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         this.modals.addNew = false;
     }
 
-    handleLeadCreated(event) {
+    async handleLeadCreated(event) {
         this.modals.addNew = false;
-        this.loadData();
-        this.loadCounts();
+        await this.init();
     }
 
     handleOpenFilterModal() {
@@ -431,7 +428,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         this.modals.filter = false;
     }
 
-    handleFilterChange(event) {
+    async handleFilterChange(event) {
         const filterChanges = event.detail?.filters || event.detail;
 
         // Create a new filters object to trigger reactivity
@@ -443,15 +440,14 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         // Update active filter sections
         this.activeFilterSections = this.getActiveFilterSections();
         
-        this.loadData();
-        this.loadCounts();
+        await this.init();
     }
 
     handleActiveSectionsChange(event) {
         this.activeFilterSections = event.detail.activeSections;
     }
 
-    handleResetFilters() {
+    async handleResetFilters() {
         // Reset to default filters based on user role
         this.filters = {
             ownership: this.hasLeadAdminAccess ? 'unassigned' : 'assigned',
@@ -467,8 +463,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             statusFilter: []
         };
         this.activeFilterSections = [];
-        this.loadData();
-        this.loadCounts();
+        await this.init();
     }
 
     showToast(title, message, variant) {
@@ -521,13 +516,12 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         this.actionRow = null;
     }
 
-    handleAssignSuccess(event) {
+    async handleAssignSuccess(event) {
         this.modals.assign = false;
         this.rowId = null;
         this.actionRow = null;
         // Reload data to reflect the assignment
-        this.loadData();
-        this.loadCounts();
+        await this.init();
     }
 
     handleOpenClaimModal() {
@@ -540,7 +534,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         this.actionRow = null;
     }
 
-    handleClaimSuccess(event) {
+    async handleClaimSuccess(event) {
         this.modals.claim = false;
         this.rowId = null;
         this.actionRow = null;
@@ -549,8 +543,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             this.filters.ownership = 'claimed';
         }
         // Reload data to reflect the claim
-        this.loadData();
-        this.loadCounts();
+        await this.init();
     }
 
     handleViewLead() {
