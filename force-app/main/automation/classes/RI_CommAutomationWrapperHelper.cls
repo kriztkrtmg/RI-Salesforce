@@ -33,6 +33,21 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Description of the automation */
         @AuraEnabled
         public String description { get; set; }
+        /** @description Owner ID of the automation */
+        @AuraEnabled
+        public String ownerId { get; set; }
+        /** @description Role of the automation (Producer, Agency Manager, Agency Member, Admin) */
+        @AuraEnabled
+        public String automationRole { get; set; }
+        /** @description Type of automation (Custom or Standard) */
+        @AuraEnabled
+        public String automationType { get; set; }
+        /** @description Comma-separated list of target agency IDs */
+        @AuraEnabled
+        public String targetAgencies { get; set; }
+        /** @description Comma-separated list of target producer user IDs */
+        @AuraEnabled
+        public String targetProducers { get; set; }
         /** @description Where clause for the automation */
         @AuraEnabled
         public String whereClause { get; set; }
@@ -278,6 +293,40 @@ public with sharing class RI_CommAutomationWrapperHelper {
             this.success = success;
             this.message = message;
             this.recordCount = recordCount;
+        }
+    }
+
+    /**
+     * @description Wrapper containing user subscription information for automations.
+     */
+    public class AutomationSubscriberInfo {
+        @AuraEnabled
+        public String userId;
+        @AuraEnabled
+        public String userName;
+        @AuraEnabled
+        public String userEmail;
+        @AuraEnabled
+        public String profileName;
+        @AuraEnabled
+        public String filterType;
+        @AuraEnabled
+        public DateTime activatedOn;
+
+        /**
+         * @description Builds the wrapper from an active user activation record.
+         * @param activation User activation record supplying subscriber details.
+         */
+        public AutomationSubscriberInfo(Communication_Automation_User_Activation__c activation) {
+            this.userId = activation.User__c;
+            this.userName = activation.User__r != null ? activation.User__r.Name : null;
+            this.userEmail = activation.User__r != null ? activation.User__r.Email : null;
+            this.profileName = activation.User__r != null &&
+                activation.User__r.Profile != null
+                ? activation.User__r.Profile.Name
+                : null;
+            this.filterType = activation.Filter_Type__c;
+            this.activatedOn = activation.CreatedDate;
         }
     }
 }

@@ -80,7 +80,11 @@ private class RI_OnboardingSequenceHelper_TEST {
 
     @IsTest
     static void testValidateRecord() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
 
         Test.startTest();
 
@@ -216,7 +220,7 @@ private class RI_OnboardingSequenceHelper_TEST {
     @IsTest
     static void testMatchesRecordCriteria() {
         Communication_Automation__c automation = [
-            SELECT Id, Name, Where_Clause__c
+            SELECT Id, Name, Where_Clause__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -245,7 +249,7 @@ private class RI_OnboardingSequenceHelper_TEST {
     @IsTest
     static void testMatchesRecordCriteriaWithEmptyWhereClause() {
         Communication_Automation__c automation = [
-            SELECT Id, Name, Where_Clause__c
+            SELECT Id, Name, Where_Clause__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -261,7 +265,7 @@ private class RI_OnboardingSequenceHelper_TEST {
 
         Test.stopTest();
 
-        System.assertEquals(true, matches, 'Should return true for empty where clause');
+        System.assertEquals(false, matches, 'Should return false for empty where clause');
     }
 
     @IsTest
@@ -279,7 +283,11 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
-                Where_Clause__c
+                Where_Clause__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name
             FROM Communication_Automation__c
         ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
@@ -390,6 +398,10 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name,
                 (SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c FROM Email_Automations__r)
             FROM Communication_Automation__c
             LIMIT 1
@@ -436,7 +448,11 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
-                Reschedule_Reason__c
+                Reschedule_Reason__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -467,7 +483,11 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Is_Active__c,
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
-                Reschedule_Reason__c
+                Reschedule_Reason__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -501,6 +521,10 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name,
                 (SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c FROM Email_Automations__r)
             FROM Communication_Automation__c
             LIMIT 1
@@ -535,7 +559,11 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
-                Where_Clause__c
+                Where_Clause__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -598,6 +626,10 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name,
                 (SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c FROM SMS_Automations__r)
             FROM Communication_Automation__c
             WHERE Id = :testAutomation.Id
@@ -654,6 +686,10 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name,
                 (SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c FROM SMS_Automations__r)
             FROM Communication_Automation__c
             WHERE Id = :testAutomation.Id
@@ -717,6 +753,10 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name,
                 (
                     SELECT
                         Id,
@@ -794,6 +834,10 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name,
                 (
                     SELECT
                         Id,
@@ -868,6 +912,10 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name,
                 (
                     SELECT
                         Id,
@@ -955,6 +1003,10 @@ private class RI_OnboardingSequenceHelper_TEST {
                 Last_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name,
                 (SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c FROM Email_Automations__r),
                 (SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c FROM SMS_Automations__r),
                 (

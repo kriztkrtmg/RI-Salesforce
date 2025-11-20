@@ -1,0 +1,201 @@
+/* Modal Section Box Styles */
+.modal-section-box {
+    background: #ffffff;
+    border: none;
+    border-radius: 10px;
+    margin-bottom: 0;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+.section-header {
+    background-color: #4a2f48;
+    padding: 0.5rem 0;
+    border-bottom: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    text-align: center;
+}
+
+.section-icon {
+    --sds-c-icon-color-foreground-default: white;
+}
+
+.section-header h3 {
+    margin: 0;
+    font-weight: 600;
+    color: white;
+    flex: none;
+    font-size: 0.95rem;
+}
+
+.section-content {
+    padding: 1.5rem;
+    transition: all 0.3s ease-in-out;
+    overflow: hidden;
+    max-height: 2000px;
+    opacity: 1;
+}
+
+.section-content.collapsed {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* Accordion Header Styles */
+.accordion-header {
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+    position: relative;
+}
+
+.accordion-header:hover {
+    background: #4f3a55;
+}
+
+.accordion-header:active {
+    background: #4f3a55;
+}
+
+.accordion-icon {
+    position: absolute;
+    right: 1rem;
+    transition: transform 0.3s ease-in-out;
+    --sds-c-icon-color-foreground-default: white;
+}
+
+/* Execution Time Container Styles */
+.execution-time-container {
+    position: relative;
+}
+
+.execution-time-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.execution-time-input {
+    flex: 1;
+}
+
+.timezone-info {
+    display: flex;
+    align-items: center;
+    min-width: 180px;
+    padding-top: 1.5rem;
+}
+
+.timezone-info .slds-text-body_small {
+    font-size: 0.75rem;
+    color: #706e6b;
+    font-style: italic;
+    white-space: nowrap;
+}
+
+/* Navigation buttons */
+.section-navigation {
+    border-top: 1px solid #e5e5e5;
+    padding-top: 1rem;
+}
+
+.next-button {
+    float: right;
+}
+
+/* Selection UI styling similar to condition builder */
+.selection-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+}
+
+.selection-column {
+    min-width: 0;
+}
+
+.selection-column .slds-form-element {
+    margin-bottom: 0.75rem;
+}
+
+.selection-block {
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 0.5rem;
+    padding: 0.9rem 1rem;
+    box-shadow: 0 1px 2px rgba(3, 61, 109, 0.1);
+    margin-top: 0.5rem;
+}
+
+.selection-combobox {
+    margin-top: 0.5rem;
+}
+
+.pill-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    min-height: 2rem;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    background: #f8f9fa;
+}
+
+.pill-container:empty {
+    background: #f8f9fa;
+    border-style: dashed;
+    border-color: #dddbda;
+}
+
+.pill-container .slds-pill {
+    background: #bee6fb;
+    color: #16325c;
+    border: none;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.pill-container .slds-pill .slds-pill__label {
+    color: #16325c;
+    font-weight: 500;
+}
+
+.pill-container .slds-pill .slds-pill__remove {
+    background: transparent;
+    border: none;
+    color: #16325c;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 0.25rem;
+}
+
+.pill-container .slds-pill .slds-pill__remove:hover {
+    background: rgba(22, 50, 92, 0.1);
+    border-radius: 0.125rem;
+}
+
+.help-text {
+    color: #54698d;
+    font-size: 0.75rem;
+}
+
+.selection-block.has-pill-selection {
+    border-color: #5b8def;
+    box-shadow: 0 0 0 1px rgba(91, 141, 239, 0.3);
+}
+
+@media screen and (max-width: 768px) {
+    .selection-row {
+        grid-template-columns: 1fr;
+    }
+}

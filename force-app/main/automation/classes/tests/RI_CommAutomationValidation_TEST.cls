@@ -34,7 +34,10 @@ private class RI_CommAutomationValidation_TEST {
             Test.startTest();
             RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
                 targetObject,
-                whereClause
+                whereClause,
+                null,
+                null,
+                null
             );
             Test.stopTest();
 
@@ -56,7 +59,10 @@ private class RI_CommAutomationValidation_TEST {
             Test.startTest();
             RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
                 targetObject,
-                whereClause
+                whereClause,
+                null,
+                null,
+                null
             );
             Test.stopTest();
 
@@ -78,7 +84,10 @@ private class RI_CommAutomationValidation_TEST {
             Test.startTest();
             RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
                 targetObject,
-                whereClause
+                whereClause,
+                null,
+                null,
+                null
             );
             Test.stopTest();
 
@@ -123,6 +132,9 @@ private class RI_CommAutomationValidation_TEST {
                         true,
                         false,
                         false,
+                        null,
+                        null,
+                        null,
                         null
                     );
                     System.assertNotEquals(null, result, 'Should return duplicate check result');
@@ -169,7 +181,10 @@ private class RI_CommAutomationValidation_TEST {
                         true,
                         false,
                         false,
-                        automationId
+                        automationId,
+                        null,
+                        null,
+                        null
                     );
                     System.assertNotEquals(null, result, 'Should return duplicate check result');
                 }
@@ -216,6 +231,9 @@ private class RI_CommAutomationValidation_TEST {
                         false,
                         true,
                         false,
+                        null,
+                        null,
+                        null,
                         null
                     );
                     System.assertNotEquals(null, result, 'Should return duplicate check result');
@@ -242,7 +260,10 @@ private class RI_CommAutomationValidation_TEST {
             Test.startTest();
             RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
                 targetObject,
-                whereClause
+                whereClause,
+                null,
+                null,
+                null
             );
             Test.stopTest();
 

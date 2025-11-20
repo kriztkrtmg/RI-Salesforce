@@ -76,7 +76,15 @@ private class RI_CommAutomationSchedulerHelper_TEST {
     @IsTest
     static void testBuildTargetQueryWithValidAutomation() {
         Communication_Automation__c automation = [
-            SELECT Id, Name, Target_Object__c, Where_Clause__c
+            SELECT
+                Id,
+                Name,
+                Target_Object__c,
+                Where_Clause__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                OwnerId,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];

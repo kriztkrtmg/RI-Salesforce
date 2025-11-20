@@ -45,6 +45,8 @@ export default class RiEmail extends LightningElement {
     @track recentEmails = [];
     @track isEmailLoaded = false;
     @track contactValidationError = '';
+    @track submitError = '';
+    @track _submitErrorTimer;
 
     // AI Composer variables
     @track isAIComposerOpen = false; // Flag to control AI popup modal
@@ -221,7 +223,8 @@ export default class RiEmail extends LightningElement {
                 this.fromOptions = [
                     { label: email, value: email },
                     { label: 'donotreply@renegadeinsurance.com', value: 'donotreply@renegadeinsurance.com' },
-                    { label: 'plchanges@renegadeinsurance.com', value: 'plchanges@renegadeinsurance.com' }
+                    { label: 'plchanges@renegadeinsurance.com', value: 'plchanges@renegadeinsurance.com' },
+                    { label: 'cancellations@renegadeinsurance.com', value: 'cancellations@renegadeinsurance.com' }
                 ];
                 this.fromAddress = email;
             })
@@ -379,17 +382,37 @@ export default class RiEmail extends LightningElement {
     }
 
     _sendEmail() {
-        console.log('emailBody', this.emailBody);
+        // Clear any existing error
+        this.submitError = '';
+        
+        let errorMessage = '';
+        
         if (!this.selectedTemplateId && (!this.subject || !this.emailBody)) {
-            this.showToast('Error', 'Either template or both subject and body are required.', 'error');
-            return;
+            errorMessage = 'Either template or both subject and body are required.';
+        } else if (!this.selectedContactId) {
+            errorMessage = 'Recipient is required.';
+        } else if (!this.fromAddress) {
+            errorMessage = 'Sender is required.';
         }
-        if (!this.selectedContactId) {
-            this.showToast('Error', 'Recipient is required.', 'error');
-            return;
-        }
-        if (!this.fromAddress) {
-            this.showToast('Error', 'Sender is required.', 'error');
+        
+        if (errorMessage) {
+            this.submitError = errorMessage;
+            this.showToast('Error', this.submitError, 'error');
+            // Ensure JIT visibility inside modal
+            requestAnimationFrame(() => {
+                const el = this.template.querySelector('.submission-error');
+                if (el && typeof el.scrollIntoView === 'function') {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+            // Auto-clear after ~7 seconds
+            if (this._submitErrorTimer) {
+                clearTimeout(this._submitErrorTimer);
+            }
+            this._submitErrorTimer = setTimeout(() => {
+                this.submitError = '';
+                this._submitErrorTimer = null;
+            }, 7000);
             return;
         }
 
@@ -412,17 +435,36 @@ export default class RiEmail extends LightningElement {
                 getRecordNotifyChange([{ recordId: this.recordId }]);
                 this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
                 this.refreshActivities();
+                // Close modal only on success
+                this.closeModal();
             })
             .then(() => {
                 refreshApex(this._wiredRecentEmails);
             })
             .catch(error => {
                 console.error('Error sending email:', error);
-                this.showToast('Error', error.body.message, 'error');
+                const errorMessage = error.body?.message || 'An error occurred while sending the email.';
+                this.submitError = errorMessage;
+                this.showToast('Error', this.submitError, 'error');
+                // Ensure JIT visibility inside modal
+                requestAnimationFrame(() => {
+                    const el = this.template.querySelector('.submission-error');
+                    if (el && typeof el.scrollIntoView === 'function') {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                });
+                // Auto-clear after ~7 seconds
+                if (this._submitErrorTimer) {
+                    clearTimeout(this._submitErrorTimer);
+                }
+                this._submitErrorTimer = setTimeout(() => {
+                    this.submitError = '';
+                    this._submitErrorTimer = null;
+                }, 7000);
             })
             .finally(() => {
                 this.isLoading = false;
-                this.closeModal();
+                // Only close modal on success (handled in .then())
             });
     }
 
@@ -443,6 +485,11 @@ export default class RiEmail extends LightningElement {
         this.selectedFolderId = '';
         this.emailTemplateAlert = '';
         this.contactValidationError = '';
+        this.submitError = '';
+        if (this._submitErrorTimer) {
+            clearTimeout(this._submitErrorTimer);
+            this._submitErrorTimer = null;
+        }
 
         // Reset AI-related properties
         this.showAIContent = false;
@@ -452,12 +499,22 @@ export default class RiEmail extends LightningElement {
     }
 
     showToast(title, message, variant) {
-        const evt = new ShowToastEvent({
-            title: title,
-            message: message,
-            variant: variant,
-        });
-        this.dispatchEvent(evt);
+        // For error messages, use custom event to avoid duplicate with inline banner; bubble message only
+        if (variant === 'error') {
+            this.dispatchEvent(new CustomEvent('emailvalidationerror', {
+                detail: { message },
+                bubbles: true,
+                composed: true
+            }));
+        } else {
+            // Keep standard toast for success messages
+            const evt = new ShowToastEvent({
+                title: title,
+                message: message,
+                variant: variant,
+            });
+            this.dispatchEvent(evt);
+        }
     }
 
     // Open modal
@@ -472,6 +529,12 @@ export default class RiEmail extends LightningElement {
     closeModal() {
         this.isModalOpen = false;
         this.isImproveMode = false;
+        // Clear error when modal closes
+        this.submitError = '';
+        if (this._submitErrorTimer) {
+            clearTimeout(this._submitErrorTimer);
+            this._submitErrorTimer = null;
+        }
     }
 
     renderEmailBodyPreview() {

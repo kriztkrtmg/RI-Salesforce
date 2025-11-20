@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Role__c</fullName>
+    <description>The role of the user who created the automation, used for determining record filtering scope</description>
+    <externalId>false</externalId>
+    <label>Role</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Producer</fullName>
+                <default>true</default>
+                <label>My Automations</label>
+            </value>
+            <value>
+                <fullName>Agency Member</fullName>
+                <default>false</default>
+                <label>Member of my Agency</label>
+            </value>
+            <value>
+                <fullName>Agency Manager</fullName>
+                <default>false</default>
+                <label>All the members of my agency</label>
+            </value>
+            <value>
+                <fullName>Admin</fullName>
+                <default>false</default>
+                <label>Admin</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
