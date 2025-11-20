@@ -19,6 +19,28 @@
                     <div class="agentic-modal-content">
                         <!-- Form content -->
                         <div class="workflow-container">
+                                <!-- Permission Section -->
+                                <template if:true={permissionSectionVisible}>
+                                    <div class="workflow-section">
+                                        <c-ri-_-permission-section
+                                            is-editing={isEditing}
+                                            owner-id={ownerId}
+                                            automation-type={automationType}
+                                            target-agencies={targetAgencies}
+                                            target-producers={targetProducers}
+                                            onownerchange={handleOwnerChange}
+                                            onautomationtypechange={handleAutomationTypeChange}
+                                            ontargetagencieschange={handleTargetAgenciesChange}
+                                            ontargetproducerschange={handleTargetProducersChange}
+                                            onnavigatenext={handleNavigateFromPermission}
+                                            onpermissionsready={handlePermissionSettings}
+                                        ></c-ri-_-permission-section>
+                                    </div>
+
+                                    <!-- Connector -->
+                                    <div class="workflow-connector"></div>
+                                </template>
+
                                 <!-- Basic Information Section -->
                                 <div class="workflow-section">
                                     <c-ri-_-basic-info-section
@@ -29,6 +51,7 @@
                                         execution-time={executionTime}
                                         is-active={isActive}
                                         description={description}
+                                        owner-id={ownerId}
                                         user-timezone={userTimezone}
                                         lifecycle-stage-error={lifecycleStageError}
                                         execution-time-error={executionTimeError}
@@ -42,6 +65,8 @@
                                         onisactivechange={handleIsActiveChange}
                                         ondescriptionchange={handleDescriptionChange}
                                         onnavigatenext={handleNavigateFromBasicInfo}
+                                        onnavigateback={handleNavigateToPermission}
+                                        show-back-button={showBackToPermission}
                                     ></c-ri-_-basic-info-section>
                                 </div>
 
@@ -213,6 +238,9 @@
         target-object={targetObject}
         where-clause={whereClause}
         record-id={recordId}
+        target-agencies={targetAgencies}
+        target-producers={targetProducers}
+        owner-id={ownerId}
         onclose={handleCloseRecordsModal}>
     </c-ri_-automation-records-modal>
 </template>

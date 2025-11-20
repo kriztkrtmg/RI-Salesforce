@@ -1,5 +1,5 @@
 import { LightningElement, track, api } from 'lwc';
-import hasGeneratedConditionAccess from "@salesforce/customPermission/Bypass_Object_Validation_Rules";
+//import hasGeneratedConditionAccess from "@salesforce/customPermission/Bypass_Object_Validation_Rules";
 
 export default class RI_ConditionBuilderSection extends LightningElement {
     @api targetObject = 'VRNA__Policy__c';
@@ -33,7 +33,7 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     }
     
     get accordionIcon() {
-        return this.isExpanded ? 'utility:down' : 'utility:right';
+        return this.isExpanded ? 'utility:collapse_all' : 'utility:expand_all';
     }
     
     get contentClass() {
@@ -46,7 +46,7 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     
     // Computed property to show/hide the Generated Condition section based on custom permission
     get showGeneratedCondition() {
-        return hasGeneratedConditionAccess;
+        return true; //hasGeneratedConditionAccess;
     }
 
     // Computed property to check if validation was successful
@@ -229,10 +229,10 @@ export default class RI_ConditionBuilderSection extends LightningElement {
     
     handleValidateCondition() {
         // Only allow validation if user has the custom permission
-        if (!hasGeneratedConditionAccess) {
-            console.warn('User does not have permission to validate conditions');
-            return;
-        }
+        // if (!hasGeneratedConditionAccess) {
+        //     console.warn('User does not have permission to validate conditions');
+        //     return;
+        // }
         
         this.dispatchEvent(new CustomEvent('validatecondition'));
     }

@@ -64,7 +64,8 @@ private class RI_CommAutomationRecordSpecific_TEST {
             newAutomation.Reschedule_Reason__c,
             'Should have reschedule reason'
         );
-        System.assertEquals(true, newAutomation.Is_Active__c, 'Should be active execution');
+        // Immediate record-specific executions are deactivated after the batch completes
+        System.assertEquals(false, newAutomation.Is_Active__c, 'Should be deactivated after immediate execution');
     }
 
     @IsTest
@@ -108,7 +109,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
             'Should have reschedule reason'
         );
         System.assertEquals(true, newAutomation.Is_Active__c, 'Should be active for scheduled execution');
-        System.assertEquals('Immediate', newAutomation.Schedule_Frequency__c, 'Should be set to once');
+        System.assertEquals('Once', newAutomation.Schedule_Frequency__c, 'Should be set to once');
     }
 
     @IsTest

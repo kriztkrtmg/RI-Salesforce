@@ -16,10 +16,8 @@
 }
 
 .email-preview {
-    background: white;
     padding: 1rem;
     border-radius: 0.25rem;
-    border: 1px solid #dddbda;
     max-width: 100%;
     overflow-x: auto;
 }
@@ -31,10 +29,8 @@
 }
 
 .email-body {
-    border: 1px solid #dddbda;
     border-radius: 0.25rem;
     padding: 1.5rem;
-    background-color: #ffffff;
     overflow-y: auto;
     max-height: 70vh;
     font-family: 'Salesforce Sans', Arial, sans-serif;

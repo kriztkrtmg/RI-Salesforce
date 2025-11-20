@@ -54,14 +54,22 @@ public with sharing class RI_CommSMSAutomations {
             update existingSMSRecord;
         } else if (existingSMS.isEmpty() && automationData.enableSMS && String.isNotBlank(automationData.smsTemplate)) {
             RI_CommAutoRelatedRecordHandler.createSMSAutomation(automationData, automationId, smsRecords);
-        } else if (!existingSMS.isEmpty() && !automationData.enableSMS) {
-            // Delete existing SMS automation when disabled
-            if (Schema.sObjectType.SMS_Automation__c.isDeletable()) {
-                delete existingSMS;
-            }
         }
+        deleteSMSAutomations(existingSMS, automationData.enableSMS);
         if (!smsRecords.isEmpty()) {
             insert smsRecords;
+        }
+    }
+    /**
+     * @description Deletes the SMS automation if the enableSMS flag is false
+     * @param existingSMS List of existing SMS automation records
+     * @param enableSMS The enableSMS flag
+     * @date 2025
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static void deleteSMSAutomations(List<SMS_Automation__c> existingSMS, Boolean enableSMS) {
+        if (!existingSMS.isEmpty() && !enableSMS && Schema.sObjectType.SMS_Automation__c.isDeletable()) {
+            delete existingSMS;
         }
     }
 }

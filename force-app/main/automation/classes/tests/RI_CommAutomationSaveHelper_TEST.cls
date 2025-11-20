@@ -40,6 +40,7 @@ private class RI_CommAutomationSaveHelper_TEST {
         automationData.emailSenderType = 'DoNotReply';
         automationData.emailRecipientType = 'Primary Contact';
         automationData.emailContactField = 'Primary_Contact__c';
+        automationData.ownerId = UserInfo.getUserId();
 
         Test.startTest();
         String automationId = RI_CommAutomationSaveHelper.saveAutomation(automationData);
@@ -60,6 +61,17 @@ private class RI_CommAutomationSaveHelper_TEST {
         System.assertEquals('Onboarding', savedAutomation.Lifecycle_Stage__c, 'Lifecycle stage should match');
         System.assertEquals('Daily', savedAutomation.Schedule_Frequency__c, 'Schedule frequency should match');
         System.assertEquals(true, savedAutomation.Is_Active__c, 'Active status should match');
+
+        // Self activation should exist for owner
+        System.assertEquals(
+            0,
+            [
+                SELECT COUNT()
+                FROM Communication_Automation_User_Activation__c
+                WHERE Communication_Automation__c = :automationId
+            ],
+            'Expected no self-activation record for the admin owner'
+        );
     }
 
     @IsTest

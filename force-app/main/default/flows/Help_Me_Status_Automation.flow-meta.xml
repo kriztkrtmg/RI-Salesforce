@@ -3,8 +3,8 @@
     <actionCalls>
         <name>Send_Acknowledgement_Email</name>
         <label>Send Acknowledgement Email</label>
-        <locationX>501</locationX>
-        <locationY>2471</locationY>
+        <locationX>204</locationX>
+        <locationY>2387</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -46,18 +46,27 @@
     <actionCalls>
         <name>Send_Closed_Email</name>
         <label>Send Closed Email</label>
-        <locationX>666</locationX>
+        <locationX>776</locationX>
         <locationY>647</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
-        <connector>
-            <targetReference>Get_Acknowledgement_Email_Template</targetReference>
-        </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>emailAddresses</name>
             <value>
                 <elementReference>requestorEmail</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <stringValue>donotreply@renegadeinsurance.com</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
@@ -191,7 +200,7 @@
         <description>Set the recipient email.</description>
         <name>Set_Recipient_Email</name>
         <label>Set Recipient Email</label>
-        <locationX>666</locationX>
+        <locationX>776</locationX>
         <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>requestorEmail</assignToReference>
@@ -234,7 +243,7 @@
         <description>This will check the status of the HelpMe ticket, so that we can automate any changes needed</description>
         <name>Check_Status_of_HelpMe</name>
         <label>Check Status of HelpMe</label>
-        <locationX>633</locationX>
+        <locationX>688</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
@@ -304,8 +313,8 @@
     <decisions>
         <name>Email_prerequisites_met</name>
         <label>Email prerequisites met?</label>
-        <locationX>633</locationX>
-        <locationY>2363</locationY>
+        <locationX>336</locationX>
+        <locationY>2279</locationY>
         <defaultConnector>
             <targetReference>Is_the_Employee_Record_Populated</targetReference>
         </defaultConnector>
@@ -344,8 +353,8 @@
         <description>This will check to see if the Employee record is populated, so that we can tie this request to the record.</description>
         <name>Is_the_Employee_Record_Populated</name>
         <label>Is the Employee Record Populated?</label>
-        <locationX>633</locationX>
-        <locationY>2663</locationY>
+        <locationX>336</locationX>
+        <locationY>2579</locationY>
         <defaultConnectorLabel>No Updated Needed</defaultConnectorLabel>
         <rules>
             <name>Employee_Record_NULL</name>
@@ -389,8 +398,8 @@
         <description>This will check if we found a related Employee Record so that we can associate it on the HelpMe.</description>
         <name>Related_Employee_Record_Found</name>
         <label>Related Employee Record Found?</label>
-        <locationX>633</locationX>
-        <locationY>3071</locationY>
+        <locationX>336</locationX>
+        <locationY>2987</locationY>
         <defaultConnectorLabel>No Employee Record Found</defaultConnectorLabel>
         <rules>
             <name>Employee_Record_Found</name>
@@ -473,8 +482,8 @@
         <description>Get the record for the acknowledgement email template.</description>
         <name>Get_Acknowledgement_Email_Template</name>
         <label>Get Acknowledgement Email Template</label>
-        <locationX>633</locationX>
-        <locationY>2147</locationY>
+        <locationX>336</locationX>
+        <locationY>2063</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_No_Reply_Sender_Email</targetReference>
@@ -496,8 +505,8 @@
     <recordLookups>
         <name>Get_No_Reply_Sender_Email</name>
         <label>Get No-Reply Sender Email</label>
-        <locationX>633</locationX>
-        <locationY>2255</locationY>
+        <locationX>336</locationX>
+        <locationY>2171</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Email_prerequisites_met</targetReference>
@@ -543,8 +552,8 @@
     <recordLookups>
         <name>Get_Related_Employee_Record</name>
         <label>Get Related Employee Record</label>
-        <locationX>633</locationX>
-        <locationY>2963</locationY>
+        <locationX>336</locationX>
+        <locationY>2879</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Related_Employee_Record_Found</targetReference>
@@ -619,7 +628,7 @@
         <description>This will update any fields needed on the HelpMe when it is set to closed.</description>
         <name>Update_HelpMe_Record_When_Closed</name>
         <label>Update HelpMe Record When Closed</label>
-        <locationX>666</locationX>
+        <locationX>776</locationX>
         <locationY>431</locationY>
         <connector>
             <targetReference>Set_Recipient_Email</targetReference>
@@ -652,8 +661,8 @@
     <recordUpdates>
         <name>Update_Related_Employee_Record</name>
         <label>Update Related Employee Record</label>
-        <locationX>501</locationX>
-        <locationY>3179</locationY>
+        <locationX>204</locationX>
+        <locationY>3095</locationY>
         <inputAssignments>
             <field>Employee_Record__c</field>
             <value>
@@ -663,7 +672,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>507</locationX>
+        <locationX>562</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Check_Status_of_HelpMe</targetReference>
@@ -680,7 +689,7 @@
     <textTemplates>
         <name>closedEmailBody</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hello {!$Record.Requestor__r.FirstName},&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Your ticket #&lt;span style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;{!$Record.Name} has been resolved and is now closed. Here are further details: &lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Ticket Details&lt;/strong&gt;&lt;span style=&quot;color: var(--tw-prose-bold);&quot;&gt;:&lt;/span&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;HelpMe Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Details&lt;/strong&gt;: {!$Record.Ticket_Details__c}&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;Resolution Details: &lt;/strong&gt;{!$Record.Resolution_Details__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Please do not hesitate to contact us if you have any further questions or require additional assistance. We are excited to help you with any future questions or concerns. &lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;{!$Record.Resolved_By__r.FirstName} {!$Record.Resolved_By__r.LastName}&lt;/p&gt;&lt;p&gt;Salesforce Support&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hello {!$Record.Requestor__r.FirstName},&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Your ticket #&lt;span style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;{!$Record.Name} has been resolved and is now closed. Here are further details: &lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Ticket Details&lt;/strong&gt;&lt;span style=&quot;color: var(--tw-prose-bold);&quot;&gt;:&lt;/span&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;HelpMe Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Details&lt;/strong&gt;: {!$Record.Ticket_Details__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Resolved By&lt;/strong&gt;: &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Resolved_By__r.FirstName} {!$Record.Resolved_By__r.LastName}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;Resolution Details: &lt;/strong&gt;{!$Record.Resolution_Details__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Please do not hesitate to contact us if you have any further questions or require additional assistance. We are excited to help you with any future questions or concerns.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;{!$Record.Resolved_By__r.FirstName} {!$Record.Resolved_By__r.LastName}&lt;/p&gt;&lt;p&gt;Salesforce Support&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>closedEmailSubject</name>
