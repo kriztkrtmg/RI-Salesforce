@@ -3,7 +3,7 @@
     <apiVersion>60.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>GA Initializer</masterLabel>
-    <description>Initializes Google Analytics (GA4) using the GALoader static resource and Google_Analytics__c custom setting.</description>
+    <description>Initializes Google Analytics (GA4) server-side tracking using Measurement Protocol and Google_Analytics__c custom setting.</description>
     <targets>
         <target>lightning__AppPage</target>
         <target>lightning__HomePage</target>
