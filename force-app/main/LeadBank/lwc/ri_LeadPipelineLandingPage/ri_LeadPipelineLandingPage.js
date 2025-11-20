@@ -45,14 +45,14 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         if (this.hasLeadAdminAccess) {
             // Lead Admin: Unassigned and Assigned
             return [
-                { label: 'Unassigned', value: 'unassigned', bg: '#e1bee7', color: '#4a148c' },
-                { label: 'Assigned', value: 'assigned', bg: '#c8e6c9', color: '#1b5e20' }
+                { label: 'Unassigned', value: 'unassigned'},
+                { label: 'Assigned', value: 'assigned'}
             ];
         } else {
             // Producer: Assigned and Unclaimed
             return [
-                { label: 'Assigned', value: 'assigned', bg: '#c8e6c9', color: '#1b5e20' },
-                { label: 'Unclaimed', value: 'unclaimed', bg: '#e1bee7', color: '#4a148c' }
+                { label: 'Assigned', value: 'assigned'},
+                { label: 'Unclaimed', value: 'unclaimed'}
             ];
         }
     }
@@ -61,7 +61,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         return this.ownershipOptions.map(opt => ({
             ...opt,
             isSelected: opt.value === this.filters.ownership,
-            dynamicClass: this.getOwnershipClass(opt.value, opt.value === this.filters.ownership),
+            dynamicClass: this.getOwnershipClass(opt.value === this.filters.ownership),
             count: this.getOwnershipCount(opt.value)
         }));
     }
@@ -242,21 +242,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         }
     }
 
-    getOwnershipClass(ownership, isSelected) {
-        if (!isSelected) {
-            return 'pill-outline';
-        }
-        
-        switch (ownership) {
-            case 'assigned':
-                return 'pill-ownership-assigned';
-            case 'unassigned':
-                return 'pill-ownership-unassigned';
-            case 'unclaimed':
-                return 'pill-ownership-unclaimed';
-            default:
-                return 'pill';
-        }
+    getOwnershipClass(isSelected) {
+        return isSelected ? 'pill-selected' : 'pill-unselected';
     }
 
     handleOwnershipFilter(event) {
@@ -276,20 +263,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     }
 
     handleSearch(event) {
-        const value = event.target.value;
-        this.filters.search = value;
-        if (this.searchDebounceTimeout) {
-            clearTimeout(this.searchDebounceTimeout);
-        }
-        this.searchDebounceTimeout = setTimeout(() => {
-            this.loadData();
-            this.loadCounts();
-            this.searchDebounceTimeout = null;
-        }, 300);
-    }
-
-    handleClearSearch() {
-        this.filters.search = '';
+        const { searchTerm } = event.detail;
+        this.filters.search = searchTerm;
         this.loadData();
         this.loadCounts();
     }

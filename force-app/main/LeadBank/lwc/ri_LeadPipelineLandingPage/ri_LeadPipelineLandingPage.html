@@ -4,86 +4,51 @@
   @group             : Lead Bank
 -->
 <template>
-    <c-sliding-modal is-open={modals.addNew} onclosemodal={handleCloseAddNewModal} size="medium" position="center">
-        <c-ri-_-lead-bank-create-form oncancel={handleCloseAddNewModal} onsuccess={handleLeadCreated}>
-        </c-ri-_-lead-bank-create-form>
-    </c-sliding-modal>
-
     <div class="pipeline-container">
-        <!-- Header: Search, Filter Toggle, Pills -->
-        <div class="header">
-            <div class="search-filter-row">
-                <div class="search-filter-left-container">
-                    <div class="search-input-wrapper">
-                        <input 
-                            type="search" 
-                            class="search-input" 
-                            placeholder="Search by Email, Name or Phone" 
-                            value={filters.search} 
-                            oninput={handleSearch} 
-                        />
-                        <template if:true={filters.search}>
-                            <div class="clear-button-wrapper">
-                                <lightning-button
-                                    icon-name="utility:clear" 
-                                    variant="base" 
-                                    title="Clear" 
-                                    onclick={handleClearSearch}
-                                    class="clear-button">
-                                </lightning-button>
-                            </div>
-                        </template>
-                        <template if:false={filters.search}>
-                            <lightning-icon
-                                icon-name="utility:search"
-                                size="x-small"
-                                class="search-icon">
-                            </lightning-icon>
-                        </template>
-                    </div>
-                </div>
-                <div class="search-filter-right-container">
-                    <lightning-button
-                        label="More Filters"
-                        icon-name="utility:filterList"
-                        onclick={handleOpenFilterModal}
-                        variant="Brand Outline"
-                        class="filter-button">
-                    </lightning-button>
-                    <lightning-button
-                        label="Reset Filters"
-                        onclick={handleResetFilters}
-                        variant="destructive-text"
-                        class="filter-button">
-                    </lightning-button>
-                </div>
-            </div>
-            <div class="action-bar-row">
-                <div class="action-bar-right">
-                    <lightning-button
-                        label="Add New"
-                        icon-name="utility:add"
-                        onclick={handleAddNew}
-                        variant="brand"
-                        class="action-button">
-                    </lightning-button>
-                </div>
-            </div>
+        <!-- Header Container -->
+        <div class="header-container">
             <div class="filter-container">
-                <div class="filter-box filters-section">
-                    <div class="pill-row">
-                        <!-- Ownership Pills -->
-                        <template for:each={ownershipOptionsWithSelection} for:item="opt">
-                            <button key={opt.value}
-                                type="button"
-                                class={opt.dynamicClass}
-                                data-value={opt.value}
-                                onclick={handleOwnershipFilter}>
-                                {opt.label} <span class="pill-count">({opt.count})</span>
-                            </button>
-                        </template>
-                    </div>
+                <c-ri-_-search-bar
+                    search-term={filters.search}
+                    search-placeholder="Search by Email, Name or Phone"
+                    onsearch={handleSearch}>
+                </c-ri-_-search-bar>
+                <div class="filter-button-wrapper">
+                    <button
+                        class="filter-button"
+                        onclick={handleOpenFilterModal}>
+                        <lightning-icon
+                            icon-name="utility:filterList"
+                            size="x-small">
+                        </lightning-icon>
+                        More Filters
+                    </button>
+                    <button
+                        class="filter-button reset"
+                        onclick={handleResetFilters}>
+                        Reset Filters
+                    </button>
                 </div>
+            </div>
+            <div class="action-bar">
+                <div class="pill-row">
+                    <!-- Ownership Pills -->
+                    <template for:each={ownershipOptionsWithSelection} for:item="opt">
+                        <button key={opt.value}
+                            type="button"
+                            class={opt.dynamicClass}
+                            data-value={opt.value}
+                            onclick={handleOwnershipFilter}>
+                            {opt.label} <span class="pill-count">({opt.count})</span>
+                        </button>
+                    </template>
+                </div>
+                <lightning-button
+                    label="Add New"
+                    icon-name="utility:add"
+                    onclick={handleAddNew}
+                    variant="brand">
+                </lightning-button>
             </div>
         </div>
         
@@ -120,16 +85,21 @@
         <template if:true={error}>
             <div class="slds-text-color_error">{error}</div>
         </template>
-    </div>
 
-    <!-- Filter Modal -->
-    <c-sliding-modal is-open={modals.filter} onclosemodal={handleCloseFilterModal} size="small">
-        <c-ri-_-lead-pipeline-filters
-            filters={filters}
-            active-filter-sections={activeFilterSections}
-            onfilterchange={handleFilterChange}
-            onactivesectionschange={handleActiveSectionsChange}
-            onclosemodal={handleCloseFilterModal}>
-        </c-ri-_-lead-pipeline-filters>
-    </c-sliding-modal>
+        <c-sliding-modal is-open={modals.addNew} onclosemodal={handleCloseAddNewModal} size="medium" position="center">
+            <c-ri-_-lead-bank-create-form oncancel={handleCloseAddNewModal} onsuccess={handleLeadCreated}>
+            </c-ri-_-lead-bank-create-form>
+        </c-sliding-modal>
+
+        <!-- Filter Modal -->
+        <c-sliding-modal is-open={modals.filter} onclosemodal={handleCloseFilterModal} size="small">
+            <c-ri-_-lead-pipeline-filters
+                filters={filters}
+                active-filter-sections={activeFilterSections}
+                onfilterchange={handleFilterChange}
+                onactivesectionschange={handleActiveSectionsChange}
+                onclosemodal={handleCloseFilterModal}>
+            </c-ri-_-lead-pipeline-filters>
+        </c-sliding-modal>
+    </div>
 </template>
