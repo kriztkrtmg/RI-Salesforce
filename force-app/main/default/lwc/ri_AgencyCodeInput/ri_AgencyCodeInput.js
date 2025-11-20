@@ -80,6 +80,10 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     @track submitError = '';
     @track successMessage = '';
     
+    // Collapsible section states
+    @track isAgencyCodeSectionExpanded = false;
+    @track isUWContactSectionExpanded = false;
+    
     // Wire to get policy field values for reactive updates
     @wire(getRecord, { 
         recordId: '$recordId', 
@@ -329,10 +333,26 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         this.currentBillingCompanyName = '';
         this.userClearedBillingCompany = true; // Track that user explicitly cleared
         this.filteredCarrierOptions = this.carrierOptions.slice(0, INITIAL_CARRIER_DISPLAY_LIMIT);
+        
+        // Clear agency code data
         this.options = [];
         this.filteredOptions = [];
+        this.selectedOption = null;
+        this.showSelectedValue = false;
+        this.showDropdown = false;
+        this.searchKey = '';
+        this.manualAgencyCode = '';
+        
+        // Clear UW contact data
         this.contacts = [];
         this.filteredContacts = [];
+        this.selectedContact = null;
+        this.showSelectedUWContact = false;
+        this.showUWContactDropdown = false;
+        this.uwContactSearchKey = '';
+        
+        // Clear create form if open
+        this.resetForm();
     }
     
     loadAgencyCodesForCarrier() {
@@ -351,6 +371,11 @@ export default class Ri_AgencyCodeInput extends LightningElement {
                 formattedState: this.formatState(option.state)
             }));
             this.filteredOptions = this.options;
+            
+            // Auto-select if only one option is available
+            if (this.options.length === 1) {
+                this.selectOption(this.options[0]);
+            }
         })
         .catch(error => {
             this.handleApexError(error, 'loading agency codes');
@@ -366,7 +391,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
      * @description Unified save method that saves billing company, agency code, and UW contact together
      * If a new contact is being created, it creates the contact first, then updates the policy
      */
-    handleSaveAll() {
+    handleSave() {
         // Clear any previous messages
         this.clearMessages();
         
@@ -797,6 +822,12 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         return billingCompanyId && this.options && this.options.length > 0;
     }
     
+    get showManualAgencyCodeInput() {
+        // Show manual input only if no agency code options are available
+        const billingCompanyId = this.selectedCarrierId || this.initialBillingCompanyId;
+        return billingCompanyId && (!this.options || this.options.length === 0);
+    }
+    
     get hasUWContactOptions() {
         const billingCompanyId = this.selectedCarrierId || this.initialBillingCompanyId;
         return billingCompanyId && this.contacts && this.contacts.length > 0;
@@ -819,6 +850,14 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         // selectedCarrierId will be set when user selects or when synced with initial value
         // If user clears it, selectedCarrierId becomes null and sections should hide
         return !!this.selectedCarrierId;
+    }
+    
+    get agencyCodeToggleIcon() {
+        return this.isAgencyCodeSectionExpanded ? 'utility:chevronup' : 'utility:chevrondown';
+    }
+    
+    get uwContactToggleIcon() {
+        return this.isUWContactSectionExpanded ? 'utility:chevronup' : 'utility:chevrondown';
     }
     
     // ========== VALIDATION METHODS ==========
@@ -952,6 +991,42 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         if (billingCompanyId) {
             this.loadAgencyCodesForCarrier();
             this.loadContactsForBillingCompany(billingCompanyId);
+        }
+    }
+    
+    // ========== COLLAPSIBLE SECTION METHODS ==========
+    
+    /**
+     * @description Toggles the Agency Code section expanded/collapsed state
+     */
+    toggleAgencyCodeSection() {
+        this.isAgencyCodeSectionExpanded = !this.isAgencyCodeSectionExpanded;
+    }
+    
+    /**
+     * @description Handles keyboard events for Agency Code section toggle
+     */
+    handleAgencyCodeToggleKeydown(event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            this.toggleAgencyCodeSection();
+        }
+    }
+    
+    /**
+     * @description Toggles the UW Contact section expanded/collapsed state
+     */
+    toggleUWContactSection() {
+        this.isUWContactSectionExpanded = !this.isUWContactSectionExpanded;
+    }
+    
+    /**
+     * @description Handles keyboard events for UW Contact section toggle
+     */
+    handleUWContactToggleKeydown(event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            this.toggleUWContactSection();
         }
     }
 }
