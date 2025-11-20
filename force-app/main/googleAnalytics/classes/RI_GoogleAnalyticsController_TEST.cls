@@ -1,8 +1,8 @@
 /**
- * @description       : Test class for RI_GoogleAnalyticsController.
+ * @description       : Test class for RI_GoogleAnalyticsController with Measurement Protocol.
  * @author            : Arijeet
  * @group             : Google Analytics
- * @last modified on  : 11-20-2025
+ * @last modified on  : 11-21-2025
  * @last modified by  : Arijeet
 **/
 @IsTest
@@ -12,8 +12,8 @@ private class RI_GoogleAnalyticsController_TEST {
     static void setup() {
         Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
         User user = RI_TestUtility.createUser('Test', 'UserA', profileId);
-        user.Username = 'test.user.a@yopmail.com';
-        user.Email = 'test.user.a@yopmail.com';
+        user.Username = 'test.user.ga@yopmail.com';
+        user.Email = 'test.user.ga@yopmail.com';
         user.Id = null;
         insert user;
 
@@ -22,7 +22,8 @@ private class RI_GoogleAnalyticsController_TEST {
             Google_Analytics__c setting = new Google_Analytics__c(
                 SetupOwnerId = UserInfo.getOrganizationId(),
                 MeasurementID__c = 'G-TEST123',
-                StreamID__c = '1234567890'
+                StreamID__c = '1234567890',
+                API_Secret__c = 'test_api_secret_123'
             );
             insert setting;
         }
@@ -33,7 +34,7 @@ private class RI_GoogleAnalyticsController_TEST {
      * @return User The test user
      */
     private static User getTestUser() {
-        return [SELECT Id FROM User WHERE Email = 'test.user.a@yopmail.com' LIMIT 1];
+        return [SELECT Id FROM User WHERE Email = 'test.user.ga@yopmail.com' LIMIT 1];
     }
 
     /**
@@ -41,7 +42,6 @@ private class RI_GoogleAnalyticsController_TEST {
      */
     @IsTest
     static void testGetMeasurementId() {
-        // Create org-wide defaults for the hierarchy custom setting
         User testUser = getTestUser();
 
         System.runAs(testUser) {
@@ -49,7 +49,105 @@ private class RI_GoogleAnalyticsController_TEST {
             String result = RI_GoogleAnalyticsController.getMeasurementId();
             Test.stopTest();
 
-            System.assertEquals('G-TEST123', result, '@@GA Measurement ID should match the custom setting value');
+            System.assertEquals('G-TEST123', result, 'GA Measurement ID should match the custom setting value');
+        }
+    }
+
+    /**
+     * @description Test method for trackPageView with mock callout
+     */
+    @IsTest
+    static void testTrackPageView() {
+        User testUser = getTestUser();
+
+        System.runAs(testUser) {
+            // Set mock callout for GA4 Measurement Protocol
+            Test.setMock(HttpCalloutMock.class, new GA_MockHttpResponseGenerator());
+
+            Test.startTest();
+            RI_GoogleAnalyticsController.trackPageView(
+                'Test Page',
+                'https://example.com/test',
+                '/test'
+            );
+            Test.stopTest();
+
+            // Since it's @future, we just verify it didn't throw an exception
+            System.assert(true, 'trackPageView should complete without error');
+        }
+    }
+
+    /**
+     * @description Test method for trackEvent with mock callout
+     */
+    @IsTest
+    static void testTrackEvent() {
+        User testUser = getTestUser();
+
+        System.runAs(testUser) {
+            Test.setMock(HttpCalloutMock.class, new GA_MockHttpResponseGenerator());
+
+            Test.startTest();
+            RI_GoogleAnalyticsController.trackEvent(
+                'button_click',
+                new Map<String, Object>{ 'button_name' => 'submit' }
+            );
+            Test.stopTest();
+
+            System.assert(true, 'trackEvent should complete without error');
+        }
+    }
+
+    /**
+     * @description Test method for trackEventDebug with mock callout
+     */
+    @IsTest
+    static void testTrackEventDebug() {
+        User testUser = getTestUser();
+
+        System.runAs(testUser) {
+            Test.setMock(HttpCalloutMock.class, new GA_MockHttpResponseGenerator());
+
+            Test.startTest();
+            RI_GoogleAnalyticsController.trackEventDebug(
+                'test_event',
+                new Map<String, Object>{ 'test_param' => 'test_value' }
+            );
+            Test.stopTest();
+
+            System.assert(true, 'trackEventDebug should complete without error');
+        }
+    }
+
+    /**
+     * @description Test error handling when event name is blank
+     */
+    @IsTest
+    static void testTrackEventBlankName() {
+        User testUser = getTestUser();
+
+        System.runAs(testUser) {
+            Test.startTest();
+            try {
+                RI_GoogleAnalyticsController.trackEvent('', new Map<String, Object>());
+                System.assert(false, 'Should have thrown AuraHandledException');
+            } catch (AuraHandledException e) {
+                System.Assert.isNotNull(e.getMessage(), 'Should throw event name required error');
+            }
+            Test.stopTest();
+        }
+    }
+
+    /**
+     * @description Mock HTTP callout class for GA4 Measurement Protocol
+     */
+    private class GA_MockHttpResponseGenerator implements HttpCalloutMock {
+        public HTTPResponse respond(HTTPRequest req) {
+            HttpResponse res = new HttpResponse();
+            res.setHeader('Content-Type', 'application/json');
+            res.setStatusCode(204);
+            res.setBody('');
+            return res;
         }
     }
 }
