@@ -142,6 +142,11 @@ private class RI_GoogleAnalyticsController_TEST {
      * @description Mock HTTP callout class for GA4 Measurement Protocol
      */
     private class GA_MockHttpResponseGenerator implements HttpCalloutMock {
+        /**
+         * @description Respond to the HTTP request
+         * @param req The HTTP request
+         * @return HttpResponse The mocked HTTP response
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');

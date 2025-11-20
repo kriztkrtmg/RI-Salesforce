@@ -1,9 +1,9 @@
-import { api, LightningElement } from 'lwc';
 import getMeasurementId from '@salesforce/apex/RI_GoogleAnalyticsController.getMeasurementId';
-import trackPageView from '@salesforce/apex/RI_GoogleAnalyticsController.trackPageView';
 import trackEvent from '@salesforce/apex/RI_GoogleAnalyticsController.trackEvent';
+import trackPageView from '@salesforce/apex/RI_GoogleAnalyticsController.trackPageView';
+import { api, LightningElement } from 'lwc';
 
-export default class Ri_GaInitializer extends LightningElement {
+export default class RIGaInitializer extends LightningElement {
     gaInitialized = false;
     initializationPromise;
 
@@ -29,9 +29,9 @@ export default class Ri_GaInitializer extends LightningElement {
 
             // Track initial page view
             await trackPageView({
-                pageTitle: document.title,
-                pageLocation: window.location.href,
-                pagePath: window.location.pathname + window.location.search
+                pageLocation: window.location?.href || '',
+                pagePath: (window.location?.pathname || '') + (window.location?.search || ''),
+                pageTitle: document.title || ''
             });
 
             this.gaInitialized = true;
@@ -53,9 +53,9 @@ export default class Ri_GaInitializer extends LightningElement {
 
     trackCurrentPage() {
         trackPageView({
-            pageTitle: document.title,
-            pageLocation: window.location.href,
-            pagePath: window.location.pathname + window.location.search
+            pageLocation: window.location?.href || '',
+            pagePath: (window.location?.pathname || '') + (window.location?.search || ''),
+            pageTitle: document.title || ''
         }).catch(err => {
             // eslint-disable-next-line no-console
             console.error('@@GA page view error:', err.body?.message || err.message);

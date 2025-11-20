@@ -51,8 +51,9 @@ public with sharing class RI_GoogleAnalyticsController {
     /**
      * @description Sends an event to GA4 using Measurement Protocol.
      * @param eventName The name of the event (e.g., 'page_view', 'button_click')
-     * @param eventParams Map of event parameters
+     * @param eventParamsJson JSON string of event parameters
      * @param useDebug Whether to use debug endpoint (shows validation errors)
+     *
      */
     @future(callout=true)
     public static void sendEventAsync(String eventName, String eventParamsJson, Boolean useDebug) {
@@ -77,7 +78,14 @@ public with sharing class RI_GoogleAnalyticsController {
 
     /**
      * @description Internal method to send event via HTTP callout.
+     * @param measurementId The GA4 Measurement ID
+     * @param apiSecret The GA4 API Secret
+     * @param clientId The GA4 Client ID
+     * @param eventName The name of the event
+     * @param eventParams Map of event parameters
+     * @param useDebug Whether to use debug endpoint (shows validation errors)
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private static void sendEvent(String measurementId, String apiSecret, String clientId,
                                    String eventName, Map<String, Object> eventParams, Boolean useDebug) {
         try {
