@@ -209,6 +209,11 @@
                 <label>Torch Insurance Group</label>
             </value>
             <value>
+                <fullName>Trueguard Insurance Services LLC</fullName>
+                <default>false</default>
+                <label>Trueguard Insurance Services LLC</label>
+            </value>
+            <value>
                 <fullName>Vest Agency</fullName>
                 <default>false</default>
                 <label>Vest Agency</label>
@@ -373,6 +378,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Torch Insurance Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Trueguard Insurance Services LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
