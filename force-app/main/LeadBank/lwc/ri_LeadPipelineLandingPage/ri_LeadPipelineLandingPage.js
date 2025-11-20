@@ -212,27 +212,49 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         return sections;
     }
 
-    async connectedCallback() {
+    connectedCallback() {
+        this.checkPermission().then(() => {
+            this.init();
+        }).catch(error => {
+            this.error = 'Unable to verify user permissions.'
+            this.loading = false;
+        });
+    }
+
+    async checkPermission() {
         try {
-            // Check Lead Admin Access permission
             this.hasLeadAdminAccess = await checkLeadAdminAccess();
-            
-            // Set default ownership based on permission
-            if (this.hasLeadAdminAccess) {
-                this.filters.ownership = 'unassigned'; // Lead Admin defaults to "Unassigned"
-            } else {
-                this.filters.ownership = 'assigned'; // Producer defaults to "Assigned"
-            }
-            
-            this.loadData();
-            this.loadCounts();
+            console.log('hasLeadAdminAccess', this.hasLeadAdminAccess);
+            this.filters.ownership = this.hasLeadAdminAccess ? 'unassigned' : 'assigned';
         } catch (error) {
-            console.error('Error checking Lead Admin Access:', error);
-            this.hasLeadAdminAccess = false;
-            this.loadData();
-            this.loadCounts();
+            throw new Error('Permission check failed: ' + (error.body?.message || error.message));
         }
     }
+
+    async init() {
+        await this.executeWithLoading(async () => {
+            await Promise.all([this.loadData(), this.loadCounts()]);
+        });
+    }
+
+    async executeWithLoading(asyncFunction) {
+        this.loading = true;
+        this.error = null;
+        try {
+            await asyncFunction();
+        } catch (error) {
+            this.error = this.extractErrorMessage(error);
+            this.leads = [];
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    extractErrorMessage(err) {
+		return (err && err.body && err.body.message) ||
+			(err && err.message) ||
+			"An error occurred while loading data";
+	}
 
     async loadData() {
 		this.loading = true;
@@ -259,11 +281,9 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 ...lead,
                 actionButtons: this.getActionButtons(lead)
             }));
-        } catch (e) {
-            this.error = e.body ? e.body.message : e.message;
-            this.showToast('Error', this.error, 'error');
-		} finally {
-			this.loading = false;
+        } catch (err) {
+            console.error("Error loading data:", err);
+            throw err
 		}
 	}
 
@@ -301,9 +321,10 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     async loadCounts() {
         try {
             this.summary = await getLeadBankPipelineCounts();
-        } catch (e) {
+        } catch (err) {
+            console.error("Error loading counts:", err);
             this.summary = {};
-            this.showToast('Error', e.body ? e.body.message : e.message, 'error');
+            throw err
         }
     }
 
