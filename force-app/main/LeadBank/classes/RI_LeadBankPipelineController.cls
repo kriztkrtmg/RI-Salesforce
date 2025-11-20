@@ -4,7 +4,7 @@
  *   counts, and handling assign/claim actions for Policy records with Creation_Source__c = 'Lead Bank'.
  *   Includes FLS/CRUD checks and supports filtering, pagination, and secure query construction.
  */
-public with sharing class RI_LeadBankPipelineController {
+public without sharing class RI_LeadBankPipelineController {
     /**
      * @description
      *   Query parameter wrapper for pipeline data retrieval. Used for passing filter and pagination options from LWC.
@@ -226,9 +226,10 @@ public with sharing class RI_LeadBankPipelineController {
             'OR Creation_Source__c = \'Lead Bank\')';
         whereClauses.add(baseWhere);
 
-        // Add user ownership filter for non-admin users
-        if (!hasLeadAdminAccess) {
-            whereClauses.add('(OwnerId = :userId OR Lead_Assigned_To__c = :userId)');
+        // Determine effective ownership (handle default case)
+        String effectiveOwnership = ownership;
+        if (String.isBlank(effectiveOwnership)) {
+            effectiveOwnership = hasLeadAdminAccess ? 'unassigned' : 'assigned';
         }
 
         // Handle ownership-based filtering
@@ -243,6 +244,13 @@ public with sharing class RI_LeadBankPipelineController {
                 // Regular users default to assigned view
                 whereClauses.add('Lead_Assigned_To__c = :userId');
             }
+        }
+
+        // Add user ownership filter for non-admin users (only for unassigned/claimed views)
+        // For assigned view, we already filter by Lead_Assigned_To__c = :userId, so no need for ownership check
+        // This ensures assigned users can see leads assigned to them even if they're not the owner
+        if (!hasLeadAdminAccess && effectiveOwnership != 'assigned') {
+            whereClauses.add('(OwnerId = :userId OR Lead_Assigned_To__c = :userId)');
         }
 
         // Handle status filtering (from ownership filter)
