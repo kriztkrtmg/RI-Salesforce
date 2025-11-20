@@ -7,7 +7,6 @@ import { LightningElement, track } from 'lwc';
 import getLeadBankPipelineData from '@salesforce/apex/RI_LeadBankPipelineController.getLeadBankPipelineData';
 import getLeadBankPipelineCounts from '@salesforce/apex/RI_LeadBankPipelineController.getLeadBankPipelineCounts';
 import checkLeadAdminAccess from '@salesforce/apex/RI_LeadBankPipelineController.checkLeadAdminAccess';
-import assignLead from '@salesforce/apex/RI_LeadBankPipelineController.assignLead';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import USER_ID from '@salesforce/user/Id';
@@ -39,7 +38,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     @track modals = {
         filter: false,
         addNew: false,
-        assign: false
+        assign: false,
+        claim: false
     };
     hasLeadAdminAccess = false;
     rowId = null;
@@ -454,7 +454,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 this.handleOpenAssignModal();
                 break;
             case 'claim':
-                this.handleClaimLead();
+                this.handleOpenClaimModal();
                 break;
             case 'view':
                 this.handleViewLead();
@@ -483,29 +483,27 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         this.loadCounts();
     }
 
-    async handleClaimLead() {
-        if (!this.rowId) return;
-        
-        this.loading = true;
-        try {
-            // Claim the lead by assigning it to the current user
-            await assignLead({
-                policyId: this.rowId,
-                assignedToUserId: USER_ID,
-                assignWindowDays: 7 // Default 7 days
-            });
-            
-            this.showToast('Success', 'Lead claimed successfully!', 'success');
-            // Reload data to reflect the claim
-            this.loadData();
-            this.loadCounts();
-        } catch (error) {
-            this.showToast('Error', 'Failed to claim lead: ' + (error.body?.message || error.message), 'error');
-        } finally {
-            this.loading = false;
-            this.rowId = null;
-            this.actionRow = null;
+    handleOpenClaimModal() {
+        this.modals.claim = true;
+    }
+
+    handleCloseClaimModal() {
+        this.modals.claim = false;
+        this.rowId = null;
+        this.actionRow = null;
+    }
+
+    handleClaimSuccess(event) {
+        this.modals.claim = false;
+        this.rowId = null;
+        this.actionRow = null;
+        // Switch to "claimed" view for producers
+        if (!this.hasLeadAdminAccess) {
+            this.filters.ownership = 'claimed';
         }
+        // Reload data to reflect the claim
+        this.loadData();
+        this.loadCounts();
     }
 
     handleViewLead() {

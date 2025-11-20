@@ -113,4 +113,14 @@
             onassignsuccess={handleAssignSuccess}>
         </c-ri-_-lead-bank-assign-modal>
     </c-sliding-modal>
+
+    <!-- Claim Lead Modal -->
+    <c-sliding-modal is-open={modals.claim} onclosemodal={handleCloseClaimModal} size="medium">
+        <c-ri-_-lead-bank-claim-modal
+            record-id={rowId}
+            action-row={actionRow}
+            onclosemodal={handleCloseClaimModal}
+            onclaimsuccess={handleClaimSuccess}>
+        </c-ri-_-lead-bank-claim-modal>
+    </c-sliding-modal>
 </template>

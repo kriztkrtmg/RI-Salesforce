@@ -168,28 +168,31 @@ public without sharing class RI_LeadBankPipelineController {
                 )
             );
         } else {
-            // Regular users see only their assigned leads + unassigned (with user ownership filter)
+            // Regular users see only their assigned leads + claimed leads
             String userOwnershipFilter = ' AND (OwnerId = :userId OR Lead_Assigned_To__c = :userId)';
 
+            // "Assigned" = leads assigned to user but not yet claimed (OwnerId != userId)
             counts.put(
                 'assigned',
                 Database.countQuery(
                     'SELECT COUNT() FROM VRNA__Policy__c WHERE ' +
                         baseWhere +
                         userOwnershipFilter +
-                        ' AND Lead_Assigned_To__c = :userId'
+                        ' AND Lead_Assigned_To__c = :userId' +
+                        ' AND OwnerId != :userId'
                 )
             );
+            // "Claimed" = leads assigned to user and claimed (OwnerId = userId)
             counts.put(
-                'unassigned',
+                'claimed',
                 Database.countQuery(
                     'SELECT COUNT() FROM VRNA__Policy__c WHERE ' +
                         baseWhere +
-                        userOwnershipFilter +
-                        ' AND Lead_Assigned_To__c = null'
+                        ' AND Lead_Assigned_To__c = :userId' +
+                        ' AND OwnerId = :userId'
                 )
             );
-            counts.put('total', counts.get('assigned') + counts.get('unassigned'));
+            counts.put('total', counts.get('assigned') + counts.get('claimed'));
         }
 
         return counts;
@@ -246,10 +249,10 @@ public without sharing class RI_LeadBankPipelineController {
             }
         }
 
-        // Add user ownership filter for non-admin users (only for unassigned/claimed views)
-        // For assigned view, we already filter by Lead_Assigned_To__c = :userId, so no need for ownership check
+        // Add user ownership filter for non-admin users (only for unassigned views)
+        // For assigned and claimed views, we already filter by Lead_Assigned_To__c = :userId, so no need for ownership check
         // This ensures assigned users can see leads assigned to them even if they're not the owner
-        if (!hasLeadAdminAccess && effectiveOwnership != 'assigned') {
+        if (!hasLeadAdminAccess && effectiveOwnership == 'unassigned') {
             whereClauses.add('(OwnerId = :userId OR Lead_Assigned_To__c = :userId)');
         }
 
@@ -375,8 +378,9 @@ public without sharing class RI_LeadBankPipelineController {
                     // Admins see all assigned leads
                     whereClauses.add('Lead_Assigned_To__c != null');
                 } else {
-                    // Regular users see only their assigned leads
-                    whereClauses.add('Lead_Assigned_To__c = :userId');
+                    // Regular users see only their assigned leads that are not yet claimed
+                    // (assigned to them but OwnerId != userId)
+                    whereClauses.add('Lead_Assigned_To__c = :userId AND OwnerId != :userId');
                 }
             }
             when 'unassigned' {
@@ -384,8 +388,13 @@ public without sharing class RI_LeadBankPipelineController {
                 whereClauses.add('Lead_Assigned_To__c = null');
             }
             when 'claimed' {
-                // For producers, "claimed" shows unassigned leads (available to claim)
-                whereClauses.add('Lead_Assigned_To__c = null');
+                if (hasLeadAdminAccess) {
+                    // Admins see all claimed leads (where OwnerId = Lead_Assigned_To__c)
+                    whereClauses.add('Lead_Assigned_To__c != null AND OwnerId = Lead_Assigned_To__c');
+                } else {
+                    // Regular users see only their claimed leads (assigned to them and OwnerId = userId)
+                    whereClauses.add('Lead_Assigned_To__c = :userId AND OwnerId = :userId');
+                }
             }
         }
     }
@@ -465,6 +474,60 @@ public without sharing class RI_LeadBankPipelineController {
             return true;
         } catch (Exception e) {
             throw new AuraHandledException('Error assigning lead: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description
+     *   Claims a lead (Policy) by updating both Lead_Assigned_To__c and OwnerId to the current user.
+     *   Similar to underwriting claimSubmission - changes ownership from original owner to claiming user.
+     * @param policyId The Policy ID to claim.
+     * @return Boolean indicating success.
+     */
+    @AuraEnabled
+    public static Boolean claimLead(Id policyId) {
+        // CRUD check
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible() || !Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            throw new AuraHandledException('You do not have permission to update Policy records.');
+        }
+
+        // Field level security check
+        if (!Schema.sObjectType.VRNA__Policy__c.fields.Lead_Assigned_To__c.isUpdateable()) {
+            throw new AuraHandledException('You do not have permission to update Lead Assigned To field.');
+        }
+
+        if (!Schema.sObjectType.VRNA__Policy__c.fields.OwnerId.isUpdateable()) {
+            throw new AuraHandledException('You do not have permission to update Owner field.');
+        }
+
+        try {
+            Id currentUserId = UserInfo.getUserId();
+
+            VRNA__Policy__c policy = [
+                SELECT Id, Lead_Assigned_To__c, OwnerId, Creation_Source__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policyId
+                LIMIT 1
+            ];
+
+            // Verify this is a Lead Bank policy
+            if (policy.Creation_Source__c != 'Lead Bank') {
+                throw new AuraHandledException('This policy is not a Lead Bank lead.');
+            }
+
+            // Verify the lead is assigned to the current user
+            if (policy.Lead_Assigned_To__c != currentUserId) {
+                throw new AuraHandledException('This lead is not assigned to you.');
+            }
+
+            // Claim the lead by updating both Lead_Assigned_To__c and OwnerId
+            policy.Lead_Assigned_To__c = currentUserId;
+            policy.OwnerId = currentUserId;
+            update policy;
+
+            return true;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error claiming lead: ' + e.getMessage());
         }
     }
 }
