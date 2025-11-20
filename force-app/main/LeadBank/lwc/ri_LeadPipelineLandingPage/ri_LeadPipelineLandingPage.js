@@ -53,10 +53,10 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 { label: 'Assigned', value: 'assigned'}
             ];
         } else {
-            // Producer: Assigned and Claimed
+            // Normal User: Assigned and Claimed
             return [
                 { label: 'Assigned', value: 'assigned'},
-                { label: 'Unclaimed', value: 'claimed'}
+                { label: 'Claimed', value: 'claimed'}
             ];
         }
     }
