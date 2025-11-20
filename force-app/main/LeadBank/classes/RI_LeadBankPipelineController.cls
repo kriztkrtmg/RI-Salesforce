@@ -459,6 +459,8 @@ public without sharing class RI_LeadBankPipelineController {
             // Update the assignment
             policy.Lead_Assigned_To__c = assignedToUserId;
             update policy;
+            // Send push notification to the assigned user
+            RI_LeadAssignmentNotificationService.sendNotificationToAssignedUser(policyId, assignedToUserId);
 
             return true;
         } catch (Exception e) {
