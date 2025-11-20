@@ -35,7 +35,11 @@ private class RI_CommAutomationRecordSpecific_TEST {
 
     @IsTest
     static void testCreateRecordSpecificAutomationImmediate() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -70,7 +74,11 @@ private class RI_CommAutomationRecordSpecific_TEST {
 
     @IsTest
     static void testCreateRecordSpecificAutomationScheduled() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         DateTime futureDateTime = DateTime.now().addDays(2);
         String executionDateTime = futureDateTime.format('yyyy-MM-dd HH:mm:ss');
@@ -136,7 +144,11 @@ private class RI_CommAutomationRecordSpecific_TEST {
 
     @IsTest
     static void testCreateRecordSpecificAutomationWithInvalidRecordId() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
 
         Test.startTest();
 
