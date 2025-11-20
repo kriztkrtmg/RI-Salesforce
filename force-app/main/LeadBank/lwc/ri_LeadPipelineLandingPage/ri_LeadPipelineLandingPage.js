@@ -1,63 +1,92 @@
+/**
+ * @description       : Landing page for Lead Bank pipeline with pill-based filters and data table
+ * @author            : Sumee
+ * @group             : Lead Bank
+ */
 import { LightningElement, track } from 'lwc';
+import getLeadBankPipelineData from '@salesforce/apex/RI_LeadBankPipelineController.getLeadBankPipelineData';
+import getLeadBankPipelineCounts from '@salesforce/apex/RI_LeadBankPipelineController.getLeadBankPipelineCounts';
+import checkLeadAdminAccess from '@salesforce/apex/RI_LeadBankPipelineController.checkLeadAdminAccess';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { NavigationMixin } from 'lightning/navigation';
+import USER_ID from '@salesforce/user/Id';
 
-const DEFAULT_PAGE_SIZE = 25;
-const DEFAULT_FILTERS = {
-    limitSize: null,
-    offsetSize: null,
-    searchTerm: '',
-    effectiveDateFromFilter: '',
-    effectiveDateToFilter: '',
-    addedDateFromFilter: '',
-    addedDateToFilter: '',
-    lobFilter: [],
-    riskStateFilter: [],
-    tagFilter: [],
-    statusFilter: []
-};
+export default class Ri_LeadPipelineLandingPage extends NavigationMixin(LightningElement) {
+    @track leads = [];
+    @track summary = {};
+    @track loading = false;
+    @track error = null;
+    @track filters = {
+        ownership: '', // Will be updated after permission check
+        statuses: [],
+        search: '',
+        effectiveDateFromFilter: '',
+        effectiveDateToFilter: '',
+        addedDateFromFilter: '',
+        addedDateToFilter: '',
+        lobFilter: [],
+        riskStateFilter: [],
+        tagFilter: [],
+        statusFilter: []
+    };
+    @track activeFilterSections = [];
 
-export default class Ri_LeadPipelineLandingPage extends LightningElement {
-    // Create cache utilities for lead pipeline
-    // cacheUtils = createCacheUtils({
-    //     saveUserFilters,
-    //     loadUserFilters,
-    //     clearUserFilters,
-    //     getCacheStats
-    // }, 'LeadPipeline');
-
-    // For admin, we need both unassigned and assigned leads
-    // For non-admin, we only need assigned leads
-    @track unassignedLead = [];
-    totalUnassignedLeadCount = 0;
-    @track selectedUnassignedLeadRows = [];
-    unassignedLeadPageNumber = 1;
-
-    @track assignedLead = [];
-    totalAssignedLeadCount = 0;
-    @track selectedAssignedLeadRows = [];
-    assignedLeadPageNumber = 1;
-
-    pageSize = DEFAULT_PAGE_SIZE;
-    @track loading = true;
-    error;
-    pageNumber = 1;
+    currentUserId = USER_ID;
+    searchDebounceTimeout = null;
+    sortBy;
+    sortDirection;
     @track modals = {
         filter: false,
         addNew: false
     };
-    @track filters = { ...DEFAULT_FILTERS };
-    timeoutId;
-    @track activeFilterSections = [];
-    @track isAdmin = false;
-    selectedTabId = 'unassignedLeads';
+    hasLeadAdminAccess = false;
 
-    get selectedUnassignedLeadLength() {
-        return this.selectedUnassignedLeadRows.length;
+    get ownershipOptions() {
+        if (this.hasLeadAdminAccess) {
+            // Lead Admin: Unassigned and Assigned
+            return [
+                { label: 'Unassigned', value: 'unassigned', bg: '#e1bee7', color: '#4a148c' },
+                { label: 'Assigned', value: 'assigned', bg: '#c8e6c9', color: '#1b5e20' }
+            ];
+        } else {
+            // Producer: Assigned and Unclaimed
+            return [
+                { label: 'Assigned', value: 'assigned', bg: '#c8e6c9', color: '#1b5e20' },
+                { label: 'Unclaimed', value: 'unclaimed', bg: '#e1bee7', color: '#4a148c' }
+            ];
+        }
     }
 
-    get selectedAssignedLeadLength() {
-        return this.selectedAssignedLeadRows.length;
+    get ownershipOptionsWithSelection() {
+        return this.ownershipOptions.map(opt => ({
+            ...opt,
+            isSelected: opt.value === this.filters.ownership,
+            dynamicClass: this.getOwnershipClass(opt.value, opt.value === this.filters.ownership),
+            count: this.getOwnershipCount(opt.value)
+        }));
     }
 
+    get tableHeightClass() {
+        return 'table-container filters-open';
+    }
+
+    get columns() {
+        return [
+            { label: 'Account', fieldName: 'accountName', type: 'text', sortable: false },
+            { label: 'Policy', fieldName: 'Name', type: 'text', sortable: false },
+            { label: 'Policy Type', fieldName: 'policyType', type: 'text', sortable: false },
+            { label: 'Risk State', fieldName: 'riskState', type: 'text', sortable: false },
+            { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date', sortable: true },
+            { label: 'Email', fieldName: 'email', type: 'email', sortable: false },
+            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' } },
+            { label: 'Phone', fieldName: 'phone', type: 'phone', sortable: false },
+            { label: 'Added Date', fieldName: 'createdDate', type: 'date', sortable: true },
+            { label: 'Source', fieldName: 'ReferralSource', type: 'text', sortable: false },
+            { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: false },
+            { label: 'Claimed By', fieldName: 'ownerName', type: 'text', sortable: false },
+            { label: 'Actions', type: 'customAction', fixedWidth: 100, sortable: false, typeAttributes: { rowId: { fieldName: 'Id' }, actionButtons: { fieldName: 'actionButtons' } } }
+        ];
+    }
     // Getter for filter summary chips to display on landing page
     get filterSummaryChips() {
         const chips = [];
@@ -127,12 +156,6 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
         return this.filterSummaryChips.length > 0;
     }
 
-    connectedCallback() {
-        this.fetchUserCategory().then(() => {
-            this.init();
-        });
-    }
-
     /**
      * @description Gets active filter sections based on current filters
      */
@@ -159,99 +182,176 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
         return sections;
     }
 
-    async fetchUserCategory() {
-        this.isAdmin = true;
-    }
-
-    async init() {
-        await this.executeWithLoading(async () => {
-            await Promise.all([this.fetchTotalCount(), this.loadData()]);
-        });
-    }
-
-    CATEGORIES = {
-        unassignedLeads : {
-            selectedRowsKey: 'selectedUnassignedLeads',
-            pageNumberKey: 'unassignedLeadsPageNumber',
-            dataKey: 'unassignedLeads'
-        },
-        assignedLeads : {
-            selectedRowsKey: 'selectedAssignedLeads',
-            pageNumberKey: 'assignedLeadsPageNumber',
-            dataKey: 'assignedLeads'
-        }
-    }
-
-    async fetchTotalCount() {
-        if (this.isAdmin) {
-            this.totalUnassignedLeads = 100;
-            this.totalAssignedLeads = 50;
-        } else {
-            this.totalAssignedLeads = 100;
+    async connectedCallback() {
+        try {
+            // Check Lead Admin Access permission
+            this.hasLeadAdminAccess = await checkLeadAdminAccess();
+            
+            // Set default ownership based on permission
+            if (this.hasLeadAdminAccess) {
+                this.filters.ownership = 'unassigned'; // Lead Admin defaults to "Unassigned"
+            } else {
+                this.filters.ownership = 'assigned'; // Producer defaults to "Assigned"
+            }
+            
+            this.loadData();
+            this.loadCounts();
+        } catch (error) {
+            console.error('Error checking Lead Admin Access:', error);
+            this.hasLeadAdminAccess = false;
+            this.loadData();
+            this.loadCounts();
         }
     }
 
     async loadData() {
-        try{
-            const params = this.buildQueryParams();
-            if (this.isAdmin) {
-                this.unassignedLeads = [];
-                this.assignedLeads = [];
-            } else {
-                this.assignedLeads = [];
-            }
-        } catch (err) {
-            console.error("Error loading data:", err);
-            throw err;
+        this.loading = true;
+        this.error = null;
+        try {
+            const params = {
+                searchTerm: this.filters.search,
+                ownership: this.filters.ownership,
+                statuses: this.filters.statuses,
+                pageSize: 50,
+                pageNumber: 1
+            };
+            const data = await getLeadBankPipelineData({ params: params });
+            this.leads = data || [];
+        } catch (e) {
+            this.error = e.body ? e.body.message : e.message;
+            this.showToast('Error', this.error, 'error');
+        } finally {
+            this.loading = false;
         }
     }
 
-    buildQueryParams() {
-		const offset = (this.pageNumber - 1) * this.pageSize;
-		const params = {
-			...this.filters,
-			limitSize: this.pageSize,
-			offsetSize: offset
-		};
-		return params;
-	}
-
-    async executeWithLoading(asyncFunction) {
-		this.loading = true;
-		this.error = null;
-
-		try {
-			await asyncFunction();
-		} catch (err) {
-			this.error = this.extractErrorMessage(err);
-			this.unassignedLeads = [];
-			this.assignedLeads = [];
-		} finally {
-			this.loading = false;
-		}
-	}
-
-    extractErrorMessage(err) {
-		return (err && err.body && err.body.message) ||
-			(err && err.message) ||
-			"An error occurred while loading data";
-	}
-
-    /**
-     * @description Handles search functionality
-     * @param {Event} event - The event object containing search term
-     */
-    async handleSearch(event) {
-        const searchTerm = event.detail?.searchTerm || event.target?.value || '';
-        this.filters.searchTerm = searchTerm;
-        
-        // Reload data with new search term
-        this.pageNumber = 1;
-        await this.init();
+    async loadCounts() {
+        try {
+            this.summary = await getLeadBankPipelineCounts();
+        } catch (e) {
+            this.summary = {};
+            this.showToast('Error', e.body ? e.body.message : e.message, 'error');
+        }
     }
 
-    get moreFiltersStyle() {
-        return "filter-button";
+    getOwnershipClass(ownership, isSelected) {
+        if (!isSelected) {
+            return 'pill-outline';
+        }
+        
+        switch (ownership) {
+            case 'assigned':
+                return 'pill-ownership-assigned';
+            case 'unassigned':
+                return 'pill-ownership-unassigned';
+            case 'unclaimed':
+                return 'pill-ownership-unclaimed';
+            default:
+                return 'pill';
+        }
+    }
+
+    handleOwnershipFilter(event) {
+        const value = event.target.dataset.value || event.target.closest('button')?.dataset.value;
+        if (value !== undefined) {
+            // Toggle the ownership filter
+            if (this.filters.ownership === value) {
+                this.filters.ownership = '';
+            } else {
+                this.filters.ownership = value;
+            }
+            // Clear status filters when ownership changes
+            this.filters.statuses = [];
+            this.loadData();
+            this.loadCounts();
+        }
+    }
+
+    handleSearch(event) {
+        const value = event.target.value;
+        this.filters.search = value;
+        if (this.searchDebounceTimeout) {
+            clearTimeout(this.searchDebounceTimeout);
+        }
+        this.searchDebounceTimeout = setTimeout(() => {
+            this.loadData();
+            this.loadCounts();
+            this.searchDebounceTimeout = null;
+        }, 300);
+    }
+
+    handleClearSearch() {
+        this.filters.search = '';
+        this.loadData();
+        this.loadCounts();
+    }
+
+    handleSort(event) {
+        const { fieldName, sortDirection } = event.detail;
+        // Only allow sorting if the column is sortable
+        const column = this.columns.find(col => col.fieldName === fieldName);
+        if (column && column.sortable) {
+            this.sortBy = fieldName;
+            this.sortDirection = sortDirection;
+            this.sortData(fieldName, sortDirection);
+        }
+    }
+
+    sortData(fieldName, direction) {
+        // Clone the data to avoid mutating the original
+        const data = [...this.leads];
+        
+        // Sort the data
+        data.sort((a, b) => {
+            let aValue = a[fieldName];
+            let bValue = b[fieldName];
+            
+            // Handle null/undefined values
+            if (aValue === null || aValue === undefined) aValue = '';
+            if (bValue === null || bValue === undefined) bValue = '';
+            
+            // Handle currency values (remove $ and commas)
+            if (typeof aValue === 'string' && aValue.includes('$')) {
+                aValue = parseFloat(aValue.replace(/[$,]/g, '')) || 0;
+                bValue = parseFloat(bValue.replace(/[$,]/g, '')) || 0;
+            }
+            
+            // Handle date values
+            if (aValue instanceof Date) {
+                aValue = aValue.getTime();
+                bValue = bValue instanceof Date ? bValue.getTime() : 0;
+            }
+            
+            // Handle string comparison
+            if (typeof aValue === 'string') {
+                aValue = aValue.toLowerCase();
+                bValue = bValue.toLowerCase();
+            }
+            
+            // Compare values
+            if (aValue < bValue) {
+                return direction === 'asc' ? -1 : 1;
+            } else if (aValue > bValue) {
+                return direction === 'asc' ? 1 : -1;
+            }
+            return 0;
+        });
+        
+        this.leads = data;
+    }
+
+    handleAddNew() {
+        this.modals.addNew = true;
+    }
+
+    handleCloseAddNewModal() {
+        this.modals.addNew = false;
+    }
+
+    handleLeadCreated(event) {
+        this.modals.addNew = false;
+        this.loadData();
+        this.loadCounts();
     }
 
     handleOpenFilterModal() {
@@ -262,35 +362,8 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
         this.modals.filter = false;
     }
 
-    /**
-     * @description Handle Add New button click
-     */
-    handleAddNew() {
-        this.modals.addNew = true;
-    }
-
-    /**
-     * @description Handle close Add New modal
-     */
-    handleCloseAddNewModal() {
-        this.modals.addNew = false;
-    }
-
-    /**
-     * @description Handle lead created successfully
-     */
-    handleLeadCreated(event) {
-        this.modals.addNew = false;
-        // Refresh the data to show the new lead
-        this.init();
-    }
-
-    /**
-     * @description Handles general filter changes
-     * @param {Event} event - The event object containing filter changes
-     */
-    async handleFilterChange(event) {
-        const filterChanges = event.detail.filters || event.detail;
+    handleFilterChange(event) {
+        const filterChanges = event.detail?.filters || event.detail;
 
         // Create a new filters object to trigger reactivity
         this.filters = {
@@ -301,64 +374,51 @@ export default class Ri_LeadPipelineLandingPage extends LightningElement {
         // Update active filter sections
         this.activeFilterSections = this.getActiveFilterSections();
         
-        // Reload data with new filters
-        this.pageNumber = 1;
-        await this.init();
+        this.loadData();
+        this.loadCounts();
     }
-
 
     handleActiveSectionsChange(event) {
         this.activeFilterSections = event.detail.activeSections;
     }
 
-    /**
-     * @description Resets all filters to their default values
-     */
-    async handleResetFilters() {
-        this.filters = { ...DEFAULT_FILTERS };
+    handleResetFilters() {
+        // Reset to default filters based on user role
+        this.filters = {
+            ownership: this.hasLeadAdminAccess ? 'unassigned' : 'assigned',
+            statuses: [],
+            search: '',
+            effectiveDateFromFilter: '',
+            effectiveDateToFilter: '',
+            addedDateFromFilter: '',
+            addedDateToFilter: '',
+            lobFilter: [],
+            riskStateFilter: [],
+            tagFilter: [],
+            statusFilter: []
+        };
         this.activeFilterSections = [];
-        
-        this.pageNumber = 1;
-        await this.init();
+        this.loadData();
+        this.loadCounts();
     }
 
-    handleTabSelect(event) {
-        const selectedTab = event.detail.tabId;
-        // Handle tab selection logic here
-        console.log('Tab selected:', selectedTab);
+    showToast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
     }
 
-    handleRowSelection(event) {
-        const category = event.detail.category;
-        const selectedRows = event.detail.selectedRows;
+    getOwnershipCount(ownership) {
+        if (!this.summary) return 0;
         
-        if (category === 'unassignedLead') {
-            this.selectedUnassignedLeadRows = selectedRows;
-        } else if (category === 'assignedLead') {
-            this.selectedAssignedLeadRows = selectedRows;
+        switch (ownership) {
+            case 'assigned':
+                return this.summary.assigned || 0;
+            case 'unassigned':
+                return this.summary.unassigned || 0;
+            case 'unclaimed':
+                // For producers, "unclaimed" is the same as "unassigned" (available to claim)
+                return this.summary.unassigned || 0;
+            default:
+                return 0;
         }
-    }
-
-    handleOpenBulkActionModal(event) {
-        // Handle bulk action modal opening
-        console.log('Open bulk action modal');
-    }
-
-    handleSectionPageNavigate(event) {
-        const category = event.detail.category;
-        const pageNumber = event.detail.pageNumber;
-        
-        if (category === 'unassignedLead') {
-            this.unassignedLeadPageNumber = pageNumber;
-        } else if (category === 'assignedLead') {
-            this.assignedLeadPageNumber = pageNumber;
-        }
-        
-        this.init();
-    }
-
-    handleRefreshData() {
-        this.init();
     }
 }
-
