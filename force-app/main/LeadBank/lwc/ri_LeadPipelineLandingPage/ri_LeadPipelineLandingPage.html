@@ -71,7 +71,7 @@
         </template>
         
         <div class={tableHeightClass}>
-            <lightning-datatable
+            <c-ri-_-lead-bank-datatable
                 key-field="Id"
                 data={leads}
                 columns={columns}
@@ -79,8 +79,9 @@
                 is-loading={loading}
                 sorted-by={sortBy}
                 sorted-direction={sortDirection}
-                onsort={handleSort}>
-            </lightning-datatable>
+                onsort={handleSort}
+                onactionevent={handleActionEvent}>
+            </c-ri-_-lead-bank-datatable>
         </div>
         <template if:true={error}>
             <div class="slds-text-color_error">{error}</div>
@@ -102,4 +103,14 @@
             </c-ri-_-lead-pipeline-filters>
         </c-sliding-modal>
     </div>
+
+    <!-- Assign Lead Modal -->
+    <c-sliding-modal is-open={modals.assign} onclosemodal={handleCloseAssignModal} size="medium">
+        <c-ri-_-lead-bank-assign-modal
+            record-id={rowId}
+            action-row={actionRow}
+            onclosemodal={handleCloseAssignModal}
+            onassignsuccess={handleAssignSuccess}>
+        </c-ri-_-lead-bank-assign-modal>
+    </c-sliding-modal>
 </template>

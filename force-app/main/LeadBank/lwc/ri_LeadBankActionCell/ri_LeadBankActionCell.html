@@ -1,0 +1,20 @@
+<!--
+  @description       : Action cell component for Lead Bank datatable
+  @author            : Sumee
+  @group             : Lead Bank
+-->
+<template>
+    <div class="action-container">
+        <button class="action-btn" onclick={handleMainButtonClick}>{ActionButtonLabel}</button>
+
+        <!-- Dropdown menu: This is for future use -->
+         <template if:true={hasDropDownActions}>
+            <lightning-button-menu alternative-text="Show menu" onselect={handleMenuSelect} menu-alignment="right" variant="bare">
+                <template for:each={dropDownActions} for:item="item">
+                    <lightning-menu-item key={item.label} value={item.label} label={item.label}></lightning-menu-item>
+                </template>
+            </lightning-button-menu>
+        </template>
+    </div>
+</template>
+

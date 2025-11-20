@@ -7,6 +7,7 @@ import { LightningElement, track } from 'lwc';
 import getLeadBankPipelineData from '@salesforce/apex/RI_LeadBankPipelineController.getLeadBankPipelineData';
 import getLeadBankPipelineCounts from '@salesforce/apex/RI_LeadBankPipelineController.getLeadBankPipelineCounts';
 import checkLeadAdminAccess from '@salesforce/apex/RI_LeadBankPipelineController.checkLeadAdminAccess';
+import assignLead from '@salesforce/apex/RI_LeadBankPipelineController.assignLead';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import USER_ID from '@salesforce/user/Id';
@@ -37,9 +38,12 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     sortDirection;
     @track modals = {
         filter: false,
-        addNew: false
+        addNew: false,
+        assign: false
     };
     hasLeadAdminAccess = false;
+    rowId = null;
+    actionRow = null;
 
     get ownershipOptions() {
         if (this.hasLeadAdminAccess) {
@@ -49,10 +53,10 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 { label: 'Assigned', value: 'assigned'}
             ];
         } else {
-            // Producer: Assigned and Unclaimed
+            // Producer: Assigned and Claimed
             return [
                 { label: 'Assigned', value: 'assigned'},
-                { label: 'Unclaimed', value: 'unclaimed'}
+                { label: 'Unclaimed', value: 'claimed'}
             ];
         }
     }
@@ -205,8 +209,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     }
 
     async loadData() {
-        this.loading = true;
-        this.error = null;
+		this.loading = true;
+		this.error = null;
         try {
             const params = {
                 searchTerm: this.filters.search,
@@ -224,13 +228,48 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 pageNumber: 1
             };
             const data = await getLeadBankPipelineData({ params: params });
-            this.leads = data || [];
+            // Add action buttons to each lead based on assignment status
+            this.leads = (data || []).map(lead => ({
+                ...lead,
+                actionButtons: this.getActionButtons(lead)
+            }));
         } catch (e) {
             this.error = e.body ? e.body.message : e.message;
             this.showToast('Error', this.error, 'error');
-        } finally {
-            this.loading = false;
+		} finally {
+			this.loading = false;
+		}
+	}
+
+    getActionButtons(lead) {
+        const buttons = [];
+        
+        if (this.hasLeadAdminAccess) {
+            // Lead Admin: Show "Assign" button for unassigned leads
+            if (!lead.assignedTo) {
+                buttons.push({
+                    label: 'Assign',
+                    eventName: 'assign'
+                });
+            }
+        } else {
+            // Producer view
+            if (this.filters.ownership === 'assigned') {
+                // In "Assigned" view: Show "Claim" button for all leads
+                buttons.push({
+                    label: 'Claim',
+                    eventName: 'claim'
+                });
+            } else if (this.filters.ownership === 'claimed') {
+                // In "Claimed" view: Show "View" button for all leads
+                buttons.push({
+                    label: 'View',
+                    eventName: 'view'
+                });
+            }
         }
+        
+        return buttons;
     }
 
     async loadCounts() {
@@ -260,7 +299,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             this.loadData();
             this.loadCounts();
         }
-    }
+	}
 
     handleSearch(event) {
         const { searchTerm } = event.detail;
@@ -397,11 +436,88 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 return this.summary.assigned || 0;
             case 'unassigned':
                 return this.summary.unassigned || 0;
-            case 'unclaimed':
-                // For producers, "unclaimed" is the same as "unassigned" (available to claim)
-                return this.summary.unassigned || 0;
+            case 'claimed':
+                // For producers, "claimed" shows leads that have been claimed
+                return this.summary.claimed || 0;
             default:
                 return 0;
         }
+    }
+
+    handleActionEvent(event) {
+        event.stopPropagation();
+        this.rowId = event.detail.rowId;
+        this.actionRow = this.leads.find(lead => lead.Id === event.detail.rowId);
+
+        switch (event.detail.eventName) {
+            case 'assign':
+                this.handleOpenAssignModal();
+                break;
+            case 'claim':
+                this.handleClaimLead();
+                break;
+            case 'view':
+                this.handleViewLead();
+                break;
+            default:
+                break;
+        }
+    }
+
+    handleOpenAssignModal() {
+        this.modals.assign = true;
+    }
+
+    handleCloseAssignModal() {
+        this.modals.assign = false;
+        this.rowId = null;
+        this.actionRow = null;
+    }
+
+    handleAssignSuccess(event) {
+        this.modals.assign = false;
+        this.rowId = null;
+        this.actionRow = null;
+        // Reload data to reflect the assignment
+        this.loadData();
+        this.loadCounts();
+    }
+
+    async handleClaimLead() {
+        if (!this.rowId) return;
+        
+        this.loading = true;
+        try {
+            // Claim the lead by assigning it to the current user
+            await assignLead({
+                policyId: this.rowId,
+                assignedToUserId: USER_ID,
+                assignWindowDays: 7 // Default 7 days
+            });
+            
+            this.showToast('Success', 'Lead claimed successfully!', 'success');
+            // Reload data to reflect the claim
+            this.loadData();
+            this.loadCounts();
+        } catch (error) {
+            this.showToast('Error', 'Failed to claim lead: ' + (error.body?.message || error.message), 'error');
+        } finally {
+            this.loading = false;
+            this.rowId = null;
+            this.actionRow = null;
+        }
+    }
+
+    handleViewLead() {
+        if (!this.rowId) return;
+        
+        // Navigate to the policy record
+        this[NavigationMixin.Navigate]({
+            type: 'standard__recordPage',
+            attributes: {
+                recordId: this.rowId,
+                actionName: 'view'
+            }
+        });
     }
 }

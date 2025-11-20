@@ -136,13 +136,19 @@ public with sharing class RI_LeadBankPipelineController {
         }
 
         Id userId = UserInfo.getUserId();
-        Map<String, Integer> counts = new Map<String, Integer>{ 'total' => 0, 'assigned' => 0, 'unassigned' => 0 };
+        Map<String, Integer> counts = new Map<String, Integer>{
+            'total' => 0,
+            'assigned' => 0,
+            'unassigned' => 0,
+            'claimed' => 0
+        };
 
         // Check if user has Lead Admin Access
         Boolean hasLeadAdminAccess = checkLeadAdminAccess();
 
         // Base WHERE clause: Renegade Website referral source with specific statuses OR Lead Bank creation source
-        String baseWhere = '((VRNA__Account__r.VRNA__Referral_Source__c = \'Renegade Website\' ' +
+        String baseWhere =
+            '((VRNA__Account__r.VRNA__Referral_Source__c = \'Renegade Website\' ' +
             'AND VRNA__Status__c IN (\'Pre-Qualification\', \'Quoting\')) ' +
             'OR Creation_Source__c = \'Lead Bank\')';
 
@@ -164,17 +170,23 @@ public with sharing class RI_LeadBankPipelineController {
         } else {
             // Regular users see only their assigned leads + unassigned (with user ownership filter)
             String userOwnershipFilter = ' AND (OwnerId = :userId OR Lead_Assigned_To__c = :userId)';
-            
+
             counts.put(
                 'assigned',
                 Database.countQuery(
-                    'SELECT COUNT() FROM VRNA__Policy__c WHERE ' + baseWhere + userOwnershipFilter + ' AND Lead_Assigned_To__c = :userId'
+                    'SELECT COUNT() FROM VRNA__Policy__c WHERE ' +
+                        baseWhere +
+                        userOwnershipFilter +
+                        ' AND Lead_Assigned_To__c = :userId'
                 )
             );
             counts.put(
                 'unassigned',
                 Database.countQuery(
-                    'SELECT COUNT() FROM VRNA__Policy__c WHERE ' + baseWhere + userOwnershipFilter + ' AND Lead_Assigned_To__c = null'
+                    'SELECT COUNT() FROM VRNA__Policy__c WHERE ' +
+                        baseWhere +
+                        userOwnershipFilter +
+                        ' AND Lead_Assigned_To__c = null'
                 )
             );
             counts.put('total', counts.get('assigned') + counts.get('unassigned'));
@@ -208,7 +220,8 @@ public with sharing class RI_LeadBankPipelineController {
         Boolean hasLeadAdminAccess = checkLeadAdminAccess();
 
         // Base filter: Renegade Website referral source with specific statuses OR Lead Bank creation source
-        String baseWhere = '((VRNA__Account__r.VRNA__Referral_Source__c = \'Renegade Website\' ' +
+        String baseWhere =
+            '((VRNA__Account__r.VRNA__Referral_Source__c = \'Renegade Website\' ' +
             'AND VRNA__Status__c IN (\'Pre-Qualification\', \'Quoting\')) ' +
             'OR Creation_Source__c = \'Lead Bank\')';
         whereClauses.add(baseWhere);
@@ -283,8 +296,13 @@ public with sharing class RI_LeadBankPipelineController {
             for (String riskState : riskStateFilter) {
                 quotedRiskStateFilters.add('\'' + String.escapeSingleQuotes(riskState) + '\'');
             }
-            whereClauses.add('(VRNA__Policy_Issuing_State_picklist__c IN (' + String.join(quotedRiskStateFilters, ',') + 
-                ') OR VRNA__Account__r.ShippingStateCode IN (' + String.join(quotedRiskStateFilters, ',') + '))');
+            whereClauses.add(
+                '(VRNA__Policy_Issuing_State_picklist__c IN (' +
+                    String.join(quotedRiskStateFilters, ',') +
+                    ') OR VRNA__Account__r.ShippingStateCode IN (' +
+                    String.join(quotedRiskStateFilters, ',') +
+                    '))'
+            );
         }
 
         // Handle Tag filtering
@@ -357,8 +375,8 @@ public with sharing class RI_LeadBankPipelineController {
                 // Both admins and regular users see unassigned leads
                 whereClauses.add('Lead_Assigned_To__c = null');
             }
-            when 'unclaimed' {
-                // For producers, "unclaimed" is the same as "unassigned" (available to claim)
+            when 'claimed' {
+                // For producers, "claimed" shows unassigned leads (available to claim)
                 whereClauses.add('Lead_Assigned_To__c = null');
             }
         }
@@ -383,7 +401,8 @@ public with sharing class RI_LeadBankPipelineController {
                 'Status__c' => policy.VRNA__Status__c,
                 'Effective_Date__c' => policy.VRNA__Effective_Date__c,
                 'targetPremium' => policy.VRNA__Target_Premium__c,
-                'riskState' => policy.VRNA__Policy_Issuing_State_picklist__c ,
+                'riskState' => policy.VRNA__Policy_Issuing_State_picklist__c ??
+                    policy.VRNA__Account__r?.ShippingStateCode,
                 'assignedTo' => policy.Lead_Assigned_To__c,
                 'assignedToName' => policy.Lead_Assigned_To__r?.Name,
                 'ReferralSource' => policy.VRNA__Account__r?.VRNA__Referral_Source__c,
@@ -394,5 +413,48 @@ public with sharing class RI_LeadBankPipelineController {
         }
 
         return results;
+    }
+
+    /**
+     * @description
+     *   Assigns a lead (Policy) to a user by setting Lead_Assigned_To__c field.
+     * @param policyId The Policy ID to assign.
+     * @param assignedToUserId The User ID to assign the lead to.
+     * @param assignWindowDays Number of days for the assignment window (for future use).
+     * @return Boolean indicating success.
+     */
+    @AuraEnabled
+    public static Boolean assignLead(Id policyId, Id assignedToUserId, Integer assignWindowDays) {
+        // CRUD check
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible() || !Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            throw new AuraHandledException('You do not have permission to update Policy records.');
+        }
+
+        // Field level security check
+        if (!Schema.sObjectType.VRNA__Policy__c.fields.Lead_Assigned_To__c.isUpdateable()) {
+            throw new AuraHandledException('You do not have permission to update Lead Assigned To field.');
+        }
+
+        try {
+            VRNA__Policy__c policy = [
+                SELECT Id, Lead_Assigned_To__c, Creation_Source__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policyId
+                LIMIT 1
+            ];
+
+            // Verify this is a Lead Bank policy
+            if (policy.Creation_Source__c != 'Lead Bank') {
+                throw new AuraHandledException('This policy is not a Lead Bank lead.');
+            }
+
+            // Update the assignment
+            policy.Lead_Assigned_To__c = assignedToUserId;
+            update policy;
+
+            return true;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error assigning lead: ' + e.getMessage());
+        }
     }
 }

@@ -1,0 +1,118 @@
+<!--
+  @description       : Modal component for assigning leads to users
+  @author            : Sumee
+  @group             : Lead Bank
+-->
+<template>
+    <div class="slds-modal__content slds-p-around_large" style="padding: 25px; max-height: 80vh; overflow-y: auto">
+        <!-- Header Section -->
+        <div class="slds-text-align_center slds-m-bottom_medium">
+            <h2 class="slds-text-heading_large slds-text-color_default">
+                Assign Lead
+            </h2>
+            <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                Assign the agent you feel like would be the best fit for this lead!
+            </p>
+        </div>
+
+        <!-- Lead Details Section -->
+        <div class="slds-box slds-theme_shade slds-m-bottom_medium">
+            <h3 class="slds-text-heading_small slds-m-bottom_small">Lead Details</h3>
+            <div class="slds-grid slds-grid_vertical slds-gutters_small">
+                <template if:true={leadDetails.accountName}>
+                    <div class="slds-col">
+                        <div class="slds-text-body_small slds-text-color_weak">Account:</div>
+                        <div class="slds-text-body_regular">{leadDetails.accountName}</div>
+                    </div>
+                </template>
+                <template if:true={leadDetails.policyName}>
+                    <div class="slds-col">
+                        <div class="slds-text-body_small slds-text-color_weak">Policy:</div>
+                        <div class="slds-text-body_regular">{leadDetails.policyName}</div>
+                    </div>
+                </template>
+                <template if:true={leadDetails.policyType}>
+                    <div class="slds-col">
+                        <div class="slds-text-body_small slds-text-color_weak">Product (LOB):</div>
+                        <div class="slds-text-body_regular">{leadDetails.policyType}</div>
+                    </div>
+                </template>
+                <template if:true={leadDetails.riskState}>
+                    <div class="slds-col">
+                        <div class="slds-text-body_small slds-text-color_weak">Risk State:</div>
+                        <div class="slds-text-body_regular">{leadDetails.riskState}</div>
+                    </div>
+                </template>
+                <template if:true={leadDetails.referralSource}>
+                    <div class="slds-col">
+                        <div class="slds-text-body_small slds-text-color_weak">Source:</div>
+                        <div class="slds-text-body_regular">{leadDetails.referralSource}</div>
+                    </div>
+                </template>
+                <template if:true={leadDetails.effectiveDate}>
+                    <div class="slds-col">
+                        <div class="slds-text-body_small slds-text-color_weak">Effective Date:</div>
+                        <div class="slds-text-body_regular">{formattedEffectiveDate}</div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Assignment Section -->
+        <div class="slds-m-bottom_medium">
+            <h3 class="slds-text-heading_small slds-m-bottom_small">Assignment Details</h3>
+            
+            <div class="slds-form-element slds-m-bottom_medium">
+                <div class="slds-form-element__control">
+                    <lightning-record-picker
+                        label="Assign To"
+                        placeholder="Search People..."
+                        object-api-name="User"
+                        onchange={handleUserSelect}
+                        value={selectedUserId}
+                        filter={accountManagerFilterCriteria}
+                        required>
+                    </lightning-record-picker>
+                </div>
+            </div>
+
+            <div class="slds-form-element">
+                <div class="slds-form-element__control">
+                    <lightning-input
+                        type="date"
+                        label="Assign Window"
+                        value={assignWindowDate}
+                        min={today}
+                        required
+                        onchange={handleAssignWindowDateChange}
+                        name="assignWindowDate">
+                    </lightning-input>
+                    <div class="slds-form-element__help">
+                        Select the date by which this lead should be assigned
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="slds-modal__footer slds-text-align_right">
+            <lightning-button
+                label="Cancel"
+                onclick={handleCancel}
+                variant="neutral">
+            </lightning-button>
+            <lightning-button
+                label="Assign"
+                onclick={handleAssign}
+                variant="brand"
+                disabled={isAssignDisabled}
+                class="slds-m-left_x-small">
+            </lightning-button>
+        </div>
+
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Assigning lead..." size="small"></lightning-spinner>
+        </template>
+    </div>
+</template>
+
