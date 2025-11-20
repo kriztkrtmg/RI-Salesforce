@@ -6,6 +6,47 @@
  */
 public with sharing class RI_CommAutomationEligibilityHelper {
     /**
+     * @description Applies agency and producer filters using the automation metadata.
+     * @param baseWhereClause The original WHERE clause (without the WHERE keyword).
+     * @param automation The automation whose targeting settings should be applied.
+     * @return Updated WHERE clause reflecting agency and producer filters.
+     */
+    public static String applyAgencyProducerFilters(String baseWhereClause, Communication_Automation__c automation) {
+        if (automation == null) {
+            return baseWhereClause;
+        }
+
+        return RI_CommAutomationTargetFilter.applyTargetFilters(baseWhereClause, automation);
+    }
+
+    /**
+     * @description Applies agency and producer filters by constructing a mock automation context.
+     * @param targetObject The target object API name driving eligibility.
+     * @param baseWhereClause The base WHERE clause (without the WHERE keyword).
+     * @param targetAgencies Comma-separated agency names supplied by the user.
+     * @param targetProducers Comma-separated producer Ids supplied by the user.
+     * @param ownerId Owner Id used when defaulting producer scope.
+     * @return Updated WHERE clause reflecting the provided targeting options.
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static String applyAgencyProducerFilters(
+        String targetObject,
+        String baseWhereClause,
+        String targetAgencies,
+        String targetProducers,
+        Id ownerId
+    ) {
+        Communication_Automation__c tempAutomation = new Communication_Automation__c(
+            Target_Object__c = targetObject,
+            Target_Agencies__c = targetAgencies,
+            Target_Producers__c = targetProducers,
+            OwnerId = ownerId
+        );
+
+        return applyAgencyProducerFilters(baseWhereClause, tempAutomation);
+    }
+
+    /**
      * @description Filters account records based on Producer Employee Account communication eligibility
      * Checks Primary Producer's Employee Account Automated_Insured_Communication__c flag
      * This check cannot be done in WHERE clause due to SOQL limitations
@@ -126,14 +167,13 @@ public with sharing class RI_CommAutomationEligibilityHelper {
         }
 
         try {
-            // Query Employee Accounts for the producers
+            // Query Employee Accounts for the producers.
+            // We intentionally DO NOT filter on Is_Self_Service_Producer__c anymore;
+            // self‑service producers should be eligible for communication automations.
             List<Account> employeeAccounts = [
                 SELECT Id, VRNA__Producers_User_Record__c, Automated_Insured_Communication__c
                 FROM Account
-                WHERE
-                    VRNA__Producers_User_Record__c IN :producerIds
-                    AND Type = 'Employee'
-                    AND Is_Self_Service_Producer__c = FALSE
+                WHERE VRNA__Producers_User_Record__c IN :producerIds AND Type = 'Employee'
                 LIMIT 10000
             ];
 

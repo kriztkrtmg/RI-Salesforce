@@ -18,7 +18,17 @@ public with sharing class RI_CommAutomationLifecycleHelper {
                 return 'Automation is not accessible.';
             }
             Communication_Automation__c automation = [
-                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, Next_Execution_Time__c
+                SELECT
+                    Id,
+                    Name,
+                    Is_Active__c,
+                    Schedule_Frequency__c,
+                    Execution_Time__c,
+                    Next_Execution_Time__c,
+                    Target_Agencies__c,
+                    Target_Producers__c,
+                    OwnerId,
+                    Type__c
                 FROM Communication_Automation__c
                 WHERE Id = :automationId
                 LIMIT 1
@@ -75,7 +85,7 @@ public with sharing class RI_CommAutomationLifecycleHelper {
     public static String stopAutomation(String automationId) {
         try {
             Communication_Automation__c automation = [
-                SELECT Id, Name, Is_Active__c
+                SELECT Id, Name, Is_Active__c, Target_Agencies__c, Target_Producers__c, OwnerId, Type__c
                 FROM Communication_Automation__c
                 WHERE Id = :automationId
                 LIMIT 1
@@ -91,13 +101,15 @@ public with sharing class RI_CommAutomationLifecycleHelper {
                 Logger.info('Successfully removed schedule for automation: ' + automation.Name);
             } catch (Exception e) {
                 Logger.error('Error removing automation schedule: ' + e.getMessage(), e);
-                // Continue with stopping the automation even if schedule removal fails
+                Logger.saveLog();
+                throw new AuraHandledException('Error stopping automation: ' + e.getMessage());
             }
 
             // Set automation to inactive
             automation.Is_Active__c = false;
             update automation;
 
+            Logger.saveLog();
             return 'Automation stopped and removed from scheduler successfully';
         } catch (Exception e) {
             Logger.error('Error stopping automation: ' + e.getMessage(), e);

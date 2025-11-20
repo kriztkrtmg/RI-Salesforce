@@ -60,7 +60,7 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
     }
 
     /**
-     * @description Filters records for processing based on onboarding check and producer eligibility
+     * @description Filters records for processing based on onboarding check, producer eligibility, and user activations
      * @param scope List of records to filter
      * @param automation The automation configuration
      * @param executionDate The execution date
@@ -89,6 +89,18 @@ public with sharing class RI_CommAutomationSchedulerProcessor {
         // Reuse the public filterRecordsByProducerEligibility method
         recordsToProcess = filterRecordsByProducerEligibility(recordsToProcess, automation.Target_Object__c);
         Logger.info('After producer eligibility check: ' + recordsToProcess.size() + ' records remain');
+
+        // Apply user activation filtering
+        if (recordsToProcess.isEmpty()) {
+            Logger.info('No records to process after producer eligibility check');
+            return recordsToProcess;
+        }
+
+        recordsToProcess = RI_CommAutomationUserFilterHelper.filterRecordsByUserActivations(
+            recordsToProcess,
+            automation
+        );
+        Logger.info('After user activation filtering: ' + recordsToProcess.size() + ' records remain');
 
         return recordsToProcess;
     }

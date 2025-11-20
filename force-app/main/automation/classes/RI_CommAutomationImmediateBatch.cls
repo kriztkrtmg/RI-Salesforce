@@ -67,10 +67,11 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
             }
 
             Logger.info('Built immediate query: ' + targetQuery);
-
+            Logger.saveLog();
             return Database.getQueryLocator(targetQuery);
         } catch (Exception e) {
             Logger.error('Error in immediate batch start method: ' + e.getMessage(), e);
+            Logger.saveLog();
             return Database.getQueryLocator('SELECT Id FROM Account WHERE Id = null');
         }
     }
@@ -90,11 +91,15 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
             );
 
             if (!validateScope(scope)) {
+                Logger.info('No records in scope to process');
+                Logger.saveLog();
                 return;
             }
 
             // Check if automation is active before processing
             if (!isAutomationActive()) {
+                Logger.info('Automation is inactive, skipping processing');
+                Logger.saveLog();
                 return;
             }
 
@@ -114,8 +119,14 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
 
             if (filteredScope.isEmpty()) {
                 Logger.info('No eligible records to process after producer filtering');
+                Logger.saveLog();
                 return;
             }
+
+            // For immediate automations, bypass user activation filtering so that a user
+            // who explicitly triggers "Run Now" does not depend on subscriber records.
+            // The user-activation filter remains enforced for scheduled runs.
+            Logger.info('Skipping user activation filtering for immediate automation: ' + this.automation.Id);
 
             // Process the records
             Set<String> successfullyProcessedRecordIds = processRecords(filteredScope);
@@ -126,8 +137,10 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
             Logger.info(
                 'Execute method completed - Processed: ' + this.recordsProcessed + ', Failed: ' + this.recordsFailed
             );
+            Logger.saveLog();
         } catch (Exception e) {
             Logger.error('Error in execute method: ' + e.getMessage(), e);
+            Logger.saveLog();
             return;
         }
     }
@@ -162,10 +175,18 @@ public with sharing class RI_CommAutomationImmediateBatch implements Database.Ba
                 this.automation.Last_Execution_Time__c = DateTime.now();
 
                 // For "Once" frequency, deactivate the automation after execution
-                if (this.automation.Schedule_Frequency__c == 'Once') {
+                if (
+                    this.automation.Schedule_Frequency__c == 'Once' ||
+                    this.automation.Schedule_Frequency__c == 'Immediate'
+                ) {
                     this.automation.Is_Active__c = false;
                     this.automation.Next_Execution_Time__c = null; // No next execution for "Once" automations
-                    Logger.info('Deactivated "Once" frequency automation: ' + this.automation.Name);
+                    Logger.info(
+                        'Deactivated ' +
+                            this.automation.Schedule_Frequency__c +
+                            ' automation after immediate execution: ' +
+                            this.automation.Name
+                    );
                 }
 
                 update this.automation;

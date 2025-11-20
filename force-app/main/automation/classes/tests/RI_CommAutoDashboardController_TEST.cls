@@ -195,7 +195,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
             'VRNA__Status__c = \'Active\'',
-            100
+            100,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -210,6 +213,9 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
             'VRNA__Status__c = \'Active\'',
+            null,
+            null,
+            null,
             null
         );
 
@@ -225,7 +231,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'InvalidObject__c',
             'VRNA__Status__c = \'Active\'',
-            100
+            100,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -240,7 +249,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
             'InvalidField__c = \'InvalidValue\'',
-            100
+            100,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -253,6 +265,9 @@ private class RI_CommAutoDashboardController_TEST {
         Test.startTest();
 
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
+            null,
+            null,
+            null,
             null,
             null,
             null
@@ -363,7 +378,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
             'VRNA__Status__c = \'Active\'',
-            0
+            0,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -378,7 +396,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
             'VRNA__Status__c = \'Active\'',
-            100
+            100,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -397,7 +418,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'Account',
             'Name LIKE \'%Test%\'',
-            100
+            100,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -412,7 +436,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'Contact',
             'FirstName = \'Test\'',
-            100
+            100,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();

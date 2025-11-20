@@ -127,9 +127,7 @@ public with sharing class RI_CommAutomationRecipientBuilder {
      * @return String The SOQL query string
      */
     private static String buildContactQuery(String fieldList, Set<Id> contactIds) {
-        return 'SELECT ' +
-            String.escapeSingleQuotes(fieldList) +
-            ' FROM Contact WHERE Id IN :contactIds WITH SECURITY_ENFORCED';
+        return 'SELECT ' + fieldList + ' FROM Contact WHERE Id IN :contactIds WITH SECURITY_ENFORCED';
     }
 
     /**
@@ -139,8 +137,6 @@ public with sharing class RI_CommAutomationRecipientBuilder {
      * @return String The SOQL query string
      */
     private static String buildUserQuery(String fieldList, Set<Id> userIds) {
-        return 'SELECT ' +
-            String.escapeSingleQuotes(fieldList) +
-            ' FROM User WHERE Id IN :userIds WITH SECURITY_ENFORCED';
+        return 'SELECT ' + fieldList + ' FROM User WHERE Id IN :userIds WITH SECURITY_ENFORCED';
     }
 }

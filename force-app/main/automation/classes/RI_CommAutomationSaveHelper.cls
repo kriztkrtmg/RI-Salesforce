@@ -21,6 +21,9 @@ public with sharing class RI_CommAutomationSaveHelper {
             // Insert the automation
             insert automation;
 
+            // Create self activation when owner matches current user
+            RI_CommAutomationSaveUtil.createSelfActivationRecord(automation.Id, automation.OwnerId);
+
             // Schedule the automation if it's active and not on-demand
             RI_CommAutomationSaveUtil.scheduleAutomationIfActive(automation, automationData);
 
@@ -72,6 +75,12 @@ public with sharing class RI_CommAutomationSaveHelper {
 
             // Update the automation record
             update existingAutomation;
+
+            // Ensure owner has an active user-activation when the automation itself is active.
+            // This keeps scheduler/user filters in sync when the owner turns automation back on via edit.
+            if (existingAutomation.Is_Active__c) {
+                RI_CommAutomationSaveUtil.createSelfActivationRecord(existingAutomation.Id, existingAutomation.OwnerId);
+            }
 
             // Handle scheduling changes
             RI_CommAutomationSchedulingHelper.handleSchedulingUpdate(existingAutomation, automationData);

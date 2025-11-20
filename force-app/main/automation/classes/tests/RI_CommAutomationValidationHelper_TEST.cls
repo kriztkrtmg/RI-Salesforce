@@ -32,8 +32,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             validWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -48,8 +51,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             emptyWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -64,8 +70,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            invalidObject,
             whereClause,
-            invalidObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -80,8 +89,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             invalidWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -96,8 +108,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             complexWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -109,6 +124,9 @@ private class RI_CommAutomationValidationHelper_TEST {
     static void testValidateConditionWithNullValues() {
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            null,
+            null,
+            null,
             null,
             null
         );
@@ -125,8 +143,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             specialWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -141,8 +162,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             dateWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -157,8 +181,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             booleanWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -173,8 +200,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             multipleWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -189,8 +219,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             nestedWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -205,8 +238,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             invalidSyntax,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -221,8 +257,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             invalidOperator,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -237,8 +276,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            emptyObject,
             whereClause,
-            emptyObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -253,8 +295,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             whitespaceWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -280,7 +325,10 @@ private class RI_CommAutomationValidationHelper_TEST {
             enableEmail,
             enableSMS,
             enableTask,
-            excludeAutomationId
+            excludeAutomationId,
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -292,6 +340,9 @@ private class RI_CommAutomationValidationHelper_TEST {
         Test.startTest();
         try {
             Map<String, Object> result = RI_CommAutomationValidationHelper.checkDuplicateAutomation(
+                null,
+                null,
+                null,
                 null,
                 null,
                 null,
@@ -320,7 +371,10 @@ private class RI_CommAutomationValidationHelper_TEST {
                 false,
                 false,
                 false,
-                ''
+                '',
+                null,
+                null,
+                null
             );
             // If we get here, the method handled empty values gracefully
             System.assertNotEquals(null, result, 'Method should handle empty values');

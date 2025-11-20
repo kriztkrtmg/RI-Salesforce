@@ -2,13 +2,18 @@
     <div class="modal-section-box">
         <div class="section-header accordion-header" onclick={handleToggle}>
             <h3 class="slds-text-heading_small">Trigger</h3>
-            <lightning-icon icon-name={accordionIcon} size="small" class="accordion-icon"></lightning-icon>
+            <lightning-icon
+                icon-name={accordionIcon}
+                size="small"
+                class="accordion-icon"
+            ></lightning-icon>
         </div>
         <div class={contentClass} data-section="conditionBuilder">
             <!-- Target Object Field -->
             <div class="target-object-field slds-m-bottom_medium">
                 <lightning-combobox
                     label="Target Object"
+                    field-level-help="The type of record this automation should evaluate (Policy or Account)."
                     value={targetObject}
                     options={targetObjectOptions}
                     placeholder="Select target object"
@@ -16,12 +21,13 @@
                     required
                 ></lightning-combobox>
             </div>
-            
+
             <template for:each={conditionRows} for:item="row" for:index="index">
                 <div key={row.id} class="condition-row">
                     <div class="field-selector">
                         <lightning-combobox
                             label="Field"
+                            field-level-help="Choose the field on the target object that will be evaluated in this condition."
                             data-id={row.id}
                             value={row.field}
                             options={policyFieldOptions}
@@ -32,6 +38,7 @@
                     <div class="operator-selector">
                         <lightning-combobox
                             label="Operator"
+                            field-level-help="Defines how the field is compared to the value (e.g., equals, greater than, contains)."
                             data-id={row.id}
                             value={row.operator}
                             options={row.operatorOptions}
@@ -50,15 +57,22 @@
                                 label="Value"
                             ></lightning-input>
                         </template>
-                        
+
                         <!-- Picklist field - show combobox or multi-select -->
                         <template if:true={row.isPicklist}>
                             <template if:true={row.isMultiSelect}>
                                 <div class="multiselect-container">
                                     <label class="slds-form-element__label">Value</label>
                                     <div class="user-pills-container">
-                                        <template for:each={row.selectedPicklistValues} for:item="pill" for:index="index">
-                                            <span key={pill.value} class="slds-pill slds-m-around_xx-small">
+                                        <template
+                                            for:each={row.selectedPicklistValues}
+                                            for:item="pill"
+                                            for:index="index"
+                                        >
+                                            <span
+                                                key={pill.value}
+                                                class="slds-pill slds-m-around_xx-small"
+                                            >
                                                 <span class="slds-pill__label">{pill.label}</span>
                                                 <lightning-button-icon
                                                     icon-name="utility:close"
@@ -85,6 +99,7 @@
                             <template if:false={row.isMultiSelect}>
                                 <lightning-combobox
                                     label="Value"
+                                    field-level-help="Pick the value(s) that must match for this condition to be true."
                                     data-id={row.id}
                                     value={row.value}
                                     options={row.picklistValues}
@@ -93,12 +108,14 @@
                                 ></lightning-combobox>
                             </template>
                         </template>
-                        
+
                         <!-- Date field - show date input with dynamic options -->
                         <template if:true={row.isDate}>
                             <div class="date-input-container">
                                 <lightning-input
                                     type="date"
+                                    label="Date"
+                                    field-level-help="Set a specific date to compare against, or use a date literal like Today or Next 30 Days."
                                     data-id={row.id}
                                     value={row.value}
                                     onchange={handleConditionValueChange}
@@ -128,13 +145,20 @@
                                 </template>
                             </div>
                         </template>
-                        
+
                         <!-- User fields (both single and multi-select) -->
                         <template if:true={row.isUserField}>
                             <div class="multiselect-container">
                                 <div class="user-pills-container">
-                                    <template for:each={row.selectedUsers} for:item="user" for:index="userIndex">
-                                        <span key={user.id} class="slds-pill slds-m-around_xx-small">
+                                    <template
+                                        for:each={row.selectedUsers}
+                                        for:item="user"
+                                        for:index="userIndex"
+                                    >
+                                        <span
+                                            key={user.id}
+                                            class="slds-pill slds-m-around_xx-small"
+                                        >
                                             <span class="slds-pill__label">{user.name}</span>
                                             <lightning-button-icon
                                                 icon-name="utility:close"
@@ -158,14 +182,21 @@
                                 ></lightning-record-picker>
                             </div>
                         </template>
-                        
+
                         <!-- Lookup fields (for non-User objects) -->
                         <template if:true={row.isLookup}>
                             <template if:false={row.isUserField}>
                                 <div class="multiselect-container">
                                     <div class="lookup-pills-container">
-                                        <template for:each={row.selectedLookupRecords} for:item="record" for:index="recordIndex">
-                                            <span key={record.id} class="slds-pill slds-m-around_xx-small">
+                                        <template
+                                            for:each={row.selectedLookupRecords}
+                                            for:item="record"
+                                            for:index="recordIndex"
+                                        >
+                                            <span
+                                                key={record.id}
+                                                class="slds-pill slds-m-around_xx-small"
+                                            >
                                                 <span class="slds-pill__label">{record.name}</span>
                                                 <lightning-button-icon
                                                     icon-name="utility:close"
@@ -189,7 +220,7 @@
                                 </div>
                             </template>
                         </template>
-                        
+
                         <!-- Regular input fields -->
                         <template if:false={row.isBoolean}>
                             <template if:false={row.isPicklist}>
@@ -242,7 +273,7 @@
                     onclick={addConditionRow}
                 ></lightning-button>
             </div>
-            
+
             <!-- Condition Field and Validation (Read-only) -->
             <div class="slds-m-top_medium">
                 <!-- Generated Condition Section - Only visible to users with custom permission -->
@@ -267,7 +298,11 @@
                                 <div class="slds-text-body_small {conditionValidationClass}">
                                     <template if:true={showGeneratedCondition}>
                                         <template if:true={isValidationSuccess}>
-                                            <a href="#" onclick={handleConditionMessageClick} class="slds-text-link">
+                                            <a
+                                                href="#"
+                                                onclick={handleConditionMessageClick}
+                                                class="slds-text-link"
+                                            >
                                                 {conditionValidationMessage}
                                             </a>
                                         </template>
@@ -283,20 +318,28 @@
                         </template>
                     </div>
                 </template>
-                
+
                 <!-- Access Restricted Message for users without custom permission -->
                 <template if:false={showGeneratedCondition}>
                     <div class="slds-box slds-theme_warning">
                         <div class="slds-media">
                             <div class="slds-media__figure">
-                                <lightning-icon icon-name="utility:warning" size="small" class="slds-icon-text-warning"></lightning-icon>
+                                <lightning-icon
+                                    icon-name="utility:warning"
+                                    size="small"
+                                    class="slds-icon-text-warning"
+                                ></lightning-icon>
                             </div>
                             <div class="slds-media__body">
-                                <h3 class="slds-text-heading_small">Generated Condition Access Restricted</h3>
+                                <h3 class="slds-text-heading_small">
+                                    Generated Condition Access Restricted
+                                </h3>
                                 <p class="slds-text-body_small slds-m-top_x-small">
-                                    The Generated Condition feature requires the "RNG Generated Condition Access" custom permission.
-                                    You can still build conditions using the condition builder above, but the generated SOQL preview is restricted.
-                                    Please contact your system administrator if you need access to this feature.
+                                    The Generated Condition feature requires the "RNG Generated
+                                    Condition Access" custom permission. You can still build
+                                    conditions using the condition builder above, but the generated
+                                    SOQL preview is restricted. Please contact your system
+                                    administrator if you need access to this feature.
                                 </p>
                             </div>
                         </div>
@@ -306,17 +349,17 @@
                 <!-- Navigation Buttons -->
                 <template if:true={isExpanded}>
                     <div class="slds-m-top_medium section-navigation">
-                        <lightning-button 
-                            variant="neutral" 
-                            label="Back" 
+                        <lightning-button
+                            variant="neutral"
+                            label="Back"
                             icon-name="utility:back"
                             icon-position="left"
                             onclick={handleBack}
                             class="back-button"
                         ></lightning-button>
-                        <lightning-button 
-                            variant="brand" 
-                            label="Next" 
+                        <lightning-button
+                            variant="brand"
+                            label="Next"
                             icon-name="utility:forward"
                             icon-position="right"
                             onclick={handleNext}

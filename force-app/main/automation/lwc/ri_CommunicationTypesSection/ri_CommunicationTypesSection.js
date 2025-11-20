@@ -1,7 +1,7 @@
 import { LightningElement, track, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
-import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplatePreview';
+import getSMSTemplatePreviewWithRecipient from '@salesforce/apex/RI_CommAutomationOptionsController.getSMSTemplatePreviewWithRecipient';
 
 export default class RI_CommunicationTypesSection extends LightningElement {
     _recordId;
@@ -153,7 +153,7 @@ export default class RI_CommunicationTypesSection extends LightningElement {
     @api isEditing = false; // Track if we're in edit/clone mode
     
     get accordionIcon() {
-        return this.isExpanded ? 'utility:down' : 'utility:right';
+        return this.isExpanded ? 'utility:collapse_all' : 'utility:expand_all';
     }
     
     get contentClass() {
@@ -276,6 +276,29 @@ export default class RI_CommunicationTypesSection extends LightningElement {
                 section.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }, 150);
+    }
+
+    // Public API to force re-validation of template pickers after programmatic changes
+    @api
+    resetEmailTemplateValidity() {
+        // Defer to next tick so bound value has propagated before re-validating
+        setTimeout(() => {
+            const combo = this.template.querySelector('lightning-combobox[data-id="emailTemplate"]');
+            if (combo && combo.reportValidity) {
+                combo.reportValidity();
+            }
+        }, 0);
+    }
+
+    @api
+    resetSmsTemplateValidity() {
+        // Defer to next tick so bound value has propagated before re-validating
+        setTimeout(() => {
+            const combo = this.template.querySelector('lightning-combobox[data-id="smsTemplate"]');
+            if (combo && combo.reportValidity) {
+                combo.reportValidity();
+            }
+        }, 0);
     }
     
     handleEmailToggle() {
@@ -442,13 +465,14 @@ export default class RI_CommunicationTypesSection extends LightningElement {
         console.log('loadSmsPreview called with templateId:', templateId, 'recordId:', this._recordId);
         
         // Use override value if provided, otherwise use current property value
-        const recipientType = recipientTypeOverride || this.smsRecipientType || 'Contact Mobile';
+        const recipientType = recipientTypeOverride || this.smsRecipientType || 'Primary Contact';
         
         this.isSmsPreviewLoading = true;
         try {
-            const preview = await getSMSTemplatePreview({ 
+            const preview = await getSMSTemplatePreviewWithRecipient({ 
                 templateId: templateId,
-                recordId: this._recordId || null // Pass null if recordId is undefined
+                recordId: this._recordId || null, // Pass null if recordId is undefined
+                recipientType: recipientType
             });
             
             // Get template name from the options
