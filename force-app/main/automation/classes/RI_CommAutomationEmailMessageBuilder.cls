@@ -188,8 +188,14 @@ public with sharing class RI_CommAutomationEmailMessageBuilder {
             return emailMessage;
         }
 
-        // Get recipient records for custom merge
-        Map<String, Object> recipientRecordsMap = (Map<String, Object>) bulkData.get('recipientRecordsMap');
+        Map<String, Object> recipientRecordsMap;
+
+        Map<Id, Map<String, Object>> recipientRecordsByRecordId = (Map<Id, Map<String, Object>>) bulkData.get(
+            'recipientRecordsByRecordId'
+        );
+        if (recipientRecordsByRecordId != null && targetRecord != null && targetRecord.get('Id') != null) {
+            recipientRecordsMap = recipientRecordsByRecordId.get((Id) targetRecord.get('Id'));
+        }
 
         if (recipientRecordsMap == null || recipientRecordsMap.isEmpty()) {
             Logger.warn('No recipient records found for custom merge');
