@@ -118,7 +118,9 @@ public without sharing class RI_LeadBankPipelineController {
             offsetVal
         );
 
-        List<Map<String, Object>> mappedResults = mapResults(records);
+        Id currentUserId = UserInfo.getUserId();
+        Boolean hasAdminAccess = checkLeadAdminAccess();
+        List<Map<String, Object>> mappedResults = mapResults(records, currentUserId, hasAdminAccess);
         return mappedResults;
     }
 
@@ -401,25 +403,35 @@ public without sharing class RI_LeadBankPipelineController {
 
     /**
      * @description
-     *   Maps Policy records to maps for LWC consumption
+     *   Maps Policy records to maps for LWC consumption.
+     *   For non-admin users, masks sensitive fields (Account, Policy, Email, Phone) until the lead is claimed.
+     * @param records List of Policy records to map
+     * @param currentUserId Current user ID
+     * @param hasAdminAccess Whether the user has admin access
+     * @return List of maps representing pipeline records
      */
-    private static List<Map<String, Object>> mapResults(List<VRNA__Policy__c> records) {
+    private static List<Map<String, Object>> mapResults(List<VRNA__Policy__c> records, Id currentUserId, Boolean hasAdminAccess) {
         List<Map<String, Object>> results = new List<Map<String, Object>>();
 
         for (VRNA__Policy__c policy : records) {
+            // Check if user can see sensitive information
+            // Admin users can always see all info
+            // Non-admin users can only see info if they've claimed the lead (OwnerId == currentUserId)
+            Boolean canViewSensitiveInfo = hasAdminAccess || (policy.OwnerId == currentUserId);
+
             Map<String, Object> recordMap = new Map<String, Object>{
                 'Id' => policy.Id,
-                'Name' => policy.Name,
-                'accountName' => policy.VRNA__Account__r?.Name,
-                'accountId' => policy.VRNA__Account__c,
-                'accountUrl' => policy.VRNA__Account__c != null
+                'Name' => canViewSensitiveInfo ? policy.Name : null,
+                'accountName' => canViewSensitiveInfo ? policy.VRNA__Account__r?.Name : null,
+                'accountId' => canViewSensitiveInfo ? policy.VRNA__Account__c : null,
+                'accountUrl' => (canViewSensitiveInfo && policy.VRNA__Account__c != null)
                     ? '/lightning/r/Account/' + policy.VRNA__Account__c + '/view'
                     : null,
                 'policyUrl' => '/lightning/r/VRNA__Policy__c/' +
                 policy.Id +
                 '/view',
-                'email' => policy.VRNA__Account__r?.VRNA__Email__c,
-                'phone' => policy.VRNA__Account__r?.Phone ?? policy.VRNA__Account__r?.VRNA__Cell_Phone__c,
+                'email' => canViewSensitiveInfo ? policy.VRNA__Account__r?.VRNA__Email__c : null,
+                'phone' => canViewSensitiveInfo ? (policy.VRNA__Account__r?.Phone ?? policy.VRNA__Account__r?.VRNA__Cell_Phone__c) : null,
                 'policyType' => policy.VRNA__Policy_Type__c,
                 'Status__c' => policy.VRNA__Status__c,
                 'Effective_Date__c' => policy.VRNA__Effective_Date__c,
