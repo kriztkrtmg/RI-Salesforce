@@ -120,7 +120,24 @@ public without sharing class RI_LeadBankPipelineController {
 
         Id currentUserId = UserInfo.getUserId();
         Boolean hasAdminAccess = checkLeadAdminAccess();
-        List<Map<String, Object>> mappedResults = mapResults(records, currentUserId, hasAdminAccess);
+
+        // Get account IDs to check for Bundle Lead (multiple policies per account)
+        Set<Id> accountIds = new Set<Id>();
+        for (VRNA__Policy__c policy : records) {
+            if (policy.VRNA__Account__c != null) {
+                accountIds.add(policy.VRNA__Account__c);
+            }
+        }
+
+        // Query for accounts with multiple Lead Bank policies (Bundle Lead check)
+        Map<Id, Boolean> accountHasMultiplePolicies = getAccountsWithMultiplePolicies(accountIds);
+
+        List<Map<String, Object>> mappedResults = mapResults(
+            records,
+            currentUserId,
+            hasAdminAccess,
+            accountHasMultiplePolicies
+        );
         return mappedResults;
     }
 
@@ -403,17 +420,155 @@ public without sharing class RI_LeadBankPipelineController {
 
     /**
      * @description
+     *   Checks which accounts have multiple Lead Bank policies (for Bundle Lead tag)
+     * @param accountIds Set of Account IDs to check
+     * @return Map of Account ID to Boolean (true if account has multiple Lead Bank policies)
+     */
+    private static Map<Id, Boolean> getAccountsWithMultiplePolicies(Set<Id> accountIds) {
+        Map<Id, Boolean> result = new Map<Id, Boolean>();
+
+        if (accountIds.isEmpty()) {
+            return result;
+        }
+
+        // Query for accounts with multiple Lead Bank policies
+        // Base filter: Renegade Website referral source with specific statuses OR Lead Bank creation source
+        String baseWhere =
+            '((VRNA__Account__r.VRNA__Referral_Source__c = \'Renegade Website\' ' +
+            'AND VRNA__Status__c IN (\'Pre-Qualification\', \'Quoting\')) ' +
+            'OR Creation_Source__c = \'Lead Bank\')';
+
+        // Aggregate query to count policies per account
+        List<AggregateResult> aggResults = [
+            SELECT VRNA__Account__c accountId, COUNT(Id) policyCount
+            FROM VRNA__Policy__c
+            WHERE
+                VRNA__Account__c IN :accountIds
+                AND ((VRNA__Account__r.VRNA__Referral_Source__c = 'Renegade Website'
+                AND VRNA__Status__c IN ('Pre-Qualification', 'Quoting'))
+                OR Creation_Source__c = 'Lead Bank')
+            GROUP BY VRNA__Account__c
+        ];
+
+        for (AggregateResult agg : aggResults) {
+            Id accountId = (Id) agg.get('accountId');
+            Integer count = (Integer) agg.get('policyCount');
+            result.put(accountId, count > 1);
+        }
+
+        // Initialize accounts with single policy as false
+        for (Id accountId : accountIds) {
+            if (!result.containsKey(accountId)) {
+                result.put(accountId, false);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * @description
+     *   Calculates Lead Bank tags for a policy based on business rules
+     * @param policy Policy record
+     * @param accountHasMultiplePolicies Map indicating if account has multiple policies
+     * @return String representing the tag(s) - can be comma-separated for multiple tags
+     */
+    private static String calculateLeadBankTag(VRNA__Policy__c policy, Map<Id, Boolean> accountHasMultiplePolicies) {
+        List<String> tags = new List<String>();
+        Date today = Date.today();
+        Date createdDate = policy.CreatedDate != null
+            ? Date.newInstance(policy.CreatedDate.year(), policy.CreatedDate.month(), policy.CreatedDate.day())
+            : null;
+
+        // Check for New Lead (stays for 5 days from lead added date)
+        Boolean isNewLead = false;
+        if (createdDate != null) {
+            Integer daysSinceCreation = createdDate.daysBetween(today);
+            isNewLead = daysSinceCreation <= 5;
+        }
+
+        // Check for Urgent (if today is less than 5 days from effective date)
+        Boolean isUrgent = false;
+        if (policy.VRNA__Effective_Date__c != null) {
+            Integer daysUntilEffective = today.daysBetween(policy.VRNA__Effective_Date__c);
+            isUrgent = daysUntilEffective >= 0 && daysUntilEffective < 5;
+        }
+
+        // Check for Late (if no action taken - status unchanged for 6+ days)
+        // "No action" means status hasn't changed, so we check if CreatedDate is 6+ days ago
+        // and status is still in initial states
+        Boolean isLate = false;
+        if (createdDate != null) {
+            Integer daysSinceCreation = createdDate.daysBetween(today);
+            // If created 6+ days ago and status is still in initial states (Pre-Qualification or Quoting)
+            if (daysSinceCreation >= 6) {
+                String status = policy.VRNA__Status__c;
+                if (status == 'Pre-Qualification' || status == 'Quoting') {
+                    isLate = true;
+                }
+            }
+        }
+
+        // Check for Bundle Lead (if account has multiple policies)
+        Boolean isBundleLead = false;
+        if (policy.VRNA__Account__c != null && accountHasMultiplePolicies != null) {
+            isBundleLead = accountHasMultiplePolicies.get(policy.VRNA__Account__c) == true;
+        }
+
+        // Check for High Intent (Referral Source: Referral Partner, Customer Referral, or Agency Website)
+        Boolean isHighIntent = false;
+        String referralSource = policy.VRNA__Account__r?.VRNA__Referral_Source__c;
+        if (referralSource != null) {
+            isHighIntent =
+                referralSource == 'Referral Partner' ||
+                referralSource == 'Customer Referral' ||
+                referralSource == 'Agency Website';
+        }
+
+        // Tag rules:
+        // - Can be New and Bundle at the same time
+        // - Cannot be New and Urgent at the same time (it's either New or Urgent)
+        // - Late can appear with other tags
+        // - High Intent can appear with other tags
+        // - Bundle can appear with other tags
+
+        // Priority: New/Urgent (mutually exclusive), then Late, then Bundle, then High Intent
+        if (isNewLead && !isUrgent) {
+            tags.add('New');
+        } else if (isUrgent) {
+            tags.add('Urgent');
+        }
+
+        if (isLate) {
+            tags.add('Late');
+        }
+
+        if (isBundleLead) {
+            tags.add('Bundle Lead');
+        }
+
+        if (isHighIntent) {
+            tags.add('High Intent');
+        }
+
+        return String.join(tags, ', ');
+    }
+
+    /**
+     * @description
      *   Maps Policy records to maps for LWC consumption.
      *   For non-admin users, masks Account, Email, and Phone fields.
      * @param records List of Policy records to map
      * @param currentUserId Current user ID
      * @param hasAdminAccess Whether the user has admin access
+     * @param accountHasMultiplePolicies Map indicating if accounts have multiple policies
      * @return List of maps representing pipeline records
      */
     private static List<Map<String, Object>> mapResults(
         List<VRNA__Policy__c> records,
         Id currentUserId,
-        Boolean hasAdminAccess
+        Boolean hasAdminAccess,
+        Map<Id, Boolean> accountHasMultiplePolicies
     ) {
         List<Map<String, Object>> results = new List<Map<String, Object>>();
 
@@ -456,7 +611,9 @@ public without sharing class RI_LeadBankPipelineController {
                 'claimDate' => (policy.Lead_Assigned_To__c != null &&
                     policy.OwnerId == policy.Lead_Assigned_To__c)
                     ? policy.LastModifiedDate
-                    : null
+                    : null,
+                // Calculate Lead Bank tag
+                'leadBankTag' => calculateLeadBankTag(policy, accountHasMultiplePolicies)
             };
             results.add(recordMap);
         }

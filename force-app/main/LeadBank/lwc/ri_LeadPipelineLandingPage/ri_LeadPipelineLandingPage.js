@@ -97,6 +97,18 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     get columns() {
         const baseColumns = [];
         
+        // Add Tag column first
+        baseColumns.push({
+            label: 'Tag',
+            fieldName: 'leadBankTag',
+            type: 'customTag',
+            initialWidth: 150,
+            sortable: false,
+            typeAttributes: {
+                tagValue: { fieldName: 'leadBankTag' }
+            }
+        });
+        
         // Add Account column only if shouldShowSensitiveColumns is true
         if (this.shouldShowSensitiveColumns) {
             if (this.hasLeadAdminAccess) {
@@ -155,6 +167,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 label: 'Lead Status',
                 fieldName: 'isClaimed',
                 type: 'customStatus',
+                initialWidth: 150,
                 sortable: true,
                 typeAttributes: {
                     isClaimed: { fieldName: 'isClaimed' },
