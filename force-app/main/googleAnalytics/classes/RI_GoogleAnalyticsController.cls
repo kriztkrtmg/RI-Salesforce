@@ -136,15 +136,22 @@ public with sharing class RI_GoogleAnalyticsController {
      * @param pageTitle The logical page name/title (e.g., 'Home Dashboard', 'Policy Details')
      * @param pageLocation The full URL
      * @param pagePath The path portion of the URL
+     * @param contentGroup The content group category (e.g., 'Accounts', 'Policies', 'Custom Pages')
      */
     @AuraEnabled
-    public static void trackPageView(String pageTitle, String pageLocation, String pagePath) {
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static void trackPageView(String pageTitle, String pageLocation, String pagePath, String contentGroup) {
         Map<String, Object> params = new Map<String, Object>{
             'page_title' => pageTitle,
             'page_location' => pageLocation,
             'page_path' => pagePath,
             'engagement_time_msec' => 100 // Required for page_view events
         };
+
+        // Add content_group if provided
+        if (String.isNotBlank(contentGroup)) {
+            params.put('content_group', contentGroup);
+        }
 
         String paramsJson = JSON.serialize(params);
         sendEventAsync('page_view', paramsJson, false);
