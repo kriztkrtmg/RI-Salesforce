@@ -404,7 +404,7 @@ public without sharing class RI_LeadBankPipelineController {
     /**
      * @description
      *   Maps Policy records to maps for LWC consumption.
-     *   For non-admin users, masks sensitive fields (Account, Policy, Email, Phone) until the lead is claimed.
+     *   For non-admin users, masks Account, Email, and Phone fields.
      * @param records List of Policy records to map
      * @param currentUserId Current user ID
      * @param hasAdminAccess Whether the user has admin access
@@ -414,14 +414,13 @@ public without sharing class RI_LeadBankPipelineController {
         List<Map<String, Object>> results = new List<Map<String, Object>>();
 
         for (VRNA__Policy__c policy : records) {
-            // Check if user can see sensitive information
-            // Admin users can always see all info
-            // Non-admin users can only see info if they've claimed the lead (OwnerId == currentUserId)
+            // Admin users can always see Account, Email, and Phone
+            // Non-admin users can only see these if they've claimed the lead (OwnerId == currentUserId)
             Boolean canViewSensitiveInfo = hasAdminAccess || (policy.OwnerId == currentUserId);
 
             Map<String, Object> recordMap = new Map<String, Object>{
                 'Id' => policy.Id,
-                'Name' => canViewSensitiveInfo ? policy.Name : null,
+                'Name' => policy.Name,
                 'accountName' => canViewSensitiveInfo ? policy.VRNA__Account__r?.Name : null,
                 'accountId' => canViewSensitiveInfo ? policy.VRNA__Account__c : null,
                 'accountUrl' => (canViewSensitiveInfo && policy.VRNA__Account__c != null)
@@ -436,8 +435,7 @@ public without sharing class RI_LeadBankPipelineController {
                 'Status__c' => policy.VRNA__Status__c,
                 'Effective_Date__c' => policy.VRNA__Effective_Date__c,
                 'targetPremium' => policy.VRNA__Target_Premium__c,
-                'riskState' => policy.VRNA__Policy_Issuing_State_picklist__c ??
-                    policy.VRNA__Account__r?.ShippingStateCode,
+                'riskState' => policy.VRNA__Policy_Issuing_State_picklist__c,
                 'assignedTo' => policy.Lead_Assigned_To__c,
                 'assignedToName' => policy.Lead_Assigned_To__r?.Name,
                 'ReferralSource' => policy.VRNA__Account__r?.VRNA__Referral_Source__c,

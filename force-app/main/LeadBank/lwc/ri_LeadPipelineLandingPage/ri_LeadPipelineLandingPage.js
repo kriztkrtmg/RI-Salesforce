@@ -74,45 +74,78 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         return 'table-container filters-open';
     }
 
+    /**
+     * @description Checks if sensitive columns (Account, Email, Phone) should be shown
+     * For admin users: always show
+     * For non-admin users: only show if they have at least one claimed lead (with visible data)
+     */
+    get shouldShowSensitiveColumns() {
+        if (this.hasLeadAdminAccess) {
+            return true;
+        }
+        
+        // For non-admin users, check if any lead has been claimed (has accountName, email, or phone data)
+        return this.leads && this.leads.some(lead => 
+            lead.accountName != null || lead.email != null || lead.phone != null
+        );
+    }
+
     get columns() {
-        const baseColumns = [
-            { label: 'Account', fieldName: 'accountName', type: 'text', sortable: false },
-            { label: 'Policy', fieldName: 'Name', type: 'text', sortable: false },
+        const baseColumns = [];
+        
+        // Add Account column only if shouldShowSensitiveColumns is true
+        if (this.shouldShowSensitiveColumns) {
+            if (this.hasLeadAdminAccess) {
+                baseColumns.push({
+                    label: 'Account',
+                    fieldName: 'accountUrl',
+                    type: 'url',
+                    sortable: false,
+                    typeAttributes: {
+                        label: { fieldName: 'accountName' },
+                        target: '_blank'
+                    }
+                });
+            } else {
+                baseColumns.push({ 
+                    label: 'Account', 
+                    fieldName: 'accountName', 
+                    type: 'text', 
+                    sortable: false 
+                });
+            }
+        }
+        
+        // Add common columns
+        baseColumns.push(
+            { label: 'Policy Type', fieldName: 'policyType', type: 'text', sortable: false },
             { label: 'Risk State', fieldName: 'riskState', type: 'text', sortable: false },
-            { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date', sortable: true },
-            { label: 'Email', fieldName: 'email', type: 'email', sortable: false },
-            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' } },
-            { label: 'Phone', fieldName: 'phone', type: 'phone', sortable: false },
+            { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date', sortable: true }
+        );
+        
+        // Add Email column only if shouldShowSensitiveColumns is true
+        if (this.shouldShowSensitiveColumns) {
+            baseColumns.push({ label: 'Email', fieldName: 'email', type: 'email', sortable: false });
+        }
+        
+        // Add common columns
+        baseColumns.push(
+            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' } }
+        );
+        
+        // Add Phone column only if shouldShowSensitiveColumns is true
+        if (this.shouldShowSensitiveColumns) {
+            baseColumns.push({ label: 'Phone', fieldName: 'phone', type: 'phone', sortable: false });
+        }
+        
+        // Add remaining common columns
+        baseColumns.push(
             { label: 'Added Date', fieldName: 'createdDate', type: 'date', sortable: true },
             { label: 'Source', fieldName: 'ReferralSource', type: 'text', sortable: false },
             { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: false },
             { label: 'Claimed By', fieldName: 'ownerName', type: 'text', sortable: false },
             { label: 'Actions', type: 'customAction', fixedWidth: 100, sortable: false, typeAttributes: { rowId: { fieldName: 'Id' }, actionButtons: { fieldName: 'actionButtons' } } }
-        ];
-
-        // For admin view, make Account and Policy columns clickable
-        if (this.hasLeadAdminAccess) {
-            baseColumns[0] = {
-                label: 'Account',
-                fieldName: 'accountUrl',
-                type: 'url',
-                sortable: false,
-                typeAttributes: {
-                    label: { fieldName: 'accountName' },
-                    target: '_blank'
-                }
-            };
-            baseColumns[1] = {
-                label: 'Policy',
-                fieldName: 'policyUrl',
-                type: 'url',
-                sortable: false,
-                typeAttributes: {
-                    label: { fieldName: 'Name' },
-                    target: '_blank'
-                }
-            };
-        }
+        );
 
         return baseColumns;
     }
