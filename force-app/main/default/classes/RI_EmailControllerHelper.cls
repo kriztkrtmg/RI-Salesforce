@@ -49,7 +49,8 @@ public with sharing class RI_EmailControllerHelper {
         Set<String> orgWideEmailAddresses = new Set<String>{
             'donotreply@renegadeinsurance.com',
             'renewals@renegadeinsurance.com',
-            'plchanges@renegadeinsurance.com'
+            'plchanges@renegadeinsurance.com',
+            'cancellations@renegadeinsurance.com'
         };
         return orgWideEmailAddresses.contains(emailAddress);
     }

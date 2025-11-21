@@ -74,7 +74,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     }
 
     get defaultActions() {
-        return [{ label: 'No Actions Available', eventName: 'noaction', disabled: true }];
+        return [{ label: 'Send Portal Link', eventName: 'sendportallink' }];
     }
 
     get columns() {
