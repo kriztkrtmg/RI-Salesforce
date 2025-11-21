@@ -25,7 +25,14 @@ public with sharing class RI_CommAutomationSaveHelper {
             RI_CommAutomationSaveUtil.createSelfActivationRecord(automation.Id, automation.OwnerId);
 
             // Schedule the automation if it's active and not on-demand
-            RI_CommAutomationSaveUtil.scheduleAutomationIfActive(automation, automationData);
+            String jobId = RI_CommAutomationSaveUtil.scheduleAutomationIfActive(automation, automationData);
+
+            if (String.isBlank(jobId)) {
+                throw new RI_CommAutomationException('Failed to schedule automation: ' + automation.Name);
+            }
+
+            automation.Job_Id__c = jobId;
+            update automation;
 
             // Create and insert related automation records
             List<SObject> relatedRecords = RI_CommAutomationRelatedRecordsHelper.createRelatedRecords(

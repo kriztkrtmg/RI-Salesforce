@@ -382,6 +382,23 @@
                                             <span class="pill-text">{automation.subscriptionCount}</span>
                                         </div>
                                     </template>
+                                    <!-- History Pill (Admins and Agency Managers only) -->
+                                    <template if:true={canViewHistory}>
+                                        <div
+                                            class="info-pill clickable"
+                                            data-id={automation.Id}
+                                            data-name={automation.Name}
+                                            onclick={handleOpenLogHistoryModal}
+                                            title="View execution history"
+                                        >
+                                            <lightning-icon
+                                                icon-name="utility:date_time"
+                                                size="xx-small"
+                                                class="pill-icon"
+                                            ></lightning-icon>
+                                            <span class="pill-text">History</span>
+                                        </div>
+                                    </template>
                                     <!-- Target Object Pill -->
                                     <div class="info-pill target-pill">
                                         <lightning-icon
@@ -517,6 +534,15 @@
         is-loading={isLoadingSubscribers}
         onclose={handleCloseSubscribersModal}
     ></c-ri_-automation-subscribers-modal>
+
+    <!-- Automation Log History Modal -->
+    <c-ri_-automation-log-history-modal
+        show-modal={showLogHistoryModal}
+        automation-name={logHistoryModalAutomationName}
+        logs={logHistoryEntries}
+        is-loading={isLoadingLogs}
+        onclose={handleCloseLogHistoryModal}
+    ></c-ri_-automation-log-history-modal>
 
     <!-- Automation Preview Component -->
     <c-ri-_-automation-preview

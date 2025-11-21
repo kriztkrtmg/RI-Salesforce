@@ -104,7 +104,7 @@ private class RI_CommAutomationProcessingHelper_TEST {
 
     @IsTest
     static void testGetNextExecutionTimeFromJobWithException() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 

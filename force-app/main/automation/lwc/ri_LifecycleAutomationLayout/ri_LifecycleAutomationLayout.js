@@ -12,6 +12,7 @@ import startAutomation from '@salesforce/apex/RI_CommAutomationLifecycleControll
 import stopAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.stopAutomation';
 import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.deleteAutomation';
 import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
+import getAutomationLogs from '@salesforce/apex/RI_CommAutomationLogController.getAutomationLogs';
 
 // SMS template operations
 import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
@@ -53,6 +54,13 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track subscriberModalAutomationName = '';
     @track subscriberList = [];
     @track isLoadingSubscribers = false;
+
+    // Log history modal state
+    @track showLogHistoryModal = false;
+    @track logHistoryModalAutomationId = null;
+    @track logHistoryModalAutomationName = '';
+    @track logHistoryEntries = [];
+    @track isLoadingLogs = false;
     
     // Preview modal state
     @track showPreviewModal = false;
@@ -212,6 +220,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     get inactiveFilterLabel() {
         return this.buildFilterLabel('inactive');
+    }
+
+    get canViewHistory() {
+        return this.isAdmin || this.isAgencyManager;
     }
 
     buildFilterLabel(filterKey) {
@@ -989,6 +1001,42 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         this.subscriberModalAutomationName = '';
         this.subscriberList = [];
         this.isLoadingSubscribers = false;
+    }
+
+    async handleOpenLogHistoryModal(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const automationName = event.currentTarget.dataset.name || '';
+
+        if (!automationId || !this.canViewHistory) {
+            return;
+        }
+
+        this.showLogHistoryModal = true;
+        this.logHistoryModalAutomationId = automationId;
+        this.logHistoryModalAutomationName = automationName;
+        this.isLoadingLogs = true;
+        this.logHistoryEntries = [];
+
+        try {
+            const logs = await getAutomationLogs({ automationId, maxRecords: 200 });
+            this.logHistoryEntries = Array.isArray(logs) ? logs : [];
+        } catch (error) {
+            // Log to console and show lightweight toast; history is non-critical
+            // so we do not block the main UI.
+            // eslint-disable-next-line no-console
+            console.error('Error loading automation logs', error);
+            this.showToast('Error', error.body?.message || 'Failed to load automation history', 'error');
+        } finally {
+            this.isLoadingLogs = false;
+        }
+    }
+
+    handleCloseLogHistoryModal() {
+        this.showLogHistoryModal = false;
+        this.logHistoryModalAutomationId = null;
+        this.logHistoryModalAutomationName = '';
+        this.logHistoryEntries = [];
+        this.isLoadingLogs = false;
     }
 
     async handleChannelClick(event) {

@@ -26,7 +26,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
 
     @IsTest
     static void testCreateEmailAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableEmail = true;
@@ -56,7 +56,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
 
     @IsTest
     static void testCreateEmailAutomationWithEmailDisabled() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableEmail = false;
@@ -78,7 +78,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
 
     @IsTest
     static void testCreateEmailAutomationWithBlankTemplateId() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableEmail = true;
@@ -100,7 +100,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
 
     @IsTest
     static void testCreateSMSAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
@@ -129,7 +129,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
 
     @IsTest
     static void testCreateSMSAutomationWithCustomMessageOnly() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
@@ -153,7 +153,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
 
     @IsTest
     static void testCreateSMSAutomationWithSMSDisabled() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableSMS = false;
@@ -174,7 +174,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
 
     @IsTest
     static void testCreateTaskAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableTask = true;
@@ -222,7 +222,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
 
     @IsTest
     static void testCreateTaskAutomationWithTaskDisabled() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableTask = false;
@@ -245,7 +245,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
 
     @IsTest
     static void testCreateTaskAutomationWithBlankSubject() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableTask = true;
@@ -269,7 +269,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
     @IsTest
     static void testUpdateEmailAutomationFields() {
         // Create existing email automation record
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         Email_Automation__c existingEmail = RI_TestUtility.createEmailAutomation(automation.Id, null);
         existingEmail.Email_Template__c = 'old-template';
         existingEmail.Sender_Type__c = 'PrimaryProducer';
@@ -298,7 +298,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
     @IsTest
     static void testUpdateSMSAutomationFields() {
         // Create existing SMS automation record
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c LIMIT 1];
 
         // Get recipient type values dynamically
@@ -336,7 +336,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
     @IsTest
     static void testUpdateTaskAutomationFields() {
         // Create existing task automation record
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         Task_Automation__c existingTask = RI_TestUtility.createTaskAutomation(automation.Id);
         existingTask.Task_Subject__c = 'Old Subject';
         existingTask.Task_Description__c = 'Old description';
@@ -380,7 +380,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
     @IsTest
     static void testUpdateTaskAutomationFieldsWithBlankValues() {
         // Create existing task automation record
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         Task_Automation__c existingTask = RI_TestUtility.createTaskAutomation(automation.Id);
         existingTask.Task_Subject__c = 'Old Subject';
         existingTask.Task_Description__c = 'Old description';

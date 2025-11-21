@@ -128,7 +128,7 @@ public with sharing class RI_CommAutomationSaveUtil {
      * @param automation The automation record
      * @param automationData The automation configuration data
      */
-    public static void scheduleAutomationIfActive(
+    public static String scheduleAutomationIfActive(
         Communication_Automation__c automation,
         RI_CommAutomationWrapperHelper.AutomationData automationData
     ) {
@@ -145,16 +145,13 @@ public with sharing class RI_CommAutomationSaveUtil {
                         automationData.scheduleFrequency +
                         ')'
                 );
-                RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+                return RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
             } catch (Exception e) {
                 Logger.error('SaveHelper.scheduleAutomationIfActive - Error: ' + e.getMessage(), e);
-                if (automationData.scheduleFrequency == 'Once') {
-                    Logger.info(
-                        'SaveHelper.scheduleAutomationIfActive - "Once" automation scheduling failed (may be expected for past times)'
-                    );
-                }
+                throw new RI_CommAutomationException('Failed to schedule automation: ' + automation.Name);
             }
         }
+        return null;
     }
 
     /**
@@ -192,7 +189,8 @@ public with sharing class RI_CommAutomationSaveUtil {
                 Type__c,
                 Target_Agencies__c,
                 Target_Producers__c,
-                Where_Clause__c
+                Where_Clause__c,
+                Job_Id__c
             FROM Communication_Automation__c
             WHERE Id = :automationId
             LIMIT 1

@@ -48,7 +48,7 @@ private class RI_CommAutomationDashboard_TEST {
     @IsTest
     static void testGetAutomationRecordCountsForSection() {
         // Get the test automation ID
-        Communication_Automation__c testAutomation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c testAutomation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -79,7 +79,7 @@ private class RI_CommAutomationDashboard_TEST {
 
     @IsTest
     static void testGetSkippedAutomationRecords() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -96,7 +96,7 @@ private class RI_CommAutomationDashboard_TEST {
 
     @IsTest
     static void testGetSkippedAutomationRecordsWithNullDates() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -113,7 +113,7 @@ private class RI_CommAutomationDashboard_TEST {
 
     @IsTest
     static void testGetSkippedAutomationRecordsWithBlankDates() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -145,7 +145,7 @@ private class RI_CommAutomationDashboard_TEST {
 
     @IsTest
     static void testGetAutomationRecords() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -161,7 +161,7 @@ private class RI_CommAutomationDashboard_TEST {
 
     @IsTest
     static void testGetAutomationRecordsWithNullMaxRecords() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -373,7 +373,7 @@ private class RI_CommAutomationDashboard_TEST {
 
     @IsTest
     static void testGetAutomationRecordsWithZeroMaxRecords() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -465,7 +465,7 @@ private class RI_CommAutomationDashboard_TEST {
 
     @IsTest
     static void testGetSkippedAutomationRecordsWithFutureDates() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -482,7 +482,7 @@ private class RI_CommAutomationDashboard_TEST {
 
     @IsTest
     static void testGetSkippedAutomationRecordsWithPastDates() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 

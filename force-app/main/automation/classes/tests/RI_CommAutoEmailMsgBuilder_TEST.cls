@@ -94,7 +94,7 @@ private class RI_CommAutoEmailMsgBuilder_TEST {
 
         // Query without email automations
         Communication_Automation__c queriedAutomation = [
-            SELECT Id, (SELECT Id FROM Email_Automations__r)
+            SELECT Id, Job_Id__c, (SELECT Id FROM Email_Automations__r)
             FROM Communication_Automation__c
             WHERE Id = :emptyAutomation.Id
         ];
@@ -159,6 +159,7 @@ private class RI_CommAutoEmailMsgBuilder_TEST {
         Communication_Automation__c queriedAutomation = [
             SELECT
                 Id,
+                Job_Id__c,
                 Target_Object__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
@@ -238,6 +239,7 @@ private class RI_CommAutoEmailMsgBuilder_TEST {
         Communication_Automation__c queriedAutomation = [
             SELECT
                 Id,
+                Job_Id__c,
                 Target_Object__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
@@ -335,7 +337,7 @@ private class RI_CommAutoEmailMsgBuilder_TEST {
 
         // Query automation
         Communication_Automation__c queriedAutomation = [
-            SELECT Id, (SELECT Id, Email_Template__c FROM Email_Automations__r)
+            SELECT Id, Job_Id__c, (SELECT Id, Email_Template__c FROM Email_Automations__r)
             FROM Communication_Automation__c
             WHERE Id = :automation.Id
         ];

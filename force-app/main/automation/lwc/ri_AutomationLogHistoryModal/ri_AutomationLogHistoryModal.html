@@ -1,0 +1,143 @@
+<template>
+    <template if:true={showModal}>
+        <section
+            role="dialog"
+            tabindex="-1"
+            aria-labelledby="automation-log-history-heading"
+            aria-modal="true"
+            class="slds-modal slds-fade-in-open"
+        >
+            <div class="slds-modal__container" style="max-width: 80vw; width: 80vw;">
+                <header class="slds-modal__header">
+                    <button
+                        class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                        title="Close"
+                        onclick={handleCloseModal}
+                    >
+                        <svg class="slds-button__icon slds-button__icon_large" aria-hidden="true">
+                            <use xlink:href="/apexpages/slds/latest/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                        </svg>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="automation-log-history-heading" class="slds-text-heading_medium slds-hyphenate">
+                        {automationName} - Run History
+                    </h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium" id="automation-log-history-content">
+                    <template if:true={isLoading}>
+                        <div class="slds-is-relative slds-m-around_large">
+                            <lightning-spinner alternative-text="Loading history..." size="medium"></lightning-spinner>
+                        </div>
+                    </template>
+                    <template if:false={isLoading}>
+                        <template if:true={hasLogs}>
+                            <div class="slds-scrollable_y" style="max-height: 60vh;">
+                                <template for:each={groupedRuns} for:item="run">
+                                    <div key={run.key} class="slds-m-bottom_large">
+                                        <div class="slds-text-title_bold slds-m-bottom_x-small">
+                                            Run {run.runNumber}
+                                            <template if:true={run.jobId}>
+                                                &nbsp;- Job: {run.jobId}
+                                            </template>
+                                            <template if:true={run.firstCreatedDate}>
+                                                &nbsp;- 
+                                                <lightning-formatted-date-time
+                                                    value={run.firstCreatedDate}
+                                                    year="numeric"
+                                                    month="short"
+                                                    day="2-digit"
+                                                    hour="2-digit"
+                                                    minute="2-digit"
+                                                ></lightning-formatted-date-time>
+                                            </template>
+                                        </div>
+                                        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                                            <thead>
+                                                <tr class="slds-line-height_reset">
+                                                    <th scope="col">
+                                                        <div class="slds-truncate">Time</div>
+                                                    </th>
+                                                    <th scope="col">
+                                                        <div class="slds-truncate">Action</div>
+                                                    </th>
+                                                    <th scope="col">
+                                                        <div class="slds-truncate">Status</div>
+                                                    </th>
+                                                    <th scope="col">
+                                                        <div class="slds-truncate">Related Record</div>
+                                                    </th>
+                                                    <th scope="col">
+                                                        <div class="slds-truncate">Details</div>
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={run.entries} for:item="log">
+                                                    <tr key={log.id} class="slds-hint-parent">
+                                                        <td data-label="Time">
+                                                            <div class="slds-truncate">
+                                                                <lightning-formatted-date-time
+                                                                    value={log.createdDate}
+                                                                    year="numeric"
+                                                                    month="short"
+                                                                    day="2-digit"
+                                                                    hour="2-digit"
+                                                                    minute="2-digit"
+                                                                ></lightning-formatted-date-time>
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Action">
+                                                            <div class="slds-truncate">{log.action}</div>
+                                                        </td>
+                                                        <td data-label="Status">
+                                                            <span class={log.statusClass}>
+                                                                {log.status}
+                                                            </span>
+                                                        </td>
+                                                        <td data-label="Related Record">
+                                                            <template if:true={log.relatedRecordUrl}>
+                                                                <a
+                                                                    href={log.relatedRecordUrl}
+                                                                    target="_blank"
+                                                                    class="slds-truncate slds-text-link"
+                                                                >
+                                                                    {log.relatedRecordType}
+                                                                </a>
+                                                            </template>
+                                                            <template if:false={log.relatedRecordUrl}>
+                                                                <div class="slds-truncate">
+                                                                    {log.relatedRecordType}
+                                                                </div>
+                                                            </template>
+                                                        </td>
+                                                        <td data-label="Details">
+                                                            <div class="slds-truncate" title={log.description}>
+                                                                {log.description}
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template if:false={hasLogs}>
+                            <div class="slds-text-align_center slds-m-around_large">
+                                <lightning-icon icon-name="utility:info" size="small"></lightning-icon>
+                                <p class="slds-text-heading_small slds-m-top_small">
+                                    No history found for this automation yet.
+                                </p>
+                            </div>
+                        </template>
+                    </template>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>
+
+
+
