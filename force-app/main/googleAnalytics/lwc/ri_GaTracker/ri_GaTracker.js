@@ -20,6 +20,44 @@ const OBJECT_MAPPINGS = {
     'VRNA__Request__c': 'Request'
 };
 
+// Content group mappings for standard objects (by page title keywords)
+const CONTENT_GROUP_MAPPINGS = {
+    'Dashboards & Reports': ['Dashboard', 'Report'],
+    'People & Organizations': ['Account', 'Agency', 'Contact', 'Lead', 'Partner'],
+    'Policies & Requests': ['Polic', 'Request'],
+    'Activities': ['Call Log', 'Event', 'Help Me', 'SMS', 'Task']
+};
+
+// Content group mappings for custom pages (by URL path keywords)
+const CUSTOM_PAGE_GROUPS = {
+    'Home': ['/lightning/page/home'],
+    'Setup': ['/lightning/setup/'],
+    'Pipelines': ['_Pipeline', 'Pipeline'],
+    'Flows': ['New_Business_Flow', 'Quick_Submission'],
+    'Tools': ['Carrier_Appointment_List', 'Carrier_Library', 'Carrier_Login_Management', 'Inbound_Lead_Form', 'Partner_Bank'],
+    'Automation': ['Automation'],
+    'Goals': ['Goal_Setting']
+};
+
+// Custom Lightning page URL to display name mappings
+const CUSTOM_PAGE_NAMES = {
+    'Cancellation_Pipeline': 'Cancellation Pipeline',
+    'Carrier_Appointment_List': 'Carrier Appointments',
+    'Carrier_Library_V2': 'Carrier Library',
+    'Carrier_Login_Management': 'Carrier Login Management',
+    'Communication_Automation_Tab': 'Communication Automation',
+    'Consolidated_Policy_Pipeline': 'Consolidated Policy Pipeline',
+    'Goal_Setting': 'Goal Setting',
+    'Inbound_Lead_Form__c': 'Inbound Lead Form',
+    'Lifecycle_Automation_Tab': 'Lifecycle Automation',
+    'New_Business_Flow': 'New Business Flow',
+    'Partner_Bank': 'Partner Bank',
+    'Policy_Pipeline': 'Policy Pipeline',
+    'Quick_Submission': 'Quick Submission',
+    'Renewal_Pipeline': 'Renewal Pipeline',
+    'Underwriter_Pipeline': 'Underwriter Pipeline'
+};
+
 export default class RIGaTracker extends LightningElement {
     gaInitialized = false;
     initializationPromise;
@@ -191,58 +229,19 @@ export default class RIGaTracker extends LightningElement {
     }
 
     deriveContentGroup(pagePath, pageTitle) {
-        // Standard pages
-        if (pagePath.includes('/lightning/page/home')) {
-            return 'Home';
-        }
-        if (pagePath.includes('/lightning/setup/')) {
-            return 'Setup';
-        }
-
-        // Custom Lightning Pages
-        if (pagePath.includes('_Pipeline') || pagePath.includes('Pipeline')) {
-            return 'Pipelines';
+        // Check custom page groups (by URL path)
+        for (const [groupName, pathKeywords] of Object.entries(CUSTOM_PAGE_GROUPS)) {
+            if (pathKeywords.some(keyword => pagePath.includes(keyword))) {
+                return groupName;
+            }
         }
 
-        // Flows: Interactive multi-step processes with LWCs
-        if (pagePath.includes('New_Business_Flow') || pagePath.includes('Quick_Submission')) {
-            return 'Flows';
-        }
-
-        // Tools: Lookup/reference utilities and configuration
-        if (pagePath.includes('Carrier_Appointment_List') || pagePath.includes('Carrier_Library') ||
-            pagePath.includes('Carrier_Login_Management') || pagePath.includes('Inbound_Lead_Form') ||
-            pagePath.includes('Partner_Bank')) {
-            return 'Tools';
-        }
-
-        // Automation configuration
-        if (pagePath.includes('Automation')) {
-            return 'Automation';
-        }
-
-        // Goals
-        if (pagePath.includes('Goal_Setting')) {
-            return 'Goals';
-        }
-
-        // Standard Objects (List Views and Record Pages)
+        // Check standard object groups (by page title)
         if (pagePath.includes('/lightning/o/') || pagePath.includes('/lightning/r/')) {
-            if (pageTitle.includes('Dashboard') || pageTitle.includes('Report')) {
-                return 'Dashboards & Reports';
-            }
-            if (pageTitle.includes('Account') || pageTitle.includes('Agency') ||
-                pageTitle.includes('Contact') || pageTitle.includes('Lead') ||
-                pageTitle.includes('Partner')) {
-                return 'People & Organizations';
-            }
-            if (pageTitle.includes('Polic') || pageTitle.includes('Request')) {
-                return 'Policies & Requests';
-            }
-            if (pageTitle.includes('Call Log') || pageTitle.includes('Event') ||
-                pageTitle.includes('Help Me') || pageTitle.includes('SMS') ||
-                pageTitle.includes('Task')) {
-                return 'Activities';
+            for (const [groupName, titleKeywords] of Object.entries(CONTENT_GROUP_MAPPINGS)) {
+                if (titleKeywords.some(keyword => pageTitle.includes(keyword))) {
+                    return groupName;
+                }
             }
             // Fallback for other objects
             return pagePath.includes('/lightning/o/') ? 'List Views' : 'Records';
@@ -261,37 +260,22 @@ export default class RIGaTracker extends LightningElement {
         if (pagePath.includes('/lightning/page/home')) {
             return 'Home';
         }
-        if (pagePath.includes('/lightning/setup/')) {
+        else if (pagePath.includes('/lightning/setup/')) {
             return 'Setup';
         }
-
-        // === CUSTOM LIGHTNING PAGES ===
-        const customPages = {
-            'Cancellation_Pipeline': 'Cancellation Pipeline',
-            'Carrier_Appointment_List': 'Carrier Appointments',
-            'Carrier_Library_V2': 'Carrier Library',
-            'Carrier_Login_Management': 'Carrier Login Management',
-            'Communication_Automation_Tab': 'Communication Automation',
-            'Consolidated_Policy_Pipeline': 'Consolidated Policy Pipeline',
-            'Goal_Setting': 'Goal Setting',
-            'Inbound_Lead_Form__c': 'Inbound Lead Form',
-            'Lifecycle_Automation_Tab': 'Lifecycle Automation',
-            'New_Business_Flow': 'New Business Flow',
-            'Partner_Bank': 'Partner Bank',
-            'Policy_Pipeline': 'Policy Pipeline',
-            'Quick_Submission': 'Quick Submission',
-            'Renewal_Pipeline': 'Renewal Pipeline',
-            'Underwriter_Pipeline': 'Underwriter Pipeline'
-        };
-
-        for (const [key, name] of Object.entries(customPages)) {
-            if (pagePath.includes(key)) {
-                return name;
+        // === CUSTOM LIGHTNING TABS (/lightning/n/) ===
+        else if (pagePath.includes('/lightning/n/')) {
+            for (const [urlKey, displayName] of Object.entries(CUSTOM_PAGE_NAMES)) {
+                if (pagePath.includes(urlKey)) {
+                    return displayName;
+                }
             }
+            // Generic fallback for unrecognized custom tabs
+            const match = pagePath.match(/\/lightning\/n\/([^/?]+)/);
+            return match ? match[1].replace(/_/g, ' ') : 'Custom Tab';
         }
-
         // === LIST VIEWS ===
-        if (pagePath.includes('/lightning/o/')) {
+        else if (pagePath.includes('/lightning/o/')) {
             for (const [objectName, displayName] of Object.entries(OBJECT_MAPPINGS)) {
                 if (pagePath.includes(`/lightning/o/${objectName}/`)) {
                     return `${displayName} List`;
