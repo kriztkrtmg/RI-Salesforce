@@ -13,6 +13,7 @@ import stopAutomation from '@salesforce/apex/RI_CommAutomationLifecycleControlle
 import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.deleteAutomation';
 import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
 import getAutomationLogs from '@salesforce/apex/RI_CommAutomationLogController.getAutomationLogs';
+import getAutomationRunCounts from '@salesforce/apex/RI_CommAutomationLogController.getAutomationRunCounts';
 
 // SMS template operations
 import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
@@ -417,7 +418,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     subscriptionCount: null,
                     showSubscriptionPill,
                     recordCount: '-',
-                    recordCountLoaded: false
+                    recordCountLoaded: false,
+                    // history (run) counts are loaded lazily per lifecycle slice
+                    runCount: 0,
+                    runCountLoaded: false
                 };
             });
 
@@ -456,43 +460,57 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 );
             }
 
-            // Only load counts for active automations
+            // Only load record/subscriber counts for active automations
             const activeScopedAutomations = scopedAutomations.filter(a => a.Is_Active__c === true);
-            const automationIds = activeScopedAutomations.map(a => a.Id);
+            const activeAutomationIds = activeScopedAutomations.map(a => a.Id);
 
-            if (automationIds.length === 0) {
-                return;
-            }
-
-            // Reset recordCountLoaded for these automations so pills show the loading state
+            // Reset recordCountLoaded for active automations so pills show the loading state
             activeScopedAutomations.forEach(a => {
                 a.recordCountLoaded = false;
             });
 
-            // Record counts (per automation) for this lifecycle section
-            const recordCounts = await getAutomationRecordCountsForSection({ automationIds });
-            if (Array.isArray(recordCounts)) {
-                recordCounts.forEach(countWrapper => {
-                    this.updateAutomationRecordCount(
-                        countWrapper.automationId,
-                        countWrapper.recordCount,
-                        true
-                    );
-                });
+            if (activeAutomationIds.length > 0) {
+                // Record counts (per automation) for this lifecycle section
+                const recordCounts = await getAutomationRecordCountsForSection({ automationIds: activeAutomationIds });
+                if (Array.isArray(recordCounts)) {
+                    recordCounts.forEach(countWrapper => {
+                        this.updateAutomationRecordCount(
+                            countWrapper.automationId,
+                            countWrapper.recordCount,
+                            true
+                        );
+                    });
+                }
+
+                // Subscriber counts are needed wherever a subscription pill is visible:
+                // - Admins for admin-owned Custom automations
+                // - Agency managers for their own Custom automations
+                const anyPills = activeScopedAutomations.some(a => a.showSubscriptionPill);
+                if (anyPills) {
+                    const subscriptionCounts = await getSubscriptionCounts({ automationIds: activeAutomationIds });
+                    if (subscriptionCounts) {
+                        activeScopedAutomations.forEach(a => {
+                            if (a.showSubscriptionPill) {
+                                const count = subscriptionCounts[a.Id] != null ? subscriptionCounts[a.Id] : 0;
+                                a.subscriptionCount = count;
+                            }
+                        });
+                    }
+                }
             }
 
-            // Subscriber counts are needed wherever a subscription pill is visible:
-            // - Admins for admin-owned Custom automations
-            // - Agency managers for their own Custom automations
-            const anyPills = activeScopedAutomations.some(a => a.showSubscriptionPill);
-            if (anyPills) {
-                const subscriptionCounts = await getSubscriptionCounts({ automationIds });
-                if (subscriptionCounts) {
-                    activeScopedAutomations.forEach(a => {
-                        if (a.showSubscriptionPill) {
-                            const count = subscriptionCounts[a.Id] != null ? subscriptionCounts[a.Id] : 0;
-                            a.subscriptionCount = count;
-                        }
+            // Load history run counts for ALL scoped automations (active + inactive)
+            const runAutomationIds = scopedAutomations.map(a => a.Id);
+            if (runAutomationIds.length > 0) {
+                scopedAutomations.forEach(a => {
+                    a.runCountLoaded = false;
+                });
+
+                const runCounts = await getAutomationRunCounts({ automationIds: runAutomationIds });
+                if (runCounts) {
+                    Object.keys(runCounts).forEach(id => {
+                        const count = runCounts[id];
+                        this.updateAutomationRunCount(id, count, true);
                     });
                 }
             }
@@ -514,6 +532,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     a.recordCount = a.recordCount ?? '-';
                     a.recordCountLoaded = true;
                 }
+                if (!a.runCountLoaded) {
+                    a.runCount = a.runCount ?? 0;
+                    a.runCountLoaded = true;
+                }
             });
 
             this.isLoadingCounts = false;
@@ -525,6 +547,14 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (automation) {
             automation.recordCount = recordCount;
             automation.recordCountLoaded = recordCountLoaded;
+        }
+    }
+
+    updateAutomationRunCount(automationId, runCount, runCountLoaded = true) {
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (automation) {
+            automation.runCount = runCount;
+            automation.runCountLoaded = runCountLoaded;
         }
     }
 

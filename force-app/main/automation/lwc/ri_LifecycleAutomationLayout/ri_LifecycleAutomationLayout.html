@@ -391,12 +391,23 @@
                                             onclick={handleOpenLogHistoryModal}
                                             title="View execution history"
                                         >
-                                            <lightning-icon
-                                                icon-name="utility:date_time"
-                                                size="xx-small"
-                                                class="pill-icon"
-                                            ></lightning-icon>
-                                            <span class="pill-text">History</span>
+                                            <template if:true={automation.runCountLoaded}>
+                                                <lightning-icon
+                                                    icon-name="utility:date_time"
+                                                    size="xx-small"
+                                                    class="pill-icon"
+                                                ></lightning-icon>
+                                                <span class="pill-text">
+                                                    {automation.runCount}
+                                                </span>
+                                            </template>
+                                            <template if:false={automation.runCountLoaded}>
+                                                <lightning-icon
+                                                    icon-name="utility:refresh"
+                                                    size="xx-small"
+                                                    class="pill-icon pill-loading-icon"
+                                                ></lightning-icon>
+                                            </template>
                                         </div>
                                     </template>
                                     <!-- Target Object Pill -->

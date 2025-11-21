@@ -50,4 +50,49 @@ public with sharing class RI_CommAutomationLogController {
 
         return results;
     }
+
+    /**
+     * @description Returns the number of distinct execution runs (grouped by Job_Id__c)
+     *              for each requested automation. Logs that do not have a Job_Id__c but
+     *              exist for an automation are counted as a single run.
+     * @param automationIds List of automation Ids to aggregate over
+     * @return Map<Id, Integer> mapping automation Id -> number of runs
+     */
+    @AuraEnabled(cacheable=true)
+    public static Map<Id, Integer> getAutomationRunCounts(List<Id> automationIds) {
+        Map<Id, Integer> results = new Map<Id, Integer>();
+
+        if (automationIds == null || automationIds.isEmpty() || !Schema.sObjectType.RI_Log__c.isAccessible()) {
+            return results;
+        }
+
+        List<AggregateResult> aggregates = [
+            SELECT Communication_Automation__c automationId, COUNT_DISTINCT(Job_Id__c) runCount, COUNT(Id) totalCount
+            FROM RI_Log__c
+            WHERE Communication_Automation__c IN :automationIds
+            GROUP BY Communication_Automation__c
+        ];
+
+        for (AggregateResult ar : aggregates) {
+            Id automationId = (Id) ar.get('automationId');
+            Integer distinctRuns = (Integer) ar.get('runCount');
+            Integer totalLogs = (Integer) ar.get('totalCount');
+
+            Integer effectiveRuns = (distinctRuns != null &&
+                distinctRuns > 0)
+                ? distinctRuns
+                : (totalLogs != null && totalLogs > 0 ? 1 : 0);
+
+            results.put(automationId, effectiveRuns);
+        }
+
+        // Ensure automations with no logs are present with count 0
+        for (Id automationId : automationIds) {
+            if (!results.containsKey(automationId)) {
+                results.put(automationId, 0);
+            }
+        }
+
+        return results;
+    }
 }
