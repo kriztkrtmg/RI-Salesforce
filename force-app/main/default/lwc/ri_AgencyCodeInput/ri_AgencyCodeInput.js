@@ -845,6 +845,11 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         return this.loading && this.hasAgencyCodeOptions;
     }
     
+    get showSections() {
+        // Hide sections when loading (during save)
+        return !this.loading;
+    }
+    
     get hasBillingCompany() {
         // Show sections only if there's an active billing company selection
         // selectedCarrierId will be set when user selects or when synced with initial value
@@ -987,6 +992,9 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         this.clearUWContactSelection();
         this.manualAgencyCode = '';
         this.carrierSearchKey = '';
+        // Collapse both sections after save
+        this.isAgencyCodeSectionExpanded = false;
+        this.isUWContactSectionExpanded = false;
         this.syncSelectedCarrierWithInitial();
         if (billingCompanyId) {
             this.loadAgencyCodesForCarrier();

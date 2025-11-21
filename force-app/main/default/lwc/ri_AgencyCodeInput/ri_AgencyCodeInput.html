@@ -6,6 +6,13 @@
 <template>
     <lightning-card title="Agency Code & Underwriting Contact Lookup" icon-name="standard:code_set"
         class="lookup-utility-card">
+        <!-- Loading Overlay -->
+        <template if:true={loading}>
+            <div class="loading-overlay">
+                <lightning-spinner alternative-text="Saving..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+        
         <!-- Main Content -->
         <div class="main-content">
             <!-- Error Message Display -->
@@ -72,6 +79,7 @@
             </div>
 
             <template lwc:if={hasBillingCompany}>
+                <template lwc:if={showSections}>
                 <!-- Agency Code Section -->
                 <div class="section-container">
                     <div class="section-header">
@@ -82,7 +90,7 @@
                                 class="toggle-icon"></lightning-icon>
                         </div>
                         <p class="section-subtitle">
-                            Agency Code is mandatory for CL/PL policy not billed via broker.
+                            Agency Code is mandatory for Agency billed policies.
                         </p>
                     </div>
 
@@ -103,13 +111,6 @@
                                         </button>
                                     </template>
                                 </div>
-
-                                <!-- Loading Spinner -->
-                                <template lwc:if={showLoadingSpinner}>
-                                    <div class="loading-container">
-                                        <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
-                                    </div>
-                                </template>
 
                                 <!-- Dropdown Results -->
                                 <template lwc:if={showAgencyCodeDropdown}>
@@ -221,7 +222,7 @@
                                 class="toggle-icon"></lightning-icon>
                         </div>
                         <p class="section-subtitle">
-                            UW Contact is mandatory for CL policy billed via broker.
+                            Underwriting Contact is mandatory for Agency/Broker billed CL policies.
                         </p>
                     </div>
 
@@ -360,6 +361,7 @@
                         </div>
                     </template>
                 </div>
+                </template>
             </template>
 
             <!-- Action Buttons -->
