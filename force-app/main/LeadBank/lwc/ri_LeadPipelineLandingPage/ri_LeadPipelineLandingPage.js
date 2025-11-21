@@ -16,6 +16,10 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     @track summary = {};
     @track loading = false;
     @track error = null;
+    pageSize = 25;
+    pageNumber = 1;
+    totalRecords = 0;
+    totalPages = 0;
     @track filters = {
         ownership: '', // Will be updated after permission check
         statuses: [],
@@ -237,6 +241,14 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         return this.filterSummaryChips.length > 0;
     }
 
+    get isPreviousPageDisabled() {
+        return this.pageNumber <= 1 || this.loading;
+    }
+
+    get isNextPageDisabled() {
+        return this.pageNumber >= this.totalPages || this.loading;
+    }
+
     /**
      * @description Gets active filter sections based on current filters
      */
@@ -284,28 +296,63 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
 
     async init() {
         await this.executeWithLoading(async () => {
-            await Promise.all([this.loadData(), this.loadCounts()]);
+            await Promise.all([this.fetchTotalCount(), this.loadData(), this.loadCounts()]);
         });
-    }
+	}
 
     async executeWithLoading(asyncFunction) {
-        this.loading = true;
-        this.error = null;
-        try {
-            await asyncFunction();
+		this.loading = true;
+		this.error = null;
+		try {
+			await asyncFunction();
         } catch (error) {
             this.error = this.extractErrorMessage(error);
             this.leads = [];
-        } finally {
-            this.loading = false;
-        }
-    }
+		} finally {
+			this.loading = false;
+		}
+	}
 
     extractErrorMessage(err) {
 		return (err && err.body && err.body.message) ||
 			(err && err.message) ||
 			"An error occurred while loading data";
 	}
+
+    async fetchTotalCount() {
+        try {
+            // Use the existing getLeadBankPipelineCounts to get total count
+            // We'll use the ownership-specific count based on current filter
+            const counts = await getLeadBankPipelineCounts();
+            
+            // Determine which count to use based on current ownership filter
+            if (this.hasLeadAdminAccess) {
+                if (this.filters.ownership === 'assigned') {
+                    this.totalRecords = counts.assigned || 0;
+                } else if (this.filters.ownership === 'unassigned') {
+                    this.totalRecords = counts.unassigned || 0;
+                } else {
+                    // Default to total for admin
+                    this.totalRecords = counts.total || 0;
+                }
+            } else {
+                if (this.filters.ownership === 'claimed') {
+                    this.totalRecords = counts.claimed || 0;
+                } else if (this.filters.ownership === 'assigned') {
+                    this.totalRecords = counts.assigned || 0;
+                } else {
+                    // Default to assigned for producer
+                    this.totalRecords = counts.assigned || 0;
+                }
+            }
+            
+            this.totalPages = Math.ceil(this.totalRecords / this.pageSize);
+        } catch (err) {
+            console.error('Error fetching count:', err);
+            this.totalRecords = 0;
+            this.totalPages = 0;
+        }
+    }
 
     async loadData() {
 		this.loading = true;
@@ -323,8 +370,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 riskStateFilter: this.filters.riskStateFilter,
                 tagFilter: this.filters.tagFilter,
                 statusFilter: this.filters.statusFilter,
-                pageSize: 50,
-                pageNumber: 1
+                pageSize: this.pageSize,
+                pageNumber: this.pageNumber
             };
             const data = await getLeadBankPipelineData({ params: params });
             // Add action buttons to each lead based on assignment status
@@ -335,7 +382,9 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         } catch (err) {
             console.error("Error loading data:", err);
             throw err
-		}
+		} finally {
+            this.loading = false;
+        }
 	}
 
     getActionButtons(lead) {
@@ -400,6 +449,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             }
             // Clear status filters when ownership changes
             this.filters.statuses = [];
+            this.pageNumber = 1; // Reset to first page when filter changes
             await this.init();
         }
 	}
@@ -407,6 +457,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     async handleSearch(event) {
         const { searchTerm } = event.detail;
         this.filters.search = searchTerm;
+        this.pageNumber = 1; // Reset to first page when search changes
         await this.init();
     }
 
@@ -504,6 +555,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         // Update active filter sections
         this.activeFilterSections = this.getActiveFilterSections();
         
+        this.pageNumber = 1; // Reset to first page when filter changes
         await this.init();
     }
 
@@ -527,7 +579,42 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             statusFilter: []
         };
         this.activeFilterSections = [];
+        this.pageNumber = 1; // Reset to first page when filters are reset
         await this.init();
+    }
+
+    /**
+     * @description Navigates to the previous page
+     */
+    async handlePreviousPage() {
+        if (this.isPreviousPageDisabled) return;
+        await this.navigateToPage(this.pageNumber - 1);
+    }
+
+    /**
+     * @description Navigates to the next page
+     */
+    async handleNextPage() {
+        if (this.isNextPageDisabled) return;
+        await this.navigateToPage(this.pageNumber + 1);
+    }
+
+    /**
+     * @description Navigates to a specific page
+     * @param {number} pageNumber - The page number to navigate to
+     */
+    async navigateToPage(pageNumber) {
+        this.loading = true;
+        this.error = null;
+        try {
+            this.pageNumber = pageNumber;
+            await this.loadData();
+        } catch (err) {
+            this.error = this.extractErrorMessage(err);
+            this.leads = [];
+        } finally {
+            this.loading = false;
+        }
     }
 
     showToast(title, message, variant) {
