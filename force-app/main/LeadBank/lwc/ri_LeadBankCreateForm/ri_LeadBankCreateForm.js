@@ -41,7 +41,7 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
         // Policy fields
         policyCoverageType: '',
         effectiveDate: '',
-        currentPremium: '',
+        targetPremium: '',
         accountManager: ''
     };
     
@@ -233,7 +233,7 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
             fein: '',
             policyCoverageType: '',
             effectiveDate: '',
-            currentPremium: '',
+            targetPremium: '',
             accountManager: ''
         };
         this.isSelectedPartner = false;
@@ -291,11 +291,11 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
                     errors.email = '';
                 }
                 break;
-            case 'currentPremium':
+            case 'targetPremium':
                 if (value && (isNaN(value) || parseFloat(value) < 0)) {
-                    errors.currentPremium = 'Please enter a valid positive number';
+                    errors.targetPremium = 'Please enter a valid positive number';
                 } else {
-                    errors.currentPremium = '';
+                    errors.targetPremium = '';
                 }
                 break;
             case 'effectiveDate':
@@ -481,8 +481,8 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
             accountData.Lob = this.selectedLOB;
             accountData.VRNA__Effective_Date__c = this.formData.effectiveDate || '';
             accountData.VRNA__Policy_Type__c = this.formData.policyCoverageType || '';
-            if (this.formData.currentPremium) {
-                accountData.VRNA__Target_Premium__c = this.formData.currentPremium;
+            if (this.formData.targetPremium) {
+                accountData.VRNA__Target_Premium__c = this.formData.targetPremium;
             }
             
             accountData.Creation_Source__c = 'Lead Bank';

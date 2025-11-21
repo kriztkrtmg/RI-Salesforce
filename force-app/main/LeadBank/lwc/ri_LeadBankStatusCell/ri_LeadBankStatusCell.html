@@ -1,0 +1,22 @@
+<template>
+    <div class="status-cell">
+        <template if:true={isClaimed}>
+            <div class="status-badge status-claimed">
+                <lightning-icon icon-name="utility:check" size="xx-small" class="status-icon"></lightning-icon>
+                <span class="status-text">Claimed</span>
+            </div>
+            <template if:true={claimDate}>
+                <div class="claim-date">
+                    {formattedClaimDate}
+                </div>
+            </template>
+        </template>
+        <template if:false={isClaimed}>
+            <div class="status-badge status-unclaimed">
+                <lightning-icon icon-name="utility:close" size="xx-small" class="status-icon"></lightning-icon>
+                <span class="status-text">Unclaimed</span>
+            </div>
+        </template>
+    </div>
+</template>
+

@@ -142,8 +142,27 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         baseColumns.push(
             { label: 'Added Date', fieldName: 'createdDate', type: 'date', sortable: true },
             { label: 'Source', fieldName: 'ReferralSource', type: 'text', sortable: false },
-            { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: false },
-            { label: 'Claimed By', fieldName: 'ownerName', type: 'text', sortable: false },
+            { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: false }
+        );
+
+        // Add Lead Status column after Status column for admin only
+        if (this.hasLeadAdminAccess) {
+            baseColumns.push({
+                label: 'Lead Status',
+                fieldName: 'isClaimed',
+                type: 'customStatus',
+                sortable: true,
+                typeAttributes: {
+                    isClaimed: { fieldName: 'isClaimed' },
+                    claimDate: { fieldName: 'claimDate' }
+                }
+            });
+        }
+
+        // Add Owner and Assigned To columns for all users
+        baseColumns.push(
+            { label: 'Owner', fieldName: 'ownerName', type: 'text', sortable: true },
+            { label: 'Assigned To', fieldName: 'assignedToName', type: 'text', sortable: true },
             { label: 'Actions', type: 'customAction', fixedWidth: 100, sortable: false, typeAttributes: { rowId: { fieldName: 'Id' }, actionButtons: { fieldName: 'actionButtons' } } }
         );
 
@@ -329,6 +348,12 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                     label: 'Assign',
                     eventName: 'assign'
                 });
+            } else if (this.filters.ownership === 'assigned') {
+                // In "Assigned" view: Show "Re-Assign" button for assigned leads
+                buttons.push({
+                    label: 'Re-Assign',
+                    eventName: 'assign'
+                });
             }
         } else {
             // Producer view
@@ -387,8 +412,9 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
 
     handleSort(event) {
         const { fieldName, sortDirection } = event.detail;
-        // Only allow sorting if the column is sortable
+        // Find column by fieldName
         const column = this.columns.find(col => col.fieldName === fieldName);
+        
         if (column && column.sortable) {
             this.sortBy = fieldName;
             this.sortDirection = sortDirection;
@@ -404,6 +430,12 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         data.sort((a, b) => {
             let aValue = a[fieldName];
             let bValue = b[fieldName];
+            
+            // Handle boolean values (for isClaimed field)
+            if (typeof aValue === 'boolean' || typeof bValue === 'boolean') {
+                aValue = aValue === true ? 1 : (aValue === false ? 0 : -1);
+                bValue = bValue === true ? 1 : (bValue === false ? 0 : -1);
+            }
             
             // Handle null/undefined values
             if (aValue === null || aValue === undefined) aValue = '';

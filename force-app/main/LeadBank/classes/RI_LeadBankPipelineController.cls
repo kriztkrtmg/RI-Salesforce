@@ -352,7 +352,7 @@ public without sharing class RI_LeadBankPipelineController {
             'VRNA__Account__r.VRNA__Referral_Source__c, ' +
             'VRNA__Policy_Type__c, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Target_Premium__c, ' +
             'VRNA__Policy_Issuing_State_picklist__c, Lead_Assigned_To__c, Lead_Assigned_To__r.Name, ' +
-            'CreatedDate, VRNA__Account__r.ShippingStateCode, OwnerId, Owner.Name, Tag__c ' +
+            'CreatedDate, VRNA__Account__r.ShippingStateCode, OwnerId, Owner.Name, Tag__c, LastModifiedDate ' +
             'FROM VRNA__Policy__c';
 
         if (!whereClauses.isEmpty()) {
@@ -410,7 +410,11 @@ public without sharing class RI_LeadBankPipelineController {
      * @param hasAdminAccess Whether the user has admin access
      * @return List of maps representing pipeline records
      */
-    private static List<Map<String, Object>> mapResults(List<VRNA__Policy__c> records, Id currentUserId, Boolean hasAdminAccess) {
+    private static List<Map<String, Object>> mapResults(
+        List<VRNA__Policy__c> records,
+        Id currentUserId,
+        Boolean hasAdminAccess
+    ) {
         List<Map<String, Object>> results = new List<Map<String, Object>>();
 
         for (VRNA__Policy__c policy : records) {
@@ -430,7 +434,9 @@ public without sharing class RI_LeadBankPipelineController {
                 policy.Id +
                 '/view',
                 'email' => canViewSensitiveInfo ? policy.VRNA__Account__r?.VRNA__Email__c : null,
-                'phone' => canViewSensitiveInfo ? (policy.VRNA__Account__r?.Phone ?? policy.VRNA__Account__r?.VRNA__Cell_Phone__c) : null,
+                'phone' => canViewSensitiveInfo
+                    ? (policy.VRNA__Account__r?.Phone ?? policy.VRNA__Account__r?.VRNA__Cell_Phone__c)
+                    : null,
                 'policyType' => policy.VRNA__Policy_Type__c,
                 'Status__c' => policy.VRNA__Status__c,
                 'Effective_Date__c' => policy.VRNA__Effective_Date__c,
@@ -440,7 +446,17 @@ public without sharing class RI_LeadBankPipelineController {
                 'assignedToName' => policy.Lead_Assigned_To__r?.Name,
                 'ReferralSource' => policy.VRNA__Account__r?.VRNA__Referral_Source__c,
                 'ownerName' => policy.Owner?.Name,
-                'createdDate' => policy.CreatedDate
+                'ownerId' => policy.OwnerId,
+                'createdDate' => policy.CreatedDate,
+                'lastModifiedDate' => policy.LastModifiedDate,
+                // Claim status: Claimed if OwnerId matches Lead_Assigned_To__c (lead has been claimed)
+                'isClaimed' => (policy.Lead_Assigned_To__c != null &&
+                policy.OwnerId == policy.Lead_Assigned_To__c),
+                // Claim date: Use LastModifiedDate when lead was claimed (when OwnerId was set to match Lead_Assigned_To__c)
+                'claimDate' => (policy.Lead_Assigned_To__c != null &&
+                    policy.OwnerId == policy.Lead_Assigned_To__c)
+                    ? policy.LastModifiedDate
+                    : null
             };
             results.add(recordMap);
         }

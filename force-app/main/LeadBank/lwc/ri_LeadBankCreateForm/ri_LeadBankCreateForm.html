@@ -354,16 +354,16 @@
                         </template>
 
                         <lightning-input 
-                            label="Current Premium (Leave Blank if Package)" 
+                            label="Target Premium" 
                             type="number"
-                            value={formData.currentPremium}
+                            value={formData.targetPremium}
                             onchange={handleInputChange}
-                            name="currentPremium"
+                            name="targetPremium"
                             class="form-field">
                         </lightning-input>
-                        <template if:true={fieldErrors.currentPremium}>
+                        <template if:true={fieldErrors.targetPremium}>
                             <div class="slds-form-element__help slds-text-color_error">
-                                {fieldErrors.currentPremium}
+                                {fieldErrors.targetPremium}
                             </div>
                         </template>
                     </div>
