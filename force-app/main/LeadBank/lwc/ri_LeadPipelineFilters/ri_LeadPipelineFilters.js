@@ -46,12 +46,15 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
         { label: 'High Intent', value: 'High Intent' }
     ];
 
+ // Status options for Prospective Record Type - ordered to match Salesforce dropdown
     defaultStatusOptions = [
-        { label: 'New', value: 'New' },
-        { label: 'Contacted', value: 'Contacted' },
-        { label: 'Qualified', value: 'Qualified' },
-        { label: 'Converted', value: 'Converted' },
-        { label: 'Lost', value: 'Lost' }
+        { label: 'Pre-Qualification', value: 'Pre-Qualification' },
+        { label: 'Quoting', value: 'Quoting' },
+        { label: 'Proposal', value: 'Proposal' },
+        { label: 'Pending', value: 'Pending' },
+        { label: 'Written (Sold)', value: 'Written (Sold)' },
+        { label: 'Not Written (Not Sold)', value: 'Not Written (Not Sold)' },
+        { label: 'Flat Cancelled', value: 'Flat Cancelled' }
     ];
 
     // Get object info to retrieve default record type ID
@@ -161,18 +164,6 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
             );
         } else {
             this.riskStateOptions = [...this.allRiskStateOptions];
-        }
-    }
-
-
-    handleStatusSearch(event) {
-        const searchTerm = event.target.value.toLowerCase();
-        if (searchTerm) {
-            this.statusOptions = this.defaultStatusOptions.filter(option =>
-                option.label.toLowerCase().includes(searchTerm)
-            );
-        } else {
-            this.statusOptions = [...this.defaultStatusOptions];
         }
     }
 
