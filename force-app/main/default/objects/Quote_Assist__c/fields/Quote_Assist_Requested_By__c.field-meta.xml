@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Quote_Assist_Assigned_To__c</fullName>
+    <fullName>Quote_Assist_Requested_By__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
-    <description>The user or queue assigned to the quote assist request.</description>
+    <description>The user who requested the quote assist.</description>
     <externalId>false</externalId>
-    <label>Quote Specialist</label>
+    <label>Quote Assist Requested By</label>
     <referenceTo>User</referenceTo>
-    <relationshipName>Quote_Assists</relationshipName>
+    <relationshipName>Quote_Assists_Requested</relationshipName>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

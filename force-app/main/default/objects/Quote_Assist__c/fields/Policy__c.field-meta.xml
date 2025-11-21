@@ -7,10 +7,7 @@
     <referenceTo>VRNA__Policy__c</referenceTo>
     <relationshipLabel>Quote Assists</relationshipLabel>
     <relationshipName>Quote_Assists</relationshipName>
-    <relationshipOrder>0</relationshipOrder>
-    <reparentableMasterDetail>false</reparentableMasterDetail>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
-    <type>MasterDetail</type>
-    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+    <type>Lookup</type>
 </CustomField>
