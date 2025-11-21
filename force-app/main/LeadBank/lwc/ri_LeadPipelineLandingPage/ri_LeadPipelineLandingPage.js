@@ -78,7 +78,6 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         const baseColumns = [
             { label: 'Account', fieldName: 'accountName', type: 'text', sortable: false },
             { label: 'Policy', fieldName: 'Name', type: 'text', sortable: false },
-            { label: 'Policy Type', fieldName: 'policyType', type: 'text', sortable: false },
             { label: 'Risk State', fieldName: 'riskState', type: 'text', sortable: false },
             { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date', sortable: true },
             { label: 'Email', fieldName: 'email', type: 'email', sortable: false },
