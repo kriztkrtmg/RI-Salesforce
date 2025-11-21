@@ -3,9 +3,15 @@ import trackEvent from '@salesforce/apex/RI_GoogleAnalyticsController.trackEvent
 import trackPageView from '@salesforce/apex/RI_GoogleAnalyticsController.trackPageView';
 import { api, LightningElement } from 'lwc';
 
-export default class RIGaInitializer extends LightningElement {
+export default class RIGaTracker extends LightningElement {
     gaInitialized = false;
     initializationPromise;
+
+    /**
+     * @description Logical page name to track (e.g., 'Home Dashboard', 'Policy', 'Account')
+     * Set this in App Builder or when using the component
+     */
+    @api pageName;
 
     connectedCallback() {
         if (!this.initializationPromise) {
@@ -27,39 +33,19 @@ export default class RIGaInitializer extends LightningElement {
                 return;
             }
 
-            // Track initial page view
+            // Track page view with all required parameters
             await trackPageView({
+                pageTitle: this.pageName || document.title || '',
                 pageLocation: window.location?.href || '',
-                pagePath: (window.location?.pathname || '') + (window.location?.search || ''),
-                pageTitle: document.title || ''
+                pagePath: (window.location?.pathname || '') + (window.location?.search || '')
             });
 
             this.gaInitialized = true;
-            this.setupNavigationTracking();
 
         } catch (err) {
             // eslint-disable-next-line no-console
             console.error('@@GA initialization error:', err);
         }
-    }
-
-    setupNavigationTracking() {
-        // Listen for URL changes in Lightning (if needed)
-        // This depends on how you want to track navigation
-        window.addEventListener('popstate', () => {
-            this.trackCurrentPage();
-        });
-    }
-
-    trackCurrentPage() {
-        trackPageView({
-            pageLocation: window.location?.href || '',
-            pagePath: (window.location?.pathname || '') + (window.location?.search || ''),
-            pageTitle: document.title || ''
-        }).catch(err => {
-            // eslint-disable-next-line no-console
-            console.error('@@GA page view error:', err.body?.message || err.message);
-        });
     }
 
     /**
@@ -82,3 +68,4 @@ export default class RIGaInitializer extends LightningElement {
             });
     }
 }
+

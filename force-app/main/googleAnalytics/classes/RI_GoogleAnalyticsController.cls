@@ -133,7 +133,7 @@ public with sharing class RI_GoogleAnalyticsController {
 
     /**
      * @description Tracks a page view event.
-     * @param pageTitle The title of the page
+     * @param pageTitle The logical page name/title (e.g., 'Home Dashboard', 'Policy Details')
      * @param pageLocation The full URL
      * @param pagePath The path portion of the URL
      */

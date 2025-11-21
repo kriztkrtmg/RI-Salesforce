@@ -66,7 +66,7 @@ private class RI_GoogleAnalyticsController_TEST {
 
             Test.startTest();
             RI_GoogleAnalyticsController.trackPageView(
-                'Test Page',
+                'Test Dashboard',
                 'https://example.com/test',
                 '/test'
             );
