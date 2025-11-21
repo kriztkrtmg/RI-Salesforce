@@ -72,74 +72,18 @@ export default class Ri_AutomationLogHistoryModal extends LightningElement {
     }
 
     /**
-     * Downloads the entire history (all runs/entries) as a CSV file that can be opened in Excel.
-     */
-    handleDownloadCsv() {
-        if (!Array.isArray(this.groupedRuns) || !this.groupedRuns.length) {
-            return;
-        }
-
-        const rows = [];
-        // Header row
-        rows.push([
-            'Job Id',
-            'Run Number',
-            'Time',
-            'Action',
-            'Status',
-            'Related Record Type',
-            'Related Record Url',
-            'Details'
-        ]);
-
-        this.groupedRuns.forEach((run) => {
-            run.entries.forEach((log) => {
-                rows.push([
-                    run.jobId || '',
-                    run.runNumber,
-                    log.createdDate || '',
-                    log.action || '',
-                    log.status || '',
-                    log.relatedRecordType || '',
-                    log.relatedRecordUrl || '',
-                    log.description || ''
-                ]);
-            });
-        });
-
-        const csvContent = rows.map((row) => row.map((cell) => this.escapeCsv(cell)).join(',')).join('\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement('a');
-        const fileNameBase = this.automationName ? this.automationName.replace(/[^a-zA-Z0-9_-]/g, '_') : 'automation';
-        link.href = url;
-        link.setAttribute('download', `${fileNameBase}_history.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-    }
-
-    escapeCsv(value) {
-        if (value === null || value === undefined) {
-            return '""';
-        }
-        const stringValue = String(value);
-        const escaped = stringValue.replace(/"/g, '""');
-        return `"${escaped}"`;
-    }
-
-    /**
      * Downloads a single run (all logs for a specific jobId) as CSV.
+     * This is wired to the Download button on each history card.
      */
-    handleDownloadRun(event) {
-        const runKey = event.currentTarget.dataset.runKey;
-        if (!runKey || !Array.isArray(this.groupedRuns)) {
+    handleDownloadCsv(event) {
+        const runKey = event && event.currentTarget ? event.currentTarget.dataset.runKey : null;
+        const runs = this.groupedRuns;
+
+        if (!runKey || !Array.isArray(runs)) {
             return;
         }
 
-        const run = this.groupedRuns.find((r) => r.key === runKey);
+        const run = runs.find((r) => r.key === runKey);
         if (!run || !Array.isArray(run.entries) || !run.entries.length) {
             return;
         }
@@ -170,8 +114,7 @@ export default class Ri_AutomationLogHistoryModal extends LightningElement {
         });
 
         const csvContent = rows.map((row) => row.map((cell) => this.escapeCsv(cell)).join(',')).join('\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
+        const encodedUri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
 
         const link = document.createElement('a');
         const safeJobId = (run.jobId || 'no_job').toString().replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -179,12 +122,20 @@ export default class Ri_AutomationLogHistoryModal extends LightningElement {
             typeof this.automationName === 'string'
                 ? this.automationName.replace(/[^a-zA-Z0-9_-]/g, '_')
                 : 'automation';
-        link.href = url;
+        link.setAttribute('href', encodedUri);
         link.setAttribute('download', `${baseName}_run${run.runNumber}_${safeJobId}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+    }
+
+    escapeCsv(value) {
+        if (value === null || value === undefined) {
+            return '""';
+        }
+        const stringValue = String(value);
+        const escaped = stringValue.replace(/"/g, '""');
+        return `"${escaped}"`;
     }
 
     handleCloseModal() {

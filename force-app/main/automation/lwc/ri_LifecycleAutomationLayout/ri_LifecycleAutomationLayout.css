@@ -821,10 +821,25 @@
     .header-left {
         flex-basis: 100%;
         flex-wrap: wrap;
+        row-gap: 8px;
     }
 
     .filter-section {
         flex-basis: 100%;
+    }
+
+    .stop-all-button {
+        flex-shrink: 0;
+    }
+
+    .refresh-button {
+        flex-shrink: 0;
+    }
+
+    .search-input {
+        flex: 1 1 100%;
+        min-width: 0;
+        max-width: 100%;
     }
 }
 

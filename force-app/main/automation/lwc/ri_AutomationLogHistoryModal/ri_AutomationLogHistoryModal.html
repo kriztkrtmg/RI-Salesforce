@@ -8,31 +8,23 @@
             class="slds-modal slds-fade-in-open"
         >
             <div class="slds-modal__container" style="max-width: 80vw; width: 80vw;">
-                <header class="slds-modal__header slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
-                    <div class="slds-col">
-                        <h2 id="automation-log-history-heading" class="slds-text-heading_medium slds-hyphenate">
-                            {automationName} - Run History
-                        </h2>
-                    </div>
-                    <div class="slds-col slds-grid slds-grid_align-end slds-gap_small">
-                        <lightning-button
-                            variant="neutral"
-                            label="Download CSV"
-                            title="Download history as CSV"
-                            icon-name="utility:download"
-                            onclick={handleDownloadCsv}
-                        ></lightning-button>
-                        <button
-                            class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
-                            title="Close"
-                            onclick={handleCloseModal}
-                        >
-                            <svg class="slds-button__icon slds-button__icon_large" aria-hidden="true">
-                                <use xlink:href="/apexpages/slds/latest/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
-                            </svg>
-                            <span class="slds-assistive-text">Close</span>
-                        </button>
-                    </div>
+                <header class="slds-modal__header">
+                    <button
+                        class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                        title="Close"
+                        onclick={handleCloseModal}
+                    >
+                        <svg class="slds-button__icon slds-button__icon_large" aria-hidden="true">
+                            <use xlink:href="/apexpages/slds/latest/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                        </svg>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2
+                        id="automation-log-history-heading"
+                        class="slds-text-heading_medium slds-hyphenate slds-text-align_center"
+                    >
+                        {automationName} - Run History
+                    </h2>
                 </header>
                 <div class="slds-modal__content slds-p-around_medium" id="automation-log-history-content">
                     <template if:true={isLoading}>
@@ -44,42 +36,68 @@
                         <template if:true={hasLogs}>
                             <div class="slds-scrollable_y" style="max-height: 60vh;">
                                 <template for:each={groupedRuns} for:item="run">
-                                    <div
-                                        key={run.key}
-                                        class="slds-box slds-m-bottom_small slds-grid slds-grid_align-spread slds-grid_vertical-align-center"
-                                    >
-                                        <div>
-                                            <div class="slds-text-title_bold">
-                                                Run {run.runNumber}
-                                                <template if:true={run.jobId}>
-                                                    &nbsp;- Job: {run.jobId}
-                                                </template>
-                                            </div>
-                                            <div class="slds-text-body_small slds-m-top_x-small">
-                                                <template if:true={run.firstCreatedDate}>
+                                    <div key={run.key} class="history-run-card">
+                                        <!-- Left: Date + Month -->
+                                        <div class="history-run-date">
+                                            <template if:true={run.firstCreatedDate}>
+                                                <div class="date-month">
                                                     <lightning-formatted-date-time
                                                         value={run.firstCreatedDate}
-                                                        year="numeric"
                                                         month="short"
-                                                        day="2-digit"
-                                                        hour="2-digit"
-                                                        minute="2-digit"
                                                     ></lightning-formatted-date-time>
-                                                </template>
-                                                &nbsp;- Total: {run.totalCount}
-                                                &nbsp;(Success: {run.successCount}, Failed: {run.failedCount},
-                                                Email: {run.emailCount}, SMS: {run.smsCount}, Task: {run.taskCount})
-                                            </div>
+                                                </div>
+                                                <div class="date-day">
+                                                    <lightning-formatted-date-time
+                                                        value={run.firstCreatedDate}
+                                                        day="2-digit"
+                                                    ></lightning-formatted-date-time>
+                                                </div>
+                                            </template>
+                                            <template if:false={run.firstCreatedDate}>
+                                                <div class="date-month">N/A</div>
+                                                <div class="date-day">--</div>
+                                            </template>
                                         </div>
-                                        <div>
-                                            <lightning-button
-                                                variant="neutral"
-                                                label="Download"
-                                                title="Download this run"
-                                                icon-name="utility:download"
-                                                data-run-key={run.key}
-                                                onclick={handleDownloadRun}
-                                            ></lightning-button>
+
+                                        <!-- Divider -->
+                                        <div class="history-run-divider"></div>
+
+                                        <!-- Right: Title + Description + Download -->
+                                        <div class="history-run-details">
+                                            <div class="history-run-text">
+                                                <!-- Full date as title -->
+                                                <div class="history-run-title">
+                                                    <template if:true={run.firstCreatedDate}>
+                                                        <lightning-formatted-date-time
+                                                            value={run.firstCreatedDate}
+                                                            year="numeric"
+                                                            month="long"
+                                                            day="2-digit"
+                                                            hour="2-digit"
+                                                            minute="2-digit"
+                                                        ></lightning-formatted-date-time>
+                                                    </template>
+                                                    <template if:false={run.firstCreatedDate}>
+                                                        Run {run.runNumber}
+                                                    </template>
+                                                </div>
+                                                <!-- Description line -->
+                                                <div class="history-run-meta">
+                                                    Total: {run.totalCount} (Success: {run.successCount}, Failed:
+                                                    {run.failedCount}, Email: {run.emailCount}, SMS: {run.smsCount},
+                                                    Task: {run.taskCount})
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <lightning-button
+                                                    variant="neutral"
+                                                    label="Download"
+                                                    title="Download this run"
+                                                    icon-name="utility:download"
+                                                    data-run-key={run.key}
+                                                    onclick={handleDownloadCsv}
+                                                ></lightning-button>
+                                            </div>
                                         </div>
                                     </div>
                                 </template>
@@ -95,9 +113,17 @@
                         </template>
                     </template>
                 </div>
+                <footer class="slds-modal__footer slds-text-align_right">
+                    <lightning-button
+                        variant="neutral"
+                        label="Close"
+                        title="Close this window"
+                        onclick={handleCloseModal}
+                    ></lightning-button>
+                </footer>
             </div>
         </section>
-        <div class="slds-backdrop slds-backdrop_open"></div>
+        <div class="slds-backdrop slds-backdrop_open backdrop-blur"></div>
     </template>
 </template>
 

@@ -258,6 +258,7 @@
                                                 data-id={automation.Id}
                                                 data-channel="email"
                                                 onclick={handleChannelClick}
+                                                title="Preview email template for this automation"
                                             >
                                                 <lightning-icon
                                                     icon-name="utility:email"
@@ -281,6 +282,7 @@
                                                 data-id={automation.Id}
                                                 data-channel="sms"
                                                 onclick={handleChannelClick}
+                                                title="Preview SMS template for this automation"
                                             >
                                                 <lightning-icon
                                                     icon-name="utility:sms"
@@ -299,6 +301,7 @@
                                                 data-id={automation.Id}
                                                 data-channel="task"
                                                 onclick={handleChannelClick}
+                                                title="Preview task details for this automation"
                                             >
                                                 <lightning-icon
                                                     icon-name="utility:task"
@@ -347,6 +350,7 @@
                                                 data-name={automation.Name}
                                                 data-target-object={automation.Target_Object__c}
                                                 onclick={handleOpenRecordsModal}
+                                                title="View records that currently match this automation"
                                             >
                                                 <template if:true={automation.recordCountLoaded}>
                                                     <lightning-icon
@@ -411,7 +415,7 @@
                                         </div>
                                     </template>
                                     <!-- Target Object Pill -->
-                                    <div class="info-pill target-pill">
+                                    <div class="info-pill target-pill" title="Primary target object for this automation">
                                         <lightning-icon
                                             icon-name="utility:campaign"
                                             size="xx-small"
@@ -422,7 +426,7 @@
                                         </span>
                                     </div>
                                     <template if:true={automation.scheduleFrequencyLabel}>
-                                        <div class="info-pill">
+                                        <div class="info-pill" title="How often this automation is scheduled to run">
                                             <lightning-icon
                                                 icon-name="utility:clock"
                                                 size="xx-small"
@@ -434,7 +438,7 @@
                                         </div>
                                     </template>
                                     <template if:true={automation.automationTypeLabel}>
-                                        <div class="info-pill">
+                                        <div class="info-pill" title="Automation type (Standard template or Custom)">
                                             <lightning-icon
                                                 icon-name="utility:button_choice"
                                                 size="xx-small"
