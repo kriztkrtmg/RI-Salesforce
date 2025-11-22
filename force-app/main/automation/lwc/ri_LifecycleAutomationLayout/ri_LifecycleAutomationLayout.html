@@ -112,6 +112,11 @@
                                 checked={isCustomFilter}
                             ></lightning-menu-item>
                             <lightning-menu-item
+                                value="library"
+                                label={libraryFilterLabel}
+                                checked={isLibraryFilter}
+                            ></lightning-menu-item>
+                            <lightning-menu-item
                                 value="standard"
                                 label={standardFilterLabel}
                                 checked={isStandardFilter}
@@ -324,7 +329,7 @@
                                                 data-id={automation.Id}
                                                 data-name={automation.Name}
                                                 data-target-object={automation.Target_Object__c}
-                                                title="You do not have permission to view records for Standard automations"
+                                                title="You do not have permission to view records for System Automations"
                                             >
                                                 <template if:true={automation.recordCountLoaded}>
                                                     <lightning-icon
@@ -438,7 +443,7 @@
                                         </div>
                                     </template>
                                     <template if:true={automation.automationTypeLabel}>
-                                        <div class="info-pill" title="Automation type (Standard template or Custom)">
+                                        <div class="info-pill" title="Automation type (System Automation, Custom, or Library)">
                                             <lightning-icon
                                                 icon-name="utility:button_choice"
                                                 size="xx-small"

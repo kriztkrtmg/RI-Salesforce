@@ -138,8 +138,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             automations = automations.filter(a => a.OwnerId === this.currentUserId);
         } else if (this.selectedFilter === 'custom') {
             automations = automations.filter(a => (a.Type__c == null || a.Type__c === 'Custom'));
+        } else if (this.selectedFilter === 'library') {
+            automations = automations.filter(a => a.Type__c === 'Library');
         } else if (this.selectedFilter === 'standard') {
-            automations = automations.filter(a => a.Type__c === 'Standard');
+            automations = automations.filter(a => a.Type__c === 'System Automation');
         } else if (this.selectedFilter === 'triggering-today') {
             const today = new Date().toISOString().split('T')[0];
             automations = automations.filter(a => {
@@ -211,6 +213,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         return this.buildFilterLabel('standard');
     }
 
+    get libraryFilterLabel() {
+        return this.buildFilterLabel('library');
+    }
+
     get triggeringTodayFilterLabel() {
         return this.buildFilterLabel('triggering-today');
     }
@@ -232,7 +238,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             'all': 'All',
             'my-automations': 'My Automations',
             'custom': 'Custom',
-            'standard': 'Standard',
+            'library': 'Library',
+            'standard': 'System Automations',
             'triggering-today': 'Triggering Today',
             'active': 'Active',
             'inactive': 'Inactive'
@@ -263,9 +270,15 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         } else if (filterKey === 'my-automations') {
             automations = automations.filter(a => a.OwnerId === this.currentUserId);
         } else if (filterKey === 'custom') {
-            automations = automations.filter(a => (a.Type__c == null || a.Type__c === 'Custom'));
+            automations = automations.filter(
+                a =>
+                    a.Type__c == null ||
+                    a.Type__c === 'Custom'
+            );
+        } else if (filterKey === 'library') {
+            automations = automations.filter(a => a.Type__c === 'Library');
         } else if (filterKey === 'standard') {
-            automations = automations.filter(a => a.Type__c === 'Standard');
+            automations = automations.filter(a => a.Type__c === 'System Automation');
         } else if (filterKey === 'triggering-today') {
             const today = new Date().toISOString().split('T')[0];
             automations = automations.filter(a => {
@@ -290,6 +303,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     get isCustomFilter() {
         return this.selectedFilter === 'custom';
+    }
+
+    get isLibraryFilter() {
+        return this.selectedFilter === 'library';
     }
 
     get isStandardFilter() {
@@ -332,7 +349,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const isOwner = automation.OwnerId === this.currentUserId;
                 const isAutomationActive = automation.Is_Active__c;
                 const isUserActivated = wrapper.isUserActivated;
-                const isStandard = automation.Type__c === 'Standard';
+                const isSystemAutomation = automation.Type__c === 'System Automation';
 
                 // Determine which datetime and label to show in the UI:
                 // 1) If Next_Execution_Time__c exists, show "Next Execution"
@@ -371,11 +388,11 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     }
                 }
                 
-                // For Standard automations, show automation's active state to everyone.
-                // For Custom automations:
+                // For System Automations, show automation's active state to everyone.
+                // For Custom/Library automations:
                 // - Admins and owners see the automation's active state.
                 // - Non-owners see active = (automation is active AND user is subscribed).
-                const displayActiveState = isStandard
+                const displayActiveState = isSystemAutomation
                     ? isAutomationActive
                     : (this.isAdmin
                         ? isAutomationActive
@@ -608,8 +625,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (this.isAdmin) {
             return true;
         }
-        // Non-admins cannot edit Standard automations
-        if (automation.Type__c === 'Standard') {
+        // Non-admins cannot edit System Automations
+        if (automation.Type__c === 'System Automation') {
             return false;
         }
         // Owners can only edit their own automations
@@ -622,8 +639,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (this.isAdmin) {
             return true;
         }
-        // Non-admins cannot delete Standard automations
-        if (automation.Type__c === 'Standard') {
+        // Non-admins cannot delete System Automations
+        if (automation.Type__c === 'System Automation') {
             return false;
         }
         // Owners can only delete their own automations
@@ -650,8 +667,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return false;
         }
         
-        // For Standard automations, disable toggle for non-admins
-        if (automation.Type__c === 'Standard') {
+        // For System Automations, disable toggle for non-admins
+        if (automation.Type__c === 'System Automation') {
             return true;
         }
 
@@ -667,9 +684,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return '';
         }
 
-        const isStandard = automation.Type__c === 'Standard';
-        if (isStandard && !this.isAdmin) {
-            return 'Standard automation controlled by admin.';
+        const isSystemAutomation = automation.Type__c === 'System Automation';
+        if (isSystemAutomation && !this.isAdmin) {
+            return 'System automation controlled by admin.';
         }
 
         const owner = automation.Owner || {};
@@ -1259,16 +1276,16 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         const isOwner = automation.OwnerId === this.currentUserId;
         const isAdmin = this.isAdmin;
         const isAutomationActive = automation.isAutomationActive;
-        const isStandard = automation.Type__c === 'Standard';
+        const isSystemAutomation = automation.Type__c === 'System Automation';
 
-        // Prevent toggling Standard automations for non-admins
-        if (isStandard && !isAdmin) {
+        // Prevent toggling System Automations for non-admins
+        if (isSystemAutomation && !isAdmin) {
             event.target.checked = !newState; // Revert toggle
             return;
         }
 
-        // For Custom automations, prevent toggling if not owner/admin and automation is inactive
-        if (!isStandard && !isAdmin && !isOwner && !isAutomationActive) {
+        // For Custom/Library automations, prevent toggling if not owner/admin and automation is inactive
+        if (!isSystemAutomation && !isAdmin && !isOwner && !isAutomationActive) {
             event.target.checked = false;
             return;
         }

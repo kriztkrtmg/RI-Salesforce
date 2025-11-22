@@ -58,7 +58,7 @@ public with sharing class RI_CommAutomationLogController {
      * @param automationIds List of automation Ids to aggregate over
      * @return Map<Id, Integer> mapping automation Id -> number of runs
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled(cacheable=false)
     public static Map<Id, Integer> getAutomationRunCounts(List<Id> automationIds) {
         Map<Id, Integer> results = new Map<Id, Integer>();
 

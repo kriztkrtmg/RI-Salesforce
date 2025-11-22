@@ -22,12 +22,12 @@ private class RI_CommAutoUserActivationHelper_TEST {
             pol.VRNA__Primary_Producer__c = adminUser.Id;
             insert pol;
 
-            // Admin-owned STANDARD automation
+            // Admin-owned System Automation
             Communication_Automation__c adminStandard = RI_TestUtility.createCommunicationAutomation(
-                'Admin Standard Automation',
+                'Admin System Automation',
                 'VRNA__Policy__c'
             );
-            adminStandard.Type__c = 'Standard';
+            adminStandard.Type__c = 'System Automation';
             adminStandard.Where_Clause__c = 'Id = \'' + pol.Id + '\'';
             insert adminStandard;
 

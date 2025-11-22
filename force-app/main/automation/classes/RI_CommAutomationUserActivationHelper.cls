@@ -109,14 +109,16 @@ public with sharing class RI_CommAutomationUserActivationHelper {
             String query = buildRecordQuery(targetObject, whereClause);
             List<SObject> allMatchingRecords = Database.query(query);
 
-            // If automation is Standard type and created by admin, skip user activation filter
-            // Standard admin automations run for all producers without user activation check
+            // If automation is System Automation type and created by admin, skip user activation filter
+            // System Automation admin automations run for all producers without user activation check
             Boolean isAdminCreatedStandard =
-                automation.Type__c == 'Standard' &&
+                automation.Type__c == 'System Automation' &&
                 automation.Owner.Profile.Name == 'System Administrator';
 
             if (isAdminCreatedStandard) {
-                Logger.info('Skipping user activation filter for Standard admin automation count: ' + automationId);
+                Logger.info(
+                    'Skipping user activation filter for System Automation admin automation count: ' + automationId
+                );
                 return allMatchingRecords.size();
             }
 
@@ -338,11 +340,12 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                     automation.Owner.Profile != null &&
                     automation.Owner.Profile.Name == 'System Administrator'
                 ) {
-                    // Show both Custom and Standard admin automations
+                    // Show both Custom/Library and System Automation admin automations
                     shouldInclude = true;
                 } else if (
                     ownerIdSet.contains(automation.OwnerId) &&
                     (automation.Type__c == 'Custom' ||
+                    automation.Type__c == 'Library' ||
                     automation.Type__c == null) &&
                     isUserTargetedByAutomation(automation, currentUserId, currentUserAgencyNames)
                 ) {
@@ -584,7 +587,9 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                 wrapper.isUserActivated = userActivation.Is_Active__c;
             }
 
-            Boolean isCustom = (automation.Type__c == 'Custom' || automation.Type__c == null);
+            Boolean isCustom = (automation.Type__c == 'Custom' ||
+            automation.Type__c == 'Library' ||
+            automation.Type__c == null);
             Boolean isOwner = automation.OwnerId == UserInfo.getUserId();
             Boolean isAdminOwned =
                 automation.Owner != null &&
