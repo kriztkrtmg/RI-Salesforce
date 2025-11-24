@@ -100,6 +100,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                 Description__c,
                 Where_Clause__c,
                 Is_Reschedule__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r

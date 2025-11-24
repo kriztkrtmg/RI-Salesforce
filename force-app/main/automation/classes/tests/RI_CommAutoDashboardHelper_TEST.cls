@@ -92,7 +92,7 @@ private class RI_CommAutoDashboardHelper_TEST {
     static void testGetAutomationSummaryCountsWithNoAutomations() {
         // Delete skipped records first, then automations
         delete [SELECT Id FROM Skipped_Automation__c];
-        delete [SELECT Id FROM Communication_Automation__c];
+        delete [SELECT Id, Job_Id__c FROM Communication_Automation__c];
 
         Test.startTest();
         Map<String, Integer> result = RI_CommAutomationDashboardHelper.getAutomationSummaryCounts();
