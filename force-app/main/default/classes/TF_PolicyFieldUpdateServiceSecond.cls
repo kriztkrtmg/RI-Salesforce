@@ -28,7 +28,8 @@ public with sharing class TF_PolicyFieldUpdateServiceSecond {
      */
     private static void processFollowUpCountUpdates(List<VRNA__Policy__c> policies) {
         for (VRNA__Policy__c policy : policies) {
-            policy.Policy_Follow_Up_Count__c += 1;
+            policy.Policy_Follow_Up_Count__c =
+                (policy.Policy_Follow_Up_Count__c == null ? 0 : policy.Policy_Follow_Up_Count__c) + 1;
         }
     }
 }

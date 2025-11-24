@@ -70,15 +70,43 @@ public without sharing class RI_PolicyPipelineBulkActionService {
         try {
             List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
             for (Map<String, Object> data : updateFollowUpData) {
+                String followUpReason = String.valueOf(data.get('newFollowUpReason'));
                 VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(Id = Id.valueOf((String) data.get('policyId')));
                 policyToUpdate.Policy_Follow_Up_Date__c = Date.valueOf((String) data.get('newFollowUpDate'));
-                policyToUpdate.Policy_Follow_Up_Reason__c = String.valueOf(data.get('newFollowUpReason'));
+                policyToUpdate.Policy_Follow_Up_Reason__c = followUpReason;
+
+                // Handle notes appending
+                String newNote = String.valueOf(data.get('newFollowUpNote'));
+                if (String.isNotBlank(newNote)) {
+                    String existingNotes = String.valueOf(data.get('currentFollowUpNote'));
+                    // string finalnote = appendNote(newNote, existingNotes);
+                    policyToUpdate.Policy_Follow_Up_Notes__c = appendNote(newNote, existingNotes, followUpReason);
+                }
                 policies.add(policyToUpdate);
             }
             update policies;
         } catch (Exception e) {
             throw new AuraHandledException('Error updating follow up: ' + e.getMessage());
         }
+    }
+
+    /**
+     * @description Appends a new note to the existing notes
+     * @param newNote The new note to append
+     * @param existingNotes The existing notes
+     * @return String The combined notes
+     */
+    private static String appendNote(String newNote, String existingNotes, String followUpReason) {
+        // Format: [MM/DD/YYYY HH:MM AM/PM - User Name] : Note Text
+        DateTime now = DateTime.now();
+        String timestamp = now.format('MM/dd/yyyy hh:mm a');
+        String userName = UserInfo.getName();
+        String formattedNote = '[' + timestamp + ' - ' + userName + ' - ' + followUpReason + '] : ' + newNote;
+        // Prepend new note to existing notes (newest first)
+        if (String.isNotBlank(existingNotes)) {
+            formattedNote = formattedNote + '|||' + existingNotes;
+        }
+        return formattedNote;
     }
 
     /**

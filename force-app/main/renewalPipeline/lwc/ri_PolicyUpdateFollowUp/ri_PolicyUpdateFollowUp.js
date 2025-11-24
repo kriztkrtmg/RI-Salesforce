@@ -22,6 +22,8 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
                 currentFollowUpReason: this.getFollowUpReason(policy),
                 newFollowUpDate: null,
                 newFollowUpReason: this.getFollowUpReason(policy),
+                currentFollowUpNote: policy?.Policy_Follow_Up_Notes__c || '',
+                newFollowUpNote: '',
                 supersededPolicy: (policy?.VRNA__Status__c === 'Non-Renewed' && policy?.VRNA__Superseded_By__c)
                     ? policy?.VRNA__Superseded_By__c
                     : null,
@@ -122,6 +124,20 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
         }
     }
 
+    handleFollowUpNote(event) {
+        const policyId = event.target.dataset.policyId;
+        const selectedNote = event.target.value;
+
+        const policyIndex = this.policiesData.findIndex(
+            (p) => p.policyId === policyId
+        );
+
+        if (policyIndex !== -1) {
+            this.policiesData[policyIndex].newFollowUpNote = selectedNote;
+            this.policiesData = [...this.policiesData];
+        }
+    }
+
     handleUpdateFollowUp() {
         try {
             const hasInvalidDates = this.policiesData.some(policy => !policy.isValid);
@@ -139,6 +155,8 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
                 newFollowUpReason: policy.newFollowUpReason,
                 supersededPolicy: policy.supersededPolicy,
                 priorExpiredPolicy: policy.priorExpiredPolicy,
+                currentFollowUpNote: policy.currentFollowUpNote,
+                newFollowUpNote: policy.newFollowUpNote,
                 context: policy.context
             }));
 
@@ -154,6 +172,8 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
                         newFollowUpReason: policy.newFollowUpReason,
                         supersededPolicy: policy.supersededPolicy,
                         priorExpiredPolicy: policy.priorExpiredPolicy,
+                        currentFollowUpNote: policy.currentFollowUpNote,
+                        newFollowUpNote: policy.newFollowUpNote,
                         context: 'child'
                     });
                 }
@@ -165,6 +185,8 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
                         newFollowUpReason: policy.newFollowUpReason,
                         supersededPolicy: policy.supersededPolicy,
                         priorExpiredPolicy: policy.priorExpiredPolicy,
+                        currentFollowUpNote: policy.currentFollowUpNote,
+                        newFollowUpNote: policy.newFollowUpNote,
                         context: 'parent'
                     });
                 }
@@ -259,7 +281,6 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
         }
     }
 
-
     validateFollowUpDates(policy) {
         if (!policy.newFollowUpDate || !policy.calculatedEffectiveDate) {
             return { isValid: true, message: '' };
@@ -280,5 +301,27 @@ export default class Ri_PolicyUpdateFollowUp extends LightningElement {
         }
 
         return { isValid: true, message: '' };
+    }
+
+    get policiesWithNotes() {
+        return this.policiesData
+            .filter(policy => policy.currentFollowUpNote && policy.currentFollowUpNote.trim().length > 0)
+            .map(policy => ({
+                policyId: policy.policyId,
+                displayName: policy.displayName,
+                formattedNotes: this.formatNotesForDisplay(policy.currentFollowUpNote)
+            }));
+    }
+
+    formatNotesForDisplay(notesText) {
+        if (!notesText) return [];
+        
+        return notesText
+            .split('|||')
+            .filter(line => line.trim())
+            .map((line, index) => ({
+                id: `note-${index}`,
+                text: line
+            }));
     }
 }

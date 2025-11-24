@@ -24,9 +24,9 @@
                 <div class="table-headers">
                     <label class="field-label">Opportunity:</label>
                     <label class="field-label">Current FollowUp</label>
-                    <label class="field-label">Effective Date</label>
                     <label class="field-label required">New FollowUp Date</label>
                     <label class="field-label required">New FollowUp Reason</label>
+                    <label class="field-label">Follow Up Note</label>
                 </div>
                 <!-- Form data rows -->
                 <div class="policy-forms-container">
@@ -55,13 +55,6 @@
                                     variant="label-hidden"
                                 ></lightning-input>
                             </div>
-                            <!-- Calculated Effective Date -->
-                            <lightning-input
-                                type="text"
-                                value={policyData.calculatedEffectiveDate}
-                                read-only
-                                variant="label-hidden"
-                            ></lightning-input>
                             <!-- New Follow Up Date -->
                             <lightning-input
                                     type="date"
@@ -80,8 +73,41 @@
                                 data-policy-id={policyData.policyId}
                                 onchange={handleFollowUpReason}
                             ></lightning-combobox>
+                            <!-- Follow Up Notes -->
+                            <lightning-textarea
+                                placeholder="Add a note (optional)..."
+                                name="newFollowUpNote"
+                                value={policyData.newFollowUpNote}
+                                data-policy-id={policyData.policyId}
+                                onchange={handleFollowUpNote}
+                                max-length="500"
+                            ></lightning-textarea>
                         </div>
                     </template>
+                </div>
+
+                <!-- Follow Up Notes History -->
+                <div class="notes-history-section">
+                    <div class="notes-history-header">
+                        <lightning-icon 
+                            icon-name="utility:note" 
+                            alternative-text="Notes" 
+                            size="small"
+                        ></lightning-icon>
+                        <h3 class="notes-history-title">Follow Up Notes History</h3>
+                    </div>
+                    <div class="notes-history-container">
+                        <template for:each={policiesWithNotes} for:item="policy">
+                            <div key={policy.policyId} class="policy-notes-block">
+                                <div class="policy-notes-name">{policy.displayName}</div>
+                                <div class="policy-notes-content">
+                                    <template for:each={policy.formattedNotes} for:item="note">
+                                        <div key={note.id} class="note-entry">{note.text}</div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
                 </div>
 
                 <!-- Validation Error Message -->

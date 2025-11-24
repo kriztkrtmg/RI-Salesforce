@@ -10,14 +10,14 @@ import { LightningElement, api } from 'lwc';
 export default class ri_RenewalPipelineBulkActions extends LightningElement {
     @api category;
 
-    get isRenewedCategory() {
-        return this.category == 'renewed';
-    }
+    // get isRenewedCategory() {
+    //     return this.category == 'renewed';
+    // }
 
     handleSendPortalLink() {
         this.dispatchEvent(new CustomEvent('sendportallink'));
     }
-    handleBulkUpdateFollowUp() {
-        this.dispatchEvent(new CustomEvent('bulkupdatefollowup'));
-    }
+    // handleBulkUpdateFollowUp() {
+    //     this.dispatchEvent(new CustomEvent('bulkupdatefollowup'));
+    // }
 }
