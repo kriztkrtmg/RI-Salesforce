@@ -261,7 +261,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @param {Event} event - The event object containing filter details
 	 */
 	async handleQuickFilterChange(event) {
-		console.log("handleQuickFilterChange filters:", event.detail.filters);
 
 		// Create a completely new filters object to trigger reactivity
 		this.filters = {

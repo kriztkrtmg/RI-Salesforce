@@ -97,9 +97,9 @@ public without sharing class RI_PolicyPipelineBulkActionService {
      * @return String The combined notes
      */
     private static String appendNote(String newNote, String existingNotes, String followUpReason) {
-        // Format: [MM/DD/YYYY HH:MM AM/PM - User Name] : Note Text
+        // Format: [MMM dd, yyyy hh:mm a - User Name - Follow-Up Reason] : Note Text
         DateTime now = DateTime.now();
-        String timestamp = now.format('MM/dd/yyyy hh:mm a');
+        String timestamp = now.format('MMM dd, yyyy hh:mm a');
         String userName = UserInfo.getName();
         String formattedNote = '[' + timestamp + ' - ' + userName + ' - ' + followUpReason + '] : ' + newNote;
         // Prepend new note to existing notes (newest first)

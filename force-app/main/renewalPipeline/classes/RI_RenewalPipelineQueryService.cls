@@ -455,7 +455,7 @@ public with sharing class RI_RenewalPipelineQueryService {
                     quickFilters.get('Expiration Date'),
                     conditions
                 );
-                RI_RenewalPipelineQueryFilters.addPaymodeFilters(quickFilters.get('Paymode'), conditions);
+                RI_RenewalPipelineQueryFilters.addPaymodeFilters(quickFilters.get('Pay Mode'), conditions);
             }
             return this;
         }
