@@ -44,20 +44,6 @@ public with sharing class RI_UWContactLookupController {
     }
 
     /**
-     * @description Update Policy with selected UW Contact
-     * @param policyId The Policy record Id
-     * @param contactId The Contact Id to set as UW Contact
-     */
-    @AuraEnabled
-    public static void updateUWContact(Id policyId, Id contactId) {
-        try {
-            RI_UWContactLookupService.updateUWContactOnPolicy(policyId, contactId);
-        } catch (Exception e) {
-            throw new AuraHandledException('Error updating UW Contact: ' + e.getMessage());
-        }
-    }
-
-    /**
      * @description Save both Billing Company and UW Contact to Policy in one transaction
      * @param policyId The Policy record Id
      * @param billingCompanyId The Billing Company Id to save

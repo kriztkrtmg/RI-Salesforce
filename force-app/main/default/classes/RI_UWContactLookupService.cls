@@ -79,17 +79,6 @@ public without sharing class RI_UWContactLookupService {
     }
 
     /**
-     * @description Update Policy with selected UW Contact
-     * @param policyId The Policy record Id
-     * @param contactId The Contact Id to set as UW Contact
-     */
-    public static void updateUWContactOnPolicy(Id policyId, Id contactId) {
-        RI_UWContactLookupHelper.validatePolicyUpdatePermission();
-        VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId, UW_Contact__c = contactId);
-        Database.update(policy, AccessLevel.USER_MODE);
-    }
-
-    /**
      * @description Save both Billing Company and UW Contact to Policy in one transaction
      * @param policyId The Policy record Id
      * @param billingCompanyId The Billing Company Id to save

@@ -82,65 +82,6 @@ public without sharing class RI_AgencyCodeLookupController {
     }
 
     /**
-     * @description Get agency code options based on policy information
-     * @param policyId The Policy record Id
-     * @return List of agency code options
-     */
-    @AuraEnabled(cacheable=false)
-    public static List<AgencyCodeOption> getAgencyCodeOptions(Id policyId) {
-        try {
-            // Validate permissions
-            RI_PolicyService.validateReadPermissions();
-
-            // Get Policy details
-            VRNA__Policy__c policy = RI_PolicyService.queryPolicyRecord(policyId);
-
-            // Determine which method to use based on policy settings
-            return getOptionsBasedOnPolicyType(policy);
-        } catch (Exception e) {
-            throw new AuraHandledException('Error fetching agency codes: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Get options based on policy type (House vs Non-House)
-     * @param policy The Policy record
-     * @return List of agency code options
-     */
-    private static List<AgencyCodeOption> getOptionsBasedOnPolicyType(VRNA__Policy__c policy) {
-        // If House is checked, get codes from Carrier Code object
-        if (policy.VRNA__House__c == true) {
-            return RI_AgencyCodeCarrierService.getCarrierCodeOptions(policy);
-        }
-
-        // Otherwise, get codes from Appointments
-        if (policy.VRNA__Primary_Producer__c != null && policy.VRNA__Billing_Company__c != null) {
-            return RI_AgencyCodeAppointmentService.getAppointmentCodeOptions(policy);
-        }
-
-        return new List<AgencyCodeOption>();
-    }
-
-    /**
-     * @description Save agency code to Policy
-     * @param policyId The Policy record Id
-     * @param agencyCode The agency code to save
-     */
-    @AuraEnabled
-    public static void saveAgencyCode(Id policyId, String agencyCode) {
-        try {
-            RI_PolicyService.validatePolicyUpdatePermission();
-
-            VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId, VRNA__Agency_Code__c = agencyCode);
-
-            // Update with user mode to respect field-level security
-            Database.update(policy, AccessLevel.USER_MODE);
-        } catch (Exception e) {
-            throw new AuraHandledException('Error saving agency code: ' + e.getMessage());
-        }
-    }
-
-    /**
      * @description Get available carriers for selection based on policy context
      * @param policyId The Policy record Id
      * @return List of carrier options
@@ -209,20 +150,6 @@ public without sharing class RI_AgencyCodeLookupController {
             throw new AuraHandledException(
                 'Error saving billing company, agency code, and UW contact: ' + e.getMessage()
             );
-        }
-    }
-
-    /**
-     * @description Get current policy details for component initialization
-     * @param policyId The Policy record Id
-     * @return Map containing policy details
-     */
-    @AuraEnabled(cacheable=true)
-    public static Map<String, Object> getPolicyDetails(Id policyId) {
-        try {
-            return RI_PolicyService.getPolicyDetails(policyId);
-        } catch (Exception e) {
-            throw new AuraHandledException('Error fetching policy details: ' + e.getMessage());
         }
     }
 }

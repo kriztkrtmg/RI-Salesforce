@@ -153,27 +153,6 @@ private class RI_UWContactLookupController_TEST {
     }
 
     /**
-     * @description Test successful update of UW Contact on Policy
-     */
-    @IsTest
-    static void testUpdateUWContact_Success() {
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        Contact contact = [SELECT Id FROM Contact LIMIT 1];
-
-        Test.startTest();
-        RI_UWContactLookupController.updateUWContact(policy.Id, contact.Id);
-        Test.stopTest();
-
-        // Verify policy was updated
-        VRNA__Policy__c updatedPolicy = [
-            SELECT UW_Contact__c
-            FROM VRNA__Policy__c
-            WHERE Id = :policy.Id
-        ];
-        System.assertEquals(contact.Id, updatedPolicy.UW_Contact__c, 'UW Contact should be updated');
-    }
-
-    /**
      * @description Test getting policy details with all relationships populated
      */
     @IsTest
@@ -587,27 +566,6 @@ private class RI_UWContactLookupController_TEST {
     }
 
     /**
-     * @description Test updateUWContactOnPolicy
-     */
-    @IsTest
-    static void testService_UpdateUWContactOnPolicy() {
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        Contact contact = [SELECT Id FROM Contact LIMIT 1];
-
-        Test.startTest();
-        RI_UWContactLookupService.updateUWContactOnPolicy(policy.Id, contact.Id);
-        Test.stopTest();
-
-        // Verify policy was updated
-        VRNA__Policy__c updatedPolicy = [
-            SELECT UW_Contact__c
-            FROM VRNA__Policy__c
-            WHERE Id = :policy.Id
-        ];
-        System.assertEquals(contact.Id, updatedPolicy.UW_Contact__c, 'UW Contact should be updated');
-    }
-
-    /**
      * @description Test error handling in createUWContact
      */
     @IsTest
@@ -625,25 +583,6 @@ private class RI_UWContactLookupController_TEST {
                 'test@test.com',
                 '555-9999'
             );
-            System.assert(false, 'Should have thrown exception');
-        } catch (Exception e) {
-            // Accept any exception as the method handles errors
-            System.assert(e instanceof AuraHandledException, 'Should throw AuraHandledException');
-        }
-        Test.stopTest();
-    }
-
-    /**
-     * @description Test error handling in updateUWContact
-     */
-    @IsTest
-    static void testUpdateUWContact_ErrorHandling() {
-        Id invalidPolicyId = 'a00000000000000';
-        Id invalidContactId = '003000000000000';
-
-        Test.startTest();
-        try {
-            RI_UWContactLookupController.updateUWContact(invalidPolicyId, invalidContactId);
             System.assert(false, 'Should have thrown exception');
         } catch (Exception e) {
             // Accept any exception as the method handles errors
