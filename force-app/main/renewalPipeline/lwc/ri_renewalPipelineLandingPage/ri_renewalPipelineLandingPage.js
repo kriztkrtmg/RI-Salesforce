@@ -223,6 +223,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		if (this.filters.expirationDateFromFilter || this.filters.expirationDateToFilter) {
 			activeSections.push('expirationDate');
 		}
+		if (this.filters.followUpDateFromFilter || this.filters.followUpDateToFilter) {
+			activeSections.push('followUpDate');
+		}
 		if (this.filters.lobFilter?.length > 0) {
 			activeSections.push('lob');
 		}
@@ -431,6 +434,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			houseFilter: filters?.houseFilter || false,
 			expirationDateFromFilter: filters?.expirationDateFromFilter || '',
 			expirationDateToFilter: filters?.expirationDateToFilter || '',
+			followUpDateFromFilter: filters?.followUpDateFromFilter || '',
+			followUpDateToFilter: filters?.followUpDateToFilter || '',
 			lobFilter: filters?.lobFilter || [],
 			branchFilter: filters?.branchFilter || [],
 			departmentFilter: filters?.departmentFilter || [],
