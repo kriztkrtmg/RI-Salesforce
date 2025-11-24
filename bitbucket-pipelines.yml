@@ -53,6 +53,7 @@ definitions:
                 - manifest/no-scan-flag.txt
                 - manifest/no-deployment-flag.txt
                 - manifest/no-test-flag.txt
+                - manifest/deploy-all-flag.txt
 
         - step: &code-scanner
             name: Code Scanner
