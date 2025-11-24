@@ -54,5 +54,5 @@
         )
     )</errorConditionFormula>
     <errorDisplayField>UW_Contact__c</errorDisplayField>
-    <errorMessage>UW Contact is required for CL policies with Agency or Broker billing via MGA/Broker Billing Company. Use the Underwriting Contact Lookup Utility on the sidebar to add or update the UW Contact.</errorMessage>
+    <errorMessage>UW Contact is required for CL policies that are Agency/Broker billed. If you change the Billing Company, please update the UW Contact as well. Use the Agency Code &amp; Underwriting Contact Lookup Utility on the sidebar.</errorMessage>
 </ValidationRule>

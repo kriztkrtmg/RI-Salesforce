@@ -26,5 +26,5 @@
     
 )</errorConditionFormula>
     <errorDisplayField>VRNA__Agency_Code__c</errorDisplayField>
-    <errorMessage>Agency Code is required for policies that are Agency-billed. If you have changed the Billing Company, please update the Agency Code as well. Use the Agency Code &amp; Underwriting Contact Lookup Utility on the sidebar.</errorMessage>
+    <errorMessage>Agency Code is required for policies that are agency-billed. If you change the billing company, please update the Agency Code as well. Use the Agency Code &amp; Underwriting Contact Lookup Utility on the sidebar.</errorMessage>
 </ValidationRule>
