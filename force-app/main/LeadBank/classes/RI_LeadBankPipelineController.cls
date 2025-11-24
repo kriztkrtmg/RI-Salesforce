@@ -96,7 +96,7 @@ public without sharing class RI_LeadBankPipelineController {
             throw new AuraHandledException('You do not have permission to access Policy records.');
         }
 
-        Integer limitVal = params.pageSize != null && params.pageSize > 0 ? params.pageSize : 50;
+        Integer limitVal = params.pageSize != null && params.pageSize > 0 ? params.pageSize : 25;
         Integer offsetVal = (params.pageNumber != null &&
             params.pageNumber > 0
             ? (params.pageNumber - 1) * limitVal
@@ -642,7 +642,7 @@ public without sharing class RI_LeadBankPipelineController {
         }
 
         try {
-            // Get Policy with all fields needed for Lead_Bank__c creation
+            // Get Policy with all fields needed for Lead_Bank__c creation and email
             VRNA__Policy__c policy = [
                 SELECT
                     Id,
