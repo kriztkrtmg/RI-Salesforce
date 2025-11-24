@@ -2,7 +2,7 @@
  * @description       : Test class for RI_GoogleAnalyticsController with Measurement Protocol.
  * @author            : Arijeet
  * @group             : Google Analytics
- * @last modified on  : 11-21-2025
+ * @last modified on  : 11-24-2025
  * @last modified by  : Arijeet
 **/
 @IsTest
@@ -65,12 +65,17 @@ private class RI_GoogleAnalyticsController_TEST {
             Test.setMock(HttpCalloutMock.class, new GA_MockHttpResponseGenerator());
 
             Test.startTest();
-            RI_GoogleAnalyticsController.trackPageView(
-                'Test Dashboard',
-                'https://example.com/test',
-                '/test',
-                'Home'
-            );
+            // Create PageViewData with core fields
+            RI_GoogleAnalyticsController.PageViewData data = new RI_GoogleAnalyticsController.PageViewData();
+            data.pageTitle = 'Test Dashboard';
+            data.pageLocation = 'https://example.com/test';
+            data.pagePath = '/test';
+            data.contentGroup = 'Home';
+            data.additionalParams = new Map<String, String>{
+                'custom_param' => 'test_value'
+            };
+
+            RI_GoogleAnalyticsController.trackPageView(data);
             Test.stopTest();
 
             // Since it's @future, we just verify it didn't throw an exception

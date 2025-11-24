@@ -2,13 +2,24 @@
  * @description       : Controller for Google Analytics with Measurement Protocol support.
  * @author            : Arijeet
  * @group             : Google Analytics
- * @last modified on  : 11-21-2025
+ * @last modified on  : 11-24-2025
  * @last modified by  : Arijeet
 **/
 public with sharing class RI_GoogleAnalyticsController {
 
     private static final String GA_ENDPOINT = 'https://www.google-analytics.com/mp/collect';
     private static final String GA_DEBUG_ENDPOINT = 'https://www.google-analytics.com/debug/mp/collect';
+
+    /**
+     * @description Inner class to hold page view data
+     */
+    public class PageViewData {
+        @AuraEnabled public String pageTitle;
+        @AuraEnabled public String pageLocation;
+        @AuraEnabled public String pagePath;
+        @AuraEnabled public String contentGroup;
+        @AuraEnabled public Map<String, String> additionalParams;
+    }
 
     /**
      * @description Retrieves the GA4 Measurement ID from the Google_Analytics__c hierarchy custom setting.
@@ -21,6 +32,59 @@ public with sharing class RI_GoogleAnalyticsController {
             return null;
         }
         return defaults.MeasurementID__c;
+    }
+
+    /**
+     * @description Fetches categorical metadata for a record (RecordType, Department, etc.)
+     * @param recordId The record ID to fetch metadata for
+     * @return Map<String, String> Map of metadata fields
+     */
+    private static Map<String, String> getRecordMetadata(String recordId) {
+        Map<String, String> metadata = new Map<String, String>();
+
+        if (String.isBlank(recordId)) {
+            return metadata;
+        }
+
+        try {
+            // Get object type from record ID
+            Id recordIdObj = Id.valueOf(recordId);
+            String objectType = recordIdObj.getSObjectType().getDescribe().getName();
+            metadata.put('object_type', objectType);
+
+            // Query RecordType.Name for all objects
+            String query = 'SELECT RecordType.Name';
+
+            // Add object-specific fields
+            if (objectType == 'VRNA__Policy__c') {
+                query += ', VRNA__Department__c';
+            }
+
+            query += ' FROM ' + objectType + ' WHERE Id = :recordId LIMIT 1';
+
+            SObject record = Database.query(query);
+
+            // Extract RecordType.Name
+            if (record.getSObject('RecordType') != null) {
+                String recordTypeName = (String) record.getSObject('RecordType').get('Name');
+                if (String.isNotBlank(recordTypeName)) {
+                    metadata.put('record_type', recordTypeName);
+                }
+            }
+
+            // Extract Department (for Policies)
+            if (objectType == 'VRNA__Policy__c' && record.get('VRNA__Department__c') != null) {
+                String department = (String) record.get('VRNA__Department__c');
+                if (String.isNotBlank(department)) {
+                    metadata.put('department', department);
+                }
+            }
+
+        } catch (Exception e) {
+            Logger.error('@@GA Error fetching record metadata', e);
+        }
+
+        return metadata;
     }
 
     /**
@@ -132,25 +196,33 @@ public with sharing class RI_GoogleAnalyticsController {
     }
 
     /**
-     * @description Tracks a page view event.
-     * @param pageTitle The logical page name/title (e.g., 'Home Dashboard', 'Policy Details')
-     * @param pageLocation The full URL
-     * @param pagePath The path portion of the URL
-     * @param contentGroup The content group category (e.g., 'Accounts', 'Policies', 'Custom Pages')
+     * @description Tracks a page view event with all metadata.
+     * @param data PageViewData object containing all page view information
      */
     @AuraEnabled
-    @SuppressWarnings('PMD.ExcessiveParameterList')
-    public static void trackPageView(String pageTitle, String pageLocation, String pagePath, String contentGroup) {
+    public static void trackPageView(PageViewData data) {
         Map<String, Object> params = new Map<String, Object>{
-            'page_title' => pageTitle,
-            'page_location' => pageLocation,
-            'page_path' => pagePath,
+            'page_title' => data.pageTitle,
+            'page_location' => data.pageLocation,
+            'page_path' => data.pagePath,
             'engagement_time_msec' => 100 // Required for page_view events
         };
 
-        // Add content_group if provided
-        if (String.isNotBlank(contentGroup)) {
-            params.put('content_group', contentGroup);
+        // Add content group if provided
+        if (String.isNotBlank(data.contentGroup)) {
+            params.put('content_group', data.contentGroup);
+        }
+
+        // Check if recordId is in additionalParams and fetch metadata
+        String recordId = (data.additionalParams != null) ? data.additionalParams.get('record_id') : null;
+        Map<String, String> recordMetadata = getRecordMetadata(recordId);
+        if (recordMetadata != null && !recordMetadata.isEmpty()) {
+            params.putAll(recordMetadata);
+        }
+
+        // Merge additional parameters if provided
+        if (data.additionalParams != null && !data.additionalParams.isEmpty()) {
+            params.putAll(data.additionalParams);
         }
 
         String paramsJson = JSON.serialize(params);

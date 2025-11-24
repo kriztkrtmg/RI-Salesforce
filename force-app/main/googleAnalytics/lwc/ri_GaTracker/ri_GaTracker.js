@@ -149,7 +149,7 @@ export default class RIGaTracker extends LightningElement {
         }
     }
 
-    trackCurrentPage() {
+    async trackCurrentPage() {
         const currentUrl = window.location?.href || '';
 
         // Don't track if we just tracked this URL
@@ -163,14 +163,19 @@ export default class RIGaTracker extends LightningElement {
         const pageTitle = this.derivePageName(pagePath);
         const contentGroup = this.deriveContentGroup(pagePath, pageTitle);
 
-        trackPageView({
+        // Build PageViewData object
+        const pageViewData = {
             pageTitle: pageTitle,
             pageLocation: currentUrl,
             pagePath: pagePath,
-            contentGroup: contentGroup
-        }).then(() => {
+            contentGroup: contentGroup,
+            additionalParams: { record_id: this.extractRecordId(pagePath) }
+        };
+
+        // Track page view (Apex will fetch metadata internally)
+        trackPageView({ data: pageViewData }).then(() => {
             // eslint-disable-next-line no-console
-            console.log('@@GA page view sent successfully for:', pageTitle, '| Group:', contentGroup);
+            console.log('@@GA page view sent:', pageTitle, '| Group:', contentGroup);
         }).catch(err => {
             // eslint-disable-next-line no-console
             console.error('@@GA page view error:', err.body?.message || err.message);
@@ -178,6 +183,12 @@ export default class RIGaTracker extends LightningElement {
 
         // Start engagement timer for this page
         this.startEngagementTimer(pageTitle, currentUrl, pagePath, contentGroup);
+    }
+
+    extractRecordId(pagePath) {
+        // Extract 15 or 18 character Salesforce ID from record page URLs
+        const match = pagePath.match(/\/lightning\/r\/[^/]+\/([a-zA-Z0-9]{15,18})\//);
+        return match ? match[1] : null;
     }
 
     startEngagementTimer(pageTitle, pageLocation, pagePath, contentGroup) {
