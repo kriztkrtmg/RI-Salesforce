@@ -402,7 +402,7 @@
                                         >
                                             <template if:true={automation.runCountLoaded}>
                                                 <lightning-icon
-                                                    icon-name="utility:date_time"
+                                                    icon-name="utility:send_log"
                                                     size="xx-small"
                                                     class="pill-icon"
                                                 ></lightning-icon>
@@ -445,7 +445,7 @@
                                     <template if:true={automation.automationTypeLabel}>
                                         <div class="info-pill" title="Automation type (System Automation, Custom, or Library)">
                                             <lightning-icon
-                                                icon-name="utility:button_choice"
+                                                icon-name={automation.automationTypeIcon}
                                                 size="xx-small"
                                                 class="pill-icon"
                                             ></lightning-icon>

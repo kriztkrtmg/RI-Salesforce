@@ -346,6 +346,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const channels = this.extractChannels(automation);
                 const scheduleFrequencyLabel = this.normalizeLabel(automation.Schedule_Frequency__c);
                 const automationTypeLabel = this.normalizeLabel(automation.Type__c || 'Custom');
+                const automationTypeIcon = this.getAutomationTypeIcon(automation.Type__c);
                 const isOwner = automation.OwnerId === this.currentUserId;
                 const isAutomationActive = automation.Is_Active__c;
                 const isUserActivated = wrapper.isUserActivated;
@@ -423,6 +424,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     scheduleLabel,
                     scheduleFrequencyLabel,
                     automationTypeLabel,
+                    automationTypeIcon,
                     statusIconName,
                     statusIconCssClass,
                     disableEdit,
@@ -618,6 +620,29 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
         const label = value.replace(/_/g, ' ').toLowerCase();
         return label.replace(/\b\w/g, char => char.toUpperCase());
+    }
+
+    /**
+     * @description Returns the appropriate icon name for a given automation type.
+     * - System/Standard automations: shield icon
+     * - Custom automations (or null type): component customization icon
+     * - Library automations: record collection icon
+     * - Fallback: generic button choice icon
+     */
+    getAutomationTypeIcon(typeValue) {
+        if (!typeValue || typeValue === 'Custom') {
+            return 'utility:component_customization';
+        }
+
+        if (typeValue === 'System Automation' || typeValue === 'Standard') {
+            return 'utility:shield';
+        }
+
+        if (typeValue === 'Library') {
+            return 'utility:record_collection';
+        }
+
+        return 'utility:button_choice';
     }
 
     canEditAutomation(automation) {
