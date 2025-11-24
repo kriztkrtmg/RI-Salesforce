@@ -172,7 +172,7 @@
 									tabindex="-1"
 									aria-modal="true"
 									aria-labelledby="modal-heading-01"
-									class="slds-modal slds-fade-in-open"
+									class="slds-modal slds-fade-in-open slds-modal_medium"
 								>
 									<c-loading-status
 										is-loading={isLoading}
@@ -240,10 +240,15 @@
 													onchange={handleFileReupload}
 													class="slds-p_small"
 												></lightning-input>
-												<template if:true={fileName}>
-													<p class="slds-m-left_small slds-align-middle slds-m-top_medium">
-														{fileName}
-													</p>
+												<template if:true={uploadedDocuments.length}>
+													<div class="slds-m-left_small slds-m-top_medium">
+														<span class="slds-text-title slds-text-color_weak">Uploaded documents (Reupload will replace the existing document)</span>
+														<ul class="slds-list_dotted slds-m-top_x-small">
+															<template for:each={uploadedDocuments} for:item="doc">
+																<li key={doc.docId}>{doc.fileName}</li>
+															</template>
+														</ul>
+													</div>
 												</template>
 											</div>
 

@@ -162,6 +162,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	isEditCoveragePreviewModalOpen = false;
 	wiredCoverage;
 	wiredDocumentsResult;
+	@track uploadedDocuments = [];
 	@api isNewBusinessFlow = false;
 	@track successMessage;
 	@track errorMessage;
@@ -637,6 +638,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			const { data, error } = result;
 
 			if (data) {
+				this.uploadedDocuments = data;
 				if (data.length > 0) {
 					const firstDoc = data[0];
 					this.fileName = firstDoc.fileName;
@@ -652,12 +654,14 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.error = error;
 				this.fileName = null;
 				this.docId = null;
+				this.uploadedDocuments = [];
 			}
 		} catch (e) {
 			console.error("Unexpected error in wiredDocuments:", e);
 			this.error = e;
 			this.fileName = null;
 			this.docId = null;
+			this.uploadedDocuments = [];
 		} finally {
 			this.isLoading = false;
 		}
