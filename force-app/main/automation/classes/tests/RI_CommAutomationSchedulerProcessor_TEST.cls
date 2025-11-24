@@ -106,6 +106,7 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
                 OwnerId,
                 Owner.Name,
                 Owner.Profile.Name,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -165,6 +166,7 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
                 Type__c,
                 Owner.Name,
                 Owner.Profile.Name,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -240,6 +242,7 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
                 Name,
                 Target_Object__c,
                 Is_Active__c,
+                Job_Id__c,
                 (SELECT Id FROM Email_Automations__r),
                 (SELECT Id FROM SMS_Automations__r),
                 (SELECT Id FROM Task_Automations__r)
@@ -287,6 +290,7 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
                 Name,
                 Target_Object__c,
                 Is_Active__c,
+                Job_Id__c,
                 (SELECT Id FROM Email_Automations__r),
                 (SELECT Id FROM SMS_Automations__r),
                 (SELECT Id FROM Task_Automations__r)
@@ -434,6 +438,7 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
                 OwnerId,
                 Owner.Name,
                 Owner.Profile.Name,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -492,6 +497,7 @@ private class RI_CommAutomationSchedulerProcessor_TEST {
                 OwnerId,
                 Owner.Name,
                 Owner.Profile.Name,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r

@@ -16,7 +16,7 @@ private class RI_CommAutomationRelatedRecords_TEST {
             'Test Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         insert testAutomation;
 
         // Create email automation using RI_TestUtility
@@ -27,7 +27,7 @@ private class RI_CommAutomationRelatedRecords_TEST {
 
     @IsTest
     static void testCreateRelatedRecordsWithEmailOnly() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableEmail = true;
@@ -58,7 +58,7 @@ private class RI_CommAutomationRelatedRecords_TEST {
 
     @IsTest
     static void testCreateRelatedRecordsWithTaskOnly() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableTask = true;
@@ -95,7 +95,7 @@ private class RI_CommAutomationRelatedRecords_TEST {
 
     @IsTest
     static void testCreateRelatedRecordsWithAllTypes() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
 
@@ -146,7 +146,7 @@ private class RI_CommAutomationRelatedRecords_TEST {
 
     @IsTest
     static void testCreateRelatedRecordsWithNoTypes() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableEmail = false;
@@ -167,7 +167,7 @@ private class RI_CommAutomationRelatedRecords_TEST {
 
     @IsTest
     static void testCreateRelatedRecordsWithEmailDisabled() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableEmail = false;
@@ -190,7 +190,7 @@ private class RI_CommAutomationRelatedRecords_TEST {
 
     @IsTest
     static void testCreateRelatedRecordsWithEmailNoTemplate() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableEmail = true;
@@ -213,7 +213,7 @@ private class RI_CommAutomationRelatedRecords_TEST {
 
     @IsTest
     static void testCreateRelatedRecordsWithTaskDisabled() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableTask = false;
@@ -237,7 +237,7 @@ private class RI_CommAutomationRelatedRecords_TEST {
 
     @IsTest
     static void testCreateRelatedRecordsWithTaskNoSubject() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         RI_CommAutomationWrapperHelper.AutomationData automationData = new RI_CommAutomationWrapperHelper.AutomationData();
         automationData.enableTask = true;
@@ -306,7 +306,7 @@ private class RI_CommAutomationRelatedRecords_TEST {
 
     @IsTest
     static void testCreateRelatedRecordsWithNullAutomationData() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 

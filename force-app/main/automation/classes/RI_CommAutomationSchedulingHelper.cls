@@ -23,10 +23,7 @@ public with sharing class RI_CommAutomationSchedulingHelper {
         } else {
             parsedExecutionTime = DateTime.now();
         }
-
-        // Update the automation
         automation.Execution_Time__c = parsedExecutionTime;
-        update automation;
 
         // Handle scheduling changes
         Logger.info(
@@ -45,18 +42,18 @@ public with sharing class RI_CommAutomationSchedulingHelper {
 
         if (automation.Is_Active__c) {
             try {
-                RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+                String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
+                if (String.isNotBlank(jobId)) {
+                    automation.Job_Id__c = jobId;
+                    update automation;
+                } else {
+                    throw new RI_CommAutomationException('Failed to schedule automation: ' + automation.Name);
+                }
             } catch (Exception e) {
                 Logger.error(
                     'SchedulingHelper.updateScheduling - Error: ' + e.getMessage() + ' | ' + e.getStackTraceString(),
                     e
                 );
-                // For "Once" automations, scheduling errors may be expected if time is in the past
-                if (automationData.scheduleFrequency == 'Once') {
-                    Logger.info(
-                        'SchedulingHelper.updateScheduling - "Once" automation scheduling failed (may be expected for past times)'
-                    );
-                }
             }
         } else if (!automation.Is_Active__c) {
             try {

@@ -101,7 +101,7 @@ public with sharing class RI_SkippedAutomationHandler {
 
             // Get the automation to find its next execution date
             Communication_Automation__c automation = [
-                SELECT Id, Next_Execution_Time__c, Execution_Time__c
+                SELECT Id, Next_Execution_Time__c, Execution_Time__c, Job_Id__c
                 FROM Communication_Automation__c
                 WHERE Id = :automationId
                 LIMIT 1
