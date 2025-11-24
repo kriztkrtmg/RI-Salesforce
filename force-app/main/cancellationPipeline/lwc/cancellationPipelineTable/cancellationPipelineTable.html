@@ -2,8 +2,8 @@
   @description       : Cancellation Pipeline Table
   @author            : Sumee
   @group             : Cancellation Pipeline
-  @last modified on  : 10-28-2025
-  @last modified by  : Sankalpa KC
+  @last modified on  : 11-24-2025
+  @last modified by  : Ranjan Koirala
 -->
 <template>
     <div class="slds-is-relative">
@@ -173,5 +173,13 @@
             row-id={rowId}
             onclose={handleCloseCommunicationModal}>
         </c-ri-_-pipeline-communication-modal>
+
+        <!-- Quote Assist Modal -->
+        <c-sliding-modal is-open={modals.quoteAssist} onclosemodal={handleCloseQuoteAssistModal} size="medium">
+            <div class="slds-p-around_medium">
+                <c-ri-_quote-assist record-id={rowId} onclose={handleCloseQuoteAssistModal}>
+                </c-ri-_quote-assist>
+            </div>
+        </c-sliding-modal>
     </div>
 </template>

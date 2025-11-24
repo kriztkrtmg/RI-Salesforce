@@ -177,6 +177,14 @@
                 </div>
             </c-sliding-modal>
 
+            <!-- Quote Assist Modal -->
+            <c-sliding-modal is-open={modals.quoteAssist} onclosemodal={handleCloseQuoteAssistModal} size="medium">
+                <div class="slds-p-around_medium">
+                    <c-ri-quote-assist record-id={rowId} onclose={handleCloseQuoteAssistModal}>
+                    </c-ri-quote-assist>
+                </div>
+            </c-sliding-modal>
+
             <!-- Remarket Modal -->
             <c-sliding-modal
                 is-open={modals.remarket}

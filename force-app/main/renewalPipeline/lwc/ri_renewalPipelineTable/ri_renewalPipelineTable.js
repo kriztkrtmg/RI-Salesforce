@@ -24,7 +24,8 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
         renewalPrep: false,
         productOfferings: false,
         communication: false,
-        remarket: false
+        remarket: false,
+        quoteAssist: false
     };
     @track actionRow;
     @track selectedPolicies = [];
@@ -48,39 +49,46 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
             'Renewal Prep': [
                 { label: 'Review Renewal', eventName: 'renewalpreparation' },
                 { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Policy Review': [
                 { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
                 { label: 'Add a Proposal', eventName: 'addquote' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Submission to Carrier(s)': [
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Non-Renewed': [
                 { label: 'Remarket', eventName: 'remarket' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' }
             ]
         };
@@ -318,6 +326,9 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
                     this.handleViewSupersededPolicy(policy.VRNA__Superseded_By__c, event.detail.rowId);
                 }
                 break;
+            case 'quoteassist':
+                this.handleOpenQuoteAssistModal();
+                break;
         }
     }
 
@@ -411,6 +422,15 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
     handleCloseRemarketModal() {
         this.modals.remarket = false;
         this.refreshTable();
+    }
+
+    handleOpenQuoteAssistModal() {
+        this.modals.quoteAssist = true;
+        logInteraction({ actionName: 'Quote Assist Button', apiPath: 'Renewal_Pipeline', description: 'Quote Assist button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseQuoteAssistModal() {
+        this.modals.quoteAssist = false;
     }
 
     handleRenewalPrepCompleted(event) {
