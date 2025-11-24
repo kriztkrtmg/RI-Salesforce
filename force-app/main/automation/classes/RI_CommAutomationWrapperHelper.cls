@@ -362,6 +362,10 @@ public with sharing class RI_CommAutomationWrapperHelper {
         @AuraEnabled
         public String jobId;
 
+        /**
+         * @description Constructor for AutomationLogEntry
+         * @param log The log record
+         */
         public AutomationLogEntry(RI_Log__c log) {
             this.id = log.Id;
             this.action = log.Action__c;

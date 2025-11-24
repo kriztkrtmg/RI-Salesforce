@@ -127,6 +127,7 @@ public with sharing class RI_CommAutomationSaveUtil {
      * @description Schedules the automation if it's active
      * @param automation The automation record
      * @param automationData The automation configuration data
+     * @return String The job ID if successful, null otherwise
      */
     public static String scheduleAutomationIfActive(
         Communication_Automation__c automation,

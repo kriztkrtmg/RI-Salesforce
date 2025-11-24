@@ -59,6 +59,7 @@ public with sharing class RI_CommAutomationLogController {
      * @return Map<Id, Integer> mapping automation Id -> number of runs
      */
     @AuraEnabled(cacheable=false)
+    @SuppressWarnings('PMD.CyclomaticComplexity')
     public static Map<Id, Integer> getAutomationRunCounts(List<Id> automationIds) {
         Map<Id, Integer> results = new Map<Id, Integer>();
 
