@@ -6,26 +6,33 @@ import { api, LightningElement } from 'lwc';
 // Salesforce object to display name mappings
 const OBJECT_MAPPINGS = {
     'Account': 'Account',
+    'Agency__c': 'Agency',
     'Contact': 'Contact',
     'Dashboard': 'Dashboard',
+    'Document_Mapper__c': 'Document Mapper',
     'Event': 'Event',
     'HelpMe__c': 'Help Me',
+    'Inbound_Lead_Form__c': 'Inbound Lead Form',
     'Lead': 'Lead',
+    'Partner__c': 'Partner',
     'Report': 'Report',
     'Task': 'Task',
     'VRNA__Agency__c': 'Agency',
     'VRNA__Call_Log__c': 'Call Log',
-    'VRNA__Partner__c': 'Partner',
+    'VRNA__Claims__c': 'Claims',
     'VRNA__Policy__c': 'Policy',
-    'VRNA__Request__c': 'Request'
+    'VRNA__Change_Request_Endorsement__c': 'Endorsement Request',
+    'VRNA__Request__c': 'Request',
+    'Website_Lead_Assignment__c': 'Website Lead Assignment'
 };
 
 // Content group mappings for standard objects (by page title keywords)
 const CONTENT_GROUP_MAPPINGS = {
     'Dashboards & Reports': ['Dashboard', 'Report'],
     'People & Organizations': ['Account', 'Agency', 'Contact', 'Lead', 'Partner'],
-    'Policies & Requests': ['Polic', 'Request'],
-    'Activities': ['Call Log', 'Event', 'Help Me', 'SMS', 'Task']
+    'Policies & Requests': ['Polic', 'Request', 'Claim'],
+    'Activities': ['Call Log', 'Event', 'Help Me', 'SMS', 'Task'],
+    'Admin': ['Setup', 'Document Mapper']
 };
 
 // Content group mappings for custom pages (by URL path keywords)
@@ -34,7 +41,9 @@ const CUSTOM_PAGE_GROUPS = {
     'Setup': ['/lightning/setup/'],
     'Pipelines': ['_Pipeline', 'Pipeline'],
     'Flows': ['New_Business_Flow', 'Quick_Submission'],
-    'Tools': ['Carrier_Appointment_List', 'Carrier_Library', 'Carrier_Login_Management', 'Inbound_Lead_Form', 'Partner_Bank'],
+    'Tools': ['Carrier_Appointment_List', 'Carrier_Library',
+        'Carrier_Login_Management', 'Inbound_Lead_Form', 'Partner_Bank',
+        'Website Lead Assignment'],
     'Automation': ['Automation'],
     'Goals': ['Goal_Setting']
 };
@@ -287,27 +296,31 @@ export default class RIGaTracker extends LightningElement {
         }
         // === LIST VIEWS ===
         else if (pagePath.includes('/lightning/o/')) {
-            for (const [objectName, displayName] of Object.entries(OBJECT_MAPPINGS)) {
-                if (pagePath.includes(`/lightning/o/${objectName}/`)) {
-                    return `${displayName} List`;
-                }
+            // Extract object API name from URL (first segment after /o/)
+            const objectMatch = pagePath.match(/\/lightning\/o\/([^/]+)\//);
+            const objectApiName = objectMatch ? objectMatch[1] : null;
+
+            // Check if we have a display name mapping
+            if (objectApiName && OBJECT_MAPPINGS[objectApiName]) {
+                return `${OBJECT_MAPPINGS[objectApiName]} List`;
             }
 
-            // Generic list view fallback
-            const match = pagePath.match(/\/lightning\/o\/([^/]+)\//);
-            return match ? `${match[1]} List` : 'List View';
+            // Generic fallback - never expose internal names
+            return 'Other List';
         }
         // === RECORD PAGES ===
         else if (pagePath.includes('/lightning/r/')) {
-            for (const [objectName, displayName] of Object.entries(OBJECT_MAPPINGS)) {
-                if (pagePath.includes(`/lightning/r/${objectName}/`)) {
-                    return `${displayName} Record`;
-                }
+            // Extract object API name from URL (first segment after /r/)
+            const objectMatch = pagePath.match(/\/lightning\/r\/([^/]+)\//);
+            const objectApiName = objectMatch ? objectMatch[1] : null;
+
+            // Check if we have a display name mapping
+            if (objectApiName && OBJECT_MAPPINGS[objectApiName]) {
+                return `${OBJECT_MAPPINGS[objectApiName]} Record`;
             }
 
-            // Generic record page fallback
-            const match = pagePath.match(/\/lightning\/r\/([^/]+)\//);
-            return match ? `${match[1]} Record` : 'Record Page';
+            // Generic fallback - never expose record IDs
+            return 'Other Record';
         }
 
         // === FALLBACK ===
