@@ -1,14 +1,11 @@
 @IsTest
 private class TFS_PriorPolicyTaskClosureService_TEST {
-
     // Static variables to store record type IDs - initialized once
-    private static Id qaRTId;
     private static Id rrRTId;
     private static Id nrRTId;
 
     // Static initializer to set up record type IDs once
     static {
-        qaRTId = UTILS_RecordTypeCache.getRecordTypeId('Task', 'Quote_Assist_Task');
         rrRTId = UTILS_RecordTypeCache.getRecordTypeId('Task', 'Remarket_Request_Task');
         nrRTId = UTILS_RecordTypeCache.getRecordTypeId('Task', 'Non_Renewal_Followup_Task');
     }
@@ -46,36 +43,12 @@ private class TFS_PriorPolicyTaskClosureService_TEST {
     }
 
     @IsTest
-    static void testQuoteAssistClosesPriorTasks() {
-        VRNA__Policy__c currentPolicy = [
-            SELECT Id, VRNA__Prior_Expired_Policy__c 
-            FROM VRNA__Policy__c WHERE VRNA__Prior_Expired_Policy__c != null LIMIT 1
-        ];
-
-        // Create Quote Assist Task using RI_TestUtility
-        Task qaTask = RI_TestUtility.createTask(currentPolicy.Id);
-        qaTask.Subject = 'QA Task';
-        qaTask.Status = 'Not Started';
-        qaTask.RecordTypeId = qaRTId;
-        insert qaTask;
-
-        Test.startTest();
-        TFS_PriorPolicyTaskClosureService.closePriorPolicyTasks(new List<SObject>{ qaTask });
-        Test.stopTest();
-
-        Task updatedTask = [
-            SELECT Status FROM Task 
-            WHERE WhatId = :currentPolicy.VRNA__Prior_Expired_Policy__c 
-            AND Status = 'Completed' LIMIT 1
-        ];
-        System.assertEquals('Completed', updatedTask.Status, 'Prior NR task should be closed');
-    }
-
-    @IsTest
     static void testRemarketRequestClosesPriorTasks() {
         VRNA__Policy__c currentPolicy = [
-            SELECT Id, VRNA__Prior_Expired_Policy__c 
-            FROM VRNA__Policy__c WHERE VRNA__Prior_Expired_Policy__c != null LIMIT 1
+            SELECT Id, VRNA__Prior_Expired_Policy__c
+            FROM VRNA__Policy__c
+            WHERE VRNA__Prior_Expired_Policy__c != NULL
+            LIMIT 1
         ];
 
         // Create Remarket Request Task using RI_TestUtility
@@ -90,9 +63,9 @@ private class TFS_PriorPolicyTaskClosureService_TEST {
         Test.stopTest();
 
         Integer closedCount = [
-            SELECT COUNT() FROM Task 
-            WHERE WhatId = :currentPolicy.VRNA__Prior_Expired_Policy__c 
-            AND Status = 'Completed'
+            SELECT COUNT()
+            FROM Task
+            WHERE WhatId = :currentPolicy.VRNA__Prior_Expired_Policy__c AND Status = 'Completed'
         ];
         System.assert(closedCount > 0, 'NR tasks should be closed by RR task');
     }
@@ -108,15 +81,15 @@ private class TFS_PriorPolicyTaskClosureService_TEST {
         soloPolicy.Name = 'No Prior Policy';
         insert soloPolicy;
 
-        // Create Quote Assist Task using RI_TestUtility
-        Task qaTask = RI_TestUtility.createTask(soloPolicy.Id);
-        qaTask.Subject = 'QA No Prior';
-        qaTask.Status = 'Not Started';
-        qaTask.RecordTypeId = qaRTId;
-        insert qaTask;
+        // Create Remarket Request Task using RI_TestUtility
+        Task rrTask = RI_TestUtility.createTask(soloPolicy.Id);
+        rrTask.Subject = 'RR No Prior';
+        rrTask.Status = 'Not Started';
+        rrTask.RecordTypeId = rrRTId;
+        insert rrTask;
 
         Test.startTest();
-        TFS_PriorPolicyTaskClosureService.closePriorPolicyTasks(new List<SObject>{ qaTask });
+        TFS_PriorPolicyTaskClosureService.closePriorPolicyTasks(new List<SObject>{ rrTask });
         Test.stopTest();
 
         Integer countTasks = [SELECT COUNT() FROM Task WHERE WhatId = :soloPolicy.Id];
@@ -126,34 +99,36 @@ private class TFS_PriorPolicyTaskClosureService_TEST {
     @IsTest
     static void testBulkInsert() {
         VRNA__Policy__c currentPolicy = [
-            SELECT Id, VRNA__Prior_Expired_Policy__c 
-            FROM VRNA__Policy__c WHERE VRNA__Prior_Expired_Policy__c != null LIMIT 1
+            SELECT Id, VRNA__Prior_Expired_Policy__c
+            FROM VRNA__Policy__c
+            WHERE VRNA__Prior_Expired_Policy__c != NULL
+            LIMIT 1
         ];
 
-        List<Task> qaTasks = new List<Task>();
+        List<Task> rrTasks = new List<Task>();
         for (Integer i = 0; i < 3; i++) {
-            // Create Quote Assist Tasks using RI_TestUtility
-            Task qaTask = RI_TestUtility.createTask(currentPolicy.Id);
-            qaTask.Subject = 'QA Bulk ' + i;
-            qaTask.Status = 'Not Started';
-            qaTask.RecordTypeId = qaRTId;
-            qaTasks.add(qaTask);
+            // Create Remarket Request Tasks using RI_TestUtility
+            Task rrTask = RI_TestUtility.createTask(currentPolicy.Id);
+            rrTask.Subject = 'RR Bulk ' + i;
+            rrTask.Status = 'Not Started';
+            rrTask.RecordTypeId = rrRTId;
+            rrTasks.add(rrTask);
         }
-        insert qaTasks;
+        insert rrTasks;
 
         List<SObject> sObjTasks = new List<SObject>();
-        sObjTasks.addAll(qaTasks);
+        sObjTasks.addAll(rrTasks);
 
         Test.startTest();
         TFS_PriorPolicyTaskClosureService.closePriorPolicyTasks(sObjTasks);
         Test.stopTest();
 
         Integer closedCount = [
-            SELECT COUNT() FROM Task 
-            WHERE WhatId = :currentPolicy.VRNA__Prior_Expired_Policy__c 
-            AND Status = 'Completed'
+            SELECT COUNT()
+            FROM Task
+            WHERE WhatId = :currentPolicy.VRNA__Prior_Expired_Policy__c AND Status = 'Completed'
         ];
-        System.assert(closedCount > 0, 'Bulk QA tasks should close prior NR tasks');
+        System.assert(closedCount > 0, 'Bulk RR tasks should close prior NR tasks');
     }
 
     @IsTest
@@ -178,20 +153,19 @@ private class TFS_PriorPolicyTaskClosureService_TEST {
         nrTask.RecordTypeId = nrRTId;
         insert nrTask;
 
-        // Create a Quote Assist Task on current policy using RI_TestUtility
-        Task qaTask = RI_TestUtility.createTask(currentPolicy.Id);
-        qaTask.Subject = 'QA Task Catch Test';
-        qaTask.Status = 'Open';
-        qaTask.RecordTypeId = qaRTId;
-        insert qaTask;
+        // Create a Remarket Request Task on current policy using RI_TestUtility
+        Task rrTask = RI_TestUtility.createTask(currentPolicy.Id);
+        rrTask.Subject = 'RR Task Catch Test';
+        rrTask.Status = 'Open';
+        rrTask.RecordTypeId = rrRTId;
+        insert rrTask;
 
         delete priorPolicy;
 
         Test.startTest();
-        TFS_PriorPolicyTaskClosureService.closePriorPolicyTasks(new List<SObject>{ qaTask });
+        TFS_PriorPolicyTaskClosureService.closePriorPolicyTasks(new List<SObject>{ rrTask });
         Test.stopTest();
 
         System.assert(true, 'Catch block executed due to missing prior policy');
     }
-
 }

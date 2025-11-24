@@ -39,7 +39,11 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
     @IsTest
     static void testLoadAutomationWithValidId() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
 
         Test.startTest();
         Communication_Automation__c result = RI_CommAutomationSchedulerHelper.loadAutomation(automation.Id);
