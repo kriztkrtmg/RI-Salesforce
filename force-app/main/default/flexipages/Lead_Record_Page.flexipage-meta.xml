@@ -22,6 +22,21 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
+                    <name>actionNames</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>Lead_Bank__c.Claim_This_Lead</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.Lead_Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Unclaimed</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>numVisibleActions</name>
                     <value>3</value>
                 </componentInstanceProperties>
@@ -156,19 +171,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_LeadClaimButton</componentName>
-                <identifier>ri_LeadClaimButton</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Lead_Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Unclaimed</rightValue>
-                    </criteria>
-                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <name>main</name>
