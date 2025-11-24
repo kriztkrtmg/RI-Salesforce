@@ -4,6 +4,11 @@
   @group             : Lead Management
 -->
 <template>
+    <template if:true={isLoading}>
+        <lightning-spinner alternative-text="Claiming lead..." size="small"></lightning-spinner>
+    </template>
+
+    
     <template if:true={showConfirmationModal}>
         <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
             <div class="slds-modal__container">
