@@ -29,8 +29,8 @@
                             <visibilityRule>
                                 <criteria>
                                     <leftValue>{!Record.Lead_Status__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Unclaimed</rightValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Claimed</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>

@@ -3,40 +3,37 @@
  * @author            : Auto-generated
  * @group             : Lead Management
  */
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import { getRecordNotifyChange } from 'lightning/uiRecordApi';
-import Ri_LeadClaimConfirmation from 'c/ri_LeadClaimConfirmation';
 import claimLead from '@salesforce/apex/RI_LeadClaimController.claimLead';
 
 export default class Ri_LeadClaimButton extends NavigationMixin(LightningElement) {
     @api recordId;
     isLoading = false;
 
+    @track showConfirmationModal = false;
+
+    @api invoke(){
+        this.handleClaim();
+    }
+
     async handleClaim() {
         if (!this.recordId) {
             this.showToast('Error', 'Lead ID is missing', 'error');
             return;
         }
+        this.showConfirmationModal = true;
+    }
 
-        // Open confirmation modal
-        try {
-            const result = await Ri_LeadClaimConfirmation.open({
-                label: 'Confirm Lead Claim',
-                size: 'small'
-            });
+    async handleConfirm() {
+        this.showConfirmationModal = false;
+        await this.processClaim();
+    }
 
-            // If user confirmed (result === true), proceed with claiming
-            if (result === true) {
-                await this.processClaim();
-            }
-        } catch (error) {
-            // User closed the modal without confirming
-            if (error !== 'dismiss') {
-                console.error('Error opening modal:', error);
-            }
-        }
+    handleCancel() {
+        this.showConfirmationModal = false;
     }
 
     async processClaim() {
