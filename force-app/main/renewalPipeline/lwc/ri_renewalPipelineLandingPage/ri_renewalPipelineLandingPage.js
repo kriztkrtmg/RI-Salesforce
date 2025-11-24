@@ -3,14 +3,12 @@
  * @author            : Sumee
  * @group             :
  * @last modified on  : 10-27-2025
- * @last modified by  : Ranjan Koirala
+ * @last modified by  : Christopher
 **/
 import { LightningElement, track } from "lwc";
-// import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getRenewalPipelineData from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineData";
 import getRenewalPipelineCount from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCount";
 import getRenewalPipelineCounterData from '@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCounterData';
-// import sendPortalLinks from '@salesforce/apex/RI_RenewalPipelineExtractor.sendPortalLinks';
 import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 import { createCacheUtils, getCurrentUserId } from 'c/genericCacheUtils';
@@ -41,8 +39,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		getCacheStats
 	}, 'RenewalPipeline');
 
-	// Properties
-	// policies = [];
 	dueToday = [];
 	futureDue = [];
 	overDue = [];
@@ -51,8 +47,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	loading = true;
 	pageSize = DEFAULT_PAGE_SIZE;
 	pageNumber = 1;
-	// totalRecords = 0;
-	// totalPages = 0;
 	stayTunedImageUrl = imageUrl;
 	isModalOpen = false;
 	picklistLabelMap = {};
@@ -69,12 +63,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 	@track activeFilterSections = [];
 	@track filters = { ...DEFAULT_FILTERS };
-	@track isQuickFiltersCollapsed = false;
-	// @track bulkActionResult = null;
-	// @track showBulkResultModal = false;
 	@track counterData = {};
-	// @track selectedRows = [];
-	// @track modals = { bulkAction: false };
 	timeoutId;
 	@track hasFiltersFromMoreFilters = false;
 
@@ -84,64 +73,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			await this.loadPersistedFilters();
 			this.init();
 		});
-		// Add scroll event listener for auto-collapse
-		window.addEventListener('scroll', this.handleScroll.bind(this));
-	}
-
-	disconnectedCallback() {
-		// Clean up scroll event listener
-		window.removeEventListener('scroll', this.handleScroll.bind(this));
-	}
-
-	handleScroll() {
-		const scrollTop = document.documentElement.scrollTop;
-		const windowHeight = window.innerHeight;
-		const documentHeight = document.documentElement.scrollHeight;
-		
-		// Check if scrolled to bottom
-		if (scrollTop + windowHeight >= documentHeight) {
-			if (!this.isQuickFiltersCollapsed) {
-				this.isQuickFiltersCollapsed = true;
-			}
-		}
-	}
-
-	// Collapsible quick filters getters and methods
-	get getQuickFiltersIconName() {
-		return this.isQuickFiltersCollapsed ? 'utility:chevronright' : 'utility:chevrondown';
-	}
-
-	get quickFiltersToggleLabel() {
-		return 'Quick Filters';
-	}
-
-	get quickFiltersStyle() {
-		return this.isQuickFiltersCollapsed ? 'flex-direction: row; width: 100%; gap: 1rem; margin-top: -1rem;' : 'flex-direction: column;';
-	}
-
-	get quickFiltersContainerStyle() {
-		return `justify-content: ${this.isQuickFiltersCollapsed ? 'flex-start' : 'space-between'};`;
 	}
 
 	get moreFiltersStyle() {
 		return this.hasFiltersFromMoreFilters ? 'filter-button active' : 'filter-button';
-	}
-
-	// Bulk action getters
-	// get selectedPoliciesLength() {
-	// 	return this.selectedRows.length;
-	// }
-
-	// get isActionButtonDisabled() {
-	// 	return this.selectedRows.length === 0;
-	// }
-
-	// get totalPolicies() {
-	// 	return this.policies ? this.policies.length : 0;
-	// }
-
-	handleToggleQuickFilters() {
-		this.isQuickFiltersCollapsed = !this.isQuickFiltersCollapsed;
 	}
 
 	/**
@@ -241,14 +176,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		
 		return activeSections;
 	}
-
-	// get isPreviousPageDisabled() {
-	// 	return this.pageNumber <= 1 || this.loading;
-	// }
-
-	// get isNextPageDisabled() {
-	// 	return this.pageNumber >= this.totalPages || this.loading;
-	// }
 
 	// Public methods
 	/**
@@ -364,24 +291,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		});
 	}
 
-	/**
-	 * @description Navigates to the previous page
-	 */
-	// async handlePreviousPage() {
-	// 	if (this.isPreviousPageDisabled) return;
-
-	// 	await this.navigateToPage(this.pageNumber - 1, 'all');
-	// }
-
-	/**
-	 * @description Navigates to the next page
-	 */
-	// async handleNextPage() {
-	// 	if (this.isNextPageDisabled) return;
-
-	// 	await this.navigateToPage(this.pageNumber + 1, 'all');
-	// }
-
 	// Private methods
 	/**
 	 * @description Initializes the component by fetching data
@@ -406,9 +315,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			this.totalFutureDueCount = futureDueCount;
 			this.totalOverDueCount = overDueCount;
 			this.totalRenewedCount = renewedCount;
-			// const allCount = await getRenewalPipelineCount({ params: countParams , category: 'all'});
-			// this.totalRecords = allCount;
-			// this.totalPages = Math.ceil(this.totalRecords / this.pageSize);
 		} catch (err) {
 			const errorMessage = this.extractErrorMessage(err);
 			console.error("Error fetching count:", errorMessage);
@@ -474,8 +380,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				this.futureDue = this.transformPolicyData(futureDueData);
 				this.overDue = this.transformPolicyData(overDueData);
 				this.renewedData = this.transformPolicyData(renewedData);
-				// const allData = await getRenewalPipelineData({ params: params, category: 'all' });
-				// this.policies = this.transformPolicyData(allData);
 			}
 		} catch (err) {
 			console.error("Error loading data:", err);
@@ -651,17 +555,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	/**
-	 * @description Navigates to a specific page
-	 * @param {number} pageNumber - The page number to navigate to
-	 */
-	// async navigateToPage(pageNumber, category) {
-	// 	await this.executeWithLoading(async () => {
-	// 		this.pageNumber = pageNumber;
-	// 		await this.loadData(category);
-	// 	});
-	// }
-
-	/**
 	 * @description Handles page navigation event from the renewal pipeline accordion component
 	 * @param {Event} event - The event object containing page navigation details
 	 */
@@ -756,81 +649,4 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			console.error('Error clearing persisted filters:', error);
 		}
 	}
-
-	// Bulk action event handlers
-	// handleRowSelection(event) {
-	// 	try {
-	// 		if (event.detail && event.detail.dispatchedRows) {
-	// 			this.selectedRows = event.detail.dispatchedRows.map(row => row.Id);
-	// 		} else {
-	// 			console.error('Invalid row selection event structure in landing page:', event.detail);
-	// 		}
-	// 	} catch (error) {
-	// 		console.error('Error in handleRowSelection:', error);
-	// 	}
-	// }
-
-	// handleOpenBulkActionModal() {
-	// 	this.modals.bulkAction = true;
-	// }
-
-	// handleCloseBulkActionModal() {
-	// 	this.modals.bulkAction = false;
-	// }
-
-	// handleSendPortalLink() {
-	// 	this.handleCloseBulkActionModal();
-	// 	this.sendPortalLinks();
-	// }
-
-	// async sendPortalLinks() {
-	// 	try {
-	// 		this.loading = true;
-	// 		const policyIds = this.selectedRows; // selectedRows already contains policy IDs
-	// 		if (policyIds.length === 0) {
-	// 			this.showToast('Warning', 'Please select at least one policy to send portal links.', 'warning');
-	// 			return;
-	// 		}
-	// 		const result = await sendPortalLinks({ policyIds: policyIds });
-	// 		this.bulkActionResult = result;
-	// 		this.showBulkResultModal = true;
-	// 		this.selectedRows = [];
-	// 		this.clearTableSelection();
-	// 	} catch (error) {
-	// 		this.showToast(
-	// 			'Error',
-	// 			'Error sending portal links: ' + (error?.body?.message || error?.message || 'Unknown error'),
-	// 			'error'
-	// 		);
-	// 		console.error('Error sending portal links:', error);
-	// 	} finally {
-	// 		this.loading = false;
-	// 	}
-	// }
-
-	// clearTableSelection() {
-	// 	try {
-	// 		const tableComponent = this.template.querySelector('c-ri-_renewal-pipeline-table');
-	// 		if (tableComponent && typeof tableComponent.clearSelection === 'function') {
-	// 			tableComponent.clearSelection();
-	// 		}
-	// 	} catch (error) {
-	// 		console.error('Error clearing table selection:', error);
-	// 	}
-	// }
-
-	// showToast(title, message, variant) {
-	// 	this.dispatchEvent(
-	// 		new ShowToastEvent({
-	// 			title,
-	// 			message,
-	// 			variant
-	// 		})
-	// 	);
-	// }
-
-	// handleBulkResultModalClose() {
-	// 	this.showBulkResultModal = false;
-	// 	this.bulkActionResult = null;
-	// }
 }

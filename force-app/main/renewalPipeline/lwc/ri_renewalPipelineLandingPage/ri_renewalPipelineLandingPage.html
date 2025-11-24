@@ -58,34 +58,6 @@
             onsortchange={handleSortChange}>
         </c-ri-_-renewal-accordion>
 
-        <!-- Content -->
-        <!-- <template if:true={policies}>
-            <c-ri-_renewal-pipeline-table
-                policies={policies}
-                loading={loading}
-                onrefreshdata={handleRefreshData}
-                onsortchange={handleSortChange}
-                onrowselected={handleRowSelection}
-                is-quick-filters-collapsed={isQuickFiltersCollapsed}>
-            </c-ri-_renewal-pipeline-table>
-
-            <div class="slds-p-around_medium slds-align_absolute-center">
-                <lightning-button
-                    label="Previous"
-                    onclick={handlePreviousPage}
-                    disabled={isPreviousPageDisabled}
-                    class="slds-m-right_small">
-                </lightning-button>
-                <span>Page {pageNumber} of {totalPages}</span>
-                <lightning-button
-                    label="Next"
-                    onclick={handleNextPage}
-                    disabled={isNextPageDisabled}
-                    class="slds-m-left_small">
-                </lightning-button>
-            </div>
-        </template> -->
-
         <!-- Error Handling -->
         <template if:true={error}>
             <div class="slds-text-color_error slds-p-around_medium">
@@ -103,20 +75,5 @@
                 onactivesectionschange={handleActiveSectionsChange}>
             </c-ri-_renewal-pipeline-filters>
         </c-sliding-modal>
-
-        <!-- Bulk Action Modal -->
-        <!-- <c-sliding-modal is-open={modals.bulkAction} onclosemodal={handleCloseBulkActionModal}>
-            <c-ri-_-renewal-pipeline-bulk-actions onsendportallink={handleSendPortalLink}>
-            </c-ri-_-renewal-pipeline-bulk-actions>
-        </c-sliding-modal> -->
-
-        <!-- Bulk Action Result Modal -->
-        <!-- <template if:true={showBulkResultModal}>
-            <c-ri-_-bulk-action-result-modal 
-                is-open={showBulkResultModal} 
-                result={bulkActionResult}
-                onclose={handleBulkResultModalClose}>
-            </c-ri-_-bulk-action-result-modal>
-        </template> -->
     </div>
 </template>
