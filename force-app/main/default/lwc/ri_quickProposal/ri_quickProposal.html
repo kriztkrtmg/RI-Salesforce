@@ -210,6 +210,7 @@
 												label="Premium"
 												value={currentProposal.Premium__c}
 												onblur={handleFieldChange}
+												required
 											></lightning-input>
 											<lightning-input
 												data-id="proposalEditPolicyTerm"
@@ -217,6 +218,7 @@
 												label="Term (in months)"
 												value={currentProposal.Policy_Term__c}
 												onblur={handleFieldChange}
+												required
 											></lightning-input>
 											<lightning-textarea
 												name="proposalEditComments"
@@ -231,6 +233,7 @@
 												value={currentProposal.Status__c}
 												options={proposalStatusOptions}
 												onblur={handleFieldChange}
+												required
 											></lightning-combobox>
 											<br />
 											<div class="slds-grid slds-align-items-center slds-p-around_xx-small">
