@@ -70,7 +70,7 @@ fi
 
 # Check if this is a branch deployment that should deploy everything (qa, uat, master, develop)
 IS_BRANCH_DEPLOYMENT=false
-if [ -z "$BITBUCKET_PR_DESTINATION_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(qa|uat|master|main|develop)$ ]]; then
+if [ -z "$BITBUCKET_PR_DESTINATION_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(qa|uat|master|main|develop|pipeline-fixes)$ ]]; then
     IS_BRANCH_DEPLOYMENT=true
     log_info "Detected branch deployment ($BASE_BRANCH) - will deploy all files"
     echo "DEPLOY_ALL_FILES" > manifest/deploy-all-flag.txt
