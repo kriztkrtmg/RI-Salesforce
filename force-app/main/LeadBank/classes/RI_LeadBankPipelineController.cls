@@ -642,8 +642,12 @@ public without sharing class RI_LeadBankPipelineController {
         }
 
         try {
+            // Get Policy with all fields needed for Lead_Bank__c creation
             VRNA__Policy__c policy = [
-                SELECT Id, Lead_Assigned_To__c, Creation_Source__c
+                SELECT Id, Lead_Assigned_To__c, Creation_Source__c,
+                       VRNA__Policy_Type__c,
+                       VRNA__Policy_Issuing_State_picklist__c,
+                       VRNA__Current_Annual_Premium__c
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
                 LIMIT 1
@@ -654,11 +658,34 @@ public without sharing class RI_LeadBankPipelineController {
                 throw new AuraHandledException('This policy is not a Lead Bank lead.');
             }
 
-            // Update the assignment
+            // Update the Policy assignment first
             policy.Lead_Assigned_To__c = assignedToUserId;
             update policy;
-            // Send push notification to the assigned user
-            RI_LeadAssignmentNotificationService.sendNotificationToAssignedUser(policyId, assignedToUserId);
+
+            // Create new Lead_Bank__c record to trigger the flow notification
+            // The flow only triggers on CREATE (not UPDATE), so we always create a new record
+            // The flow itself will handle deleting old Lead_Bank__c records with the same Policy__c
+            // The flow requires Policy__c, Policy_Type__c, Risk_State__c, and Lead_Assigned_To__c to be NOT NULL
+            Lead_Bank__c newLeadBank = new Lead_Bank__c();
+            newLeadBank.Policy__c = policy.Id;
+            newLeadBank.Policy_Type__c = policy.VRNA__Policy_Type__c;
+            newLeadBank.Risk_State__c = policy.VRNA__Policy_Issuing_State_picklist__c;
+            newLeadBank.Target_Premium__c = policy.VRNA__Current_Annual_Premium__c;
+            newLeadBank.Lead_Assigned_To__c = assignedToUserId;
+            newLeadBank.Lead_Status__c = 'Unclaimed';
+            
+            // Validate required fields before insert (flow entry conditions)
+            if (newLeadBank.Policy__c == null || 
+                newLeadBank.Policy_Type__c == null || 
+                newLeadBank.Risk_State__c == null || 
+                newLeadBank.Lead_Assigned_To__c == null) {
+                System.debug(LoggingLevel.ERROR, 'ERROR: Cannot create Lead_Bank__c - required fields are null. Policy: ' + policy.Id + 
+                           ', Policy_Type: ' + newLeadBank.Policy_Type__c + 
+                           ', Risk_State: ' + newLeadBank.Risk_State__c + 
+                           ', Lead_Assigned_To: ' + newLeadBank.Lead_Assigned_To__c);
+                throw new AuraHandledException('Cannot assign lead: Required Policy fields (Policy Type, Risk State) must be populated.');
+            }
+            
 
             return true;
         } catch (Exception e) {

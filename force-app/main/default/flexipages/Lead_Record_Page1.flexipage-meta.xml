@@ -45,7 +45,24 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Policy__c</fieldItem>
+                <identifier>RecordPolicy_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Lead_Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Claimed</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Policy_Type__c</fieldItem>
                 <identifier>RecordPolicy_Type_cField</identifier>
@@ -55,7 +72,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Risk_State__c</fieldItem>
                 <identifier>RecordRisk_State_cField</identifier>
@@ -69,7 +86,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Target_Premium__c</fieldItem>
                 <identifier>RecordTarget_Premium_cField</identifier>
@@ -79,10 +96,20 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Lead_Assigned_To__c</fieldItem>
                 <identifier>RecordLead_Assigned_To_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Lead_Status__c</fieldItem>
+                <identifier>RecordLead_Status__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-1c2fae9c-b019-4f14-ba3e-6e479fb50a39</name>
@@ -131,6 +158,19 @@
                 <identifier>flexipage_fieldSection</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_LeadClaimButton</componentName>
+                <identifier>ri_LeadClaimButton</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Lead_Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Unclaimed</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
         <name>main</name>
         <type>Region</type>
     </flexiPageRegions>
@@ -140,7 +180,7 @@
         <name>flexipage:recordHomeSimpleViewTemplate</name>
         <properties>
             <name>enablePageActionConfig</name>
-            <value>false</value>
+            <value>true</value>
         </properties>
     </template>
     <type>RecordPage</type>

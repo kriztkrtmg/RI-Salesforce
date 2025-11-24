@@ -1,0 +1,19 @@
+<!--
+  @description       : Claim Button Component for Lead
+  @author            : Auto-generated
+  @group             : Lead Management
+-->
+<template>
+    <div class="slds-m-around_medium">
+        <lightning-button
+            label="Claim this Lead"
+            onclick={handleClaim}
+            variant="brand"
+            disabled={isLoading}
+            icon-name="utility:check">
+        </lightning-button>
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Claiming lead..." size="small" class="slds-m-left_small"></lightning-spinner>
+        </template>
+    </div>
+</template>
