@@ -78,6 +78,15 @@
                 </div>
             </div>
 
+            <!-- Billed via Broker Field -->
+            <div class="section-container">
+                <div class="form-section">
+                    <lightning-input type="checkbox" label="Billed via Broker" checked={billedViaBroker}
+                        onchange={handleBilledViaBrokerChange} disabled={loading} class="form-field">
+                    </lightning-input>
+                </div>
+            </div>
+
             <template lwc:if={hasBillingCompany}>
                 <template lwc:if={showSections}>
                 <!-- Agency Code Section -->

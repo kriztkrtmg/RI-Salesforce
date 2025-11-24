@@ -49,21 +49,23 @@ public without sharing class RI_BillingCompanyService {
      * @param agencyCode The agency code to save
      */
     public static void saveBillingCompanyAndAgencyCode(Id policyId, Id billingCompanyId, String agencyCode) {
-        saveBillingCompanyAgencyCodeAndUWContact(policyId, billingCompanyId, agencyCode, null);
+        saveBillingCompanyAgencyCodeAndUWContact(policyId, billingCompanyId, agencyCode, null, null);
     }
 
     /**
-     * @description Save Billing Company, Agency Code, and UW Contact to Policy in one transaction
+     * @description Save Billing Company, Agency Code, UW Contact, and Billed via Broker to Policy in one transaction
      * @param policyId The Policy record Id
      * @param billingCompanyId The Billing Company Id to save
      * @param agencyCode The agency code to save (can be null to clear)
      * @param uwContactId The UW Contact Id to save (can be null to clear)
+     * @param billedViaBroker The Billed via Broker value to save (can be null)
      */
     public static void saveBillingCompanyAgencyCodeAndUWContact(
         Id policyId,
         Id billingCompanyId,
         String agencyCode,
-        Id uwContactId
+        Id uwContactId,
+        Boolean billedViaBroker
     ) {
         RI_PolicyService.validatePolicyUpdatePermission();
 
@@ -79,6 +81,10 @@ public without sharing class RI_BillingCompanyService {
 
         // Handle UW Contact - always set (either to the new value or null to clear)
         policy.UW_Contact__c = uwContactId;
+
+        // Handle Billed via Broker - always set to true or false
+        // The checkbox UI always provides a boolean value (true or false), never null
+        policy.Billed_Via_Broker__c = billedViaBroker;
 
         // Update with user mode to respect field-level security
         Database.update(policy, AccessLevel.USER_MODE);

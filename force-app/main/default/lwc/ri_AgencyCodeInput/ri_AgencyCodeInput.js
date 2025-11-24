@@ -71,7 +71,8 @@ export default class Ri_AgencyCodeInput extends LightningElement {
     messageTimeout;
     
     // Policy metadata for validation
-    billedViaBroker = false;
+    @track billedViaBroker = false;
+    initialBilledViaBroker = false;
     billingType = '';
     policyStatus = '';
     recordTypeName = '';
@@ -109,6 +110,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             
             // Store policy metadata for validation
             this.billedViaBroker = result.data.fields.Billed_Via_Broker__c?.value || false;
+            this.initialBilledViaBroker = this.billedViaBroker;
             this.billingType = result.data.fields.VRNA__Billing_Type__c?.value || '';
             this.policyStatus = result.data.fields.VRNA__Status__c?.value || '';
             
@@ -246,9 +248,10 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         // Get UW contact - either selected or being created
         const uwContactChanged = this.selectedContact && this.selectedContact.id !== this.uwContactId;
         const isCreatingNewContact = this.showCreateForm && this.firstName && this.lastName;
+        const billedViaBrokerChanged = this.billedViaBroker !== this.initialBilledViaBroker;
         
-        // Enable if there are any changes (billing company, agency code, or UW contact)
-        const hasChanges = billingCompanyChanged || agencyCodeChanged || uwContactChanged || isCreatingNewContact;
+        // Enable if there are any changes (billing company, agency code, UW contact, or billed via broker)
+        const hasChanges = billingCompanyChanged || agencyCodeChanged || uwContactChanged || isCreatingNewContact || billedViaBrokerChanged;
         
         // Also enable if billing company exists and at least one field is selected (even if not changed)
         const hasSelections = billingCompanyId && (agencyCodeToSave || this.selectedContact || isCreatingNewContact);
@@ -355,6 +358,11 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         this.resetForm();
     }
     
+    // Billed via Broker handler
+    handleBilledViaBrokerChange(event) {
+        this.billedViaBroker = event.target.checked;
+    }
+    
     loadAgencyCodesForCarrier() {
         const carrierId = this.selectedCarrierId || this.initialBillingCompanyId;
         if (!carrierId) return;
@@ -417,6 +425,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         const billingCompanyChanged = billingCompanyId !== this.initialBillingCompanyId;
         const agencyCodeChanged = agencyCodeToSave && agencyCodeToSave !== this.agencyCodeValue;
         const uwContactChanged = uwContactToSave && uwContactToSave !== this.uwContactId;
+        const billedViaBrokerChanged = this.billedViaBroker !== this.initialBilledViaBroker;
         
         // ========== AGENCY CODE UI VALIDATION ==========
         const finalAgencyCode = this.validateAgencyCode(
@@ -444,7 +453,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
         const finalAgencyCodeChanged = finalAgencyCode !== this.agencyCodeValue;
         const finalUWContactChanged = uwContactToSave !== this.uwContactId;
         
-        if (!billingCompanyChanged && !finalAgencyCodeChanged && !finalUWContactChanged && !isCreatingNewContact) {
+        if (!billingCompanyChanged && !finalAgencyCodeChanged && !finalUWContactChanged && !isCreatingNewContact && !billedViaBrokerChanged) {
             this.showUIMessage('No changes to save', 'info');
             return;
         }
@@ -467,7 +476,8 @@ export default class Ri_AgencyCodeInput extends LightningElement {
                     policyId: this.recordId,
                     billingCompanyId: billingCompanyId,
                     agencyCode: finalAgencyCode,
-                    uwContactId: contactId
+                    uwContactId: contactId,
+                    billedViaBroker: this.billedViaBroker
                 }).then(() => {
                     return contactId; // Return contact ID for later use
                 });
@@ -477,7 +487,8 @@ export default class Ri_AgencyCodeInput extends LightningElement {
                 policyId: this.recordId,
                 billingCompanyId: billingCompanyId,
                 agencyCode: finalAgencyCode,
-                uwContactId: uwContactToSave
+                uwContactId: uwContactToSave,
+                billedViaBroker: this.billedViaBroker
             }).then(() => {
                 return uwContactToSave; // Return contact ID for later use
             });
@@ -501,6 +512,7 @@ export default class Ri_AgencyCodeInput extends LightningElement {
             } else {
                 this.uwContactId = null; // Clear if null
             }
+            this.initialBilledViaBroker = this.billedViaBroker;
             this.resetForm();
             getRecordNotifyChange([{ recordId: this.recordId }]);
             return refreshApex(this.wiredPolicyResult);

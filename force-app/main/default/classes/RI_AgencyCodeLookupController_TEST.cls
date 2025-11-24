@@ -382,7 +382,8 @@ private class RI_AgencyCodeLookupController_TEST {
             policy.Id,
             carrier.Id,
             'TEST_CODE',
-            testContact.Id
+            testContact.Id,
+            null
         );
         Test.stopTest();
 
@@ -408,7 +409,7 @@ private class RI_AgencyCodeLookupController_TEST {
 
         Test.startTest();
         // Test with null agency code and null UW contact
-        RI_AgencyCodeLookupController.saveBillingCompanyAgencyCodeAndUWContact(policy.Id, carrier.Id, null, null);
+        RI_AgencyCodeLookupController.saveBillingCompanyAgencyCodeAndUWContact(policy.Id, carrier.Id, null, null, null);
         Test.stopTest();
 
         VRNA__Policy__c updatedPolicy = [
@@ -432,6 +433,7 @@ private class RI_AgencyCodeLookupController_TEST {
                 null,
                 invalidCarrierId,
                 'TEST',
+                null,
                 null
             );
             System.assert(false, 'Should have thrown exception');
@@ -460,7 +462,7 @@ private class RI_AgencyCodeLookupController_TEST {
 
         Test.startTest();
         // Test with empty string agency code (should clear it)
-        RI_BillingCompanyService.saveBillingCompanyAgencyCodeAndUWContact(policy.Id, carrier.Id, '', null);
+        RI_BillingCompanyService.saveBillingCompanyAgencyCodeAndUWContact(policy.Id, carrier.Id, '', null, null);
         Test.stopTest();
 
         VRNA__Policy__c updatedPolicy = [

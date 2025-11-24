@@ -126,29 +126,32 @@ public without sharing class RI_AgencyCodeLookupController {
     }
 
     /**
-     * @description Save Billing Company, Agency Code, and UW Contact to Policy in one transaction
+     * @description Save Billing Company, Agency Code, UW Contact, and Billed via Broker to Policy in one transaction
      * @param policyId The Policy record Id
      * @param billingCompanyId The Billing Company Id to save
      * @param agencyCode The agency code to save (can be null)
      * @param uwContactId The UW Contact Id to save (can be null)
+     * @param billedViaBroker The Billed via Broker value to save (can be null)
      */
     @AuraEnabled
     public static void saveBillingCompanyAgencyCodeAndUWContact(
         Id policyId,
         Id billingCompanyId,
         String agencyCode,
-        Id uwContactId
+        Id uwContactId,
+        Boolean billedViaBroker
     ) {
         try {
             RI_BillingCompanyService.saveBillingCompanyAgencyCodeAndUWContact(
                 policyId,
                 billingCompanyId,
                 agencyCode,
-                uwContactId
+                uwContactId,
+                billedViaBroker
             );
         } catch (Exception e) {
             throw new AuraHandledException(
-                'Error saving billing company, agency code, and UW contact: ' + e.getMessage()
+                'Error saving billing company, agency code, UW contact, and billed via broker: ' + e.getMessage()
             );
         }
     }

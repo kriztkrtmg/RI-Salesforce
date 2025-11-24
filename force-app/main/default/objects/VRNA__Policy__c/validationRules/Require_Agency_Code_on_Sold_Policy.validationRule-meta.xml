@@ -3,28 +3,48 @@
     <fullName>Require_Agency_Code_on_Sold_Policy</fullName>
     <active>false</active>
     <description>This validation rule requires the Agency Code on a Sold Policy (except when Billed Via Broker).</description>
-    <errorConditionFormula>AND(
-    AND(
-        ISCHANGED(VRNA__Status__c),
-        OR(
-            ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
-            ISPICKVAL(VRNA__Status__c, &quot;New&quot;),
-            ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;)
-        )
-    ),
-    OR(
-        ISBLANK(VRNA__Agency_Code__c),
+    <errorConditionFormula>OR(
+        /* Main enforcement: when status is New/Renewal/Written (Sold) and agency code blank or not updated when billing company changed */
         AND(
-            ISCHANGED(VRNA__Billing_Company__c),
-            NOT(ISCHANGED(VRNA__Agency_Code__c))
+          OR(
+            ISPICKVAL(VRNA__Status__c, "Written (Sold)"),
+            ISPICKVAL(VRNA__Status__c, "New"),
+            ISPICKVAL(VRNA__Status__c, "Renewal")
+          ),
+          OR(
+            ISBLANK(VRNA__Agency_Code__c),
+            AND(
+              ISCHANGED(VRNA__Billing_Company__c),
+              NOT(ISCHANGED(VRNA__Agency_Code__c))
+            )
+          ),
+          NOT(Billed_Via_Broker__c),
+          NOT($Permission.Bypass_Object_Validation_Rules),
+          NOT(ISPICKVAL(VRNA__Package_Type__c, 'Package LOB')),
+          NOT(CONTAINS(RecordType.Name, 'Benefits'))
+        ),
+        /* Billing company changed: prior agency code existed, user didn't change agency code, and current agency code still non-blank -> force update */
+        AND(
+          NOT(
+            AND(
+              OR(
+                ISPICKVAL(VRNA__Status__c, "Written (Sold)"),
+                ISPICKVAL(VRNA__Status__c, "New"),
+                ISPICKVAL(VRNA__Status__c, "Renewal")
+              ),
+              NOT(Billed_Via_Broker__c),
+              NOT($Permission.Bypass_Object_Validation_Rules),
+              NOT(ISPICKVAL(VRNA__Package_Type__c, 'Package LOB')),
+              NOT(CONTAINS(RecordType.Name, 'Benefits'))
+            )
+          ),
+          ISCHANGED(VRNA__Billing_Company__c),
+          NOT(ISBLANK(PRIORVALUE(VRNA__Agency_Code__c))),
+          NOT(ISNULL(PRIORVALUE(VRNA__Agency_Code__c))),
+          NOT(ISCHANGED(VRNA__Agency_Code__c)),
+          NOT(OR(ISBLANK(VRNA__Agency_Code__c), ISNULL(VRNA__Agency_Code__c)))
         )
-    ),
-    NOT(Billed_Via_Broker__c),
-    NOT($Permission.Bypass_Object_Validation_Rules),
-    NOT(ISPICKVAL(VRNA__Package_Type__c, &apos;Package LOB&apos;)),
-    NOT(CONTAINS(RecordType.Name, &apos;Benefits&apos;))
-    
-)</errorConditionFormula>
+    )</errorConditionFormula>
     <errorDisplayField>VRNA__Agency_Code__c</errorDisplayField>
     <errorMessage>Agency Code is required for policies that are agency-billed. If you change the billing company, please update the Agency Code as well. Use the Agency Code &amp; Underwriting Contact Lookup Utility on the sidebar.</errorMessage>
 </ValidationRule>
