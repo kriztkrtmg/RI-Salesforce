@@ -76,6 +76,11 @@ if [ -z "$BITBUCKET_PR_DESTINATION_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(qa|uat|ma
     echo "DEPLOY_ALL_FILES" > manifest/deploy-all-flag.txt
     chmod 644 manifest/deploy-all-flag.txt
     log_success "Created deploy-all-flag.txt for branch deployment"
+    # Remove no-deployment-flag if it exists (from previous runs or edge cases)
+    if [ -f "manifest/no-deployment-flag.txt" ]; then
+        rm -f manifest/no-deployment-flag.txt
+        log_info "Removed no-deployment-flag.txt (branch deployment requires full deployment)"
+    fi
 fi
 
 # Fetch the base reference with sufficient depth
