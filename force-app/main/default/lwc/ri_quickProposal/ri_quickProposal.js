@@ -1576,13 +1576,17 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			}
 			prepareUploadRequest({documentUploadRequest})
 				.then((uploadFileRequestMeta) => {
-					console.debug("uploadRequest:", uploadFileRequestMeta);
 					this.fileUpload(file, uploadFileRequestMeta);
 				})
 				.catch((error) => {
 					this.showToast("Error", error.body.message, "error");
 				})
 				.finally(() => {
+					this.uploadedDocuments = [];
+					this.uploadedDocuments = [...this.uploadedDocuments, {
+						fileName: this.fileName,
+						docId: this.docId
+					}];
 					this.isLoading = false;
 				});
 		}
@@ -1906,7 +1910,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	 */
 	handleFileReupload(event) {
 		const file = event.target.files[0];
-		console.log("file:", file);
 		if (file) {
 			this.fileName = file.name;
 			this.fileData = file;
