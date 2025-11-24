@@ -70,17 +70,30 @@ fi
 
 # Check if this is a branch deployment that should deploy everything (qa, uat, master, develop)
 IS_BRANCH_DEPLOYMENT=false
+# Debug: Log branch information
+log_info "Debug: BITBUCKET_PR_DESTINATION_BRANCH=${BITBUCKET_PR_DESTINATION_BRANCH:-empty}"
+log_info "Debug: BASE_BRANCH=$BASE_BRANCH"
+log_info "Debug: BITBUCKET_BRANCH=${BITBUCKET_BRANCH:-empty}"
+
 if [ -z "$BITBUCKET_PR_DESTINATION_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(qa|uat|master|main|develop|pipeline-fixes)$ ]]; then
     IS_BRANCH_DEPLOYMENT=true
     log_info "Detected branch deployment ($BASE_BRANCH) - will deploy all files"
     echo "DEPLOY_ALL_FILES" > manifest/deploy-all-flag.txt
     chmod 644 manifest/deploy-all-flag.txt
     log_success "Created deploy-all-flag.txt for branch deployment"
+    # Verify file was created
+    if [ -f "manifest/deploy-all-flag.txt" ]; then
+        log_info "Verified: deploy-all-flag.txt exists"
+    else
+        log_error "ERROR: deploy-all-flag.txt was not created!"
+    fi
     # Remove no-deployment-flag if it exists (from previous runs or edge cases)
     if [ -f "manifest/no-deployment-flag.txt" ]; then
         rm -f manifest/no-deployment-flag.txt
         log_info "Removed no-deployment-flag.txt (branch deployment requires full deployment)"
     fi
+else
+    log_info "Not a branch deployment: PR_DESTINATION=${BITBUCKET_PR_DESTINATION_BRANCH:-empty}, BASE_BRANCH=$BASE_BRANCH"
 fi
 
 # Fetch the base reference with sufficient depth
