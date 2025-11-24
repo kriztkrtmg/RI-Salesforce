@@ -16,7 +16,7 @@ private class RI_CommAutoRelatedRecordHandler_TEST {
             'Test Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         insert testAutomation;
 
         // Create SMS template using RI_TestUtility

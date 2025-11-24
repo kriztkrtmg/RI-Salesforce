@@ -20,7 +20,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
             'Test Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         testAutomation.Is_Reschedule__c = false;
         insert testAutomation;
 
@@ -430,7 +430,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         // Update automation to have complex where clause
-        automation.Where_Clause__c = 'Status__c = \'Active\' AND CreatedDate = TODAY';
+        automation.Where_Clause__c = 'VRNA__Status__c = \'New\' AND CreatedDate = TODAY';
         update automation;
 
         Test.startTest();

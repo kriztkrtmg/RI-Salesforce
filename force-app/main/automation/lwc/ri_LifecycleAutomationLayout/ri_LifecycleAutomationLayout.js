@@ -345,6 +345,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const automation = wrapper.automation;
                 const channels = this.extractChannels(automation);
                 const scheduleFrequencyLabel = this.normalizeLabel(automation.Schedule_Frequency__c);
+                const scheduleFrequencyIcon = automation.Schedule_Frequency__c === 'Daily'
+                    ? 'utility:real_time'
+                    : 'utility:clock';
                 const automationTypeLabel = this.normalizeLabel(automation.Type__c || 'Custom');
                 const automationTypeIcon = this.getAutomationTypeIcon(automation.Type__c);
                 const isOwner = automation.OwnerId === this.currentUserId;
@@ -423,6 +426,7 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     timelineDate: this.formatDateForTimeline(scheduleSource),
                     scheduleLabel,
                     scheduleFrequencyLabel,
+                    scheduleFrequencyIcon,
                     automationTypeLabel,
                     automationTypeIcon,
                     statusIconName,

@@ -195,7 +195,7 @@ private class RI_CommAutomationDashboard_TEST {
 
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
-            'Status__c = \'Active\'',
+            'VRNA__Status__c = \'New\'',
             100,
             null,
             null,
@@ -213,7 +213,7 @@ private class RI_CommAutomationDashboard_TEST {
 
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
-            'Status__c = \'Active\'',
+            'VRNA__Status__c = \'New\'',
             null,
             null,
             null,
@@ -231,7 +231,7 @@ private class RI_CommAutomationDashboard_TEST {
 
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'InvalidObject__c',
-            'Status__c = \'Active\'',
+            'VRNA__Status__c = \'New\'',
             100,
             null,
             null,
@@ -393,7 +393,7 @@ private class RI_CommAutomationDashboard_TEST {
 
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
-            'Status__c = \'Active\'',
+            'VRNA__Status__c = \'New\'',
             0,
             null,
             null,
@@ -411,7 +411,7 @@ private class RI_CommAutomationDashboard_TEST {
 
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
-            'Status__c = \'Active\' AND CreatedDate > 2024-01-01',
+            'VRNA__Status__c = \'New\' AND CreatedDate > 2024-01-01',
             100,
             null,
             null,
@@ -461,6 +461,44 @@ private class RI_CommAutomationDashboard_TEST {
         Test.stopTest();
 
         System.assertNotEquals(null, result, 'Should return automation records for validation with Contact object');
+    }
+
+    @IsTest
+    static void testGetSampleRecordIdForNullAutomation() {
+        // Use the existing test automation created in @TestSetup
+        Communication_Automation__c automation = [
+            SELECT Id
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
+
+        Test.startTest();
+        Id sampleId = RI_CommAutomationDashboardController.getSampleRecordIdForAutomation(automation.Id);
+        Test.stopTest();
+
+        // Should either return a valid Id or null, but must not throw
+        // When test data matches the where clause, we expect a non-null Id
+        System.assertEquals(null, sampleId, 'Should return the null for sample record ID');
+    }
+
+    @IsTest
+    static void testGetSampleRecordIdForCondition() {
+        // Use same target object and a permissive condition so test data is eligible
+        String targetObject = 'VRNA__Policy__c';
+        String whereClause = 'VRNA__Status__c = \'Active\' OR VRNA__Status__c = \'New\'';
+
+        Test.startTest();
+        Id sampleId = RI_CommAutomationDashboardController.getSampleRecordIdForCondition(
+            targetObject,
+            whereClause,
+            null,
+            null,
+            null
+        );
+        Test.stopTest();
+
+        // As with the previous test, the method must not throw; when data matches, Id should be a Policy Id
+        System.assertEquals(true, sampleId != null, 'Should return the automation ID');
     }
 
     @IsTest

@@ -99,7 +99,7 @@ public with sharing class RI_CommAutomationUserActivationHelper {
 
             // Query automation to check type
             Communication_Automation__c automation = [
-                SELECT Id, Type__c, Owner.Profile.Name
+                SELECT Id, Type__c, Owner.Profile.Name, Job_Id__c
                 FROM Communication_Automation__c
                 WHERE Id = :automationId
                 LIMIT 1
@@ -170,7 +170,7 @@ public with sharing class RI_CommAutomationUserActivationHelper {
         Communication_Automation__c automation;
         try {
             automation = [
-                SELECT Id, OwnerId, Type__c
+                SELECT Id, OwnerId, Type__c, Job_Id__c
                 FROM Communication_Automation__c
                 WHERE Id = :automationIdValue
                 LIMIT 1
@@ -261,6 +261,7 @@ public with sharing class RI_CommAutomationUserActivationHelper {
                 Owner.Profile.Name,
                 Target_Producers__c,
                 Target_Agencies__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
