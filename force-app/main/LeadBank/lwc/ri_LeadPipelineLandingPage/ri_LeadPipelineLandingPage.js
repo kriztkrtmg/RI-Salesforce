@@ -414,7 +414,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 // In "Assigned" view: Show "Re-Assign" button for assigned leads
                 buttons.push({
                     label: 'Re-Assign',
-                    eventName: 'assign'
+                    eventName: 're-assign'
                 });
             }
         } else {
@@ -657,7 +657,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
 
         switch (event.detail.eventName) {
             case 'assign':
-                this.handleOpenAssignModal();
+            case 're-assign':
+                this.handleOpenAssignModal(event.detail.eventName);
                 break;
             case 'claim':
                 this.handleOpenClaimModal();
@@ -670,8 +671,9 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         }
     }
 
-    handleOpenAssignModal() {
+    handleOpenAssignModal(assignType) {
         this.modals.assign = true;
+        this.assignType = assignType || 'assign';
     }
 
     handleCloseAssignModal() {

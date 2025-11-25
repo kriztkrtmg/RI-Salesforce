@@ -10,6 +10,7 @@ import assignLead from '@salesforce/apex/RI_LeadBankPipelineController.assignLea
 export default class Ri_LeadBankAssignModal extends LightningElement {
     @api recordId;
     @api actionRow;
+    @api assignType;
     
     @track selectedUserId;
     @track isLoading = false;
@@ -90,7 +91,8 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
             await assignLead({
                 policyId: this.recordId,
                 assignedToUserId: this.selectedUserId,
-                assignWindowDays: assignWindowDays
+                assignWindowDays: assignWindowDays,
+                assignType: this.assignType
             });
 
             this.showToast('Success', 'Lead assigned successfully!', 'success');

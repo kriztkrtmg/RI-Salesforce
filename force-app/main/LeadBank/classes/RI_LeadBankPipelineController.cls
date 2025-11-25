@@ -630,7 +630,7 @@ public without sharing class RI_LeadBankPipelineController {
      * @return Boolean indicating success.
      */
     @AuraEnabled
-    public static Boolean assignLead(Id policyId, Id assignedToUserId, Integer assignWindowDays) {
+    public static Boolean assignLead(Id policyId, Id assignedToUserId, Integer assignWindowDays, String assignType) {
         // CRUD check
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible() || !Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
             throw new AuraHandledException('You do not have permission to update Policy records.');
@@ -650,7 +650,9 @@ public without sharing class RI_LeadBankPipelineController {
                     Creation_Source__c,
                     VRNA__Policy_Type__c,
                     VRNA__Policy_Issuing_State_picklist__c,
-                    VRNA__Target_Premium__c
+                    VRNA__Target_Premium__c,
+                    Lead_Assigned_To__c,
+                    Lead_Bank__c
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
                 LIMIT 1
@@ -661,22 +663,36 @@ public without sharing class RI_LeadBankPipelineController {
                 throw new AuraHandledException('This policy is not a Lead Bank lead.');
             }
 
+            if (assignType == 're-assign') {
+                // Update Lead_Bank__c record with new assigned user
+                Lead_Bank__c leadBank = [
+                    SELECT Id, Lead_Assigned_To__c
+                    FROM Lead_Bank__c
+                    WHERE Policy__c = :policyId
+                    LIMIT 1
+                ];
+                leadBank.Lead_Assigned_To__c = assignedToUserId;
+                update leadBank;
+            } else if (assignType == 'assign') {
+                // Create new Lead_Bank__c record to trigger the flow notification
+                // The flow only triggers on CREATE (not UPDATE), so we always create a new record
+                // The flow itself will handle deleting old Lead_Bank__c records with the same Policy__c
+                // The flow requires Policy__c, Policy_Type__c, Risk_State__c, and Lead_Assigned_To__c to be NOT NULL
+
+                Lead_Bank__c newLeadBank = new Lead_Bank__c();
+                newLeadBank.Policy__c = policy.Id;
+                newLeadBank.Policy_Type__c = policy.VRNA__Policy_Type__c;
+                newLeadBank.Risk_State__c = policy.VRNA__Policy_Issuing_State_picklist__c;
+                newLeadBank.Target_Premium__c = policy.VRNA__Target_Premium__c;
+                newLeadBank.Lead_Assigned_To__c = assignedToUserId;
+                newLeadBank.Lead_Status__c = 'Unclaimed';
+                insert newLeadBank;
+                policy.Lead_Bank__c = newLeadBank.Id;
+            }
+
             // Update the Policy assignment first
             policy.Lead_Assigned_To__c = assignedToUserId;
             update policy;
-
-            // Create new Lead_Bank__c record to trigger the flow notification
-            // The flow only triggers on CREATE (not UPDATE), so we always create a new record
-            // The flow itself will handle deleting old Lead_Bank__c records with the same Policy__c
-            // The flow requires Policy__c, Policy_Type__c, Risk_State__c, and Lead_Assigned_To__c to be NOT NULL
-            Lead_Bank__c newLeadBank = new Lead_Bank__c();
-            newLeadBank.Policy__c = policy.Id;
-            newLeadBank.Policy_Type__c = policy.VRNA__Policy_Type__c;
-            newLeadBank.Risk_State__c = policy.VRNA__Policy_Issuing_State_picklist__c;
-            newLeadBank.Target_Premium__c = policy.VRNA__Target_Premium__c;
-            newLeadBank.Lead_Assigned_To__c = assignedToUserId;
-            newLeadBank.Lead_Status__c = 'Unclaimed';
-            insert newLeadBank;
 
             return true;
         } catch (Exception e) {
