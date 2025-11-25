@@ -125,6 +125,50 @@
             <label>Yes</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Type_of_Operation</name>
+        <label>Type of Operation</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Create</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>IsNewRecord</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Old_Leads</targetReference>
+            </connector>
+            <label>Create</label>
+        </rules>
+        <rules>
+            <name>Update</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>IsNewRecord</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Lead_Assigned_To__c</leftValueReference>
+                <operator>IsChanged</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Recipients</targetReference>
+            </connector>
+            <label>Update</label>
+        </rules>
+    </decisions>
     <description>Assures freshly created lead is unique per policy to achieve feature for Lead Bank  From custom Lead Bank Object.</description>
     <environments>Default</environments>
     <formulas>
@@ -135,6 +179,11 @@
     &quot;N/A&quot;,
     TEXT($Record.Policy__r.VRNA__Effective_Date__c)
 )</expression>
+    </formulas>
+    <formulas>
+        <name>IsNewRecord</name>
+        <dataType>Boolean</dataType>
+        <expression>ISNEW()</expression>
     </formulas>
     <formulas>
         <name>LeadDetailLink</name>
@@ -278,7 +327,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Old_Leads</targetReference>
+            <targetReference>Type_of_Operation</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -310,7 +359,7 @@
             </value>
         </filters>
         <object>Lead_Bank__c</object>
-        <recordTriggerType>Create</recordTriggerType>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
