@@ -188,6 +188,22 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             );
         }
 
+        // Add Assigned Window column
+        // Show for: Admin "Assigned" tab, Normal user "Assigned" view
+        const shouldShowAssignedWindow = 
+            (this.hasLeadAdminAccess && this.filters.ownership === 'assigned') ||
+            (!this.hasLeadAdminAccess && this.filters.ownership === 'assigned');
+        
+        if (shouldShowAssignedWindow) {
+            baseColumns.push({
+                label: 'Assigned Window',
+                fieldName: 'assignedWindow',
+                type: 'date',
+                sortable: true,
+                initialWidth: 130
+            });
+        }
+
         // Add Actions column
         baseColumns.push(
             { label: 'Actions', type: 'customAction', fixedWidth: 100, sortable: false, typeAttributes: { rowId: { fieldName: 'Id' }, actionButtons: { fieldName: 'actionButtons' } } }

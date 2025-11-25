@@ -67,7 +67,7 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
             return;
         }
 
-        // Validate and calculate assign window days from date picker
+        // Validate assign window date
         if (!this.assignWindowDate) {
             this.setError('Please select an assign window date');
             return;
@@ -83,15 +83,15 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
             return;
         }
 
-        const diffTime = assignDate - today;
-        const assignWindowDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        // Format date as YYYY-MM-DD for Apex Date parameter
+        const assignWindowDateStr = this.assignWindowDate; // Already in YYYY-MM-DD format from date input
 
         this.isLoading = true;
         try {
             await assignLead({
                 policyId: this.recordId,
                 assignedToUserId: this.selectedUserId,
-                assignWindowDays: assignWindowDays,
+                assignWindowDate: assignWindowDateStr,
                 assignType: this.assignType
             });
 
@@ -145,7 +145,7 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
     }
 
     get isAssignDisabled() {
-        return this.isLoading || !this.selectedUserId;
+        return this.isLoading || !this.selectedUserId || !this.assignWindowDate;
     }
 
     get today() {
@@ -167,6 +167,20 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
                 referralSource: this.actionRow.ReferralSource,
                 targetPremium: this.actionRow.targetPremium
             };
+            
+            // Load existing Assign Window date if available (for re-assign)
+            if (this.actionRow.assignedWindow) {
+                // Convert date to YYYY-MM-DD format for date input
+                const dateValue = new Date(this.actionRow.assignedWindow);
+                if (!isNaN(dateValue.getTime())) {
+                    this.assignWindowDate = dateValue.toISOString().split('T')[0];
+                }
+            }
+            
+            // Load existing assigned user if available (for re-assign)
+            if (this.actionRow.assignedTo) {
+                this.selectedUserId = this.actionRow.assignedTo;
+            }
         }
     }
 

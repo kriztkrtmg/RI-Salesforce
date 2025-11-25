@@ -369,7 +369,8 @@ public without sharing class RI_LeadBankPipelineController {
             'VRNA__Account__r.VRNA__Referral_Source__c, ' +
             'VRNA__Policy_Type__c, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Target_Premium__c, ' +
             'VRNA__Policy_Issuing_State_picklist__c, Lead_Assigned_To__c, Lead_Assigned_To__r.Name, ' +
-            'CreatedDate, VRNA__Account__r.ShippingStateCode, OwnerId, Owner.Name, Tag__c, LastModifiedDate ' +
+            'CreatedDate, VRNA__Account__r.ShippingStateCode, OwnerId, Owner.Name, Tag__c, LastModifiedDate, ' +
+            'Lead_Bank__r.Assign_Window__c ' +
             'FROM VRNA__Policy__c';
 
         if (!whereClauses.isEmpty()) {
@@ -612,6 +613,8 @@ public without sharing class RI_LeadBankPipelineController {
                     policy.OwnerId == policy.Lead_Assigned_To__c)
                     ? policy.LastModifiedDate
                     : null,
+                // Assigned Window from Lead_Bank__c object
+                'assignedWindow' => (policy.Lead_Bank__r != null) ? policy.Lead_Bank__r.Assign_Window__c : null,
                 // Calculate Lead Bank tag
                 'leadBankTag' => calculateLeadBankTag(policy, accountHasMultiplePolicies)
             };
@@ -626,11 +629,12 @@ public without sharing class RI_LeadBankPipelineController {
      *   Assigns a lead (Policy) to a user by setting Lead_Assigned_To__c field.
      * @param policyId The Policy ID to assign.
      * @param assignedToUserId The User ID to assign the lead to.
-     * @param assignWindowDays Number of days for the assignment window (for future use).
+     * @param assignWindowDate The date for the assignment window.
+     * @param assignType The type of assignment ('assign' or 're-assign').
      * @return Boolean indicating success.
      */
     @AuraEnabled
-    public static Boolean assignLead(Id policyId, Id assignedToUserId, Integer assignWindowDays, String assignType) {
+    public static Boolean assignLead(Id policyId, Id assignedToUserId, Date assignWindowDate, String assignType) {
         // CRUD check
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible() || !Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
             throw new AuraHandledException('You do not have permission to update Policy records.');
@@ -663,14 +667,17 @@ public without sharing class RI_LeadBankPipelineController {
             }
 
             if (assignType == 're-assign') {
-                // Update Lead_Bank__c record with new assigned user
+                // Update Lead_Bank__c record with new assigned user and assign window
                 Lead_Bank__c leadBank = [
-                    SELECT Id, Lead_Assigned_To__c
+                    SELECT Id, Lead_Assigned_To__c, Assign_Window__c
                     FROM Lead_Bank__c
                     WHERE Policy__c = :policyId
                     LIMIT 1
                 ];
                 leadBank.Lead_Assigned_To__c = assignedToUserId;
+                if (assignWindowDate != null) {
+                    leadBank.Assign_Window__c = assignWindowDate;
+                }
                 update leadBank;
             } else if (assignType == 'assign') {
                 // Create new Lead_Bank__c record to trigger the flow notification
@@ -685,6 +692,9 @@ public without sharing class RI_LeadBankPipelineController {
                 newLeadBank.Target_Premium__c = policy.VRNA__Target_Premium__c;
                 newLeadBank.Lead_Assigned_To__c = assignedToUserId;
                 newLeadBank.Lead_Status__c = 'Unclaimed';
+                if (assignWindowDate != null) {
+                    newLeadBank.Assign_Window__c = assignWindowDate;
+                }
                 insert newLeadBank;
                 policy.Lead_Bank__c = newLeadBank.Id;
             }
