@@ -53,6 +53,10 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                 policyToUpdate.VRNA__Status__c = 'Not Written (Not Sold)';
                 if (policy.nextXDate != null && policy.nextXDate.trim() != '') {
                     policyToUpdate.VRNA__Next_X_Date__c = Date.valueOf(policy.nextXDate);
+                    if (policy.pipelineType != null && policy.pipelineType == 'renewal_pipeline') {
+                        policyToUpdate.Policy_Follow_Up_Date__c = Date.valueOf(policy.nextXDate);
+                        policyToUpdate.Policy_Follow_Up_Reason__c = 'Account Review Follow-Up';
+                    }
                 }
                 policies.add(policyToUpdate);
             }
@@ -94,6 +98,7 @@ public without sharing class RI_PolicyPipelineBulkActionService {
      * @description Appends a new note to the existing notes
      * @param newNote The new note to append
      * @param existingNotes The existing notes
+     * @param followUpReason The reason for the follow up
      * @return String The combined notes
      */
     private static String appendNote(String newNote, String existingNotes, String followUpReason) {
