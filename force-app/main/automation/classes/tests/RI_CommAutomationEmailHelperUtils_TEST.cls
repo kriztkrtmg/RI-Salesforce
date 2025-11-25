@@ -95,7 +95,11 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
 
     @IsTest
     static void testGetEmailRecipientWithPrimaryContact() {
-        Communication_Automation__c automation = [SELECT Id, Target_Object__c FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Target_Object__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         Email_Automation__c emailAuto = [SELECT Id, Recipient_Type__c FROM Email_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c LIMIT 1];
         Contact contact = [SELECT Id FROM Contact LIMIT 1];
@@ -117,7 +121,11 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
 
     @IsTest
     static void testGetEmailRecipientWithPrimaryProducer() {
-        Communication_Automation__c automation = [SELECT Id, Target_Object__c FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Target_Object__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         Email_Automation__c emailAuto = [SELECT Id, Recipient_Type__c FROM Email_Automation__c LIMIT 1];
         emailAuto.Recipient_Type__c = 'Primary Producer';
         update emailAuto;
@@ -143,7 +151,11 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
 
     @IsTest
     static void testGetEmailRecipientWithAccountManager() {
-        Communication_Automation__c automation = [SELECT Id, Target_Object__c FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Target_Object__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         Email_Automation__c emailAuto = [SELECT Id, Recipient_Type__c FROM Email_Automation__c LIMIT 1];
         emailAuto.Recipient_Type__c = 'Account Manager';
         update emailAuto;
@@ -166,7 +178,11 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
 
     @IsTest
     static void testGetEmailRecipientWithOwner() {
-        Communication_Automation__c automation = [SELECT Id, Target_Object__c FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Target_Object__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         Email_Automation__c emailAuto = [SELECT Id, Recipient_Type__c FROM Email_Automation__c LIMIT 1];
         emailAuto.Recipient_Type__c = 'Owner';
         update emailAuto;
@@ -188,7 +204,11 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
 
     @IsTest
     static void testGetEmailRecipientWithCustomField() {
-        Communication_Automation__c automation = [SELECT Id, Target_Object__c FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Target_Object__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         Email_Automation__c emailAuto = [
             SELECT Id, Recipient_Type__c, Contact_Field__c
             FROM Email_Automation__c
@@ -219,7 +239,11 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
 
     @IsTest
     static void testGetEmailRecipientWithInvalidRecipientType() {
-        Communication_Automation__c automation = [SELECT Id, Target_Object__c FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Target_Object__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         Email_Automation__c emailAuto = [SELECT Id, Recipient_Type__c FROM Email_Automation__c LIMIT 1];
         emailAuto.Recipient_Type__c = 'Primary Producer';
         update emailAuto;
@@ -241,7 +265,11 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
 
     @IsTest
     static void testGetEmailRecipientWithException() {
-        Communication_Automation__c automation = [SELECT Id, Target_Object__c FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Target_Object__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         Email_Automation__c emailAuto = [SELECT Id, Recipient_Type__c FROM Email_Automation__c LIMIT 1];
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
 
@@ -259,7 +287,11 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
 
     @IsTest
     static void testGetEmailRecipientWithAccountRecord() {
-        Communication_Automation__c automation = [SELECT Id, Target_Object__c FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Target_Object__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         automation.Target_Object__c = 'Account';
         update automation;
 
@@ -281,7 +313,11 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
 
     @IsTest
     static void testGetEmailRecipientWithContactRecord() {
-        Communication_Automation__c automation = [SELECT Id, Target_Object__c FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Target_Object__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         automation.Target_Object__c = 'Contact';
         update automation;
 
@@ -304,7 +340,7 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
     @IsTest
     static void testSetEmailSenderWithDoNotReply() {
         Email_Automation__c emailAuto = [SELECT Id, Sender_Type__c FROM Email_Automation__c LIMIT 1];
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         // Mock org-wide email address ID for testing (consistent across all tests)
@@ -338,7 +374,7 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         emailAuto.Sender_Type__c = 'PrimaryProducer';
         update emailAuto;
 
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c LIMIT 1];
         User producerUser = [SELECT Id, Email FROM User WHERE Id = :policy.VRNA__Primary_Producer__c LIMIT 1];
 
@@ -376,7 +412,7 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         emailAuto.Sender_Type__c = 'AccountManager';
         update emailAuto;
 
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id, VRNA__Account_Manager__c FROM VRNA__Policy__c LIMIT 1];
         User accountManagerUser = [SELECT Id, Email FROM User WHERE Id = :policy.VRNA__Account_Manager__c LIMIT 1];
 
@@ -414,7 +450,7 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         emailAuto.Sender_Type__c = 'Owner';
         update emailAuto;
 
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id, OwnerId FROM VRNA__Policy__c LIMIT 1];
         User ownerUser = [SELECT Id, Email FROM User WHERE Id = :policy.OwnerId LIMIT 1];
 
@@ -451,7 +487,7 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         emailAuto.Sender_Type__c = 'PrimaryProducer';
         update emailAuto;
 
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         // Mock DoNotReply org-wide email address ID
@@ -487,7 +523,7 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
     @IsTest
     static void testSetEmailSenderWithException() {
         Email_Automation__c emailAuto = [SELECT Id, Sender_Type__c FROM Email_Automation__c LIMIT 1];
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         Map<String, Id> orgWideEmailMap = new Map<String, Id>();
         Map<Id, User> producerUserMap = new Map<Id, User>();
         Map<Id, User> accountManagerUserMap = new Map<Id, User>();
@@ -525,7 +561,7 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         update emailAuto;
 
         // Create automation with Account target object
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         automation.Target_Object__c = 'Account';
         update automation;
 
@@ -564,7 +600,7 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         emailAuto.Sender_Type__c = 'PrimaryProducer';
         update emailAuto;
 
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         policy.VRNA__Primary_Producer__c = null;
         update policy;
@@ -604,7 +640,7 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         update emailAuto;
 
         // Create automation with Account target object
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         automation.Target_Object__c = 'Account';
         update automation;
 
@@ -643,7 +679,7 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         emailAuto.Sender_Type__c = 'AccountManager';
         update emailAuto;
 
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         policy.VRNA__Account_Manager__c = null;
         update policy;
@@ -682,7 +718,7 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         emailAuto.Sender_Type__c = 'Owner';
         update emailAuto;
 
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Map<String, Id> orgWideEmailMap = new Map<String, Id>();
@@ -726,7 +762,7 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         emailAuto.Sender_Type__c = 'DoNotReply';
         update emailAuto;
 
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Map<String, Id> orgWideEmailMap = new Map<String, Id>();
@@ -960,7 +996,11 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         emailAuto.Sender_Type__c = 'PrimaryProducer';
         update emailAuto;
 
-        Communication_Automation__c automation = [SELECT Id, Target_Object__c FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Target_Object__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id, VRNA__Primary_Producer__c FROM VRNA__Policy__c LIMIT 1];
         User producerUser = [SELECT Id, Email FROM User WHERE Id = :policy.VRNA__Primary_Producer__c LIMIT 1];
 
@@ -1046,7 +1086,11 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         emailAuto.Sender_Type__c = 'AccountManager';
         update emailAuto;
 
-        Communication_Automation__c automation = [SELECT Id, Target_Object__c FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Target_Object__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id, VRNA__Account_Manager__c FROM VRNA__Policy__c LIMIT 1];
         User accountManagerUser = [SELECT Id, Email FROM User WHERE Id = :policy.VRNA__Account_Manager__c LIMIT 1];
 
@@ -1122,7 +1166,11 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         emailAuto.Sender_Type__c = 'Owner';
         update emailAuto;
 
-        Communication_Automation__c automation = [SELECT Id, Target_Object__c FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Target_Object__c
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id, OwnerId FROM VRNA__Policy__c LIMIT 1];
         User ownerUser = [SELECT Id, Email FROM User WHERE Id = :policy.OwnerId LIMIT 1];
 

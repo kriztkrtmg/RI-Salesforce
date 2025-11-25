@@ -405,7 +405,8 @@ public with sharing class RI_CommAutomationValidationHelper {
             'SELECT Id, Name, Target_Object__c, Lifecycle_Stage__c, Where_Clause__c, Is_Active__c, CreatedDate, ' +
             '(SELECT Id FROM Email_Automations__r), ' +
             '(SELECT Id FROM SMS_Automations__r), ' +
-            '(SELECT Id FROM Task_Automations__r) ' +
+            '(SELECT Id FROM Task_Automations__r), ' +
+            'Job_Id__c ' +
             'FROM Communication_Automation__c ' +
             'WHERE Target_Object__c = :targetObject';
 

@@ -40,7 +40,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
     @IsTest
     static void testImmediateBatchConstructor() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -56,7 +56,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
     @IsTest
     static void testImmediateBatchStartMethod() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -86,7 +86,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
     @IsTest
     static void testImmediateBatchExecuteMethod() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -107,7 +107,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
     @IsTest
     static void testImmediateBatchExecuteMethodWithEmptyScope() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -128,7 +128,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
     @IsTest
     static void testImmediateBatchExecuteMethodWithNullScope() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -148,7 +148,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
     @IsTest
     static void testImmediateBatchExecuteMethodWithInactiveAutomation() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -172,7 +172,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
     @IsTest
     static void testImmediateBatchFinishMethod() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -190,7 +190,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
     @IsTest
     static void testImmediateBatchFullExecution() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -215,7 +215,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
     @IsTest
     static void testImmediateBatchWithExceptionHandling() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -240,7 +240,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
     @IsTest
     static void testImmediateBatchWithMultipleRecords() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -272,7 +272,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
     @IsTest
     static void testImmediateBatchWithOnceFrequency() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -312,7 +312,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
     @IsTest
     static void testImmediateBatchWithTaskAutomation() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -413,7 +413,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithSMSAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id, Name, OwnerId FROM VRNA__Policy__c LIMIT 1];
 
         // Ensure policy has an owner
@@ -448,7 +448,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithEmailAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         // Create email automation (already exists in setup, but let's test it)
@@ -470,7 +470,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithAllAutomationTypes() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id, Name, OwnerId FROM VRNA__Policy__c LIMIT 1];
 
         // Create CSR user

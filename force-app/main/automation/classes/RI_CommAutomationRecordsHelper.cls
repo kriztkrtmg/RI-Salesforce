@@ -240,7 +240,8 @@ public with sharing class RI_CommAutomationRecordsHelper {
                     Owner.Profile.Name,
                     Target_Agencies__c,
                     Target_Producers__c,
-                    OwnerId
+                    OwnerId,
+                    Job_Id__c
                 FROM Communication_Automation__c
                 WHERE Id = :automationId
                 LIMIT 1
