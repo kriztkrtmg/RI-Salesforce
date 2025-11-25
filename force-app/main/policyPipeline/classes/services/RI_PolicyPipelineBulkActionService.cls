@@ -82,8 +82,8 @@ public without sharing class RI_PolicyPipelineBulkActionService {
                 // Handle notes appending
                 String newNote = String.valueOf(data.get('newFollowUpNote'));
                 if (String.isNotBlank(newNote)) {
+                    newNote = newNote.replace('|||', '');
                     String existingNotes = String.valueOf(data.get('currentFollowUpNote'));
-                    // string finalnote = appendNote(newNote, existingNotes);
                     policyToUpdate.Policy_Follow_Up_Notes__c = appendNote(newNote, existingNotes, followUpReason);
                 }
                 policies.add(policyToUpdate);
