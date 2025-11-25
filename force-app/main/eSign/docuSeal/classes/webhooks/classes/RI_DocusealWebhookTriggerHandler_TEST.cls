@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_DocusealWebhookTriggerHandler_TEST
  * @author            : Arijeet
- * @last modified on  : 09-21-2025
+ * @last modified on  : 11-25-2025
 **/
 @isTest
 private class RI_DocusealWebhookTriggerHandler_TEST {
@@ -499,8 +499,8 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
 
             System.assertEquals('E-Sign Completed', updatedDocItem.Status__c, 'Document_Item status should be E-Sign Completed');
             System.assertNotEquals(null, updatedDocItem.Completed_Date__c, 'Completed_Date should be set');
-
             // Note: VDoc upload happens asynchronously via @future method
+
             // The @future method executes in Test.stopTest() but the HTTP mock may not match
             // the exact endpoint that RI_DocumentUploadController calls.
             // In production, the @future method will upload to VDocs and update VDocs_Document_ID__c
@@ -512,6 +512,11 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
      * @description Mock HTTP response for VDoc upload
      */
     private class VDocUploadMockHttpResponseGenerator implements HttpCalloutMock {
+        /**
+         * @description Respond to the HTTP request
+         * @param req The HTTP request
+         * @return HttpResponse The HTTP response
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
