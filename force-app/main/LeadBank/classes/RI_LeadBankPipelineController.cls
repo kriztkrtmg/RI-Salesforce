@@ -651,7 +651,6 @@ public without sharing class RI_LeadBankPipelineController {
                     VRNA__Policy_Type__c,
                     VRNA__Policy_Issuing_State_picklist__c,
                     VRNA__Target_Premium__c,
-                    Lead_Assigned_To__c,
                     Lead_Bank__c
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId

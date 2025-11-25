@@ -161,8 +161,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: false }
         );
 
-        // Add Lead Status column after Status column for admin only
-        if (this.hasLeadAdminAccess) {
+        // Add Lead Status column after Status column for admin only (but not in Unassigned view)
+        if (this.hasLeadAdminAccess && this.filters.ownership !== 'unassigned') {
             baseColumns.push({
                 label: 'Lead Status',
                 fieldName: 'isClaimed',
@@ -176,10 +176,20 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             });
         }
 
-        // Add Owner and Assigned To columns for all users
+        // Add Owner column for all users
         baseColumns.push(
-            { label: 'Owner', fieldName: 'ownerName', type: 'text', sortable: true },
-            { label: 'Assigned To', fieldName: 'assignedToName', type: 'text', sortable: true },
+            { label: 'Owner', fieldName: 'ownerName', type: 'text', sortable: true }
+        );
+
+        // Add Assigned To column (but not in Unassigned admin view)
+        if (!(this.hasLeadAdminAccess && this.filters.ownership === 'unassigned')) {
+            baseColumns.push(
+                { label: 'Assigned To', fieldName: 'assignedToName', type: 'text', sortable: true }
+            );
+        }
+
+        // Add Actions column
+        baseColumns.push(
             { label: 'Actions', type: 'customAction', fixedWidth: 100, sortable: false, typeAttributes: { rowId: { fieldName: 'Id' }, actionButtons: { fieldName: 'actionButtons' } } }
         );
 
@@ -411,11 +421,20 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                     eventName: 'assign'
                 });
             } else if (this.filters.ownership === 'assigned') {
-                // In "Assigned" view: Show "Re-Assign" button for assigned leads
-                buttons.push({
-                    label: 'Re-Assign',
-                    eventName: 're-assign'
-                });
+                // In "Assigned" view: Check if lead is claimed
+                if (lead.isClaimed) {
+                    // If claimed, show "View" button instead of "Re-Assign"
+                    buttons.push({
+                        label: 'View',
+                        eventName: 'view'
+                    });
+                } else {
+                    // If not claimed, show "Re-Assign" button
+                    buttons.push({
+                        label: 'Re-Assign',
+                        eventName: 're-assign'
+                    });
+                }
             }
         } else {
             // Producer view
