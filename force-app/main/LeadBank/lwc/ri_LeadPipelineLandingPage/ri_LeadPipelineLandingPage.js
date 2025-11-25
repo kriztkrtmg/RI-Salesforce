@@ -204,7 +204,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             const from = this.filters.effectiveDateFromFilter || 'Any';
             const to = this.filters.effectiveDateToFilter || 'Any';
             chips.push({
-                label: `Effective Date: ${from} - ${to}`,
+                // label: `Effective Date: ${from} - ${to}`,
+                label: 'Effective Date',
                 key: 'effectiveDate',
                 type: 'dateRange'
             });
@@ -215,7 +216,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             const from = this.filters.addedDateFromFilter || 'Any';
             const to = this.filters.addedDateToFilter || 'Any';
             chips.push({
-                label: `Added Date: ${from} - ${to}`,
+                // label: `Added Date: ${from} - ${to}`,
+                label: 'Added Date',
                 key: 'addedDate',
                 type: 'dateRange'
             });
@@ -224,7 +226,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         // LOB
         if (this.filters.lobFilter && this.filters.lobFilter.length > 0) {
             chips.push({
-                label: `LOB: ${this.filters.lobFilter.join(', ')}`,
+                // label: `LOB: ${this.filters.lobFilter.join(', ')}`,
+                label: 'Policy Type',
                 key: 'lob',
                 type: 'multiSelect'
             });
@@ -233,7 +236,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         // Risk State
         if (this.filters.riskStateFilter && this.filters.riskStateFilter.length > 0) {
             chips.push({
-                label: `Risk State: ${this.filters.riskStateFilter.join(', ')}`,
+                // label: `Risk State: ${this.filters.riskStateFilter.join(', ')}`,
+                label: 'Risk State',
                 key: 'riskState',
                 type: 'multiSelect'
             });
@@ -242,7 +246,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         // Tag
         if (this.filters.tagFilter && this.filters.tagFilter.length > 0) {
             chips.push({
-                label: `Tag: ${this.filters.tagFilter.join(', ')}`,
+                // label: `Tag: ${this.filters.tagFilter.join(', ')}`,
+                label: 'Tag',
                 key: 'tag',
                 type: 'multiSelect'
             });
@@ -251,7 +256,8 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         // Status
         if (this.filters.statusFilter && this.filters.statusFilter.length > 0) {
             chips.push({
-                label: `Status: ${this.filters.statusFilter.join(', ')}`,
+                // label: `Status: ${this.filters.statusFilter.join(', ')}`,
+                label: 'Status',
                 key: 'status',
                 type: 'multiSelect'
             });

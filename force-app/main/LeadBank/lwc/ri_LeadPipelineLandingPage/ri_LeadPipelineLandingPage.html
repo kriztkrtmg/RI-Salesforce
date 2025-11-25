@@ -8,11 +8,27 @@
         <!-- Header Container -->
         <div class="header-container">
             <div class="filter-container">
-                <c-ri-_-search-bar
-                    search-term={filters.search}
-                    search-placeholder="Search by Email, Name or Phone"
-                    onsearch={handleSearch}>
-                </c-ri-_-search-bar>
+                <div class="search-and-filter-info-container">
+                    <c-ri-_-search-bar
+                        search-term={filters.search}
+                        search-placeholder="Search by Email, Name or Phone"
+                        onsearch={handleSearch}>
+                    </c-ri-_-search-bar>
+                    <template if:true={hasActiveFilters}>
+                        <div class="filter-info-container">
+                            <div class="active-filters-label">
+                                Selected Filters:
+                            </div>
+                            <div class="filter-chips-container">
+                                <template for:each={filterSummaryChips} for:item="chip">
+                                    <span class="filter-chip" key={chip.key}>
+                                        <span>{chip.label}</span>
+                                    </span>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
                 <div class="filter-button-wrapper">
                     <button
                         class="filter-button"
@@ -51,24 +67,6 @@
                 </lightning-button>
             </div>
         </div>
-        
-        <!-- Active Filters Summary -->
-        <template if:true={hasActiveFilters}>
-            <div class="active-filters-container">
-                <div class="slds-text-heading_small slds-m-bottom_xx-small">
-                    <strong>Active Filters:</strong>
-                </div>
-                <div class="filter-chips-container">
-                    <template for:each={filterSummaryChips} for:item="chip">
-                        <span 
-                            key={chip.key}
-                            class="slds-pill slds-m-right_xx-small">
-                            <span class="slds-pill__label">{chip.label}</span>
-                        </span>
-                    </template>
-                </div>
-            </div>
-        </template>
         
         <div class={tableHeightClass}>
             <c-ri-_-lead-bank-datatable

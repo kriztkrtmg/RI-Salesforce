@@ -30,6 +30,42 @@
     align-items: center;
 }
 
+.search-and-filter-info-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.filter-info-container{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.active-filters-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: rgb(182, 182, 182);
+    font-style: italic;
+}
+
+.filter-chips-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.filter-chip {
+    padding: 5px 10px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgb(35, 42, 64, 0.8);
+    background: rgb(210, 246, 201);
+}
+
 
 .filter-button-wrapper {
     display: flex;
