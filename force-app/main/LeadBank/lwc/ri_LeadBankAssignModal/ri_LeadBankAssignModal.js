@@ -15,6 +15,8 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
     @track isLoading = false;
     @track assignWindowDate; // Date picker for assign window
     @track leadDetails = {};
+    @track error = null;
+    errorTimeout = null;
     
     get accountManagerFilterCriteria() {
         return {
@@ -53,17 +55,20 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
         } else {
             this.selectedUserId = null;
         }
+        this.clearError();
     }
 
     async handleAssign() {
+        this.clearError();
+        
         if (!this.selectedUserId) {
-            this.showToast('Error', 'Please select a user to assign the lead to', 'error');
+            this.setError('Please select a user to assign the lead to');
             return;
         }
 
         // Validate and calculate assign window days from date picker
         if (!this.assignWindowDate) {
-            this.showToast('Error', 'Please select an assign window date', 'error');
+            this.setError('Please select an assign window date');
             return;
         }
 
@@ -73,7 +78,7 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
         assignDate.setHours(0, 0, 0, 0);
         
         if (assignDate < today) {
-            this.showToast('Error', 'Assign window date must be today or in the future', 'error');
+            this.setError('Assign window date must be today or in the future');
             return;
         }
 
@@ -101,9 +106,39 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
             // Close modal
             this.dispatchEvent(new CustomEvent('closemodal'));
         } catch (error) {
-            this.showToast('Error', 'Failed to assign lead: ' + (error.body?.message || error.message), 'error');
+            const errorMessage = error.body?.message || error.message || 'Failed to assign lead';
+            this.setError(errorMessage);
         } finally {
             this.isLoading = false;
+        }
+    }
+
+    setError(message) {
+        this.error = message;
+        // Auto-clear error after 7 seconds
+        if (this.errorTimeout) {
+            clearTimeout(this.errorTimeout);
+        }
+        this.errorTimeout = setTimeout(() => {
+            this.clearError();
+        }, 7000);
+        
+        // Scroll to top to show error
+        this.scrollToTop();
+    }
+
+    clearError() {
+        this.error = null;
+        if (this.errorTimeout) {
+            clearTimeout(this.errorTimeout);
+            this.errorTimeout = null;
+        }
+    }
+
+    scrollToTop() {
+        const modalContent = this.template.querySelector('.modal-content');
+        if (modalContent) {
+            modalContent.scrollTop = 0;
         }
     }
 
@@ -116,6 +151,9 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
     }
 
     connectedCallback() {
+        // Clear any previous errors
+        this.clearError();
+        
         // Initialize lead details from actionRow
         if (this.actionRow) {
             this.leadDetails = {
@@ -132,9 +170,11 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
 
     handleAssignWindowDateChange(event) {
         this.assignWindowDate = event.target.value;
+        this.clearError();
     }
 
     handleCancel() {
+        this.clearError();
         this.dispatchEvent(new CustomEvent('closemodal'));
     }
 

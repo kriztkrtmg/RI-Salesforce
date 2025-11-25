@@ -86,19 +86,19 @@
         
         <!-- Pagination Controls -->
         <template if:true={totalPages}>
-            <div class="slds-p-around_medium slds-align_absolute-center">
+            <div class="pagination-container">
                 <lightning-button
                     label="Previous"
                     onclick={handlePreviousPage}
                     disabled={isPreviousPageDisabled}
-                    class="slds-m-right_small">
+                    class="pagination-button">
                 </lightning-button>
-                <span>Page {pageNumber} of {totalPages}</span>
+                <span class="pagination-info">Page {pageNumber} of {totalPages}</span>
                 <lightning-button
                     label="Next"
                     onclick={handleNextPage}
                     disabled={isNextPageDisabled}
-                    class="slds-m-left_small">
+                    class="pagination-button">
                 </lightning-button>
             </div>
         </template>

@@ -13,6 +13,8 @@ export default class Ri_LeadBankClaimModal extends LightningElement {
     
     @track isLoading = false;
     @track leadDetails = {};
+    @track error = null;
+    errorTimeout = null;
     
     get formattedEffectiveDate() {
         if (!this.leadDetails.effectiveDate) {
@@ -31,6 +33,7 @@ export default class Ri_LeadBankClaimModal extends LightningElement {
     }
 
     async handleClaim() {
+        this.clearError();
         this.isLoading = true;
         try {
             // Claim the lead by updating both Lead_Assigned_To__c and OwnerId to current user
@@ -50,13 +53,46 @@ export default class Ri_LeadBankClaimModal extends LightningElement {
             // Close modal
             this.dispatchEvent(new CustomEvent('closemodal'));
         } catch (error) {
-            this.showToast('Error', 'Failed to claim lead: ' + (error.body?.message || error.message), 'error');
+            const errorMessage = error.body?.message || error.message || 'Failed to claim lead';
+            this.setError(errorMessage);
         } finally {
             this.isLoading = false;
         }
     }
 
+    setError(message) {
+        this.error = message;
+        // Auto-clear error after 7 seconds
+        if (this.errorTimeout) {
+            clearTimeout(this.errorTimeout);
+        }
+        this.errorTimeout = setTimeout(() => {
+            this.clearError();
+        }, 7000);
+        
+        // Scroll to top to show error
+        this.scrollToTop();
+    }
+
+    clearError() {
+        this.error = null;
+        if (this.errorTimeout) {
+            clearTimeout(this.errorTimeout);
+            this.errorTimeout = null;
+        }
+    }
+
+    scrollToTop() {
+        const modalContent = this.template.querySelector('.modal-content');
+        if (modalContent) {
+            modalContent.scrollTop = 0;
+        }
+    }
+
     connectedCallback() {
+        // Clear any previous errors
+        this.clearError();
+        
         // Initialize lead details from actionRow
         if (this.actionRow) {
             this.leadDetails = {
@@ -72,6 +108,7 @@ export default class Ri_LeadBankClaimModal extends LightningElement {
     }
 
     handleCancel() {
+        this.clearError();
         this.dispatchEvent(new CustomEvent('closemodal'));
     }
 

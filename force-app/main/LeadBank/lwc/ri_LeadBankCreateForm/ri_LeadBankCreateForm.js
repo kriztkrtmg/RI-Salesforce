@@ -41,8 +41,7 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
         // Policy fields
         policyCoverageType: '',
         effectiveDate: '',
-        targetPremium: '',
-        accountManager: ''
+        targetPremium: ''
     };
     
     @track leadSourceOptions = [];
@@ -118,18 +117,6 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
         };
     }
 
-    get accountManagerFilterCriteria() {
-        return {
-            criteria: [
-                {
-                    fieldPath: "IsActive",
-                    operator: "eq",
-                    value: true
-                }
-            ],
-            filterLogic: "1"
-        };
-    }
 
     @wire(getObjectInfo, { objectApiName: ACCOUNT_OBJECT })
     accountObjectInfo({ data, error }) {
@@ -234,7 +221,6 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
             policyCoverageType: '',
             effectiveDate: '',
             targetPremium: '',
-            accountManager: ''
         };
         this.isSelectedPartner = false;
         this.isSelectedCustomer = false;
@@ -404,14 +390,6 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
         this.fieldErrors = errors;
     }
 
-    handleAccountManagerSelectChange(event) {
-        const accountManagerId = event.detail.recordId;
-        if (accountManagerId) {
-            this.formData.accountManager = accountManagerId;
-        } else {
-            this.formData.accountManager = '';
-        }
-    }
 
     handleCancel() {
         this.dispatchEvent(new CustomEvent('cancel'));
@@ -474,8 +452,6 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
             accountData.Partner__c = this.formData.selectedPartnerId || '';
             accountData.Customer_Name__c = this.formData.selectedCustomerId || '';
             
-            // Account Manager
-            accountData.VRNA__Account_Manager__c = this.formData.accountManager || '';
             
             // Policy fields
             accountData.Lob = this.selectedLOB;

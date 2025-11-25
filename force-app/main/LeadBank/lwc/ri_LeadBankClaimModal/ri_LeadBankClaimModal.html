@@ -4,50 +4,56 @@
   @group             : Lead Bank
 -->
 <template>
-    <div class="slds-modal__content slds-p-around_large" style="padding: 25px; max-height: 80vh; overflow-y: auto">
+    <div class="modal-content">
         <!-- Header Section -->
-        <div class="slds-text-align_center slds-m-bottom_medium">
-            <h2 class="slds-text-heading_large slds-text-color_default">
-                Claim Lead
-            </h2>
-            <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+        <div class="modal-header">
+            <h2 class="modal-title">Claim Lead</h2>
+            <p class="modal-description">
                 Are you sure you want to claim this lead? Once claimed, it will be assigned to you.
             </p>
         </div>
 
+        <!-- Error Message -->
+        <template if:true={error}>
+            <div class="error-container">
+                <lightning-icon icon-name="utility:error" size="small" variant="error" class="error-icon"></lightning-icon>
+                <span class="error-message">{error}</span>
+            </div>
+        </template>
+
         <!-- Lead Details Section -->
-        <div class="slds-box slds-theme_shade slds-m-bottom_medium">
-            <h3 class="slds-text-heading_small slds-m-bottom_small">Lead Details</h3>
-            <div class="slds-grid slds-grid_vertical slds-gutters_small">
+        <div class="details-section">
+            <h3 class="details-title">Lead Details</h3>
+            <div class="details-grid">
                 <template if:true={leadDetails.policyType}>
-                    <div class="slds-col">
-                        <div class="slds-text-body_small slds-text-color_weak">Product (LOB):</div>
-                        <div class="slds-text-body_regular">{leadDetails.policyType}</div>
+                    <div class="detail-item">
+                        <div class="detail-label">Product (LOB):</div>
+                        <div class="detail-value">{leadDetails.policyType}</div>
                     </div>
                 </template>
                 <template if:true={leadDetails.riskState}>
-                    <div class="slds-col">
-                        <div class="slds-text-body_small slds-text-color_weak">Risk State:</div>
-                        <div class="slds-text-body_regular">{leadDetails.riskState}</div>
+                    <div class="detail-item">
+                        <div class="detail-label">Risk State:</div>
+                        <div class="detail-value">{leadDetails.riskState}</div>
                     </div>
                 </template>
                 <template if:true={leadDetails.referralSource}>
-                    <div class="slds-col">
-                        <div class="slds-text-body_small slds-text-color_weak">Source:</div>
-                        <div class="slds-text-body_regular">{leadDetails.referralSource}</div>
+                    <div class="detail-item">
+                        <div class="detail-label">Source:</div>
+                        <div class="detail-value">{leadDetails.referralSource}</div>
                     </div>
                 </template>
                 <template if:true={leadDetails.effectiveDate}>
-                    <div class="slds-col">
-                        <div class="slds-text-body_small slds-text-color_weak">Effective Date:</div>
-                        <div class="slds-text-body_regular">{formattedEffectiveDate}</div>
+                    <div class="detail-item">
+                        <div class="detail-label">Effective Date:</div>
+                        <div class="detail-value">{formattedEffectiveDate}</div>
                     </div>
                 </template>
             </div>
         </div>
 
         <!-- Action Buttons -->
-        <div class="slds-modal__footer slds-text-align_right">
+        <div class="modal-footer">
             <lightning-button
                 label="Cancel"
                 onclick={handleCancel}

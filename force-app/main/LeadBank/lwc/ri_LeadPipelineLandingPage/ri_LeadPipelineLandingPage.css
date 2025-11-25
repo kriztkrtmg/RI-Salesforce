@@ -1,12 +1,13 @@
 .pipeline-container {
     width: 100%;
-    height: 80vh;
+    min-height: 80vh;
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
     background: var(--lwc-colorBackgroundAlt);
     border-radius: 0.25rem;
     box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.1);
+    position: relative;
 }
 
 .header-container{
@@ -120,4 +121,32 @@
 
 .pill-unselected:hover {
     border-color: #999;
+}
+
+.pagination-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    background-color: white;
+    border-radius: 0.25rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+}
+
+.pagination-info {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #232A40;
+    min-width: 100px;
+    text-align: center;
+}
+
+.pagination-button {
+    min-width: 100px;
 }
