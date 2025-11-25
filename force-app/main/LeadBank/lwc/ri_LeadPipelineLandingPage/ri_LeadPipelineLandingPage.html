@@ -59,12 +59,14 @@
                         </button>
                     </template>
                 </div>
-                <lightning-button
-                    label="Add New"
-                    icon-name="utility:add"
-                    onclick={handleAddNew}
-                    variant="brand">
-                </lightning-button>
+                <template if:true={hasLeadAdminAccess}>
+                    <lightning-button
+                        label="Add New"
+                        icon-name="utility:add"
+                        onclick={handleAddNew}
+                        variant="brand">
+                    </lightning-button>
+                </template>
             </div>
         </div>
         

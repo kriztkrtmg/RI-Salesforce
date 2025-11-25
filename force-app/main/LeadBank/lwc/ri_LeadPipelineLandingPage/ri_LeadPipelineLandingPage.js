@@ -132,6 +132,31 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             }
         }
         
+        // Add Policy column - clickable for admin users, show for non-admin in Claimed tab only
+        const isNonAdminAssigned = !this.hasLeadAdminAccess && this.filters.ownership === 'assigned';
+        
+        if (this.hasLeadAdminAccess) {
+            // Admin users: Always show clickable Policy column
+            baseColumns.push({
+                label: 'Policy',
+                fieldName: 'policyUrl',
+                type: 'url',
+                sortable: false,
+                typeAttributes: {
+                    label: { fieldName: 'Name' },
+                    target: '_blank'
+                }
+            });
+        } else if (!isNonAdminAssigned) {
+            // Non-admin users: Show Policy column in Claimed tab (not in Assigned tab)
+            baseColumns.push({
+                label: 'Policy',
+                fieldName: 'Name',
+                type: 'text',
+                sortable: false
+            });
+        }
+        
         // Add common columns
         baseColumns.push(
             { label: 'Policy Type', fieldName: 'policyType', type: 'text', sortable: false },
@@ -154,12 +179,22 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             baseColumns.push({ label: 'Phone', fieldName: 'phone', type: 'phone', sortable: false });
         }
         
-        // Add remaining common columns
-        baseColumns.push(
-            { label: 'Added Date', fieldName: 'createdDate', type: 'date', sortable: true },
-            { label: 'Source', fieldName: 'ReferralSource', type: 'text', sortable: false },
-            { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: false }
-        );
+        // Add remaining common columns (conditionally for non-admin users)
+        // For non-admin users: Hide Added Date, Source, Status in Assigned tab; Hide Added Date in Claimed tab
+        const isNonAdminClaimed = !this.hasLeadAdminAccess && this.filters.ownership === 'claimed';
+        
+        // Added Date: Hide for non-admin in both Assigned and Claimed tabs
+        if (!isNonAdminAssigned && !isNonAdminClaimed) {
+            baseColumns.push({ label: 'Added Date', fieldName: 'createdDate', type: 'date', sortable: true });
+        }
+        
+        // Source and Status: Hide only for non-admin in Assigned tab (show in Claimed tab)
+        if (!isNonAdminAssigned) {
+            baseColumns.push(
+                { label: 'Source', fieldName: 'ReferralSource', type: 'text', sortable: false },
+                { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: false }
+            );
+        }
 
         // Add Lead Status column after Status column for admin only (but not in Unassigned view)
         if (this.hasLeadAdminAccess && this.filters.ownership !== 'unassigned') {
@@ -176,13 +211,15 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             });
         }
 
-        // Add Owner column for all users
-        baseColumns.push(
-            { label: 'Owner', fieldName: 'ownerName', type: 'text', sortable: true }
-        );
+        // Add Owner column (hide for non-admin in Assigned and Claimed tabs)
+        if (!isNonAdminAssigned && !isNonAdminClaimed) {
+            baseColumns.push(
+                { label: 'Owner', fieldName: 'ownerName', type: 'text', sortable: true }
+            );
+        }
 
-        // Add Assigned To column (but not in Unassigned admin view)
-        if (!(this.hasLeadAdminAccess && this.filters.ownership === 'unassigned')) {
+        // Add Assigned To column (but not in Unassigned admin view, and hide for non-admin in Assigned tab)
+        if (!(this.hasLeadAdminAccess && this.filters.ownership === 'unassigned') && !isNonAdminAssigned) {
             baseColumns.push(
                 { label: 'Assigned To', fieldName: 'assignedToName', type: 'text', sortable: true }
             );
