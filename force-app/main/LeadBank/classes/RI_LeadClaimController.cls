@@ -55,6 +55,11 @@ public without sharing class RI_LeadClaimController {
      * @return Lead_Bank__c record
      */
     private static Lead_Bank__c retrieveLeadBankRecord(Id leadId) {
+        // CRUD check before SOQL query
+        if (!Schema.sObjectType.Lead_Bank__c.isAccessible()) {
+            throw new AuraHandledException('You do not have permission to access Lead Bank records.');
+        }
+
         List<Lead_Bank__c> leadBankRecords = [
             SELECT Id, Name, OwnerId, Lead_Assigned_To__c, Lead_Status__c,
                 Policy__c, Policy__r.Name, Policy__r.OwnerId, Policy__r.VRNA__Policy_Type__c,
@@ -87,6 +92,11 @@ public without sharing class RI_LeadClaimController {
      * @description Validates field-level security permissions for Lead_Bank__c fields
      */
     private static void validateLeadBankPermissions() {
+        // CRUD check before DML operation
+        if (!Schema.sObjectType.Lead_Bank__c.isUpdateable()) {
+            throw new AuraHandledException('You do not have permission to update Lead Bank records.');
+        }
+
         if (!Schema.sObjectType.Lead_Bank__c.fields.Lead_Assigned_To__c.isUpdateable()) {
             throw new AuraHandledException('You do not have permission to update Lead Assigned To field.');
         }
