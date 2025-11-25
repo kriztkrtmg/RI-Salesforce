@@ -5,7 +5,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>none</value
                 </fieldInstanceProperties>
                 <fieldItem>Record.Name</fieldItem>
                 <identifier>RecordNameField</identifier>
@@ -91,6 +91,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Risk_State__c</fieldItem>
                 <identifier>RecordRisk_State_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Assign_Window__c</fieldItem>
+                <identifier>RecordAssign_Window_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-f089f077-90df-4679-99e3-da2a9477ad79</name>
