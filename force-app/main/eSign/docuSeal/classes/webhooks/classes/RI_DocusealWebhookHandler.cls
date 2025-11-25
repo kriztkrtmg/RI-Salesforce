@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 11-04-2025
+ * @last modified on  : 11-25-2025
  **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks/docuseal')
@@ -348,7 +348,8 @@ global without sharing class RI_DocusealWebhookHandler {
             Logger.debug('handleCompletedSubmission document: ' + JSON.serialize(document));
             Logger.saveLog();
             webhookEntry.Completed_Form_URL__c = payload.data.submission.url;
-            insertFilestoVDoc(document.name, document.url, webhookEntry.External_ID__c);
+            webhookEntry.Document_URL__c = document.url;
+            // Note: VDoc upload will be handled by trigger handler in system context
             sendCompletedFormNotification(webhookEntry.External_ID__c, document.name);
         }
 
@@ -413,34 +414,6 @@ global without sharing class RI_DocusealWebhookHandler {
         return null;
     }
 
-    /**
-     * @description Helper method to insert files to VDoc
-     * @param fileName File name
-     * @param fileUrl File URL
-     * @param externalId External ID
-     */
-    @future(callout=true)
-    private static void insertFilestoVDoc(String fileName, String fileUrl, String externalId) {
-        try {
-            HttpResponse uploadResponse = RI_DocumentUploadController.fetchAndUploadFile(
-                fileName +
-                PDF_EXT, // Adding the file extension by default
-                PDF_EXT,
-                getGenCode(fileName),
-                fileUrl,
-                externalId
-            );
-            if (uploadResponse != null && uploadResponse.getStatusCode() == 200) {
-                Logger.debug('File uploaded successfully: ' + fileName);
-            } else {
-                Logger.error('File upload failed with status: ' + uploadResponse.getStatusCode());
-            }
-        } catch (Exception e) {
-            Logger.error('Error uploading file: ' + e.getMessage());
-        } finally {
-            Logger.saveLog();
-        }
-    }
 
     /**
      * @description Helper method to get the gen code

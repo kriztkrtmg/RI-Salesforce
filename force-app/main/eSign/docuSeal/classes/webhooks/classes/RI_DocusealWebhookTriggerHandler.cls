@@ -1,7 +1,7 @@
 /**
  * @description       : Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
- * @last modified on  : 11-12-2025
+ * @last modified on  : 11-25-2025
  **/
 public without sharing class RI_DocusealWebhookTriggerHandler {
     /**
@@ -158,6 +158,17 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 submission.Completed_At__c = entry.Event_At__c;
                 submission.Completed_Form_URL__c = entry.Completed_Form_URL__c;
 
+                // Upload completed document to VDocs and update records with VDoc ID
+                if (String.isNotBlank(entry.Document_URL__c) && String.isNotBlank(entry.External_ID__c)) {
+                    uploadToVDocsAndUpdateRecords(
+                        entry.Id,
+                        entry.Document_Type__c,
+                        entry.Document_URL__c,
+                        entry.External_ID__c,
+                        submission.Submission_ID__c
+                    );
+                }
+
                 // Update parent record fields when document is completed
                 String parentId = submission.Linked_Policy__c != null
                     ? submission.Linked_Policy__c
@@ -169,7 +180,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                     parentObjectType
                 );
 
-                // Update Document_Item__c tracking
+                // Update Document_Item__c status (VDoc ID will be added by @future method)
                 RI_DocumentItemService.updateFromESignWebhook(submission.Submission_ID__c, 'Completed');
             }
             when 'form.declined' {
@@ -206,5 +217,101 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
             Logger.error('@@Error updating ESign_Submission__c records: ' + e.getMessage());
             Logger.saveLog();
         }
+    }
+
+    /**
+     * @description Uploads completed document to VDocs and updates webhook entry and Document_Item with VDoc ID
+     * @param webhookEntryId Webhook entry record ID
+     * @param fileName File name
+     * @param fileUrl File URL from DocuSeal
+     * @param externalId External ID
+     * @param submissionId E-Sign submission ID to find Document_Item
+     */
+    @future(callout=true)
+    @SuppressWarnings('PMD.ExcessiveParameterList,PMD.ApexCRUDViolation')
+    public static void uploadToVDocsAndUpdateRecords(
+        Id webhookEntryId,
+        String fileName,
+        String fileUrl,
+        String externalId,
+        String submissionId
+    ) {
+        try {
+            // Determine file extension from URL or default to .pdf
+            String fileExtension = '.pdf';
+            if (fileUrl.contains('.')) {
+                fileExtension = fileUrl.substring(fileUrl.lastIndexOf('.'));
+                // Remove query parameters if present
+                if (fileExtension.contains('?')) {
+                    fileExtension = fileExtension.substring(0, fileExtension.indexOf('?'));
+                }
+            }
+
+            String fullFileName = fileName + fileExtension;
+
+            // Upload file to VDocs
+            HttpResponse uploadResponse = RI_DocumentUploadController.fetchAndUploadFile(
+                fullFileName,
+                fileExtension,
+                getGenCode(fileName),
+                fileUrl,
+                externalId
+            );
+
+            if (uploadResponse != null && uploadResponse.getStatusCode() == 200) {
+                Logger.debug('@@File uploaded successfully: ' + fullFileName);
+                String responseBody = uploadResponse.getBody();
+                Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(responseBody);
+                String vDocId = (String) responseMap.get('docId');
+                Logger.debug('@@VDoc ID: ' + vDocId);
+
+                if (String.isBlank(vDocId)) {
+                    Logger.error('@@No VDoc ID found in response');
+                    return;
+                }
+
+                 // Update Document_Item with VDoc ID (happens asynchronously after status update)
+                 // Query for items that were just completed and don't have a VDoc ID yet
+                 List<Document_Item__c> items = [
+                     SELECT Id
+                     FROM Document_Item__c
+                     WHERE
+                         ESign_Submission_ID__c = :submissionId
+                         AND Status__c = 'E-Sign Completed'
+                         AND VDocs_Document_ID__c = null
+                     ORDER BY LastModifiedDate DESC
+                     LIMIT 1
+                 ];
+
+                 if (items.isEmpty()) {
+                     Logger.error('@@No Document_Item found for submission: ' + submissionId);
+                     return;
+                 }
+                 items[0].VDocs_Document_ID__c = vDocId;
+                 items[0].Uploaded_File_Name__c = fullFileName;
+                 update items[0];
+                 Logger.debug('@@Updated Document_Item with VDoc ID: ' + items[0].Id);
+            } else {
+                Logger.error('@@File upload failed with status: ' + uploadResponse.getStatusCode());
+            }
+        } catch (Exception e) {
+            Logger.error('@@Error uploading file to VDocs: ' + e.getMessage());
+        } finally {
+            Logger.saveLog();
+        }
+    }
+
+    /**
+     * @description Helper method to get the gen code for VDocs
+     * @param fileName File name
+     * @return String Gen code
+     */
+    private static String getGenCode(String fileName) {
+        if (fileName.contains('Acord')) {
+            return 'Acord';
+        } else if (fileName.contains('Quote')) {
+            return 'Quote';
+        }
+        return null;
     }
 }
