@@ -7,7 +7,7 @@ export default class Ri_LeadBankTagCell extends LightningElement {
     tagColors = {
         'New': { bg: '#c8f7c5', text: '#218c5a' },
         'Urgent': { bg: '#ffcdd2', text: '#c62828' },
-        'Late': { bg: '#ffcdd2', text: '#c62828' },
+        'Late': { bg: '#ffe0b2', text: '#e65100' },
         'Bundle Lead': { bg: '#e1bee7', text: '#7b1fa2' },
         'High Intent': { bg: '#fff9c4', text: '#f57f17' }
     };

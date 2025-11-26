@@ -217,14 +217,14 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         // Add Owner column (hide for non-admin in Assigned and Claimed tabs)
         if (!isNonAdminAssigned && !isNonAdminClaimed) {
             baseColumns.push(
-                { label: 'Owner', fieldName: 'ownerName', type: 'text', sortable: true }
+                { label: 'Owner', fieldName: 'ownerName', type: 'text', sortable: false }
             );
         }
 
         // Add Assigned To column (but not in Unassigned admin view, and hide for non-admin in Assigned tab)
         if (!(this.hasLeadAdminAccess && this.filters.ownership === 'unassigned') && !isNonAdminAssigned) {
             baseColumns.push(
-                { label: 'Assigned To', fieldName: 'assignedToName', type: 'text', sortable: true }
+                { label: 'Assigned To', fieldName: 'assignedToName', type: 'text', sortable: false }
             );
         }
 
@@ -239,7 +239,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 label: 'Assigned Window',
                 fieldName: 'assignedWindow',
                 type: 'date',
-                sortable: true,
+                sortable: false,
                 initialWidth: 130
             });
         }
