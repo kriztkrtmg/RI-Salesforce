@@ -217,9 +217,15 @@ if [ -n "$TEST_FILES" ]; then
     TEST_COUNT=$(echo "$TEST_FILES" | wc -w | tr -d ' ')
     log_info "Files requiring tests: $TEST_COUNT"
 else
-    echo "NO_TESTS_NEEDED" > manifest/no-test-flag.txt
-    chmod 644 manifest/no-test-flag.txt
-    log_info "No files require tests. Created no-test-flag.txt"
+    # For branch deployments, we deploy all files (which may include apex), so don't create no-test-flag
+    # Tests should run to validate the full deployment
+    if [ "$IS_BRANCH_DEPLOYMENT" = "false" ]; then
+        echo "NO_TESTS_NEEDED" > manifest/no-test-flag.txt
+        chmod 644 manifest/no-test-flag.txt
+        log_info "No files require tests. Created no-test-flag.txt"
+    else
+        log_info "Branch deployment detected - tests will run to validate full deployment (ignoring empty test files list)"
+    fi
 fi
 
 log_success "Diff generation completed successfully"
