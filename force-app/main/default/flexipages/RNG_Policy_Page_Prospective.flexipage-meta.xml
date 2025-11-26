@@ -218,6 +218,16 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
+                            <value>VRNA__Policy__c.Quote_Assist</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Package_Type__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Package LOB</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
                             <value>VRNA__Policy__c.Send_Document_Request</value>
                             <visibilityRule>
                                 <criteria>

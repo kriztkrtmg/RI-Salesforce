@@ -311,6 +311,16 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
+                            <value>VRNA__Policy__c.Quote_Assist</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Package_Type__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Package LOB</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
                             <value>VRNA__Policy__c.Submit_to_Underwriters_Smart</value>
                             <visibilityRule>
                                 <booleanFilter>1 AND 2</booleanFilter>
