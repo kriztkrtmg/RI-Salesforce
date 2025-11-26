@@ -10,6 +10,7 @@
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
+        <controllingField>Quote_Assist_Type__c</controllingField>
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
@@ -54,5 +55,41 @@
                 <label>Completed - Lost</label>
             </value>
         </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Quote Assist</controllingFieldValue>
+            <controllingFieldValue>Quote Hand-off</controllingFieldValue>
+            <valueName>Not Started</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Quote Assist</controllingFieldValue>
+            <controllingFieldValue>Quote Hand-off</controllingFieldValue>
+            <valueName>In Progress</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Quote Assist</controllingFieldValue>
+            <controllingFieldValue>Quote Hand-off</controllingFieldValue>
+            <valueName>Quoted</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Quote Assist</controllingFieldValue>
+            <valueName>Completed - Back to Agent</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Quote Assist</controllingFieldValue>
+            <controllingFieldValue>Quote Hand-off</controllingFieldValue>
+            <valueName>Completed - Lost</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Quote Hand-off</controllingFieldValue>
+            <valueName>Proposed</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Quote Hand-off</controllingFieldValue>
+            <valueName>Pending</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Quote Hand-off</controllingFieldValue>
+            <valueName>Completed - Won</valueName>
+        </valueSettings>
     </valueSet>
 </CustomField>
