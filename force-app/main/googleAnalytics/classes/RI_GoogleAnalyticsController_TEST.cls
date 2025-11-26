@@ -4,9 +4,10 @@
  * @group             : Google Analytics
  * @last modified on  : 11-24-2025
  * @last modified by  : Arijeet
- **/
+**/
 @IsTest
 private class RI_GoogleAnalyticsController_TEST {
+
     @testSetup
     static void setup() {
         Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
@@ -70,7 +71,9 @@ private class RI_GoogleAnalyticsController_TEST {
             data.pageLocation = 'https://example.com/test';
             data.pagePath = '/test';
             data.contentGroup = 'Home';
-            data.additionalParams = new Map<String, String>{ 'custom_param' => 'test_value' };
+            data.additionalParams = new Map<String, String>{
+                'custom_param' => 'test_value'
+            };
 
             RI_GoogleAnalyticsController.trackPageView(data);
             Test.stopTest();
@@ -159,3 +162,5 @@ private class RI_GoogleAnalyticsController_TEST {
         }
     }
 }
+
+

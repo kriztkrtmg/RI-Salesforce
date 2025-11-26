@@ -4,8 +4,9 @@
  * @group             : Google Analytics
  * @last modified on  : 11-24-2025
  * @last modified by  : Arijeet
- **/
+**/
 public with sharing class RI_GoogleAnalyticsController {
+
     private static final String GA_ENDPOINT = 'https://www.google-analytics.com/mp/collect';
     private static final String GA_DEBUG_ENDPOINT = 'https://www.google-analytics.com/debug/mp/collect';
 
@@ -13,16 +14,11 @@ public with sharing class RI_GoogleAnalyticsController {
      * @description Inner class to hold page view data
      */
     public class PageViewData {
-        @AuraEnabled
-        public String pageTitle;
-        @AuraEnabled
-        public String pageLocation;
-        @AuraEnabled
-        public String pagePath;
-        @AuraEnabled
-        public String contentGroup;
-        @AuraEnabled
-        public Map<String, String> additionalParams;
+        @AuraEnabled public String pageTitle;
+        @AuraEnabled public String pageLocation;
+        @AuraEnabled public String pagePath;
+        @AuraEnabled public String contentGroup;
+        @AuraEnabled public Map<String, String> additionalParams;
     }
 
     /**
@@ -83,6 +79,7 @@ public with sharing class RI_GoogleAnalyticsController {
                     metadata.put('department', department);
                 }
             }
+
         } catch (Exception e) {
             Logger.error('@@GA Error fetching record metadata', e);
         }
@@ -137,6 +134,7 @@ public with sharing class RI_GoogleAnalyticsController {
             Map<String, Object> eventParams = (Map<String, Object>) JSON.deserializeUntyped(eventParamsJson);
 
             sendEvent(measurementId, apiSecret, clientId, eventName, eventParams, useDebug);
+
         } catch (Exception e) {
             Logger.error('GA4 Error: ' + e.getMessage(), e);
         }
@@ -152,27 +150,23 @@ public with sharing class RI_GoogleAnalyticsController {
      * @param useDebug Whether to use debug endpoint (shows validation errors)
      */
     @SuppressWarnings('PMD.ExcessiveParameterList')
-    private static void sendEvent(
-        String measurementId,
-        String apiSecret,
-        String clientId,
-        String eventName,
-        Map<String, Object> eventParams,
-        Boolean useDebug
-    ) {
+    private static void sendEvent(String measurementId, String apiSecret, String clientId,
+                                   String eventName, Map<String, Object> eventParams, Boolean useDebug) {
         try {
-            String endpoint =
-                (useDebug ? GA_DEBUG_ENDPOINT : GA_ENDPOINT) +
-                '?measurement_id=' +
-                measurementId +
-                '&api_secret=' +
-                apiSecret;
+            String endpoint = (useDebug ? GA_DEBUG_ENDPOINT : GA_ENDPOINT) +
+                            '?measurement_id=' + measurementId +
+                            '&api_secret=' + apiSecret;
 
             // Build payload according to GA4 Measurement Protocol spec
             Map<String, Object> payload = new Map<String, Object>{
                 'client_id' => clientId,
                 'user_id' => UserInfo.getUserId(), // Optional: helps with cross-device tracking
-                'events' => new List<Object>{ new Map<String, Object>{ 'name' => eventName, 'params' => eventParams } }
+                'events' => new List<Object>{
+                    new Map<String, Object>{
+                        'name' => eventName,
+                        'params' => eventParams
+                    }
+                }
             };
 
             HttpRequest req = new HttpRequest();
@@ -195,6 +189,7 @@ public with sharing class RI_GoogleAnalyticsController {
             if (res.getStatusCode() != 204 && res.getStatusCode() != 200) {
                 Logger.warn('GA4 Error Response: ' + res.getBody());
             }
+
         } catch (Exception e) {
             Logger.error('GA4 HTTP Error: ' + e.getMessage(), e);
         }
