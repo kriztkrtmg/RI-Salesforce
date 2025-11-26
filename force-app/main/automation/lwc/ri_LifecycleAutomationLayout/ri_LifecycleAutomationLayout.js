@@ -849,9 +849,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         try {
             await deleteAutomation({ automationId });
             this.showToast('Success', 'Automation deleted successfully!', 'success');
-            
-            // Refresh the automation list
+
+            // Refresh the automation list and lifecycle counts so pills stop "loading"
             await this.loadAllAutomations();
+            await this.loadCountsForCurrentLifecycle();
         } catch (error) {
             this.showToast('Error', error.body?.message || 'Failed to delete automation', 'error');
         } finally {

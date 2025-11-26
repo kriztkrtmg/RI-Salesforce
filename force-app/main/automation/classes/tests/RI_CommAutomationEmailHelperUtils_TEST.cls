@@ -102,7 +102,8 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         ];
         Email_Automation__c emailAuto = [SELECT Id, Recipient_Type__c FROM Email_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c LIMIT 1];
-        Contact contact = [SELECT Id FROM Contact LIMIT 1];
+        // Use a contact that has an email address so primary-contact logic can resolve correctly
+        Contact contact = [SELECT Id, Email FROM Contact WHERE Email != NULL LIMIT 1];
 
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
         accountContactsMap.put(policy.VRNA__Account__c, new List<Contact>{ contact });
@@ -322,7 +323,8 @@ private class RI_CommAutomationEmailHelperUtils_TEST {
         update automation;
 
         Email_Automation__c emailAuto = [SELECT Id, Recipient_Type__c FROM Email_Automation__c LIMIT 1];
-        Contact contact = [SELECT Id FROM Contact LIMIT 1];
+        // Ensure we have the email field populated so contact-target primary-contact logic can resolve
+        Contact contact = [SELECT Id, Email FROM Contact WHERE Email != NULL LIMIT 1];
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
 
         Test.startTest();
