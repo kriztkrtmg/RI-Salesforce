@@ -50,6 +50,11 @@
         <field>Task.Failure_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.How_To_Access__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RNG Edit Compliance Task Permission Set</label>
 </PermissionSet>
