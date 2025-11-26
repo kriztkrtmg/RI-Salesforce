@@ -204,7 +204,8 @@ public with sharing class RI_EmailPreviewHelper {
                 return accounts.isEmpty() ? null : accounts[0];
             } else if (objectType == 'Contact') {
                 List<Contact> contacts = [
-                    SELECT Id, OwnerId, AccountId
+                    // Include Email so primary-contact resolution can validate and return the Contact
+                    SELECT Id, OwnerId, AccountId, Email
                     FROM Contact
                     WHERE Id = :recordId
                     LIMIT 1

@@ -319,7 +319,8 @@ private class RI_EmailPreviewHelper_TEST {
 
     @IsTest
     static void testGetRecipientForEmailTemplateWithContactPrimaryContact() {
-        Contact contact = [SELECT Id FROM Contact LIMIT 1];
+        // Use a contact that has an email address so primary-contact logic can resolve
+        Contact contact = [SELECT Id, Email FROM Contact WHERE Email != NULL LIMIT 1];
 
         Test.startTest();
         Id recipientId = RI_EmailPreviewHelper.getRecipientForEmailTemplate(contact.Id, 'Primary Contact');
