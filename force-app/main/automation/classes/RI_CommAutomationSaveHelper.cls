@@ -24,15 +24,22 @@ public with sharing class RI_CommAutomationSaveHelper {
             // Create self activation when owner matches current user
             RI_CommAutomationSaveUtil.createSelfActivationRecord(automation.Id, automation.OwnerId);
 
-            // Schedule the automation if it's active and not on-demand
-            RI_CommAutomationSaveUtil.scheduleAutomationIfActive(automation, automationData);
-
             // Create and insert related automation records
             List<SObject> relatedRecords = RI_CommAutomationRelatedRecordsHelper.createRelatedRecords(
                 automation.Id,
                 automationData
             );
             RI_CommAutomationRelatedRecordsHelper.insertRelatedRecords(relatedRecords);
+
+            // Schedule the automation if it's active and not on-demand
+            String jobId = RI_CommAutomationSaveUtil.scheduleAutomationIfActive(automation, automationData);
+
+            if (String.isBlank(jobId)) {
+                return automation.Id;
+            }
+
+            automation.Job_Id__c = jobId;
+            update automation;
 
             return automation.Id;
         } catch (AuraHandledException e) {
