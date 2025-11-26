@@ -133,20 +133,6 @@ public with sharing class RI_CommAutomationBatchProcessor {
 
             // Log email results to RI_Log__c
             RI_CommAutomationLoggingHelper.logEmailResults(emailResults, automation, targetRecordsMap);
-
-            // Check for failures
-            Boolean anyFailed = false;
-            for (Messaging.SendEmailResult emailResult : emailResults) {
-                if (!emailResult.isSuccess()) {
-                    anyFailed = true;
-                }
-            }
-
-            if (!anyFailed) {
-                Logger.info('Successfully sent ' + emailMessages.size() + ' emails in bulk');
-            } else {
-                Logger.error('Some emails failed to send');
-            }
         } catch (Exception e) {
             Logger.error('Exception sending bulk emails: ' + e.getMessage(), e);
         }
@@ -164,20 +150,6 @@ public with sharing class RI_CommAutomationBatchProcessor {
 
             // Log task results to RI_Log__c
             RI_CommAutomationLoggingHelper.logTaskResults(tasksToInsert, taskResults, automation);
-
-            // Check for failures
-            Boolean anyFailed = false;
-            for (Database.SaveResult taskResult : taskResults) {
-                if (!taskResult.isSuccess()) {
-                    anyFailed = true;
-                }
-            }
-
-            if (!anyFailed) {
-                Logger.info('Successfully inserted ' + tasksToInsert.size() + ' tasks in bulk');
-            } else {
-                Logger.error('Some tasks failed to insert');
-            }
         } catch (Exception e) {
             Logger.error('Exception inserting bulk tasks: ' + e.getMessage(), e);
         }

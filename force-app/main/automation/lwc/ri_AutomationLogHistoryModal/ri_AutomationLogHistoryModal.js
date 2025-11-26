@@ -97,6 +97,8 @@ export default class Ri_AutomationLogHistoryModal extends LightningElement {
             'Status',
             'Related Record Type',
             'Related Record Url',
+            'Policy Name',
+            'Account Name',
             'Details'
         ]);
 
@@ -109,6 +111,8 @@ export default class Ri_AutomationLogHistoryModal extends LightningElement {
                 log.status || '',
                 log.relatedRecordType || '',
                 log.relatedRecordUrl || '',
+                log.policyName || '',
+                log.accountName || '',
                 log.description || ''
             ]);
         });
