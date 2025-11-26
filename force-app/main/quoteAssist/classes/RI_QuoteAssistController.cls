@@ -40,21 +40,61 @@ public with sharing class RI_QuoteAssistController {
     @AuraEnabled(cacheable=true)
     public static PolicyWrapper getPolicyInfo(String policyId) {
         try {
+            // Validate input
+            if (String.isBlank(policyId)) {
+                RI_ExceptionUtils.throwAuraHandledException('Policy ID is required.');
+                return null;
+            }
+
             validatePolicyAccess();
-            VRNA__Policy__c policy = [
-                SELECT Id, VRNA__Status__c, RecordType.DeveloperName, VRNA__Account_Manager__c
+
+            // First, try to verify the record exists and is accessible
+            // Query just the Id first to check record-level access
+            List<VRNA__Policy__c> recordCheck = [
+                SELECT Id
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
                 LIMIT 1
             ];
 
+            if (recordCheck.isEmpty()) {
+                RI_ExceptionUtils.throwAuraHandledException(
+                    'Policy not found or you do not have access to this policy.'
+                );
+                return null;
+            }
+
+            // Now query with all required fields using WITH SECURITY_ENFORCED
+            // This will throw QueryException if user doesn't have access to any queried field
+            List<VRNA__Policy__c> policies = [
+                SELECT Id, VRNA__Status__c, RecordType.DeveloperName, VRNA__Account_Manager__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policyId
+                WITH SECURITY_ENFORCED
+                LIMIT 1
+            ];
+
+            if (policies.isEmpty()) {
+                RI_ExceptionUtils.throwAuraHandledException(
+                    'Unable to access required policy fields. Please contact your administrator.'
+                );
+                return null;
+            }
+
+            VRNA__Policy__c policy = policies[0];
             PolicyWrapper wrapper = new PolicyWrapper();
             wrapper.accountManagerId = policy.VRNA__Account_Manager__c;
             wrapper.isCancellationPolicy = RI_QuoteAssistHelper.isCancellationPolicy(policy);
             return wrapper;
+        } catch (System.QueryException qe) {
+            // Handle field-level security violations
+            RI_ExceptionUtils.throwAuraHandledException(
+                'Unable to access policy information due to field-level security restrictions. Please contact your administrator.'
+            );
+            return null;
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error retrieving policy information: ' + e.getMessage());
-            return null; // Unreachable, but required by compiler
+            return null;
         }
     }
 
@@ -67,19 +107,36 @@ public with sharing class RI_QuoteAssistController {
     public static String getOrCreateRemarketShell(String policyId) {
         try {
             validatePolicyAccess();
-            VRNA__Policy__c policy = [
+
+            // Use WITH SECURITY_ENFORCED to handle field-level security
+            List<VRNA__Policy__c> policies = [
                 SELECT Id, VRNA__Superseded_By__c, VRNA__Superseded_By__r.RecordType.DeveloperName
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
+                WITH SECURITY_ENFORCED
                 LIMIT 1
             ];
 
+            if (policies.isEmpty()) {
+                RI_ExceptionUtils.throwAuraHandledException(
+                    'Policy not found or you do not have access to this policy.'
+                );
+                return null; // Unreachable, but required by compiler
+            }
+
+            VRNA__Policy__c policy = policies[0];
             Id existingShellId = RI_QuoteAssistHelper.getExistingRemarketShell(policy);
             if (existingShellId != null) {
                 return existingShellId;
             }
 
             return RI_RemarketController.createRemarketingShell(policyId);
+        } catch (System.QueryException qe) {
+            // Handle field-level security or sharing rule violations
+            RI_ExceptionUtils.throwAuraHandledException(
+                'Unable to access policy information. Please ensure you have access to all required fields and the policy record.'
+            );
+            return null; // Unreachable, but required by compiler
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error getting or creating remarket shell: ' + e.getMessage());
             return null; // Unreachable, but required by compiler

@@ -6,6 +6,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { CloseActionScreenEvent } from 'lightning/actions';
 import { getRecord } from 'lightning/uiRecordApi';
+import { CurrentPageReference } from 'lightning/navigation';
 import USER_NAME_FIELD from '@salesforce/schema/User.Name';
 import USER_ID from '@salesforce/user/Id';
 import getPolicyInfo from '@salesforce/apex/RI_QuoteAssistController.getPolicyInfo';
@@ -25,6 +26,21 @@ const DEFAULT_ERROR_MESSAGE = 'An unexpected error occurred';
 
 export default class Ri_QuoteAssist extends LightningElement {
     @api recordId;
+
+    // ============================================
+    // Page Reference for ScreenAction context
+    // ============================================
+    pageRef;
+
+    @wire(CurrentPageReference)
+    wiredPageRef({ data, error }) {
+        this.pageRef = data;
+        if (data && !this.recordId && !this.policyInfo && this.computedRecordId) {
+            // If recordId becomes available via page reference and we haven't initialized yet
+            // Initialize the component
+            this.initializeComponent();
+        }
+    }
 
     // ============================================
     // State Management
@@ -64,10 +80,31 @@ export default class Ri_QuoteAssist extends LightningElement {
     ];
 
     // ============================================
+    // Computed Properties
+    // ============================================
+    /**
+     * @description Gets the recordId from @api or page reference (for ScreenAction quick actions)
+     * @return {String} The policy record ID
+     */
+    get computedRecordId() {
+        // Try @api recordId first (for embedded components)
+        // Then try page reference state (for ScreenAction quick actions)
+        return (
+            this.recordId ||
+            this.pageRef?.state?.recordId ||
+            this.pageRef?.state?.c__recordId
+        );
+    }
+
+    // ============================================
     // Lifecycle Hooks
     // ============================================
     connectedCallback() {
-        this.initializeComponent();
+        // Delay initialization to allow pageRef to be populated
+        // Use setTimeout to ensure wire adapter has time to populate
+        setTimeout(() => {
+            this.initializeComponent();
+        }, 0);
     }
 
     disconnectedCallback() {
@@ -82,7 +119,15 @@ export default class Ri_QuoteAssist extends LightningElement {
             this.isLoading = true;
             this.clearMessages();
 
-            this.policyInfo = await getPolicyInfo({ policyId: this.recordId });
+            const policyId = this.computedRecordId;
+
+            // Validate recordId is present
+            if (!policyId) {
+                this.showError('Policy record ID is required. Please ensure you are accessing this from a valid policy record.');
+                return;
+            }
+
+            this.policyInfo = await getPolicyInfo({ policyId: policyId });
             this.queueId = await getQuoteAssistQueueId();
 
             if (this.policyInfo?.accountManagerId) {
@@ -286,10 +331,11 @@ export default class Ri_QuoteAssist extends LightningElement {
     }
 
     async getTargetPolicyId() {
+        const policyId = this.computedRecordId;
         if (this.policyInfo?.isCancellationPolicy) {
-            return await getOrCreateRemarketShell({ policyId: this.recordId });
+            return await getOrCreateRemarketShell({ policyId: policyId });
         }
-        return this.recordId;
+        return policyId;
     }
 
     getAssigneeId() {

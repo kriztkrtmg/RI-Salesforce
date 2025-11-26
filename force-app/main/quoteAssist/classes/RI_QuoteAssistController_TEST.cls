@@ -201,6 +201,55 @@ public with sharing class RI_QuoteAssistController_TEST {
                 System.assert(false, 'Should have thrown an exception');
             } catch (Exception e) {
                 System.assert(true, 'Exception should be thrown for invalid policy ID');
+                // Verify it's a user-friendly error message
+                System.assert(
+                    e.getMessage().contains('Policy not found') || e.getMessage().contains('access'),
+                    'Error message should be user-friendly'
+                );
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testGetPolicyInfoBlankPolicyId() {
+        User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        System.runAs(testUser) {
+            Test.startTest();
+            try {
+                RI_QuoteAssistController.getPolicyInfo('');
+                System.assert(false, 'Should have thrown an exception');
+            } catch (Exception e) {
+                System.assert(true, 'Exception should be thrown for blank policy ID');
+                // Verify it's a user-friendly error message
+                System.assert(
+                    e.getMessage().contains('Policy ID is required') ||
+                        e.getMessage().contains('Policy not found') ||
+                        e.getMessage().contains('access'),
+                    'Error message should be user-friendly'
+                );
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testGetPolicyInfoNullPolicyId() {
+        User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        System.runAs(testUser) {
+            Test.startTest();
+            try {
+                RI_QuoteAssistController.getPolicyInfo(null);
+                System.assert(false, 'Should have thrown an exception');
+            } catch (Exception e) {
+                System.assert(true, 'Exception should be thrown for null policy ID');
+                // Verify it's a user-friendly error message
+                System.assert(
+                    e.getMessage().contains('Policy ID is required') ||
+                        e.getMessage().contains('Policy not found') ||
+                        e.getMessage().contains('access'),
+                    'Error message should be user-friendly'
+                );
             }
             Test.stopTest();
         }
@@ -249,6 +298,29 @@ public with sharing class RI_QuoteAssistController_TEST {
             } catch (Exception e) {
                 // Expected in test context if createRemarketingShell fails
                 System.assert(true, 'Exception may occur when creating new shell');
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testGetOrCreateRemarketShellInvalidPolicyId() {
+        User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        System.runAs(testUser) {
+            // Use a fake ID that follows the pattern but doesn't exist
+            String fakePolicyId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
+
+            Test.startTest();
+            try {
+                RI_QuoteAssistController.getOrCreateRemarketShell(fakePolicyId);
+                System.assert(false, 'Should have thrown an exception');
+            } catch (Exception e) {
+                System.assert(true, 'Exception should be thrown for invalid policy ID');
+                // Verify it's a user-friendly error message
+                System.assert(
+                    e.getMessage().contains('Policy not found') || e.getMessage().contains('access'),
+                    'Error message should be user-friendly'
+                );
             }
             Test.stopTest();
         }
