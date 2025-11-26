@@ -346,6 +346,12 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Detailed description / error message */
         @AuraEnabled
         public String description;
+        /** @description Related policy name, if Policy__c is populated */
+        @AuraEnabled
+        public String policyName;
+        /** @description Related account name, if Account__c is populated */
+        @AuraEnabled
+        public String accountName;
         /** @description When the log entry was created (execution time proxy) */
         @AuraEnabled
         public DateTime createdDate;
@@ -371,6 +377,8 @@ public with sharing class RI_CommAutomationWrapperHelper {
             this.action = log.Action__c;
             this.status = log.Status__c;
             this.description = log.Description__c;
+            this.policyName = (log.Policy__r != null ? log.Policy__r.Name : null);
+            this.accountName = (log.Account__r != null ? log.Account__r.Name : null);
             this.createdDate = log.CreatedDate;
             this.jobId = log.Job_Id__c;
 

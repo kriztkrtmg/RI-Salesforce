@@ -24,8 +24,6 @@ public with sharing class RI_CommAutomationLogController {
             return results;
         }
 
-        Integer limitSize = (maxRecords != null && maxRecords > 0) ? maxRecords : 200;
-
         List<RI_Log__c> logs = [
             SELECT
                 Id,
@@ -34,14 +32,16 @@ public with sharing class RI_CommAutomationLogController {
                 Description__c,
                 CreatedDate,
                 Policy__c,
+                Policy__r.Name,
                 Account__c,
+                Account__r.Name,
                 Record_ID__c,
                 SObject_Type__c,
                 Job_Id__c
             FROM RI_Log__c
             WHERE Communication_Automation__c = :automationId
-            ORDER BY Job_Id__c DESC NULLS LAST, CreatedDate DESC
-            LIMIT :limitSize
+            // Order strictly by CreatedDate so the UI history follows the lifecycle timeline
+            ORDER BY CreatedDate ASC
         ];
 
         for (RI_Log__c log : logs) {
