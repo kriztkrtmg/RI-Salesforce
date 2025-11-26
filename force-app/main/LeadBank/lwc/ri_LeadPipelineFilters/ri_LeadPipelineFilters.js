@@ -39,7 +39,7 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
     static MASTER_RECORD_TYPE_ID = '012000000000000AAA';
 
     defaultTagOptions = [
-        { label: 'New Lead', value: 'New Lead' },
+        { label: 'New', value: 'New' },
         { label: 'Urgent', value: 'Urgent' },
         { label: 'Late', value: 'Late' },
         { label: 'Bundle Lead', value: 'Bundle Lead' },

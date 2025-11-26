@@ -102,45 +102,27 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             label: 'Tag',
             fieldName: 'leadBankTag',
             type: 'customTag',
-            initialWidth: 150,
+            initialWidth: 130,
             sortable: false,
             typeAttributes: {
                 tagValue: { fieldName: 'leadBankTag' }
             }
         });
         
-        // Add Account column only if shouldShowSensitiveColumns is true
-        if (this.shouldShowSensitiveColumns) {
-            if (this.hasLeadAdminAccess) {
-                baseColumns.push({
-                    label: 'Account',
-                    fieldName: 'accountUrl',
-                    type: 'url',
-                    sortable: false,
-                    typeAttributes: {
-                        label: { fieldName: 'accountName' },
-                        target: '_blank'
-                    }
-                });
-            } else {
-                baseColumns.push({ 
-                    label: 'Account', 
-                    fieldName: 'accountName', 
-                    type: 'text', 
-                    sortable: false 
-                });
-            }
-        }
+        // Define view conditions
+        const isNonAdminAssigned = !this.hasLeadAdminAccess && this.filters.ownership === 'assigned';
+        const isAdminAssigned = this.hasLeadAdminAccess && this.filters.ownership === 'assigned';
+        const isAdminUnassigned = this.hasLeadAdminAccess && this.filters.ownership === 'unassigned';
+        const isNonAdminClaimed = !this.hasLeadAdminAccess && this.filters.ownership === 'claimed';
         
         // Add Policy column - clickable for admin users, show for non-admin in Claimed tab only
-        const isNonAdminAssigned = !this.hasLeadAdminAccess && this.filters.ownership === 'assigned';
-        
         if (this.hasLeadAdminAccess) {
             // Admin users: Always show clickable Policy column
             baseColumns.push({
                 label: 'Policy',
                 fieldName: 'policyUrl',
                 type: 'url',
+                initialWidth: 150,
                 sortable: false,
                 typeAttributes: {
                     label: { fieldName: 'Name' },
@@ -153,13 +135,34 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 label: 'Policy',
                 fieldName: 'Name',
                 type: 'text',
+                sortable: false,
+            });
+        }
+        
+        // Add Department column - only in Admin Assigned and Unassigned tabs
+        if (isAdminAssigned || isAdminUnassigned) {
+            baseColumns.push({
+                label: 'Department',
+                fieldName: 'department',
+                type: 'text',
+                initialWidth: 130,
+                sortable: false,
+                cellAttributes: { alignment: 'left' }
+            });
+        }
+        
+        // Add Policy Type column - only in Non-admin Assigned tab
+        if (isNonAdminAssigned) {
+            baseColumns.push({
+                label: 'Policy Type',
+                fieldName: 'policyType',
+                type: 'text',
                 sortable: false
             });
         }
         
         // Add common columns
         baseColumns.push(
-            { label: 'Policy Type', fieldName: 'policyType', type: 'text', sortable: false },
             { label: 'Risk State', fieldName: 'riskState', type: 'text', sortable: false },
             { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date', sortable: true }
         );
@@ -171,7 +174,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         
         // Add common columns
         baseColumns.push(
-            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' } }
+            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' }, cellAttributes: { alignment: 'left' }}
         );
         
         // Add Phone column only if shouldShowSensitiveColumns is true
@@ -181,7 +184,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         
         // Add remaining common columns (conditionally for non-admin users)
         // For non-admin users: Hide Added Date, Source, Status in Assigned tab; Hide Added Date in Claimed tab
-        const isNonAdminClaimed = !this.hasLeadAdminAccess && this.filters.ownership === 'claimed';
+        // isNonAdminClaimed already defined above
         
         // Added Date: Hide for non-admin in both Assigned and Claimed tabs
         if (!isNonAdminAssigned && !isNonAdminClaimed) {

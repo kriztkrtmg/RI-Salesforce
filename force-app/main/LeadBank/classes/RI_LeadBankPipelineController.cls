@@ -370,7 +370,7 @@ public without sharing class RI_LeadBankPipelineController {
             'VRNA__Policy_Type__c, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Target_Premium__c, ' +
             'VRNA__Policy_Issuing_State_picklist__c, Lead_Assigned_To__c, Lead_Assigned_To__r.Name, ' +
             'CreatedDate, VRNA__Account__r.ShippingStateCode, OwnerId, Owner.Name, Tag__c, LastModifiedDate, ' +
-            'Lead_Bank__r.Assign_Window__c ' +
+            'Lead_Bank__r.Assign_Window__c, VRNA__Department__c ' +
             'FROM VRNA__Policy__c';
 
         if (!whereClauses.isEmpty()) {
@@ -599,6 +599,7 @@ public without sharing class RI_LeadBankPipelineController {
                 'targetPremium' => policy.VRNA__Target_Premium__c,
                 'riskState' => policy.VRNA__Policy_Issuing_State_picklist__c,
                 'assignedTo' => policy.Lead_Assigned_To__c,
+                'department' => policy.VRNA__Department__c,
                 'assignedToName' => policy.Lead_Assigned_To__r?.Name,
                 'ReferralSource' => policy.VRNA__Account__r?.VRNA__Referral_Source__c,
                 'ownerName' => policy.Owner?.Name,
@@ -754,10 +755,10 @@ public without sharing class RI_LeadBankPipelineController {
 
             // Update Lead_Assigned_To__c
             policy.Lead_Assigned_To__c = currentUserId;
-            
+
             // Use reusable service to update Policy ownership and related fields from Employee Account
             RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(policy, currentUserId);
-            
+
             update policy;
 
             return true;
