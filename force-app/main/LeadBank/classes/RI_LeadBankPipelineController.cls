@@ -736,7 +736,7 @@ public without sharing class RI_LeadBankPipelineController {
             Id currentUserId = UserInfo.getUserId();
 
             VRNA__Policy__c policy = [
-                SELECT Id, Lead_Assigned_To__c, OwnerId, Creation_Source__c
+                SELECT Id, Lead_Assigned_To__c, OwnerId, Creation_Source__c, VRNA__Department__c
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
                 LIMIT 1
@@ -752,9 +752,12 @@ public without sharing class RI_LeadBankPipelineController {
                 throw new AuraHandledException('This lead is not assigned to you.');
             }
 
-            // Claim the lead by updating both Lead_Assigned_To__c and OwnerId
+            // Update Lead_Assigned_To__c
             policy.Lead_Assigned_To__c = currentUserId;
-            policy.OwnerId = currentUserId;
+            
+            // Use reusable service to update Policy ownership and related fields from Employee Account
+            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(policy, currentUserId);
+            
             update policy;
 
             return true;

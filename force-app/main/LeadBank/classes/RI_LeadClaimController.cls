@@ -24,7 +24,6 @@ public without sharing class RI_LeadClaimController {
             validateLeadAssignment(leadBankRecord, currentUserId);
             validateLeadBankPermissions();
             
-            updatePolicyOwnerIfExists(leadBankRecord, currentUserId);
             updateLeadBankRecord(leadBankRecord, currentUserId);
 
             result.put('success', true);
@@ -111,32 +110,8 @@ public without sharing class RI_LeadClaimController {
     }
 
     /**
-     * @description Updates the Policy Owner if a Policy exists
-     * @param leadBankRecord The Lead_Bank__c record
-     * @param currentUserId The current user ID
-     */
-    private static void updatePolicyOwnerIfExists(Lead_Bank__c leadBankRecord, Id currentUserId) {
-        if (leadBankRecord.Policy__c == null) {
-            return;
-        }
-
-        if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
-            throw new AuraHandledException('You do not have permission to update Policy records.');
-        }
-
-        if (!Schema.sObjectType.VRNA__Policy__c.fields.OwnerId.isUpdateable()) {
-            throw new AuraHandledException('You do not have permission to update Policy Owner field.');
-        }
-
-        VRNA__Policy__c policy = new VRNA__Policy__c(
-            Id = leadBankRecord.Policy__c,
-            OwnerId = currentUserId
-        );
-        update policy;
-    }
-
-    /**
      * @description Updates the Lead_Bank__c record with claim information
+     *   Also ensures the related Policy's Branch and Agency are updated from the user's Employee Account
      * @param leadBankRecord The Lead_Bank__c record to update
      * @param currentUserId The current user ID
      */
@@ -145,5 +120,14 @@ public without sharing class RI_LeadClaimController {
         leadBankRecord.OwnerId = currentUserId;
         leadBankRecord.Lead_Status__c = 'Claimed';
         update leadBankRecord;
+        
+        // Update Policy's Branch and Agency from the user's Employee Account if Policy exists
+        if (leadBankRecord.Policy__c != null) {
+            // Use reusable service to update Policy ownership and related fields (Branch, Agency, Account Manager)
+            RI_LeadBankPolicyOwnershipService.updatePolicyOwnershipFromEmployeeAccount(
+                leadBankRecord.Policy__c,
+                currentUserId
+            );
+        }
     }
 }
