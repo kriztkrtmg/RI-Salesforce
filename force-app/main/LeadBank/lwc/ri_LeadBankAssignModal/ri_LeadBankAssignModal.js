@@ -83,17 +83,25 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
             return;
         }
 
-        // Format date as YYYY-MM-DD for Apex Date parameter
-        const assignWindowDateStr = this.assignWindowDate; // Already in YYYY-MM-DD format from date input
-
         this.isLoading = true;
         try {
-            await assignLead({
+            // Validate all required parameters before calling Apex
+            if (!this.recordId || !this.selectedUserId || !this.assignType) {
+                this.setError('Missing required assignment parameters');
+                this.isLoading = false;
+                return;
+            }
+
+            // Build params object matching Apex AssignLeadParams class
+            const params = {
                 policyId: this.recordId,
                 assignedToUserId: this.selectedUserId,
-                assignWindowDate: assignWindowDateStr,
+                assignWindowDate: this.assignWindowDate || null,
                 assignType: this.assignType
-            });
+            };
+            
+            // Wrap in params object for @AuraEnabled method with single complex object parameter
+            await assignLead({ params: params });
 
             this.showToast('Success', 'Lead assigned successfully!', 'success');
             

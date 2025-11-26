@@ -75,8 +75,12 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.Policy__r.VRNA__Department__c</fieldItem>
-                <identifier>RecordPolicy_rVRNA_Department_cField</identifier>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Department__c</fieldItem>
+                <identifier>RecordDepartment_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -97,16 +101,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Risk_State__c</fieldItem>
                 <identifier>RecordRisk_State_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Assign_Window__c</fieldItem>
-                <identifier>RecordAssign_Window_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-f089f077-90df-4679-99e3-da2a9477ad79</name>
@@ -131,6 +125,26 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Lead_Assigned_To__c</fieldItem>
                 <identifier>RecordLead_Assigned_To_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Lead_Status__c</fieldItem>
+                <identifier>RecordLead_Status__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Assign_Window__c</fieldItem>
+                <identifier>RecordAssign_Window_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-1c2fae9c-b019-4f14-ba3e-6e479fb50a39</name>
