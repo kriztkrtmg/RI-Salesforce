@@ -42,9 +42,12 @@ public without sharing class RI_LeadBankPipelineCountService {
             'total' => 0
         };
 
-        // Assigned: leads where user is owner OR assigned to user
+        // Assigned: leads assigned to user but NOT yet claimed (OwnerId != userId)
+        // This MUST match the data query exactly: Lead_Assigned_To__c = :userId AND OwnerId != :userId
+        // Data query returns 25 records (assigned but not claimed), so count must also be 25
         List<String> assignedConditions = new List<String>{
-            '(OwnerId = :userId OR Lead_Assigned_To__c = :userId)'
+            'Lead_Assigned_To__c = :userId',
+            'OwnerId != :userId'
         };
         
         // Claimed: leads where user is both owner AND assigned to user
