@@ -5,7 +5,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Name</fieldItem>
                 <identifier>RecordNameField</identifier>
@@ -75,6 +75,12 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldItem>Record.Policy__r.VRNA__Department__c</fieldItem>
+                <identifier>RecordPolicy_rVRNA_Department_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
                     <value>readonly</value>
@@ -135,6 +141,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Lead_Status__c</fieldItem>
                 <identifier>RecordLead_Status__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Assign_Window__c</fieldItem>
+                <identifier>RecordAssign_Window_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-1c2fae9c-b019-4f14-ba3e-6e479fb50a39</name>
