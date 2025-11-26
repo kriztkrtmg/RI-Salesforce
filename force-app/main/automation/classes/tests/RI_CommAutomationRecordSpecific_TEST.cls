@@ -20,7 +20,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
             'Test Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         testAutomation.Is_Reschedule__c = false;
         insert testAutomation;
 
@@ -36,7 +36,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
     @IsTest
     static void testCreateRecordSpecificAutomationImmediate() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -75,7 +75,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
     @IsTest
     static void testCreateRecordSpecificAutomationScheduled() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -145,7 +145,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
     @IsTest
     static void testCreateRecordSpecificAutomationWithInvalidRecordId() {
         Communication_Automation__c automation = [
-            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -179,7 +179,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
 
     @IsTest
     static void testCreateRecordSpecificAutomationWithInvalidDateTime() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -202,7 +202,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
 
     @IsTest
     static void testCreateRecordSpecificAutomationAlreadyRescheduled() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         // Update automation to be already rescheduled
@@ -229,7 +229,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
 
     @IsTest
     static void testCreateRecordSpecificAutomationWithISOFormatDateTime() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         String isoDateTime = '2025-01-15T10:30:00.000Z';
 
@@ -261,6 +261,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
         Communication_Automation__c automation = [
             SELECT
                 Id,
+                Job_Id__c,
                 (SELECT Id FROM Email_Automations__r),
                 (SELECT Id FROM SMS_Automations__r),
                 (SELECT Id FROM Task_Automations__r)
@@ -319,7 +320,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
 
     @IsTest
     static void testCreateRecordSpecificAutomationWithNullRescheduleReason() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -347,7 +348,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
 
     @IsTest
     static void testCreateRecordSpecificAutomationWithEmptyRescheduleReason() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -395,7 +396,7 @@ private class RI_CommAutomationRecordSpecific_TEST {
 
     @IsTest
     static void testCreateRecordSpecificAutomationWithPastDateTime() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         DateTime pastDateTime = DateTime.now().addDays(-1);
         String executionDateTime = pastDateTime.format('yyyy-MM-dd HH:mm:ss');
@@ -425,11 +426,11 @@ private class RI_CommAutomationRecordSpecific_TEST {
 
     @IsTest
     static void testCreateRecordSpecificAutomationWithComplexWhereClause() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         // Update automation to have complex where clause
-        automation.Where_Clause__c = 'Status__c = \'Active\' AND CreatedDate = TODAY';
+        automation.Where_Clause__c = 'VRNA__Status__c = \'New\' AND CreatedDate = TODAY';
         update automation;
 
         Test.startTest();

@@ -139,7 +139,12 @@ private class RI_CommAutomationSMSHelper_TEST {
 
         // Query automation with related records
         automation = [
-            SELECT Id, Name, Target_Object__c, (SELECT Id, SMS_Template__c, Recipient_Type__c FROM SMS_Automations__r)
+            SELECT
+                Id,
+                Job_Id__c,
+                Name,
+                Target_Object__c,
+                (SELECT Id, SMS_Template__c, Recipient_Type__c FROM SMS_Automations__r)
             FROM Communication_Automation__c
             WHERE Id = :automation.Id
         ];
@@ -189,7 +194,7 @@ private class RI_CommAutomationSMSHelper_TEST {
 
         // Query automation with no SMS automations
         automation = [
-            SELECT Id, Name, Target_Object__c, (SELECT Id FROM SMS_Automations__r)
+            SELECT Id, Job_Id__c, Name, Target_Object__c, (SELECT Id FROM SMS_Automations__r)
             FROM Communication_Automation__c
             WHERE Id = :automation.Id
         ];

@@ -22,8 +22,16 @@
                 <default>false</default>
                 <label>Standard</label>
             </value>
+            <value>
+                <fullName>System Automation</fullName>
+                <default>false</default>
+                <label>System Automation</label>
+            </value>
+            <value>
+                <fullName>Library</fullName>
+                <default>false</default>
+                <label>Library</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
-
-

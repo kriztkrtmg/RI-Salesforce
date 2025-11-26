@@ -407,7 +407,8 @@ export default class RiPermissionSection extends LightningElement {
     get automationTypeOptions() {
         return [
             { label: 'Custom', value: 'Custom' },
-            { label: 'Standard', value: 'Standard' }
+            { label: 'Library', value: 'Library' },
+            { label: 'System Automation', value: 'System Automation' }
         ];
     }
 

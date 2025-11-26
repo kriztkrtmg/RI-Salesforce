@@ -26,13 +26,13 @@ private class RI_CommAutomationTargetFilter_TEST {
                 OwnerId = adminUser.Id
             );
 
-            String baseWhere = 'Status__c = \'Active\'';
+            String baseWhere = 'VRNA__Status__c = \'New\'';
 
             Test.startTest();
             String result = RI_CommAutomationTargetFilter.applyTargetFilters(baseWhere, automation);
             Test.stopTest();
 
-            System.assert(result.contains('Status__c = \'Active\''), 'Base where clause should be preserved');
+            System.assert(result.contains('VRNA__Status__c = \'New\''), 'Base where clause should be preserved');
             System.assert(result.contains('VRNA__Branch__c IN'), 'Agency filter should be applied for VRNA__Policy__c');
             System.assert(
                 result.contains('VRNA__Primary_Producer__c IN'),
@@ -103,7 +103,7 @@ private class RI_CommAutomationTargetFilter_TEST {
                 OwnerId = adminUser.Id
             );
 
-            String baseWhere = 'Status__c = \'Pending\'';
+            String baseWhere = 'VRNA__Status__c = \'Pending\'';
 
             Test.startTest();
             String result = RI_CommAutomationTargetFilter.applyTargetFilters(baseWhere, automation);

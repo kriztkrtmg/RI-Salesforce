@@ -2,13 +2,28 @@
  * @description       : Controller for Google Analytics with Measurement Protocol support.
  * @author            : Arijeet
  * @group             : Google Analytics
- * @last modified on  : 11-21-2025
+ * @last modified on  : 11-24-2025
  * @last modified by  : Arijeet
-**/
+ **/
 public with sharing class RI_GoogleAnalyticsController {
-
     private static final String GA_ENDPOINT = 'https://www.google-analytics.com/mp/collect';
     private static final String GA_DEBUG_ENDPOINT = 'https://www.google-analytics.com/debug/mp/collect';
+
+    /**
+     * @description Inner class to hold page view data
+     */
+    public class PageViewData {
+        @AuraEnabled
+        public String pageTitle;
+        @AuraEnabled
+        public String pageLocation;
+        @AuraEnabled
+        public String pagePath;
+        @AuraEnabled
+        public String contentGroup;
+        @AuraEnabled
+        public Map<String, String> additionalParams;
+    }
 
     /**
      * @description Retrieves the GA4 Measurement ID from the Google_Analytics__c hierarchy custom setting.
@@ -21,6 +36,58 @@ public with sharing class RI_GoogleAnalyticsController {
             return null;
         }
         return defaults.MeasurementID__c;
+    }
+
+    /**
+     * @description Fetches categorical metadata for a record (RecordType, Department, etc.)
+     * @param recordId The record ID to fetch metadata for
+     * @return Map<String, String> Map of metadata fields
+     */
+    private static Map<String, String> getRecordMetadata(String recordId) {
+        Map<String, String> metadata = new Map<String, String>();
+
+        if (String.isBlank(recordId)) {
+            return metadata;
+        }
+
+        try {
+            // Get object type from record ID
+            Id recordIdObj = Id.valueOf(recordId);
+            String objectType = recordIdObj.getSObjectType().getDescribe().getName();
+            metadata.put('object_type', objectType);
+
+            // Query RecordType.Name for all objects
+            String query = 'SELECT RecordType.Name';
+
+            // Add object-specific fields
+            if (objectType == 'VRNA__Policy__c') {
+                query += ', VRNA__Department__c';
+            }
+
+            query += ' FROM ' + objectType + ' WHERE Id = :recordId LIMIT 1';
+
+            SObject record = Database.query(query);
+
+            // Extract RecordType.Name
+            if (record.getSObject('RecordType') != null) {
+                String recordTypeName = (String) record.getSObject('RecordType').get('Name');
+                if (String.isNotBlank(recordTypeName)) {
+                    metadata.put('record_type', recordTypeName);
+                }
+            }
+
+            // Extract Department (for Policies)
+            if (objectType == 'VRNA__Policy__c' && record.get('VRNA__Department__c') != null) {
+                String department = (String) record.get('VRNA__Department__c');
+                if (String.isNotBlank(department)) {
+                    metadata.put('department', department);
+                }
+            }
+        } catch (Exception e) {
+            Logger.error('@@GA Error fetching record metadata', e);
+        }
+
+        return metadata;
     }
 
     /**
@@ -70,7 +137,6 @@ public with sharing class RI_GoogleAnalyticsController {
             Map<String, Object> eventParams = (Map<String, Object>) JSON.deserializeUntyped(eventParamsJson);
 
             sendEvent(measurementId, apiSecret, clientId, eventName, eventParams, useDebug);
-
         } catch (Exception e) {
             Logger.error('GA4 Error: ' + e.getMessage(), e);
         }
@@ -86,23 +152,27 @@ public with sharing class RI_GoogleAnalyticsController {
      * @param useDebug Whether to use debug endpoint (shows validation errors)
      */
     @SuppressWarnings('PMD.ExcessiveParameterList')
-    private static void sendEvent(String measurementId, String apiSecret, String clientId,
-                                   String eventName, Map<String, Object> eventParams, Boolean useDebug) {
+    private static void sendEvent(
+        String measurementId,
+        String apiSecret,
+        String clientId,
+        String eventName,
+        Map<String, Object> eventParams,
+        Boolean useDebug
+    ) {
         try {
-            String endpoint = (useDebug ? GA_DEBUG_ENDPOINT : GA_ENDPOINT) +
-                            '?measurement_id=' + measurementId +
-                            '&api_secret=' + apiSecret;
+            String endpoint =
+                (useDebug ? GA_DEBUG_ENDPOINT : GA_ENDPOINT) +
+                '?measurement_id=' +
+                measurementId +
+                '&api_secret=' +
+                apiSecret;
 
             // Build payload according to GA4 Measurement Protocol spec
             Map<String, Object> payload = new Map<String, Object>{
                 'client_id' => clientId,
                 'user_id' => UserInfo.getUserId(), // Optional: helps with cross-device tracking
-                'events' => new List<Object>{
-                    new Map<String, Object>{
-                        'name' => eventName,
-                        'params' => eventParams
-                    }
-                }
+                'events' => new List<Object>{ new Map<String, Object>{ 'name' => eventName, 'params' => eventParams } }
             };
 
             HttpRequest req = new HttpRequest();
@@ -125,26 +195,40 @@ public with sharing class RI_GoogleAnalyticsController {
             if (res.getStatusCode() != 204 && res.getStatusCode() != 200) {
                 Logger.warn('GA4 Error Response: ' + res.getBody());
             }
-
         } catch (Exception e) {
             Logger.error('GA4 HTTP Error: ' + e.getMessage(), e);
         }
     }
 
     /**
-     * @description Tracks a page view event.
-     * @param pageTitle The title of the page
-     * @param pageLocation The full URL
-     * @param pagePath The path portion of the URL
+     * @description Tracks a page view event with all metadata.
+     * @param data PageViewData object containing all page view information
      */
     @AuraEnabled
-    public static void trackPageView(String pageTitle, String pageLocation, String pagePath) {
+    public static void trackPageView(PageViewData data) {
         Map<String, Object> params = new Map<String, Object>{
-            'page_title' => pageTitle,
-            'page_location' => pageLocation,
-            'page_path' => pagePath,
+            'page_title' => data.pageTitle,
+            'page_location' => data.pageLocation,
+            'page_path' => data.pagePath,
             'engagement_time_msec' => 100 // Required for page_view events
         };
+
+        // Add content group if provided
+        if (String.isNotBlank(data.contentGroup)) {
+            params.put('content_group', data.contentGroup);
+        }
+
+        // Check if recordId is in additionalParams and fetch metadata
+        String recordId = (data.additionalParams != null) ? data.additionalParams.get('record_id') : null;
+        Map<String, String> recordMetadata = getRecordMetadata(recordId);
+        if (recordMetadata != null && !recordMetadata.isEmpty()) {
+            params.putAll(recordMetadata);
+        }
+
+        // Merge additional parameters if provided
+        if (data.additionalParams != null && !data.additionalParams.isEmpty()) {
+            params.putAll(data.additionalParams);
+        }
 
         String paramsJson = JSON.serialize(params);
         sendEventAsync('page_view', paramsJson, false);

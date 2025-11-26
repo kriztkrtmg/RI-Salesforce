@@ -75,6 +75,7 @@ public with sharing class RI_CommAutomationLoader {
                 Target_Agencies__c,
                 Target_Producers__c,
                 Type__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
