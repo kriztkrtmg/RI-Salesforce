@@ -116,4 +116,3 @@ export default class Ri_LeadBankClaimModal extends LightningElement {
         this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
     }
 }
-

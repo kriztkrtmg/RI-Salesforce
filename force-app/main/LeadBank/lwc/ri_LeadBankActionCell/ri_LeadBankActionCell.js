@@ -55,4 +55,3 @@ export default class Ri_LeadBankActionCell extends LightningElement {
         }
     }
 }
-

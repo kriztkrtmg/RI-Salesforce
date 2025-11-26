@@ -206,4 +206,3 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
         this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
     }
 }
-

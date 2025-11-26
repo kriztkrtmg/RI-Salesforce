@@ -22,4 +22,3 @@ export default class Ri_LeadBankDatatable extends LightningDatatable {
         }
     };
 }
-

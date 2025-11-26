@@ -20,4 +20,3 @@ export default class Ri_LeadBankStatusCell extends LightningElement {
         }
     }
 }
-
