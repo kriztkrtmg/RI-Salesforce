@@ -2123,7 +2123,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Carrier Ops Management</value>
+                    <value>Carrier Guidelines</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSectionCarrierOpsMgmt</identifier>
