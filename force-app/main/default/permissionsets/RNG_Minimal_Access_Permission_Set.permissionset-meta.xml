@@ -1493,6 +1493,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_UWContactLookupController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_UWOwnerController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
