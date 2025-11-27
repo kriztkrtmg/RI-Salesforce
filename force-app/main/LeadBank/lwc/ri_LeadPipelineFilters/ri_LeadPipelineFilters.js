@@ -6,33 +6,22 @@
  * @last modified by  : Auto-generated
 **/
 import { LightningElement, api, track, wire } from 'lwc';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
-import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
 
 export default class Ri_LeadPipelineFilters extends LightningElement {
-    @api 
-    get filters() {
-        return this._filters;
-    }
-    set filters(value) {
-        this._filters = value;
-        // Update local filters when filters prop changes
-        this.resetLocalFilters();
-    }
-    _filters = {};
-    
+    @api filters;
     @api activeFilterSections = [];
     @track localFilters = {};
     @track lobOptions = [];
     @track riskStateOptions = [];
     @track tagOptions = [];
     @track statusOptions = [];
-    
+
     allLobOptions = [];
     allRiskStateOptions = [];
+
     recordTypeId;
     
     // Master record type ID to get all picklist values across all record types
@@ -58,14 +47,14 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
     ];
 
     // Get object info to retrieve default record type ID
-    @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
-    wiredObjectInfo({ data, error }) {
-        if (data) {
-            this.recordTypeId = data.defaultRecordTypeId;
-        } else if (error) {
-            console.error('Error getting object info for VRNA__Policy__c:', error);
-        }
-    }
+    // @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
+    // wiredObjectInfo({ data, error }) {
+    //     if (data) {
+    //         this.recordTypeId = data.defaultRecordTypeId;
+    //     } else if (error) {
+    //         console.error('Error getting object info for VRNA__Policy__c:', error);
+    //     }
+    // }
 
     // Fetch LOB picklist values - using MASTER_RECORD_TYPE_ID to get all values across all record types
     @wire(getPicklistValues, { recordTypeId: Ri_LeadPipelineFilters.MASTER_RECORD_TYPE_ID, fieldApiName: POLICY_TYPE_FIELD })
@@ -95,7 +84,7 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
         // Initialize options (Risk State and LOB are fetched via wire service)
         this.tagOptions = [...this.defaultTagOptions];
         this.statusOptions = [...this.defaultStatusOptions];
-        
+
         // Initialize localFilters with current filter values
         this.resetLocalFilters();
     }
@@ -241,6 +230,9 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
             }
         });
         this.dispatchEvent(filterChangeEvent);
+        
+        // Dispatch close modal event
+        this.dispatchEvent(new CustomEvent('closemodal'));
     }
 
     // Getter for filter summary chips
