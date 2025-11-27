@@ -1,7 +1,7 @@
 /**
- * @description       : 
- * @author            : Binod
- * @group             : 
+ * @description Service class for making outreach form API callouts and managing outreach records
+ * @author Binod
+ * @group Default
  * @last modified on  : 05-22-2025
 **/
 @SuppressWarnings('PMD.ApexCRUDViolation')
@@ -9,6 +9,11 @@ public with sharing class RI_OutreachFormService {
     public static final String OURTREACH_ENDPOINT = '/precis/impl/api/v1/outboundleads/outreaches';
     static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
 
+    /**
+     * @description Makes a POST callout to create an outreach
+     * @param requestWrapper The request payload containing outreach details
+     * @return RI_OutreachPostResponse containing the created outreach response
+     */
     public static RI_OutreachPostResponse makeOutreachPostCallout(RI_OutreachPostRequest requestWrapper) {
         RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
         params.setUrlOrNamedCredential(settings.Renegade_Base_URL__c + OURTREACH_ENDPOINT);
@@ -38,6 +43,11 @@ public with sharing class RI_OutreachFormService {
         return null;
     }
 
+    /**
+     * @description Updates the status of an outreach record
+     * @param status The new status value
+     * @param outreachId The ID of the outreach record to update
+     */
     public static void updateOutreachStatus(String status, Id outreachId) {
         if (String.isNotBlank(status) && outreachId != null) {
             try {
@@ -50,17 +60,29 @@ public with sharing class RI_OutreachFormService {
         }
     }
 
+    /**
+     * @description Returns the Bearer token for Renegade API authentication
+     * @return The Bearer token string
+     */
     static String getToken() {
         return 'Bearer ' + RI_RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
     }
 
+    /**
+     * @description Response wrapper class for POST callout responses
+     */
     public class PostResponseWrapper {
         public String status;
         public String message;
         public RI_OutreachPostResponse data;
     }
 
-    
+    /**
+     * @description Creates a new outreach record for a policy
+     * @param productType The product type for the outreach
+     * @param insuranceType The insurance type for the outreach
+     * @param policyId The ID of the policy to create outreach for
+     */
     @AuraEnabled
     public static void createOutreach(String productType, String insuranceType, Id policyId) {
         VRNA__Policy__c policy;
@@ -97,6 +119,11 @@ public with sharing class RI_OutreachFormService {
         }
     }
 
+    /**
+     * @description Retrieves the latest contact email for an account
+     * @param accountId The ID of the account
+     * @return String The email address of the latest contact or account email
+     */
     @AuraEnabled(cacheable=true)
     public static String getLatestContactEmail(Id accountId) {
         List<Contact> contacts = [

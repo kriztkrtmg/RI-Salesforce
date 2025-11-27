@@ -1,7 +1,16 @@
+/**
+ * @description Helper class for making Renegade authentication API callouts
+ * @author Tridev Rai
+ * @group Renegade Auth Flow
+ */
 public class RI_RenegadeAuthCalloutServiceHelper {
     static final String AUTH_PATH = '/oauth/token';
     static final String RENEGADE_AUTH_ENDPOINT = 'callout:Renegade_Auth';
 
+    /**
+     * @description Generates an authentication token for Renegade API
+     * @return String The authentication token response
+     */
     public static String generateAuthToken(){
         RI_HttpCalloutUtilityParams wrapper = new RI_HttpCalloutUtilityParams();
         wrapper.setUrlOrNamedCredential(RENEGADE_AUTH_ENDPOINT);
@@ -14,6 +23,10 @@ public class RI_RenegadeAuthCalloutServiceHelper {
 	    return (String) RI_HttpCalloutUtility.doPost(wrapper);
     }
 
+    /**
+     * @description Generates the authentication payload for the token request
+     * @return String The URL-encoded authentication payload
+     */
     private static String generateAuthPayload() {
         Renegade_Creds__c settings = Renegade_Creds__c.getOrgDefaults();
         if(null != settings && null != settings.User_Name__c && null != settings.Password__c){
