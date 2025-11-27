@@ -253,6 +253,18 @@
     <picklistValues>
         <picklist>Type</picklist>
         <values>
+            <fullName>Audit Requirement</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Compliance Audit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Failed Policy Audit</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Internal Audit</fullName>
             <default>false</default>
         </values>

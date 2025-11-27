@@ -2,8 +2,8 @@
  * @description       : Service class for policy pipeline query operations
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 06-05-2025
- * @last modified by  : Sankalpa KC
+ * @last modified on  : 10-06-2025
+ * @last modified by  : Ranjan Koirala
  **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_PolicyPipelineQueryService {
@@ -12,6 +12,24 @@ public with sharing class RI_PolicyPipelineQueryService {
     private static final List<String> RECORD_TYPES = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
     private static final List<String> VALID_TAG_TYPES = RI_PolicyPipelineConstants.VALID_TAG_TYPES;
     private static final List<String> VALID_STATUSES = RI_PolicyPipelineConstants.VALID_STATUSES;
+
+    /**
+     * @description Determines which record types to include based on filtered tags
+     * @param filteredTags Set of tags being filtered
+     * @return List<String> List of record type developer names to include in query
+     */
+    private static List<String> getRecordTypesForTags(Set<String> filteredTags) {
+        List<String> recordTypes = new List<String>();
+        recordTypes.addAll(RI_PolicyPipelineConstants.VALID_RECORD_TYPES);
+
+        // If "Recently Sold" is in the filtered tags, also include written record types
+        if (filteredTags.contains('Recently Sold')) {
+            recordTypes.addAll(RI_PolicyPipelineConstants.VALID_WRITTEN_RECORD_TYPES);
+        }
+
+        return recordTypes;
+    }
+
     /**
      * @description Builds and executes a query for policy pipeline data
      * @param params RI_PolicyPipelineExtractorDto Parameters for filtering and pagination
@@ -26,19 +44,19 @@ public with sharing class RI_PolicyPipelineQueryService {
         Integer limitSize = params.limitSize;
         Integer offsetSize = params.offsetSize;
 
+        // Dynamically determine which record types to include based on filtered tags
+        List<String> recordsTypeToQuery = getRecordTypesForTags(filteredTags);
+
         String queryStr =
             'SELECT ' +
             RI_PolicyPipelineConstants.POLICY_QUERY_FIELDS +
             ' ' +
             'FROM VRNA__Policy__c ' +
-            'WHERE RecordType.DeveloperName IN :RECORD_TYPES ' +
+            'WHERE RecordType.DeveloperName IN :recordsTypeToQuery ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
             'AND Tag__c IN :filteredTags ';
 
-        if (!hasAllDataAccess()) {
-            queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
-        }
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
             params.initialPremiumMinimumFilter,
@@ -81,17 +99,16 @@ public with sharing class RI_PolicyPipelineQueryService {
         Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredValues(params.tagFilter, VALID_TAG_TYPES);
         Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
 
+        // Dynamically determine which record types to include based on filtered tags
+        List<String> recordsTypeToQuery = getRecordTypesForTags(filteredTags);
+
         String queryStr =
             'SELECT COUNT() ' +
             'FROM VRNA__Policy__c ' +
-            'WHERE RecordType.DeveloperName IN :RECORD_TYPES ' +
+            'WHERE RecordType.DeveloperName IN :recordsTypeToQuery ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
             'AND Tag__c IN :filteredTags ';
-
-        if (!hasAllDataAccess()) {
-            queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
-        }
 
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
@@ -115,16 +132,16 @@ public with sharing class RI_PolicyPipelineQueryService {
      * @return Map<String, Object> Contains totalPremium, totalOpportunities, and tagCounts
      */
     public static Map<String, Object> getTotalOpportunityData() {
-        // Set up the parameters
+        // Set up the parameters - include all record types (prospective and written) for total counts
+        List<String> allRecordTypes = new List<String>();
+        allRecordTypes.addAll(RI_PolicyPipelineConstants.VALID_RECORD_TYPES);
+        allRecordTypes.addAll(RI_PolicyPipelineConstants.VALID_WRITTEN_RECORD_TYPES);
+
         String whereClause =
-            'RecordType.DeveloperName IN :RECORD_TYPES ' +
+            'RecordType.DeveloperName IN :allRecordTypes ' +
             'AND VRNA__Status__c IN :VALID_STATUSES ' +
             'AND Tag__c IN :VALID_TAG_TYPES ' +
             'AND CCV_Policy__c = false ';
-
-        if (!hasAllDataAccess()) {
-            whereClause += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
-        }
 
         // Query for total premium
         String totalPremiumQuery =
@@ -149,17 +166,5 @@ public with sharing class RI_PolicyPipelineQueryService {
             'totalOpportunities' => totalOpportunities,
             'tagCounts' => tagCounts
         };
-    }
-
-    /**
-     * @description Checks if the current user has all data access via custom permission
-     * @return Boolean true if user has unrestricted access, false otherwise
-     */
-    private static Boolean hasAllDataAccess() {
-        // Check for custom permission
-        if (FeatureManagement.checkPermission('RNG_Pipeline_All_Data_Access')) {
-            return true;
-        }
-        return false;
     }
 }

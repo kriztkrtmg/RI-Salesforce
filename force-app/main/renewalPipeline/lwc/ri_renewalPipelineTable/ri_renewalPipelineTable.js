@@ -7,10 +7,12 @@
 **/
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import { NavigationMixin } from 'lightning/navigation';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
-export default class RenewalPipelineTable extends LightningElement {
+export default class RenewalPipelineTable extends NavigationMixin(LightningElement) {
     @api policies
     @api loading
     @api isQuickFiltersCollapsed
@@ -21,7 +23,8 @@ export default class RenewalPipelineTable extends LightningElement {
         markAsLost: false,
         renewalPrep: false,
         productOfferings: false,
-        communication: false
+        communication: false,
+        remarket: false
     };
     @track actionRow;
     @track selectedPolicies = [];
@@ -46,31 +49,45 @@ export default class RenewalPipelineTable extends LightningElement {
                 { label: 'Review Renewal', eventName: 'renewalpreparation' },
                 { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Policy Review': [
                 { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
                 { label: 'Add a Proposal', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
+            ],
+            'Submission to Carrier(s)': [
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
+                { label: 'Mark as Lost', eventName: 'markaslost' }
+            ],
+            'Non-Renewed': [
+                { label: 'Remarket', eventName: 'remarket' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' }
             ]
         };
     }
 
     get defaultActions() {
-        return [{ label: 'No Actions Available', eventName: 'noaction', disabled: true }];
+        return [{ label: 'Send Portal Link', eventName: 'sendportallink' }];
     }
 
     get columns() {
@@ -187,8 +204,15 @@ export default class RenewalPipelineTable extends LightningElement {
             let changeClass = 'neutral';
             let premiumAmountClass = '';
 
+            // Handle Non-Renewed status - show empty(-)
+            if (policy.VRNA__Status__c === 'Non-Renewed') {
+                formattedPremium = '-';
+                premiumAmountClass = 'na';
+                formattedChange = '';
+                changeClass = 'na';
+            }
             // Handle renewal premium (new value)
-            if (premiumAmount !== null && premiumAmount !== undefined && premiumAmount !== 0) {
+            else if (premiumAmount !== null && premiumAmount !== undefined && premiumAmount !== 0) {
                 formattedPremium = new Intl.NumberFormat('en-US', {
                     style: 'currency',
                     currency: 'USD',
@@ -230,7 +254,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
             const result = {
                 ...policy,
-                nextBestActions: this.getNextBestActions(policy.VRNA__Status__c),
+                nextBestActions: this.getNextBestActions(policy.VRNA__Status__c, policy),
                 premiumDisplay: 'premium-cell', // This is required for the custom cell to work
                 premiumAmount: formattedPremium,
                 premiumChange: formattedChange,
@@ -244,7 +268,16 @@ export default class RenewalPipelineTable extends LightningElement {
         return processed;
     }
 
-    getNextBestActions(stage) {
+    getNextBestActions(stage, policy) {
+        // For Non-Renewed policies with a superseded policy, show only "View Superseded Policy"
+        if (stage === 'Non-Renewed' && policy?.VRNA__Superseded_By__c) {
+            return [
+                { label: 'View Superseded Policy', eventName: 'viewsuperseded', supersededPolicyId: policy.VRNA__Superseded_By__c },
+                { label: 'Send Portal Link', eventName: 'sendportallink' }
+            ];
+        }
+        
+        // For other cases, return the default actions for the stage
         return this.actionMap[stage] || this.defaultActions;
     }
 
@@ -263,6 +296,9 @@ export default class RenewalPipelineTable extends LightningElement {
             case 'renew':
                 this.handleOpenRenewModal();
                 break;
+            case 'sendportallink':
+                this.handleSendPortalLink();
+                break;
             case 'productofferings':
                 this.handleOpenProductOfferingsModal();
                 break;
@@ -271,6 +307,16 @@ export default class RenewalPipelineTable extends LightningElement {
                 break;
             case 'communication':
                 this.handleOpenCommunicationModal();
+                break;
+            case 'remarket':
+                this.handleOpenRemarketModal();
+                break;
+            case 'viewsuperseded':
+                // Get the policy from the row to find the superseded policy ID
+                const policy = this.policies.find(p => p.Id === event.detail.rowId);
+                if (policy?.VRNA__Superseded_By__c) {
+                    this.handleViewSupersededPolicy(policy.VRNA__Superseded_By__c, event.detail.rowId);
+                }
                 break;
         }
     }
@@ -343,6 +389,30 @@ export default class RenewalPipelineTable extends LightningElement {
         this.modals.communication = false;
     }
 
+    handleOpenRemarketModal() {
+        this.modals.remarket = true;
+        logInteraction({ actionName: 'Remarket Button', apiPath: 'Renewal_Pipeline', description: 'Remarket button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleViewSupersededPolicy(supersededPolicyId, currentPolicyId) {
+        // Navigate to the superseded policy record page
+        this[NavigationMixin.GenerateUrl]({
+            type: 'standard__recordPage',
+            attributes: {
+                recordId: supersededPolicyId,
+                objectApiName: 'VRNA__Policy__c',
+                actionName: 'view'
+            }
+        }).then(url => {
+            window.open(url, "_blank");
+        });
+    }
+
+    handleCloseRemarketModal() {
+        this.modals.remarket = false;
+        this.refreshTable();
+    }
+
     handleRenewalPrepCompleted(event) {
         const message = event.detail?.message || 'Renewal preparation completed successfully';
         this.showToast(
@@ -383,6 +453,49 @@ export default class RenewalPipelineTable extends LightningElement {
                 (error?.message || error?.body?.message || 'unknown error'),
                 'error'
             );
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    async handleSendPortalLink() {
+        this.loading = true;
+        try {
+            // Call the Apex method to send portal link for the single policy
+            const result = await sendPortalLinks({ policyIds: [this.rowId] });            
+            // Show toast based on result
+            if (result.success) {
+                this.showToast(
+                    'Success',
+                    `Portal link sent successfully.`,
+                    'success'
+                );
+            } else {
+                this.showToast(
+                    'Error',
+                    result.policyResults[0].reason || 'Failed to send portal link',
+                    'error'
+                );
+            }
+            
+            // Log interaction
+            logInteraction({ 
+                actionName: 'Send Portal Link Button', 
+                apiPath: 'Renewal_Pipeline', 
+                description: 'Send Portal Link button clicked on the renewal pipeline table.', 
+                policyId: this.rowId 
+            });
+            
+            // Refresh the table to show updated data
+            this.refreshTable();
+            
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error sending portal link: ' + (error?.body?.message || error?.message || 'Unknown error'),
+                'error'
+            );
+            console.error('Error sending portal link:', error);
         } finally {
             this.loading = false;
         }

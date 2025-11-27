@@ -15,23 +15,17 @@ private class RI_CommAutoValidationController_TEST {
             testAccount.Automated_Insured_Communication__c = true;
             insert testAccount;
 
-            // Create test automation
-            Communication_Automation__c testAutomation = new Communication_Automation__c();
-            testAutomation.Name = 'Test Validation Automation';
-            testAutomation.Target_Object__c = 'Account';
-            testAutomation.Lifecycle_Stage__c = 'Onboarding';
-            testAutomation.Schedule_Frequency__c = 'Daily';
-            testAutomation.Execution_Time__c = DateTime.now().addDays(1);
-            testAutomation.Is_Active__c = true;
+            // Create test automation using RI_TestUtility
+            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+                'Test Validation Automation',
+                'Account'
+            );
             testAutomation.Where_Clause__c = 'Id = \'' + testAccount.Id + '\'';
             insert testAutomation;
 
-            // Create email automation configuration
-            Email_Automation__c emailAuto = new Email_Automation__c();
-            emailAuto.Communication_Automation__c = testAutomation.Id;
+            // Create email automation configuration using RI_TestUtility
+            Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
             emailAuto.Email_Template__c = 'test-template-id';
-            emailAuto.Sender_Type__c = 'DoNotReply';
-            emailAuto.Recipient_Type__c = 'Primary Contact';
             emailAuto.Contact_Field__c = 'Primary_Contact__c';
             insert emailAuto;
         }
@@ -42,7 +36,10 @@ private class RI_CommAutoValidationController_TEST {
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
             'Account',
-            'Id != null'
+            'Id != null',
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -56,7 +53,10 @@ private class RI_CommAutoValidationController_TEST {
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
             'Account',
-            'Name != null AND Phone != null'
+            'Name != null AND Phone != null',
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -70,7 +70,10 @@ private class RI_CommAutoValidationController_TEST {
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
             'InvalidObject__c',
-            'Id != null'
+            'Id != null',
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -84,7 +87,10 @@ private class RI_CommAutoValidationController_TEST {
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
             'Account',
-            ''
+            '',
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -98,6 +104,9 @@ private class RI_CommAutoValidationController_TEST {
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
             'Account',
+            null,
+            null,
+            null,
             null
         );
         Test.stopTest();
@@ -112,7 +121,10 @@ private class RI_CommAutoValidationController_TEST {
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
             null,
-            'Id != null'
+            'Id != null',
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -131,6 +143,9 @@ private class RI_CommAutoValidationController_TEST {
             true,
             false,
             false,
+            null,
+            null,
+            null,
             null
         );
         Test.stopTest();
@@ -157,7 +172,10 @@ private class RI_CommAutoValidationController_TEST {
             true,
             false,
             false,
-            testAutomation.Id
+            testAutomation.Id,
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -176,6 +194,9 @@ private class RI_CommAutoValidationController_TEST {
             true,
             false,
             false,
+            null,
+            null,
+            null,
             null
         );
         Test.stopTest();
@@ -195,6 +216,9 @@ private class RI_CommAutoValidationController_TEST {
             true,
             true,
             true,
+            null,
+            null,
+            null,
             null
         );
         Test.stopTest();
@@ -214,6 +238,9 @@ private class RI_CommAutoValidationController_TEST {
             false,
             false,
             false,
+            null,
+            null,
+            null,
             null
         );
         Test.stopTest();
@@ -227,7 +254,18 @@ private class RI_CommAutoValidationController_TEST {
     static void testCheckDuplicateAutomationWithNullParameters() {
         Test.startTest();
         try {
-            RI_CommAutomationValidationController.checkDuplicateAutomation(null, null, null, null, null, null, null);
+            RI_CommAutomationValidationController.checkDuplicateAutomation(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            );
             System.assert(false, 'Should have thrown an exception for null parameters');
         } catch (AuraHandledException e) {
             // Exception was thrown as expected
@@ -240,7 +278,18 @@ private class RI_CommAutoValidationController_TEST {
     static void testCheckDuplicateAutomationWithEmptyParameters() {
         Test.startTest();
         try {
-            RI_CommAutomationValidationController.checkDuplicateAutomation('', '', '', false, false, false, '');
+            RI_CommAutomationValidationController.checkDuplicateAutomation(
+                '',
+                '',
+                '',
+                false,
+                false,
+                false,
+                '',
+                null,
+                null,
+                null
+            );
             System.assert(false, 'Should have thrown an exception for empty parameters');
         } catch (AuraHandledException e) {
             // Exception was thrown as expected
@@ -259,6 +308,9 @@ private class RI_CommAutoValidationController_TEST {
             true,
             false,
             false,
+            null,
+            null,
+            null,
             null
         );
         Test.stopTest();

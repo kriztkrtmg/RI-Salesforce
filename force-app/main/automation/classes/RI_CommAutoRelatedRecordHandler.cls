@@ -1,6 +1,7 @@
 /**
  * @description Handler class for creating and updating related automation records
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutoRelatedRecordHandler {
     /**
@@ -44,15 +45,11 @@ public with sharing class RI_CommAutoRelatedRecordHandler {
     ) {
         try {
             // SMS automation
-            if (
-                automationData.enableSMS &&
-                (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
-            ) {
+            if (automationData.enableSMS && String.isNotBlank(automationData.smsTemplate)) {
                 SMS_Automation__c smsAuto = new SMS_Automation__c(
                     Communication_Automation__c = automationId,
                     SMS_Template__c = automationData.smsTemplate,
                     Recipient_Type__c = automationData.smsRecipientType,
-                    Phone_Field__c = automationData.smsPhoneField,
                     Custom_Message__c = automationData.smsCustomMessage
                 );
                 relatedRecords.add(smsAuto);
@@ -76,27 +73,41 @@ public with sharing class RI_CommAutoRelatedRecordHandler {
         try {
             // Task automation
             if (automationData.enableTask && String.isNotBlank(automationData.taskSubject)) {
-                Task_Automation__c taskAuto = new Task_Automation__c(
-                    Communication_Automation__c = automationId,
-                    Task_Subject__c = automationData.taskSubject,
-                    Task_Description__c = automationData.taskDescription,
-                    Task_Type__c = automationData.taskType,
-                    Task_Priority__c = automationData.taskPriority,
-                    Assignee_Type__c = automationData.taskAssigneeType,
-                    Assignee_Queue__c = automationData.taskAssigneeQueue,
-                    Due_Date_Value__c = String.isNotBlank(automationData.taskDueDateValue)
-                        ? Date.valueOf(automationData.taskDueDateValue)
-                        : null,
-                    Due_Date_Literal__c = automationData.taskDueDateLiteral,
-                    Dynamic_Days__c = String.isNotBlank(automationData.taskDynamicDays)
-                        ? Integer.valueOf(automationData.taskDynamicDays)
-                        : null
-                );
+                Task_Automation__c taskAuto = buildTaskAutomationRecord(automationId, automationData);
                 relatedRecords.add(taskAuto);
             }
         } catch (Exception e) {
             return;
         }
+    }
+
+    /**
+     * @description Builds a Task_Automation__c record from automation data
+     * @param automationId The automation ID
+     * @param automationData The automation data
+     * @return Task_Automation__c The built task automation record
+     */
+    public static Task_Automation__c buildTaskAutomationRecord(
+        String automationId,
+        RI_CommAutomationWrapperHelper.AutomationData automationData
+    ) {
+        return new Task_Automation__c(
+            Communication_Automation__c = automationId,
+            Task_Subject__c = automationData.taskSubject,
+            Task_Description__c = automationData.taskDescription,
+            Task_Type__c = automationData.taskType,
+            Task_Priority__c = automationData.taskPriority,
+            Assignee_Type__c = automationData.taskAssigneeType,
+            Assignee_Queue__c = automationData.taskAssigneeQueue,
+            Task_Record_Type__c = automationData.taskRecordType,
+            Due_Date_Value__c = String.isNotBlank(automationData.taskDueDateValue)
+                ? Date.valueOf(automationData.taskDueDateValue)
+                : null,
+            Due_Date_Literal__c = automationData.taskDueDateLiteral,
+            Dynamic_Days__c = String.isNotBlank(automationData.taskDynamicDays)
+                ? Integer.valueOf(automationData.taskDynamicDays)
+                : null
+        );
     }
 
     /**
@@ -125,7 +136,6 @@ public with sharing class RI_CommAutoRelatedRecordHandler {
     ) {
         existingSMS.SMS_Template__c = automationData.smsTemplate;
         existingSMS.Recipient_Type__c = automationData.smsRecipientType;
-        existingSMS.Phone_Field__c = automationData.smsPhoneField;
         existingSMS.Custom_Message__c = automationData.smsCustomMessage;
     }
 
@@ -144,6 +154,7 @@ public with sharing class RI_CommAutoRelatedRecordHandler {
         existingTask.Task_Priority__c = automationData.taskPriority;
         existingTask.Assignee_Type__c = automationData.taskAssigneeType;
         existingTask.Assignee_Queue__c = automationData.taskAssigneeQueue;
+        existingTask.Task_Record_Type__c = automationData.taskRecordType;
         existingTask.Due_Date_Value__c = String.isNotBlank(automationData.taskDueDateValue)
             ? Date.valueOf(automationData.taskDueDateValue)
             : null;

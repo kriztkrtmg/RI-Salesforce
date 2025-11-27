@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Layout xmlns="http://soap.sforce.com/2006/04/metadata">
     <customButtons>VRNA__Log_an_Activity</customButtons>
     <customButtons>VRNA__ACORD_Application</customButtons>
@@ -120,7 +120,7 @@
                 <field>Pay_Mode__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Agency_Code__c</field>
             </layoutItems>
             <layoutItems>
@@ -336,7 +336,15 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>UW_Contact__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>VRNA__Billing_Frequency__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>How_To_Access__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

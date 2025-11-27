@@ -1,12 +1,14 @@
 /**
  * @description Handler class for Task Automation operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommTaskAutomations {
     /**
      * @description Updates task automation records
      * @param automationId The automation ID
      * @param automationData The automation data
+     * @date 2025
      */
     public static void updateTaskAutomations(
         String automationId,
@@ -29,13 +31,13 @@ public with sharing class RI_CommTaskAutomations {
                     Assignee_Queue__c,
                     Due_Date_Value__c,
                     Due_Date_Literal__c,
-                    Dynamic_Days__c
+                    Dynamic_Days__c,
+                    Task_Record_Type__c
                 FROM Task_Automation__c
                 WHERE Communication_Automation__c = :automationId
             ];
 
             processTaskAutomationLogic(existingTasks, automationData, automationId);
-            // Note: We don't delete existing records when automation is disabled - they remain for future use
         } catch (Exception e) {
             Logger.error('Error updating task automations: ' + e.getMessage(), e);
             return;
@@ -47,8 +49,9 @@ public with sharing class RI_CommTaskAutomations {
      * @param existingTasks List of existing task automation records
      * @param automationData The automation data
      * @param automationId The automation ID
+     * @date 2025
      */
-    @SuppressWarnings('PMD.ApexCRUDViolation')
+    @SuppressWarnings('PMD.ApexCRUDViolation, PMD.CyclomaticComplexity')
     private static void processTaskAutomationLogic(
         List<Task_Automation__c> existingTasks,
         RI_CommAutomationWrapperHelper.AutomationData automationData,
@@ -71,6 +74,21 @@ public with sharing class RI_CommTaskAutomations {
             if (!taskRecords.isEmpty()) {
                 insert taskRecords;
             }
+        } else if (!existingTasks.isEmpty() && !automationData.enableTask) {
+            // Delete existing task automations when enableTask is false
+            deleteTaskAutomations(existingTasks, automationData.enableTask);
+        }
+    }
+    /**
+     * @description Deletes the task automation if the enableTask flag is false
+     * @param existingTasks List of existing task automation records
+     * @param enableTask The enableTask flag
+     * @date 2025
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static void deleteTaskAutomations(List<Task_Automation__c> existingTasks, Boolean enableTask) {
+        if (!existingTasks.isEmpty() && !enableTask && Schema.sObjectType.Task_Automation__c.isDeletable()) {
+            delete existingTasks;
         }
     }
 }

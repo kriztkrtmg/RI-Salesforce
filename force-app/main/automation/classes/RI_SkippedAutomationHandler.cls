@@ -3,7 +3,7 @@
  * @author Binod Mishra
  * @date 2025-01-27
  */
-@SuppressWarnings('PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public with sharing class RI_SkippedAutomationHandler {
     /**
      * @description Creates or updates a skipped automation record when toggle is clicked
@@ -101,7 +101,7 @@ public with sharing class RI_SkippedAutomationHandler {
 
             // Get the automation to find its next execution date
             Communication_Automation__c automation = [
-                SELECT Id, Next_Execution_Time__c, Execution_Time__c
+                SELECT Id, Next_Execution_Time__c, Execution_Time__c, Job_Id__c
                 FROM Communication_Automation__c
                 WHERE Id = :automationId
                 LIMIT 1
@@ -251,5 +251,75 @@ public with sharing class RI_SkippedAutomationHandler {
             }
         }
         return filteredRecords;
+    }
+
+    /**
+     * @description Optimized method to filter skipped records without individual SOQL queries
+     * @param automationId The automation ID
+     * @param records The records to filter
+     * @param currentExecutionDate The current execution date
+     * @return List<SObject> Filtered records
+     */
+    public static List<SObject> filterSkippedRecordsOptimized(
+        String automationId,
+        List<SObject> records,
+        Date currentExecutionDate
+    ) {
+        try {
+            if (records == null || records.isEmpty() || !Schema.sObjectType.Skipped_Automation__c.isAccessible()) {
+                return records;
+            }
+
+            // Extract record IDs
+            Set<String> recordIds = new Set<String>();
+            for (SObject record : records) {
+                recordIds.add((String) record.get('Id'));
+            }
+
+            // Single query to get all skipped records for this automation
+            List<Skipped_Automation__c> skippedRecords = [
+                SELECT Target_Record_ID__c
+                FROM Skipped_Automation__c
+                WHERE
+                    Communication_Automation__c = :automationId
+                    AND Next_Execution_Date__c >= :currentExecutionDate
+                    AND Active__c = TRUE
+                    AND Target_Record_ID__c IN :recordIds
+            ];
+
+            // Build set of skipped record IDs
+            Set<String> skippedRecordIds = new Set<String>();
+            for (Skipped_Automation__c skipped : skippedRecords) {
+                skippedRecordIds.add(skipped.Target_Record_ID__c);
+            }
+
+            // Filter out skipped records
+            return filterOutSkippedRecords(records, skippedRecordIds);
+        } catch (Exception e) {
+            Logger.error('Error filtering skipped records: ' + e.getMessage(), e);
+            // Return original records in case of error
+            return records;
+        }
+    }
+
+    /**
+     * @description Optimized method to filter skipped records using pre-fetched skipped record IDs
+     * @param records The records to filter
+     * @param skippedRecordIds Pre-fetched set of skipped record IDs
+     * @return List<SObject> Filtered records
+     */
+    public static List<SObject> filterSkippedRecordsOptimized(List<SObject> records, Set<String> skippedRecordIds) {
+        try {
+            if (records == null || records.isEmpty()) {
+                return records;
+            }
+
+            // Filter out skipped records using pre-fetched data
+            return filterOutSkippedRecords(records, skippedRecordIds != null ? skippedRecordIds : new Set<String>());
+        } catch (Exception e) {
+            Logger.error('Error filtering skipped records with pre-fetched data: ' + e.getMessage(), e);
+            // Return original records in case of error
+            return records;
+        }
     }
 }

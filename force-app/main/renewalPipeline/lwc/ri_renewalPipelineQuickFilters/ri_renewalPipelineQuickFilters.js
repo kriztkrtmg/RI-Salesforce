@@ -53,6 +53,13 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             textColor: stageColors['Quoting'].text
         },
         {
+            label: 'Submission to Carrier(s)',
+            value: 'Submission to Carrier(s)',
+            category: 'Stage',
+            color: stageColors['Submission to Carrier(s)'].bg,
+            textColor: stageColors['Submission to Carrier(s)'].text
+        },
+        {
             label: 'Proposal',
             value: 'Proposal',
             category: 'Stage',
@@ -79,6 +86,13 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             category: 'Stage',
             color: stageColors['Lost'].bg,
             textColor: stageColors['Lost'].text
+        },
+        {
+            label: 'Non-Renewed',
+            value: 'Non-Renewed',
+            category: 'Stage',
+            color: stageColors['Non-Renewed'].bg,
+            textColor: stageColors['Non-Renewed'].text
         },
         // Tag Filters
         {

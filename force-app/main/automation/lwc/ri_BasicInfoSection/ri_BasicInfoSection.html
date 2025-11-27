@@ -1,23 +1,26 @@
 <template>
     <div class="modal-section-box">
         <div class="section-header accordion-header" onclick={handleToggle}>
-            <lightning-icon icon-name="utility:info" size="small" class="section-icon"></lightning-icon>
-            <h3 class="slds-text-heading_small">Basic Information</h3>
-            <lightning-icon icon-name={accordionIcon} size="small" class="accordion-icon"></lightning-icon>
+            <h3 class="slds-text-heading_small">Basic Detail</h3>
+            <lightning-icon
+                icon-name={accordionIcon}
+                size="small"
+                class="accordion-icon"
+            ></lightning-icon>
         </div>
         <div class={contentClass} data-section="basicInfo">
             <div class="slds-grid slds-gutters">
                 <div class="slds-col slds-size_1-of-2">
-                    <lightning-combobox
-                        label="Target Object"
-                        value={targetObject}
-                        options={targetObjectOptions}
-                        onchange={handleTargetObjectChange}
-                        required
-                    ></lightning-combobox>
-                    
+                    <lightning-input
+                        label="Name"
+                        field-level-help="Friendly name for this automation. This is shown in the lifecycle dashboard and record pages."
+                        value={automationName}
+                        onchange={handleAutomationNameChange}
+                    ></lightning-input>
+
                     <lightning-combobox
                         label="Lifecycle Stage"
+                        field-level-help="Choose when this automation should run in the customer lifecycle (e.g., New Business, Renewal, Cross-Sell)."
                         value={lifecycleStage}
                         options={lifecycleStageOptions}
                         onchange={handleLifecycleStageChange}
@@ -31,30 +34,25 @@
                             </div>
                         </div>
                     </template>
-                    
+
                     <lightning-combobox
                         label="Schedule Frequency"
+                        field-level-help="Controls how often this automation runs: Once, Daily, or on other supported schedules."
                         value={scheduleFrequency}
                         options={scheduleFrequencyOptions}
                         onchange={handleScheduleFrequencyChange}
                         required
                     ></lightning-combobox>
                 </div>
-                
+
                 <div class="slds-col slds-size_1-of-2">
-                    <lightning-input
-                        type="checkbox"
-                        label="Active"
-                        checked={isActive}
-                        onchange={handleIsActiveChange}
-                    ></lightning-input>
-                    
                     <template if:true={showExecutionTime}>
                         <div class="execution-time-container">
                             <div class="execution-time-row">
                                 <lightning-input
                                     type="datetime-local"
-                                    label="Execution Time"
+                                    label="Execution Start Date/Time"
+                                    field-level-help="The first date/time this automation should run, based on your time zone."
                                     value={executionTime}
                                     onchange={handleExecutionTimeChange}
                                     required={showExecutionTime}
@@ -63,7 +61,7 @@
                                 ></lightning-input>
                                 <div class="timezone-info">
                                     <span class="slds-text-body_small slds-text-color_weak">
-                                        Timezone: {userTimezone}
+                                        Current EST Time: {currentEstTime}
                                     </span>
                                 </div>
                             </div>
@@ -76,14 +74,47 @@
                             </div>
                         </template>
                     </template>
-                    
+
                     <lightning-textarea
                         label="Description"
+                        field-level-help="Optional notes about what this automation does and how it should be used."
                         value={description}
                         onchange={handleDescriptionChange}
                     ></lightning-textarea>
+                    <br />
+                    <lightning-input
+                        type="checkbox"
+                        label="Active"
+                        field-level-help="Active automations will run on schedule or when triggered. Inactive automations are saved but will not execute."
+                        checked={isActive}
+                        onchange={handleIsActiveChange}
+                    ></lightning-input>
                 </div>
             </div>
+
+            <!-- Navigation Buttons -->
+            <template if:true={isExpanded}>
+                <div class="slds-m-top_medium slds-text-align_left section-navigation">
+                    <template if:true={showBackButton}>
+                        <lightning-button
+                            variant="neutral"
+                            label="Back"
+                            icon-name="utility:back"
+                            icon-position="left"
+                            onclick={handleBack}
+                            class="back-button"
+                        ></lightning-button>
+                    </template>
+                    <lightning-button
+                        variant="brand"
+                        label="Next"
+                        icon-name="utility:forward"
+                        icon-position="right"
+                        onclick={handleNext}
+                        class="next-button"
+                    ></lightning-button>
+                </div>
+            </template>
         </div>
     </div>
 </template>

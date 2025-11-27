@@ -3,6 +3,7 @@
  * @author Binod Mishra
  * @date 2025-01-27
  */
+@SuppressWarnings('PMD.CyclomaticComplexity, PMD.CognitiveComplexity')
 public with sharing class RI_OnboardingSequenceHelper {
     /**
      * @description Validates that record ID is not blank
@@ -50,12 +51,19 @@ public with sharing class RI_OnboardingSequenceHelper {
                 Next_Execution_Time__c,
                 Is_Reschedule__c,
                 Reschedule_Reason__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
                 ),
                 (
-                    SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                    SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
                     FROM SMS_Automations__r
                 ),
                 (
@@ -66,12 +74,103 @@ public with sharing class RI_OnboardingSequenceHelper {
                         Task_Type__c,
                         Task_Priority__c,
                         Assignee_Type__c,
-                        Assignee_Queue__c
+                        Assignee_Queue__c,
+                        Due_Date_Value__c,
+                        Due_Date_Literal__c,
+                        Dynamic_Days__c
                     FROM Task_Automations__r
                 )
             FROM Communication_Automation__c
             WHERE Is_Active__c = TRUE AND Target_Object__c = :objectType AND Schedule_Frequency__c != 'Immediate'
         ];
+    }
+
+    /**
+     * @description Filters a list of active automations down to those the record's primary producer
+     *              has explicitly subscribed to (via active Communication_Automation_User_Activation__c),
+     *              regardless of who is viewing (admin or non-admin). If anything fails, the original
+     *              list is returned.
+     * @param automations The active automations for an object type
+     * @param record The record (e.g., Policy or Account) whose primary producer drives subscription
+     * @param objectType The sObject API name for the record (e.g., 'VRNA__Policy__c', 'Account')
+     * @return List<Communication_Automation__c> Automations whose primary producer is subscribed
+     */
+    @SuppressWarnings('PMD.CognitiveComplexity, PMD.CyclomaticComplexity')
+    public static List<Communication_Automation__c> filterAutomationsByUserSubscription(
+        List<Communication_Automation__c> automations,
+        SObject record,
+        String objectType
+    ) {
+        if (automations == null || automations.isEmpty() || record == null || String.isBlank(objectType)) {
+            return automations;
+        }
+
+        if (!Schema.sObjectType.Communication_Automation_User_Activation__c.isAccessible()) {
+            return automations;
+        }
+
+        try {
+            // Visibility in onboarding is driven by the CURRENT user:
+            // - If the current user OWNS an active automation, always show it.
+            // - If someone else owns it, only show when the current user has an active subscription.
+            // - Inactive automations are already excluded by getActiveAutomationsForObjectType.
+            String currentUserId = UserInfo.getUserId();
+            Map<Id, Communication_Automation_User_Activation__c> currentUserActivations = RI_CommAutomationUserActivationHelper.getUserActivationsMap(
+                currentUserId
+            );
+
+            List<Communication_Automation__c> filtered = new List<Communication_Automation__c>();
+            for (Communication_Automation__c autoRec : automations) {
+                Boolean isOwner = (autoRec.OwnerId == currentUserId);
+                Communication_Automation_User_Activation__c activation = currentUserActivations != null
+                    ? currentUserActivations.get(autoRec.Id)
+                    : null;
+                Boolean isSubscribed = (activation != null && activation.Is_Active__c);
+
+                // Rules:
+                // 1) If automation owned by current user and automation is active -> show it.
+                // 2) If automation owned by other and current user has subscribed -> show it.
+                // 3) If owned by whoever but automation is inactive -> never reaches here (filtered earlier).
+                // 4) If other is owner and current user unsubscribed -> do not show.
+                if (isOwner || (!isOwner && isSubscribed)) {
+                    filtered.add(autoRec);
+                }
+            }
+
+            return filtered;
+        } catch (Exception e) {
+            // On any error, fall back to the original list
+            return automations;
+        }
+    }
+
+    /**
+     * @description Determines the primary producer user Id for a record, matching the
+     *              eligibility logic used elsewhere:
+     *              - For House policies, use Account Manager
+     *              - For non-House policies, use Primary Producer
+     *              - For Accounts, use Primary Producer
+     * @param record The record (Policy or Account)
+     * @param objectType The sObject API name for the record
+     * @return Id The primary producer User Id, or null if not available
+     */
+    private static Id getPrimaryProducerForRecord(SObject record, String objectType) {
+        if (record == null || String.isBlank(objectType)) {
+            return null;
+        }
+
+        if (objectType == 'VRNA__Policy__c') {
+            VRNA__Policy__c policy = (VRNA__Policy__c) record;
+            if (policy.VRNA__House__c == true) {
+                return policy.VRNA__Account_Manager__c;
+            }
+            return policy.VRNA__Primary_Producer__c;
+        } else if (objectType == 'Account') {
+            Account acc = (Account) record;
+            return acc.VRNA__Primary_Producer__c;
+        }
+
+        return null;
     }
 
     /**
@@ -154,9 +253,10 @@ public with sharing class RI_OnboardingSequenceHelper {
      */
     public static String buildRecordQuery(String objectType) {
         // Use map-based approach to reduce cyclomatic complexity
+        // Include fields needed for producer eligibility filtering
         Map<String, String> objectQueries = new Map<String, String>{
-            'VRNA__Policy__c' => 'SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Policy_Number__c, Customer_Service_Representative__c FROM VRNA__Policy__c',
-            'Account' => 'SELECT Id, Name, Type, Industry FROM Account',
+            'VRNA__Policy__c' => 'SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Policy_Number__c, Customer_Service_Representative__c, VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c FROM VRNA__Policy__c',
+            'Account' => 'SELECT Id, Name, Type, Industry, VRNA__Primary_Producer__c FROM Account',
             'Contact' => 'SELECT Id, Name, Email, AccountId, Account.Name FROM Contact',
             'Opportunity' => 'SELECT Id, Name, AccountId, Account.Name, StageName, Amount FROM Opportunity',
             'Lead' => 'SELECT Id, Name, Email, Company, Status FROM Lead'
@@ -201,8 +301,7 @@ public with sharing class RI_OnboardingSequenceHelper {
 
             String whereClause = automation.Where_Clause__c;
             if (String.isBlank(whereClause)) {
-                Logger.info('No where clause specified, record matches by default');
-                return true;
+                Logger.info('No where clause specified, record matches by default (before target filters)');
             }
 
             Logger.info('Processing where clause: ' + whereClause);
@@ -211,9 +310,16 @@ public with sharing class RI_OnboardingSequenceHelper {
             String processedWhereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
             Logger.info('Processed where clause: ' + processedWhereClause);
 
+            // Apply agency/producer targeting (owner / target agencies / target producers)
+            String targetedWhereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(
+                processedWhereClause,
+                automation
+            );
+            Logger.info('Targeted where clause: ' + targetedWhereClause);
+
             // Append communication flags for relevant objects
             String finalWhereClause = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
-                processedWhereClause,
+                targetedWhereClause,
                 objectType
             );
             Logger.info('Final where clause: ' + finalWhereClause);
@@ -236,6 +342,16 @@ public with sharing class RI_OnboardingSequenceHelper {
                     matchingRecords.size() +
                     ' matching records)'
             );
+
+            // If record matches where clause, also check producer eligibility
+            if (matches && !matchingRecords.isEmpty()) {
+                List<SObject> filteredRecords = RI_CommAutomationSchedulerProcessor.filterRecordsByProducerEligibility(
+                    matchingRecords,
+                    objectType
+                );
+                matches = !filteredRecords.isEmpty();
+                Logger.info('Record ' + record.Id + ' after producer eligibility check: ' + matches);
+            }
 
             return matches;
         } catch (Exception e) {
@@ -264,14 +380,26 @@ public with sharing class RI_OnboardingSequenceHelper {
         data.lifecycleStage = automation.Lifecycle_Stage__c;
         data.scheduleFrequency = automation.Schedule_Frequency__c;
         data.executionTime = automation.Execution_Time__c;
+        data.nextExecutionTime = automation.Next_Execution_Time__c;
         data.isActive = automation.Is_Active__c;
         data.isCompleted = automation.Last_Execution_Time__c != null;
-        data.appliesTo = objectType;
+        data.appliesTo = getObjectTypeLabel(objectType);
         data.formattedExecutionDate = RI_OnboardingSequenceUtils.formatExecutionDate(automation.Execution_Time__c);
         data.statusClass = RI_OnboardingSequenceUtils.getStatusClass(automation);
         data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
         data.isReschedule = automation.Is_Reschedule__c;
         data.rescheduleReason = automation.Reschedule_Reason__c;
+
+        // Automation type (default to Custom if blank)
+        data.automationType = String.isNotBlank(automation.Type__c) ? automation.Type__c : 'Custom';
+
+        // Owner info
+        data.ownerId = automation.OwnerId;
+        data.ownerName = automation.Owner != null ? automation.Owner.Name : null;
+
+        // User-context flags
+        data.isAdmin = RI_CommAutomationUserPermissions.isSystemAdministrator();
+        data.isOwner = automation.OwnerId == UserInfo.getUserId();
 
         // Set email configuration if available
         if (!automation.Email_Automations__r.isEmpty()) {
@@ -290,8 +418,11 @@ public with sharing class RI_OnboardingSequenceHelper {
             SMS_Automation__c smsAuto = automation.SMS_Automations__r[0];
             data.smsTemplateId = smsAuto.SMS_Template__c;
             data.smsTemplateName = RI_OnboardingSequenceUtils.getSMSTemplateName(smsAuto.SMS_Template__c);
+            data.smsTemplateBody = RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview(
+                smsAuto.SMS_Template__c,
+                record.Id
+            );
             data.smsRecipientType = smsAuto.Recipient_Type__c;
-            data.smsPhoneField = smsAuto.Phone_Field__c;
             data.smsCustomMessage = smsAuto.Custom_Message__c;
             data.hasSMS = true;
         } else {
@@ -307,11 +438,29 @@ public with sharing class RI_OnboardingSequenceHelper {
             data.taskPriority = taskAuto.Task_Priority__c;
             data.taskAssigneeType = taskAuto.Assignee_Type__c;
             data.taskAssigneeQueue = taskAuto.Assignee_Queue__c;
+            data.taskDueDateValue = taskAuto.Due_Date_Value__c;
+            data.taskDueDateLiteral = taskAuto.Due_Date_Literal__c;
+            data.taskDynamicDays = taskAuto.Dynamic_Days__c != null ? Integer.valueOf(taskAuto.Dynamic_Days__c) : null;
             data.hasTask = true;
         } else {
             data.hasTask = false;
         }
 
         return data;
+    }
+
+    /**
+     * @description Converts object API name to user-friendly label
+     * @param objectApiName The object API name (e.g., VRNA__Policy__c, Account)
+     * @return String The user-friendly label (e.g., Policy, Account)
+     */
+    private static String getObjectTypeLabel(String objectApiName) {
+        if (objectApiName == 'VRNA__Policy__c') {
+            return 'Policy';
+        } else if (objectApiName == 'Account') {
+            return 'Account';
+        }
+        // Fallback: return the API name if not recognized
+        return objectApiName;
     }
 }

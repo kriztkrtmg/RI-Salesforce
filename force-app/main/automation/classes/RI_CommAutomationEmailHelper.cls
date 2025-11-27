@@ -2,73 +2,91 @@
  * @description Helper class for RI_CommAutomationScheduler
  *              Contains methods for email automation processing
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationEmailHelper {
     /**
-     * @description Processes email automation for a target record
+     * @description Prepares email message for a target record with dual merge process (without sending)
      * @param targetRecord The target record
      * @param automation The automation configuration
      * @param orgWideEmailMap Map of org-wide email addresses
      * @param producerUserMap Map of producer users
      * @param accountManagerUserMap Map of account manager users
      * @param accountContactsMap Map of account IDs to their contacts
-     * @return Boolean True if email was sent successfully, false otherwise
+     * @param bulkData Map containing all related SObject data for custom merge
+     * @return Messaging.SingleEmailMessage The prepared email message, or null if preparation failed
      */
-    public static Boolean processEmailAutomation(
+    public static Messaging.SingleEmailMessage prepareEmailMessageWithDualMerge(
         sObject targetRecord,
         Communication_Automation__c automation,
         Map<String, Id> orgWideEmailMap,
         Map<Id, User> producerUserMap,
         Map<Id, User> accountManagerUserMap,
-        Map<Id, List<Contact>> accountContactsMap
+        Map<Id, List<Contact>> accountContactsMap,
+        Map<String, Object> bulkData
     ) {
-        try {
-            // Determine recipient based on automation configuration
-            Id recipientId = RI_CommAutomationEmailHelperUtils.getEmailRecipient(
-                targetRecord,
-                automation.Email_Automations__r[0],
-                automation,
-                accountContactsMap
-            ); // Assuming only one email automation for now
+        return RI_CommAutomationEmailMessageBuilder.prepareEmailMessageWithDualMerge(
+            targetRecord,
+            automation,
+            orgWideEmailMap,
+            producerUserMap,
+            accountManagerUserMap,
+            accountContactsMap,
+            bulkData
+        );
+    }
 
-            if (recipientId == null) {
-                return false;
-            }
+    /**
+     * @description Processes email automation for a target record with dual merge process
+     * @param targetRecord The target record
+     * @param automation The automation configuration
+     * @param orgWideEmailMap Map of org-wide email addresses
+     * @param producerUserMap Map of producer users
+     * @param accountManagerUserMap Map of account manager users
+     * @param accountContactsMap Map of account IDs to their contacts
+     * @param bulkData Map containing all related SObject data for custom merge
+     * @return Boolean True if email was sent successfully, false otherwise
+     */
+    public static Boolean processEmailAutomationWithDualMerge(
+        sObject targetRecord,
+        Communication_Automation__c automation,
+        Map<String, Id> orgWideEmailMap,
+        Map<Id, User> producerUserMap,
+        Map<Id, User> accountManagerUserMap,
+        Map<Id, List<Contact>> accountContactsMap,
+        Map<String, Object> bulkData
+    ) {
+        return RI_CommAutomationEmailProcessor.processEmailAutomationWithDualMerge(
+            targetRecord,
+            automation,
+            orgWideEmailMap,
+            producerUserMap,
+            accountManagerUserMap,
+            accountContactsMap,
+            bulkData
+        );
+    }
 
-            // Create email message
-            Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
-            email.setTemplateId(automation.Email_Automations__r[0].Email_Template__c);
-            email.setTargetObjectId(recipientId);
-            email.setSaveAsActivity(true);
-            email.setWhatId(targetRecord.Id);
+    /**
+     * @description Sends a list of email messages in bulk
+     * @param emailMessages List of email messages to send
+     * @return Boolean True if all emails were sent successfully, false otherwise
+     */
+    public static Boolean sendBulkEmails(List<Messaging.SingleEmailMessage> emailMessages) {
+        return RI_CommAutomationEmailProcessor.sendBulkEmails(emailMessages);
+    }
 
-            // Set sender based on automation configuration
-            Id orgWideEmailId = RI_CommAutomationEmailHelperUtils.setEmailSender(
-                email,
-                automation.Email_Automations__r[0],
-                targetRecord,
-                automation,
-                orgWideEmailMap,
-                producerUserMap,
-                accountManagerUserMap
-            );
-
-            if (orgWideEmailId != null) {
-                email.setOrgWideEmailAddressId(orgWideEmailId);
-            }
-
-            // Send email
-            try {
-                Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ email }, false);
-                return true;
-            } catch (Exception e) {
-                Logger.Error('Error sending email: ' + e.getMessage());
-                return false;
-            }
-        } catch (Exception e) {
-            Logger.Error('Error in processEmailAutomation: ' + e.getMessage());
-            return false;
-        }
+    /**
+     * @description Prepares SObject data for custom field merger
+     * @param targetRecord The target record
+     * @param bulkData Map containing all related SObject data
+     * @return Map<String, Object> Map of object records for field merging
+     */
+    public static Map<String, Object> prepareObjectRecordsForMerger(
+        sObject targetRecord,
+        Map<String, Object> bulkData
+    ) {
+        return RI_CommAutomationEmailProcessor.prepareObjectRecordsForMerger(targetRecord, bulkData);
     }
 }

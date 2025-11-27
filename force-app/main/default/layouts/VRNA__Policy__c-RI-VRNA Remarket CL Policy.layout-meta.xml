@@ -117,7 +117,7 @@
                 <field>Policy_Term__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Agency_Code__c</field>
             </layoutItems>
             <layoutItems>
@@ -318,6 +318,10 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>VRNA__Billing_Company__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>UW_Contact__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

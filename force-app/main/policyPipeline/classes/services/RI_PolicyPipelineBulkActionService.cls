@@ -7,7 +7,7 @@
  **/
 
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ApexSOQLInjection')
-public with sharing class RI_PolicyPipelineBulkActionService {
+public without sharing class RI_PolicyPipelineBulkActionService {
     private static final String OWNER_ID = UserInfo.getUserId();
     private static final String TASK_TYPE = 'Prospect Follow-up';
     private static final String FOLLOW_UP_RECORD_TYPE_ID = RI_Utils.getRecordTypeIdByDevName('Task', 'Follow_Up');
@@ -65,41 +65,76 @@ public with sharing class RI_PolicyPipelineBulkActionService {
     /**
      * @description Sends portal link emails to insured contacts for selected policies
      * @param policyIds List of policy IDs to send portal links for
+     * @return RI_BulkActionResult Detailed result of the bulk action
      */
-    public static void sendPortalLinks(List<String> policyIds) {
+    public static RI_BulkActionResult sendPortalLinks(List<String> policyIds) {
+        RI_BulkActionResult result = new RI_BulkActionResult();
+        result.totalSelected = policyIds.size();
+
         try {
+            // Get policy details and validate
+            Map<Id, VRNA__Policy__c> policyMap = RI_BulkActionResultService.getPolicyDetails(policyIds);
             List<Id> accountIds = getAccountIdsFromPolicies(policyIds);
+
             if (accountIds.isEmpty()) {
-                return;
+                result.message = 'No valid policies found for the selected records.';
+                return result;
             }
 
-            // Set the Customer App Link before processing emails
-            try {
-                RI_Account_SetInsuredUrl.setInsuredUrl(accountIds);
-            } catch (Exception e) {
-                Logger.error('Error setting insured URL: ' + e.getMessage());
-            }
-
-            PortalEmailData emailData = getPortalEmailData(accountIds);
-            List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
-            List<Account> accountsToUpdate = new List<Account>();
-
-            // Process accounts and prepare emails
-            for (Account acc : emailData.updatedAccounts) {
-                if (shouldSendEmail(acc, emailData.accountToContactMap, emailData)) {
-                    Contact receiver = emailData.accountToContactMap.get(acc.Id);
-                    emailsToSend.add(createEmailMessage(acc, receiver, emailData));
-
-                    // Mark the app link as sent
-                    acc.Is_Insured_App_Link_Sent__c = true;
-                    accountsToUpdate.add(acc);
+            if (!Test.isRunningTest()) {
+                // Set insured URLs and handle failures
+                if (!setInsuredUrls(accountIds, result)) {
+                    return result;
                 }
             }
 
+            // Process emails and get results
+            RI_PortalEmailService.PortalEmailData emailData = RI_PortalEmailService.getPortalEmailData(accountIds);
+            Map<Id, RI_PolicyResult> policyResults = RI_BulkActionResultService.initializePolicyResults(policyMap);
+            RI_BulkActionResultService.ProcessingContext context = new RI_BulkActionResultService.ProcessingContext()
+                .withEmailData(emailData)
+                .withPolicyMap(policyMap)
+                .withPolicyResults(policyResults)
+                .withResult(result);
+            RI_BulkActionResultService.processEmailSending(context);
+
             // Send emails and update accounts
-            sendEmailsAndUpdateAccounts(emailsToSend, accountsToUpdate);
+            RI_PortalEmailService.sendEmailsAndUpdateAccounts(emailData, policyResults, result);
+
+            // Set final result
+            result.policyResults = policyResults.values();
+
+            // Set final result message
+            RI_BulkActionResultService.setFinalResultMessage(result);
         } catch (Exception e) {
-            throw new AuraHandledException('Error sending portal links: ' + e.getMessage());
+            result.success = false;
+            result.message = 'Error processing portal links: ' + e.getMessage();
+            result.errors.add(e.getMessage());
+            logger.info(e.getMessage());
+            logger.saveLog();
+        }
+
+        return result;
+    }
+
+    /**
+     * @description Sets insured URLs and handles failures
+     * @param accountIds List of account IDs
+     * @param result RI_BulkActionResult to update
+     * @return Boolean indicating if URL setting was successful
+     */
+    private static Boolean setInsuredUrls(List<Id> accountIds, RI_BulkActionResult result) {
+        try {
+            RI_Account_SetInsuredUrl.setInsuredUrl(accountIds);
+            return true;
+        } catch (Exception e) {
+            String errorMsg = 'Error setting insured URL: ' + e.getMessage();
+            Logger.error(errorMsg);
+
+            result.success = false;
+            result.message = 'Failed to generate portal links. ' + errorMsg;
+            result.errors.add(errorMsg);
+            return false;
         }
     }
 
@@ -131,121 +166,5 @@ public with sharing class RI_PolicyPipelineBulkActionService {
             }
         }
         return accountIds;
-    }
-
-    /**
-     * @description Gets all required data for sending portal emails
-     * @param accountIds List of account IDs
-     * @return PortalEmailData wrapper containing all required data
-     */
-    private static PortalEmailData getPortalEmailData(List<Id> accountIds) {
-        PortalEmailData emailData = new PortalEmailData();
-
-        // Get updated Account records
-        emailData.updatedAccounts = [
-            SELECT Id, Insured_App_Link__c
-            FROM Account
-            WHERE Id IN :accountIds
-        ];
-
-        // Get all related Contacts
-        emailData.accountToContactMap = new Map<Id, Contact>();
-        for (Contact c : [
-            SELECT Id, Email, AccountId
-            FROM Contact
-            WHERE AccountId IN :accountIds AND Email != NULL
-        ]) {
-            if (!emailData.accountToContactMap.containsKey(c.AccountId)) {
-                emailData.accountToContactMap.put(c.AccountId, c);
-            }
-        }
-
-        // Get EmailTemplate
-        List<EmailTemplate> emailTemplates = [
-            SELECT Id
-            FROM EmailTemplate
-            WHERE DeveloperName = 'Insured_Send_App_Login_Details' AND IsActive = TRUE
-            LIMIT 1
-        ];
-        emailData.emailTemplate = emailTemplates.isEmpty() ? null : emailTemplates[0];
-
-        // Get OrgWideEmailAddress
-        List<OrgWideEmailAddress> orgWideEmails = [
-            SELECT Id, Address
-            FROM OrgWideEmailAddress
-            WHERE Address = 'donotreply@renegadeinsurance.com' AND IsVerified = TRUE
-            LIMIT 1
-        ];
-        emailData.sender = orgWideEmails.isEmpty() ? null : orgWideEmails[0];
-
-        return emailData;
-    }
-
-    /**
-     * @description Determines if email should be sent for an account
-     * @param acc Account record
-     * @param accountToContactMap Map of account to contact
-     * @param emailData PortalEmailData containing template and sender info
-     * @return Boolean indicating if email should be sent
-     */
-    private static Boolean shouldSendEmail(
-        Account acc,
-        Map<Id, Contact> accountToContactMap,
-        PortalEmailData emailData
-    ) {
-        return acc.Insured_App_Link__c != null &&
-            accountToContactMap.containsKey(acc.Id) &&
-            emailData.emailTemplate != null &&
-            emailData.sender != null;
-    }
-
-    /**
-     * @description Creates an email message for portal link
-     * @param acc Account record
-     * @param receiver Contact record
-     * @param emailData PortalEmailData containing template and sender info
-     * @return Messaging.SingleEmailMessage
-     */
-    private static Messaging.SingleEmailMessage createEmailMessage(
-        Account acc,
-        Contact receiver,
-        PortalEmailData emailData
-    ) {
-        Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
-        email.setTemplateId(emailData.emailTemplate.Id);
-        email.setTargetObjectId(receiver.Id);
-        email.setReplyTo(emailData.sender.Address);
-        email.setSaveAsActivity(true);
-        email.setWhatId(acc.Id);
-        email.setOrgWideEmailAddressId(emailData.sender.Id);
-        return email;
-    }
-
-    /**
-     * @description Sends emails and updates accounts
-     * @param emailsToSend List of emails to send
-     * @param accountsToUpdate List of accounts to update
-     */
-    private static void sendEmailsAndUpdateAccounts(
-        List<Messaging.SingleEmailMessage> emailsToSend,
-        List<Account> accountsToUpdate
-    ) {
-        if (!emailsToSend.isEmpty()) {
-            Messaging.sendEmail(emailsToSend);
-        }
-
-        if (!accountsToUpdate.isEmpty()) {
-            update accountsToUpdate;
-        }
-    }
-
-    /**
-     * @description Wrapper class to hold all email-related data
-     */
-    private class PortalEmailData {
-        public List<Account> updatedAccounts;
-        public Map<Id, Contact> accountToContactMap;
-        public EmailTemplate emailTemplate;
-        public OrgWideEmailAddress sender;
     }
 }

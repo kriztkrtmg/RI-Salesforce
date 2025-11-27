@@ -1,0 +1,276 @@
+<template>
+    <template if:true={showModal}>
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container" style="max-width: 95vw; width: 95vw;">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={handleCloseModal}>
+                        <svg class="slds-button__icon slds-button__icon_large" aria-hidden="true">
+                            <use xlink:href="/apexpages/slds/latest/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                        </svg>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">{automationName}</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                    <template if:true={isLoadingRecords}>
+                        <div class="slds-is-relative slds-m-around_large">
+                            <lightning-spinner alternative-text="Loading records..." size="medium"></lightning-spinner>
+                        </div>
+                    </template>
+                    <template if:false={isLoadingRecords}>
+                        <template if:true={recordsList.length}>
+                            <div class="slds-scrollable_x">
+                                <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                    <thead>
+                                        <tr class="slds-line-height_reset">
+                                            <!-- Policy Object Headers -->
+                                            <template if:true={isPolicyObject}>
+                                                <th scope="col"><div class="slds-truncate">Account Name</div></th>
+                                                <th scope="col"><div class="slds-truncate">Policy Name</div></th>
+                                                <th scope="col"><div class="slds-truncate">Policy Number</div></th>
+                                                <th scope="col"><div class="slds-truncate">Effective Date</div></th>
+                                                <th scope="col"><div class="slds-truncate">Canc Date</div></th>
+                                                <th scope="col"><div class="slds-truncate">Status</div></th>
+                                                <th scope="col"><div class="slds-truncate">Risk State</div></th>
+                                                <th scope="col"><div class="slds-truncate">Premium</div></th>
+                                                <th scope="col"><div class="slds-truncate">Issuing Company</div></th>
+                                                <th scope="col"><div class="slds-truncate">Branch</div></th>
+                                                <th scope="col"><div class="slds-truncate">Producer</div></th>
+                                                <th scope="col"><div class="slds-truncate">House</div></th>
+                                                <th scope="col"><div class="slds-truncate">AM</div></th>
+                                            </template>
+                                            <!-- Account Object Headers -->
+                                            <template if:true={isAccountObject}>
+                                                <th scope="col"><div class="slds-truncate">Account Name</div></th>
+                                                <th scope="col"><div class="slds-truncate">Type</div></th>
+                                                <th scope="col"><div class="slds-truncate">Email</div></th>
+                                                <th scope="col"><div class="slds-truncate">Phone</div></th>
+                                                <th scope="col"><div class="slds-truncate">Mailing Address</div></th>
+                                                <th scope="col"><div class="slds-truncate">Producer</div></th>
+                                                <th scope="col"><div class="slds-truncate">Account Manager</div></th>
+                                            </template>
+                                            <!-- Contact Object Headers -->
+                                            <template if:true={isContactObject}>
+                                                <th scope="col"><div class="slds-truncate">Contact Name</div></th>
+                                                <th scope="col"><div class="slds-truncate">Email</div></th>
+                                                <th scope="col"><div class="slds-truncate">Phone</div></th>
+                                                <th scope="col"><div class="slds-truncate">Account</div></th>
+                                                <th scope="col"><div class="slds-truncate">Title</div></th>
+                                                <th scope="col"><div class="slds-truncate">Department</div></th>
+                                            </template>
+                                            <!-- Generic Headers (fallback) -->
+                                            <template if:false={isPolicyObject}>
+                                                <template if:false={isAccountObject}>
+                                                    <template if:false={isContactObject}>
+                                                        <th scope="col"><div class="slds-truncate">Record Name</div></th>
+                                                        <th scope="col"><div class="slds-truncate">Type</div></th>
+                                                        <th scope="col"><div class="slds-truncate">Account</div></th>
+                                                        <th scope="col"><div class="slds-truncate">Expiration</div></th>
+                                                    </template>
+                                                </template>
+                                            </template>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={recordsList} for:item="rec">
+                                            <tr key={rec.id} class="slds-hint-parent">
+                                                <!-- Policy Object Rows -->
+                                                <template if:true={isPolicyObject}>
+                                                    <td data-label="Account Name">
+                                                        <template if:true={rec.additionalFields.AccountId}>
+                                                            <a href={rec.additionalFields.AccountUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.AccountName}</a>
+                                                        </template>
+                                                        <template if:false={rec.additionalFields.AccountId}>
+                                                            <div class="slds-truncate">{rec.additionalFields.AccountName}</div>
+                                                        </template>
+                                                    </td>
+                                                    <td data-label="Policy Name">
+                                                        <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.PolicyName}</a>
+                                                    </td>
+                                                    <td data-label="Policy Number">
+                                                        <div class="slds-truncate">{rec.additionalFields.PolicyNumber}</div>
+                                                    </td>
+                                                    <td data-label="Effective Date">
+                                                        <div class="slds-truncate">
+                                                            <template if:true={rec.additionalFields.EffectiveDate}>
+                                                                <lightning-formatted-date-time value={rec.additionalFields.EffectiveDate}></lightning-formatted-date-time>
+                                                            </template>
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Canc Date">
+                                                        <div class="slds-truncate">
+                                                            <template if:true={rec.additionalFields.CancellationDate}>
+                                                                <lightning-formatted-date-time value={rec.additionalFields.CancellationDate}></lightning-formatted-date-time>
+                                                            </template>
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Status">
+                                                        <div class="slds-truncate">{rec.additionalFields.Status}</div>
+                                                    </td>
+                                                    <td data-label="Risk State">
+                                                        <div class="slds-truncate">{rec.additionalFields.PolicyIssuingState}</div>
+                                                    </td>
+                                                    <td data-label="Premium">
+                                                        <div class="slds-truncate">
+                                                            <template if:true={rec.additionalFields.InitialPremiumAmount}>
+                                                                <lightning-formatted-number value={rec.additionalFields.InitialPremiumAmount} format-style="currency"></lightning-formatted-number>
+                                                            </template>
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Issuing Company">
+                                                        <template if:true={rec.additionalFields.IssuingCarrierId}>
+                                                            <a href={rec.additionalFields.IssuingCarrierUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.IssuingCarrierName}</a>
+                                                        </template>
+                                                        <template if:false={rec.additionalFields.IssuingCarrierId}>
+                                                            <div class="slds-truncate">{rec.additionalFields.IssuingCarrierName}</div>
+                                                        </template>
+                                                    </td>
+                                                    <td data-label="Branch">
+                                                        <div class="slds-truncate">{rec.additionalFields.Branch}</div>
+                                                    </td>
+                                                    <td data-label="Producer">
+                                                        <template if:true={rec.additionalFields.ProducerId}>
+                                                            <a href={rec.additionalFields.ProducerUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.Producer}</a>
+                                                        </template>
+                                                        <template if:false={rec.additionalFields.ProducerId}>
+                                                            <div class="slds-truncate">{rec.additionalFields.Producer}</div>
+                                                        </template>
+                                                    </td>
+                                                    <td data-label="House">
+                                                        <div class="slds-truncate">{rec.additionalFields.House}</div>
+                                                    </td>
+                                                    <td data-label="AM">
+                                                        <template if:true={rec.additionalFields.AccountManagerId}>
+                                                            <a href={rec.additionalFields.AccountManagerUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.AccountManager}</a>
+                                                        </template>
+                                                        <template if:false={rec.additionalFields.AccountManagerId}>
+                                                            <div class="slds-truncate">{rec.additionalFields.AccountManager}</div>
+                                                        </template>
+                                                    </td>
+                                                </template>
+                                                <!-- Account Object Rows -->
+                                                <template if:true={isAccountObject}>
+                                                    <td data-label="Account Name">
+                                                        <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.AccountName}</a>
+                                                    </td>
+                                                    <td data-label="Type">
+                                                        <div class="slds-truncate">{rec.additionalFields.Type}</div>
+                                                    </td>
+                                                    <td data-label="Email">
+                                                        <div class="slds-truncate">{rec.additionalFields.Email}</div>
+                                                    </td>
+                                                    <td data-label="Phone">
+                                                        <div class="slds-truncate">{rec.additionalFields.Phone}</div>
+                                                    </td>
+                                                    <td data-label="Mailing Address">
+                                                        <div class="slds-truncate">
+                                                            <template if:true={rec.additionalFields.BillingStreet}>
+                                                                {rec.additionalFields.BillingStreet}<br/>
+                                                            </template>
+                                                            <template if:true={rec.additionalFields.BillingCity}>
+                                                                {rec.additionalFields.BillingCity}
+                                                                <template if:true={rec.additionalFields.BillingState}>
+                                                                    , {rec.additionalFields.BillingState}
+                                                                </template>
+                                                                <template if:true={rec.additionalFields.BillingPostalCode}>
+                                                                    {rec.additionalFields.BillingPostalCode}
+                                                                </template>
+                                                            </template>
+                                                            <template if:false={rec.additionalFields.BillingCity}>
+                                                                <template if:true={rec.additionalFields.BillingState}>
+                                                                    {rec.additionalFields.BillingState}
+                                                                </template>
+                                                                <template if:true={rec.additionalFields.BillingPostalCode}>
+                                                                    {rec.additionalFields.BillingPostalCode}
+                                                                </template>
+                                                            </template>
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Producer">
+                                                        <template if:true={rec.additionalFields.ProducerId}>
+                                                            <a href={rec.additionalFields.ProducerUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.Producer}</a>
+                                                        </template>
+                                                        <template if:false={rec.additionalFields.ProducerId}>
+                                                            <div class="slds-truncate">{rec.additionalFields.Producer}</div>
+                                                        </template>
+                                                    </td>
+                                                    <td data-label="Account Manager">
+                                                        <template if:true={rec.additionalFields.AccountManagerId}>
+                                                            <a href={rec.additionalFields.AccountManagerUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.AccountManager}</a>
+                                                        </template>
+                                                        <template if:false={rec.additionalFields.AccountManagerId}>
+                                                            <div class="slds-truncate">{rec.additionalFields.AccountManager}</div>
+                                                        </template>
+                                                    </td>
+                                                </template>
+                                                <!-- Contact Object Rows -->
+                                                <template if:true={isContactObject}>
+                                                    <td data-label="Contact Name">
+                                                        <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.name}</a>
+                                                    </td>
+                                                    <td data-label="Email">
+                                                        <div class="slds-truncate">{rec.additionalFields.Email}</div>
+                                                    </td>
+                                                    <td data-label="Phone">
+                                                        <div class="slds-truncate">{rec.additionalFields.Phone}</div>
+                                                    </td>
+                                                    <td data-label="Account">
+                                                        <template if:true={rec.additionalFields.AccountId}>
+                                                            <a href={rec.additionalFields.AccountUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.AccountName}</a>
+                                                        </template>
+                                                        <template if:false={rec.additionalFields.AccountId}>
+                                                            <div class="slds-truncate">{rec.additionalFields.AccountName}</div>
+                                                        </template>
+                                                    </td>
+                                                    <td data-label="Title">
+                                                        <div class="slds-truncate">{rec.additionalFields.Title}</div>
+                                                    </td>
+                                                    <td data-label="Department">
+                                                        <div class="slds-truncate">{rec.additionalFields.Department}</div>
+                                                    </td>
+                                                </template>
+                                                <!-- Generic Rows (fallback) -->
+                                                <template if:false={isPolicyObject}>
+                                                    <template if:false={isAccountObject}>
+                                                        <template if:false={isContactObject}>
+                                                            <td data-label="Record Name">
+                                                                <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.name}</a>
+                                                            </td>
+                                                            <td data-label="Type">
+                                                                <div class="slds-truncate">{rec.additionalFields.Type}</div>
+                                                            </td>
+                                                            <td data-label="Account">
+                                                                <template if:true={rec.additionalFields.AccountId}>
+                                                                    <a href={rec.additionalFields.AccountUrl} target="_blank" class="slds-truncate slds-text-link">{rec.additionalFields.AccountName}</a>
+                                                                </template>
+                                                                <template if:false={rec.additionalFields.AccountId}>
+                                                                    <div class="slds-truncate">{rec.additionalFields.AccountName}</div>
+                                                                </template>
+                                                            </td>
+                                                            <td data-label="Expiration">
+                                                                <div class="slds-truncate">{rec.additionalFields.ExpirationDate}</div>
+                                                            </td>
+                                                        </template>
+                                                    </template>
+                                                </template>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                        <template if:false={recordsList.length}>
+                            <div class="slds-text-align_center slds-p-around_large">
+                                <p class="slds-text-body_regular">No records found.</p>
+                            </div>
+                        </template>
+                    </template>
+                </div>
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" onclick={handleCloseModal}>Close</button>
+                </footer>
+            </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open backdrop-blur"></div>
+        </template>
+</template>

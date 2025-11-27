@@ -1,7 +1,7 @@
 /**
  * @description Comprehensive test class for RI_CommAutomationValidationController
  * @author Binod Mishra
- * @date 2024
+ * @date 2025
  */
 @IsTest
 private class RI_CommAutomationValidationCtrl_TEST {
@@ -11,26 +11,17 @@ private class RI_CommAutomationValidationCtrl_TEST {
         Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        // Create test automation
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         insert testAutomation;
 
-        // Create email automation
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Email_Template__c = null,
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact',
-            Contact_Field__c = 'Email'
-        );
+        // Create email automation using RI_TestUtility
+        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
+        emailAuto.Contact_Field__c = 'Email';
         insert emailAuto;
     }
 
@@ -40,7 +31,10 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
             'VRNA__Policy__c',
-            ''
+            '',
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -53,8 +47,11 @@ private class RI_CommAutomationValidationCtrl_TEST {
         Test.startTest();
 
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
-            'InvalidObject__c',
-            'Id != null'
+            'Account',
+            'Name != null',
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -68,7 +65,10 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
             'VRNA__Policy__c',
-            'InvalidField__c = \'Value\''
+            'invalidField__c = true',
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -81,6 +81,9 @@ private class RI_CommAutomationValidationCtrl_TEST {
         Test.startTest();
 
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
+            null,
+            null,
+            null,
             null,
             null
         );
@@ -96,7 +99,10 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
             'VRNA__Policy__c',
-            'Status__c = \'Active\' AND CreatedDate = TODAY'
+            'Id = null',
+            null,
+            null,
+            null
         );
 
         Test.stopTest();

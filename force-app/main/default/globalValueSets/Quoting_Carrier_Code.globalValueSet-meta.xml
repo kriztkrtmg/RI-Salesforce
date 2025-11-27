@@ -11,6 +11,11 @@
         <label>ALLSTATE</label>
     </customValue>
     <customValue>
+        <fullName>ALLIEDTRUST</fullName>
+        <default>false</default>
+        <label>ALLIEDTRUST</label>
+    </customValue>
+    <customValue>
         <fullName>AMELIAUNDERWRITERS</fullName>
         <default>false</default>
         <label>AMELIAUNDERWRITERS</label>
@@ -194,6 +199,11 @@
         <fullName>NATIONALGENERAL</fullName>
         <default>false</default>
         <label>NATIONALGENERAL</label>
+    </customValue>
+    <customValue>
+        <fullName>NATIONALGENERAL360</fullName>
+        <default>false</default>
+        <label>NATIONALGENERAL360</label>
     </customValue>
     <customValue>
         <fullName>NATIONALSECURITY</fullName>

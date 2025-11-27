@@ -1,6 +1,7 @@
 /**
  * @description Helper class for Communication Automation data processing and record counting
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_CommunicationAutomationDataHelper {
@@ -8,6 +9,7 @@ public with sharing class RI_CommunicationAutomationDataHelper {
      * @description Updates related automation records
      * @param automationId The automation ID
      * @param automationData The automation data
+     * @date 2025
      */
     public static void updateRelatedAutomations(
         String automationId,
@@ -39,57 +41,117 @@ public with sharing class RI_CommunicationAutomationDataHelper {
      */
     public static Integer getRecordCountForAutomation(Communication_Automation__c automation) {
         try {
-            String targetObject = automation.Target_Object__c;
-            String whereClause = automation.Where_Clause__c;
+            List<SObject> allRecords = buildRecordsQueryForAutomation(automation);
 
-            // Process dynamic date replacements
-            whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
+            // For lifecycle record counts we do not apply producer-eligibility filtering.
+            // User activation filtering should ALWAYS be applied so counts respect
+            // which producers/users have actually subscribed to the automation.
+            Boolean skipProducerFilter = true;
+            Boolean bypassUserFilter = false;
 
-            // Build the count query
-            String countQuery = 'SELECT COUNT() FROM ' + targetObject;
-
-            List<String> conditions = new List<String>();
-
-            // Add the main where clause if it exists
-            if (String.isNotBlank(whereClause)) {
-                conditions.add('(' + whereClause + ')');
-            }
-
-            // Append communication flags for relevant objects
-            String communicationFlags = RI_CommAutomationSchedulerHelper.appendCommunicationFlags(
-                whereClause,
-                targetObject
-            );
-            if (String.isNotBlank(communicationFlags) && communicationFlags != whereClause) {
-                // If communication flags were added, replace the original where clause
-                conditions.clear();
-                conditions.add('(' + communicationFlags + ')');
-            }
-
-            // Combine all conditions
-            if (!conditions.isEmpty()) {
-                countQuery += ' WHERE ' + String.join(conditions, ' AND ');
-            }
-
-            // Get the actual records to filter out skipped ones
-            String recordsQuery = countQuery.replace('SELECT COUNT()', 'SELECT Id');
-            recordsQuery += ' LIMIT 10000'; // Reasonable limit for counting
-
-            List<SObject> allRecords = Database.query(recordsQuery);
-
-            // Filter out records that should be skipped based on Skipped_Automation__c records
-            Date currentExecutionDate = Date.today();
-            List<SObject> filteredRecords = RI_SkippedAutomationHandler.filterAlreadySkippedRecords(
-                automation.Id,
+            List<SObject> userFilteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
+                automation,
                 allRecords,
-                currentExecutionDate
+                skipProducerFilter,
+                bypassUserFilter
             );
 
-            Integer recordCount = filteredRecords.size();
+            Integer recordCount = userFilteredRecords.size();
 
             return recordCount;
         } catch (Exception e) {
             throw e;
         }
+    }
+
+    /**
+     * @description Gets the record count for an automation using pre-fetched skipped records (optimized version)
+     * @param automation The automation record
+     * @param skippedRecordIds Pre-fetched set of skipped record IDs for this automation
+     * @return Integer The record count
+     */
+    public static Integer getRecordCountForAutomationOptimized(
+        Communication_Automation__c automation,
+        Set<String> skippedRecordIds
+    ) {
+        try {
+            List<SObject> allRecords = buildRecordsQueryForAutomation(automation);
+
+            // For lifecycle record counts we do not apply producer-eligibility filtering.
+            // User activation filtering should ALWAYS be applied so counts respect
+            // which producers/users have actually subscribed to the automation.
+            Boolean skipProducerFilter = true;
+            Boolean bypassUserFilter = false;
+
+            List<SObject> userFilteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
+                automation,
+                allRecords,
+                skipProducerFilter,
+                bypassUserFilter
+            );
+
+            Integer recordCount = userFilteredRecords.size();
+
+            return recordCount;
+        } catch (Exception e) {
+            throw e;
+        }
+    }
+
+    /**
+     * @description Builds and executes the query to get records for an automation
+     * @param automation The automation record
+     * @return List<SObject> The queried records
+     */
+    public static List<SObject> buildRecordsQueryForAutomation(Communication_Automation__c automation) {
+        String targetObject = automation.Target_Object__c;
+        String whereClause = automation.Where_Clause__c;
+
+        // Process dynamic date replacements
+        whereClause = RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
+
+        // Apply agency/producer targeting filters
+        whereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(whereClause, automation);
+
+        // For lifecycle record counts and record lists, we intentionally do NOT append
+        // communication flags (Automated_Insured_Communication__c, Related_Branch flags,
+        // self-service producer checks, etc.). Those eligibility checks are enforced
+        // only at execution time (scheduler / immediate triggering).
+
+        // Build the count query
+        String countQuery = 'SELECT COUNT() FROM ' + targetObject;
+
+        List<String> conditions = new List<String>();
+
+        // Add the main where clause if it exists
+        if (String.isNotBlank(whereClause)) {
+            conditions.add('(' + whereClause + ')');
+        }
+
+        // Combine all conditions (without communication flags)
+        if (!conditions.isEmpty()) {
+            countQuery += ' WHERE ' + String.join(conditions, ' AND ');
+        }
+
+        // Get the actual records to filter out skipped ones
+        // Include fields needed for producer eligibility and agency filtering
+        String selectFields = 'SELECT Id';
+        if (targetObject == 'VRNA__Policy__c') {
+            selectFields += ', VRNA__House__c, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Agency__c';
+        } else if (targetObject == 'Account') {
+            selectFields += ', VRNA__Primary_Producer__c, Agency__c, OwnerId';
+        }
+
+        String recordsQuery = countQuery.replace('SELECT COUNT()', selectFields);
+        recordsQuery += ' LIMIT 10000'; // Reasonable limit for counting
+
+        return Database.query(recordsQuery);
+    }
+
+    private static Boolean isAdminOwner(Communication_Automation__c automation) {
+        return automation != null &&
+            automation.Owner != null &&
+            automation.Owner.Profile != null &&
+            automation.Owner.Profile.Name == 'System Administrator';
     }
 }

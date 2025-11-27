@@ -48,13 +48,17 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
                     }];
                 }
 
-                return {
+                const submissionWithData = {
                     ...submission,
                     lastEventDate: this.formatDate(lastEventDate),
                     showDeclineReason: submission.Status__c === 'Declined',
                     downloadFiles,
-                    hasDownloadFiles: downloadFiles.length > 0,
-                    rowActions: this.getRowActionsForSubmission(submission)
+                    hasDownloadFiles: downloadFiles.length > 0
+                };
+
+                return {
+                    ...submissionWithData,
+                    rowActions: this.getRowActionsForSubmission(submissionWithData)
                 };
             }));
 
@@ -89,7 +93,7 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
         }
         if(completedFormUrl){
             uniqueFiles.set('Completed Form', {
-                label: 'Download Completed Form',
+                label: 'Download Completed Form with Audit Trail',
                 name: 'download',
                 value: completedFormUrl,
                 iconName: 'utility:download'
@@ -107,8 +111,8 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
     getRowActionsForSubmission(submission) {
         const actions = [];
 
-        // Add rescind action for submissions that are sent but not completed/declined
-        if (submission.Status__c === 'Sent' || submission.Status__c === 'Viewed') {
+        // Add rescind action for submissions that are sent but not completed/declined/cancelled
+        if (submission.Status__c === 'Sent' || submission.Status__c === 'Viewed' || submission.Status__c === 'Opened') {
             actions.push({
                 label: 'Recall',
                 name: 'recall',
@@ -141,10 +145,10 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
             hour: '2-digit',
             minute: '2-digit',
             day: '2-digit',
-            month: '2-digit',
+            month: 'long',
             year: '2-digit'
         };
-        return date.toLocaleString('en-GB', options).replace(',', '');
+        return date.toLocaleString('en-US', options);
     }
 
     get columns() {

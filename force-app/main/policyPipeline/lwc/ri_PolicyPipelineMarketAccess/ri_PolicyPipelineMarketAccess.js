@@ -6,10 +6,11 @@ import getSlugToPolicyTypeMap from '@salesforce/apex/Ri_BrizaController.getSlugT
 export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     @api recordId;
     @api actionRow;
+    @api source = 'policyPipeline';
     @track _yesCount = 0;
     @track _totalCount = 0;
     @track isLoading = true;
-    
+    @track showSubmitToUnderwritersModal = false;
 
     connectedCallback() {
         this.getPolicyMap();
@@ -22,6 +23,11 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
             console.error('Error fetching slug to policy type map:', error);
             this._POLICY_TYPE = {};
         }
+    }
+
+    get shouldShowUnderwriterSubmission() {
+        // return this.actionRow.VRNA__Department__c === 'Trucking' && this.source === 'policyPipeline';
+        return false; // currently disabled in production
     }
 
     get isBrizaAvailable() {
@@ -72,6 +78,20 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
             createQuoteRushLead.invoke();
         }
         logInteraction({ actionName: 'Quote Via Quote Rush', description: 'Quote Via Quote Rush button clicked.', policyId: this.recordId });
+    }
+
+    handleSubmitToUnderwriters() {
+        this.showSubmitToUnderwritersModal = true;
+        logInteraction({ actionName: 'Submit to Underwriters', description: 'Submit to Underwriters button clicked.', policyId: this.recordId });
+    }
+
+    handleUnderwriterSubmissionCompleted() {
+        this.dispatchEvent(new CustomEvent('closemodal', {detail: {refresh: true}, bubbles: true, composed: true}));
+        this.handleUnderwriterSubmissionModalClose();
+    }
+
+    handleUnderwriterSubmissionModalClose() {
+        this.showSubmitToUnderwritersModal = false;
     }
 
     handleRaterCountFound(event) {

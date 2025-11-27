@@ -1,6 +1,7 @@
 /**
  * @description Helper class for Communication Automation saving operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationSaveHelper {
     /**
@@ -11,22 +12,17 @@ public with sharing class RI_CommAutomationSaveHelper {
     @SuppressWarnings('PMD.ApexCRUDViolation')
     public static String saveAutomation(RI_CommAutomationWrapperHelper.AutomationData automationData) {
         try {
-            Logger.info('=== SAVING AUTOMATION ===');
-            Logger.info('Automation Name: ' + automationData.automationName);
-            Logger.info('Schedule Frequency: ' + automationData.scheduleFrequency);
-            Logger.info('Is Active (from data): ' + automationData.isActive);
-
             // Validate input
-            validateSaveInput(automationData);
+            RI_CommAutomationSaveUtil.validateSaveInput(automationData);
 
             // Create the main automation record
-            Communication_Automation__c automation = createAutomationRecord(automationData);
+            Communication_Automation__c automation = RI_CommAutomationSaveUtil.createAutomationRecord(automationData);
 
             // Insert the automation
             insert automation;
 
-            // Schedule the automation if it's active and not on-demand
-            scheduleAutomationIfActive(automation, automationData);
+            // Create self activation when owner matches current user
+            RI_CommAutomationSaveUtil.createSelfActivationRecord(automation.Id, automation.OwnerId);
 
             // Create and insert related automation records
             List<SObject> relatedRecords = RI_CommAutomationRelatedRecordsHelper.createRelatedRecords(
@@ -35,8 +31,16 @@ public with sharing class RI_CommAutomationSaveHelper {
             );
             RI_CommAutomationRelatedRecordsHelper.insertRelatedRecords(relatedRecords);
 
-            Logger.info('=== END SAVING AUTOMATION ===');
-            Logger.saveLog();
+            // Schedule the automation if it's active and not on-demand
+            String jobId = RI_CommAutomationSaveUtil.scheduleAutomationIfActive(automation, automationData);
+
+            if (String.isBlank(jobId)) {
+                return automation.Id;
+            }
+
+            automation.Job_Id__c = jobId;
+            update automation;
+
             return automation.Id;
         } catch (AuraHandledException e) {
             // Re-throw AuraHandledException as-is to preserve the original message
@@ -47,87 +51,6 @@ public with sharing class RI_CommAutomationSaveHelper {
             Logger.error('Error saving automation: ' + e.getMessage(), e);
             Logger.saveLog();
             throw new AuraHandledException('Error saving automation: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Validates input data for saving automation
-     * @param automationData The automation configuration data
-     */
-    private static void validateSaveInput(RI_CommAutomationWrapperHelper.AutomationData automationData) {
-        if (
-            automationData == null ||
-            String.isBlank(automationData.automationName) ||
-            String.isBlank(automationData.targetObject) ||
-            String.isBlank(automationData.lifecycleStage) ||
-            String.isBlank(automationData.scheduleFrequency) ||
-            String.isBlank(automationData.executionTime) ||
-            !Schema.sObjectType.Communication_Automation__c.isCreateable()
-        ) {
-            throw new AuraHandledException('Failed to save automation.');
-        }
-    }
-
-    /**
-     * @description Creates the main automation record
-     * @param automationData The automation configuration data
-     * @return Communication_Automation__c The created automation record
-     */
-    private static Communication_Automation__c createAutomationRecord(
-        RI_CommAutomationWrapperHelper.AutomationData automationData
-    ) {
-        DateTime parsedExecutionTime = parseExecutionTime(automationData);
-
-        return new Communication_Automation__c(
-            Name = automationData.automationName,
-            Target_Object__c = automationData.targetObject,
-            Lifecycle_Stage__c = automationData.lifecycleStage,
-            Schedule_Frequency__c = automationData.scheduleFrequency,
-            Execution_Time__c = parsedExecutionTime,
-            Is_Active__c = Boolean.valueOf(automationData.isActive),
-            Description__c = automationData.description,
-            Where_Clause__c = automationData.whereClause
-        );
-    }
-
-    /**
-     * @description Parses the execution time based on schedule frequency
-     * @param automationData The automation configuration data
-     * @return DateTime The parsed execution time
-     */
-    private static DateTime parseExecutionTime(RI_CommAutomationWrapperHelper.AutomationData automationData) {
-        if (automationData.scheduleFrequency == 'Daily') {
-            return RI_CommunicationAutomationUtils.parseDateTime(automationData.executionTime);
-        } else {
-            return DateTime.now();
-        }
-    }
-
-    /**
-     * @description Schedules the automation if it's active
-     * @param automation The automation record
-     * @param automationData The automation configuration data
-     */
-    private static void scheduleAutomationIfActive(
-        Communication_Automation__c automation,
-        RI_CommAutomationWrapperHelper.AutomationData automationData
-    ) {
-        if (automation.Is_Active__c) {
-            try {
-                RI_CommAutomationSchedulerUtils.scheduleAutomation(automation);
-            } catch (Exception e) {
-                Logger.error('Error scheduling automation: ' + e.getMessage(), e);
-                if (automationData.scheduleFrequency == 'Once') {
-                    Logger.info('Scheduling failed for "Once" automation - this might be expected for past times');
-                }
-            }
-        } else {
-            Logger.info(
-                'Not scheduling automation - Is_Active__c: ' +
-                    automation.Is_Active__c +
-                    ', Frequency: ' +
-                    automationData.scheduleFrequency
-            );
         }
     }
 
@@ -143,26 +66,28 @@ public with sharing class RI_CommAutomationSaveHelper {
         RI_CommAutomationWrapperHelper.AutomationData automationData
     ) {
         try {
-            Logger.info('=== UPDATING AUTOMATION ===');
-            Logger.info('Automation ID: ' + automationId);
-            Logger.info('Automation Name: ' + automationData.automationName);
-            Logger.info('Schedule Frequency: ' + automationData.scheduleFrequency);
-            Logger.info('Is Active (from data): ' + automationData.isActive);
-
             // Validate input
-            validateUpdateInput(automationId, automationData);
+            RI_CommAutomationSaveUtil.validateUpdateInput(automationId, automationData);
 
             // Get the existing automation
-            Communication_Automation__c existingAutomation = loadExistingAutomation(automationId);
+            Communication_Automation__c existingAutomation = RI_CommAutomationSaveUtil.loadExistingAutomation(
+                automationId
+            );
 
             // Validate execution time for Daily frequency
-            validateExecutionTime(automationData);
+            RI_CommAutomationSaveUtil.validateExecutionTime(automationData);
 
             // Update the automation
-            updateAutomationFields(existingAutomation, automationData);
+            RI_CommAutomationSaveUtil.updateAutomationFields(existingAutomation, automationData);
 
             // Update the automation record
             update existingAutomation;
+
+            // Ensure owner has an active user-activation when the automation itself is active.
+            // This keeps scheduler/user filters in sync when the owner turns automation back on via edit.
+            if (existingAutomation.Is_Active__c) {
+                RI_CommAutomationSaveUtil.createSelfActivationRecord(existingAutomation.Id, existingAutomation.OwnerId);
+            }
 
             // Handle scheduling changes
             RI_CommAutomationSchedulingHelper.handleSchedulingUpdate(existingAutomation, automationData);
@@ -170,8 +95,6 @@ public with sharing class RI_CommAutomationSaveHelper {
             // Update related automation records
             RI_CommunicationAutomationDataHelper.updateRelatedAutomations(automationId, automationData);
 
-            Logger.info('=== END UPDATING AUTOMATION ===');
-            Logger.saveLog();
             return existingAutomation.Id;
         } catch (AuraHandledException e) {
             Logger.error('Caught AuraHandledException during update: ' + e.getMessage(), e);
@@ -182,71 +105,5 @@ public with sharing class RI_CommAutomationSaveHelper {
             Logger.saveLog();
             throw new AuraHandledException('Error updating automation: ' + e.getMessage());
         }
-    }
-
-    /**
-     * @description Validates input data for updating automation
-     * @param automationId The automation ID
-     * @param automationData The automation configuration data
-     */
-    private static void validateUpdateInput(
-        String automationId,
-        RI_CommAutomationWrapperHelper.AutomationData automationData
-    ) {
-        if (
-            automationData == null ||
-            String.isBlank(automationId) ||
-            !Schema.sObjectType.Communication_Automation__c.isUpdateable()
-        ) {
-            throw new AuraHandledException('Failed to update automation.');
-        }
-    }
-
-    /**
-     * @description Loads the existing automation record
-     * @param automationId The automation ID
-     * @return Communication_Automation__c The existing automation record
-     */
-    private static Communication_Automation__c loadExistingAutomation(String automationId) {
-        return [
-            SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c
-            FROM Communication_Automation__c
-            WHERE Id = :automationId
-            LIMIT 1
-        ];
-    }
-
-    /**
-     * @description Validates execution time for daily frequency
-     * @param automationData The automation configuration data
-     */
-    private static void validateExecutionTime(RI_CommAutomationWrapperHelper.AutomationData automationData) {
-        if (automationData.scheduleFrequency == 'Daily' && String.isBlank(automationData.executionTime)) {
-            throw new AuraHandledException('Execution Time is required for Daily frequency automations.');
-        }
-    }
-
-    /**
-     * @description Updates the automation fields with new data
-     * @param existingAutomation The existing automation record
-     * @param automationData The automation configuration data
-     */
-    private static void updateAutomationFields(
-        Communication_Automation__c existingAutomation,
-        RI_CommAutomationWrapperHelper.AutomationData automationData
-    ) {
-        existingAutomation.Name = automationData.automationName;
-        existingAutomation.Target_Object__c = automationData.targetObject;
-        existingAutomation.Lifecycle_Stage__c = automationData.lifecycleStage;
-        existingAutomation.Schedule_Frequency__c = automationData.scheduleFrequency;
-        existingAutomation.Execution_Time__c = automationData.scheduleFrequency == 'Daily'
-            ? RI_CommunicationAutomationUtils.parseDateTime(automationData.executionTime)
-            : existingAutomation.Execution_Time__c;
-        existingAutomation.Next_Execution_Time__c = RI_CommunicationAutomationUtils.parseDateTime(
-            automationData.executionTime
-        );
-        existingAutomation.Is_Active__c = Boolean.valueOf(automationData.isActive);
-        existingAutomation.Description__c = automationData.description;
-        existingAutomation.Where_Clause__c = automationData.whereClause;
     }
 }

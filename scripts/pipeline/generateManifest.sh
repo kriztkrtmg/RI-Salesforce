@@ -238,8 +238,16 @@ get_deploy_flag() {
 
 # Handle parameters with defaults
 # Usage: ./generateManifest.sh [deploy_all]
-# If not provided, will use environment-specific deploy flags
-DEPLOY_ALL="${1:-$(get_deploy_flag "$BITBUCKET_BRANCH")}"
+# If not provided, will use environment-specific deploy flags or check for deploy-all-flag.txt
+if [ -n "$1" ]; then
+    DEPLOY_ALL="$1"
+elif [ -f "manifest/deploy-all-flag.txt" ]; then
+    # Check for deploy-all flag created by diffGenerator.sh for branch deployments
+    DEPLOY_ALL="true"
+    log_info "Found deploy-all-flag.txt - deploying all files for branch deployment"
+else
+    DEPLOY_ALL="$(get_deploy_flag "$BITBUCKET_BRANCH")"
+fi
 
 if [ "$DEPLOY_ALL" = "true" ]; then
     if [ -z "$(find "$FORCE_APP_PATH" -type f)" ]; then

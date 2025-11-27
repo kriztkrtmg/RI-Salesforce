@@ -30,7 +30,6 @@ private class RI_CommAutomationWrapperHelper_TEST {
         System.assertEquals(null, data.enableSMS, 'Enable SMS should be null by default');
         System.assertEquals(null, data.smsTemplate, 'SMS template should be null by default');
         System.assertEquals(null, data.smsRecipientType, 'SMS recipient type should be null by default');
-        System.assertEquals(null, data.smsPhoneField, 'SMS phone field should be null by default');
         System.assertEquals(null, data.smsCustomMessage, 'SMS custom message should be null by default');
         System.assertEquals(null, data.enableTask, 'Enable task should be null by default');
         System.assertEquals(null, data.taskSubject, 'Task subject should be null by default');
@@ -57,7 +56,7 @@ private class RI_CommAutomationWrapperHelper_TEST {
         data.executionTime = '2025-01-01T10:00:00';
         data.isActive = true;
         data.description = 'Test Description';
-        data.whereClause = 'Status__c = \'Active\'';
+        data.whereClause = 'VRNA__Status__c = \'New\'';
         data.isReschedule = false;
         data.rescheduleReason = 'Test Reason';
         data.enableEmail = true;
@@ -67,14 +66,13 @@ private class RI_CommAutomationWrapperHelper_TEST {
         data.emailContactField = 'Email';
         data.enableSMS = false;
         data.smsTemplate = 'Test SMS Template';
-        data.smsRecipientType = 'Primary Contact Mobile';
-        data.smsPhoneField = 'Phone';
+        data.smsRecipientType = 'Contact Mobile';
         data.smsCustomMessage = 'Test SMS Message';
         data.enableTask = true;
         data.taskSubject = 'Test Task Subject';
         data.taskType = 'Call';
         data.taskPriority = 'Normal';
-        data.taskAssigneeType = 'Record Owner';
+        data.taskAssigneeType = 'CSR';
         data.taskAssigneeQueue = 'Test Queue';
         data.taskDescription = 'Test Task Description';
         data.taskDueDateValue = '2025-01-01';
@@ -91,7 +89,7 @@ private class RI_CommAutomationWrapperHelper_TEST {
         System.assertEquals('2025-01-01T10:00:00', data.executionTime, 'Execution time should be set correctly');
         System.assertEquals(true, data.isActive, 'Is active should be set correctly');
         System.assertEquals('Test Description', data.description, 'Description should be set correctly');
-        System.assertEquals('Status__c = \'Active\'', data.whereClause, 'Where clause should be set correctly');
+        System.assertEquals('VRNA__Status__c = \'New\'', data.whereClause, 'Where clause should be set correctly');
         System.assertEquals(false, data.isReschedule, 'Is reschedule should be set correctly');
         System.assertEquals('Test Reason', data.rescheduleReason, 'Reschedule reason should be set correctly');
         System.assertEquals(true, data.enableEmail, 'Enable email should be set correctly');
@@ -101,18 +99,13 @@ private class RI_CommAutomationWrapperHelper_TEST {
         System.assertEquals('Email', data.emailContactField, 'Email contact field should be set correctly');
         System.assertEquals(false, data.enableSMS, 'Enable SMS should be set correctly');
         System.assertEquals('Test SMS Template', data.smsTemplate, 'SMS template should be set correctly');
-        System.assertEquals(
-            'Primary Contact Mobile',
-            data.smsRecipientType,
-            'SMS recipient type should be set correctly'
-        );
-        System.assertEquals('Phone', data.smsPhoneField, 'SMS phone field should be set correctly');
+        System.assertEquals('Contact Mobile', data.smsRecipientType, 'SMS recipient type should be set correctly');
         System.assertEquals('Test SMS Message', data.smsCustomMessage, 'SMS custom message should be set correctly');
         System.assertEquals(true, data.enableTask, 'Enable task should be set correctly');
         System.assertEquals('Test Task Subject', data.taskSubject, 'Task subject should be set correctly');
         System.assertEquals('Call', data.taskType, 'Task type should be set correctly');
         System.assertEquals('Normal', data.taskPriority, 'Task priority should be set correctly');
-        System.assertEquals('Record Owner', data.taskAssigneeType, 'Task assignee type should be set correctly');
+        System.assertEquals('CSR', data.taskAssigneeType, 'Task assignee type should be set correctly');
         System.assertEquals('Test Queue', data.taskAssigneeQueue, 'Task assignee queue should be set correctly');
         System.assertEquals('Test Task Description', data.taskDescription, 'Task description should be set correctly');
         System.assertEquals('2025-01-01', data.taskDueDateValue, 'Task due date value should be set correctly');

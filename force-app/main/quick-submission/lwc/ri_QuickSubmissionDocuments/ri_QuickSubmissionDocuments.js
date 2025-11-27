@@ -17,14 +17,13 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
                 this.isProposalCreated = true;
             }
 
-            const updatedPolicy = await this.updatePolicyStatusToWritten();
+            const statusUpdate = await this.updatePolicyStatusToWritten();
             this.dispatchEvent(
                 new CustomEvent('documentscomplete', {
                     detail: {
                         success: true,
                         message: 'Submission completed successfully',
-                        policy: updatedPolicy,
-                        account: this.account
+                        statusUpdate: statusUpdate // Only pass the status, not the full policy
                     }
                 })
             );
@@ -68,25 +67,28 @@ export default class RiQuickSubmissionDocuments extends LightningElement {
 
         try {
             // Try to update to "Written (Sold)" first
+            // Include billing company to preserve it during status update
             const fields = {
                 Id: this.policy.Id,
-                [STATUS_FIELD.fieldApiName]: 'Written (Sold)'
+                [STATUS_FIELD.fieldApiName]: 'Written (Sold)',
+                'VRNA__Billing_Company__c': this.policy.VRNA__Billing_Company__c
             };
+            await updateRecord({ fields });
 
-            const result = await updateRecord({ fields });
-
-            const updatedPolicy = { ...this.policy, VRNA__Status__c: 'Written (Sold)', Id: result.id };
-            return updatedPolicy;
+            // Return only the status change, parent will update its policy object
+            return { status: 'Written (Sold)' };
         } catch (error) {
             // Fallback to "Pending" status
             const fallbackFields = {
                 Id: this.policy.Id,
-                [STATUS_FIELD.fieldApiName]: 'Pending'
+                [STATUS_FIELD.fieldApiName]: 'Pending',
+                'VRNA__Billing_Company__c': this.policy.VRNA__Billing_Company__c
             };
 
-            const fallbackResult = await updateRecord({ fields: fallbackFields });
-            const fallbackPolicy = { ...this.policy, VRNA__Status__c: 'Pending', Id: fallbackResult.id };
-            return fallbackPolicy;
+            await updateRecord({ fields: fallbackFields });
+            
+            // Return only the status change
+            return { status: 'Pending' };
         }
     }
 

@@ -18,41 +18,32 @@ private class RI_CommAutomationImmediateBatch_TEST {
             VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
             insert testPolicy;
 
-            // Create test automation
-            Communication_Automation__c testAutomation = new Communication_Automation__c(
-                Name = 'Test Immediate Automation',
-                Target_Object__c = 'VRNA__Policy__c',
-                Where_Clause__c = 'VRNA__Status__c = \'New\'',
-                Lifecycle_Stage__c = 'Onboarding',
-                Schedule_Frequency__c = 'Daily',
-                Execution_Time__c = DateTime.now().addDays(1),
-                Is_Active__c = true
+            // Create test automation using RI_TestUtility
+            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+                'Test Immediate Automation',
+                'VRNA__Policy__c'
             );
+            testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
             insert testAutomation;
 
-            // Create email automation
-            Email_Automation__c emailAuto = new Email_Automation__c(
-                Communication_Automation__c = testAutomation.Id,
-                Email_Template__c = null,
-                Sender_Type__c = 'DoNotReply',
-                Recipient_Type__c = 'Primary Contact',
-                Contact_Field__c = 'Email'
-            );
+            // Create email automation using RI_TestUtility
+            Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
+            emailAuto.Contact_Field__c = 'Email';
             insert emailAuto;
 
-            // Create SMS template
-            SMS_Template__c smsTemplate = new SMS_Template__c(
-                Name = 'Test SMS Template',
-                Body__c = 'Test SMS message',
-                IsActive__c = true
-            );
+            // Create SMS template using RI_TestUtility
+            SMS_Template__c smsTemplate = RI_TestUtility.createSMSTemplate('Test SMS Template', 'Test SMS message');
             insert smsTemplate;
         }
     }
 
     @IsTest
     static void testImmediateBatchConstructor() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -64,7 +55,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchStartMethod() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -90,7 +85,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchExecuteMethod() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -107,7 +106,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchExecuteMethodWithEmptyScope() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -124,7 +127,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchExecuteMethodWithNullScope() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -140,7 +147,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchExecuteMethodWithInactiveAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         // Deactivate the automation
@@ -160,7 +171,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchFinishMethod() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -174,7 +189,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchFullExecution() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -195,7 +214,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithExceptionHandling() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -216,7 +239,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithMultipleRecords() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
 
         // Create multiple policies
         Account testAccount = [SELECT Id FROM Account LIMIT 1];
@@ -244,7 +271,11 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithOnceFrequency() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
 
         // Update automation to use "Once" frequency
         automation.Schedule_Frequency__c = 'Once';
@@ -280,26 +311,55 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithTaskAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
         VRNA__Policy__c policy = [SELECT Id, Name, OwnerId FROM VRNA__Policy__c LIMIT 1];
 
-        // Ensure policy has an owner
+        // Create CSR user
+        Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        User csrUser = new User(
+            ProfileId = standardProfile.Id,
+            LastName = 'CSR',
+            Email = 'csr@example.com',
+            Username = 'csr@example.com' + System.currentTimeMillis(),
+            CompanyName = 'Test Company',
+            Title = 'Customer Service Representative',
+            Alias = 'csr',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            IsActive = true
+        );
+        insert csrUser;
+
+        // Create Employee Account for the test user (required for producer eligibility)
+        Account employeeAccount = new Account(
+            Name = 'Test Employee Account',
+            Type = 'Employee',
+            VRNA__Producers_User_Record__c = UserInfo.getUserId(),
+            Is_Self_Service_Producer__c = false,
+            Automated_Insured_Communication__c = true
+        );
+        insert employeeAccount;
+
+        // Ensure policy has an owner, primary producer, and CSR
         if (policy.OwnerId == null) {
             policy.OwnerId = UserInfo.getUserId();
-            update policy;
         }
+        policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        policy.Customer_Service_Representative__c = csrUser.Id;
+        update policy;
 
-        // Create task automation
-        Task_Automation__c taskAuto = new Task_Automation__c(
-            Communication_Automation__c = automation.Id,
-            Task_Subject__c = 'Test Task',
-            Task_Type__c = 'Call',
-            Task_Priority__c = 'High',
-            Assignee_Type__c = 'Record Owner',
-            Task_Description__c = 'Test task description',
-            Due_Date_Literal__c = 'TODAY',
-            Dynamic_Days__c = 1
-        );
+        // Create task automation using RI_TestUtility
+        Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(automation.Id);
+        taskAuto.Task_Priority__c = 'High';
+        taskAuto.Assignee_Type__c = 'CSR';
+        taskAuto.Due_Date_Literal__c = 'TODAY';
+        taskAuto.Dynamic_Days__c = 1;
         insert taskAuto;
 
         // Verify task automation was created
@@ -309,6 +369,22 @@ private class RI_CommAutomationImmediateBatch_TEST {
             WHERE Communication_Automation__c = :automation.Id
         ];
         System.assertEquals(1, createdTaskAutos.size(), 'Task automation should be created');
+
+        // Get SMS template
+        SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c LIMIT 1];
+
+        // Create SMS automation using RI_TestUtility
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(automation.Id, smsTemplate.Id);
+        smsAuto.Custom_Message__c = 'Test SMS message';
+        insert smsAuto;
+
+        // Create user activation for the current user
+        Communication_Automation_User_Activation__c userActivation = new Communication_Automation_User_Activation__c(
+            Communication_Automation__c = automation.Id,
+            User__c = UserInfo.getUserId(),
+            Is_Active__c = true
+        );
+        insert userActivation;
 
         Test.startTest();
         RI_CommAutomationImmediateBatch batch = new RI_CommAutomationImmediateBatch(automation.Id, policy.Id);
@@ -337,7 +413,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithSMSAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id, Name, OwnerId FROM VRNA__Policy__c LIMIT 1];
 
         // Ensure policy has an owner
@@ -349,14 +425,9 @@ private class RI_CommAutomationImmediateBatch_TEST {
         // Get SMS template
         SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c LIMIT 1];
 
-        // Create SMS automation
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            Communication_Automation__c = automation.Id,
-            SMS_Template__c = smsTemplate.Id,
-            Recipient_Type__c = 'Primary Contact Mobile',
-            Phone_Field__c = 'Phone',
-            Custom_Message__c = 'Test SMS message'
-        );
+        // Create SMS automation using RI_TestUtility
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(automation.Id, smsTemplate.Id);
+        smsAuto.Custom_Message__c = 'Test SMS message';
         insert smsAuto;
 
         Test.startTest();
@@ -377,7 +448,7 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithEmailAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         // Create email automation (already exists in setup, but let's test it)
@@ -399,38 +470,76 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
     @IsTest
     static void testImmediateBatchWithAllAutomationTypes() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id, Name, OwnerId FROM VRNA__Policy__c LIMIT 1];
 
-        // Ensure policy has an owner
+        // Create CSR user
+        Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        User csrUser = new User(
+            ProfileId = standardProfile.Id,
+            LastName = 'CSR',
+            Email = 'csr@example.com',
+            Username = 'csr@example.com' + System.currentTimeMillis(),
+            CompanyName = 'Test Company',
+            Title = 'Customer Service Representative',
+            Alias = 'csr',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            IsActive = true
+        );
+        insert csrUser;
+
+        // Create Employee Account for the test user (required for producer eligibility)
+        Account employeeAccount = new Account(
+            Name = 'Test Employee Account',
+            Type = 'Employee',
+            VRNA__Producers_User_Record__c = UserInfo.getUserId(),
+            Is_Self_Service_Producer__c = false,
+            Automated_Insured_Communication__c = true
+        );
+        insert employeeAccount;
+
+        // Ensure policy has an owner, primary producer, and CSR
         if (policy.OwnerId == null) {
             policy.OwnerId = UserInfo.getUserId();
-            update policy;
         }
+        policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
+        policy.Customer_Service_Representative__c = csrUser.Id;
+        update policy;
 
-        // Create task automation
-        Task_Automation__c taskAuto = new Task_Automation__c(
-            Communication_Automation__c = automation.Id,
-            Task_Subject__c = 'Test Task',
-            Task_Type__c = 'Call',
-            Task_Priority__c = 'High',
-            Assignee_Type__c = 'Record Owner',
-            Task_Description__c = 'Test task description'
-        );
+        // Create task automation using RI_TestUtility
+        Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(automation.Id);
+        taskAuto.Task_Priority__c = 'High';
+        taskAuto.Assignee_Type__c = 'CSR';
+        taskAuto.Due_Date_Literal__c = 'TODAY';
+        taskAuto.Dynamic_Days__c = 1;
         insert taskAuto;
+
+        // Verify task automation was created
+        List<Task_Automation__c> createdTaskAutos = [
+            SELECT Id, Communication_Automation__c, Assignee_Type__c
+            FROM Task_Automation__c
+            WHERE Communication_Automation__c = :automation.Id
+        ];
+        System.assertEquals(1, createdTaskAutos.size(), 'Task automation should be created');
 
         // Get SMS template
         SMS_Template__c smsTemplate = [SELECT Id FROM SMS_Template__c LIMIT 1];
 
-        // Create SMS automation
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            Communication_Automation__c = automation.Id,
-            SMS_Template__c = smsTemplate.Id,
-            Recipient_Type__c = 'Primary Contact Mobile',
-            Phone_Field__c = 'Phone',
-            Custom_Message__c = 'Test SMS message'
-        );
+        // Create SMS automation using RI_TestUtility
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(automation.Id, smsTemplate.Id);
+        smsAuto.Custom_Message__c = 'Test SMS message';
         insert smsAuto;
+
+        // Create user activation for the current user
+        Communication_Automation_User_Activation__c userActivation = new Communication_Automation_User_Activation__c(
+            Communication_Automation__c = automation.Id,
+            User__c = UserInfo.getUserId(),
+            Is_Active__c = true
+        );
+        insert userActivation;
 
         Test.startTest();
         RI_CommAutomationImmediateBatch batch = new RI_CommAutomationImmediateBatch(automation.Id, policy.Id);
@@ -446,11 +555,15 @@ private class RI_CommAutomationImmediateBatch_TEST {
 
         // Verify task was created
         List<Task> createdTasks = [
-            SELECT Id, Subject, Type, Priority, Status, OwnerId, WhatId, Description
+            SELECT Id, Subject, Type, Priority, Status, OwnerId, WhatId, Description, ActivityDate
             FROM Task
             WHERE WhatId = :policy.Id
         ];
         System.assertEquals(1, createdTasks.size(), 'One task should be created');
+        System.assert(
+            createdTasks[0].Subject.startsWith('Test Task - '),
+            'Task subject should start with Test Task - '
+        );
 
         // The method should complete without throwing exceptions
         System.assert(true, 'All automation types should be processed without errors');

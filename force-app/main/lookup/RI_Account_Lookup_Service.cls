@@ -78,8 +78,20 @@ public with sharing class RI_Account_Lookup_Service {
         if (propertyResponse == null || !checkIfPropertyDataValidToPersist(propertyResponse)) {
             return false;
         }
+        Account account = [
+            SELECT Id, ShippingStreet, ShippingPostalCode, ShippingStateCode
+            FROM Account
+            WHERE Id = :accountId
+            LIMIT 1
+        ];
 
-        RI_Lookup_Service.persistPropertyDetails(propertyResponse, accountId);
+        String street = safeGet(account.ShippingStreet);
+        String postal = safeGet(account.ShippingPostalCode);
+        String state = safeGet(account.ShippingStateCode);
+
+        String propertyKey = (street + postal + state).replace(' ', '');
+
+        RI_Lookup_Service.persistPropertyDetails(propertyResponse, accountId, propertyKey);
         return true;
     }
 

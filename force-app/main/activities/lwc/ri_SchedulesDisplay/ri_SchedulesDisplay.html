@@ -1,0 +1,81 @@
+<template>
+    <div class="schedules-display">
+        <!-- Loading State -->
+        <template if:true={loading}>
+            <lightning-spinner alternative-text="Loading schedules..." size="medium"></lightning-spinner>
+        </template>
+
+        <!-- Error State -->
+        <template if:true={error}>
+            <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                <span class="slds-assistive-text">Error</span>
+                <span class="slds-icon_container slds-icon-utility-error slds-m-right_x-small" title="Description of icon when needed">
+                    <lightning-icon icon-name="utility:error" alternative-text="error" size="x-small"></lightning-icon>
+                </span>
+                Error loading schedules: {error}
+            </div>
+        </template>
+
+        <!-- Main Content -->
+        <template if:false={loading}>
+            <lightning-accordion allow-multiple-sections-open active-section-name={activeSections}>
+                <!-- Vehicle Details Section -->
+                <lightning-accordion-section name="vehicles" label="Vehicle Details">
+                    <template if:true={hasVehicleSchedules}>
+                        <lightning-datatable
+                            data={vehicleSchedules}
+                            columns={vehicleColumns}
+                            key-field="id"
+                            hide-checkbox-column="true"
+                            class="vehicle-table">
+                        </lightning-datatable>
+                    </template>
+                    
+                    <template if:false={hasVehicleSchedules}>
+                        <div class="slds-text-align_center slds-p-around_medium">
+                            <p class="slds-text-color_weak">No vehicle schedules found.</p>
+                        </div>
+                    </template>
+                </lightning-accordion-section>
+
+                <!-- Driver Details Section -->
+                <lightning-accordion-section name="drivers" label="Driver Details">
+                    <template if:true={hasDriverSchedules}>
+                        <lightning-datatable
+                            data={driverSchedules}
+                            columns={driverColumns}
+                            key-field="id"
+                            hide-checkbox-column="true"
+                            class="driver-table">
+                        </lightning-datatable>
+                    </template>
+                    
+                    <template if:false={hasDriverSchedules}>
+                        <div class="slds-text-align_center slds-p-around_medium">
+                            <p class="slds-text-color_weak">No driver schedules found.</p>
+                        </div>
+                    </template>
+                </lightning-accordion-section>
+
+                <!-- Premises Section -->
+                <lightning-accordion-section name="premises" label="Premises">
+                    <template if:true={hasPremisesSchedules}>
+                        <lightning-datatable
+                            data={premisesSchedules}
+                            columns={premisesColumns}
+                            key-field="id"
+                            hide-checkbox-column="true"
+                            class="premises-table">
+                        </lightning-datatable>
+                    </template>
+                    
+                    <template if:false={hasPremisesSchedules}>
+                        <div class="slds-text-align_center slds-p-around_medium">
+                            <p class="slds-text-color_weak">No premises schedules found.</p>
+                        </div>
+                    </template>
+                </lightning-accordion-section>
+            </lightning-accordion>
+        </template>
+    </div>
+</template>

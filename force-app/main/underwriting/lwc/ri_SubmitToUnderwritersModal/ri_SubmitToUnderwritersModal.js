@@ -2,13 +2,16 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-27-2025
- * @last modified by  : Sumee
+ * @last modified on  : 10-16-2025
+ * @last modified by  : Sankalpa KC
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import getPolicyData       from '@salesforce/apex/RI_SubmitToUnderwriterController.getPolicyData';
 import saveUnderwriterInfo from '@salesforce/apex/RI_SubmitToUnderwriterController.saveUnderwriterInfo';
 import getRiskLocationsByPolicy from '@salesforce/apex/RI_SubmitToUnderwriterController.getRiskLocationsByPolicy';
+import checkSubmissionStatus from '@salesforce/apex/RI_SubmitToUnderwriterController.checkSubmissionStatus';
+import getRequiredInformation from '@salesforce/apex/RI_SubmitToUnderwriterController.getRequiredInformation';
+import updateRequiredInformationResponse from '@salesforce/apex/RI_SubmitToUnderwriterController.updateRequiredInformationResponse';
 import { ShowToastEvent }  from 'lightning/platformShowToastEvent';
 import { CurrentPageReference }      from 'lightning/navigation';
 import { CloseActionScreenEvent } from 'lightning/actions';
@@ -43,6 +46,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   isLoading = false;
 
   @track isModalOpen = true;
+  @track currentStep = 'basic'; // 'basic' or 'schedules'
   activeSections = ['business','naics','address','priorCarrier','additional','documents'];
   
   // NAICS LWC properties
@@ -65,6 +69,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   submissionId = null;
   @wire(CurrentPageReference) pageRef; // what's in the URL/state
 
+
   // Risk locations management
   @track riskLocations = [];
   @track existingRiskLocations = [];
@@ -77,14 +82,26 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   // Dynamic picklist options for years of experience
   @track yearsOfExperienceOptions = [];
   accountDefaultRecordTypeId;
+  
+  // Properties for dynamic modal behavior
+  @track isResubmitMode = false;
+  @track hasExistingSubmission = false;
+  @track submissionStatus = '';
+  @track existingSubmissionId = '';
+  @track requiredInformation = '';
+  @track agentResponse = '';
+  @track isStatusChecked = false; // Flag to prevent modal rendering until status is checked
+  @track shouldShowModal = false; // Start as false - only set to true after status check confirms it should show
+  @track showWarningMessage = false; // Flag to show warning message in modal instead of closing immediately
 
   get computedRecordId() {
     // The Quick Action injection, or fallback to URL param
-    return (
+    const recordId = (
       this.recordId ||
       this.pageRef?.state?.recordId   ||
       this.pageRef?.state?.c__recordId
     );
+    return recordId;
   }
 
   get documentUploaderRecordId() {
@@ -127,8 +144,79 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
 
 
   connectedCallback() {
-   this.loadPolicy(this.computedRecordId);
-   this.loadExistingRiskLocations();
+    // Check status immediately - don't await, process synchronously
+    // Close modal immediately if status is wrong to prevent flickering
+    this.checkSubmissionStatusImmediate();
+  }
+
+  async checkSubmissionStatusImmediate() {
+    const recordId = this.computedRecordId;
+    
+    if (!recordId) {
+      this.isStatusChecked = true;
+      this.shouldShowModal = true;
+      this.loadPolicy(this.computedRecordId);
+      this.loadExistingRiskLocations();
+      return;
+    }
+
+    try {
+      // Check status immediately
+      const result = await checkSubmissionStatus({ policyId: recordId });
+      
+      this.hasExistingSubmission = result.hasSubmission;
+      this.submissionStatus = result.submissionStatus;
+      this.existingSubmissionId = result.submissionId;
+      
+      if (this.hasExistingSubmission && this.submissionStatus === 'Needs Info') {
+        // Status is "Needs Info" - show resubmit modal
+        this.isResubmitMode = true;
+        this.shouldShowModal = true;
+        this.isStatusChecked = true;
+        await this.loadRequiredInformation();
+        this.loadPolicy(this.computedRecordId);
+        this.loadExistingRiskLocations();
+      } else if (this.hasExistingSubmission) {
+        // Submission exists but status is NOT "Needs Info" - show warning message, then close
+        this.shouldShowModal = false;
+        this.showWarningMessage = true;
+        this.isStatusChecked = true;
+        // Show warning toast as well
+        this.showToast('Warning', 'This policy is already submitted to underwriters. You can only resubmit when the underwriter requests additional information.', 'warning');
+        // Close modal after 5 seconds to give user time to read the message
+        setTimeout(() => {
+          this.closeModal();
+        }, 5000);
+        return;
+      } else {
+        // No submission exists - show initial submission modal
+        this.isResubmitMode = false;
+        this.shouldShowModal = true;
+        this.isStatusChecked = true;
+        this.loadPolicy(this.computedRecordId);
+        this.loadExistingRiskLocations();
+      }
+    } catch (error) {
+      console.error('Error checking submission status:', error);
+      this.isResubmitMode = false;
+      this.shouldShowModal = true;
+      this.isStatusChecked = true;
+      this.loadPolicy(this.computedRecordId);
+      this.loadExistingRiskLocations();
+    }
+  }
+
+  async loadRequiredInformation() {
+    if (!this.existingSubmissionId) {
+      return;
+    }
+    
+    try {
+      this.requiredInformation = await getRequiredInformation({ recordId: this.existingSubmissionId });
+    } catch (error) {
+      console.error('Error loading required information:', error);
+      this.requiredInformation = '';
+    }
   }
 
   // Wire service to get object info for default record type
@@ -237,6 +325,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
 
   closeModal() {
+    this.dispatchEvent(new CustomEvent('closemodal', {bubbles: true}));
     this.dispatchEvent(new CloseActionScreenEvent());
   }
 
@@ -326,10 +415,77 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
 
   async submitForm() {
-    if (!this.validateForm()) {
+    // Handle resubmit mode first
+    if (this.isResubmitMode) {
+      await this.submitResubmitForm();
       return;
     }
+    
+    // Handle initial submission mode
+    if (this.currentStep === 'basic') {
+      if (!this.validateForm()) {
+        return;
+      }
+      // Move to schedules step
+      this.currentStep = 'schedules';
+    } else {
+      // Final submission
+      if (!this.validateSchedulesForm()) {
+        return;
+      }
+      await this.performFinalSubmission();
+    }
+  }
+
+  async submitResubmitForm() {
+    if (!this.agentResponse || this.agentResponse.trim() === '') {
+      this.showToast('Validation Error', 'Please provide a response before submitting.', 'warning');
+      return;
+    }
+
     this.isLoading = true;
+
+    try {
+      await updateRequiredInformationResponse({
+        submissionId: this.existingSubmissionId,
+        response: this.agentResponse.trim()
+      });
+      
+      this.showToast('Success', 'Response submitted successfully. Submission status updated to "Reviewing".', 'success');
+      
+      this.dispatchEvent(new CustomEvent('underwritersubmissionsuccess'));
+      this.closeModal();
+      this.refreshPolicyDetail();
+    } catch (error) {
+      console.error('Error submitting response:', error);
+      this.showToast('Error', 'Failed to submit response: ' + (error.body?.message || error.message), 'error');
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  handleAgentResponseChange(event) {
+    this.agentResponse = event.detail.value;
+  }
+
+  validateSchedulesForm() {
+    const schedulesComponent = this.template.querySelector('c-ri_-schedules-accordion');
+    if (schedulesComponent) {
+      return schedulesComponent.validateAllData();
+    }
+    return true;
+  }
+
+  goBack() {
+    this.currentStep = 'basic';
+  }
+
+  async performFinalSubmission() {
+    this.isLoading = true;
+    
+    // Get schedules data
+    const schedulesComponent = this.template.querySelector('c-ri_-schedules-accordion');
+    const schedulesData = schedulesComponent ? schedulesComponent.getAllSchedulesData() : null;
     
     const data = {
       policyId         : this.computedRecordId,
@@ -344,7 +500,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       dba              : this.dba,
       federalTaxID     : this.federalTaxID,
       dateBusinessStarted: this.dateBusinessStarted || null,
-      riskLocations    : this.riskLocations
+      riskLocations    : schedulesData?.premises || this.riskLocations,
+      vehicles         : schedulesData?.vehicles || [],
+      drivers          : schedulesData?.drivers || []
     };
 
     try {
@@ -379,6 +537,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
          this.showToast('Success', 'Underwriting submission created successfully', 'success');
       }
       
+      this.dispatchEvent(new CustomEvent('underwritersubmissionsuccess'));
       this.closeModal();
       this.refreshPolicyDetail();
     } catch (err) {
@@ -471,8 +630,14 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     return true;
   }
 
-  showToast(title, message, variant) {
-    this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+  showToast(label, message, variant) {
+    const toastEvent = new ShowToastEvent({
+        title: label,
+        message,
+        variant
+    });
+    toastEvent.stopPropagation();
+    this.dispatchEvent(toastEvent);
   }
 
   resetFieldErrors() {
@@ -532,6 +697,49 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
   get industry() {
     return this.selectedNaicsIndustry || (this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.Industry_Title__c ?? '');
+  }
+
+  get isBasicStep() {
+    return this.currentStep === 'basic';
+  }
+
+  get isSchedulesStep() {
+    return this.currentStep === 'schedules';
+  }
+
+  // Keep both steps mounted; toggle visibility via classes to preserve child state
+  get basicSectionClasses() {
+    return this.currentStep === 'basic' ? '' : 'slds-hide';
+  }
+
+  get schedulesSectionClasses() {
+    return this.currentStep === 'schedules' ? '' : 'slds-hide';
+  }
+
+  get submitButtonLabel() {
+    if (this.isResubmitMode) {
+      return 'Submit Response';
+    }
+    return this.currentStep === 'basic' ? 'Next' : 'Save';
+  }
+
+  get modalTitle() {
+    if (this.isResubmitMode) {
+      return 'Resubmit to Underwriters';
+    }
+    return this.currentStep === 'basic' ? 'Please provide additional information' : 'Schedule Information';
+  }
+
+  get showBackButton() {
+    return this.currentStep === 'schedules' && !this.isResubmitMode;
+  }
+
+  get showInitialForm() {
+    return !this.isResubmitMode;
+  }
+
+  get showResubmitForm() {
+    return this.isResubmitMode;
   }
 
   get billingAddress() {

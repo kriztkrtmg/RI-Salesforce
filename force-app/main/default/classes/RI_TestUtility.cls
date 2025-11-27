@@ -478,6 +478,12 @@ public class RI_TestUtility {
         policy.VRNA__Annualized_Premium__c = 1200;
         policy.VRNA__Initial_Premium_Amount__c = 1200;
         policy.VRNA__Policy_Type__c = 'Homeowners';
+        // Populate required Risk Address composite fields for validation rules
+        policy.Risk_Address__Street__s = '123 Main St';
+        policy.Risk_Address__City__s = 'Atlanta';
+        policy.Risk_Address__PostalCode__s = '30301';
+        policy.Risk_Address__StateCode__s = 'GA';
+        policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         return policy;
     }
 
@@ -504,6 +510,12 @@ public class RI_TestUtility {
         policy.VRNA__Annualized_Premium__c = 1200;
         policy.VRNA__Initial_Premium_Amount__c = 1200;
         policy.VRNA__Policy_Type__c = 'General Liability';
+        // Populate required Risk Address composite fields for validation rules
+        policy.Risk_Address__Street__s = '123 Main St';
+        policy.Risk_Address__City__s = 'Atlanta';
+        policy.Risk_Address__PostalCode__s = '30301';
+        policy.Risk_Address__StateCode__s = 'GA';
+        policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         return policy;
     }
 
@@ -545,6 +557,12 @@ public class RI_TestUtility {
         policy.VRNA__Annualized_Premium__c = 1200;
         policy.VRNA__Initial_Premium_Amount__c = 1200;
         policy.VRNA__Policy_Type__c = 'Homeowners';
+        // Populate required Risk Address composite fields for validation rules
+        policy.Risk_Address__Street__s = '123 Main St';
+        policy.Risk_Address__City__s = 'Atlanta';
+        policy.Risk_Address__PostalCode__s = '30301';
+        policy.Risk_Address__StateCode__s = 'GA';
+        policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         return policy;
     }
 
@@ -580,6 +598,12 @@ public class RI_TestUtility {
         policy.VRNA__Policy_Type__c = policyType;
         policy.VRNA__Package_Type__c = packageType;
         policy.VRNA__Status__c = 'Pre-Qualification';
+        // Populate required Risk Address composite fields for validation rules
+        policy.Risk_Address__Street__s = '123 Main St';
+        policy.Risk_Address__City__s = 'Atlanta';
+        policy.Risk_Address__PostalCode__s = '30301';
+        policy.Risk_Address__StateCode__s = 'GA';
+        policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         return policy;
     }
 
@@ -646,6 +670,12 @@ public class RI_TestUtility {
         policy.VRNA__Target_Premium__c = 1200;
         policy.VRNA__Annualized_Premium__c = 1200;
         policy.VRNA__Policy_Type__c = 'Homeowners';
+        // Populate required Risk Address composite fields for validation rules
+        policy.Risk_Address__Street__s = '123 Main St';
+        policy.Risk_Address__City__s = 'Atlanta';
+        policy.Risk_Address__PostalCode__s = '30301';
+        policy.Risk_Address__StateCode__s = 'GA';
+        policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         return policy;
     }
 
@@ -1934,5 +1964,114 @@ public class RI_TestUtility {
         templates.add(inactiveTemplate);
 
         return templates;
+    }
+
+    /**
+     * @description Creates a single SMS template for testing
+     * @param name The name of the SMS template
+     * @param body The body text of the SMS template
+     * @return SMS_Template__c The created SMS template
+     */
+    @TestVisible
+    static SMS_Template__c createSMSTemplate(String name, String body) {
+        SMS_Template__c template = new SMS_Template__c();
+        template.Name = name != null ? name : 'Test SMS Template';
+        template.Body__c = body != null ? body : 'Test SMS body';
+        template.Category__c = 'Test';
+        template.IsActive__c = true;
+        template.Version__c = 1;
+        return template;
+    }
+
+    /**
+     * @description Creates an EmailTemplate for testing (setup object)
+     * @param name The name of the email template
+     * @param subject The subject of the email template
+     * @param body The body content of the email template
+     * @return EmailTemplate The created email template
+     */
+    @TestVisible
+    static EmailTemplate createEmailTemplate(String name, String subject, String body) {
+        String uniqueName = name != null ? name : 'Test Email Template';
+        String developerName = uniqueName.replaceAll('[^a-zA-Z0-9]', '_') + '_' + System.currentTimeMillis();
+
+        EmailTemplate template = new EmailTemplate();
+        template.DeveloperName = developerName;
+        template.Name = uniqueName;
+        template.TemplateType = 'custom';
+        template.FolderId = UserInfo.getUserId();
+        template.Subject = subject != null ? subject : 'Test Subject';
+        template.HtmlValue = body != null ? body : '<html><body>Test Email Body</body></html>';
+        template.IsActive = true;
+        return template;
+    }
+
+    /**
+     * @description Creates a Communication_Automation__c record for testing
+     * @param name The name of the automation
+     * @param targetObject The target object type (e.g., 'Account', 'VRNA__Policy__c')
+     * @return Communication_Automation__c The created communication automation
+     */
+    @TestVisible
+    static Communication_Automation__c createCommunicationAutomation(String name, String targetObject) {
+        Communication_Automation__c automation = new Communication_Automation__c();
+        automation.Name = name != null ? name : 'Test Automation';
+        automation.Target_Object__c = targetObject != null ? targetObject : 'Account';
+        automation.Lifecycle_Stage__c = 'Onboarding';
+        automation.Schedule_Frequency__c = 'Daily';
+        automation.Execution_Time__c = DateTime.now().addDays(1);
+        automation.Is_Active__c = true;
+        automation.Where_Clause__c = 'Id != null';
+        return automation;
+    }
+
+    /**
+     * @description Creates an Email_Automation__c record for testing
+     * @param automationId The ID of the Communication_Automation__c
+     * @param emailTemplateId The ID of the EmailTemplate (optional)
+     * @return Email_Automation__c The created email automation
+     */
+    @TestVisible
+    static Email_Automation__c createEmailAutomation(Id automationId, Id emailTemplateId) {
+        Email_Automation__c emailAuto = new Email_Automation__c();
+        emailAuto.Communication_Automation__c = automationId;
+        emailAuto.Email_Template__c = emailTemplateId;
+        emailAuto.Sender_Type__c = 'DoNotReply';
+        emailAuto.Recipient_Type__c = 'Primary Contact';
+        emailAuto.Contact_Field__c = 'Email';
+        return emailAuto;
+    }
+
+    /**
+     * @description Creates an SMS_Automation__c record for testing
+     * @param automationId The ID of the Communication_Automation__c
+     * @param smsTemplateId The ID of the SMS_Template__c (optional)
+     * @return SMS_Automation__c The created SMS automation
+     */
+    @TestVisible
+    static SMS_Automation__c createSMSAutomation(Id automationId, Id smsTemplateId) {
+        SMS_Automation__c smsAuto = new SMS_Automation__c();
+        smsAuto.Communication_Automation__c = automationId;
+        smsAuto.SMS_Template__c = smsTemplateId;
+        smsAuto.Recipient_Type__c = 'Contact Mobile';
+        smsAuto.Custom_Message__c = 'Test SMS message';
+        return smsAuto;
+    }
+
+    /**
+     * @description Creates a Task_Automation__c record for testing
+     * @param automationId The ID of the Communication_Automation__c
+     * @return Task_Automation__c The created task automation
+     */
+    @TestVisible
+    static Task_Automation__c createTaskAutomation(Id automationId) {
+        Task_Automation__c taskAuto = new Task_Automation__c();
+        taskAuto.Communication_Automation__c = automationId;
+        taskAuto.Task_Subject__c = 'Test Task';
+        taskAuto.Task_Description__c = 'Test task description';
+        taskAuto.Task_Type__c = 'Call';
+        taskAuto.Task_Priority__c = 'Normal';
+        taskAuto.Assignee_Type__c = 'Primary Producer';
+        return taskAuto;
     }
 }

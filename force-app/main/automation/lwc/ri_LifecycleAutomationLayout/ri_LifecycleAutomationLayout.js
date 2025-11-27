@@ -1,0 +1,1456 @@
+import { LightningElement, track, wire, api } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { getPicklistValues } from 'lightning/uiObjectInfoApi';
+import userId from '@salesforce/user/Id';
+
+// User-specific operations
+import getAutomationsForUser from '@salesforce/apex/RI_CommAutoUserActivationController.getAutomationsForUser';
+import toggleUserAutomation from '@salesforce/apex/RI_CommAutoUserActivationController.toggleUserAutomation';
+import getAutomationSubscribers from '@salesforce/apex/RI_CommAutoUserActivationController.getAutomationSubscribers';
+import getSubscriptionCounts from '@salesforce/apex/RI_CommAutoUserActivationController.getSubscriptionCounts';
+import startAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.startAutomation';
+import stopAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.stopAutomation';
+import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.deleteAutomation';
+import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
+import getAutomationLogs from '@salesforce/apex/RI_CommAutomationLogController.getAutomationLogs';
+import getAutomationRunCounts from '@salesforce/apex/RI_CommAutomationLogController.getAutomationRunCounts';
+
+// SMS template operations
+import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
+import getSMSTemplateById from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplateById';
+
+// Import field reference
+import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
+
+export default class RiLifecycleAutomationLayout extends LightningElement {
+    @api recordId;
+    
+    @track allAutomations = [];
+    @track filteredAutomations = [];
+    @track selectedCategory = 'Prospective';
+    @track selectedTargetObject = null; // 'Policy' or 'Account' or null for all
+    @track selectedFilter = 'all';
+    @track allEnabled = true;
+    @track isLoadingAutomations = false;
+    @track loadingAutomationId = null;
+    @track isStoppingAll = false;
+    @track searchQuery = '';
+    currentUserId = userId;
+    @track isLoadingCounts = false;
+    
+    // Modal state
+    @track showAddAutomationModal = false;
+    @track isEditing = false;
+    @track editingAutomationId = null;
+    
+    // Records modal state
+    @track showRecordsModal = false;
+    @track recordsModalAutomationId = null;
+    @track recordsModalAutomationName = '';
+    @track targetObject = '';
+
+    // Subscribers modal state
+    @track showSubscribersModal = false;
+    @track subscriberModalAutomationId = null;
+    @track subscriberModalAutomationName = '';
+    @track subscriberList = [];
+    @track isLoadingSubscribers = false;
+
+    // Log history modal state
+    @track showLogHistoryModal = false;
+    @track logHistoryModalAutomationId = null;
+    @track logHistoryModalAutomationName = '';
+    @track logHistoryEntries = [];
+    @track isLoadingLogs = false;
+    
+    // Preview modal state
+    @track showPreviewModal = false;
+    @track selectedAutomation = null;
+    @track selectedChannel = null;
+
+    isAdmin = false;
+    isAgencyManager = false;
+
+    // Wire service for lifecycle stage picklist values
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: LIFECYCLE_STAGE_FIELD })
+    lifecycleStagePicklistValues;
+
+    // Get lifecycle stages from picklist
+    get lifecycleStages() {
+        const stages = [];
+        if (this.lifecycleStagePicklistValues && this.lifecycleStagePicklistValues.data) {
+            this.lifecycleStagePicklistValues.data.values.forEach(option => {
+                const automationsForStage = this.allAutomations.filter(a => a.Lifecycle_Stage__c === option.value);
+                const count = automationsForStage.length;
+                
+                // Get target objects for this lifecycle stage
+                const targetObjects = this.getTargetObjectsForStage(option.value);
+                
+                stages.push({
+                    label: option.label,
+                    value: option.value,
+                    count: count,
+                    isActive: this.selectedCategory === option.value,
+                    targetObjects: targetObjects
+                });
+            });
+        }
+        return stages;
+    }
+
+    // Get target objects for a specific lifecycle stage
+    getTargetObjectsForStage(lifecycleStage) {
+        const automations = this.allAutomations.filter(a => 
+            a.Lifecycle_Stage__c === lifecycleStage
+        );
+        
+        const targetObjects = new Set();
+        automations.forEach(a => {
+            if (a.targetObjectLabel) {
+                targetObjects.add(a.targetObjectLabel);
+            }
+        });
+        
+        return Array.from(targetObjects).map(obj => ({
+            label: obj,
+            count: automations.filter(a => a.targetObjectLabel === obj).length,
+            isActive: this.selectedTargetObject === obj
+        }));
+    }
+
+    // Get automations for current selected category with filters applied
+    get currentAutomations() {
+        let automations = this.allAutomations.filter(automation => 
+            automation.Lifecycle_Stage__c === this.selectedCategory
+        );
+
+        // Apply target object filter
+        if (this.selectedTargetObject) {
+            automations = automations.filter(a => a.targetObjectLabel === this.selectedTargetObject);
+        }
+
+        // Apply filter
+        if (this.selectedFilter === 'active') {
+            automations = automations.filter(a => a.Is_Active__c === true);
+        } else if (this.selectedFilter === 'inactive') {
+            automations = automations.filter(a => a.Is_Active__c === false);
+        } else if (this.selectedFilter === 'my-automations') {
+            automations = automations.filter(a => a.OwnerId === this.currentUserId);
+        } else if (this.selectedFilter === 'custom') {
+            automations = automations.filter(a => (a.Type__c == null || a.Type__c === 'Custom'));
+        } else if (this.selectedFilter === 'library') {
+            automations = automations.filter(a => a.Type__c === 'Library');
+        } else if (this.selectedFilter === 'standard') {
+            automations = automations.filter(a => a.Type__c === 'System Automation');
+        } else if (this.selectedFilter === 'triggering-today') {
+            const today = new Date().toISOString().split('T')[0];
+            automations = automations.filter(a => {
+                if (a.Is_Active__c === true && a.Next_Execution_Time__c) {
+                    const nextExecutionDate = a.Next_Execution_Time__c.split('T')[0];
+                    return nextExecutionDate === today;
+                }
+                return false;
+            });
+        }
+
+        // Apply search query (case-insensitive) against Name and Owner.Name
+        const query = (this.searchQuery || '').trim().toLowerCase();
+        if (query) {
+            automations = automations.filter(a => {
+                const name = (a.Name || '').toLowerCase();
+                const ownerName = (a.Owner && a.Owner.Name ? a.Owner.Name.toLowerCase() : '');
+                return name.includes(query) || ownerName.includes(query);
+            });
+        }
+
+        // Sort so that:
+        // 1) Active automations appear before inactive ones.
+        // 2) Within each group, automations triggering sooner (Next_Execution_Time__c)
+        //    appear first (today and upcoming dates in ascending order).
+        automations.sort((a, b) => {
+            const activeA = a.Is_Active__c === true ? 1 : 0;
+            const activeB = b.Is_Active__c === true ? 1 : 0;
+
+            // Active first
+            if (activeA !== activeB) {
+                return activeB - activeA;
+            }
+
+            // Then by next execution time (earliest first). Ones without a next execution
+            // are treated as far in the future so they appear last within their group.
+            const tsA = a.Next_Execution_Time__c
+                ? new Date(a.Next_Execution_Time__c).getTime()
+                : Number.MAX_SAFE_INTEGER;
+            const tsB = b.Next_Execution_Time__c
+                ? new Date(b.Next_Execution_Time__c).getTime()
+                : Number.MAX_SAFE_INTEGER;
+
+            return tsA - tsB;
+        });
+
+        return automations;
+    }
+
+
+    // Filter getters
+    get selectedFilterLabel() {
+        return this.buildFilterLabel(this.selectedFilter);
+    }
+
+    get allFilterLabel() {
+        return this.buildFilterLabel('all');
+    }
+
+    get myAutomationsFilterLabel() {
+        return this.buildFilterLabel('my-automations');
+    }
+
+    get customFilterLabel() {
+        return this.buildFilterLabel('custom');
+    }
+
+    get standardFilterLabel() {
+        return this.buildFilterLabel('standard');
+    }
+
+    get libraryFilterLabel() {
+        return this.buildFilterLabel('library');
+    }
+
+    get triggeringTodayFilterLabel() {
+        return this.buildFilterLabel('triggering-today');
+    }
+
+    get activeFilterLabel() {
+        return this.buildFilterLabel('active');
+    }
+
+    get inactiveFilterLabel() {
+        return this.buildFilterLabel('inactive');
+    }
+
+    get canViewHistory() {
+        return this.isAdmin || this.isAgencyManager;
+    }
+
+    buildFilterLabel(filterKey) {
+        const filterLabels = {
+            'all': 'All',
+            'my-automations': 'My Automations',
+            'custom': 'Custom',
+            'library': 'Library',
+            'standard': 'System Automations',
+            'triggering-today': 'Triggering Today',
+            'active': 'Active',
+            'inactive': 'Inactive'
+        };
+
+        const baseLabel = filterLabels[filterKey] || 'All';
+        const count = this.getFilterCount(filterKey);
+
+        // Always show count in parentheses for consistency
+        return `${baseLabel} (${count})`;
+    }
+
+    getFilterCount(filterKey) {
+        // Start from automations scoped to the currently selected lifecycle stage
+        // and (optionally) selected target object.
+        let automations = this.allAutomations.filter(
+            a => a.Lifecycle_Stage__c === this.selectedCategory
+        );
+
+        if (this.selectedTargetObject) {
+            automations = automations.filter(a => a.targetObjectLabel === this.selectedTargetObject);
+        }
+
+        if (filterKey === 'active') {
+            automations = automations.filter(a => a.Is_Active__c === true);
+        } else if (filterKey === 'inactive') {
+            automations = automations.filter(a => a.Is_Active__c === false);
+        } else if (filterKey === 'my-automations') {
+            automations = automations.filter(a => a.OwnerId === this.currentUserId);
+        } else if (filterKey === 'custom') {
+            automations = automations.filter(
+                a =>
+                    a.Type__c == null ||
+                    a.Type__c === 'Custom'
+            );
+        } else if (filterKey === 'library') {
+            automations = automations.filter(a => a.Type__c === 'Library');
+        } else if (filterKey === 'standard') {
+            automations = automations.filter(a => a.Type__c === 'System Automation');
+        } else if (filterKey === 'triggering-today') {
+            const today = new Date().toISOString().split('T')[0];
+            automations = automations.filter(a => {
+                if (a.Is_Active__c === true && a.Next_Execution_Time__c) {
+                    const nextExecutionDate = a.Next_Execution_Time__c.split('T')[0];
+                    return nextExecutionDate === today;
+                }
+                return false;
+            });
+        }
+
+        return automations.length;
+    }
+
+    get isAllFilter() {
+        return this.selectedFilter === 'all';
+    }
+
+    get isMyAutomationsFilter() {
+        return this.selectedFilter === 'my-automations';
+    }
+
+    get isCustomFilter() {
+        return this.selectedFilter === 'custom';
+    }
+
+    get isLibraryFilter() {
+        return this.selectedFilter === 'library';
+    }
+
+    get isStandardFilter() {
+        return this.selectedFilter === 'standard';
+    }
+
+    get isTodayFilter() {
+        return this.selectedFilter === 'triggering-today';
+    }
+
+    get isActiveFilter() {
+        return this.selectedFilter === 'active';
+    }
+
+    get isInactiveFilter() {
+        return this.selectedFilter === 'inactive';
+    }
+
+    async connectedCallback() {
+        await this.loadAllAutomations();
+        // After initial load, populate counts for the default lifecycle category
+        await this.loadCountsForCurrentLifecycle();
+    }
+
+    async loadAllAutomations() {
+        this.isLoadingAutomations = true;
+        
+        try {
+            const result = await getAutomationsForUser();
+            this.allAutomations = Array.isArray(result) ? result : [];
+            this.isAdmin = this.allAutomations.some(wrapper => wrapper?.isAdmin);
+            this.isAgencyManager = this.allAutomations.some(wrapper => wrapper?.isAgencyManager);
+            
+            // Add computed properties to each automation
+            this.allAutomations = this.allAutomations.map(wrapper => {
+                const automation = wrapper.automation;
+                const channels = this.extractChannels(automation);
+                const scheduleFrequencyLabel = this.normalizeLabel(automation.Schedule_Frequency__c);
+                const scheduleFrequencyIcon = automation.Schedule_Frequency__c === 'Daily'
+                    ? 'utility:real_time'
+                    : 'utility:clock';
+                const automationTypeLabel = this.normalizeLabel(automation.Type__c || 'Custom');
+                const automationTypeIcon = this.getAutomationTypeIcon(automation.Type__c);
+                const isOwner = automation.OwnerId === this.currentUserId;
+                const isAutomationActive = automation.Is_Active__c;
+                const isUserActivated = wrapper.isUserActivated;
+                const isSystemAutomation = automation.Type__c === 'System Automation';
+
+                // Determine which datetime and label to show in the UI:
+                // 1) If Next_Execution_Time__c exists, show "Next Execution"
+                // 2) Else, for Once automations, show "Last Execution" using Last_Execution_Time__c (or Execution_Time__c as fallback)
+                // 3) Else, fall back to Execution_Time__c with "Next Execution" (if present)
+                let scheduleLabel = 'Next Execution';
+                let scheduleSource = automation.Next_Execution_Time__c;
+
+                if (!scheduleSource) {
+                    if (automation.Schedule_Frequency__c === 'Once') {
+                        scheduleLabel = 'Last Execution';
+                        scheduleSource = automation.Last_Execution_Time__c || automation.Execution_Time__c;
+                    } else {
+                        scheduleLabel = 'Next Execution';
+                        scheduleSource = automation.Execution_Time__c;
+                    }
+                }
+
+                // Determine status icon based on global active flag and schedule
+                // - Active (any frequency): generic send icon
+                // - Inactive & Once & no Next_Execution_Time__c: success (completed)
+                // - Inactive & Daily: pause
+                // - Other inactive: pause (fallback)
+                let statusIconName = 'utility:send';
+                let statusIconCssClass = 'card-icon';
+
+                if (!isAutomationActive) {
+                    statusIconCssClass = 'card-icon inactive';
+                    const freq = automation.Schedule_Frequency__c;
+                    if (freq === 'Once' && !automation.Next_Execution_Time__c) {
+                        statusIconName = 'utility:success';
+                    } else if (freq === 'Daily') {
+                        statusIconName = 'utility:pause';
+                    } else {
+                        statusIconName = 'utility:pause';
+                    }
+                }
+                
+                // For System Automations, show automation's active state to everyone.
+                // For Custom/Library automations:
+                // - Admins and owners see the automation's active state.
+                // - Non-owners see active = (automation is active AND user is subscribed).
+                const displayActiveState = isSystemAutomation
+                    ? isAutomationActive
+                    : (this.isAdmin
+                        ? isAutomationActive
+                        : (isOwner ? isAutomationActive : (isAutomationActive && isUserActivated)));
+                
+                const disableEdit = !this.canEditAutomation(automation);
+                const disableDelete = !this.canDeleteAutomation(automation);
+                const disableClone = !this.canCloneAutomation(automation);
+                const disableRecordList = !this.canViewRecordList(automation);
+                const disableToggle = this.shouldDisableToggle(automation);
+                const toggleTooltip = this.getToggleTooltip(automation, disableToggle, isOwner);
+                // subscriptionCount will be loaded lazily when the subscriber pill is opened
+                const showSubscriptionPill = wrapper.showSubscriptionPill === true;
+
+                return {
+                    ...automation,
+                    userActivationId: wrapper.userActivationId,
+                    isUserActivated,
+                    isAutomationActive,
+                    Is_Active__c: displayActiveState,
+                    channels: channels,
+                    hasEmail: channels.includes('Email'),
+                    hasSMS: channels.includes('SMS'),
+                    hasTask: channels.includes('Task'),
+                    targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c),
+                    formattedNextExecution: this.formatDateTime(scheduleSource),
+                    timelineDate: this.formatDateForTimeline(scheduleSource),
+                    scheduleLabel,
+                    scheduleFrequencyLabel,
+                    scheduleFrequencyIcon,
+                    automationTypeLabel,
+                    automationTypeIcon,
+                    statusIconName,
+                    statusIconCssClass,
+                    disableEdit,
+                    disableDelete,
+                    disableClone,
+                    disableRecordList,
+                    disableToggle,
+                    toggleTooltip,
+                    // subscriptionCount and recordCount are loaded lazily on demand
+                    subscriptionCount: null,
+                    showSubscriptionPill,
+                    recordCount: '-',
+                    recordCountLoaded: false,
+                    // history (run) counts are loaded lazily per lifecycle slice
+                    runCount: 0,
+                    runCountLoaded: false
+                };
+            });
+
+            // For non-admin users, hide inactive automations they do NOT own.
+            // This ensures that when an agency manager (or admin) deactivates an automation,
+            // it no longer appears in the members' lifecycle view unless they are the owner.
+            if (!this.isAdmin) {
+                this.allAutomations = this.allAutomations.filter(a =>
+                    a.isAutomationActive || a.OwnerId === this.currentUserId
+                );
+            }
+        } catch (error) {
+            this.showToast('Error', error.body?.message || 'Failed to load automations', 'error');
+            this.allAutomations = [];
+        } finally {
+            this.isLoadingAutomations = false;
+        }
+    }
+
+        /**
+         * @description Loads record counts and, when applicable, subscriber counts for automations in
+         *              the currently selected lifecycle and target object. This is invoked when a
+         *              lifecycle tab is clicked so that we only query counts for visible automations.
+         */
+    async loadCountsForCurrentLifecycle() {
+        this.isLoadingCounts = true;
+        try {
+            // Scope to automations in the selected lifecycle (and target object, if any)
+            let scopedAutomations = this.allAutomations.filter(
+                a => a.Lifecycle_Stage__c === this.selectedCategory
+            );
+
+            if (this.selectedTargetObject) {
+                scopedAutomations = scopedAutomations.filter(
+                    a => a.targetObjectLabel === this.selectedTargetObject
+                );
+            }
+
+            // Only load record/subscriber counts for active automations
+            const activeScopedAutomations = scopedAutomations.filter(a => a.Is_Active__c === true);
+            const activeAutomationIds = activeScopedAutomations.map(a => a.Id);
+
+            // Reset recordCountLoaded for active automations so pills show the loading state
+            activeScopedAutomations.forEach(a => {
+                a.recordCountLoaded = false;
+            });
+
+            if (activeAutomationIds.length > 0) {
+                // Record counts (per automation) for this lifecycle section
+                const recordCounts = await getAutomationRecordCountsForSection({ automationIds: activeAutomationIds });
+                if (Array.isArray(recordCounts)) {
+                    recordCounts.forEach(countWrapper => {
+                        this.updateAutomationRecordCount(
+                            countWrapper.automationId,
+                            countWrapper.recordCount,
+                            true
+                        );
+                    });
+                }
+
+                // Subscriber counts are needed wherever a subscription pill is visible:
+                // - Admins for admin-owned Custom automations
+                // - Agency managers for their own Custom automations
+                const anyPills = activeScopedAutomations.some(a => a.showSubscriptionPill);
+                if (anyPills) {
+                    const subscriptionCounts = await getSubscriptionCounts({ automationIds: activeAutomationIds });
+                    if (subscriptionCounts) {
+                        activeScopedAutomations.forEach(a => {
+                            if (a.showSubscriptionPill) {
+                                const count = subscriptionCounts[a.Id] != null ? subscriptionCounts[a.Id] : 0;
+                                a.subscriptionCount = count;
+                            }
+                        });
+                    }
+                }
+            }
+
+            // Load history run counts for ALL scoped automations (active + inactive)
+            const runAutomationIds = scopedAutomations.map(a => a.Id);
+            if (runAutomationIds.length > 0) {
+                scopedAutomations.forEach(a => {
+                    a.runCountLoaded = false;
+                });
+
+                const runCounts = await getAutomationRunCounts({ automationIds: runAutomationIds });
+                if (runCounts) {
+                    Object.keys(runCounts).forEach(id => {
+                        const count = runCounts[id];
+                        this.updateAutomationRunCount(id, count, true);
+                    });
+                }
+            }
+        } catch (error) {
+            console.error('Error loading counts for lifecycle section:', error);
+        } finally {
+            // Ensure no pill stays in a perpetual loading state; if for some reason a count
+            // was not populated, mark it as loaded with a fallback of '-'.
+            let scopedAutomations = this.allAutomations.filter(
+                a => a.Lifecycle_Stage__c === this.selectedCategory
+            );
+            if (this.selectedTargetObject) {
+                scopedAutomations = scopedAutomations.filter(
+                    a => a.targetObjectLabel === this.selectedTargetObject
+                );
+            }
+            scopedAutomations.forEach(a => {
+                if (!a.recordCountLoaded) {
+                    a.recordCount = a.recordCount ?? '-';
+                    a.recordCountLoaded = true;
+                }
+                if (!a.runCountLoaded) {
+                    a.runCount = a.runCount ?? 0;
+                    a.runCountLoaded = true;
+                }
+            });
+
+            this.isLoadingCounts = false;
+        }
+    }
+
+    updateAutomationRecordCount(automationId, recordCount, recordCountLoaded = true) {
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (automation) {
+            automation.recordCount = recordCount;
+            automation.recordCountLoaded = recordCountLoaded;
+        }
+    }
+
+    updateAutomationRunCount(automationId, runCount, runCountLoaded = true) {
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (automation) {
+            automation.runCount = runCount;
+            automation.runCountLoaded = runCountLoaded;
+        }
+    }
+
+    async loadSingleAutomationRecordCount(automationId) {
+        try {
+            const automationIds = [automationId];
+            const result = await getAutomationRecordCountsForSection({ automationIds });
+            if (result && result.length > 0) {
+                const recordCount = result[0].recordCount;
+                this.updateAutomationRecordCount(automationId, recordCount, true);
+            }
+        } catch (error) {
+            console.error('Error loading single automation record count:', error);
+            this.updateAutomationRecordCount(automationId, 0, true);
+        }
+    }
+
+    extractChannels(automation) {
+        const channels = [];
+        if (automation.Email_Automations__r && automation.Email_Automations__r.length > 0) {
+            channels.push('Email');
+        }
+        if (automation.SMS_Automations__r && automation.SMS_Automations__r.length > 0) {
+            channels.push('SMS');
+        }
+        if (automation.Task_Automations__r && automation.Task_Automations__r.length > 0) {
+            channels.push('Task');
+        }
+        return channels;
+    }
+
+    getTargetObjectLabel(targetObjectValue) {
+        const objectMap = {
+            'VRNA__Policy__c': 'Policy',
+            'Account': 'Account'
+        };
+        return objectMap[targetObjectValue] || targetObjectValue;
+    }
+
+    normalizeLabel(value) {
+        if (!value) {
+            return '';
+        }
+
+        const label = value.replace(/_/g, ' ').toLowerCase();
+        return label.replace(/\b\w/g, char => char.toUpperCase());
+    }
+
+    /**
+     * @description Returns the appropriate icon name for a given automation type.
+     * - System/Standard automations: shield icon
+     * - Custom automations (or null type): component customization icon
+     * - Library automations: record collection icon
+     * - Fallback: generic button choice icon
+     */
+    getAutomationTypeIcon(typeValue) {
+        if (!typeValue || typeValue === 'Custom') {
+            return 'utility:component_customization';
+        }
+
+        if (typeValue === 'System Automation' || typeValue === 'Standard') {
+            return 'utility:shield';
+        }
+
+        if (typeValue === 'Library') {
+            return 'utility:record_collection';
+        }
+
+        return 'utility:button_choice';
+    }
+
+    canEditAutomation(automation) {
+        // Admin can edit all automations
+        if (this.isAdmin) {
+            return true;
+        }
+        // Non-admins cannot edit System Automations
+        if (automation.Type__c === 'System Automation') {
+            return false;
+        }
+        // Owners can only edit their own automations
+        const isOwner = automation.OwnerId === this.currentUserId;
+        return isOwner;
+    }
+
+    canDeleteAutomation(automation) {
+        // Admin can delete all automations
+        if (this.isAdmin) {
+            return true;
+        }
+        // Non-admins cannot delete System Automations
+        if (automation.Type__c === 'System Automation') {
+            return false;
+        }
+        // Owners can only delete their own automations
+        const isOwner = automation.OwnerId === this.currentUserId;
+        return isOwner;
+    }
+
+    canCloneAutomation(automation) {
+        // Admin can clone all automations
+        if (this.isAdmin) {
+            return true;
+        }
+        // Non-admin users (standard + agency roles) can clone any visible automation.
+        return true;
+    }
+
+    canViewRecordList(automation) {
+        // All users can view the record list
+        return true;
+    }
+
+    shouldDisableToggle(automation) {
+        if (this.isAdmin) {
+            return false;
+        }
+        
+        // For System Automations, disable toggle for non-admins
+        if (automation.Type__c === 'System Automation') {
+            return true;
+        }
+
+        // For Custom automations (admin-owned or agency-manager-owned), always allow
+        // non-admin users (members/producers) to toggle their own subscription state.
+        // The toggle controls the viewer's user-activation only and does not change
+        // the automation's global active state.
+        return false;
+    }
+
+    getToggleTooltip(automation, disableToggle, isOwner) {
+        if (!disableToggle) {
+            return '';
+        }
+
+        const isSystemAutomation = automation.Type__c === 'System Automation';
+        if (isSystemAutomation && !this.isAdmin) {
+            return 'System automation controlled by admin.';
+        }
+
+        const owner = automation.Owner || {};
+        const ownerProfile = owner.Profile ? owner.Profile.Name : '';
+        const ownerName = owner.Name || 'the owner';
+
+        if (!this.isAdmin && ownerProfile === 'System Administrator') {
+            return 'Automation controlled by admin.';
+        }
+
+        if (!this.isAdmin && !isOwner) {
+            return `Automation controlled by ${ownerName}.`;
+        }
+
+        return '';
+    }
+
+    /**
+     * @description Whether the current user can add new automations.
+     *              Only admins and agency managers can add automations.
+     */
+    get canAddAutomation() {
+        return this.isAdmin || this.isAgencyManager;
+    }
+
+    handleAutomationMenuSelect(event) {
+        const action = event.detail.value;
+        const automationId = event.target.dataset.id;
+
+        if (!automationId) {
+            return;
+        }
+
+        switch (action) {
+            case 'edit':
+                this.handleEditAutomation({ currentTarget: { dataset: { id: automationId } } });
+                break;
+            case 'clone':
+                this.handleCloneAutomationQuick(automationId);
+                break;
+            case 'delete':
+                this.handleDeleteAutomation({ currentTarget: { dataset: { id: automationId } } });
+                break;
+            default:
+                break;
+        }
+    }
+
+    async handleEditAutomation(event) {
+        const automationId = event.currentTarget.dataset.id;
+        
+        try {
+            // Get the automation to check if it's active
+            const automation = this.allAutomations.find(a => a.Id === automationId);
+            
+            if (automation && automation.Is_Active__c) {
+                // Require ALL users (including admins) to deactivate before editing
+                this.showToast(
+                    'Warning',
+                    'Please deactivate the automation before editing. Active automations cannot be modified.',
+                    'warning'
+                );
+                return;
+            }
+            
+            // Set editing mode and show modal
+            this.isEditing = true;
+            this.editingAutomationId = automationId;
+            this.showAddAutomationModal = true;
+            
+            // Wait for the modal to be rendered, then load the data
+            setTimeout(() => {
+                const modal = this.template.querySelector('c-ri-_-add-automation-modal');
+                if (modal && modal.loadAutomationData) {
+                    modal.loadAutomationData();
+                }
+            }, 200);
+            
+        } catch (error) {
+            this.showToast('Error', error.body?.message || 'Failed to load automation for editing', 'error');
+        }
+    }
+
+    handleCloneAutomationQuick(automationId) {
+        if (!automationId) {
+            return;
+        }
+
+        // Check if user can clone this automation (button should already be disabled, but check as safety)
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (automation && !this.canCloneAutomation(automation)) {
+            return;
+        }
+
+        this.isEditing = false;
+        this.editingAutomationId = automationId;
+        this.showAddAutomationModal = true;
+
+        requestAnimationFrame(() => {
+            const modal = this.template.querySelector('c-ri-_-add-automation-modal');
+            if (modal && modal.loadAutomationDataForCloning) {
+                modal.loadAutomationDataForCloning();
+            }
+        });
+    }
+
+    async handleDeleteAutomation(event) {
+        const automationId = event.currentTarget.dataset.id;
+        
+        // Find the automation details
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+
+        // Check if automation is active (only block non-admins)
+        if (automation.Is_Active__c && !this.isAdmin) {
+            this.showToast('Warning', 'Please deactivate the automation before deleting. Active automations cannot be deleted.', 'warning');
+            return;
+        }
+        
+        // Show detailed deletion confirmation
+        const confirmed = await this.showDeleteConfirmation(automation);
+        if (!confirmed) {
+            return;
+        }
+
+        this.loadingAutomationId = automationId;
+        
+        try {
+            await deleteAutomation({ automationId });
+            this.showToast('Success', 'Automation deleted successfully!', 'success');
+
+            // Refresh the automation list and lifecycle counts so pills stop "loading"
+            await this.loadAllAutomations();
+            await this.loadCountsForCurrentLifecycle();
+        } catch (error) {
+            this.showToast('Error', error.body?.message || 'Failed to delete automation', 'error');
+        } finally {
+            this.loadingAutomationId = null;
+        }
+    }
+
+    // Show detailed deletion confirmation
+    showDeleteConfirmation(automation) {
+        return new Promise((resolve) => {
+            // Build communication types text
+            const communicationTypes = automation.channels || [];
+            const communicationText = communicationTypes.length > 0 
+                ? communicationTypes.join(', ') 
+                : 'No communication types configured';
+            
+            // Build confirmation message
+            let message = `Are you sure you want to delete the automation "${automation.Name}"?\n\n`;
+            message += `⚠️  This action cannot be undone!\n\n`;
+            message += `📅 Next Scheduled Execution: ${automation.formattedNextExecution || 'Not scheduled'}\n`;
+            message += `📊 Total Records Affected: ${automation.recordCount || 0}\n`;
+            message += `📧 Communication Types: ${communicationText}\n`;
+            message += `🎯 Target Object: ${automation.targetObjectLabel || automation.Target_Object__c}\n`;
+            
+            if (automation.Description__c) {
+                message += `📝 Description: ${automation.Description__c}\n`;
+            }
+            
+            if (automation.Lifecycle_Stage__c) {
+                message += `🔄 Lifecycle Stage: ${automation.Lifecycle_Stage__c}\n`;
+            }
+            
+            message += `\nThis will permanently delete the automation and all its associated communication configurations.`;
+            
+            const confirmed = confirm(message);
+            resolve(confirmed);
+        });
+    }
+
+    formatDateTime(dateTimeString) {
+        if (!dateTimeString) return null;
+        
+        try {
+            const date = new Date(dateTimeString);
+            if (isNaN(date.getTime())) return null;
+            
+            const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/New_York',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+            
+            const parts = formatter.formatToParts(date);
+            const hour = parts.find(p => p.type === 'hour').value;
+            const minute = parts.find(p => p.type === 'minute').value;
+            const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
+            
+            return `${hour}:${minute} ${dayPeriod} EST`;
+        } catch (error) {
+            console.error('Error formatting date:', error);
+            return null;
+        }
+    }
+
+    formatDateForTimeline(dateTimeString) {
+        if (!dateTimeString) return null;
+        
+        try {
+            const date = new Date(dateTimeString);
+            if (isNaN(date.getTime())) return null;
+            
+            const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 
+                               'JUL', 'AUG', 'SEPT', 'OCT', 'NOV', 'DEC'];
+            
+            const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/New_York',
+                month: 'numeric',
+                day: 'numeric'
+            });
+            
+            const parts = formatter.formatToParts(date);
+            const monthIndex = parseInt(parts.find(p => p.type === 'month').value) - 1;
+            const day = parts.find(p => p.type === 'day').value;
+            
+            return {
+                month: monthNames[monthIndex],
+                day: day
+            };
+        } catch (error) {
+            console.error('Error formatting timeline date:', error);
+            return null;
+        }
+    }
+
+    handleLifecycleClick(event) {
+        const lifecycle = event.currentTarget.dataset.lifecycle;
+        this.selectedCategory = lifecycle;
+        this.selectedTargetObject = null; // Reset target object filter when changing lifecycle
+        // Load counts only for automations in the newly selected lifecycle
+        this.loadCountsForCurrentLifecycle();
+    }
+
+    handleTargetObjectClick(event) {
+        event.stopPropagation(); // Prevent lifecycle click from firing
+        const targetObject = event.currentTarget.dataset.targetobject;
+        this.selectedTargetObject = this.selectedTargetObject === targetObject ? null : targetObject;
+        // When sub-category (target object) changes, reload counts for automations in this slice
+        this.loadCountsForCurrentLifecycle();
+    }
+
+    handleFilterSelect(event) {
+        this.selectedFilter = event.detail.value;
+        // Reset page state or other computations if required
+    }
+
+    handleSearchChange(event) {
+        this.searchQuery = event.target.value;
+    }
+
+    handleAddAutomation() {
+        this.isEditing = false;
+        this.editingAutomationId = null;
+        this.showAddAutomationModal = true;
+    }
+
+    handleCloseAddAutomationModal() {
+        this.showAddAutomationModal = false;
+        this.isEditing = false;
+        this.editingAutomationId = null;
+    }
+
+    async handleAutomationCreated(event) {
+        const automationId = event?.detail?.automationId;
+        
+        if (automationId) {
+            await this.loadSingleAutomation(automationId);
+        } else {
+            await this.loadAllAutomations();
+        }
+        // After creating or updating an automation, reload counts for the
+        // currently selected lifecycle/target slice so pills stop spinning.
+        await this.loadCountsForCurrentLifecycle();
+
+        this.isEditing = false;
+    }
+
+    async loadSingleAutomation(automationId) {
+        try {
+            // Reload all automations to get updated user activation status
+            await this.loadAllAutomations();
+        } catch (error) {
+            console.error('Error loading single automation:', error);
+            await this.loadAllAutomations();
+        }
+    }
+
+    async handleRefresh() {
+        // Reload automations and then reload counts for the currently selected lifecycle slice
+        await this.loadAllAutomations();
+        await this.loadCountsForCurrentLifecycle();
+        this.showToast('Success', 'Refreshed automation sequence', 'success');
+    }
+
+    handleOpenRecordsModal(event) {
+        const automationId = event.currentTarget.dataset.id;
+        
+        // Check if user can view record list for this automation (pill should already be non-clickable, but check as safety)
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (automation && !this.canViewRecordList(automation)) {
+            return;
+        }
+        
+        this.recordsModalAutomationId = automationId;
+        this.recordsModalAutomationName = event.currentTarget.dataset.name || '';
+        this.targetObject = event.currentTarget.dataset.targetObject || '';
+        this.showRecordsModal = true;
+        // Lazily load the record count for this specific automation
+        this.loadSingleAutomationRecordCount(automationId);
+    }
+
+    async handleOpenSubscribersModal(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const automationName = event.currentTarget.dataset.name || '';
+
+        if (!automationId) {
+            return;
+        }
+
+        this.subscriberModalAutomationId = automationId;
+        this.subscriberModalAutomationName = automationName;
+        this.showSubscribersModal = true;
+        this.isLoadingSubscribers = true;
+        this.subscriberList = [];
+
+        try {
+            const subscribers = await getAutomationSubscribers({ automationId });
+            const list = Array.isArray(subscribers) ? subscribers : [];
+            this.subscriberList = list;
+            // Lazily update the subscription count on the card for this automation
+            const automation = this.allAutomations.find(a => a.Id === automationId);
+            if (automation) {
+                automation.subscriptionCount = list.length;
+            }
+        } catch (error) {
+            console.error('Error loading automation subscribers:', error);
+            this.showToast('Error', error.body?.message || 'Failed to load subscribers', 'error');
+        } finally {
+            this.isLoadingSubscribers = false;
+        }
+    }
+
+    handleCloseRecordsModal() {
+        this.showRecordsModal = false;
+        this.recordsModalAutomationId = null;
+        this.recordsModalAutomationName = '';
+        this.targetObject = '';
+    }
+
+    handleCloseSubscribersModal() {
+        this.showSubscribersModal = false;
+        this.subscriberModalAutomationId = null;
+        this.subscriberModalAutomationName = '';
+        this.subscriberList = [];
+        this.isLoadingSubscribers = false;
+    }
+
+    async handleOpenLogHistoryModal(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const automationName = event.currentTarget.dataset.name || '';
+
+        if (!automationId || !this.canViewHistory) {
+            return;
+        }
+
+        this.showLogHistoryModal = true;
+        this.logHistoryModalAutomationId = automationId;
+        this.logHistoryModalAutomationName = automationName;
+        this.isLoadingLogs = true;
+        this.logHistoryEntries = [];
+
+        try {
+            const logs = await getAutomationLogs({ automationId, maxRecords: 200 });
+            this.logHistoryEntries = Array.isArray(logs) ? logs : [];
+        } catch (error) {
+            // Log to console and show lightweight toast; history is non-critical
+            // so we do not block the main UI.
+            // eslint-disable-next-line no-console
+            console.error('Error loading automation logs', error);
+            this.showToast('Error', error.body?.message || 'Failed to load automation history', 'error');
+        } finally {
+            this.isLoadingLogs = false;
+        }
+    }
+
+    handleCloseLogHistoryModal() {
+        this.showLogHistoryModal = false;
+        this.logHistoryModalAutomationId = null;
+        this.logHistoryModalAutomationName = '';
+        this.logHistoryEntries = [];
+        this.isLoadingLogs = false;
+    }
+
+    async handleChannelClick(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const channelType = event.currentTarget.dataset.channel;
+        
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+
+        // Load SMS template data if SMS channel is clicked
+        if (channelType === 'sms' && automation.SMS_Automations__r && automation.SMS_Automations__r.length > 0) {
+            await this.loadSMSTemplateData(automation);
+        }
+
+        this.selectedAutomation = automation;
+        this.selectedChannel = channelType; // Set the specific channel clicked
+        this.showPreviewModal = true;
+    }
+
+    // Load SMS template data for preview
+    async loadSMSTemplateData(automation) {
+        try {
+            const smsAuto = automation.SMS_Automations__r[0];
+            const templateId = smsAuto.SMS_Template__c;
+            
+            if (templateId) {
+                // Get template name and body
+                const templateData = await getSMSTemplateById({ templateId: templateId });
+                
+                // Get template preview with merge fields resolved
+                let templatePreview = '';
+                if (this.recordId) {
+                    templatePreview = await getSMSTemplatePreview({ 
+                        templateId: templateId, 
+                        recordId: this.recordId 
+                    });
+                }
+                
+                // Add SMS template data to automation object
+                automation.smsTemplateName = templateData.name || '';
+                automation.smsTemplateBody = templatePreview || templateData.body || '';
+                automation.smsRecipientType = smsAuto.Recipient_Type__c;
+                automation.smsCustomMessage = smsAuto.Custom_Message__c;
+            }
+        } catch (error) {
+            console.error('Error loading SMS template data:', error);
+        }
+    }
+
+    // Close preview modal handler
+    handleClosePreview() {
+        this.showPreviewModal = false;
+        this.selectedAutomation = null;
+        this.selectedChannel = null;
+    }
+
+    async handleStopAll() {
+        // Get active automations for current view (respects lifecycle, target object, and filter)
+        const activeAutomations = this.currentAutomations.filter(a => a.Is_Active__c === true);
+        
+        if (activeAutomations.length === 0) {
+            this.showToast('Info', 'No active automations to stop in the current view', 'info');
+            return;
+        }
+
+        // Build filter context message
+        let filterContext = `Lifecycle: ${this.selectedCategory}`;
+        if (this.selectedTargetObject) {
+            filterContext += `\nTarget Object: ${this.selectedTargetObject}`;
+        }
+        if (this.selectedFilter !== 'all') {
+            filterContext += `\nFilter: ${this.selectedFilterLabel}`;
+        }
+
+        // Show confirmation dialog
+        const confirmed = confirm(
+            `Are you sure you want to stop all ${activeAutomations.length} active automation(s) in the current view?\n\n` +
+            `${filterContext}\n\n` +
+            `This will deactivate:\n${activeAutomations.map(a => '• ' + a.Name).join('\n')}`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        this.isStoppingAll = true;
+        let successCount = 0;
+        let errorCount = 0;
+
+        try {
+            // Stop all active automations
+            for (const automation of activeAutomations) {
+                try {
+                    const isOwner = automation.OwnerId === this.currentUserId;
+                    const isAdmin = this.isAdmin;
+                    
+                    // If admin or owner, stop the actual automation job
+                    if (isOwner || isAdmin) {
+                        await stopAutomation({ automationId: automation.Id });
+                        
+                        // Update automation state
+                        automation.isAutomationActive = false;
+                        automation.Is_Active__c = false;
+                        
+                        // Ensure user activation is synced for owner
+                        if (isOwner && automation.isUserActivated) {
+                            await toggleUserAutomation({ 
+                                automationId: automation.Id,
+                                isActive: false 
+                            });
+                        }
+                        
+                        automation.isUserActivated = false;
+                    } else {
+                        // For non-owners, just toggle user activation
+                        await toggleUserAutomation({ 
+                            automationId: automation.Id,
+                            isActive: false 
+                        });
+                        
+                        automation.isUserActivated = false;
+                    }
+                    
+                    // Update local state
+                    this.updateAutomationRecordCount(automation.Id, 0, true);
+                    
+                    successCount++;
+                } catch (error) {
+                    console.error('Error stopping automation:', automation.Name, error);
+                    errorCount++;
+                }
+            }
+
+            // Show result message
+            if (errorCount === 0) {
+                this.showToast('Success', `Successfully stopped ${successCount} automation(s)`, 'success');
+            } else {
+                this.showToast(
+                    'Partial Success', 
+                    `Stopped ${successCount} automation(s), ${errorCount} failed`, 
+                    'warning'
+                );
+            }
+
+            // Reload automations to reflect updated state
+            await this.loadAllAutomations();
+
+        } catch (error) {
+            this.showToast('Error', 'Failed to stop automations: ' + error.message, 'error');
+        } finally {
+            this.isStoppingAll = false;
+        }
+    }
+
+    async handleToggleAll(event) {
+        this.allEnabled = event.target.checked;
+        
+        // Toggle all automation steps for current category
+        for (const automation of this.currentAutomations) {
+            try {
+                if (this.allEnabled) {
+                    await startAutomation({ automationId: automation.Id });
+                } else {
+                    await stopAutomation({ automationId: automation.Id });
+                }
+                automation.Is_Active__c = this.allEnabled;
+            } catch (error) {
+                console.error('Error toggling automation:', error);
+            }
+        }
+        
+        this.showToast('Success', `All automations ${this.allEnabled ? 'enabled' : 'disabled'}`, 'success');
+    }
+
+    async handleToggleAutomation(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const newState = event.detail.checked;
+        const toggleElement = event.target;
+        
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+
+        const isOwner = automation.OwnerId === this.currentUserId;
+        const isAdmin = this.isAdmin;
+        const isAutomationActive = automation.isAutomationActive;
+        const isSystemAutomation = automation.Type__c === 'System Automation';
+
+        // Prevent toggling System Automations for non-admins
+        if (isSystemAutomation && !isAdmin) {
+            event.target.checked = !newState; // Revert toggle
+            return;
+        }
+
+        // For Custom/Library automations, prevent toggling if not owner/admin and automation is inactive
+        if (!isSystemAutomation && !isAdmin && !isOwner && !isAutomationActive) {
+            event.target.checked = false;
+            return;
+        }
+
+        // Show detailed confirmation dialog
+        const confirmed = await this.showDetailedConfirmation(automation, newState);
+        if (!confirmed) {
+            // Revert the toggle state since user cancelled
+            event.target.checked = !newState;
+            return;
+        }
+
+        this.loadingAutomationId = automationId;
+        if (toggleElement) {
+            toggleElement.disabled = true;
+        }
+        
+        try {
+            if (isOwner || isAdmin) {
+                if (newState) {
+                    await startAutomation({ automationId });
+                } else {
+                    await stopAutomation({ automationId });
+                }
+
+                automation.isAutomationActive = newState;
+                automation.Is_Active__c = newState;
+                automation.disableToggle = this.shouldDisableToggle(automation);
+
+                // Ensure the owner has a user activation record mirroring the automation state
+                if (!isAdmin) {
+                    if (automation.isUserActivated !== newState) {
+                        await toggleUserAutomation({
+                            automationId,
+                            isActive: newState
+                        });
+                    }
+                } else if (!isOwner && newState && automation.isUserActivated !== newState) {
+                    // Ensure admin sees automation as active in personal view
+                    await toggleUserAutomation({
+                        automationId,
+                        isActive: true
+                    });
+                }
+
+                automation.isUserActivated = newState;
+                automation.userActivationId = newState ? automation.userActivationId : null;
+
+                this.showToast(
+                    'Success',
+                    `Automation ${newState ? 'activated' : 'deactivated'} successfully!`,
+                    'success'
+                );
+
+                // Reload automations and refresh counts for the current lifecycle slice
+                await this.loadAllAutomations();
+                await this.loadCountsForCurrentLifecycle();
+                return;
+            } else {
+                const activationId = await toggleUserAutomation({ 
+                    automationId: automationId,
+                    isActive: newState 
+                });
+                
+                this.showToast(
+                    'Success', 
+                    `Automation ${newState ? 'activated' : 'deactivated'} for your records!`, 
+                    'success'
+                );
+
+                automation.isUserActivated = newState;
+                automation.userActivationId = activationId;
+                automation.Is_Active__c = newState;
+            }
+
+            // Load record count if activated; for non-owner/non-admin path only
+            if (newState) {
+                // show loading state in the pill until count comes back
+                this.updateAutomationRecordCount(automationId, '-', false);
+                await this.loadSingleAutomationRecordCount(automationId);
+            } else {
+                this.updateAutomationRecordCount(automationId, 0, true);
+            }
+        } catch (error) {
+            event.target.checked = !newState;
+            console.error('Toggle automation error:', error);
+            this.showToast('Error', error.body?.message || error.message || 'Failed to toggle automation', 'error');
+        } finally {
+            this.loadingAutomationId = null;
+            if (toggleElement) {
+                toggleElement.disabled = automation.disableToggle;
+            }
+        }
+    }
+
+    // Show detailed confirmation dialog
+    showDetailedConfirmation(automation, newState) {
+        return new Promise((resolve) => {
+            const action = newState ? 'activate' : 'deactivate';
+            
+            // Build communication types text
+            const communicationTypes = automation.channels || [];
+            const communicationText = communicationTypes.length > 0 
+                ? communicationTypes.join(', ') 
+                : 'No communication types configured';
+            
+            // Build confirmation message
+            let message = `Are you sure you want to ${action} the automation "${automation.Name}"?\n\n`;
+            message += `📅 Next Scheduled Execution: ${automation.formattedNextExecution || 'Not scheduled'}\n`;
+            message += `📊 Total Records Affected: ${automation.recordCount || 0}\n`;
+            message += `📧 Communication Types: ${communicationText}\n`;
+            message += `🎯 Target Object: ${automation.targetObjectLabel || automation.Target_Object__c}\n`;
+            
+            if (automation.Description__c) {
+                message += `📝 Description: ${automation.Description__c}\n`;
+            }
+            
+            if (automation.Lifecycle_Stage__c) {
+                message += `🔄 Lifecycle Stage: ${automation.Lifecycle_Stage__c}\n`;
+            }
+                        
+            const confirmed = confirm(message);
+            resolve(confirmed);
+        });
+    }
+
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title: title,
+                message: message,
+                variant: variant
+            })
+        );
+    }
+
+}
+

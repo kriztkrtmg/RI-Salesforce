@@ -750,6 +750,19 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
             return null;
         }
 
+        // If continuing with an existing policy, merge existing policy data with form data
+        if (this.selectedPolicy) {
+            // Preserve existing policy fields that might not be in the form
+            policyData.agencyCode = this.selectedPolicy.VRNA__Agency_Code__c || policyData.agencyCode;
+            policyData.billingType = this.selectedPolicy.VRNA__Billing_Type__c || policyData.billingType;
+            policyData.billingFrequency = this.selectedPolicy.VRNA__Billing_Frequency__c || policyData.billingFrequency;
+            policyData.paymentMethod = this.selectedPolicy.Payment_Type__c || policyData.paymentMethod;
+            policyData.payMode = this.selectedPolicy.Pay_Mode__c || policyData.payMode;
+            policyData.billedViaBroker = this.selectedPolicy.Billed_Via_Broker__c || policyData.billedViaBroker;
+            policyData.billingCompany = this.selectedPolicy.VRNA__Billing_Company__c || policyData.billingCompany;
+            policyData.issuingCarrier = this.selectedPolicy.VRNA__Issuing_Carrier__c || policyData.carrier;
+        }
+
         // For commercial accounts, NAICS is mandatory
         if (this.department === 'Commercial' && !this.selectedNaicsData && !this.existingNaicsData) {
             this.showToast('Error', 'NAICS Code is required for Commercial policies', 'error');
@@ -781,7 +794,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         // Check if policy form is valid
         const policyFormElement = this.getPolicyFormElement();
         if (!policyFormElement || !policyFormElement.validate()) {
-            this.showToast('Error', 'Please fill out all required policy fields', 'error');
+            // Field-level validation errors are already displayed, no need for toast
             return false;
         }
 

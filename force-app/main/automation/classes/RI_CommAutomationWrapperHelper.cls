@@ -1,12 +1,14 @@
 /**
  * @description Helper class containing wrapper classes for Communication Automation
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ExcessivePublicCount')
 public with sharing class RI_CommAutomationWrapperHelper {
     /**
      * @description Data transfer object for automation configuration
      * @author Binod Mishra
+     * @date 2025
      */
     @SuppressWarnings('PMD.ExcessivePublicCount, PMD.CyclomaticComplexity')
     public class AutomationData {
@@ -31,6 +33,21 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Description of the automation */
         @AuraEnabled
         public String description { get; set; }
+        /** @description Owner ID of the automation */
+        @AuraEnabled
+        public String ownerId { get; set; }
+        /** @description Role of the automation (Producer, Agency Manager, Agency Member, Admin) */
+        @AuraEnabled
+        public String automationRole { get; set; }
+        /** @description Type of automation (Custom or Standard) */
+        @AuraEnabled
+        public String automationType { get; set; }
+        /** @description Comma-separated list of target agency IDs */
+        @AuraEnabled
+        public String targetAgencies { get; set; }
+        /** @description Comma-separated list of target producer user IDs */
+        @AuraEnabled
+        public String targetProducers { get; set; }
         /** @description Where clause for the automation */
         @AuraEnabled
         public String whereClause { get; set; }
@@ -68,9 +85,6 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description SMS recipient type */
         @AuraEnabled
         public String smsRecipientType { get; set; }
-        /** @description SMS phone field */
-        @AuraEnabled
-        public String smsPhoneField { get; set; }
         /** @description SMS custom message */
         @AuraEnabled
         public String smsCustomMessage { get; set; }
@@ -94,6 +108,9 @@ public with sharing class RI_CommAutomationWrapperHelper {
         /** @description Task assignee queue */
         @AuraEnabled
         public String taskAssigneeQueue { get; set; }
+        /** @description Task record type */
+        @AuraEnabled
+        public String taskRecordType { get; set; }
         /** @description Task description */
         @AuraEnabled
         public String taskDescription { get; set; }
@@ -111,6 +128,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
     /**
      * @description Wrapper class for automation record counts
      * @author Binod Mishra
+     * @date 2025
      */
     public class RecordCountWrapper {
         /** @description The automation ID */
@@ -134,6 +152,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
     /**
      * @description Wrapper class for skipped automation records
      * @author Binod Mishra
+     * @date 2025
      */
     @SuppressWarnings('PMD.ExcessivePublicCount')
     public class SkippedAutomationWrapper {
@@ -187,6 +206,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
     /**
      * @description Wrapper for listing records that will be triggered by an automation
      * @author Binod Mishra
+     * @date 2025
      */
     @SuppressWarnings('PMD.ExcessivePublicCount')
     public class AutomationListRecord {
@@ -249,6 +269,7 @@ public with sharing class RI_CommAutomationWrapperHelper {
     /**
      * @description Result wrapper for validating a where condition
      * @author Binod Mishra
+     * @date 2025
      */
     @SuppressWarnings('PMD.ExcessivePublicCount')
     public class ConditionValidationResult {
@@ -272,6 +293,115 @@ public with sharing class RI_CommAutomationWrapperHelper {
             this.success = success;
             this.message = message;
             this.recordCount = recordCount;
+        }
+    }
+
+    /**
+     * @description Wrapper containing user subscription information for automations.
+     */
+    public class AutomationSubscriberInfo {
+        @AuraEnabled
+        public String userId;
+        @AuraEnabled
+        public String userName;
+        @AuraEnabled
+        public String userEmail;
+        @AuraEnabled
+        public String profileName;
+        @AuraEnabled
+        public String filterType;
+        @AuraEnabled
+        public DateTime activatedOn;
+
+        /**
+         * @description Builds the wrapper from an active user activation record.
+         * @param activation User activation record supplying subscriber details.
+         */
+        public AutomationSubscriberInfo(Communication_Automation_User_Activation__c activation) {
+            this.userId = activation.User__c;
+            this.userName = activation.User__r != null ? activation.User__r.Name : null;
+            this.userEmail = activation.User__r != null ? activation.User__r.Email : null;
+            this.profileName = activation.User__r != null &&
+                activation.User__r.Profile != null
+                ? activation.User__r.Profile.Name
+                : null;
+            this.filterType = activation.Filter_Type__c;
+            this.activatedOn = activation.CreatedDate;
+        }
+    }
+
+    /**
+     * @description Wrapper containing log history entries for an automation.
+     */
+    public class AutomationLogEntry {
+        /** @description Log record Id */
+        @AuraEnabled
+        public String id;
+        /** @description Action type, e.g. 'Email Sent', 'Task Created', 'SMS Sent' */
+        @AuraEnabled
+        public String action;
+        /** @description Status, e.g. 'Success' or 'Failed' */
+        @AuraEnabled
+        public String status;
+        /** @description Detailed description / error message */
+        @AuraEnabled
+        public String description;
+        /** @description Related policy name, if Policy__c is populated */
+        @AuraEnabled
+        public String policyName;
+        /** @description Related account name, if Account__c is populated */
+        @AuraEnabled
+        public String accountName;
+        /** @description When the log entry was created (execution time proxy) */
+        @AuraEnabled
+        public DateTime createdDate;
+        /** @description Related record Id (Policy / Account / generic) */
+        @AuraEnabled
+        public String relatedRecordId;
+        /** @description Related record type (e.g., 'VRNA__Policy__c', 'Account') */
+        @AuraEnabled
+        public String relatedRecordType;
+        /** @description URL to open the related record in Lightning, if applicable */
+        @AuraEnabled
+        public String relatedRecordUrl;
+        /** @description Batch Job Id that produced this log entry (if applicable) */
+        @AuraEnabled
+        public String jobId;
+
+        /**
+         * @description Constructor for AutomationLogEntry
+         * @param log The log record
+         */
+        public AutomationLogEntry(RI_Log__c log) {
+            this.id = log.Id;
+            this.action = log.Action__c;
+            this.status = log.Status__c;
+            this.description = log.Description__c;
+            this.policyName = (log.Policy__r != null ? log.Policy__r.Name : null);
+            this.accountName = (log.Account__r != null ? log.Account__r.Name : null);
+            this.createdDate = log.CreatedDate;
+            this.jobId = log.Job_Id__c;
+
+            // Derive related record and type from Policy__c / Account__c or generic fields.
+            Id recordId;
+            String recordType;
+
+            if (log.Policy__c != null) {
+                recordId = log.Policy__c;
+                recordType = 'VRNA__Policy__c';
+            } else if (log.Account__c != null) {
+                recordId = log.Account__c;
+                recordType = 'Account';
+            } else if (log.Record_ID__c != null && String.isNotBlank(log.SObject_Type__c)) {
+                recordId = (Id) log.Record_ID__c;
+                recordType = log.SObject_Type__c;
+            }
+
+            if (recordId != null && String.isNotBlank(recordType)) {
+                this.relatedRecordId = (String) recordId;
+                this.relatedRecordType = recordType;
+                this.relatedRecordUrl = '/lightning/r/' + recordType + '/' + String.valueOf(recordId) + '/view';
+            }
         }
     }
 }

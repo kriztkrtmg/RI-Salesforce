@@ -38,6 +38,11 @@
                 <label>Bellwether Risk Management, LLC</label>
             </value>
             <value>
+                <fullName>Blue Anchor Ventures LLC</fullName>
+                <default>false</default>
+                <label>Blue Anchor Ventures LLC</label>
+            </value>
+            <value>
                 <fullName>Bonham &amp; Associates LLC</fullName>
                 <default>false</default>
                 <label>Bonham &amp; Associates LLC</label>
@@ -46,6 +51,11 @@
                 <fullName>Charleston</fullName>
                 <default>false</default>
                 <label>Charleston</label>
+            </value>
+            <value>
+                <fullName>Chowdhury Coverage Services LLC</fullName>
+                <default>false</default>
+                <label>Chowdhury Coverage Services LLC</label>
             </value>
             <value>
                 <fullName>Durbin Creek Insurance</fullName>
@@ -88,6 +98,11 @@
                 <label>Hello Insurance LLC</label>
             </value>
             <value>
+                <fullName>HIG Advisors LLC</fullName>
+                <default>false</default>
+                <label>HIG Advisors LLC</label>
+            </value>
+            <value>
                 <fullName>HIG Insurance</fullName>
                 <default>false</default>
                 <label>HIG Insurance</label>
@@ -126,6 +141,11 @@
                 <fullName>Leon Insurance</fullName>
                 <default>false</default>
                 <label>Leon Insurance</label>
+            </value>
+            <value>
+                <fullName>Maximum Value Insurance</fullName>
+                <default>false</default>
+                <label>Maximum Value Insurance</label>
             </value>
             <value>
                 <fullName>Mckenzie Insurance Services LLC</fullName>
@@ -173,9 +193,29 @@
                 <label>Savannah</label>
             </value>
             <value>
+                <fullName>Sui and Chin Agency</fullName>
+                <default>false</default>
+                <label>Sui and Chin Agency</label>
+            </value>
+            <value>
+                <fullName>The Ace Group</fullName>
+                <default>false</default>
+                <label>The Ace Group</label>
+            </value>
+            <value>
                 <fullName>Torch Insurance Group</fullName>
                 <default>false</default>
                 <label>Torch Insurance Group</label>
+            </value>
+            <value>
+                <fullName>Trueguard Insurance Services LLC</fullName>
+                <default>false</default>
+                <label>Trueguard Insurance Services LLC</label>
+            </value>
+            <value>
+                <fullName>Vest Agency</fullName>
+                <default>false</default>
+                <label>Vest Agency</label>
             </value>
             <value>
                 <fullName>Windi Attales</fullName>
@@ -276,6 +316,14 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Blue Anchor Ventures LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Chowdhury Coverage Services LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Galaxy Quote LLC</valueName>
         </valueSettings>
         <valueSettings>
@@ -288,11 +336,19 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>HIG Advisors LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>JTB INSURANCE SERVICES LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Lawrence Golden Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Maximum Value Insurance</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
@@ -312,7 +368,23 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Sui and Chin Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>The Ace Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Torch Insurance Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Trueguard Insurance Services LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Vest Agency</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>

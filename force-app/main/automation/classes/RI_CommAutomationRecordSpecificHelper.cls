@@ -1,6 +1,7 @@
 /**
  * @description Helper class for record-specific automation operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationRecordSpecificHelper {
     /**
@@ -99,12 +100,13 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                 Description__c,
                 Where_Clause__c,
                 Is_Reschedule__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
                 ),
                 (
-                    SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                    SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c
                     FROM SMS_Automations__r
                 ),
                 (
@@ -133,6 +135,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
         DateTime executionTime;
         String automationName;
         String automationDescription;
+        String scheduleFrequency;
     }
 
     /**
@@ -153,10 +156,14 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
             details.executionTime = DateTime.now();
             details.automationName = originalAutomation.Name + ' (Immediate)';
             details.automationDescription = originalAutomation.Description__c + ' (Triggered immediately)';
+            // Immediate record-specific executions run once via immediate batch and should be marked as Immediate
+            details.scheduleFrequency = 'Immediate';
         } else {
             details.executionTime = parseExecutionDateTime(executionDateTime);
             details.automationName = originalAutomation.Name + ' (Rescheduled)';
             details.automationDescription = originalAutomation.Description__c + ' (Rescheduled for specific record)';
+            // Scheduled record-specific executions should use Once so cron expression can be generated
+            details.scheduleFrequency = 'Once';
         }
 
         return details;
@@ -211,7 +218,7 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
             Name = executionDetails.automationName,
             Target_Object__c = originalAutomation.Target_Object__c,
             Lifecycle_Stage__c = originalAutomation.Lifecycle_Stage__c,
-            Schedule_Frequency__c = 'Immediate', // Set to immediate for temporary automations
+            Schedule_Frequency__c = executionDetails.scheduleFrequency,
             Execution_Time__c = executionDetails.executionTime,
             Next_Execution_Time__c = executionDetails.executionTime, // Set next execution time to the same as execution time
             Is_Active__c = true,
@@ -263,7 +270,6 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
                 Communication_Automation__c = newAutomationId,
                 SMS_Template__c = smsAuto.SMS_Template__c,
                 Recipient_Type__c = smsAuto.Recipient_Type__c,
-                Phone_Field__c = smsAuto.Phone_Field__c,
                 Custom_Message__c = smsAuto.Custom_Message__c
             );
             relatedRecords.add(newSmsAuto);
@@ -333,20 +339,55 @@ public with sharing class RI_CommAutomationRecordSpecificHelper {
             // For immediate execution, extract the record ID from the where clause
             String recordId = extractRecordIdFromWhereClause(newAutomation.Where_Clause__c);
             if (String.isNotBlank(recordId)) {
-                // Execute the automation immediately using the dedicated immediate batch class
-                Database.executeBatch(new RI_CommAutomationImmediateBatch(newAutomation.Id, recordId), 10);
-                Logger.info('Immediate batch queued for automation: ' + newAutomation.Name + ', record: ' + recordId);
+                try {
+                    // Execute the automation immediately using the dedicated immediate batch class
+                    Database.executeBatch(new RI_CommAutomationImmediateBatch(newAutomation.Id, recordId), 10);
+                    Logger.info(
+                        'Immediate batch queued for automation: ' +
+                            newAutomation.Name +
+                            ', record: ' +
+                            recordId +
+                            ', by user ' +
+                            UserInfo.getUserId()
+                    );
+                    Logger.saveLog();
+                } catch (Exception e) {
+                    Logger.error(
+                        'Error queuing immediate batch for automation ' +
+                            newAutomation.Id +
+                            ' as user ' +
+                            UserInfo.getUserId() +
+                            ': ' +
+                            e.getMessage(),
+                        e
+                    );
+                    Logger.saveLog();
+                    throw new AuraHandledException('Error starting immediate automation: ' + e.getMessage());
+                }
             } else {
                 Logger.error(
                     'Could not extract record ID from where clause for immediate execution: ' +
                     newAutomation.Where_Clause__c
                 );
+                Logger.saveLog();
             }
         } else {
             // Schedule the new automation
             if (newAutomation.Is_Active__c) {
-                String jobId = RI_CommAutomationSchedulerUtils.scheduleAutomation(newAutomation);
-                Logger.info('New automation scheduled with job ID: ' + jobId);
+                Logger.info(
+                    'RecordSpecificHelper.createRecordSpecificAutomation - ' +
+                        newAutomation.Name +
+                        ' (ID: ' +
+                        newAutomation.Id +
+                        ', Active: ' +
+                        newAutomation.Is_Active__c +
+                        ', Frequency: ' +
+                        newAutomation.Schedule_Frequency__c +
+                        ', Execution Time: ' +
+                        newAutomation.Execution_Time__c +
+                        ')'
+                );
+                RI_CommAutomationSchedulerUtils.scheduleAutomation(newAutomation);
             }
         }
     }

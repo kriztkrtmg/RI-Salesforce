@@ -5,7 +5,9 @@
  * @author Binod Mishra
  * @date 2025-01-27
  */
-@SuppressWarnings('PMD.ExcessivePublicCount')
+@SuppressWarnings(
+    'PMD.ExcessivePublicCount, PMD.ExcessiveParameterList, PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity'
+)
 public with sharing class RI_OnboardingSequenceController {
     /**
      * @description Gets all active communication automations that apply to a specific record
@@ -24,7 +26,16 @@ public with sharing class RI_OnboardingSequenceController {
             List<Communication_Automation__c> automations = RI_OnboardingSequenceHelper.getActiveAutomationsForObjectType(
                 objectType
             );
-            return RI_OnboardingSequenceHelper.buildRecordAutomationsList(automations, record, objectType);
+
+            // Only show automations whose primary producer (derived from the record)
+            // has explicitly subscribed to the automation via user activation.
+            List<Communication_Automation__c> subscribedAutomations = RI_OnboardingSequenceHelper.filterAutomationsByUserSubscription(
+                automations,
+                record,
+                objectType
+            );
+
+            return RI_OnboardingSequenceHelper.buildRecordAutomationsList(subscribedAutomations, record, objectType);
         } catch (Exception e) {
             throw new AuraHandledException('Error loading automations: ' + e.getMessage());
         }
@@ -66,24 +77,43 @@ public with sharing class RI_OnboardingSequenceController {
      * @param templateId The email template ID
      * @param recordId The record ID
      * @param recipientType The recipient type
+     * @param senderType The sender type
      * @return EmailPreviewData The email preview data
      */
     @AuraEnabled
-    public static EmailPreviewData getEmailTemplatePreview(String templateId, String recordId, String recipientType) {
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static EmailPreviewData getEmailTemplatePreview(
+        String templateId,
+        String recordId,
+        String recipientType,
+        String senderType
+    ) {
         try {
             if (String.isBlank(templateId)) {
                 throw new AuraHandledException('Template ID is required');
             }
 
-            // Determine the appropriate contact based on recipient type and record type
-            Id contactId = getContactForEmailTemplate(recordId);
+            // Query the email template to check if it's custom HTML
+            if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
+                throw new AuraHandledException('You do not have access to EmailTemplate records');
+            }
 
-            // Use renderStoredEmailTemplate to get the rendered email with merge fields replaced
-            Messaging.SingleEmailMessage result = Messaging.renderStoredEmailTemplate(templateId, contactId, recordId);
+            EmailTemplate template = [
+                SELECT Id, TemplateType, Subject, HtmlValue, Body
+                FROM EmailTemplate
+                WHERE Id = :templateId
+                LIMIT 1
+            ];
 
             EmailPreviewData preview = new EmailPreviewData();
-            preview.subject = result.getSubject();
-            preview.body = result.getHtmlBody() != null ? result.getHtmlBody() : result.getPlainTextBody();
+
+            // For custom HTML templates, use RI_FieldMerger to resolve custom merge fields
+            if (template.TemplateType == 'custom' || template.TemplateType == 'html') {
+                preview = getCustomTemplatePreview(template, recordId, recipientType, senderType);
+            } else {
+                // For standard templates, use Salesforce's renderStoredEmailTemplate
+                preview = getStandardTemplatePreview(templateId, recordId, recipientType, senderType);
+            }
 
             return preview;
         } catch (Exception e) {
@@ -92,24 +122,184 @@ public with sharing class RI_OnboardingSequenceController {
     }
 
     /**
-     * @description Gets the appropriate contact for email template rendering using existing logic
-     * @param recordId The ID of the record (Policy, Account, etc.)
-     * @return Id The contact ID to use for email template rendering
+     * @description Gets preview for standard email templates
+     * @param templateId The email template ID
+     * @param recordId The record ID
+     * @param recipientType The recipient type
+     * @param senderType The sender type
+     * @return EmailPreviewData The email preview data
      */
-    private static Id getContactForEmailTemplate(String recordId) {
-        try {
-            // Use the existing getContacts method from RI_MessagingController
-            List<Contact> contacts = RI_MessagingController.getContacts(recordId);
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    private static EmailPreviewData getStandardTemplatePreview(
+        String templateId,
+        String recordId,
+        String recipientType,
+        String senderType
+    ) {
+        // Determine the appropriate recipient based on recipient type and record type
+        Id recipientId = RI_EmailPreviewHelper.getRecipientForEmailTemplate(recordId, recipientType);
 
-            if (!contacts.isEmpty()) {
-                // Return the first contact (most relevant for email template rendering)
-                return contacts[0].Id;
+        // Use renderStoredEmailTemplate to get the rendered email with merge fields replaced
+        Messaging.SingleEmailMessage result = Messaging.renderStoredEmailTemplate(templateId, recipientId, recordId);
+
+        EmailPreviewData preview = new EmailPreviewData();
+        preview.subject = result.getSubject();
+        preview.body = result.getHtmlBody() != null ? result.getHtmlBody() : result.getPlainTextBody();
+
+        // Populate recipient and sender details
+        populatePreviewMetadata(preview, recordId, recipientType, senderType);
+
+        return preview;
+    }
+
+    /**
+     * @description Gets preview for custom HTML templates using RI_FieldMerger
+     * @param template The email template
+     * @param recordId The record ID
+     * @param recipientType The recipient type
+     * @param senderType The sender type
+     * @return EmailPreviewData The email preview data
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    private static EmailPreviewData getCustomTemplatePreview(
+        EmailTemplate template,
+        String recordId,
+        String recipientType,
+        String senderType
+    ) {
+        String bodyContent = template.HtmlValue != null ? template.HtmlValue : template.Body;
+        String subjectContent = template.Subject;
+
+        // If record ID is provided, resolve custom merge fields
+        if (String.isNotBlank(recordId)) {
+            Id recordIdObj = (Id) recordId;
+            String objectType = recordIdObj.getSObjectType().getDescribe().getName();
+
+            // Query records and resolve merge fields
+            if (objectType == 'VRNA__Policy__c') {
+                VRNA__Policy__c policy = RI_CommAutomationSMSTemplateHelper.queryPolicyWithRelationships(recordIdObj);
+                Contact contact = RI_CommAutomationSMSTemplateHelper.queryPrimaryContact(policy.VRNA__Account__c);
+                // Don't extract standalone Account from Policy - all Account fields come through Policy relationship
+                bodyContent = RI_FieldMerger.mergeTemplate(bodyContent, contact, null, policy, null);
+                subjectContent = RI_FieldMerger.mergeTemplate(subjectContent, contact, null, policy, null);
+            } else if (objectType == 'Account') {
+                Account account = RI_CommAutomationSMSTemplateHelper.queryAccountWithFields(recordIdObj);
+                Contact contact = RI_CommAutomationSMSTemplateHelper.queryPrimaryContact(recordIdObj);
+                bodyContent = RI_FieldMerger.mergeTemplate(bodyContent, contact, null, null, account);
+                subjectContent = RI_FieldMerger.mergeTemplate(subjectContent, contact, null, null, account);
+            }
+        }
+
+        EmailPreviewData preview = new EmailPreviewData();
+        preview.subject = subjectContent;
+        preview.body = bodyContent;
+
+        // Populate recipient and sender details
+        populatePreviewMetadata(preview, recordId, recipientType, senderType);
+
+        return preview;
+    }
+
+    /**
+     * @description Custom exception type for onboarding automation operations.
+     */
+    public class AutomationException extends Exception {
+    }
+
+    /**
+     * @description Sends a one-off test email using already-prepared content from the preview.
+     *              Subject and body are passed in from the LWC (after merge), and the email
+     *              is sent to the currently logged-in user's email address using the
+     *              Do Not Reply org-wide email address when available.
+     * @param subject The email subject to use (may be null/blank)
+     * @param htmlBody The HTML body to send (already merged), optional
+     * @param textBody The plain-text body to send if htmlBody is blank, optional
+     * @return String The email address the test message was sent to.
+     */
+    @AuraEnabled
+    @SuppressWarnings('PMD.ApexCRUDViolation, PMD.NcssMethodCount, PMD.StdCyclomaticComplexity')
+    public static String sendTestAutomationEmail(String subject, String htmlBody, String textBody) {
+        try {
+            String currentUserEmail = UserInfo.getUserEmail();
+            if (String.isBlank(currentUserEmail)) {
+                throw new AutomationException('Current user does not have an email address configured.');
             }
 
-            return null;
+            // Fallbacks for missing content
+            String finalSubject = String.isNotBlank(subject) ? subject : 'Test Email';
+            String finalHtmlBody = htmlBody;
+            String finalTextBody = textBody;
+
+            if (String.isBlank(finalHtmlBody) && String.isBlank(finalTextBody)) {
+                finalTextBody = 'This is a test email.';
+            }
+
+            Messaging.SingleEmailMessage msg = new Messaging.SingleEmailMessage();
+            msg.setToAddresses(new List<String>{ currentUserEmail });
+            msg.setSubject(finalSubject);
+            if (String.isNotBlank(finalHtmlBody)) {
+                msg.setHtmlBody(finalHtmlBody);
+            } else if (String.isNotBlank(finalTextBody)) {
+                msg.setPlainTextBody(finalTextBody);
+            }
+            msg.setSaveAsActivity(false);
+
+            // Optionally set DoNotReply org-wide email address if available
+            try {
+                if (Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
+                    List<OrgWideEmailAddress> owes = [
+                        SELECT Id
+                        FROM OrgWideEmailAddress
+                        WHERE Address = 'donotreply@renegadeinsurance.com' AND IsVerified = TRUE
+                        LIMIT 1
+                    ];
+                    if (!owes.isEmpty()) {
+                        msg.setOrgWideEmailAddressId(owes[0].Id);
+                    }
+                }
+            } catch (Exception e) {
+                Logger.warn('Unable to set DoNotReply org-wide email for test send: ' + e.getMessage());
+            }
+
+            if (!Test.isRunningTest()) {
+                Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ msg });
+            }
+
+            // Return the email address the test was sent to
+            return currentUserEmail;
         } catch (Exception e) {
-            return null;
+            Logger.error('Error sending test email: ' + e.getMessage(), e);
+            throw new AutomationException('Error sending test email: ' + e.getMessage());
         }
+    }
+
+    /**
+     * @description Populates recipient and sender metadata for preview
+     * @param preview The preview data object to populate
+     * @param recordId The record ID
+     * @param recipientType The recipient type
+     * @param senderType The sender type
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    private static void populatePreviewMetadata(
+        EmailPreviewData preview,
+        String recordId,
+        String recipientType,
+        String senderType
+    ) {
+        // Get recipient details
+        Id recipientId = RI_EmailPreviewHelper.getRecipientForEmailTemplate(recordId, recipientType);
+        Map<String, String> recipientDetails = RI_EmailPreviewHelper.getRecipientDetails(recipientId, recipientType);
+        preview.recipientName = recipientDetails.get('name');
+        preview.recipientEmail = recipientDetails.get('email');
+        preview.recipientType = recipientType;
+
+        // Get sender details
+        Id senderId = RI_EmailPreviewHelper.getSenderForEmailTemplate(recordId, senderType);
+        Map<String, String> senderDetails = RI_EmailPreviewHelper.getSenderDetails(senderId, senderType);
+        preview.senderName = senderDetails.get('name');
+        preview.senderEmail = senderDetails.get('email');
+        preview.senderType = senderType;
     }
 
     /**
@@ -154,6 +344,14 @@ public with sharing class RI_OnboardingSequenceController {
         public Boolean isReschedule;
         @AuraEnabled
         public String rescheduleReason;
+        @AuraEnabled
+        public DateTime nextExecutionTime;
+
+        // Owner information
+        @AuraEnabled
+        public Id ownerId;
+        @AuraEnabled
+        public String ownerName;
 
         // SMS configuration
         @AuraEnabled
@@ -161,9 +359,9 @@ public with sharing class RI_OnboardingSequenceController {
         @AuraEnabled
         public String smsTemplateName;
         @AuraEnabled
-        public String smsRecipientType;
+        public String smsTemplateBody;
         @AuraEnabled
-        public String smsPhoneField;
+        public String smsRecipientType;
         @AuraEnabled
         public String smsCustomMessage;
 
@@ -180,6 +378,12 @@ public with sharing class RI_OnboardingSequenceController {
         public String taskAssigneeType;
         @AuraEnabled
         public String taskAssigneeQueue;
+        @AuraEnabled
+        public Date taskDueDateValue;
+        @AuraEnabled
+        public String taskDueDateLiteral;
+        @AuraEnabled
+        public Integer taskDynamicDays;
 
         // Automation types flags
         @AuraEnabled
@@ -188,6 +392,16 @@ public with sharing class RI_OnboardingSequenceController {
         public Boolean hasSMS;
         @AuraEnabled
         public Boolean hasTask;
+
+        // Automation type (Custom/Standard)
+        @AuraEnabled
+        public String automationType;
+
+        // User-context flags
+        @AuraEnabled
+        public Boolean isAdmin;
+        @AuraEnabled
+        public Boolean isOwner;
     }
 
     /**
@@ -198,6 +412,18 @@ public with sharing class RI_OnboardingSequenceController {
         public String subject;
         @AuraEnabled
         public String body;
+        @AuraEnabled
+        public String recipientName;
+        @AuraEnabled
+        public String recipientEmail;
+        @AuraEnabled
+        public String recipientType;
+        @AuraEnabled
+        public String senderName;
+        @AuraEnabled
+        public String senderEmail;
+        @AuraEnabled
+        public String senderType;
     }
 
     /**

@@ -1,8 +1,7 @@
 <template>
-    <div class="slds-p-around_medium">
+    <div class="slds-p-around_medium onboarding-container">
         <!-- Header with Add Automation Button -->
         <div class="slds-grid slds-grid_align-spread slds-m-bottom_medium">
-            <h2 class="slds-text-heading_medium">Onboarding Sequence</h2>
             <!-- <lightning-button
                 variant="brand"
                 label="Add Automation"
@@ -24,7 +23,7 @@
             <!-- All Automations -->
             <div class="automation-section">
                 <div class="section-header">
-                    <h3 class="slds-text-heading_small slds-m-bottom_small">UPCOMING</h3>
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">UPCOMING COMMUNICATIONS</h3>
                 </div>
 
                 <template if:true={hasAutomations}>
@@ -35,103 +34,134 @@
                             for:index="index"
                         >
                             <div key={automation.id} class="automation-item">
-                                <!-- Toggle button -->
-                                <div class="toggle-section">
-                                    <lightning-input
-                                        type="toggle"
-                                        checked={automation.isOnboardingEnabled}
-                                        data-id={automation.id}
-                                        onchange={handleToggleAutomation}
-                                        class="automation-toggle"
-                                    ></lightning-input>
-                                    <div class="toggle-separator"></div>
+                                <!-- Calendar-style date on the left -->
+                                <div class="card-date-section">
+                                    <template if:true={automation.timelineDate}>
+                                        <div class="date-month">{automation.timelineDate.month}</div>
+                                        <div class="date-day">{automation.timelineDate.day}</div>
+                                    </template>
+                                    <template if:false={automation.timelineDate}>
+                                        <div class="date-fallback">N/A</div>
+                                    </template>
                                 </div>
 
-                                <!-- Separator line -->
-                                <div class="separator-line"></div>
+                                <!-- Vertical divider -->
+                                <div class="card-divider"></div>
 
                                 <!-- Content section -->
                                 <div class="content-section">
                                     <div class="automation-info">
                                         <div class="automation-title">
-                                            <div class="automation-types">
+                                            <div class="channel-pill-combined">
                                                 <template if:true={automation.hasEmail}>
-                                                    <div class="automation-type-item">
+                                                    <div
+                                                        class="channel-item clickable-channel"
+                                                        data-id={automation.id}
+                                                        data-channel="email"
+                                                        onclick={handleChannelClick}
+                                                    >
                                                         <lightning-icon
                                                             icon-name="utility:email"
-                                                            size="x-small"
-                                                            class="slds-m-right_x-small automation-type-icon"
-                                                            title="Email"
+                                                            size="xx-small"
+                                                            class="channel-icon"
                                                         ></lightning-icon>
-                                                        <span class="automation-type-label">Email</span>
+                                                        <span class="channel-text">Email</span>
                                                     </div>
+                                                    <template if:true={automation.hasSMS}>
+                                                        <span class="channel-separator">|</span>
+                                                    </template>
+                                                    <template if:false={automation.hasSMS}>
+                                                        <template if:true={automation.hasTask}>
+                                                            <span class="channel-separator">|</span>
+                                                        </template>
+                                                    </template>
                                                 </template>
                                                 <template if:true={automation.hasSMS}>
-                                                    <div class="automation-type-item">
+                                                    <div
+                                                        class="channel-item clickable-channel"
+                                                        data-id={automation.id}
+                                                        data-channel="sms"
+                                                        onclick={handleChannelClick}
+                                                    >
                                                         <lightning-icon
-                                                            icon-name="utility:message"
-                                                            size="x-small"
-                                                            class="slds-m-right_x-small automation-type-icon"
-                                                            title="SMS"
+                                                            icon-name="utility:sms"
+                                                            size="xx-small"
+                                                            class="channel-icon"
                                                         ></lightning-icon>
-                                                        <span class="automation-type-label">SMS</span>
+                                                        <span class="channel-text">SMS</span>
                                                     </div>
+                                                    <template if:true={automation.hasTask}>
+                                                        <span class="channel-separator">|</span>
+                                                    </template>
                                                 </template>
                                                 <template if:true={automation.hasTask}>
-                                                    <div class="automation-type-item">
+                                                    <div
+                                                        class="channel-item clickable-channel"
+                                                        data-id={automation.id}
+                                                        data-channel="task"
+                                                        onclick={handleChannelClick}
+                                                    >
                                                         <lightning-icon
                                                             icon-name="utility:task"
-                                                            size="x-small"
-                                                            class="slds-m-right_x-small automation-type-icon"
-                                                            title="Task"
+                                                            size="xx-small"
+                                                            class="channel-icon"
                                                         ></lightning-icon>
-                                                        <span class="automation-type-label">Task</span>
+                                                        <span class="channel-text">Task</span>
                                                     </div>
                                                 </template>
                                             </div>
-                                            <span class="automation-name">{automation.name}</span>
+                                            <span class="automation-name" title={automation.fullDescription}>
+                                                {automation.name}
+                                            </span>
+                                            <template if:true={automation.ownerName}>
+                                                <span class="automation-owner">Owner: {automation.ownerName}</span>
+                                            </template>
                                         </div>
                                         <div class="automation-details">
                                             <span class="applies-to">
-                                                {automation.displayDescription}
+                                                {automation.appliesTo}
+                                            </span>
+                                            <div class="detail-separator"></div>
+                                            <span class="lifecycle-label">
+                                                {automation.lifecycleStage}
                                             </span>
                                             <div class="detail-separator"></div>
                                             <span class="execution-datetime">
-                                                {automation.formattedExecutionDateTime}
+                                                {automation.displayExecutionTime}
                                             </span>
                                         </div>
                                     </div>
 
+                                    <!-- Toggle + actions on the right, using custom toggle -->
+                                    <div class="card-toggle">
+                                        <c-ri-_-custom-toggle
+                                            checked={automation.isOnboardingEnabled}
+                                            data-id={automation.id}
+                                            onchange={handleToggleAutomation}
+                                        ></c-ri-_-custom-toggle>
+                                    </div>
                                     <div class="automation-actions">
-                                        <lightning-button
-                                            variant="neutral"
-                                            label="Preview"
-                                            data-id={automation.id}
-                                            onclick={handlePreview}
-                                            class="slds-m-left_x-small"
-                                        ></lightning-button>
-
-                                        <lightning-button-icon
-                                            icon-name="utility:down"
-                                            variant="bare"
-                                            data-id={automation.id}
-                                            onclick={toggleAutomationDetails}
-                                            class="slds-m-left_x-small dropdown-trigger"
-                                        ></lightning-button-icon>
-                                        
-                                        <!-- Dropdown Menu -->
-                                        <template if:true={automation.showDropdown}>
-                                            <div class="dropdown-menu">
-                                                <div class="dropdown-item" onclick={handleRescheduleAutomation} data-id={automation.id}>
-                                                    <lightning-icon icon-name="utility:clock" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                                    Reschedule Automation
-                                                </div>
-                                                <div class="dropdown-item" onclick={handleTriggerNow} data-id={automation.id}>
-                                                    <lightning-icon icon-name="utility:play" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                                    Run Automation
-                                                </div>
-                                            </div>
-                                        </template>
+                                        <div class="automation-menu-wrapper">
+                                            <lightning-button-menu
+                                                alternative-text="Onboarding Actions"
+                                                icon-name="utility:threedots_vertical"
+                                                menu-alignment="right"
+                                                class="automation-action-menu"
+                                                onselect={handleOnboardingMenuSelect}
+                                                data-id={automation.id}
+                                            >
+                                                <lightning-menu-item
+                                                    value="reschedule"
+                                                    label="Reschedule Automation"
+                                                    disabled={automation.manageDisabled}
+                                                ></lightning-menu-item>
+                                                <lightning-menu-item
+                                                    value="run-now"
+                                                    label="Run Automation Now"
+                                                    disabled={automation.manageDisabled}
+                                                ></lightning-menu-item>
+                                            </lightning-button-menu>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -149,127 +179,15 @@
         </template>
     </div>
 
-    <!-- Email Preview Modal -->
-    <template if:true={showPreviewModal}>
-        <section role="dialog" tabindex="-1" class="slds-modal">
-            <div class="slds-modal__container">
-                <header class="slds-modal__header">
-                    <button
-                        class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
-                        title="Close"
-                        onclick={handleClosePreview}
-                    >
-                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
-                        <span class="slds-assistive-text">Close</span>
-                    </button>
-                    <h2 class="slds-text-heading_medium slds-hyphenate">Automation Preview</h2>
-                </header>
 
-                <div class="slds-modal__content slds-p-around_medium">
-                    <!-- Email Preview Section -->
-                    <template if:true={selectedAutomation.hasEmail}>
-                        <div class="preview-section">
-                            <h3 class="slds-text-heading_small slds-m-bottom_medium">
-                                <lightning-icon icon-name="utility:email" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                Email Preview
-                            </h3>
-                            <div class="email-preview">
-                                <div class="email-subject">
-                                    <strong>Subject:</strong>
-                                    {previewEmailSubject}
-                                </div>
-                                <div class="email-body slds-m-top_medium">
-                                    <lightning-formatted-rich-text
-                                        value={previewEmailContent}
-                                    ></lightning-formatted-rich-text>
-                                </div>
-                            </div>
-                        </div>
-                    </template>
-
-                    <!-- Task Overview Section -->
-                    <template if:true={selectedAutomation.hasTask}>
-                        <div class="preview-section slds-m-top_large">
-                            <h3 class="slds-text-heading_small slds-m-bottom_medium">
-                                <lightning-icon icon-name="utility:task" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                Task Overview
-                            </h3>
-                            <div class="task-preview">
-                                <div class="task-info-grid">
-                                    <div class="task-info-item">
-                                        <strong>Subject:</strong>
-                                        <span>{selectedAutomation.taskSubject}</span>
-                                    </div>
-                                    <div class="task-info-item">
-                                        <strong>Type:</strong>
-                                        <span>{selectedAutomation.taskType}</span>
-                                    </div>
-                                    <div class="task-info-item">
-                                        <strong>Priority:</strong>
-                                        <span>{selectedAutomation.taskPriority}</span>
-                                    </div>
-                                    <div class="task-info-item">
-                                        <strong>Assignee:</strong>
-                                        <span>{selectedAutomation.taskAssigneeType}</span>
-                                        <template if:true={selectedAutomation.taskAssigneeQueue}>
-                                            <span class="slds-m-left_x-small">({selectedAutomation.taskAssigneeQueue})</span>
-                                        </template>
-                                    </div>
-                                </div>
-                                <template if:true={selectedAutomation.taskDescription}>
-                                    <div class="task-description slds-m-top_medium">
-                                        <strong>Description:</strong>
-                                        <div class="slds-m-top_x-small">{selectedAutomation.taskDescription}</div>
-                                    </div>
-                                </template>
-                            </div>
-                        </div>
-                    </template>
-
-                    <!-- SMS Preview Section -->
-                    <template if:true={selectedAutomation.hasSMS}>
-                        <div class="preview-section slds-m-top_large">
-                            <h3 class="slds-text-heading_small slds-m-bottom_medium">
-                                <lightning-icon icon-name="utility:message" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-                                SMS Preview
-                            </h3>
-                            <div class="sms-preview">
-                                <div class="sms-info-grid">
-                                    <div class="sms-info-item">
-                                        <strong>Template:</strong>
-                                        <span>{selectedAutomation.smsTemplateName}</span>
-                                    </div>
-                                    <div class="sms-info-item">
-                                        <strong>Recipient:</strong>
-                                        <span>{selectedAutomation.smsRecipientType}</span>
-                                    </div>
-                                    <div class="sms-info-item">
-                                        <strong>Phone Field:</strong>
-                                        <span>{selectedAutomation.smsPhoneField}</span>
-                                    </div>
-                                </div>
-                                <template if:true={selectedAutomation.smsCustomMessage}>
-                                    <div class="sms-message slds-m-top_medium">
-                                        <strong>Custom Message:</strong>
-                                        <div class="slds-m-top_x-small">{selectedAutomation.smsCustomMessage}</div>
-                                    </div>
-                                </template>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-
-                <footer class="slds-modal__footer">
-                    <lightning-button
-                        variant="neutral"
-                        label="Close"
-                        onclick={handleClosePreview}
-                    ></lightning-button>
-                </footer>
-            </div>
-        </section>
-        <div class="slds-backdrop slds-backdrop_open" onclick={handleBackdropClick}></div>
-    </template>
+    <!-- Automation Preview Component -->
+    <c-ri_-automation-preview
+        show-modal={showPreviewModal}
+        automation={selectedAutomation}
+        record-id={recordId}
+        selected-channel={selectedChannel}
+        onclose={handleClosePreview}
+    ></c-ri_-automation-preview>
 
     <!-- Add Automation Modal -->
     <c-ri-_-add-automation-modal
@@ -346,17 +264,17 @@
                                         <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
                                         <span>Select when you want this automation to run for this specific record</span>
                                     </div>
+                                    <div class="datetime-hint">
+                                        <span class="slds-text-body_small slds-text-color_weak">Current EST Time: {currentEstTime}</span>
+                                    </div>
                                     <div class="slds-form-element__help" data-id="executionDateTime-error"></div>
                                 </div>
                             </div>
 
                             <div class="slds-form-element slds-m-bottom_medium">
-                                <label class="slds-form-element__label" for="rescheduleReason">
-                                    <abbr class="slds-required" title="required">*</abbr>
-                                    Reschedule Reason
-                                </label>
                                 <div class="slds-form-element__control">
                                     <lightning-textarea
+                                        label="Reschedule Reason"
                                         id="rescheduleReason"
                                         name="rescheduleReason"
                                         value={rescheduleReason}
@@ -405,7 +323,7 @@
                 </footer>
             </div>
         </section>
-        <div class="slds-backdrop slds-backdrop_open"></div>
+        <div class="slds-backdrop slds-backdrop_open backdrop-blur"></div>
     </template>
 
     <!-- Trigger Now Modal -->
@@ -472,12 +390,9 @@
                         <!-- Trigger Reason -->
                         <div class="slds-form slds-m-top_large">
                             <div class="slds-form-element slds-m-bottom_medium">
-                                <label class="slds-form-element__label" for="triggerReason">
-                                    <abbr class="slds-required" title="required">*</abbr>
-                                    Reason
-                                </label>
                                 <div class="slds-form-element__control">
                                     <lightning-textarea
+                                        label="Reason"
                                         id="triggerReason"
                                         name="triggerReason"
                                         value={triggerReason}
@@ -526,6 +441,6 @@
                 </footer>
             </div>
         </section>
-        <div class="slds-backdrop slds-backdrop_open"></div>
+        <div class="slds-backdrop slds-backdrop_open backdrop-blur"></div>
     </template>
 </template>

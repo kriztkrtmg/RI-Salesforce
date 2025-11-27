@@ -2,8 +2,8 @@
  * @description       :
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 08-27-2025
- * @last modified by  : Sankalpa KC
+ * @last modified on  : 11-11-2025
+ * @last modified by  : Prakash Kafle
  **/
 public with sharing class RI_ProposedCarrier {
     public static String wonErrorMessage = 'This policy already has a Proposed Carrier with a Won status.';
@@ -344,6 +344,10 @@ public with sharing class RI_ProposedCarrier {
 
         private void addErrorsToInvalidPolicies(Set<Id> policiesValidForProposalStage) {
             for (VRNA__Policy__c policy : proposalPolicies) {
+                String developerName = recordTypeIdMap.get(policy.RecordTypeId);
+                if (developerName != null && developerName.contains('Remarket')) {
+                    continue;
+                }
                 if (!policiesValidForProposalStage.contains(policy.Id)) {
                     policy.addError(proposalPolicyErrorMessage);
                 }

@@ -10,6 +10,7 @@ public with sharing class RI_PolicySelector {
         'VRNA__Status__c',
         'VRNA__Policy_Number__c',
         'Date_Bound__c',
+        'CreatedDate',
         'VRNA__Initial_Premium_Amount__c',
         'VRNA__Account__r.VRNA__First_Name__c',
         'VRNA__Account__r.VRNA__Last_Name__c',
@@ -96,7 +97,8 @@ public with sharing class RI_PolicySelector {
         'Detailed_Operation_Descriptions__c',
         'Billed_Via_Broker__c',
         'VRNA__Custom_Fee_2__c',
-        'VRNA__House__c'
+        'VRNA__House__c',
+        'Offered_Auto_Pay_Declined_by_insured__c'
     };
 
     static Set<String> fieldListToGetPolicyDetails = new Set<String>{

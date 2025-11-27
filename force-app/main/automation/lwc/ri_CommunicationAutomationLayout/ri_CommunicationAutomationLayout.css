@@ -5,6 +5,17 @@
     overflow-x: hidden;
 }
 
+/* Clickable record count styling */
+.record-count-clickable {
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.record-count-clickable:hover {
+    color: #0176d3 !important;
+    text-decoration: underline;
+}
+
 /* Custom scrollbar styling */
 .scrollable-column::-webkit-scrollbar {
     width: 8px;
@@ -36,7 +47,7 @@
     background-color: #ffffff;
     border: 1px solid #dddbda;
     border-radius: 0.5rem;
-    margin-bottom: 1rem;
+    margin-bottom: 10px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     transition: box-shadow 0.2s ease;
 }
@@ -237,9 +248,10 @@
 
 .channel-badges {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 0.25rem;
     align-items: center;
+    flex-wrap: nowrap;
 }
 
 .channel-badge {
@@ -850,5 +862,20 @@
 
 .table-scroll-container::-webkit-scrollbar-thumb:hover {
     background: #a8a8a8;
+}
+
+/* Preview Button Styles */
+.preview-button {
+    --sds-c-button-icon-color-foreground-default: #706e6b;
+}
+
+.preview-button:hover {
+    --sds-c-button-icon-color-foreground-default: #0176d3;
+}
+
+/* Backdrop blur effect */
+.backdrop-blur {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
 }
 

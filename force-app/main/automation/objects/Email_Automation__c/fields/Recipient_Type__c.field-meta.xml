@@ -9,7 +9,7 @@
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
-        <restricted>true</restricted>
+        <restricted>false</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
@@ -25,18 +25,12 @@
             <value>
                 <fullName>Account Manager</fullName>
                 <default>false</default>
-                <label>Account Manager (Recipient)</label>
+                <label>Account Manager</label>
             </value>
             <value>
                 <fullName>Owner</fullName>
                 <default>false</default>
                 <label>Owner</label>
-            </value>
-
-            <value>
-                <fullName>Custom Field</fullName>
-                <default>false</default>
-                <label>Custom Field</label>
             </value>
         </valueSetDefinition>
     </valueSet>

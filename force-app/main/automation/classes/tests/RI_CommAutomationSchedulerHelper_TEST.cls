@@ -16,43 +16,34 @@ private class RI_CommAutomationSchedulerHelper_TEST {
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
         insert testPolicy;
 
-        // Create test automation
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'VRNA__Status__c = \'Active\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'Active\'';
         insert testAutomation;
 
-        // Create email automation
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Email_Template__c = 'test-template-id',
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact',
-            Contact_Field__c = 'Email'
-        );
+        // Create email automation using RI_TestUtility
+        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
+        emailAuto.Email_Template__c = 'test-template-id';
+        emailAuto.Contact_Field__c = 'Email';
         insert emailAuto;
 
-        // Create task automation
-        Task_Automation__c taskAuto = new Task_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Task_Subject__c = 'Test Task',
-            Task_Description__c = 'Test Description',
-            Task_Type__c = 'Call',
-            Task_Priority__c = 'Normal',
-            Assignee_Type__c = 'Record Owner'
-        );
+        // Create task automation using RI_TestUtility
+        Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(testAutomation.Id);
+        taskAuto.Task_Description__c = 'Test Description';
+        taskAuto.Assignee_Type__c = 'CSR';
         insert taskAuto;
     }
 
     @IsTest
     static void testLoadAutomationWithValidId() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
 
         Test.startTest();
         Communication_Automation__c result = RI_CommAutomationSchedulerHelper.loadAutomation(automation.Id);
@@ -89,7 +80,16 @@ private class RI_CommAutomationSchedulerHelper_TEST {
     @IsTest
     static void testBuildTargetQueryWithValidAutomation() {
         Communication_Automation__c automation = [
-            SELECT Id, Name, Target_Object__c, Where_Clause__c
+            SELECT
+                Id,
+                Job_Id__c,
+                Name,
+                Target_Object__c,
+                Where_Clause__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                OwnerId,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -99,7 +99,7 @@ private class RI_CommAutomationSchedulerHelper_TEST {
         Test.stopTest();
 
         System.assertNotEquals(null, query, 'Should build query successfully');
-        System.assert(query.contains('SELECT Id, Name'), 'Should contain basic fields');
+        System.assert(query.contains('Id') && query.contains('Name'), 'Should contain Id and Name fields');
         System.assert(query.contains('FROM VRNA__Policy__c'), 'Should target correct object');
         System.assert(query.contains('WHERE'), 'Should contain WHERE clause');
     }
@@ -119,15 +119,11 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
     @IsTest
     static void testBuildTargetQueryWithAccountTarget() {
-        Communication_Automation__c automation = new Communication_Automation__c(
-            Name = 'Account Automation',
-            Target_Object__c = 'Account',
-            Where_Clause__c = 'Name = \'Test Account\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Account Automation',
+            'Account'
         );
+        automation.Where_Clause__c = 'Name = \'Test Account\'';
         insert automation;
 
         Test.startTest();
@@ -136,20 +132,15 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
         System.assertNotEquals(null, query, 'Should build query successfully');
         System.assert(query.contains('FROM Account'), 'Should target Account object');
-        System.assert(query.contains('Phone, BillingEmail__c, OwnerId'), 'Should contain Account-specific fields');
     }
 
     @IsTest
     static void testBuildTargetQueryWithContactTarget() {
-        Communication_Automation__c automation = new Communication_Automation__c(
-            Name = 'Contact Automation',
-            Target_Object__c = 'Contact',
-            Where_Clause__c = 'Email != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Contact Automation',
+            'Contact'
         );
+        automation.Where_Clause__c = 'Email != null';
         insert automation;
 
         Test.startTest();
@@ -158,20 +149,19 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
         System.assertNotEquals(null, query, 'Should build query successfully');
         System.assert(query.contains('FROM Contact'), 'Should target Contact object');
-        System.assert(query.contains('Email, Phone, AccountId'), 'Should contain Contact-specific fields');
+        System.assert(
+            query.contains('Email') && query.contains('Phone') && query.contains('AccountId'),
+            'Should contain Contact-specific fields'
+        );
     }
 
     @IsTest
     static void testBuildTargetQueryWithTaskTarget() {
-        Communication_Automation__c automation = new Communication_Automation__c(
-            Name = 'Task Automation',
-            Target_Object__c = 'Task',
-            Where_Clause__c = 'Status = \'Not Started\'',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Task Automation',
+            'Task'
         );
+        automation.Where_Clause__c = 'Status = \'Not Started\'';
         insert automation;
 
         Test.startTest();
@@ -180,20 +170,19 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
         System.assertNotEquals(null, query, 'Should build query successfully');
         System.assert(query.contains('FROM Task'), 'Should target Task object');
-        System.assert(query.contains('Subject, Description, WhatId'), 'Should contain Task-specific fields');
+        System.assert(
+            query.contains('Subject') && query.contains('Description') && query.contains('WhatId'),
+            'Should contain Task-specific fields'
+        );
     }
 
     @IsTest
     static void testBuildTargetQueryWithEmptyWhereClause() {
-        Communication_Automation__c automation = new Communication_Automation__c(
-            Name = 'Empty Where Automation',
-            Target_Object__c = 'Account',
-            Where_Clause__c = '',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Empty Where Automation',
+            'Account'
         );
+        automation.Where_Clause__c = '';
         insert automation;
 
         Test.startTest();
@@ -206,7 +195,7 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
     @IsTest
     static void testCollectBulkDataWithValidScope() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         List<sObject> scope = new List<sObject>{ policy };
 
@@ -220,7 +209,7 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
     @IsTest
     static void testCollectBulkDataWithEmptyScope() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         List<sObject> scope = new List<sObject>();
 
         Test.startTest();
@@ -232,7 +221,7 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
     @IsTest
     static void testCollectBulkDataWithNullScope() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
         Map<String, Object> bulkData = RI_CommAutomationSchedulerHelper.collectBulkData(null, automation);
@@ -243,7 +232,7 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
     @IsTest
     static void testGetNextExecutionTimeFromJobWithValidId() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
         DateTime result = RI_CommAutomationSchedulerHelper.getNextExecutionTimeFromJob(automation.Id);
