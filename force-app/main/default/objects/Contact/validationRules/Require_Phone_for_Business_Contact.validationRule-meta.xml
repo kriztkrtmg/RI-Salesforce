@@ -6,6 +6,7 @@
     <errorConditionFormula>AND(
         $Permission.Bypass_Object_Validation_Rules = FALSE,
         RecordType.Name = &quot;Business&quot;,
+        Title != &quot;Underwriter&quot;,
         ISBLANK(Phone)
 )</errorConditionFormula>
     <errorDisplayField>Phone</errorDisplayField>

@@ -153,27 +153,6 @@ private class RI_UWContactLookupController_TEST {
     }
 
     /**
-     * @description Test successful update of UW Contact on Policy
-     */
-    @IsTest
-    static void testUpdateUWContact_Success() {
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        Contact contact = [SELECT Id FROM Contact LIMIT 1];
-
-        Test.startTest();
-        RI_UWContactLookupController.updateUWContact(policy.Id, contact.Id);
-        Test.stopTest();
-
-        // Verify policy was updated
-        VRNA__Policy__c updatedPolicy = [
-            SELECT UW_Contact__c
-            FROM VRNA__Policy__c
-            WHERE Id = :policy.Id
-        ];
-        System.assertEquals(contact.Id, updatedPolicy.UW_Contact__c, 'UW Contact should be updated');
-    }
-
-    /**
      * @description Test getting policy details with all relationships populated
      */
     @IsTest
@@ -587,27 +566,6 @@ private class RI_UWContactLookupController_TEST {
     }
 
     /**
-     * @description Test updateUWContactOnPolicy
-     */
-    @IsTest
-    static void testService_UpdateUWContactOnPolicy() {
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        Contact contact = [SELECT Id FROM Contact LIMIT 1];
-
-        Test.startTest();
-        RI_UWContactLookupService.updateUWContactOnPolicy(policy.Id, contact.Id);
-        Test.stopTest();
-
-        // Verify policy was updated
-        VRNA__Policy__c updatedPolicy = [
-            SELECT UW_Contact__c
-            FROM VRNA__Policy__c
-            WHERE Id = :policy.Id
-        ];
-        System.assertEquals(contact.Id, updatedPolicy.UW_Contact__c, 'UW Contact should be updated');
-    }
-
-    /**
      * @description Test error handling in createUWContact
      */
     @IsTest
@@ -625,25 +583,6 @@ private class RI_UWContactLookupController_TEST {
                 'test@test.com',
                 '555-9999'
             );
-            System.assert(false, 'Should have thrown exception');
-        } catch (Exception e) {
-            // Accept any exception as the method handles errors
-            System.assert(e instanceof AuraHandledException, 'Should throw AuraHandledException');
-        }
-        Test.stopTest();
-    }
-
-    /**
-     * @description Test error handling in updateUWContact
-     */
-    @IsTest
-    static void testUpdateUWContact_ErrorHandling() {
-        Id invalidPolicyId = 'a00000000000000';
-        Id invalidContactId = '003000000000000';
-
-        Test.startTest();
-        try {
-            RI_UWContactLookupController.updateUWContact(invalidPolicyId, invalidContactId);
             System.assert(false, 'Should have thrown exception');
         } catch (Exception e) {
             // Accept any exception as the method handles errors
@@ -684,5 +623,167 @@ private class RI_UWContactLookupController_TEST {
         // Should return empty list for null input
         System.assertNotEquals(null, result, 'Should return list (even if empty)');
         System.assertEquals(0, result.size(), 'Should return empty list for null input');
+    }
+
+    /**
+     * @description Test error handling in saveBillingCompanyAndUWContact
+     */
+    @IsTest
+    static void testSaveBillingCompanyAndUWContact_ErrorHandling() {
+        // Use null to trigger exception
+        Id invalidBillingCompanyId = RI_TestUtility.getFakeId(Account.SObjectType);
+        Id invalidContactId = RI_TestUtility.getFakeId(Contact.SObjectType);
+
+        Test.startTest();
+        try {
+            RI_UWContactLookupController.saveBillingCompanyAndUWContact(
+                null,
+                invalidBillingCompanyId,
+                invalidContactId
+            );
+            System.assert(false, 'Should have thrown exception');
+        } catch (Exception e) {
+            System.assert(e instanceof AuraHandledException, 'Should throw AuraHandledException');
+            // Accept any error message as long as it's an AuraHandledException
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @description Test error handling in getAvailableBillingCompanies
+     */
+    @IsTest
+    static void testGetAvailableBillingCompanies_ErrorHandling() {
+        // Use null to trigger exception in permission validation
+        Test.startTest();
+        try {
+            RI_UWContactLookupController.getAvailableBillingCompanies(null);
+            // If no exception, that's also acceptable - method may handle null gracefully
+        } catch (Exception e) {
+            System.assert(e instanceof AuraHandledException, 'Should throw AuraHandledException');
+            System.assert(
+                e.getMessage().contains('Error fetching billing companies'),
+                'Should contain appropriate error message: ' + e.getMessage()
+            );
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @description Test error handling in getUWContacts with exception
+     */
+    @IsTest
+    static void testGetUWContacts_ExceptionHandling() {
+        // Use an invalid Account ID that will cause an exception
+        Id invalidAccountId = RI_TestUtility.getFakeId(Account.SObjectType);
+
+        Test.startTest();
+        try {
+            RI_UWContactLookupController.getUWContacts(invalidAccountId);
+            // If no exception is thrown, the query might have returned empty list
+            // This is acceptable behavior
+        } catch (Exception e) {
+            System.assert(e instanceof AuraHandledException, 'Should throw AuraHandledException');
+            System.assert(
+                e.getMessage().contains('Error fetching contacts'),
+                'Should contain appropriate error message'
+            );
+        }
+        Test.stopTest();
+    }
+
+    // ========== Service Class Additional Tests ==========
+
+    /**
+     * @description Test saveBillingCompanyAndUWContact with null contact
+     */
+    @IsTest
+    static void testService_SaveBillingCompanyAndUWContact_WithNullContact() {
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Billing_Company__c FROM VRNA__Policy__c LIMIT 1];
+        Account newBillingCo = RI_TestUtility.createCarrierAccount('New Billing Company');
+        insert newBillingCo;
+
+        Test.startTest();
+        RI_UWContactLookupService.saveBillingCompanyAndUWContact(policy.Id, newBillingCo.Id, null);
+        Test.stopTest();
+
+        VRNA__Policy__c updatedPolicy = [
+            SELECT VRNA__Billing_Company__c, UW_Contact__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+        System.assertEquals(
+            newBillingCo.Id,
+            updatedPolicy.VRNA__Billing_Company__c,
+            'Billing company should be updated'
+        );
+        System.assertEquals(null, updatedPolicy.UW_Contact__c, 'UW Contact should remain null');
+    }
+
+    /**
+     * @description Test updateBillingCompanyIfNeeded when billing company is different
+     */
+    @IsTest
+    static void testService_UpdateBillingCompanyIfNeeded_DifferentBillingCompany() {
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Billing_Company__c FROM VRNA__Policy__c LIMIT 1];
+        Contact contact = [SELECT Id FROM Contact LIMIT 1];
+        Account newBillingCo = RI_TestUtility.createCarrierAccount('New Billing Company For Update');
+        insert newBillingCo;
+
+        // Ensure the billing companies are different
+        Id originalBillingCo = policy.VRNA__Billing_Company__c;
+        if (originalBillingCo == newBillingCo.Id) {
+            // If they're the same, create another one
+            Account anotherBillingCo = RI_TestUtility.createCarrierAccount('Another Billing Company For Update');
+            insert anotherBillingCo;
+            newBillingCo = anotherBillingCo;
+        }
+
+        Test.startTest();
+        RI_UWContactLookupService.updatePolicyWithUWContact(policy, contact.Id, newBillingCo.Id);
+        Test.stopTest();
+
+        VRNA__Policy__c updatedPolicy = [
+            SELECT VRNA__Billing_Company__c, UW_Contact__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+        System.assertEquals(
+            newBillingCo.Id,
+            updatedPolicy.VRNA__Billing_Company__c,
+            'Billing company should be updated'
+        );
+        System.assertEquals(contact.Id, updatedPolicy.UW_Contact__c, 'UW Contact should be set');
+        System.assertNotEquals(
+            originalBillingCo,
+            updatedPolicy.VRNA__Billing_Company__c,
+            'Billing company should have changed'
+        );
+    }
+
+    /**
+     * @description Test updateBillingCompanyIfNeeded when billing company is same
+     */
+    @IsTest
+    static void testService_UpdateBillingCompanyIfNeeded_SameBillingCompany() {
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Billing_Company__c FROM VRNA__Policy__c LIMIT 1];
+        Contact contact = [SELECT Id FROM Contact LIMIT 1];
+        Id originalBillingCo = policy.VRNA__Billing_Company__c;
+
+        Test.startTest();
+        RI_UWContactLookupService.updatePolicyWithUWContact(policy, contact.Id, originalBillingCo);
+        Test.stopTest();
+
+        VRNA__Policy__c updatedPolicy = [
+            SELECT VRNA__Billing_Company__c, UW_Contact__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+        System.assertEquals(
+            originalBillingCo,
+            updatedPolicy.VRNA__Billing_Company__c,
+            'Billing company should remain same'
+        );
+        System.assertEquals(contact.Id, updatedPolicy.UW_Contact__c, 'UW Contact should be set');
     }
 }

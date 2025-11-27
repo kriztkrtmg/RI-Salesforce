@@ -21,6 +21,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_CommAutomationLogController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_AccountHelper_TEST</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1490,6 +1494,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_TruckingOpportunity</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_UWContactLookupController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
