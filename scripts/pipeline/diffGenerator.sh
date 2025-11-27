@@ -68,6 +68,35 @@ else
     log_info "Detected branch deployment - comparing against: origin/$BASE_BRANCH"
 fi
 
+# Check if this is a branch deployment that should deploy everything (qa, uat, master, develop)
+IS_BRANCH_DEPLOYMENT=false
+# Debug: Log branch information
+log_info "Debug: BITBUCKET_PR_DESTINATION_BRANCH=${BITBUCKET_PR_DESTINATION_BRANCH:-empty}"
+log_info "Debug: BASE_BRANCH=$BASE_BRANCH"
+log_info "Debug: BITBUCKET_BRANCH=${BITBUCKET_BRANCH:-empty}"
+
+# Check if branch matches deployment branches (exact match) or starts with feature/
+if [ -z "$BITBUCKET_PR_DESTINATION_BRANCH" ] && [[ "$BASE_BRANCH" =~ ^(qa|uat|master|main|develop)$ ]]; then
+    IS_BRANCH_DEPLOYMENT=true
+    log_info "Detected branch deployment ($BASE_BRANCH) - will deploy all files"
+    echo "DEPLOY_ALL_FILES" > manifest/deploy-all-flag.txt
+    chmod 644 manifest/deploy-all-flag.txt
+    log_success "Created deploy-all-flag.txt for branch deployment"
+    # Verify file was created
+    if [ -f "manifest/deploy-all-flag.txt" ]; then
+        log_info "Verified: deploy-all-flag.txt exists"
+    else
+        log_error "ERROR: deploy-all-flag.txt was not created!"
+    fi
+    # Remove no-deployment-flag if it exists (from previous runs or edge cases)
+    if [ -f "manifest/no-deployment-flag.txt" ]; then
+        rm -f manifest/no-deployment-flag.txt
+        log_info "Removed no-deployment-flag.txt (branch deployment requires full deployment)"
+    fi
+else
+    log_info "Not a branch deployment: PR_DESTINATION=${BITBUCKET_PR_DESTINATION_BRANCH:-empty}, BASE_BRANCH=$BASE_BRANCH"
+fi
+
 # Fetch the base reference with sufficient depth
 log_info "Fetching git refs..."
 git fetch origin "$BASE_BRANCH" --depth=100 > /dev/null 2>&1 || \
@@ -91,13 +120,14 @@ fi
 log_info "Found merge base: $MERGE_BASE"
 
 # Get changed files since merge base
+# For branch deployments, we still calculate changes for scanning/testing, but deployment uses all files
 ALL_CHANGED_FILES=$(git diff --name-only "$MERGE_BASE"...HEAD 2>/dev/null | tr '\n' ' ')
 
 if [ -z "$ALL_CHANGED_FILES" ]; then
-    log_info "No files changed since merge base"
+    log_info "No files changed compared to base reference"
 else
     FILE_COUNT=$(echo "$ALL_CHANGED_FILES" | wc -w | tr -d ' ')
-    log_success "Found $FILE_COUNT changed file(s) since merge base"
+    log_success "Found $FILE_COUNT changed file(s) compared to base reference"
 
     # Display changed files (limit to first 20 for readability)
     log_info "Changed files:"
@@ -166,21 +196,36 @@ else
 fi
 
 if [ -z "$DEPLOY_FILES" ]; then
-    echo "NO_DEPLOYMENT_NEEDED" > manifest/no-deployment-flag.txt
-    chmod 644 manifest/no-deployment-flag.txt
-    log_info "No files need deployment. Created no-deployment-flag.txt"
+    # For branch deployments, we deploy all files, so don't create no-deployment-flag
+    if [ "$IS_BRANCH_DEPLOYMENT" = "false" ]; then
+        echo "NO_DEPLOYMENT_NEEDED" > manifest/no-deployment-flag.txt
+        chmod 644 manifest/no-deployment-flag.txt
+        log_info "No files need deployment. Created no-deployment-flag.txt"
+    else
+        log_info "Branch deployment detected - will deploy all files (ignoring empty changed files list)"
+    fi
 else
     DEPLOY_COUNT=$(echo "$DEPLOY_FILES" | wc -w | tr -d ' ')
     log_info "Files to deploy: $DEPLOY_COUNT"
+    # For branch deployments, note that all files will be deployed regardless
+    if [ "$IS_BRANCH_DEPLOYMENT" = "true" ]; then
+        log_info "Note: Branch deployment will deploy all files, not just the $DEPLOY_COUNT changed files"
+    fi
 fi
 
 if [ -n "$TEST_FILES" ]; then
     TEST_COUNT=$(echo "$TEST_FILES" | wc -w | tr -d ' ')
     log_info "Files requiring tests: $TEST_COUNT"
 else
-    echo "NO_TESTS_NEEDED" > manifest/no-test-flag.txt
-    chmod 644 manifest/no-test-flag.txt
-    log_info "No files require tests. Created no-test-flag.txt"
+    # For branch deployments, we deploy all files (which may include apex), so don't create no-test-flag
+    # Tests should run to validate the full deployment
+    if [ "$IS_BRANCH_DEPLOYMENT" = "false" ]; then
+        echo "NO_TESTS_NEEDED" > manifest/no-test-flag.txt
+        chmod 644 manifest/no-test-flag.txt
+        log_info "No files require tests. Created no-test-flag.txt"
+    else
+        log_info "Branch deployment detected - tests will run to validate full deployment (ignoring empty test files list)"
+    fi
 fi
 
 log_success "Diff generation completed successfully"

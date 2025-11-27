@@ -53,6 +53,7 @@ definitions:
                 - manifest/no-scan-flag.txt
                 - manifest/no-deployment-flag.txt
                 - manifest/no-test-flag.txt
+                - manifest/deploy-all-flag.txt
 
         - step: &code-scanner
             name: Code Scanner
@@ -67,8 +68,15 @@ definitions:
             script:
                 - |
                     set -e
+                    # Debug: Check what files exist
+                    echo "🔍 Debug: Checking manifest files..."
+                    echo "no-deployment-flag.txt exists: $([ -f "manifest/no-deployment-flag.txt" ] && echo 'YES' || echo 'NO')"
+                    echo "deploy-all-flag.txt exists: $([ -f "manifest/deploy-all-flag.txt" ] && echo 'YES' || echo 'NO')"
+                    ls -la manifest/ || echo "Manifest directory not found"
                     # Check if deployment is needed
-                    if [ -f "manifest/no-deployment-flag.txt" ]; then
+                    # Skip only if no-deployment-flag exists AND deploy-all-flag doesn't exist
+                    # (deploy-all-flag means we should deploy all files for branch deployments)
+                    if [ -f "manifest/no-deployment-flag.txt" ] && [ ! -f "manifest/deploy-all-flag.txt" ]; then
                         echo "✅ No Salesforce files changed. Skipping manifest generation as no deployment is needed."
                         exit 0
                     fi
