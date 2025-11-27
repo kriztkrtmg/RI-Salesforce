@@ -3815,11 +3815,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Event.Carriers_Requested__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Event.Change_Policy_Status_to_Written__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4016,11 +4011,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Event.Sub_Type__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Event.Support_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5340,6 +5330,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>RI_Log__c.Job_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>RI_Log__c.Record_ID__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5740,11 +5735,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Task.Carriers_Requested__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Task.Change_Policy_Status_to_Written__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5941,11 +5931,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Sub_Type__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Task.Support_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7906,6 +7891,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Communication_Automation__c.Description__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Communication_Automation__c.Job_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

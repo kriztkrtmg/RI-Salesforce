@@ -329,4 +329,79 @@ public with sharing class RI_CommAutomationWrapperHelper {
             this.activatedOn = activation.CreatedDate;
         }
     }
+
+    /**
+     * @description Wrapper containing log history entries for an automation.
+     */
+    public class AutomationLogEntry {
+        /** @description Log record Id */
+        @AuraEnabled
+        public String id;
+        /** @description Action type, e.g. 'Email Sent', 'Task Created', 'SMS Sent' */
+        @AuraEnabled
+        public String action;
+        /** @description Status, e.g. 'Success' or 'Failed' */
+        @AuraEnabled
+        public String status;
+        /** @description Detailed description / error message */
+        @AuraEnabled
+        public String description;
+        /** @description Related policy name, if Policy__c is populated */
+        @AuraEnabled
+        public String policyName;
+        /** @description Related account name, if Account__c is populated */
+        @AuraEnabled
+        public String accountName;
+        /** @description When the log entry was created (execution time proxy) */
+        @AuraEnabled
+        public DateTime createdDate;
+        /** @description Related record Id (Policy / Account / generic) */
+        @AuraEnabled
+        public String relatedRecordId;
+        /** @description Related record type (e.g., 'VRNA__Policy__c', 'Account') */
+        @AuraEnabled
+        public String relatedRecordType;
+        /** @description URL to open the related record in Lightning, if applicable */
+        @AuraEnabled
+        public String relatedRecordUrl;
+        /** @description Batch Job Id that produced this log entry (if applicable) */
+        @AuraEnabled
+        public String jobId;
+
+        /**
+         * @description Constructor for AutomationLogEntry
+         * @param log The log record
+         */
+        public AutomationLogEntry(RI_Log__c log) {
+            this.id = log.Id;
+            this.action = log.Action__c;
+            this.status = log.Status__c;
+            this.description = log.Description__c;
+            this.policyName = (log.Policy__r != null ? log.Policy__r.Name : null);
+            this.accountName = (log.Account__r != null ? log.Account__r.Name : null);
+            this.createdDate = log.CreatedDate;
+            this.jobId = log.Job_Id__c;
+
+            // Derive related record and type from Policy__c / Account__c or generic fields.
+            Id recordId;
+            String recordType;
+
+            if (log.Policy__c != null) {
+                recordId = log.Policy__c;
+                recordType = 'VRNA__Policy__c';
+            } else if (log.Account__c != null) {
+                recordId = log.Account__c;
+                recordType = 'Account';
+            } else if (log.Record_ID__c != null && String.isNotBlank(log.SObject_Type__c)) {
+                recordId = (Id) log.Record_ID__c;
+                recordType = log.SObject_Type__c;
+            }
+
+            if (recordId != null && String.isNotBlank(recordType)) {
+                this.relatedRecordId = (String) recordId;
+                this.relatedRecordType = recordType;
+                this.relatedRecordUrl = '/lightning/r/' + recordType + '/' + String.valueOf(recordId) + '/view';
+            }
+        }
+    }
 }

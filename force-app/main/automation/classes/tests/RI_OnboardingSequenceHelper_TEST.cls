@@ -20,7 +20,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             'Test Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         insert testAutomation;
 
         // Create email automation using RI_TestUtility
@@ -340,7 +340,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             'Test Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         testAutomation.Is_Reschedule__c = false;
         testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
@@ -599,7 +599,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             'Test SMS Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         testAutomation.Is_Reschedule__c = false;
         testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
@@ -667,7 +667,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             'Test No SMS Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         testAutomation.Is_Reschedule__c = false;
         testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
@@ -722,7 +722,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             'Test Task Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         testAutomation.Is_Reschedule__c = false;
         testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
@@ -815,7 +815,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             'Test No Task Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         testAutomation.Is_Reschedule__c = false;
         testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
@@ -883,7 +883,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             'Test Task Automation Null Dynamic Days',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         testAutomation.Is_Reschedule__c = false;
         testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
@@ -962,7 +962,7 @@ private class RI_OnboardingSequenceHelper_TEST {
             'Test All Automation Types',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         testAutomation.Is_Reschedule__c = false;
         testAutomation.Next_Execution_Time__c = DateTime.now().addDays(1);
         insert testAutomation;
@@ -1007,6 +1007,7 @@ private class RI_OnboardingSequenceHelper_TEST {
                 OwnerId,
                 Owner.Name,
                 Owner.Profile.Name,
+                Job_Id__c,
                 (SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c FROM Email_Automations__r),
                 (SELECT Id, SMS_Template__c, Recipient_Type__c, Custom_Message__c FROM SMS_Automations__r),
                 (

@@ -21,7 +21,7 @@ private class RI_CommAutomationSchedulerUtils_TEST {
             'Test Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         testAutomation.Execution_Time__c = executionTime;
         testAutomation.Next_Execution_Time__c = executionTime;
         insert testAutomation;

@@ -8,52 +8,55 @@
 
 public without sharing class TFS_PriorPolicyTaskClosureService {
     private static final String POLICY_PREFIX = Schema.SObjectType.VRNA__Policy__c.getKeyPrefix();
-    private static final String QUOTE_ASSIST_TASK_RECORD_TYPE_ID = UTILS_RecordTypeCache.getRecordTypeId('Task', 'Quote_Assist_Task');
-    private static final String REMARKET_REQUEST_TASK_RECORD_TYPE_ID = UTILS_RecordTypeCache.getRecordTypeId('Task', 'Remarket_Request_Task');
-    private static final String NON_RENEWAL_FOLLOWUP_TASK_RECORD_TYPE_ID = UTILS_RecordTypeCache.getRecordTypeId('Task', 'Non_Renewal_Followup_Task');
-    
+    private static final String REMARKET_REQUEST_TASK_RECORD_TYPE_ID = UTILS_RecordTypeCache.getRecordTypeId(
+        'Task',
+        'Remarket_Request_Task'
+    );
+    private static final String NON_RENEWAL_FOLLOWUP_TASK_RECORD_TYPE_ID = UTILS_RecordTypeCache.getRecordTypeId(
+        'Task',
+        'Non_Renewal_Followup_Task'
+    );
 
     /**
-     * @description Close Non-Renewal Followup  Tasks on prior policies when Quote Assist Task or Remarket Request Task is created
+     * @description Close Non-Renewal Followup Tasks on prior policies when Remarket Request Task is created
      * @param newTasks List of new Task records
      */
     public static void closePriorPolicyTasks(List<SObject> newTasks) {
         Set<Id> triggerTaskPolicyIds = collectPolicyIdsFromTriggerTasks(newTasks);
-        
+
         if (!triggerTaskPolicyIds.isEmpty()) {
             closeTasksForPolicies(triggerTaskPolicyIds);
         }
     }
 
     /**
-     * @description Collect policy IDs from Quote Assist Tasks or Remarket Request Tasks
+     * @description Collect policy IDs from Remarket Request Tasks
      * @param newTasks List of new Task records
      * @return Set<Id> Set of policy IDs
      */
     private static Set<Id> collectPolicyIdsFromTriggerTasks(List<SObject> newTasks) {
         Set<Id> triggerTaskPolicyIds = new Set<Id>();
-        
+
         for (SObject task : newTasks) {
             Task newTask = (Task) task;
             if (isTriggerTask(newTask)) {
                 triggerTaskPolicyIds.add(newTask.WhatId);
             }
         }
-        
+
         return triggerTaskPolicyIds;
     }
 
     /**
-     * @description Check if task is a Quote Assist Task or Remarket Request Task
+     * @description Check if task is a Remarket Request Task
      * @param task Task record
-     * @return Boolean True if it's a Quote Assist Task or Remarket Request Task
+     * @return Boolean True if it's a Remarket Request Task
      */
     private static Boolean isTriggerTask(Task task) {
         String recordTypeId = task.RecordTypeId;
-        return (recordTypeId == QUOTE_ASSIST_TASK_RECORD_TYPE_ID || 
-                recordTypeId == REMARKET_REQUEST_TASK_RECORD_TYPE_ID) && 
-               task.WhatId != null && 
-               String.valueOf(task.WhatId).startsWith(POLICY_PREFIX);
+        return recordTypeId == REMARKET_REQUEST_TASK_RECORD_TYPE_ID &&
+            task.WhatId != null &&
+            String.valueOf(task.WhatId).startsWith(POLICY_PREFIX);
     }
 
     /**
@@ -64,10 +67,10 @@ public without sharing class TFS_PriorPolicyTaskClosureService {
         if (!hasRequiredPermissions()) {
             return;
         }
-        
+
         try {
             Set<Id> priorPolicyIds = getPriorPolicyIds(policyIds);
-            
+
             if (!priorPolicyIds.isEmpty()) {
                 closeTasksOnPriorPolicies(priorPolicyIds);
             }
@@ -82,9 +85,9 @@ public without sharing class TFS_PriorPolicyTaskClosureService {
      * @return Boolean True if user has required permissions
      */
     private static Boolean hasRequiredPermissions() {
-        return Schema.sObjectType.Task.isAccessible() && 
-               Schema.sObjectType.Task.isUpdateable() &&
-               Schema.sObjectType.VRNA__Policy__c.isAccessible();
+        return Schema.sObjectType.Task.isAccessible() &&
+            Schema.sObjectType.Task.isUpdateable() &&
+            Schema.sObjectType.VRNA__Policy__c.isAccessible();
     }
 
     /**
@@ -96,14 +99,15 @@ public without sharing class TFS_PriorPolicyTaskClosureService {
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
             return new Set<Id>();
         }
-        
-        Map<Id, VRNA__Policy__c> policies = new Map<Id, VRNA__Policy__c>([
-            SELECT Id
-            FROM VRNA__Policy__c 
-            WHERE VRNA__Superseded_By__c IN :policyIds 
-            AND VRNA__Superseded_By__c != null
-        ]);
-        
+
+        Map<Id, VRNA__Policy__c> policies = new Map<Id, VRNA__Policy__c>(
+            [
+                SELECT Id
+                FROM VRNA__Policy__c
+                WHERE VRNA__Superseded_By__c IN :policyIds AND VRNA__Superseded_By__c != NULL
+            ]
+        );
+
         Set<Id> priorPolicyIds = new Set<Id>(policies.keySet());
 
         return priorPolicyIds;
@@ -117,22 +121,22 @@ public without sharing class TFS_PriorPolicyTaskClosureService {
         if (!Schema.sObjectType.Task.isAccessible()) {
             return;
         }
-        
+
         List<Task> tasksToClose = [
             SELECT Id, Status, RecordTypeId
-            FROM Task 
-            WHERE WhatId IN :priorPolicyIds 
-            AND RecordTypeId = :NON_RENEWAL_FOLLOWUP_TASK_RECORD_TYPE_ID
-            AND Status != 'Completed'
+            FROM Task
+            WHERE
+                WhatId IN :priorPolicyIds
+                AND RecordTypeId = :NON_RENEWAL_FOLLOWUP_TASK_RECORD_TYPE_ID
+                AND Status != 'Completed'
         ];
-        
+
         if (!tasksToClose.isEmpty()) {
             if (!Schema.sObjectType.Task.isUpdateable()) {
                 return;
             }
-            
-            for (Task task : tasksToClose) {
 
+            for (Task task : tasksToClose) {
                 task.Status = 'Completed';
             }
             update tasksToClose;
