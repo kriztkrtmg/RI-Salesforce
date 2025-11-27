@@ -12,6 +12,8 @@ import startAutomation from '@salesforce/apex/RI_CommAutomationLifecycleControll
 import stopAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.stopAutomation';
 import deleteAutomation from '@salesforce/apex/RI_CommAutomationLifecycleController.deleteAutomation';
 import getAutomationRecordCountsForSection from '@salesforce/apex/RI_CommAutomationDashboardController.getAutomationRecordCountsForSection';
+import getAutomationLogs from '@salesforce/apex/RI_CommAutomationLogController.getAutomationLogs';
+import getAutomationRunCounts from '@salesforce/apex/RI_CommAutomationLogController.getAutomationRunCounts';
 
 // SMS template operations
 import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
@@ -53,6 +55,13 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
     @track subscriberModalAutomationName = '';
     @track subscriberList = [];
     @track isLoadingSubscribers = false;
+
+    // Log history modal state
+    @track showLogHistoryModal = false;
+    @track logHistoryModalAutomationId = null;
+    @track logHistoryModalAutomationName = '';
+    @track logHistoryEntries = [];
+    @track isLoadingLogs = false;
     
     // Preview modal state
     @track showPreviewModal = false;
@@ -129,8 +138,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             automations = automations.filter(a => a.OwnerId === this.currentUserId);
         } else if (this.selectedFilter === 'custom') {
             automations = automations.filter(a => (a.Type__c == null || a.Type__c === 'Custom'));
+        } else if (this.selectedFilter === 'library') {
+            automations = automations.filter(a => a.Type__c === 'Library');
         } else if (this.selectedFilter === 'standard') {
-            automations = automations.filter(a => a.Type__c === 'Standard');
+            automations = automations.filter(a => a.Type__c === 'System Automation');
         } else if (this.selectedFilter === 'triggering-today') {
             const today = new Date().toISOString().split('T')[0];
             automations = automations.filter(a => {
@@ -202,6 +213,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         return this.buildFilterLabel('standard');
     }
 
+    get libraryFilterLabel() {
+        return this.buildFilterLabel('library');
+    }
+
     get triggeringTodayFilterLabel() {
         return this.buildFilterLabel('triggering-today');
     }
@@ -214,12 +229,17 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         return this.buildFilterLabel('inactive');
     }
 
+    get canViewHistory() {
+        return this.isAdmin || this.isAgencyManager;
+    }
+
     buildFilterLabel(filterKey) {
         const filterLabels = {
             'all': 'All',
             'my-automations': 'My Automations',
             'custom': 'Custom',
-            'standard': 'Standard',
+            'library': 'Library',
+            'standard': 'System Automations',
             'triggering-today': 'Triggering Today',
             'active': 'Active',
             'inactive': 'Inactive'
@@ -250,9 +270,15 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         } else if (filterKey === 'my-automations') {
             automations = automations.filter(a => a.OwnerId === this.currentUserId);
         } else if (filterKey === 'custom') {
-            automations = automations.filter(a => (a.Type__c == null || a.Type__c === 'Custom'));
+            automations = automations.filter(
+                a =>
+                    a.Type__c == null ||
+                    a.Type__c === 'Custom'
+            );
+        } else if (filterKey === 'library') {
+            automations = automations.filter(a => a.Type__c === 'Library');
         } else if (filterKey === 'standard') {
-            automations = automations.filter(a => a.Type__c === 'Standard');
+            automations = automations.filter(a => a.Type__c === 'System Automation');
         } else if (filterKey === 'triggering-today') {
             const today = new Date().toISOString().split('T')[0];
             automations = automations.filter(a => {
@@ -277,6 +303,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
 
     get isCustomFilter() {
         return this.selectedFilter === 'custom';
+    }
+
+    get isLibraryFilter() {
+        return this.selectedFilter === 'library';
     }
 
     get isStandardFilter() {
@@ -315,11 +345,15 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 const automation = wrapper.automation;
                 const channels = this.extractChannels(automation);
                 const scheduleFrequencyLabel = this.normalizeLabel(automation.Schedule_Frequency__c);
+                const scheduleFrequencyIcon = automation.Schedule_Frequency__c === 'Daily'
+                    ? 'utility:real_time'
+                    : 'utility:clock';
                 const automationTypeLabel = this.normalizeLabel(automation.Type__c || 'Custom');
+                const automationTypeIcon = this.getAutomationTypeIcon(automation.Type__c);
                 const isOwner = automation.OwnerId === this.currentUserId;
                 const isAutomationActive = automation.Is_Active__c;
                 const isUserActivated = wrapper.isUserActivated;
-                const isStandard = automation.Type__c === 'Standard';
+                const isSystemAutomation = automation.Type__c === 'System Automation';
 
                 // Determine which datetime and label to show in the UI:
                 // 1) If Next_Execution_Time__c exists, show "Next Execution"
@@ -358,11 +392,11 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     }
                 }
                 
-                // For Standard automations, show automation's active state to everyone.
-                // For Custom automations:
+                // For System Automations, show automation's active state to everyone.
+                // For Custom/Library automations:
                 // - Admins and owners see the automation's active state.
                 // - Non-owners see active = (automation is active AND user is subscribed).
-                const displayActiveState = isStandard
+                const displayActiveState = isSystemAutomation
                     ? isAutomationActive
                     : (this.isAdmin
                         ? isAutomationActive
@@ -392,7 +426,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     timelineDate: this.formatDateForTimeline(scheduleSource),
                     scheduleLabel,
                     scheduleFrequencyLabel,
+                    scheduleFrequencyIcon,
                     automationTypeLabel,
+                    automationTypeIcon,
                     statusIconName,
                     statusIconCssClass,
                     disableEdit,
@@ -405,7 +441,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     subscriptionCount: null,
                     showSubscriptionPill,
                     recordCount: '-',
-                    recordCountLoaded: false
+                    recordCountLoaded: false,
+                    // history (run) counts are loaded lazily per lifecycle slice
+                    runCount: 0,
+                    runCountLoaded: false
                 };
             });
 
@@ -444,43 +483,57 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                 );
             }
 
-            // Only load counts for active automations
+            // Only load record/subscriber counts for active automations
             const activeScopedAutomations = scopedAutomations.filter(a => a.Is_Active__c === true);
-            const automationIds = activeScopedAutomations.map(a => a.Id);
+            const activeAutomationIds = activeScopedAutomations.map(a => a.Id);
 
-            if (automationIds.length === 0) {
-                return;
-            }
-
-            // Reset recordCountLoaded for these automations so pills show the loading state
+            // Reset recordCountLoaded for active automations so pills show the loading state
             activeScopedAutomations.forEach(a => {
                 a.recordCountLoaded = false;
             });
 
-            // Record counts (per automation) for this lifecycle section
-            const recordCounts = await getAutomationRecordCountsForSection({ automationIds });
-            if (Array.isArray(recordCounts)) {
-                recordCounts.forEach(countWrapper => {
-                    this.updateAutomationRecordCount(
-                        countWrapper.automationId,
-                        countWrapper.recordCount,
-                        true
-                    );
-                });
+            if (activeAutomationIds.length > 0) {
+                // Record counts (per automation) for this lifecycle section
+                const recordCounts = await getAutomationRecordCountsForSection({ automationIds: activeAutomationIds });
+                if (Array.isArray(recordCounts)) {
+                    recordCounts.forEach(countWrapper => {
+                        this.updateAutomationRecordCount(
+                            countWrapper.automationId,
+                            countWrapper.recordCount,
+                            true
+                        );
+                    });
+                }
+
+                // Subscriber counts are needed wherever a subscription pill is visible:
+                // - Admins for admin-owned Custom automations
+                // - Agency managers for their own Custom automations
+                const anyPills = activeScopedAutomations.some(a => a.showSubscriptionPill);
+                if (anyPills) {
+                    const subscriptionCounts = await getSubscriptionCounts({ automationIds: activeAutomationIds });
+                    if (subscriptionCounts) {
+                        activeScopedAutomations.forEach(a => {
+                            if (a.showSubscriptionPill) {
+                                const count = subscriptionCounts[a.Id] != null ? subscriptionCounts[a.Id] : 0;
+                                a.subscriptionCount = count;
+                            }
+                        });
+                    }
+                }
             }
 
-            // Subscriber counts are needed wherever a subscription pill is visible:
-            // - Admins for admin-owned Custom automations
-            // - Agency managers for their own Custom automations
-            const anyPills = activeScopedAutomations.some(a => a.showSubscriptionPill);
-            if (anyPills) {
-                const subscriptionCounts = await getSubscriptionCounts({ automationIds });
-                if (subscriptionCounts) {
-                    activeScopedAutomations.forEach(a => {
-                        if (a.showSubscriptionPill) {
-                            const count = subscriptionCounts[a.Id] != null ? subscriptionCounts[a.Id] : 0;
-                            a.subscriptionCount = count;
-                        }
+            // Load history run counts for ALL scoped automations (active + inactive)
+            const runAutomationIds = scopedAutomations.map(a => a.Id);
+            if (runAutomationIds.length > 0) {
+                scopedAutomations.forEach(a => {
+                    a.runCountLoaded = false;
+                });
+
+                const runCounts = await getAutomationRunCounts({ automationIds: runAutomationIds });
+                if (runCounts) {
+                    Object.keys(runCounts).forEach(id => {
+                        const count = runCounts[id];
+                        this.updateAutomationRunCount(id, count, true);
                     });
                 }
             }
@@ -502,6 +555,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
                     a.recordCount = a.recordCount ?? '-';
                     a.recordCountLoaded = true;
                 }
+                if (!a.runCountLoaded) {
+                    a.runCount = a.runCount ?? 0;
+                    a.runCountLoaded = true;
+                }
             });
 
             this.isLoadingCounts = false;
@@ -513,6 +570,14 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (automation) {
             automation.recordCount = recordCount;
             automation.recordCountLoaded = recordCountLoaded;
+        }
+    }
+
+    updateAutomationRunCount(automationId, runCount, runCountLoaded = true) {
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        if (automation) {
+            automation.runCount = runCount;
+            automation.runCountLoaded = runCountLoaded;
         }
     }
 
@@ -561,13 +626,36 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         return label.replace(/\b\w/g, char => char.toUpperCase());
     }
 
+    /**
+     * @description Returns the appropriate icon name for a given automation type.
+     * - System/Standard automations: shield icon
+     * - Custom automations (or null type): component customization icon
+     * - Library automations: record collection icon
+     * - Fallback: generic button choice icon
+     */
+    getAutomationTypeIcon(typeValue) {
+        if (!typeValue || typeValue === 'Custom') {
+            return 'utility:component_customization';
+        }
+
+        if (typeValue === 'System Automation' || typeValue === 'Standard') {
+            return 'utility:shield';
+        }
+
+        if (typeValue === 'Library') {
+            return 'utility:record_collection';
+        }
+
+        return 'utility:button_choice';
+    }
+
     canEditAutomation(automation) {
         // Admin can edit all automations
         if (this.isAdmin) {
             return true;
         }
-        // Non-admins cannot edit Standard automations
-        if (automation.Type__c === 'Standard') {
+        // Non-admins cannot edit System Automations
+        if (automation.Type__c === 'System Automation') {
             return false;
         }
         // Owners can only edit their own automations
@@ -580,8 +668,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         if (this.isAdmin) {
             return true;
         }
-        // Non-admins cannot delete Standard automations
-        if (automation.Type__c === 'Standard') {
+        // Non-admins cannot delete System Automations
+        if (automation.Type__c === 'System Automation') {
             return false;
         }
         // Owners can only delete their own automations
@@ -608,8 +696,8 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return false;
         }
         
-        // For Standard automations, disable toggle for non-admins
-        if (automation.Type__c === 'Standard') {
+        // For System Automations, disable toggle for non-admins
+        if (automation.Type__c === 'System Automation') {
             return true;
         }
 
@@ -625,9 +713,9 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
             return '';
         }
 
-        const isStandard = automation.Type__c === 'Standard';
-        if (isStandard && !this.isAdmin) {
-            return 'Standard automation controlled by admin.';
+        const isSystemAutomation = automation.Type__c === 'System Automation';
+        if (isSystemAutomation && !this.isAdmin) {
+            return 'System automation controlled by admin.';
         }
 
         const owner = automation.Owner || {};
@@ -761,9 +849,10 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         try {
             await deleteAutomation({ automationId });
             this.showToast('Success', 'Automation deleted successfully!', 'success');
-            
-            // Refresh the automation list
+
+            // Refresh the automation list and lifecycle counts so pills stop "loading"
             await this.loadAllAutomations();
+            await this.loadCountsForCurrentLifecycle();
         } catch (error) {
             this.showToast('Error', error.body?.message || 'Failed to delete automation', 'error');
         } finally {
@@ -991,6 +1080,42 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         this.isLoadingSubscribers = false;
     }
 
+    async handleOpenLogHistoryModal(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const automationName = event.currentTarget.dataset.name || '';
+
+        if (!automationId || !this.canViewHistory) {
+            return;
+        }
+
+        this.showLogHistoryModal = true;
+        this.logHistoryModalAutomationId = automationId;
+        this.logHistoryModalAutomationName = automationName;
+        this.isLoadingLogs = true;
+        this.logHistoryEntries = [];
+
+        try {
+            const logs = await getAutomationLogs({ automationId, maxRecords: 200 });
+            this.logHistoryEntries = Array.isArray(logs) ? logs : [];
+        } catch (error) {
+            // Log to console and show lightweight toast; history is non-critical
+            // so we do not block the main UI.
+            // eslint-disable-next-line no-console
+            console.error('Error loading automation logs', error);
+            this.showToast('Error', error.body?.message || 'Failed to load automation history', 'error');
+        } finally {
+            this.isLoadingLogs = false;
+        }
+    }
+
+    handleCloseLogHistoryModal() {
+        this.showLogHistoryModal = false;
+        this.logHistoryModalAutomationId = null;
+        this.logHistoryModalAutomationName = '';
+        this.logHistoryEntries = [];
+        this.isLoadingLogs = false;
+    }
+
     async handleChannelClick(event) {
         const automationId = event.currentTarget.dataset.id;
         const channelType = event.currentTarget.dataset.channel;
@@ -1181,16 +1306,16 @@ export default class RiLifecycleAutomationLayout extends LightningElement {
         const isOwner = automation.OwnerId === this.currentUserId;
         const isAdmin = this.isAdmin;
         const isAutomationActive = automation.isAutomationActive;
-        const isStandard = automation.Type__c === 'Standard';
+        const isSystemAutomation = automation.Type__c === 'System Automation';
 
-        // Prevent toggling Standard automations for non-admins
-        if (isStandard && !isAdmin) {
+        // Prevent toggling System Automations for non-admins
+        if (isSystemAutomation && !isAdmin) {
             event.target.checked = !newState; // Revert toggle
             return;
         }
 
-        // For Custom automations, prevent toggling if not owner/admin and automation is inactive
-        if (!isStandard && !isAdmin && !isOwner && !isAutomationActive) {
+        // For Custom/Library automations, prevent toggling if not owner/admin and automation is inactive
+        if (!isSystemAutomation && !isAdmin && !isOwner && !isAutomationActive) {
             event.target.checked = false;
             return;
         }

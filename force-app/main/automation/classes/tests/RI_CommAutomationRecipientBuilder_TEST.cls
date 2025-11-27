@@ -55,7 +55,8 @@ private class RI_CommAutomationRecipientBuilder_TEST {
 
         System.runAs(testUser) {
             VRNA__Policy__c testPolicy = [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c LIMIT 1];
-            Contact testContact = [SELECT Id FROM Contact LIMIT 1];
+            // Use a contact that has an email address so primary-contact logic can resolve
+            Contact testContact = [SELECT Id, Email FROM Contact WHERE Email != NULL LIMIT 1];
 
             // Create test automation with contact recipient using RI_TestUtility
             Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(

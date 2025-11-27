@@ -5,17 +5,54 @@
     <description>UW Contact is required for CL policies (excluding LOB) when policy is marked as
         Written (Sold) and billing type is Agency or Broker, and billed via MGA/Broker Billing
         Company.</description>
-    <errorConditionFormula>AND(
-        ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
-        CONTAINS(RecordType.Name, &quot;CL&quot;),
-        NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
-        Billed_Via_Broker__c,
-        OR(
-        ISPICKVAL(VRNA__Billing_Type__c, &quot;Agency&quot;),
-        ISPICKVAL(VRNA__Billing_Type__c, &quot;Broker&quot;)
+    <errorConditionFormula>OR(
+        AND(
+            OR(
+                ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;),
+                ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
+                ISPICKVAL(VRNA__Status__c, &quot;New&quot;)
+            ),
+            CONTAINS(RecordType.Name, &quot;Written&quot;),
+            CONTAINS(RecordType.Name, &quot;CL&quot;),
+            NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
+            Billed_Via_Broker__c,
+            OR(
+                ISPICKVAL(VRNA__Billing_Type__c, &quot;Agency&quot;),
+                ISPICKVAL(VRNA__Billing_Type__c, &quot;Broker&quot;)
+            ),
+            OR(
+                OR(ISBLANK(UW_Contact__c), ISNULL(UW_Contact__c)),
+                AND(
+                    ISCHANGED(VRNA__Billing_Company__c),
+                    NOT(ISCHANGED(UW_Contact__c))
+                )
+            )
         ),
-        OR(ISBLANK(UW_Contact__c), ISNULL(UW_Contact__c))
-        )</errorConditionFormula>
+        AND(
+            NOT(
+                AND(
+                    OR(
+                        ISPICKVAL(VRNA__Status__c, &quot;Renewal&quot;),
+                        ISPICKVAL(VRNA__Status__c, &quot;Written (Sold)&quot;),
+                        ISPICKVAL(VRNA__Status__c, &quot;New&quot;)
+                    ),
+                    CONTAINS(RecordType.Name, &quot;Written&quot;),
+                    CONTAINS(RecordType.Name, &quot;CL&quot;),
+                    NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
+                    Billed_Via_Broker__c,
+                    OR(
+                        ISPICKVAL(VRNA__Billing_Type__c, &quot;Agency&quot;),
+                        ISPICKVAL(VRNA__Billing_Type__c, &quot;Broker&quot;)
+                    )
+                )
+            ),
+            ISCHANGED(VRNA__Billing_Company__c),
+            NOT(ISBLANK(PRIORVALUE(UW_Contact__c))),
+            NOT(ISNULL(PRIORVALUE(UW_Contact__c))),
+            NOT(ISCHANGED(UW_Contact__c)),
+            NOT(OR(ISBLANK(UW_Contact__c), ISNULL(UW_Contact__c)))
+        )
+    )</errorConditionFormula>
     <errorDisplayField>UW_Contact__c</errorDisplayField>
-    <errorMessage>UW Contact is required for CL policies marked Written (Sold) with Agency or Broker billing via MGA/Broker Billing Company. Use the Underwriting Contact Lookup Utility on the sidebar to add it.</errorMessage>
+    <errorMessage>UW Contact is required for CL policies that are Agency/Broker billed. If you change the Billing Company, please update the UW Contact as well. Use the Agency Code &amp; Underwriting Contact Lookup Utility on the sidebar.</errorMessage>
 </ValidationRule>

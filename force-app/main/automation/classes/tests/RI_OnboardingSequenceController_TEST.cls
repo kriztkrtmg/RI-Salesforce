@@ -47,7 +47,7 @@ private class RI_OnboardingSequenceController_TEST {
                 'Test Automation',
                 'VRNA__Policy__c'
             );
-            testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+            testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
             insert testAutomation;
 
             // Create email automation using RI_TestUtility
@@ -102,7 +102,7 @@ private class RI_OnboardingSequenceController_TEST {
 
     @IsTest
     static void testToggleAutomationForRecordEnable() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -116,7 +116,7 @@ private class RI_OnboardingSequenceController_TEST {
 
     @IsTest
     static void testToggleAutomationForRecordDisable() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -146,7 +146,7 @@ private class RI_OnboardingSequenceController_TEST {
 
     @IsTest
     static void testToggleAutomationForRecordWithBlankRecordId() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -259,7 +259,7 @@ private class RI_OnboardingSequenceController_TEST {
 
     @IsTest
     static void testRescheduleAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -283,7 +283,7 @@ private class RI_OnboardingSequenceController_TEST {
 
     @IsTest
     static void testRescheduleAutomationWithNullExecutionDate() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -302,7 +302,7 @@ private class RI_OnboardingSequenceController_TEST {
 
     @IsTest
     static void testRescheduleAutomationWithBlankExecutionDate() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -355,7 +355,7 @@ private class RI_OnboardingSequenceController_TEST {
 
     @IsTest
     static void testCreateRecordSpecificAutomation() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -380,7 +380,7 @@ private class RI_OnboardingSequenceController_TEST {
 
     @IsTest
     static void testCreateRecordSpecificAutomationWithNullExecutionDate() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -420,7 +420,7 @@ private class RI_OnboardingSequenceController_TEST {
 
     @IsTest
     static void testTriggerAutomationImmediately() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
         Test.startTest();
@@ -455,7 +455,7 @@ private class RI_OnboardingSequenceController_TEST {
 
     @IsTest
     static void testTriggerAutomationImmediatelyWithBlankRecordId() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 

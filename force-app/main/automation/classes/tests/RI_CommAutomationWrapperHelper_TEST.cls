@@ -56,7 +56,7 @@ private class RI_CommAutomationWrapperHelper_TEST {
         data.executionTime = '2025-01-01T10:00:00';
         data.isActive = true;
         data.description = 'Test Description';
-        data.whereClause = 'Status__c = \'Active\'';
+        data.whereClause = 'VRNA__Status__c = \'New\'';
         data.isReschedule = false;
         data.rescheduleReason = 'Test Reason';
         data.enableEmail = true;
@@ -89,7 +89,7 @@ private class RI_CommAutomationWrapperHelper_TEST {
         System.assertEquals('2025-01-01T10:00:00', data.executionTime, 'Execution time should be set correctly');
         System.assertEquals(true, data.isActive, 'Is active should be set correctly');
         System.assertEquals('Test Description', data.description, 'Description should be set correctly');
-        System.assertEquals('Status__c = \'Active\'', data.whereClause, 'Where clause should be set correctly');
+        System.assertEquals('VRNA__Status__c = \'New\'', data.whereClause, 'Where clause should be set correctly');
         System.assertEquals(false, data.isReschedule, 'Is reschedule should be set correctly');
         System.assertEquals('Test Reason', data.rescheduleReason, 'Reschedule reason should be set correctly');
         System.assertEquals(true, data.enableEmail, 'Enable email should be set correctly');
