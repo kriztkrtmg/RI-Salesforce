@@ -79,6 +79,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Name,
                 Target_Object__c,
                 Where_Clause__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -130,6 +131,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Id,
                 Name,
                 Target_Object__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -196,6 +198,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Id,
                 Name,
                 Target_Object__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -238,6 +241,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Id,
                 Name,
                 Target_Object__c,
+                Job_Id__c,
                 (
                     SELECT
                         Id,
@@ -286,6 +290,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Id,
                 Name,
                 Target_Object__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -312,6 +317,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Id,
                 Name,
                 Target_Object__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -331,6 +337,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Id,
                 Name,
                 Target_Object__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r

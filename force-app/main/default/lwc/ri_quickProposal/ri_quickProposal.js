@@ -162,6 +162,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	isEditCoveragePreviewModalOpen = false;
 	wiredCoverage;
 	wiredDocumentsResult;
+	@track uploadedDocuments = [];
 	@api isNewBusinessFlow = false;
 	@track successMessage;
 	@track errorMessage;
@@ -637,6 +638,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			const { data, error } = result;
 
 			if (data) {
+				this.uploadedDocuments = data;
 				if (data.length > 0) {
 					const firstDoc = data[0];
 					this.fileName = firstDoc.fileName;
@@ -652,12 +654,14 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				this.error = error;
 				this.fileName = null;
 				this.docId = null;
+				this.uploadedDocuments = [];
 			}
 		} catch (e) {
 			console.error("Unexpected error in wiredDocuments:", e);
 			this.error = e;
 			this.fileName = null;
 			this.docId = null;
+			this.uploadedDocuments = [];
 		} finally {
 			this.isLoading = false;
 		}
@@ -728,7 +732,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.isEditModalOpen = true;
 		this.proposalEditPremium = this.currentProposal.Premium__c;
 		this.proposalEditComments = this.currentProposal.Comments__c;
+		// Keep both the bound value and the internal edit value in sync
 		this.proposalEditPolicyTerm = this.currentProposal.Policy_Term__c;
+		this.proposalEditTerm = this.currentProposal.Policy_Term__c;
 		this.proposalEditStatus = this.currentProposal.Status__c;
 		this.proposalEditCarrier = this.currentProposal.Carrier_Name__c;
 		this.proposalEditBillingCompany = this.currentProposal.Billing_Company__c;
@@ -1572,13 +1578,17 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			}
 			prepareUploadRequest({documentUploadRequest})
 				.then((uploadFileRequestMeta) => {
-					console.debug("uploadRequest:", uploadFileRequestMeta);
 					this.fileUpload(file, uploadFileRequestMeta);
 				})
 				.catch((error) => {
 					this.showToast("Error", error.body.message, "error");
 				})
 				.finally(() => {
+					this.uploadedDocuments = [];
+					this.uploadedDocuments = [...this.uploadedDocuments, {
+						fileName: this.fileName,
+						docId: this.docId
+					}];
 					this.isLoading = false;
 				});
 		}
@@ -1902,7 +1912,6 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	 */
 	handleFileReupload(event) {
 		const file = event.target.files[0];
-		console.log("file:", file);
 		if (file) {
 			this.fileName = file.name;
 			this.fileData = file;
@@ -2293,11 +2302,25 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	 *   - Resets the loading state.
 	 */
 	handleEditProposal() {
+		// Clear any previous field-level errors
+		this.resetFieldErrors();
+
+		// Validate edit fields individually similar to new proposal flow
+		if (!this.validateEditProposal()) {
+			return;
+		}
+
 		this.isLoading = true;
+
+		// Normalize premium by stripping any currency symbol/commas before sending to Apex
+		const normalizedPremium =
+			this.proposalEditPremium !== undefined && this.proposalEditPremium !== null
+				? String(this.proposalEditPremium).replace(/[$,]/g, "").trim()
+				: this.proposalEditPremium;
 
 		const editRecord = {
 			Id: this.proposalId,
-			Premium__c: this.proposalEditPremium.replace("$", ""),
+			Premium__c: normalizedPremium,
 			Policy_Term__c: this.proposalEditTerm,
 			Comments__c: this.proposalEditComments,
 			Status__c: this.proposalEditStatus,
@@ -2330,6 +2353,76 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					this.showToast("Error", "An unknown error occurred while updating the proposal.", "error");
 				}
 			});
+	}
+
+	validateEditProposal() {
+		let isValid = true;
+		let requiredFields = [];
+		let invalidFields = [];
+
+		// Sanitize premium to ignore currency symbols like '$' and commas
+		const sanitizedEditPremium =
+			this.proposalEditPremium !== undefined && this.proposalEditPremium !== null
+				? String(this.proposalEditPremium).replace(/[$,]/g, "").trim()
+				: this.proposalEditPremium;
+
+		// Premium (edit)
+		const premiumEmpty =
+			sanitizedEditPremium === "" || sanitizedEditPremium === null || sanitizedEditPremium === undefined;
+		if (premiumEmpty) {
+			isValid = false;
+			requiredFields.push("Premium");
+			this.showErrorMessage("proposalEditPremium", "Premium Amount is required");
+		} else if (isNaN(sanitizedEditPremium)) {
+			isValid = false;
+			invalidFields.push("Premium must be a valid number.");
+			this.showErrorMessage("proposalEditPremium", "Premium must be a valid number.");
+		}
+
+		// Issuing Carrier (edit)
+		if (!this.proposalEditCarrier) {
+			isValid = false;
+			requiredFields.push("Issuing Carrier");
+			this.showErrorMessage("proposalEditCarrier", "Carrier is required");
+		}
+
+		// Term (edit)
+		const termEmpty =
+			this.proposalEditTerm === "" || this.proposalEditTerm === null || this.proposalEditTerm === undefined;
+		if (termEmpty) {
+			isValid = false;
+			requiredFields.push("Term");
+			this.showErrorMessage("proposalEditPolicyTerm", "Policy Term is required");
+		} else if (isNaN(this.proposalEditTerm)) {
+			isValid = false;
+			invalidFields.push("Term must be a valid number.");
+			this.showErrorMessage("proposalEditPolicyTerm", "Term must be a valid number.");
+		}
+
+		// Proposal Status (edit)
+		const statusEmpty =
+			this.proposalEditStatus === "" ||
+			this.proposalEditStatus === null ||
+			this.proposalEditStatus === undefined;
+		if (statusEmpty) {
+			isValid = false;
+			requiredFields.push("Proposal Status");
+			this.showErrorMessage("proposalEditStatus", "Status is required");
+		}
+
+		// Build and show toast message
+		if (!isValid) {
+			let messages = [];
+			if (requiredFields.length) {
+				messages.push(`Please fill in the following required fields: ${requiredFields.join(", ")}.\n`);
+			}
+			if (invalidFields.length) {
+				messages.push(...invalidFields);
+			}
+			this.showToast("Error", messages.join(" "), "error");
+		}
+
+		return isValid;
 	}
 
 	handleEmailClick() {

@@ -25,7 +25,8 @@ public with sharing class RI_CommAutomationDashboardHelper {
                     Target_Agencies__c,
                     Target_Producers__c,
                     OwnerId,
-                    Type__c
+                    Type__c,
+                    Job_Id__c
                 FROM Communication_Automation__c
                 WHERE Schedule_Frequency__c != 'Immediate'
             ];
@@ -136,7 +137,8 @@ public with sharing class RI_CommAutomationDashboardHelper {
                     Target_Producers__c,
                     OwnerId,
                     Owner.Profile.Name,
-                    Type__c
+                    Type__c,
+                    Job_Id__c
                 FROM Communication_Automation__c
                 WHERE Id IN :automationIds
             ];
