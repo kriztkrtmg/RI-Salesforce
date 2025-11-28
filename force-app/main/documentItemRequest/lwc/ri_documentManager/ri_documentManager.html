@@ -2,7 +2,7 @@
   @description       : Document Manager Component for Policy, Account, and Submission objects
   @author            : Arijeet
   @group             : Document Manager
-  @last modified on  : 11-12-2025
+  @last modified on  : 11-26-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -98,9 +98,23 @@
                                             </template>
                                         </td>
                                         <td class="document-status">
-                                            <span class={doc.statusClass}>
-                                                {doc.statusText}
-                                            </span>
+                                            <div class="status-container">
+                                                <span class={doc.statusClass}>
+                                                    {doc.statusText}
+                                                </span>
+                                                <template if:true={doc.hasESignSubmitters}>
+                                                    <lightning-button-icon
+                                                        icon-name={doc.expandIcon}
+                                                        alternative-text="Toggle submitter details"
+                                                        title="View submitter details"
+                                                        size="x-small"
+                                                        variant="bare"
+                                                        class="submitter-toggle"
+                                                        data-id={doc._tempId}
+                                                        onclick={handleToggleSubmitters}>
+                                                    </lightning-button-icon>
+                                                </template>
+                                            </div>
                                         </td>
                                         <td class="document-date">{doc.formattedDate}</td>
                                         <td class="days-pending-cell">
@@ -232,6 +246,48 @@
                                             </div>
                                         </td>
                                     </tr>
+                                    <!-- Submitter Details Row (Expanded) -->
+                                    <template if:true={doc.isExpanded}>
+                                        <tr key={doc._tempId} class="submitter-details-row">
+                                            <td colspan="6" class="submitter-details-cell">
+                                                <div class="submitter-details-container">
+                                                    <div class="submitter-header">
+                                                        <lightning-icon icon-name="standard:user" size="x-small"></lightning-icon>
+                                                        <span class="submitter-title">Submitter Details ({doc.submitters.length})</span>
+                                                    </div>
+                                                    <template for:each={doc.submitters} for:item="submitter">
+                                                        <div key={submitter.Id} class="submitter-card">
+                                                            <div class="submitter-info">
+                                                                <div class="submitter-name-role">
+                                                                    <span class="submitter-name">{submitter.Recipient_Name__c}</span>
+                                                                    <span class="submitter-role">({submitter.Role__c})</span>
+                                                                </div>
+                                                                <div class="submitter-email">{submitter.Recipient_Email__c}</div>
+                                                            </div>
+                                                            <div class="submitter-status-info">
+                                                                <span class={submitter.statusClass}>{submitter.statusText}</span>
+                                                                <template if:true={submitter.isCompleted}>
+                                                                    <span class="submitter-date">Completed: {submitter.formattedCompletedDate}</span>
+                                                                </template>
+                                                                <template if:true={submitter.isDeclined}>
+                                                                    <span class="submitter-date">Declined: {submitter.formattedDeclinedDate}</span>
+                                                                    <template if:true={submitter.Decline_Reason__c}>
+                                                                        <span class="decline-reason">Reason: {submitter.Decline_Reason__c}</span>
+                                                                    </template>
+                                                                </template>
+                                                                <template if:true={submitter.isPending}>
+                                                                    <span class="submitter-date">Sent: {submitter.formattedSentDate}</span>
+                                                                    <template if:true={submitter.Opened_At__c}>
+                                                                        <span class="submitter-date">Opened: {submitter.formattedOpenedDate}</span>
+                                                                    </template>
+                                                                </template>
+                                                            </div>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </template>
                                 </template>
                             </tbody>
                         </table>

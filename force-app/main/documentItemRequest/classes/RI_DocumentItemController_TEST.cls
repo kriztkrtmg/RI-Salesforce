@@ -1015,4 +1015,76 @@ private class RI_DocumentItemController_TEST {
             );
         }
     }
+
+    /***
+     * @description Test getting e-sign submitters
+     */
+    @isTest
+    static void testGetESignSubmitters() {
+        User testUser = getTestUser();
+        System.runAs(testUser) {
+            // Get test data
+            Account testAccount = [SELECT Id FROM Account WHERE Name = :TEST_ACCOUNT_NAME LIMIT 1];
+            VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :testAccount.Id LIMIT 1];
+
+            // Create a Document_Item__c with e-sign submission ID
+            Document_Item__c docItem = new Document_Item__c(
+                Parent_Record_Id__c = testPolicy.Id,
+                Parent_Object_Type__c = 'Policy',
+                Document_Type__c = 'Test E-Sign Document',
+                Status__c = 'E-Sign Requested',
+                ESign_Submission_ID__c = '12345',
+                VDocs_GenCode__c = 'TESTSIGN'
+            );
+            insert docItem;
+
+            // Create test ESign_Submission__c records
+            List<ESign_Submission__c> submissions = new List<ESign_Submission__c>();
+            submissions.add(new ESign_Submission__c(
+                Submission_ID__c = '12345',
+                Recipient_Name__c = 'John Doe',
+                Recipient_Email__c = 'john@example.com',
+                Role__c = 'Recipient',
+                Status__c = 'sent',
+                Sent_At__c = DateTime.now(),
+                Template_Name__c = 'Test Template',
+                Document_Type__c = 'Test E-Sign Document'
+            ));
+            submissions.add(new ESign_Submission__c(
+                Submission_ID__c = '12345',
+                Recipient_Name__c = 'Jane Smith',
+                Recipient_Email__c = 'jane@example.com',
+                Role__c = 'Second Party',
+                Status__c = 'completed',
+                Sent_At__c = DateTime.now(),
+                Completed_At__c = DateTime.now(),
+                Template_Name__c = 'Test Template',
+                Document_Type__c = 'Test E-Sign Document'
+            ));
+            insert submissions;
+
+            Test.startTest();
+            List<ESign_Submission__c> result = RI_DocumentItemController.getESignSubmitters('12345');
+            Test.stopTest();
+
+            System.assertEquals(2, result.size(), 'Should return 2 submitters');
+            System.assertEquals('John Doe', result[0].Recipient_Name__c, 'First submitter should be John Doe');
+            System.assertEquals('Jane Smith', result[1].Recipient_Name__c, 'Second submitter should be Jane Smith');
+        }
+    }
+
+    /**
+     * @description Test getting e-sign submitters with empty submission ID
+     */
+    @isTest
+    static void testGetESignSubmittersEmptySubmissionId() {
+        User testUser = getTestUser();
+        System.runAs(testUser) {
+            Test.startTest();
+            List<ESign_Submission__c> result = RI_DocumentItemController.getESignSubmitters('');
+            Test.stopTest();
+
+            System.assertEquals(0, result.size(), 'Should return empty list for blank submission ID');
+        }
+    }
 }

@@ -145,4 +145,42 @@ public with sharing class RI_DocumentItemController {
     public static List<Document_Item__c> getDocumentItems(Id parentId, String parentType) {
         return RI_DocumentItemService.getDocumentItems(parentId, parentType);
     }
+
+    /**
+     * @description Get all ESign_Submission__c records for a given submission ID
+     * @param submissionId The DocuSeal submission ID
+     * @return List of ESign_Submission__c records (one per submitter)
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<ESign_Submission__c> getESignSubmitters(String submissionId) {
+        if (String.isBlank(submissionId)) {
+            return new List<ESign_Submission__c>();
+        }
+
+        if(!Schema.sObjectType.ESign_Submission__c.isAccessible()) {
+            throw new AuraHandledException('Insufficient permissions to access Submission records');
+        }
+
+        try {
+            return [
+                SELECT
+                    Id,
+                    Recipient_Name__c,
+                    Recipient_Email__c,
+                    Role__c,
+                    Status__c,
+                    Sent_At__c,
+                    Opened_At__c,
+                    Completed_At__c,
+                    Declined_At__c,
+                    Decline_Reason__c,
+                    Completed_Document_URL__c
+                FROM ESign_Submission__c
+                WHERE Submission_ID__c = :submissionId
+                ORDER BY CreatedDate ASC
+            ];
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching submitters: ' + e.getMessage());
+        }
+    }
 }

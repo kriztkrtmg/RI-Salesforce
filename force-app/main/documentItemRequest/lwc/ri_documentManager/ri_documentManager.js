@@ -15,6 +15,7 @@ import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_T
 // Document Item Controller
 import createDocumentItems from '@salesforce/apex/RI_DocumentItemController.createDocumentItems';
 import getDocumentItems from '@salesforce/apex/RI_DocumentItemController.getDocumentItems';
+import getESignSubmitters from '@salesforce/apex/RI_DocumentItemController.getESignSubmitters';
 import markAsUploadedWithNote from '@salesforce/apex/RI_DocumentItemController.markAsUploadedWithNote';
 import markAsRequested from '@salesforce/apex/RI_DocumentItemController.markAsRequested';
 import markAsCancelledWithReason from '@salesforce/apex/RI_DocumentItemController.markAsCancelledWithReason';
@@ -42,6 +43,8 @@ export default class Ri_documentManager extends LightningElement {
     @track documentMappers = [];      // From Document_Mapper__c
     @track documentItems = [];        // From Document_Item__c (single source of truth)
     @track uploadingDocuments = [];   // Array of document IDs currently uploading
+    @track expandedDocuments = new Set(); // Track which documents have expanded submitter details
+    @track submittersByDocId = new Map(); // Cache submitters by document temp ID
 
     @track showUploadModal = false;
     @track showNotesModal = false;
@@ -219,10 +222,18 @@ export default class Ri_documentManager extends LightningElement {
         if (this.documentMappers && this.documentMappers.length > 0) {
             this.documentMappers.forEach(mapper => {
                 // Find matching Document_Item__c record
-                const item = this.documentItems.find(di =>
-                    di.Document_Type__c === mapper.name &&
-                    di.VDocs_GenCode__c === mapper.genCode
-                );
+                // For e-sign documents, also check by genCode alone since Document_Type__c might differ
+                const item = this.documentItems.find(di => {
+                    // Exact match on both fields
+                    if (di.Document_Type__c === mapper.name && di.VDocs_GenCode__c === mapper.genCode) {
+                        return true;
+                    }
+                    // For e-sign documents, match by genCode alone if it has an e-sign submission ID
+                    if (di.VDocs_GenCode__c === mapper.genCode && di.ESign_Submission_ID__c) {
+                        return true;
+                    }
+                    return false;
+                });
 
                 const status = item ? item.Status__c : 'Pending';
                 const isUploading = this.uploadingDocuments.includes(mapper._tempId);
@@ -230,6 +241,12 @@ export default class Ri_documentManager extends LightningElement {
                 const daysPending = this.calculateDaysPending(item?.Request_Date__c, status);
                 const showDaysPending = status === 'Requested' && item?.Request_Date__c;
                 const daysPendingClass = daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
+
+                // Check if this document has e-sign submitters
+                const hasESignSubmitters = item?.ESign_Submission_ID__c &&
+                    (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Declined');
+                const isExpanded = this.expandedDocuments.has(mapper._tempId);
+                const submitters = this.submittersByDocId.get(mapper._tempId) || [];
 
                 const doc = {
                     ...mapper,
@@ -252,6 +269,7 @@ export default class Ri_documentManager extends LightningElement {
                     isUploaded: status === 'Uploaded' || status === 'E-Sign Completed',
                     isRequested: status === 'Requested',
                     isESignRequested: status === 'E-Sign Requested',
+                    isESignInProgress: status === 'E-Sign In Progress',
                     isDeclined: status === 'Declined',
                     isCancelled: status === 'Cancelled',
                     isDeleted: status === 'Deleted',
@@ -261,7 +279,11 @@ export default class Ri_documentManager extends LightningElement {
                     isSelected: this.selectedDocumentIds.includes(mapper._tempId),
                     daysPending: daysPending,
                     showDaysPending: showDaysPending,
-                    daysPendingClass: daysPendingClass
+                    daysPendingClass: daysPendingClass,
+                    hasESignSubmitters: hasESignSubmitters,
+                    isExpanded: isExpanded,
+                    submitters: submitters,
+                    expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright'
                 };
 
                 // Use itemId as key if exists, otherwise mapper tempId
@@ -284,6 +306,12 @@ export default class Ri_documentManager extends LightningElement {
                 const daysPending = this.calculateDaysPending(item.Request_Date__c, status);
                 const showDaysPending = status === 'Requested' && item.Request_Date__c;
                 const daysPendingClass = daysPending > 2 ? 'days-pending-overdue' : 'days-pending-normal';
+
+                // Check if this document has e-sign submitters
+                const hasESignSubmitters = item.ESign_Submission_ID__c &&
+                    (status === 'E-Sign Requested' || status === 'E-Sign In Progress' || status === 'E-Sign Completed' || status === 'Declined');
+                const isExpanded = this.expandedDocuments.has(item.Id);
+                const submitters = this.submittersByDocId.get(item.Id) || [];
 
                 const doc = {
                     _tempId: item.Id, // Use item ID as temp ID
@@ -324,7 +352,11 @@ export default class Ri_documentManager extends LightningElement {
                     isSelected: false,
                     daysPending: daysPending,
                     showDaysPending: showDaysPending,
-                    daysPendingClass: daysPendingClass
+                    daysPendingClass: daysPendingClass,
+                    hasESignSubmitters: hasESignSubmitters,
+                    isExpanded: isExpanded,
+                    submitters: submitters,
+                    expandIcon: isExpanded ? 'utility:chevrondown' : 'utility:chevronright'
                 };
 
                 documentsMap.set(item.Id, doc);
@@ -425,6 +457,8 @@ export default class Ri_documentManager extends LightningElement {
                 return 'status-requested';
             case 'E-Sign Requested':
                 return 'status-esign-requested';
+            case 'E-Sign In Progress':
+                return 'status-esign-in-progress';
             case 'Uploading':
                 return 'status-uploading';
             case 'Declined':
@@ -449,6 +483,8 @@ export default class Ri_documentManager extends LightningElement {
                 return 'Requested';
             case 'E-Sign Requested':
                 return 'E-Sign Requested';
+            case 'E-Sign In Progress':
+                return 'E-Sign In Progress';
             case 'Uploading':
                 return 'Uploading...';
             case 'Declined':
@@ -1137,6 +1173,88 @@ export default class Ri_documentManager extends LightningElement {
 
     handleBackClick() {
         this.dispatchEvent(new CustomEvent('backclick'));
+    }
+
+    // Handle toggle submitter details
+    async handleToggleSubmitters(event) {
+        const tempId = event.currentTarget.dataset.id;
+        const documentData = this.allDocumentTypes.find(doc => doc._tempId === tempId);
+
+        if (!documentData || !documentData.eSignSubmissionId) {
+            return;
+        }
+
+        // Toggle expansion
+        if (this.expandedDocuments.has(tempId)) {
+            this.expandedDocuments.delete(tempId);
+        } else {
+            this.expandedDocuments.add(tempId);
+
+            // Fetch submitters if not already cached
+            if (!this.submittersByDocId.has(tempId)) {
+                try {
+                    const submitters = await getESignSubmitters({ submissionId: documentData.eSignSubmissionId });
+
+                    // Process submitters to add display properties
+                    const processedSubmitters = submitters.map(sub => {
+                        return {
+                            ...sub,
+                            statusClass: this.getSubmitterStatusClass(sub.Status__c),
+                            statusText: this.getSubmitterStatusText(sub.Status__c),
+                            formattedSentDate: this.formatDateForDisplay(sub.Sent_At__c),
+                        formattedOpenedDate: this.formatDateForDisplay(sub.Opened_At__c),
+                        formattedCompletedDate: this.formatDateForDisplay(sub.Completed_At__c),
+                        formattedDeclinedDate: this.formatDateForDisplay(sub.Declined_At__c),
+                        isCompleted: sub.Status__c === 'Completed',
+                        isDeclined: sub.Status__c === 'Declined',
+                        isPending: sub.Status__c === 'Sent' || sub.Status__c === 'Opened' || sub.Status__c === 'Viewed'
+                        };
+                    });
+
+                    this.submittersByDocId.set(tempId, processedSubmitters);
+                } catch (error) {
+                    console.error('Error fetching submitters:', error);
+                    this.showToast('Error', 'Failed to load submitter details', 'error');
+                    this.expandedDocuments.delete(tempId);
+                }
+            }
+        }
+
+        // Force re-render
+        this.expandedDocuments = new Set(this.expandedDocuments);
+        this.submittersByDocId = new Map(this.submittersByDocId);
+    }
+
+    getSubmitterStatusClass(status) {
+        switch (status) {
+            case 'Completed':
+                return 'submitter-status-completed';
+            case 'Declined':
+                return 'submitter-status-declined';
+            case 'Opened':
+            case 'Viewed':
+                return 'submitter-status-opened';
+            case 'Sent':
+                return 'submitter-status-sent';
+            default:
+                return 'submitter-status-pending';
+        }
+    }
+
+    getSubmitterStatusText(status) {
+        switch (status) {
+            case 'Completed':
+                return 'Completed';
+            case 'Declined':
+                return 'Declined';
+            case 'Opened':
+            case 'Viewed':
+                return 'Viewed';
+            case 'Sent':
+                return 'Sent';
+            default:
+                return 'Pending';
+        }
     }
 
     showToast(title, message, variant) {

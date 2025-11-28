@@ -286,12 +286,15 @@ public without sharing class RI_DocumentItemService {
                         item.Completed_Date__c = DateTime.now();
                         updateParentRecordField(item);
                     }
+                    when 'In Progress' {
+                        item.Status__c = 'E-Sign In Progress';
+                    }
                     when 'Declined', 'Cancelled', 'Opened', 'Started' {
                         item.Status__c = status;
                     }
                 }
             }
-
+            Logger.debug('@@Items to update: ' + JSON.serialize(items));
             update items;
             Logger.debug('@@Updated ' + items.size() + ' document items');
         } catch (Exception e) {
