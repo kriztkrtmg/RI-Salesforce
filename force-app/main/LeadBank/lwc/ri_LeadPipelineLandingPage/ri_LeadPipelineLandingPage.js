@@ -271,6 +271,55 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         }
     }
 
+    transformPolicyData(data, currentUserId, hasAdminAccess) {
+        if (!data || data.length === 0) {
+            return [];
+        }
+
+        return data.map(policy => {
+            const canViewSensitiveInfo = hasAdminAccess || (policy.OwnerId === currentUserId);
+            const isClaimed = policy.Lead_Assigned_To__c != null && policy.OwnerId === policy.Lead_Assigned_To__c;
+            return {
+                // Core fields
+                Id: policy.Id,
+                Name: policy.Name,
+                // Account fields (with permission check)
+                accountName: canViewSensitiveInfo ? (policy.VRNA__Account__r?.Name || null) : null,
+                accountId: canViewSensitiveInfo ? policy.VRNA__Account__c : null,
+                accountUrl: canViewSensitiveInfo && policy.VRNA__Account__c 
+                    ? `/lightning/r/Account/${policy.VRNA__Account__c}/view` 
+                    : null,
+                policyUrl: `/lightning/r/VRNA__Policy__c/${policy.Id}/view`,
+                email: canViewSensitiveInfo ? (policy.VRNA__Account__r?.VRNA__Email__c || null) : null,
+                phone: canViewSensitiveInfo 
+                    ? (policy.VRNA__Account__r?.Phone || policy.VRNA__Account__r?.VRNA__Cell_Phone__c || null)
+                    : null,
+                ReferralSource: canViewSensitiveInfo ? (policy.VRNA__Account__r?.VRNA__Referral_Source__c || null) : null,
+                // Policy fields (mapped to expected field names)
+                policyType: policy.VRNA__Policy_Type__c || null,
+                Status__c: policy.VRNA__Status__c || null,
+                Effective_Date__c: policy.VRNA__Effective_Date__c || null,
+                targetPremium: policy.VRNA__Target_Premium__c || null,
+                riskState: policy.VRNA__Policy_Issuing_State_picklist__c || null,
+                department: policy.VRNA__Department__c || null,
+                // Assignment fields
+                assignedTo: policy.Lead_Assigned_To__c || null,
+                assignedToName: policy.Lead_Assigned_To__r?.Name || null,
+                ownerName: policy.Owner?.Name || null,
+                ownerId: policy.OwnerId || null,
+                // Date fields
+                createdDate: policy.CreatedDate || null,
+                lastModifiedDate: policy.LastModifiedDate || null,
+                // Computed fields
+                isClaimed: isClaimed,
+                claimDate: isClaimed ? policy.LastModifiedDate : null,
+                assignedWindow: (policy.Lead_Bank__r && policy.Lead_Bank__r.Assign_Window__c) 
+                    ? policy.Lead_Bank__r.Assign_Window__c : null,
+                leadBankTag: policy.Lead_Bank_Tag__c || ''
+            };
+        });
+    }
+
     async loadData(category) {
 		this.loading = true;
 		this.error = null;
@@ -279,28 +328,28 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             if(this.hasLeadAdminAccess) {
                 if (category === 'assigned') {
                     const assignedData = await getLeadBankPipelineData( { params: params, category: 'assigned', leadAdmin: true });
-                    this.assignedLeads = assignedData || [];
+                    this.assignedLeads = this.transformPolicyData(assignedData, this.currentUserId, this.hasLeadAdminAccess);
                 } else if (category === 'unassigned') {
                     const unassignedData = await getLeadBankPipelineData( { params: params, category: 'unassigned', leadAdmin: true });
-                    this.unassignedLeads = unassignedData || [];
+                    this.unassignedLeads = this.transformPolicyData(unassignedData, this.currentUserId, this.hasLeadAdminAccess);
                 } else {
                     const assignedData = await getLeadBankPipelineData( { params: params, category: 'assigned', leadAdmin: true });
                     const unassignedData = await getLeadBankPipelineData( { params: params, category: 'unassigned', leadAdmin: true });
-                    this.assignedLeads = assignedData || [];
-                    this.unassignedLeads = unassignedData || [];
+                    this.assignedLeads = this.transformPolicyData(assignedData, this.currentUserId, this.hasLeadAdminAccess);
+                    this.unassignedLeads = this.transformPolicyData(unassignedData, this.currentUserId, this.hasLeadAdminAccess);
                 }
             } else {
                 if (category === 'assigned') {
                     const assignedData = await getLeadBankPipelineData( { params: params, category: 'assigned', leadAdmin: false });
-                    this.assignedLeads = assignedData || [];
+                    this.assignedLeads = this.transformPolicyData(assignedData, this.currentUserId, this.hasLeadAdminAccess);
                 } else if (category === 'claimed') {
                     const claimedData = await getLeadBankPipelineData( { params: params, category: 'claimed', leadAdmin: false });
-                    this.claimedLeads = claimedData || [];
+                    this.claimedLeads = this.transformPolicyData(claimedData, this.currentUserId, this.hasLeadAdminAccess);
                 } else {
                     const assignedData = await getLeadBankPipelineData( { params: params, category: 'assigned', leadAdmin: false });
                     const claimedData = await getLeadBankPipelineData( { params: params, category: 'claimed', leadAdmin: false });
-                    this.assignedLeads = assignedData || [];
-                    this.claimedLeads = claimedData || [];
+                    this.assignedLeads = this.transformPolicyData(assignedData, this.currentUserId, this.hasLeadAdminAccess);
+                    this.claimedLeads = this.transformPolicyData(claimedData, this.currentUserId, this.hasLeadAdminAccess);
                 }
             }
         } catch (err) {

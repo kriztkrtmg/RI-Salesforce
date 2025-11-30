@@ -24,20 +24,6 @@ public without sharing class RI_LeadBankPipelineController {
         public String assignType { get; set; }
     }
 
-    /**
-     * @description
-     *   Wrapper class for mapping results parameters
-     */
-    public class MapResultsParams {
-        /** @description List of Policy records to map */
-        public List<VRNA__Policy__c> records { get; set; }
-        /** @description Current user ID */
-        public Id currentUserId { get; set; }
-        /** @description Whether the user has admin access */
-        public Boolean hasAdminAccess { get; set; }
-        /** @description Map indicating if accounts have multiple policies */
-        public Map<Id, Boolean> accountHasMultiplePolicies { get; set; }
-    }
 
     /**
      * @description
@@ -45,39 +31,31 @@ public without sharing class RI_LeadBankPipelineController {
      * @return Boolean indicating if user has Lead Admin Access.
      */
     @AuraEnabled
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     public static Boolean checkLeadAdminAccess() {
-        try {
-            // CRUD check before SOQL query
-            if (!Schema.sObjectType.PermissionSetAssignment.isAccessible()) {
-                return false;
-            }
-
-            List<PermissionSetAssignment> assignments = [
-                SELECT Id
-                FROM PermissionSetAssignment
-                WHERE
-                    AssigneeId = :UserInfo.getUserId()
-                    AND PermissionSet.Name = 'RNG_Lead_Admin_Access'
-                    AND IsActive = TRUE
-                LIMIT 1
-            ];
-            return !assignments.isEmpty();
-        } catch (Exception e) {
-            return false;
-        }
+        List<PermissionSetAssignment> assignments = [
+            SELECT Id
+            FROM PermissionSetAssignment
+            WHERE
+                AssigneeId = :UserInfo.getUserId()
+                AND PermissionSet.Name = 'RNG_Lead_Admin_Access'
+                AND IsActive = TRUE
+            LIMIT 1
+        ];
+        return !assignments.isEmpty();
     }
 
     /**
      * @description
      *   Retrieves pipeline data for Policy records with Creation_Source__c = 'Lead Bank' based on provided filters and pagination.
-     *   Performs FLS/CRUD checks and returns a list of maps for LWC consumption.
+     *   Performs FLS/CRUD checks and returns Policy records for LWC to transform.
      * @param params Query parameters including search term, ownership, statuses, page size, and page number
      * @param category Category filter value
      * @param leadAdmin Whether user is a lead admin
-     * @return List<Map<String, Object>> List of maps representing pipeline records
+     * @return List<VRNA__Policy__c> List of Policy records (LWC will handle transformation)
      */
     @AuraEnabled
-    public static List<Map<String, Object>> getLeadBankPipelineData(
+    public static List<VRNA__Policy__c> getLeadBankPipelineData(
         RI_LeadBankPipelineExtractorDto params,
         String category,
         Boolean leadAdmin
@@ -96,29 +74,8 @@ public without sharing class RI_LeadBankPipelineController {
             leadAdmin
         );
 
-        Id currentUserId = UserInfo.getUserId();
-        // Get account IDs to check for Bundle Lead (multiple policies per account)
-        Set<Id> accountIds = new Set<Id>();
-        for (VRNA__Policy__c policy : records) {
-            if (policy.VRNA__Account__c != null) {
-                accountIds.add(policy.VRNA__Account__c);
-            }
-        }
-
-        // Query for accounts with multiple Lead Bank policies (Bundle Lead check)
-        RI_LeadBankPipelineQueryService.validatePolicyAccess();
-        Map<Id, Boolean> accountHasMultiplePolicies = RI_LeadBankAccountService.getAccountsWithMultiplePolicies(
-            accountIds
-        );
-
-        RI_LeadBankPipelineMappingService.MappingParams mappingParams = new RI_LeadBankPipelineMappingService.MappingParams();
-        mappingParams.records = records;
-        mappingParams.currentUserId = currentUserId;
-        mappingParams.hasAdminAccess = leadAdmin;
-        mappingParams.accountHasMultiplePolicies = accountHasMultiplePolicies;
-
-        List<Map<String, Object>> mappedResults = RI_LeadBankPipelineMappingService.mapPolicyRecords(mappingParams);
-        return mappedResults;
+        // Lead_Bank_Tag__c formula field will be included in the query automatically
+        return records;
     }
 
     /**

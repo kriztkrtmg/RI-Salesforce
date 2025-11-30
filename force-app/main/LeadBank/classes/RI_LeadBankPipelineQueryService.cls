@@ -129,8 +129,6 @@ public without sharing class RI_LeadBankPipelineQueryService {
 
         String whereClause = whereClauses.isEmpty() ? '' : ' WHERE ' + String.join(whereClauses, ' AND ');
         String query = buildCountQuery(whereClause);
-        logger.info('executePipelineCountQuery query: ' + query);
-        logger.saveLog();
 
         return Database.countQuery(query);
     }
@@ -139,14 +137,14 @@ public without sharing class RI_LeadBankPipelineQueryService {
         return 'SELECT COUNT() FROM VRNA__Policy__c ' + whereClause;
     }
 
-    /**
-     * @description Builds safe count query string
-     * @param whereClause WHERE clause string (already validated and escaped)
-     * @return String Complete safe count query string
-     */
+    /*
+    // @description Builds safe count query string
+    // @param whereClause WHERE clause string (already validated and escaped)
+    // @return String Complete safe count query string
     private static String buildSafeCountQuery(String whereClause) {
         return 'SELECT COUNT() FROM VRNA__Policy__c WHERE ' + whereClause;
     }
+    */
 
     /**
      * @description Executes the main pipeline query
@@ -171,18 +169,14 @@ public without sharing class RI_LeadBankPipelineQueryService {
         String whereClause = whereClauses.isEmpty() ? '' : ' WHERE ' + String.join(whereClauses, ' AND ');
         String query = buildSafeQuery(whereClause, params);
 
-        logger.info('executePipelineQuery query: ' + query);
-        logger.saveLog();
-
         return Database.query(query);
     }
 
-    /**
-     * @description Builds and executes count query for admin users
-     * @param baseWhere Base WHERE clause (static, safe string - already validated)
-     * @param additionalCondition Additional condition to append (static, safe string - already validated)
-     * @return Integer Count of records
-     */
+    /*
+    // @description Builds and executes count query for admin users
+    // @param baseWhere Base WHERE clause (static, safe string - already validated)
+    // @param additionalCondition Additional condition to append (static, safe string - already validated)
+    // @return Integer Count of records
     public static Integer executeAdminCountQuery(String baseWhere, String additionalCondition) {
         validatePolicyAccess();
         List<String> conditions = new List<String>{ baseWhere };
@@ -197,14 +191,14 @@ public without sharing class RI_LeadBankPipelineQueryService {
             return 0;
         }
     }
+    */
 
-    /**
-     * @description Builds and executes count query for regular users
-     * @param baseWhere Base WHERE clause (static, safe string - already validated)
-     * @param userId User ID (safe - comes from UserInfo.getUserId())
-     * @param additionalConditions Additional conditions with :userId placeholder (static strings - already validated)
-     * @return Integer Count of records
-     */
+    /*
+    // @description Builds and executes count query for regular users
+    // @param baseWhere Base WHERE clause (static, safe string - already validated)
+    // @param userId User ID (safe - comes from UserInfo.getUserId())
+    // @param additionalConditions Additional conditions with :userId placeholder (static strings - already validated)
+    // @return Integer Count of records
     public static Integer executeUserCountQuery(String baseWhere, Id userId, List<String> additionalConditions) {
         validatePolicyAccess();
         List<String> conditions = new List<String>{ baseWhere };
@@ -226,4 +220,5 @@ public without sharing class RI_LeadBankPipelineQueryService {
             return 0;
         }
     }
+    */
 }
