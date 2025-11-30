@@ -41,7 +41,7 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
         { label: 'Quoting', value: 'Quoting' },
         { label: 'Proposal', value: 'Proposal' },
         { label: 'Pending', value: 'Pending' },
-        { label: 'Written (Sold)', value: 'Written (Sold)' },
+        { label: 'New', value: 'New' },
         { label: 'Not Written (Not Sold)', value: 'Not Written (Not Sold)' },
         { label: 'Flat Cancelled', value: 'Flat Cancelled' }
     ];
