@@ -10,8 +10,8 @@ public without sharing class RI_LeadBankPipelineQueryService {
         'VRNA__Account__r.VRNA__Referral_Source__c, ' +
         'VRNA__Policy_Type__c, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Target_Premium__c, ' +
         'VRNA__Policy_Issuing_State_picklist__c, Lead_Assigned_To__c, Lead_Assigned_To__r.Name, ' +
-        'CreatedDate, VRNA__Account__r.ShippingStateCode, OwnerId, Owner.Name, Tag__c, LastModifiedDate, ' +
-        'Lead_Bank__r.Assign_Window__c, VRNA__Department__c';
+        'CreatedDate, VRNA__Account__r.ShippingStateCode, OwnerId, Owner.Name, Lead_Bank_Tag__c, LastModifiedDate, ' +
+        'Lead_Bank__c, Lead_Bank__r.Assign_Window__c, VRNA__Department__c';
 
     /**
      * @description Validates CRUD access to Policy object

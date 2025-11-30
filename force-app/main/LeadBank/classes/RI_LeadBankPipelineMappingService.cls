@@ -104,7 +104,7 @@ public without sharing class RI_LeadBankPipelineMappingService {
             'isClaimed' => isClaimed,
             'claimDate' => isClaimed ? policy.LastModifiedDate : null,
             'assignedWindow' => (policy.Lead_Bank__r != null) ? policy.Lead_Bank__r.Assign_Window__c : null,
-            'leadBankTag' => RI_LeadBankTagCalculator.calculateTag(policy, accountHasMultiplePolicies)
+            'leadBankTag' => policy.Lead_Bank_Tag__c != null ? policy.Lead_Bank_Tag__c : ''
         };
         return recordMap;
     }

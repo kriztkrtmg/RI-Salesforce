@@ -252,7 +252,7 @@ public class RI_LeadBankPipelineFilterBuilder {
         // List filters
         buildListFilterConditions(params.lobFilter, 'VRNA__Policy_Type__c', whereClauses);
         buildRiskStateConditions(params.riskStateFilter, whereClauses);
-        buildListFilterConditions(params.tagFilter, 'Tag__c', whereClauses);
+        buildListFilterConditions(params.tagFilter, 'Lead_Bank_Tag__c', whereClauses);
 
         // Search term
         buildSearchConditions(params.searchTerm, whereClauses);
