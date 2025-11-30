@@ -422,6 +422,9 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
                 accountData.VRNA__Last_Name__c = this.formData.lastName || '';
             } else {
                 accountData.Name = this.formData.companyName || '';
+                // For commercial accounts, also set First Name and Last Name for Contact creation
+                accountData.VRNA__First_Name__c = this.formData.firstName || '';
+                accountData.VRNA__Last_Name__c = this.formData.lastName || '';
             }
             
             // Common fields
