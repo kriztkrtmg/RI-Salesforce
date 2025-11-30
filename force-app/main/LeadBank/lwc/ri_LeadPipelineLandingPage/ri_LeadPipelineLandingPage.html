@@ -5,12 +5,11 @@
 -->
 <template>
     <div class="pipeline-container">
-        <!-- Header Container -->
         <div class="header-container">
             <div class="filter-container">
                 <div class="search-and-filter-info-container">
                     <c-ri-_-search-bar
-                        search-term={filters.search}
+                        search-term={filters.searchTerm}
                         search-placeholder="Search by Email, Name or Phone"
                         onsearch={handleSearch}>
                     </c-ri-_-search-bar>
@@ -46,63 +45,31 @@
                     </button>
                 </div>
             </div>
-            <div class="action-bar">
-                <div class="pill-row">
-                    <!-- Ownership Pills -->
-                    <template for:each={ownershipOptionsWithSelection} for:item="opt">
-                        <button key={opt.value}
-                            type="button"
-                            class={opt.dynamicClass}
-                            data-value={opt.value}
-                            onclick={handleOwnershipFilter}>
-                            {opt.label} <span class="pill-count">({opt.count})</span>
-                        </button>
-                    </template>
-                </div>
-                <template if:true={hasLeadAdminAccess}>
-                    <lightning-button
-                        label="Add New"
-                        icon-name="utility:add"
-                        onclick={handleAddNew}
-                        variant="brand">
-                    </lightning-button>
-                </template>
-            </div>
         </div>
-        
-        <div class={tableHeightClass}>
-            <c-ri-_-lead-bank-datatable
-                key-field="Id"
-                data={leads}
-                columns={columns}
-                hide-checkbox-column
-                is-loading={loading}
-                sorted-by={sortBy}
-                sorted-direction={sortDirection}
-                onsort={handleSort}
-                onactionevent={handleActionEvent}>
-            </c-ri-_-lead-bank-datatable>
-        </div>
-        
-        <!-- Pagination Controls -->
-        <template if:true={totalPages}>
-            <div class="pagination-container">
-                <lightning-button
-                    label="Previous"
-                    onclick={handlePreviousPage}
-                    disabled={isPreviousPageDisabled}
-                    class="pagination-button">
-                </lightning-button>
-                <span class="pagination-info">Page {pageNumber} of {totalPages}</span>
-                <lightning-button
-                    label="Next"
-                    onclick={handleNextPage}
-                    disabled={isNextPageDisabled}
-                    class="pagination-button">
-                </lightning-button>
-            </div>
+        <template if:true={showFullPageLoading}>
+            <lightning-spinner 
+                    alternative-text="Loading" 
+                    size="small">
+                </lightning-spinner>
         </template>
-        
+        <template if:true={isDataReady}>
+            <c-ri-_-lead-bank-category
+                is-lead-admin={hasLeadAdminAccess}
+                is-loading={loading}
+                assigned-leads={assignedLeads}
+                unassigned-leads={unassignedLeads}
+                claimed-leads={claimedLeads}
+                assigned-count={assignedCount}
+                unassigned-count={unassignedCount}
+                claimed-count={claimedCount}
+                page-size={pageSize}
+                onpagenavigate={handlePageNavigate}
+                onrefreshdata={handleRefreshData}
+                onsortchange={handleSortChange}
+                onhandlenewlead={handleAddNew}
+                onactionevent={handleActionEvent}>
+            </c-ri-_-lead-bank-category>
+        </template>
         <template if:true={error}>
             <div class="slds-text-color_error">{error}</div>
         </template>

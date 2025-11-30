@@ -11,34 +11,38 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import USER_ID from '@salesforce/user/Id';
 
+const DEFAULT_PAGE_SIZE = 25;
+const DEFAULT_FILTERS = {
+    limitSize: null,
+    offsetSize: null,
+    searchTerm: '',
+    effectiveDateFromFilter: '',
+    effectiveDateToFilter: '',
+    addedDateFromFilter: '',
+    addedDateToFilter: '',
+    lobFilter: [],
+    riskStateFilter: [],
+    tagFilter: [],
+    statusFilter: []
+};
+
 export default class Ri_LeadPipelineLandingPage extends NavigationMixin(LightningElement) {
-    @track leads = [];
+    // @track leads = [];
     @track summary = {};
     @track loading = false;
     @track error = null;
-    pageSize = 25;
+    pageSize = DEFAULT_PAGE_SIZE;
     pageNumber = 1;
     totalRecords = 0;
-    totalPages = 0;
-    @track filters = {
-        ownership: '', // Will be updated after permission check
-        statuses: [],
-        search: '',
-        effectiveDateFromFilter: '',
-        effectiveDateToFilter: '',
-        addedDateFromFilter: '',
-        addedDateToFilter: '',
-        lobFilter: [],
-        riskStateFilter: [],
-        tagFilter: [],
-        statusFilter: []
-    };
+    @track filters = { ...DEFAULT_FILTERS };
     @track activeFilterSections = [];
 
     currentUserId = USER_ID;
     searchDebounceTimeout = null;
-    sortBy;
-    sortDirection;
+
+    @track sortBy;
+    @track sortDirection;
+
     @track modals = {
         filter: false,
         addNew: false,
@@ -49,208 +53,14 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     rowId = null;
     actionRow = null;
 
-    get ownershipOptions() {
-        if (this.hasLeadAdminAccess) {
-            // Lead Admin: Unassigned and Assigned
-            return [
-                { label: 'Unassigned', value: 'unassigned'},
-                { label: 'Assigned', value: 'assigned'}
-            ];
-        } else {
-            // Normal User: Assigned and Claimed
-            return [
-                { label: 'Assigned', value: 'assigned'},
-                { label: 'Claimed', value: 'claimed'}
-            ];
-        }
-    }
+    assignedCount;
+    unassignedCount;
+    claimedCount;
 
-    get ownershipOptionsWithSelection() {
-        return this.ownershipOptions.map(opt => ({
-            ...opt,
-            isSelected: opt.value === this.filters.ownership,
-            dynamicClass: this.getOwnershipClass(opt.value === this.filters.ownership),
-            count: this.getOwnershipCount(opt.value)
-        }));
-    }
+    assignedLeads;
+    unassignedLeads;
+    claimedLeads;
 
-    get tableHeightClass() {
-        return 'table-container filters-open';
-    }
-
-    /**
-     * @description Checks if sensitive columns (Account, Email, Phone) should be shown
-     * For admin users: always show
-     * For non-admin users: only show if they have at least one claimed lead (with visible data)
-     */
-    get shouldShowSensitiveColumns() {
-        if (this.hasLeadAdminAccess) {
-            return true;
-        }
-        
-        // For non-admin users, check if any lead has been claimed (has accountName, email, or phone data)
-        return this.leads && this.leads.some(lead => 
-            lead.accountName != null || lead.email != null || lead.phone != null
-        );
-    }
-
-    get columns() {
-        const baseColumns = [];
-        
-        // Add Tag column first
-        baseColumns.push({
-            label: 'Tag',
-            fieldName: 'leadBankTag',
-            type: 'customTag',
-            initialWidth: 130,
-            sortable: false,
-            typeAttributes: {
-                tagValue: { fieldName: 'leadBankTag' }
-            }
-        });
-        
-        // Define view conditions
-        const isNonAdminAssigned = !this.hasLeadAdminAccess && this.filters.ownership === 'assigned';
-        const isAdminAssigned = this.hasLeadAdminAccess && this.filters.ownership === 'assigned';
-        const isAdminUnassigned = this.hasLeadAdminAccess && this.filters.ownership === 'unassigned';
-        const isNonAdminClaimed = !this.hasLeadAdminAccess && this.filters.ownership === 'claimed';
-        
-        // Add Policy column - clickable for admin users, show for non-admin in Claimed tab only
-        if (this.hasLeadAdminAccess) {
-            // Admin users: Always show clickable Policy column
-            baseColumns.push({
-                label: 'Policy',
-                fieldName: 'policyUrl',
-                type: 'url',
-                initialWidth: 150,
-                sortable: false,
-                typeAttributes: {
-                    label: { fieldName: 'Name' },
-                    target: '_blank'
-                }
-            });
-        } else if (!isNonAdminAssigned) {
-            // Non-admin users: Show Policy column in Claimed tab (not in Assigned tab)
-            baseColumns.push({
-                label: 'Policy',
-                fieldName: 'Name',
-                type: 'text',
-                sortable: false,
-            });
-        }
-        
-        // Add Department column - only in Admin Assigned and Unassigned tabs
-        if (isAdminAssigned || isAdminUnassigned) {
-            baseColumns.push({
-                label: 'Department',
-                fieldName: 'department',
-                type: 'text',
-                initialWidth: 130,
-                sortable: false,
-                cellAttributes: { alignment: 'left' }
-            });
-        }
-        
-        // Add Policy Type column - only in Non-admin Assigned tab
-        if (isNonAdminAssigned) {
-            baseColumns.push({
-                label: 'Policy Type',
-                fieldName: 'policyType',
-                type: 'text',
-                sortable: false
-            });
-        }
-        
-        // Add common columns
-        baseColumns.push(
-            { label: 'Risk State', fieldName: 'riskState', type: 'text', sortable: false },
-            { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date', sortable: true }
-        );
-        
-        // Add Email column only if shouldShowSensitiveColumns is true
-        if (this.shouldShowSensitiveColumns) {
-            baseColumns.push({ label: 'Email', fieldName: 'email', type: 'email', sortable: false });
-        }
-        
-        // Add common columns
-        baseColumns.push(
-            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' }, cellAttributes: { alignment: 'left' }}
-        );
-        
-        // Add Phone column only if shouldShowSensitiveColumns is true
-        if (this.shouldShowSensitiveColumns) {
-            baseColumns.push({ label: 'Phone', fieldName: 'phone', type: 'phone', sortable: false });
-        }
-        
-        // Add remaining common columns (conditionally for non-admin users)
-        // For non-admin users: Hide Added Date, Source, Status in Assigned tab; Hide Added Date in Claimed tab
-        // isNonAdminClaimed already defined above
-        
-        // Added Date: Hide for non-admin in both Assigned and Claimed tabs
-        if (!isNonAdminAssigned && !isNonAdminClaimed) {
-            baseColumns.push({ label: 'Added Date', fieldName: 'createdDate', type: 'date', sortable: true });
-        }
-        
-        // Source and Status: Hide only for non-admin in Assigned tab (show in Claimed tab)
-        if (!isNonAdminAssigned) {
-            baseColumns.push(
-                { label: 'Source', fieldName: 'ReferralSource', type: 'text', sortable: false },
-                { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: false }
-            );
-        }
-
-        // Add Lead Status column after Status column for admin only (but not in Unassigned view)
-        if (this.hasLeadAdminAccess && this.filters.ownership !== 'unassigned') {
-            baseColumns.push({
-                label: 'Lead Status',
-                fieldName: 'isClaimed',
-                type: 'customStatus',
-                initialWidth: 150,
-                sortable: true,
-                typeAttributes: {
-                    isClaimed: { fieldName: 'isClaimed' },
-                    claimDate: { fieldName: 'claimDate' }
-                }
-            });
-        }
-
-        // Add Owner column (hide for non-admin in Assigned and Claimed tabs)
-        if (!isNonAdminAssigned && !isNonAdminClaimed) {
-            baseColumns.push(
-                { label: 'Owner', fieldName: 'ownerName', type: 'text', sortable: false }
-            );
-        }
-
-        // Add Assigned To column (but not in Unassigned admin view, and hide for non-admin in Assigned tab)
-        if (!(this.hasLeadAdminAccess && this.filters.ownership === 'unassigned') && !isNonAdminAssigned) {
-            baseColumns.push(
-                { label: 'Assigned To', fieldName: 'assignedToName', type: 'text', sortable: false }
-            );
-        }
-
-        // Add Assigned Window column
-        // Show for: Admin "Assigned" tab, Normal user "Assigned" view
-        const shouldShowAssignedWindow = 
-            (this.hasLeadAdminAccess && this.filters.ownership === 'assigned') ||
-            (!this.hasLeadAdminAccess && this.filters.ownership === 'assigned');
-        
-        if (shouldShowAssignedWindow) {
-            baseColumns.push({
-                label: 'Assigned Window',
-                fieldName: 'assignedWindow',
-                type: 'date',
-                sortable: false,
-                initialWidth: 130
-            });
-        }
-
-        // Add Actions column
-        baseColumns.push(
-            { label: 'Actions', type: 'customAction', fixedWidth: 100, sortable: false, typeAttributes: { rowId: { fieldName: 'Id' }, actionButtons: { fieldName: 'actionButtons' } } }
-        );
-
-        return baseColumns;
-    }
     // Getter for filter summary chips to display on landing page
     get filterSummaryChips() {
         const chips = [];
@@ -326,14 +136,27 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         return this.filterSummaryChips.length > 0;
     }
 
-    get isPreviousPageDisabled() {
-        return this.pageNumber <= 1 || this.loading;
+    get isDataReady() {
+        // For Admin: Need both counts and at least one lead array populated
+        if (this.hasLeadAdminAccess) {
+            return this.assignedCount !== undefined && 
+                   this.unassignedCount !== undefined &&
+                   (this.assignedLeads !== undefined || this.unassignedLeads !== undefined);
+        } else {
+            // For User: Need both counts and at least one lead array populated
+            return this.assignedCount !== undefined && 
+                   this.claimedCount !== undefined &&
+                   (this.assignedLeads !== undefined || this.claimedLeads !== undefined);
+        }
     }
 
-    get isNextPageDisabled() {
-        return this.pageNumber >= this.totalPages || this.loading;
+    // Add this getter
+    get showFullPageLoading() {
+        // Show loading if: actively loading OR data not ready yet
+        return this.loading || !this.isDataReady;
     }
 
+    
     /**
      * @description Gets active filter sections based on current filters
      */
@@ -381,7 +204,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
 
     async init() {
         await this.executeWithLoading(async () => {
-            await Promise.all([this.fetchTotalCount(), this.loadData(), this.loadCounts()]);
+            await Promise.all([this.fetchTotalCount(), this.loadData('all')]);
         });
 	}
 
@@ -392,7 +215,9 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
 			await asyncFunction();
         } catch (error) {
             this.error = this.extractErrorMessage(error);
-            this.leads = [];
+            this.assignedLeads = [];
+            this.unassignedLeads = [];
+            this.claimedLeads = [];
 		} finally {
 			this.loading = false;
 		}
@@ -406,64 +231,78 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
 
     async fetchTotalCount() {
         try {
-            // Use the existing getLeadBankPipelineCounts to get total count
-            // We'll use the ownership-specific count based on current filter
-            const counts = await getLeadBankPipelineCounts();
-            
-            // Determine which count to use based on current ownership filter
-            if (this.hasLeadAdminAccess) {
-                if (this.filters.ownership === 'assigned') {
-                    this.totalRecords = counts.assigned || 0;
-                } else if (this.filters.ownership === 'unassigned') {
-                    this.totalRecords = counts.unassigned || 0;
-                } else {
-                    // Default to total for admin
-                    this.totalRecords = counts.total || 0;
-                }
+            const countParams = this.buildApexParams(this.filters);
+            if(this.hasLeadAdminAccess) {
+                const assignedCount = await getLeadBankPipelineCounts({ params: countParams, category: 'assigned', leadAdmin: true });
+                this.assignedCount = assignedCount || 0;
+                const unassignedCount = await getLeadBankPipelineCounts({ params: countParams, category: 'unassigned', leadAdmin: true });
+                this.unassignedCount = unassignedCount || 0;
             } else {
-                if (this.filters.ownership === 'claimed') {
-                    this.totalRecords = counts.claimed || 0;
-                } else if (this.filters.ownership === 'assigned') {
-                    this.totalRecords = counts.assigned || 0;
-                } else {
-                    // Default to assigned for producer
-                    this.totalRecords = counts.assigned || 0;
-                }
+                const assignedCount = await getLeadBankPipelineCounts({ params: countParams, category: 'assigned', leadAdmin: false });
+                this.assignedCount = assignedCount || 0;
+                const claimedCount = await getLeadBankPipelineCounts({ params: countParams, category: 'claimed', leadAdmin: false });
+                this.claimedCount = claimedCount || 0;
             }
-            
-            this.totalPages = Math.ceil(this.totalRecords / this.pageSize);
         } catch (err) {
             console.error('Error fetching count:', err);
-            this.totalRecords = 0;
-            this.totalPages = 0;
+            this.assignedCount = 0;
+            this.unassignedCount = 0;
+            this.claimedCount = 0;
         }
     }
 
-    async loadData() {
+    buildApexParams(filters = {}) {
+        return {
+            limitSize: filters?.limitSize || null,
+            offsetSize: filters?.offsetSize || null,
+            searchTerm: filters?.searchTerm || '',
+            effectiveDateFromFilter: filters?.effectiveDateFromFilter || '',
+            effectiveDateToFilter: filters?.effectiveDateToFilter || '',
+            addedDateFromFilter: filters?.addedDateFromFilter || '',
+            addedDateToFilter: filters?.addedDateToFilter || '',
+            lobFilter: filters?.lobFilter || [],
+            riskStateFilter: filters?.riskStateFilter || [],
+            tagFilter: filters?.tagFilter || [],
+            statusFilter: filters?.statusFilter || [],
+            statuses: filters?.statuses || [],
+            sortBy: filters?.sortBy || 'CreatedDate',
+            sortDirection: filters?.sortDirection || 'DESC',
+            ...filters
+        }
+    }
+
+    async loadData(category) {
 		this.loading = true;
 		this.error = null;
         try {
-            const params = {
-                searchTerm: this.filters.search,
-                ownership: this.filters.ownership,
-                statuses: this.filters.statuses,
-                effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
-                effectiveDateToFilter: this.filters.effectiveDateToFilter,
-                addedDateFromFilter: this.filters.addedDateFromFilter,
-                addedDateToFilter: this.filters.addedDateToFilter,
-                lobFilter: this.filters.lobFilter,
-                riskStateFilter: this.filters.riskStateFilter,
-                tagFilter: this.filters.tagFilter,
-                statusFilter: this.filters.statusFilter,
-                pageSize: this.pageSize,
-                pageNumber: this.pageNumber
-            };
-            const data = await getLeadBankPipelineData({ params: params });
-            // Add action buttons to each lead based on assignment status
-            this.leads = (data || []).map(lead => ({
-                ...lead,
-                actionButtons: this.getActionButtons(lead)
-            }));
+            const params = this.buildQueryParams();
+            if(this.hasLeadAdminAccess) {
+                if (category === 'assigned') {
+                    const assignedData = await getLeadBankPipelineData( { params: params, category: 'assigned', leadAdmin: true });
+                    this.assignedLeads = assignedData || [];
+                } else if (category === 'unassigned') {
+                    const unassignedData = await getLeadBankPipelineData( { params: params, category: 'unassigned', leadAdmin: true });
+                    this.unassignedLeads = unassignedData || [];
+                } else {
+                    const assignedData = await getLeadBankPipelineData( { params: params, category: 'assigned', leadAdmin: true });
+                    const unassignedData = await getLeadBankPipelineData( { params: params, category: 'unassigned', leadAdmin: true });
+                    this.assignedLeads = assignedData || [];
+                    this.unassignedLeads = unassignedData || [];
+                }
+            } else {
+                if (category === 'assigned') {
+                    const assignedData = await getLeadBankPipelineData( { params: params, category: 'assigned', leadAdmin: false });
+                    this.assignedLeads = assignedData || [];
+                } else if (category === 'claimed') {
+                    const claimedData = await getLeadBankPipelineData( { params: params, category: 'claimed', leadAdmin: false });
+                    this.claimedLeads = claimedData || [];
+                } else {
+                    const assignedData = await getLeadBankPipelineData( { params: params, category: 'assigned', leadAdmin: false });
+                    const claimedData = await getLeadBankPipelineData( { params: params, category: 'claimed', leadAdmin: false });
+                    this.assignedLeads = assignedData || [];
+                    this.claimedLeads = claimedData || [];
+                }
+            }
         } catch (err) {
             console.error("Error loading data:", err);
             throw err
@@ -472,148 +311,33 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         }
 	}
 
-    getActionButtons(lead) {
-        const buttons = [];
-        
-        if (this.hasLeadAdminAccess) {
-            // Lead Admin: Show "Assign" button for unassigned leads
-            if (!lead.assignedTo) {
-                buttons.push({
-                    label: 'Assign',
-                    eventName: 'assign'
-                });
-            } else if (this.filters.ownership === 'assigned') {
-                // In "Assigned" view: Check if lead is claimed
-                if (lead.isClaimed) {
-                    // If claimed, show "View" button instead of "Re-Assign"
-                    buttons.push({
-                        label: 'View',
-                        eventName: 'view'
-                    });
-                } else {
-                    // If not claimed, show "Re-Assign" button
-                    buttons.push({
-                        label: 'Re-Assign',
-                        eventName: 're-assign'
-                    });
-                }
-            }
-        } else {
-            // Producer view
-            if (this.filters.ownership === 'assigned') {
-                // In "Assigned" view: Show "Claim" button for all leads
-                buttons.push({
-                    label: 'Claim',
-                    eventName: 'claim'
-                });
-            } else if (this.filters.ownership === 'claimed') {
-                // In "Claimed" view: Show "View" button for all leads
-                buttons.push({
-                    label: 'View',
-                    eventName: 'view'
-                });
-            }
-        }
-        
-        return buttons;
-    }
-
-    async loadCounts() {
+    async handlePageNavigate(event) {
         try {
-            this.summary = await getLeadBankPipelineCounts();
+            const { category, pageNumber } = event.detail;
+            await this.executeWithLoading(async () => {
+                this.pageNumber = pageNumber;
+                await this.loadData(category);
+            });
         } catch (err) {
-            console.error("Error loading counts:", err);
-            this.summary = {};
-            throw err
+            console.error("Error in handlePageNavigate:", err);
+            throw err;
         }
     }
 
-    getOwnershipClass(isSelected) {
-        return isSelected ? 'pill-selected' : 'pill-unselected';
+    buildQueryParams() {
+        const offset = (this.pageNumber - 1) * this.pageSize;
+        const params = {
+            ...this.filters,
+            limitSize: this.pageSize,
+            offsetSize: offset
+        };
+        return params;
     }
-
-    async handleOwnershipFilter(event) {
-        const value = event.target.dataset.value || event.target.closest('button')?.dataset.value;
-        if (value !== undefined) {
-            // Toggle the ownership filter
-            if (this.filters.ownership === value) {
-                this.filters.ownership = '';
-            } else {
-                this.filters.ownership = value;
-            }
-            // Clear status filters when ownership changes
-            this.filters.statuses = [];
-            this.pageNumber = 1; // Reset to first page when filter changes
-            await this.init();
-        }
-	}
 
     async handleSearch(event) {
         const { searchTerm } = event.detail;
-        this.filters.search = searchTerm;
-        this.pageNumber = 1; // Reset to first page when search changes
-        await this.init();
-    }
-
-    handleSort(event) {
-        const { fieldName, sortDirection } = event.detail;
-        // Find column by fieldName
-        const column = this.columns.find(col => col.fieldName === fieldName);
-        
-        if (column && column.sortable) {
-            this.sortBy = fieldName;
-            this.sortDirection = sortDirection;
-            this.sortData(fieldName, sortDirection);
-        }
-    }
-
-    sortData(fieldName, direction) {
-        // Clone the data to avoid mutating the original
-        const data = [...this.leads];
-        
-        // Sort the data
-        data.sort((a, b) => {
-            let aValue = a[fieldName];
-            let bValue = b[fieldName];
-            
-            // Handle boolean values (for isClaimed field)
-            if (typeof aValue === 'boolean' || typeof bValue === 'boolean') {
-                aValue = aValue === true ? 1 : (aValue === false ? 0 : -1);
-                bValue = bValue === true ? 1 : (bValue === false ? 0 : -1);
-            }
-            
-            // Handle null/undefined values
-            if (aValue === null || aValue === undefined) aValue = '';
-            if (bValue === null || bValue === undefined) bValue = '';
-            
-            // Handle currency values (remove $ and commas)
-            if (typeof aValue === 'string' && aValue.includes('$')) {
-                aValue = parseFloat(aValue.replace(/[$,]/g, '')) || 0;
-                bValue = parseFloat(bValue.replace(/[$,]/g, '')) || 0;
-            }
-            
-            // Handle date values
-            if (aValue instanceof Date) {
-                aValue = aValue.getTime();
-                bValue = bValue instanceof Date ? bValue.getTime() : 0;
-            }
-            
-            // Handle string comparison
-            if (typeof aValue === 'string') {
-                aValue = aValue.toLowerCase();
-                bValue = bValue.toLowerCase();
-            }
-            
-            // Compare values
-            if (aValue < bValue) {
-                return direction === 'asc' ? -1 : 1;
-            } else if (aValue > bValue) {
-                return direction === 'asc' ? 1 : -1;
-            }
-            return 0;
-        });
-        
-        this.leads = data;
+        this.filters.searchTerm = searchTerm;
+        await this.resetToFirstPageAndRefresh();
     }
 
     handleAddNew() {
@@ -648,8 +372,11 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         
         // Update active filter sections
         this.activeFilterSections = this.getActiveFilterSections();
-        
-        this.pageNumber = 1; // Reset to first page when filter changes
+        await this.resetToFirstPageAndRefresh();
+    }
+
+    async resetToFirstPageAndRefresh() {
+        this.pageNumber = 1;
         await this.init();
     }
 
@@ -657,84 +384,33 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         this.activeFilterSections = event.detail.activeSections;
     }
 
+    async handleSortChange(event) {
+        // Update filters with new sorting parameters
+		this.filters = {
+			...this.filters,
+			sortBy: event.detail.sortBy,
+			sortDirection: event.detail.sortDirection
+		};
+        await this.resetToFirstPageAndRefresh();
+    }
+
     async handleResetFilters() {
         // Reset to default filters based on user role
-        this.filters = {
-            ownership: this.hasLeadAdminAccess ? 'unassigned' : 'assigned',
-            statuses: [],
-            search: '',
-            effectiveDateFromFilter: '',
-            effectiveDateToFilter: '',
-            addedDateFromFilter: '',
-            addedDateToFilter: '',
-            lobFilter: [],
-            riskStateFilter: [],
-            tagFilter: [],
-            statusFilter: []
-        };
+        this.filters = { ...DEFAULT_FILTERS };
         this.activeFilterSections = [];
-        this.pageNumber = 1; // Reset to first page when filters are reset
-        await this.init();
+        await this.resetToFirstPageAndRefresh();
     }
 
-    /**
-     * @description Navigates to the previous page
-     */
-    async handlePreviousPage() {
-        if (this.isPreviousPageDisabled) return;
-        await this.navigateToPage(this.pageNumber - 1);
-    }
-
-    /**
-     * @description Navigates to the next page
-     */
-    async handleNextPage() {
-        if (this.isNextPageDisabled) return;
-        await this.navigateToPage(this.pageNumber + 1);
-    }
-
-    /**
-     * @description Navigates to a specific page
-     * @param {number} pageNumber - The page number to navigate to
-     */
-    async navigateToPage(pageNumber) {
-        this.loading = true;
-        this.error = null;
-        try {
-            this.pageNumber = pageNumber;
-            await this.loadData();
-        } catch (err) {
-            this.error = this.extractErrorMessage(err);
-            this.leads = [];
-        } finally {
-            this.loading = false;
-        }
-    }
 
     showToast(title, message, variant) {
         this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
     }
 
-    getOwnershipCount(ownership) {
-        if (!this.summary) return 0;
-        
-        switch (ownership) {
-            case 'assigned':
-                return this.summary.assigned || 0;
-            case 'unassigned':
-                return this.summary.unassigned || 0;
-            case 'claimed':
-                // For producers, "claimed" shows leads that have been claimed
-                return this.summary.claimed || 0;
-            default:
-                return 0;
-        }
-    }
-
     handleActionEvent(event) {
         event.stopPropagation();
         this.rowId = event.detail.rowId;
-        this.actionRow = this.leads.find(lead => lead.Id === event.detail.rowId);
+        // this.actionRow = this.leads.find(lead => lead.Id === event.detail.rowId);
+        this.actionRow = this.findLeadById(event.detail.rowId);
 
         switch (event.detail.eventName) {
             case 'assign':
@@ -750,6 +426,13 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             default:
                 break;
         }
+    }
+
+    findLeadById(leadId) {
+        // Search in all datasets
+        return this.assignedLeads?.find(lead => lead.Id === leadId) ||
+               this.unassignedLeads?.find(lead => lead.Id === leadId) ||
+               this.claimedLeads?.find(lead => lead.Id === leadId);
     }
 
     handleOpenAssignModal(assignType) {

@@ -41,53 +41,6 @@ public without sharing class RI_LeadBankPipelineController {
 
     /**
      * @description
-     *   Query parameter wrapper for pipeline data retrieval. Used for passing filter and pagination options from LWC.
-     *   Contains search term, ownership, statuses, page size, and page number.
-     */
-    public class LeadBankPipelineQueryParams {
-        /** @description Search term to filter records by email, name, or phone */
-        @AuraEnabled
-        public String searchTerm { get; set; }
-        /** @description Ownership filter (e.g., 'all', 'assigned', 'unassigned') */
-        @AuraEnabled
-        public String ownership { get; set; }
-        /** @description List of status values to filter records */
-        @AuraEnabled
-        public List<String> statuses { get; set; }
-        /** @description Effective date from filter */
-        @AuraEnabled
-        public String effectiveDateFromFilter { get; set; }
-        /** @description Effective date to filter */
-        @AuraEnabled
-        public String effectiveDateToFilter { get; set; }
-        /** @description Added date (CreatedDate) from filter */
-        @AuraEnabled
-        public String addedDateFromFilter { get; set; }
-        /** @description Added date (CreatedDate) to filter */
-        @AuraEnabled
-        public String addedDateToFilter { get; set; }
-        /** @description LOB (Policy Type) filter */
-        @AuraEnabled
-        public List<String> lobFilter { get; set; }
-        /** @description Risk State filter */
-        @AuraEnabled
-        public List<String> riskStateFilter { get; set; }
-        /** @description Tag filter */
-        @AuraEnabled
-        public List<String> tagFilter { get; set; }
-        /** @description Status filter (different from statuses - used in more filters) */
-        @AuraEnabled
-        public List<String> statusFilter { get; set; }
-        /** @description Number of records per page for pagination */
-        @AuraEnabled
-        public Integer pageSize { get; set; }
-        /** @description Current page number for pagination */
-        @AuraEnabled
-        public Integer pageNumber { get; set; }
-    }
-
-    /**
-     * @description
      *   Checks if the current user has Lead Admin Access permission.
      * @return Boolean indicating if user has Lead Admin Access.
      */
@@ -122,7 +75,11 @@ public without sharing class RI_LeadBankPipelineController {
      * @return List<Map<String, Object>> List of maps representing pipeline records
      */
     @AuraEnabled
-    public static List<Map<String, Object>> getLeadBankPipelineData(LeadBankPipelineQueryParams params) {
+    public static List<Map<String, Object>> getLeadBankPipelineData(
+        RI_LeadBankPipelineExtractorDto params,
+        String category,
+        Boolean leadAdmin
+    ) {
         if (params == null) {
             throw new AuraHandledException(
                 'No parameters provided to getLeadBankPipelineData. Please contact your administrator.'
@@ -131,21 +88,13 @@ public without sharing class RI_LeadBankPipelineController {
 
         RI_LeadBankPipelineQueryService.validatePolicyAccess();
 
-        Integer limitVal = params.pageSize != null && params.pageSize > 0 ? params.pageSize : 25;
-        Integer offsetVal = (params.pageNumber != null &&
-            params.pageNumber > 0
-            ? (params.pageNumber - 1) * limitVal
-            : 0);
-
         List<VRNA__Policy__c> records = RI_LeadBankPipelineQueryService.executePipelineQuery(
             params,
-            limitVal,
-            offsetVal
+            category,
+            leadAdmin
         );
 
         Id currentUserId = UserInfo.getUserId();
-        Boolean hasAdminAccess = checkLeadAdminAccess();
-
         // Get account IDs to check for Bundle Lead (multiple policies per account)
         Set<Id> accountIds = new Set<Id>();
         for (VRNA__Policy__c policy : records) {
@@ -156,12 +105,14 @@ public without sharing class RI_LeadBankPipelineController {
 
         // Query for accounts with multiple Lead Bank policies (Bundle Lead check)
         RI_LeadBankPipelineQueryService.validatePolicyAccess();
-        Map<Id, Boolean> accountHasMultiplePolicies = RI_LeadBankAccountService.getAccountsWithMultiplePolicies(accountIds);
+        Map<Id, Boolean> accountHasMultiplePolicies = RI_LeadBankAccountService.getAccountsWithMultiplePolicies(
+            accountIds
+        );
 
         RI_LeadBankPipelineMappingService.MappingParams mappingParams = new RI_LeadBankPipelineMappingService.MappingParams();
         mappingParams.records = records;
         mappingParams.currentUserId = currentUserId;
-        mappingParams.hasAdminAccess = hasAdminAccess;
+        mappingParams.hasAdminAccess = leadAdmin;
         mappingParams.accountHasMultiplePolicies = accountHasMultiplePolicies;
 
         List<Map<String, Object>> mappedResults = RI_LeadBankPipelineMappingService.mapPolicyRecords(mappingParams);
@@ -175,31 +126,16 @@ public without sharing class RI_LeadBankPipelineController {
      * @return Map<String, Integer> Map of ownership counts with keys: total, assigned, unassigned, claimed
      */
     @AuraEnabled
-    public static Map<String, Integer> getLeadBankPipelineCounts() {
+    public static Integer getLeadBankPipelineCounts(
+        RI_LeadBankPipelineExtractorDto params,
+        String category,
+        Boolean leadAdmin
+    ) {
         RI_LeadBankPipelineQueryService.validatePolicyAccess();
 
-        Id userId = UserInfo.getUserId();
-        Map<String, Integer> counts = new Map<String, Integer>{
-            'total' => 0,
-            'assigned' => 0,
-            'unassigned' => 0,
-            'claimed' => 0
-        };
-
-        Boolean hasLeadAdminAccess = checkLeadAdminAccess();
-        String baseWhere = RI_LeadBankPipelineFilterBuilder.buildBaseWhereClause();
-
-        if (hasLeadAdminAccess) {
-            Map<String, Integer> adminCounts = RI_LeadBankPipelineCountService.calculateAdminCounts(baseWhere);
-            counts.putAll(adminCounts);
-        } else {
-            Map<String, Integer> userCounts = RI_LeadBankPipelineCountService.calculateUserCounts(baseWhere, userId);
-            counts.putAll(userCounts);
-        }
-
-        return counts;
+        Integer totalCount = RI_LeadBankPipelineQueryService.executePipelineCountQuery(params, category, leadAdmin);
+        return totalCount;
     }
-
 
     /**
      * @description

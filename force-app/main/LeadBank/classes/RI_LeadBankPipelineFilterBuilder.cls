@@ -69,13 +69,26 @@ public class RI_LeadBankPipelineFilterBuilder {
      * @param hasLeadAdminAccess Whether user has admin access
      * @param whereClauses List to add conditions to
      */
-    public static void addUserOwnershipFilter(
-        String ownership,
-        Boolean hasLeadAdminAccess,
-        List<String> whereClauses
-    ) {
+    public static void addUserOwnershipFilter(String ownership, Boolean hasLeadAdminAccess, List<String> whereClauses) {
         if (!hasLeadAdminAccess && ownership == 'unassigned') {
             whereClauses.add('(OwnerId = :userId OR Lead_Assigned_To__c = :userId)');
+        }
+    }
+
+    public static void buildUserCondition(String category, Boolean hasLeadAdminAccess, List<String> whereClauses) {
+        Id userId = UserInfo.getUserId();
+        if (hasLeadAdminAccess) {
+            if (category == 'assigned') {
+                whereClauses.add('Lead_Assigned_To__c != null');
+            } else if (category == 'unassigned') {
+                whereClauses.add('Lead_Assigned_To__c = null');
+            }
+        } else {
+            if (category == 'assigned') {
+                whereClauses.add('(Lead_Assigned_To__c = \'' + userId + '\' AND OwnerId != \'' + userId + '\')');
+            } else if (category == 'claimed') {
+                whereClauses.add('(Lead_Assigned_To__c = \'' + userId + '\' AND OwnerId = \'' + userId + '\')');
+            }
         }
     }
 
@@ -119,11 +132,7 @@ public class RI_LeadBankPipelineFilterBuilder {
      * @param addedDateTo End date filter (YYYY-MM-DD format)
      * @param whereClauses List to add conditions to
      */
-    public static void buildAddedDateConditions(
-        String addedDateFrom,
-        String addedDateTo,
-        List<String> whereClauses
-    ) {
+    public static void buildAddedDateConditions(String addedDateFrom, String addedDateTo, List<String> whereClauses) {
         if (String.isNotBlank(addedDateFrom)) {
             whereClauses.add('CreatedDate >= ' + addedDateFrom + 'T00:00:00.000Z');
         }
@@ -206,20 +215,15 @@ public class RI_LeadBankPipelineFilterBuilder {
      * @return List<String> List of WHERE clause conditions
      */
     public static List<String> buildAllFilterConditions(
-        RI_LeadBankPipelineController.LeadBankPipelineQueryParams params,
-        Id userId,
+        RI_LeadBankPipelineExtractorDto params,
+        String category,
         Boolean hasLeadAdminAccess
     ) {
         List<String> whereClauses = new List<String>();
+        Id userId = UserInfo.getUserId();
 
         // Base filter
         whereClauses.add(buildBaseWhereClause());
-
-        // Determine effective ownership
-        String effectiveOwnership = params.ownership;
-        if (String.isBlank(effectiveOwnership)) {
-            effectiveOwnership = hasLeadAdminAccess ? 'unassigned' : 'assigned';
-        }
 
         // Ownership conditions
         OwnershipFilterParams ownershipParams = new OwnershipFilterParams();
@@ -227,21 +231,16 @@ public class RI_LeadBankPipelineFilterBuilder {
         ownershipParams.userId = userId;
         ownershipParams.hasLeadAdminAccess = hasLeadAdminAccess;
         ownershipParams.whereClauses = whereClauses;
-        buildOwnershipConditions(ownershipParams);
-
-        // User ownership filter for non-admin users
-        addUserOwnershipFilter(effectiveOwnership, hasLeadAdminAccess, whereClauses);
+        // buildOwnershipConditions(ownershipParams);
+        buildUserCondition(category, hasLeadAdminAccess, whereClauses);
+        // addUserOwnershipFilter(category, hasLeadAdminAccess, whereClauses);
 
         // Status filters
         buildStatusConditions(params.statuses, whereClauses);
         buildListFilterConditions(params.statusFilter, 'VRNA__Status__c', whereClauses);
 
         // Date filters
-        buildEffectiveDateConditions(
-            params.effectiveDateFromFilter,
-            params.effectiveDateToFilter,
-            whereClauses
-        );
+        buildEffectiveDateConditions(params.effectiveDateFromFilter, params.effectiveDateToFilter, whereClauses);
         buildAddedDateConditions(params.addedDateFromFilter, params.addedDateToFilter, whereClauses);
 
         // List filters

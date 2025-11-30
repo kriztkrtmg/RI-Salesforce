@@ -27,23 +27,61 @@ public without sharing class RI_LeadBankPipelineQueryService {
      * @param limitVal Original limit value
      * @return Integer Validated limit value
      */
-    private static Integer validateLimit(Integer limitVal) {
-        if (limitVal == null || limitVal <= 0 || limitVal > 10000) {
-            return 25;
-        }
-        return limitVal;
+    // private static Integer validateLimit(Integer limitVal) {
+    //     if (limitVal == null || limitVal <= 0 || limitVal > 10000) {
+    //         return 25;
+    //     }
+    //     return limitVal;
+    // }
+
+    // /**
+    //  * @description Validates and sanitizes pagination offset value
+    //  * @param offsetVal Original offset value
+    //  * @return Integer Validated offset value
+    //  */
+    // private static Integer validateOffset(Integer offsetVal) {
+    //     if (offsetVal == null || offsetVal < 0 || offsetVal > 100000) {
+    //         return 0;
+    //     }
+    //     return offsetVal;
+    // }
+
+    /**
+     * @description Validates and sanitizes pagination values
+     * @param limitVal Original limit value
+     * @param offsetVal Original offset value
+     * @return Map<String, Integer> Map containing validated limit and offset values
+     */
+    private static Map<String, Integer> validatePagination(Integer limitVal, Integer offsetVal) {
+        Integer safeLimit = (limitVal != null && limitVal > 0 && limitVal <= 10000) ? limitVal : 25;
+        Integer safeOffset = (offsetVal != null && offsetVal >= 0 && offsetVal <= 100000) ? offsetVal : 0;
+
+        return new Map<String, Integer>{ 'limit' => safeLimit, 'offset' => safeOffset };
     }
 
     /**
-     * @description Validates and sanitizes pagination offset value
-     * @param offsetVal Original offset value
-     * @return Integer Validated offset value
+     * @description Builds ORDER BY clause with validation
+     * @param sortBy Sort by field
+     * @param sortDirection Sort direction
+     * @return String Complete ORDER BY clause with validation
      */
-    private static Integer validateOffset(Integer offsetVal) {
-        if (offsetVal == null || offsetVal < 0 || offsetVal > 100000) {
-            return 0;
-        }
-        return offsetVal;
+    private static String buildOrderByClause(String sortBy, String sortDirection) {
+        // Whitelist of allowed sort fields (prevent SOQL injection)
+        Set<String> allowedFields = new Set<String>{
+            'CreatedDate',
+            'VRNA__Effective_Date__c',
+            'VRNA__Target_Premium__c'
+        };
+
+        // Validate sortBy - use default if invalid
+        String validatedField = (String.isNotBlank(sortBy) && allowedFields.contains(sortBy)) ? sortBy : 'CreatedDate';
+
+        // Validate sortDirection - only ASC or DESC allowed
+        String validatedDirection = (String.isNotBlank(sortDirection) && sortDirection.toUpperCase() == 'ASC')
+            ? 'ASC'
+            : 'DESC';
+
+        return ' ORDER BY ' + validatedField + ' ' + validatedDirection;
     }
 
     /**
@@ -53,14 +91,47 @@ public without sharing class RI_LeadBankPipelineQueryService {
      * @param offsetVal Validated offset value
      * @return String Complete safe query string
      */
-    private static String buildSafeQuery(String whereClause, Integer limitVal, Integer offsetVal) {
-        Integer safeLimit = validateLimit(limitVal);
-        Integer safeOffset = validateOffset(offsetVal);
-        String limitStr = String.valueOf(safeLimit);
-        String offsetStr = String.valueOf(safeOffset);
-        return 'SELECT ' + POLICY_QUERY_FIELDS + ' FROM VRNA__Policy__c' +
+    private static String buildSafeQuery(String whereClause, RI_LeadBankPipelineExtractorDto params) {
+        // Validate pagination
+        Map<String, Integer> pagination = validatePagination(params.limitSize, params.offsetSize);
+
+        // Build ORDER BY clause with validation
+        String orderByClause = buildOrderByClause(params.sortBy, params.sortDirection);
+
+        return 'SELECT ' +
+            POLICY_QUERY_FIELDS +
+            ' FROM VRNA__Policy__c' +
             whereClause +
-            ' ORDER BY CreatedDate DESC LIMIT ' + limitStr + ' OFFSET ' + offsetStr;
+            orderByClause +
+            ' LIMIT ' +
+            pagination.get('limit') +
+            ' OFFSET ' +
+            pagination.get('offset');
+    }
+
+    public static Integer executePipelineCountQuery(
+        RI_LeadBankPipelineExtractorDto params,
+        String category,
+        Boolean leadAdmin
+    ) {
+        validatePolicyAccess();
+
+        List<String> whereClauses = RI_LeadBankPipelineFilterBuilder.buildAllFilterConditions(
+            params,
+            category,
+            leadAdmin
+        );
+
+        String whereClause = whereClauses.isEmpty() ? '' : ' WHERE ' + String.join(whereClauses, ' AND ');
+        String query = buildCountQuery(whereClause);
+        logger.info('executePipelineCountQuery query: ' + query);
+        logger.saveLog();
+
+        return Database.countQuery(query);
+    }
+
+    private static String buildCountQuery(String whereClause) {
+        return 'SELECT COUNT() FROM VRNA__Policy__c ' + whereClause;
     }
 
     /**
@@ -75,28 +146,26 @@ public without sharing class RI_LeadBankPipelineQueryService {
     /**
      * @description Executes the main pipeline query
      * @param params Query parameters
-     * @param limitVal Query limit (validated integer)
-     * @param offsetVal Query offset (validated integer)
      * @return List<VRNA__Policy__c> List of policy records
      */
     public static List<VRNA__Policy__c> executePipelineQuery(
-        RI_LeadBankPipelineController.LeadBankPipelineQueryParams params,
-        Integer limitVal,
-        Integer offsetVal
+        RI_LeadBankPipelineExtractorDto params,
+        String category,
+        Boolean leadAdmin
     ) {
         validatePolicyAccess();
 
-        Id userId = UserInfo.getUserId();
-        Boolean hasLeadAdminAccess = RI_LeadBankPipelineController.checkLeadAdminAccess();
-
         List<String> whereClauses = RI_LeadBankPipelineFilterBuilder.buildAllFilterConditions(
             params,
-            userId,
-            hasLeadAdminAccess
+            category,
+            leadAdmin
         );
 
         String whereClause = whereClauses.isEmpty() ? '' : ' WHERE ' + String.join(whereClauses, ' AND ');
-        String query = buildSafeQuery(whereClause, limitVal, offsetVal);
+        String query = buildSafeQuery(whereClause, params);
+
+        logger.info('executePipelineQuery query: ' + query);
+        logger.saveLog();
 
         return Database.query(query);
     }
@@ -131,11 +200,7 @@ public without sharing class RI_LeadBankPipelineQueryService {
      * @param additionalConditions Additional conditions with :userId placeholder (static strings - already validated)
      * @return Integer Count of records
      */
-    public static Integer executeUserCountQuery(
-        String baseWhere,
-        Id userId,
-        List<String> additionalConditions
-    ) {
+    public static Integer executeUserCountQuery(String baseWhere, Id userId, List<String> additionalConditions) {
         validatePolicyAccess();
         List<String> conditions = new List<String>{ baseWhere };
         if (additionalConditions != null && !additionalConditions.isEmpty()) {
