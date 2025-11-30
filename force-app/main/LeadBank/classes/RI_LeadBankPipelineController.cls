@@ -72,6 +72,8 @@ public without sharing class RI_LeadBankPipelineController {
      *   Retrieves pipeline data for Policy records with Creation_Source__c = 'Lead Bank' based on provided filters and pagination.
      *   Performs FLS/CRUD checks and returns a list of maps for LWC consumption.
      * @param params Query parameters including search term, ownership, statuses, page size, and page number
+     * @param category Category filter value
+     * @param leadAdmin Whether user is a lead admin
      * @return List<Map<String, Object>> List of maps representing pipeline records
      */
     @AuraEnabled
@@ -123,7 +125,10 @@ public without sharing class RI_LeadBankPipelineController {
      * @description
      *   Retrieves counts for various pipeline ownership categories for the current user.
      *   Returns a map with keys: total, assigned, unassigned, claimed.
-     * @return Map<String, Integer> Map of ownership counts with keys: total, assigned, unassigned, claimed
+     * @param params Query parameters including search term, ownership, statuses, page size, and page number
+     * @param category Category filter value
+     * @param leadAdmin Whether user is a lead admin
+     * @return Integer Count of matching records
      */
     @AuraEnabled
     public static Integer getLeadBankPipelineCounts(

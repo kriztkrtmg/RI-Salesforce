@@ -75,6 +75,12 @@ public class RI_LeadBankPipelineFilterBuilder {
         }
     }
 
+    /**
+     * @description Builds user-specific condition based on category and admin access
+     * @param category Category filter value
+     * @param hasLeadAdminAccess Whether user has admin access
+     * @param whereClauses List to add conditions to
+     */
     public static void buildUserCondition(String category, Boolean hasLeadAdminAccess, List<String> whereClauses) {
         Id userId = UserInfo.getUserId();
         if (hasLeadAdminAccess) {
@@ -210,7 +216,7 @@ public class RI_LeadBankPipelineFilterBuilder {
     /**
      * @description Builds all filter conditions from query parameters
      * @param params Query parameters
-     * @param userId Current user ID
+     * @param category Category filter value
      * @param hasLeadAdminAccess Whether user has admin access
      * @return List<String> List of WHERE clause conditions
      */

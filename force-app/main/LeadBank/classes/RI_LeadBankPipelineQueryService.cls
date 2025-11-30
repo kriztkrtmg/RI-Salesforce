@@ -1,6 +1,6 @@
 /**
  * @description Service class for executing Lead Bank Pipeline queries with proper security
- * @author Renegade AI
+ * @author Lead Bank Team
  * @group Lead Bank
  */
 public without sharing class RI_LeadBankPipelineQueryService {
@@ -87,8 +87,7 @@ public without sharing class RI_LeadBankPipelineQueryService {
     /**
      * @description Builds safe query string with validated pagination
      * @param whereClause WHERE clause string (already validated and escaped)
-     * @param limitVal Validated limit value
-     * @param offsetVal Validated offset value
+     * @param params Query parameters containing limitSize, offsetSize, sortBy, and sortDirection
      * @return String Complete safe query string
      */
     private static String buildSafeQuery(String whereClause, RI_LeadBankPipelineExtractorDto params) {
@@ -108,7 +107,13 @@ public without sharing class RI_LeadBankPipelineQueryService {
             ' OFFSET ' +
             pagination.get('offset');
     }
-
+    /**
+     * @description Executes count query for pipeline records
+     * @param params Query parameters
+     * @param category Category filter
+     * @param leadAdmin Whether user is a lead admin
+     * @return Integer Count of matching records
+     */
     public static Integer executePipelineCountQuery(
         RI_LeadBankPipelineExtractorDto params,
         String category,
@@ -146,6 +151,8 @@ public without sharing class RI_LeadBankPipelineQueryService {
     /**
      * @description Executes the main pipeline query
      * @param params Query parameters
+     * @param category Category filter
+     * @param leadAdmin Whether user is a lead admin
      * @return List<VRNA__Policy__c> List of policy records
      */
     public static List<VRNA__Policy__c> executePipelineQuery(
@@ -187,8 +194,6 @@ public without sharing class RI_LeadBankPipelineQueryService {
         try {
             return Database.countQuery(query);
         } catch (Exception e) {
-            System.debug(LoggingLevel.ERROR, 'Error in executeAdminCountQuery: ' + e.getMessage());
-            System.debug(LoggingLevel.ERROR, 'Query: ' + query);
             return 0;
         }
     }
@@ -218,8 +223,6 @@ public without sharing class RI_LeadBankPipelineQueryService {
         try {
             return Database.countQuery(query);
         } catch (Exception e) {
-            System.debug(LoggingLevel.ERROR, 'Error in executeUserCountQuery: ' + e.getMessage());
-            System.debug(LoggingLevel.ERROR, 'Query: ' + query);
             return 0;
         }
     }
