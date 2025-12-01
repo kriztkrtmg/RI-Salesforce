@@ -99,6 +99,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@track selectedProposal = [];
 	accountId;
 	isLoading = false;
+	@track isSuccess = false;
+	@track isError = false;
 	street;
 	city;
 	state;
@@ -1567,7 +1569,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	handleFileUpload(id) {
 		if (this.fileData) {
 			const file = this.fileData;
+			// Start loading for the full upload flow (request + actual upload)
 			this.isLoading = true;
+			this.isSuccess = false;
+			this.isError = false;
 			const documentUploadRequest = {
 				fileName: this.fileName,
 				fileExtension: this.fileExtension,
@@ -1582,13 +1587,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				})
 				.catch((error) => {
 					this.showToast("Error", error.body.message, "error");
-				})
-				.finally(() => {
-					this.uploadedDocuments = [];
-					this.uploadedDocuments = [...this.uploadedDocuments, {
-						fileName: this.fileName,
-						docId: this.docId
-					}];
+					this.isError = true;
 					this.isLoading = false;
 				});
 		}
@@ -1965,6 +1964,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 
 		// Start the file upload process
 		this.isLoading = true;
+		this.isSuccess = false;
+		this.isError = false;
 
 		const tokenPromise = getSynergyToken();
 		const urlPromise = getUploadUrl();
@@ -2009,6 +2010,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					this.isError = true;
 					throw new Error(`Upload Failed due to error result: ${result}`);
 				}
+				// Upload succeeded
+				this.isSuccess = true;
+				this.showToast("Success", `Document "${this.fileName}" uploaded successfully`, "success");
 			})
 			.catch((error) => {
 				console.error("Error during file upload:", error);

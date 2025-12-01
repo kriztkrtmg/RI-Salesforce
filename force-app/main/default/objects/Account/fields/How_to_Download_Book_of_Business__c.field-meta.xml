@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>How_to_Download_Book_of_Business__c</fullName>
+    <description>Standardized instructions for downloading Book of Business data from this carrier.</description>
+    <externalId>false</externalId>
+    <label>How to Download Book of Business</label>
+    <length>10000</length>
+    <trackHistory>false</trackHistory>
+    <type>Html</type>
+    <visibleLines>25</visibleLines>
+</CustomField>
