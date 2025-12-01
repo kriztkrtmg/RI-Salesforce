@@ -187,8 +187,12 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         this.checkPermission().then(() => {
             this.init();
         }).catch(error => {
-            this.error = 'Unable to verify user permissions.'
-            this.loading = false;
+            console.error('Permission check error:', error);
+            // Workaround: Default to non-admin access if permission check fails
+            // This allows the component to load even if permission check has issues
+            this.hasLeadAdminAccess = false;
+            this.filters.ownership = 'assigned';
+            this.init();
         });
     }
 
@@ -198,7 +202,10 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             console.log('hasLeadAdminAccess', this.hasLeadAdminAccess);
             this.filters.ownership = this.hasLeadAdminAccess ? 'unassigned' : 'assigned';
         } catch (error) {
-            throw new Error('Permission check failed: ' + (error.body?.message || error.message));
+            // Workaround: Log error but don't throw - default to non-admin access
+            console.warn('Permission check failed, defaulting to non-admin access:', error.body?.message || error.message);
+            this.hasLeadAdminAccess = false;
+            this.filters.ownership = 'assigned';
         }
     }
 
