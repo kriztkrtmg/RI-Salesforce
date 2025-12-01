@@ -1,9 +1,9 @@
 /**
  * @description       : Filter component for Lead Pipeline
- * @author            : Auto-generated
+ * @author            : Prakash Kafle
  * @group             : LeadBank
  * @last modified on  : 01-15-2025
- * @last modified by  : Auto-generated
+ * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
@@ -28,11 +28,13 @@ export default class Ri_LeadPipelineFilters extends LightningElement {
     static MASTER_RECORD_TYPE_ID = '012000000000000AAA';
 
     defaultTagOptions = [
-        { label: 'New', value: 'New' },
+        { label: 'Won', value: 'Won' },
         { label: 'Urgent', value: 'Urgent' },
-        { label: 'Late', value: 'Late' },
+        { label: 'In-Progress', value: 'In-Progress' },
         { label: 'Bundle Lead', value: 'Bundle Lead' },
-        { label: 'High Intent', value: 'High Intent' }
+        { label: 'High Intent', value: 'High Intent' },
+        { label: 'New', value: 'New' },
+        { label: 'Late', value: 'Late' }
     ];
 
  // Status options for Prospective Record Type - ordered to match Salesforce dropdown

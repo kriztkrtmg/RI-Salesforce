@@ -109,13 +109,15 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
             });
         }
 
-        // Tag
+        // Tag - show actual selected tag values
         if (this.filters.tagFilter && this.filters.tagFilter.length > 0) {
-            chips.push({
-                // label: `Tag: ${this.filters.tagFilter.join(', ')}`,
-                label: 'Tag',
-                key: 'tag',
-                type: 'multiSelect'
+            // Create individual chips for each selected tag
+            this.filters.tagFilter.forEach(tag => {
+                chips.push({
+                    label: tag,
+                    key: `tag-${tag}`,
+                    type: 'tag'
+                });
             });
         }
 
@@ -244,7 +246,7 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 this.assignedCount = assignedCount || 0;
                 const unassignedCount = await getLeadBankPipelineCounts({ params: countParams, category: 'unassigned', leadAdmin: true });
                 this.unassignedCount = unassignedCount || 0;
-            } else {
+        } else {
                 const assignedCount = await getLeadBankPipelineCounts({ params: countParams, category: 'assigned', leadAdmin: false });
                 this.assignedCount = assignedCount || 0;
                 const claimedCount = await getLeadBankPipelineCounts({ params: countParams, category: 'claimed', leadAdmin: false });
@@ -381,14 +383,14 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     }
 
     buildQueryParams() {
-        const offset = (this.pageNumber - 1) * this.pageSize;
-        const params = {
-            ...this.filters,
-            limitSize: this.pageSize,
-            offsetSize: offset
-        };
-        return params;
-    }
+		const offset = (this.pageNumber - 1) * this.pageSize;
+		const params = {
+			...this.filters,
+			limitSize: this.pageSize,
+			offsetSize: offset
+		};
+		return params;
+	}
 
     async handleSearch(event) {
         const { searchTerm } = event.detail;
