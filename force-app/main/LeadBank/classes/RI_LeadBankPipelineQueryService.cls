@@ -7,7 +7,7 @@ public without sharing class RI_LeadBankPipelineQueryService {
     private static final String POLICY_QUERY_FIELDS =
         'Id, Name, VRNA__Account__c, VRNA__Account__r.Name, ' +
         'VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, VRNA__Account__r.VRNA__Cell_Phone__c, ' +
-        'VRNA__Account__r.VRNA__Referral_Source__c, ' +
+        'VRNA__Account__r.VRNA__Referral_Source__c, VRNA__Account__r.VRNA__Total_Policies__c, ' +
         'VRNA__Policy_Type__c, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Target_Premium__c, ' +
         'VRNA__Policy_Issuing_State_picklist__c, Lead_Assigned_To__c, Lead_Assigned_To__r.Name, ' +
         'CreatedDate, VRNA__Account__r.ShippingStateCode, OwnerId, Owner.Name, Lead_Bank_Tag__c, LastModifiedDate, ' +

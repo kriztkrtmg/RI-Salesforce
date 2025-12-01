@@ -2,8 +2,46 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Lead_Bank_Tag__c</fullName>
     <externalId>false</externalId>
-    <description>Automatically calculates and displays tags for Lead Bank policies based on business rules. Tag precedence: Won (RecordType is Written) &gt; Urgent (Effective Date within 5 days) &gt; In-Progress (Status changed from Pre-Qualification/Quoting) &gt; Bundle Lead (Account has multiple policies) &gt; High Intent (Referral Source: Referral Partner, Customer Referral, or Agency Website) &gt; New Lead (Created within 5 days) &gt; Late (Created 6+ days ago and still in Pre-Qualification/Quoting status). Multiple tags can be displayed as comma-separated values.</description>
-    <formula>TRIM(IF(BEGINS(RecordType.DeveloperName,&quot;Written_&quot;),&quot;Won&quot;,&quot;&quot;)+IF(AND(VRNA__Effective_Date__c!=null,TODAY()&gt;=(VRNA__Effective_Date__c-5),TODAY()&lt;=VRNA__Effective_Date__c),IF(BEGINS(RecordType.DeveloperName,&quot;Written_&quot;),&quot;, Urgent&quot;,&quot;Urgent&quot;),&quot;&quot;)+IF(AND(TEXT(VRNA__Status__c)!=&quot;&quot;,TEXT(VRNA__Status__c)!=&quot;Pre-Qualification&quot;,TEXT(VRNA__Status__c)!=&quot;Quoting&quot;),IF(OR(BEGINS(RecordType.DeveloperName,&quot;Written_&quot;),AND(VRNA__Effective_Date__c!=null,TODAY()&gt;=(VRNA__Effective_Date__c-5),TODAY()&lt;=VRNA__Effective_Date__c)),&quot;, In-Progress&quot;,&quot;In-Progress&quot;),&quot;&quot;)+IF(AND(VRNA__Account__r.VRNA__Total_Policies__c!=null,VRNA__Account__r.VRNA__Total_Policies__c&gt;1),IF(OR(BEGINS(RecordType.DeveloperName,&quot;Written_&quot;),AND(VRNA__Effective_Date__c!=null,TODAY()&gt;=(VRNA__Effective_Date__c-5),TODAY()&lt;=VRNA__Effective_Date__c),AND(TEXT(VRNA__Status__c)!=&quot;&quot;,TEXT(VRNA__Status__c)!=&quot;Pre-Qualification&quot;,TEXT(VRNA__Status__c)!=&quot;Quoting&quot;)),&quot;, Bundle Lead&quot;,&quot;Bundle Lead&quot;),&quot;&quot;)+IF(OR(TEXT(VRNA__Account__r.VRNA__Referral_Source__c)=&quot;Referral Partner&quot;,TEXT(VRNA__Account__r.VRNA__Referral_Source__c)=&quot;Customer Referral&quot;,TEXT(VRNA__Account__r.VRNA__Referral_Source__c)=&quot;Agency Website&quot;),IF(OR(BEGINS(RecordType.DeveloperName,&quot;Written_&quot;),AND(VRNA__Effective_Date__c!=null,TODAY()&gt;=(VRNA__Effective_Date__c-5),TODAY()&lt;=VRNA__Effective_Date__c),AND(TEXT(VRNA__Status__c)!=&quot;&quot;,TEXT(VRNA__Status__c)!=&quot;Pre-Qualification&quot;,TEXT(VRNA__Status__c)!=&quot;Quoting&quot;),AND(VRNA__Account__r.VRNA__Total_Policies__c!=null,VRNA__Account__r.VRNA__Total_Policies__c&gt;1)),&quot;, High Intent&quot;,&quot;High Intent&quot;),&quot;&quot;)+IF(TODAY()&lt;=(DATEVALUE(CreatedDate)+5),IF(OR(BEGINS(RecordType.DeveloperName,&quot;Written_&quot;),AND(VRNA__Effective_Date__c!=null,TODAY()&gt;=(VRNA__Effective_Date__c-5),TODAY()&lt;=VRNA__Effective_Date__c),AND(TEXT(VRNA__Status__c)!=&quot;&quot;,TEXT(VRNA__Status__c)!=&quot;Pre-Qualification&quot;,TEXT(VRNA__Status__c)!=&quot;Quoting&quot;),AND(VRNA__Account__r.VRNA__Total_Policies__c!=null,VRNA__Account__r.VRNA__Total_Policies__c&gt;1),OR(TEXT(VRNA__Account__r.VRNA__Referral_Source__c)=&quot;Referral Partner&quot;,TEXT(VRNA__Account__r.VRNA__Referral_Source__c)=&quot;Customer Referral&quot;,TEXT(VRNA__Account__r.VRNA__Referral_Source__c)=&quot;Agency Website&quot;)),&quot;, New&quot;,&quot;New&quot;),&quot;&quot;)+IF(AND(TODAY()&gt;=(DATEVALUE(CreatedDate)+6),OR(TEXT(VRNA__Status__c)=&quot;Pre-Qualification&quot;,TEXT(VRNA__Status__c)=&quot;Quoting&quot;)),IF(OR(BEGINS(RecordType.DeveloperName,&quot;Written_&quot;),AND(VRNA__Effective_Date__c!=null,TODAY()&gt;=(VRNA__Effective_Date__c-5),TODAY()&lt;=VRNA__Effective_Date__c),AND(TEXT(VRNA__Status__c)!=&quot;&quot;,TEXT(VRNA__Status__c)!=&quot;Pre-Qualification&quot;,TEXT(VRNA__Status__c)!=&quot;Quoting&quot;),AND(VRNA__Account__r.VRNA__Total_Policies__c!=null,VRNA__Account__r.VRNA__Total_Policies__c&gt;1),OR(TEXT(VRNA__Account__r.VRNA__Referral_Source__c)=&quot;Referral Partner&quot;,TEXT(VRNA__Account__r.VRNA__Referral_Source__c)=&quot;Customer Referral&quot;,TEXT(VRNA__Account__r.VRNA__Referral_Source__c)=&quot;Agency Website&quot;),TODAY()&lt;=(DATEVALUE(CreatedDate)+5)),&quot;, Late&quot;,&quot;Late&quot;),&quot;&quot;))</formula>
+    <description>Automatically calculates and displays tags for Lead Bank policies based on business rules. Tag logic: 1) New: stays for 5 days from lead added date, 2) Late: No status change within 6 or more days from created date, 3) In-Progress: On Status change, 4) Urgent: If today is less than 5 days from effective date, 5) Won: Record Type changed to Written. Tag precedence (only ONE tag shown): Won &gt; Urgent &gt; In-Progress &gt; Bundle Lead (Account has multiple policies) &gt; High Intent (Referral Source: Referral Partner, Customer Referral, or Agency Website) &gt; New &gt; Late.</description>
+    <formula>IF(
+  BEGINS(RecordType.DeveloperName, &quot;Written_&quot;),
+  &quot;Won&quot;,
+  IF(
+    AND( 
+      VRNA__Effective_Date__c &gt;= TODAY(), 
+      (VRNA__Effective_Date__c - TODAY()) &lt;= 5
+    ),
+    &quot;Urgent&quot;,
+    IF(
+      AND(TEXT(VRNA__Status__c) != &quot;&quot;, TEXT(VRNA__Status__c) != &quot;Pre-Qualification&quot;),
+      &quot;In-Progress&quot;,
+      IF(
+        VRNA__Account__r.VRNA__Total_Policies__c &gt; 1,
+        &quot;Bundle Lead&quot;,
+        IF(
+          OR(
+            TEXT(VRNA__Account__r.VRNA__Referral_Source__c) = &quot;Referral Partner&quot;,
+            TEXT(VRNA__Account__r.VRNA__Referral_Source__c) = &quot;Customer Referral&quot;,
+            TEXT(VRNA__Account__r.VRNA__Referral_Source__c) = &quot;Agency Website&quot;
+          ),
+          &quot;High Intent&quot;,
+          IF(
+            TODAY() &lt;= (DATEVALUE(CreatedDate) + 5),
+            &quot;New&quot;,
+            IF(
+              AND(
+                TODAY() &gt;= (DATEVALUE(CreatedDate) + 6), 
+                OR(TEXT(VRNA__Status__c) = &quot;Pre-Qualification&quot;)
+              ),
+              &quot;Late&quot;,
+              &quot;&quot;
+            )
+          )
+        )
+      )
+    )
+  )
+)</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <label>Lead Bank Tag</label>
     <required>false</required>
