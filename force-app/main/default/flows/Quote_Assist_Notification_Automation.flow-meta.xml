@@ -509,7 +509,7 @@
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>CustomNotifTypeName</field>
+            <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
                 <stringValue>QuoteAssistNotification</stringValue>
@@ -558,7 +558,7 @@
             </value>
         </filters>
         <filters>
-            <field>Name</field>
+            <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Quote_Assist_Queue</stringValue>
