@@ -125,7 +125,7 @@ public without sharing class RI_LeadBankPipelineController {
 
         try {
             VRNA__Policy__c policy = RI_LeadBankAssignmentService.getPolicyForAssignment(params.policyId);
-            RI_LeadBankAssignmentService.verifyLeadBankPolicy(policy);
+            
 
             RI_LeadBankAssignmentService.AssignmentParams assignmentParams = new RI_LeadBankAssignmentService.AssignmentParams();
             assignmentParams.policyId = params.policyId;
@@ -164,7 +164,6 @@ public without sharing class RI_LeadBankPipelineController {
             Id currentUserId = UserInfo.getUserId();
             VRNA__Policy__c policy = RI_LeadBankClaimService.getPolicyForClaim(policyId);
 
-            RI_LeadBankAssignmentService.verifyLeadBankPolicy(policy);
             RI_LeadBankClaimService.verifyLeadAssignedToUser(policy, currentUserId);
 
             RI_LeadBankClaimService.updatePolicyOwnership(policy, currentUserId);

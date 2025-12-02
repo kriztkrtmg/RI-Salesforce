@@ -245,37 +245,6 @@ private class RI_LeadBankPipelineController_TEST {
         }
     }
 
-    @IsTest
-    static void testAssignLeadNonLeadBankPolicy() {
-        User testUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
-        System.runAs(testUser) {
-            VRNA__Policy__c policy = [
-                SELECT Id
-                FROM VRNA__Policy__c
-                WHERE Creation_Source__c != 'Lead Bank'
-                LIMIT 1
-            ];
-            User assignToUser = [SELECT Id FROM User WHERE Username LIKE 'assigneduser%' LIMIT 1];
-
-            RI_LeadBankPipelineController.AssignLeadParams params = new RI_LeadBankPipelineController.AssignLeadParams();
-            params.policyId = policy.Id;
-            params.assignedToUserId = assignToUser.Id;
-            params.assignType = 'assign';
-            params.assignWindowDate = Date.today();
-
-            Test.startTest();
-            try {
-                RI_LeadBankPipelineController.assignLead(params);
-                System.assert(false, 'Should have thrown exception');
-            } catch (AuraHandledException e) {
-                // Accept any AuraHandledException for non-Lead Bank policy
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
-            } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
-            }
-            Test.stopTest();
-        }
-    }
 
     @IsTest
     static void testClaimLeadNotAssignedToUser() {

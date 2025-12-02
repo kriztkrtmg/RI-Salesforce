@@ -93,52 +93,6 @@ private class RI_LeadBankAssignmentService_TEST {
         }
     }
 
-    @IsTest
-    static void testVerifyLeadBankPolicySuccess() {
-        User testUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
-        System.runAs(testUser) {
-            VRNA__Policy__c policy = [
-                SELECT Id, Creation_Source__c
-                FROM VRNA__Policy__c
-                WHERE Creation_Source__c = 'Lead Bank'
-                LIMIT 1
-            ];
-
-            Test.startTest();
-            try {
-                RI_LeadBankAssignmentService.verifyLeadBankPolicy(policy);
-                System.assert(true, 'Should not throw exception');
-            } catch (Exception e) {
-                System.assert(false, 'Should not throw exception: ' + e.getMessage());
-            }
-            Test.stopTest();
-        }
-    }
-
-    @IsTest
-    static void testVerifyLeadBankPolicyFailure() {
-        User testUser = [SELECT Id FROM User WHERE Username LIKE 'unitTestUser%' LIMIT 1];
-        System.runAs(testUser) {
-            VRNA__Policy__c policy = [
-                SELECT Id, Creation_Source__c
-                FROM VRNA__Policy__c
-                WHERE Creation_Source__c != 'Lead Bank'
-                LIMIT 1
-            ];
-
-            Test.startTest();
-            try {
-                RI_LeadBankAssignmentService.verifyLeadBankPolicy(policy);
-                System.assert(false, 'Should have thrown exception');
-            } catch (AuraHandledException e) {
-                // Accept any AuraHandledException for non-Lead Bank policy
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
-            } catch (Exception e) {
-                System.assert(true, 'Exception thrown as expected: ' + e.getMessage());
-            }
-            Test.stopTest();
-        }
-    }
 
     @IsTest
     static void testProcessAssignmentAssign() {

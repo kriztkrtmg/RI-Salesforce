@@ -64,16 +64,6 @@ public without sharing class RI_LeadBankAssignmentService {
     }
 
     /**
-     * @description Verifies that policy is a Lead Bank policy
-     * @param policy Policy record
-     */
-    public static void verifyLeadBankPolicy(VRNA__Policy__c policy) {
-        if (policy.Creation_Source__c != 'Lead Bank') {
-            throw new AuraHandledException('This policy is not a Lead Bank lead.');
-        }
-    }
-
-    /**
      * @description Processes assignment based on assign type
      * @param policy Policy record
      * @param params Assignment parameters
