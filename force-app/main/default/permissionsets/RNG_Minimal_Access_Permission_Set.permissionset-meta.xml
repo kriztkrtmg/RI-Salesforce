@@ -13225,7 +13225,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Lead_Bank__c.Lead_Bank_Name__c</field>
+        <field>Lead_Bank__c.Name</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

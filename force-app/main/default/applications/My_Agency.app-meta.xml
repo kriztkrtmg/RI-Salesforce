@@ -987,6 +987,7 @@
     <tabs>standard-Contact</tabs>
     <tabs>Partner__c</tabs>
     <tabs>Partner_Bank</tabs>
+    <tabs>Lead_Bank</tabs>
     <tabs>VRNA__Policy__c</tabs>
     <tabs>VRNA__Claims__c</tabs>
     <tabs>Carrier_Login_Management</tabs>
