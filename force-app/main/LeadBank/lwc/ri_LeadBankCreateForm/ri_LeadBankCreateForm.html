@@ -167,6 +167,47 @@
                                 name="fein"
                                 class="form-field">
                             </lightning-input>
+
+                            <div class="slds-m-top_medium">
+                                <div class="slds-box slds-theme_shade" style="border: 2px solid #04844b; padding: 1rem;">
+                                    <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+                                        <div class="slds-grid slds-grid_align-center">
+                                            <lightning-icon icon-name="standard:record_lookup" size="small" class="slds-m-right_x-small"></lightning-icon>
+                                            <h3 class="slds-text-heading_small">NAICS Lookup Utility</h3>
+                                        </div>
+                                    </div>
+                                    <div class="slds-text-color_weak slds-text-body_small slds-m-bottom_small">
+                                        <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                                        <span><i>Updates the Account and Policy records.<br></i></span>
+                                        <span><strong>NAICS details for the business are required for policy submission.</strong></span>
+                                    </div>
+                                    <div class="slds-m-top_small">
+                                        <c-ri-_-naics-input
+                                            name="naics"
+                                            label="NAICS Code"
+                                            placeholder="Search NAICS Code or Description to update Account"
+                                            show-result
+                                            onnaicsselected={handleNaicsSelected}
+                                            onclearsearch={handleClearNaics}
+                                            required
+                                        ></c-ri-_-naics-input>
+                                    </div>
+                                    <template if:true={fieldErrors.naics}>
+                                        <div class="slds-text-color_error slds-text-body_small slds-m-top_small">
+                                            {fieldErrors.naics}
+                                        </div>
+                                    </template>
+                                    <template if:false={fieldErrors.naics}>
+                                        <template if:true={isCommercial}>
+                                            <template if:false={formData.naics}>
+                                                <div class="slds-text-color_error slds-text-body_small slds-m-top_small">
+                                                    NAICS code is required for Commercial policies.
+                                                </div>
+                                            </template>
+                                        </template>
+                                    </template>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

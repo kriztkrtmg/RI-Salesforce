@@ -12,6 +12,7 @@ import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_T
 import createAccountOrPolicy from '@salesforce/apex/RI_QuickProposal.createAccountOrPolicy';
 import checkDuplicateAccount from '@salesforce/apex/RI_QuickSubmissionService.checkDuplicateAccount';
 import getPolicyRecordTypeId from '@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId';
+import updateAccountNaics from '@salesforce/apex/RI_NaicsLookupController.updateAccountNaics';
 
 export default class Ri_LeadBankCreateForm extends LightningElement {
     @track selectedLOB = 'Personal'; // Default to Personal
@@ -38,6 +39,7 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
         dateBusinessStarted: '',
         businessPhone: '',
         fein: '',
+        naics: null,
         // Policy fields
         policyCoverageType: '',
         effectiveDate: '',
@@ -219,6 +221,7 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
             dateBusinessStarted: '',
             businessPhone: '',
             fein: '',
+            naics: null,
             policyCoverageType: '',
             effectiveDate: '',
             targetPremium: '',
@@ -400,6 +403,19 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
         this.fieldErrors = errors;
     }
 
+    handleNaicsSelected(event) {
+        const { detail } = event;
+        this.formData.naics = detail;
+        // Clear NAICS error when user selects a code
+        if (this.fieldErrors.naics) {
+            this.fieldErrors = { ...this.fieldErrors, naics: '' };
+        }
+    }
+
+    handleClearNaics() {
+        this.formData.naics = null;
+    }
+
 
     handleCancel() {
         this.dispatchEvent(new CustomEvent('cancel'));
@@ -477,6 +493,28 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
             accountData.Creation_Source__c = 'Lead Bank';
             
             const policyId = await createAccountOrPolicy({ accountData: accountData });
+            
+            // Update account with NAICS if provided (commercial only)
+            if (this.isCommercial && this.formData.naics) {
+                try {
+                    // updateAccountNaics accepts either Account or Policy ID
+                    const naicsRequest = {
+                        recordId: policyId,
+                        naicsCode: this.formData.naics.naicsCode,
+                        naicsDescription: this.formData.naics.description,
+                        sicCode: this.formData.naics.sicCode || null,
+                        nationalIndustryTitle: this.formData.naics.nationalIndustryTitle || null
+                    };
+                    await updateAccountNaics({ request: naicsRequest });
+                    // Clear NAICS error and show success message
+                    this.fieldErrors = { ...this.fieldErrors, naics: '' };
+                    this.showToast('Success', `NAICS code ${this.formData.naics.naicsCode} updated successfully`, 'success');
+                } catch (naicsError) {
+                    console.error('Error updating NAICS:', naicsError);
+                    // Don't fail the whole operation if NAICS update fails
+                    this.showToast('Warning', 'Lead created but NAICS update failed: ' + (naicsError.body?.message || naicsError.message), 'warning');
+                }
+            }
             
             this.showToast('Success', 'Lead created successfully!', 'success');
             
@@ -565,6 +603,11 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
             // Validate mobile phone if provided
             if (this.formData.mobilePhone && !this.isValidPhone(this.formData.mobilePhone)) {
                 errors.mobilePhone = 'Please enter a valid ten-digit phone number';
+                isValid = false;
+            }
+            // Validate NAICS for commercial
+            if (!this.formData.naics || !this.formData.naics.naicsCode) {
+                errors.naics = 'NAICS code is required for Commercial policies';
                 isValid = false;
             }
         }
