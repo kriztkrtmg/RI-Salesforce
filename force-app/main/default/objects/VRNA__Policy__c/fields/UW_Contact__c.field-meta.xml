@@ -3,8 +3,11 @@
     <fullName>UW_Contact__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <externalId>false</externalId>
-    <inlineHelpText>Carrier Representative</inlineHelpText>
-    <label>UW Contact</label>
+    <inlineHelpText>
+        Carrier Representative. 
+        Note: If you want to create a new Contact, please make sure to associate it with the respective Billing Carrier Account while creating the Contact.
+    </inlineHelpText>
+    <label>Underwriting Contact</label>
     <lookupFilter>
         <active>true</active>
         <filterItems>

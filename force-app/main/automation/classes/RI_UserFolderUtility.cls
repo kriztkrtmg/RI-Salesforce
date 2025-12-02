@@ -1,6 +1,7 @@
 /**
  * @description Utility class for managing user-specific folders for email templates
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_UserFolderUtility {
     /**

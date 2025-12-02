@@ -5,10 +5,14 @@ export default class RiEmailTemplateBuilderModal extends LightningElement {
     @api showModal = false;
     @api recipientType;
     @api targetObjectType;
+    @api lifecycleStage;
     
     @track isLoading = false;
 
     connectedCallback() {
+        console.log('EmailTemplateBuilderModal connected - lifecycleStage:', this.lifecycleStage);
+        console.log('EmailTemplateBuilderModal connected - recipientType:', this.recipientType);
+        console.log('EmailTemplateBuilderModal connected - targetObjectType:', this.targetObjectType);
         // Add event listener for template creation
         this.addEventListener('templatecreated', this.handleTemplateCreated.bind(this));
     }

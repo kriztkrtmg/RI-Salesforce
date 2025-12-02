@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <description>Require E-Sign Submission ID when status is an e-sign state</description>
+    <errorConditionFormula>AND(OR(TEXT(Status__c) = "E-Sign Requested", TEXT(Status__c) = "E-Sign Completed"), ISBLANK(ESign_Submission_ID__c))</errorConditionFormula>
+    <errorDisplayField>ESign_Submission_ID__c</errorDisplayField>
+    <errorMessage>E-Sign Submission ID is required for e-sign statuses.</errorMessage>
+    <fullName>ESign_Request_Id_When_ESign_Status</fullName>
+</ValidationRule>

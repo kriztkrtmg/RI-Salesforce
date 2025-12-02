@@ -1012,6 +1012,25 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Policy_Follow_Up_Reason__c</picklist>
+        <values>
+            <fullName>Account Review Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Payment Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Proposal Follow-Up</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quote Follow-Up</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Policy_Term__c</picklist>
         <values>
             <fullName>12</fullName>
@@ -1585,6 +1604,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Maximum Value Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Mckenzie Insurance Services LLC</fullName>
             <default>false</default>
         </values>
@@ -1621,11 +1644,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Sui and Chin Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>The Ace Group</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Torch Insurance Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Trueguard Insurance Services LLC</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1915,7 +1946,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Dwelling Fire-Fire%2C Extended Coverage %26 VMM</fullName>
+            <fullName>Dwelling Fire-Fire, Extended Coverage &amp; VMM</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2480,7 +2511,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Personal %26 Premises Liability</fullName>
+            <fullName>Personal &amp; Premises Liability</fullName>
             <default>false</default>
         </values>
         <values>

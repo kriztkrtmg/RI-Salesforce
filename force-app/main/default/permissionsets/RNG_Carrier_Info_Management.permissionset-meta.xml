@@ -186,6 +186,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Carrier_Transfer_Notes__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.How_to_Download_Book_of_Business__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.E_O_Expiration_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -247,11 +257,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Home_Phone_Number__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.How_To_Access__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

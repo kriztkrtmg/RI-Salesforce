@@ -181,4 +181,68 @@ public with sharing class RI_SkippedAutomationHelper {
             throw new AuraHandledException('Error inserting or updating skipped automation: ' + e.getMessage());
         }
     }
+
+    /**
+     * @description Deactivates all skipped automation records that match the execution date
+     *              This ensures that skipped records don't block future automation runs
+     * @param automationId The ID of the communication automation
+     * @param executionDate The execution date that just completed
+     */
+    public static void deactivateSkippedRecordsForExecutionDate(String automationId, Date executionDate) {
+        try {
+            if (
+                !Schema.sObjectType.Skipped_Automation__c.isAccessible() ||
+                !Schema.sObjectType.Skipped_Automation__c.isUpdateable()
+            ) {
+                Logger.warn('Skipped_Automation__c object not accessible or updateable');
+                return;
+            }
+
+            // Find all active skipped records for this automation and execution date
+            List<Skipped_Automation__c> skippedRecordsToDeactivate = [
+                SELECT Id, Active__c, Next_Execution_Date__c, Target_Record_ID__c
+                FROM Skipped_Automation__c
+                WHERE
+                    Communication_Automation__c = :automationId
+                    AND Next_Execution_Date__c = :executionDate
+                    AND Active__c = TRUE
+            ];
+
+            if (skippedRecordsToDeactivate.isEmpty()) {
+                Logger.info(
+                    'No skipped automation records found to deactivate for automation: ' +
+                        automationId +
+                        ' on date: ' +
+                        executionDate
+                );
+                return;
+            }
+
+            // Deactivate all matching records
+            for (Skipped_Automation__c skipped : skippedRecordsToDeactivate) {
+                skipped.Active__c = false;
+            }
+
+            Database.update(skippedRecordsToDeactivate);
+
+            Logger.info(
+                'Successfully deactivated ' +
+                    skippedRecordsToDeactivate.size() +
+                    ' skipped automation records for automation: ' +
+                    automationId +
+                    ' on date: ' +
+                    executionDate
+            );
+        } catch (Exception e) {
+            Logger.error(
+                'Error deactivating skipped automation records for automation: ' +
+                    automationId +
+                    ' on date: ' +
+                    executionDate +
+                    ' - ' +
+                    e.getMessage(),
+                e
+            );
+        }
+    }
 }

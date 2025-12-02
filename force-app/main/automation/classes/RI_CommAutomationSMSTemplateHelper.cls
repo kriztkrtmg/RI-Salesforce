@@ -1,8 +1,11 @@
 /**
  * @description Helper class for SMS template operations in Communication Automation
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
-@SuppressWarnings('PMD.ApexSOQLInjection')
+@SuppressWarnings(
+    'PMD.ApexSOQLInjection, PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity'
+)
 public with sharing class RI_CommAutomationSMSTemplateHelper {
     /**
      * @description Gets SMS templates filtered by lifecycle/folder
@@ -137,10 +140,8 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
                 if (objectType == 'VRNA__Policy__c') {
                     VRNA__Policy__c policy = queryPolicyWithRelationships(recordIdObj);
                     Contact contact = queryPrimaryContact(policy.VRNA__Account__c);
-                    Account account = policy.getSObject('VRNA__Account__r') != null
-                        ? (Account) policy.getSObject('VRNA__Account__r')
-                        : null;
-                    body = RI_FieldMerger.mergeTemplate(body, contact, null, policy, account);
+                    // Don't extract standalone Account from Policy - all Account fields come through Policy relationship
+                    body = RI_FieldMerger.mergeTemplate(body, contact, null, policy, null);
                 } else if (objectType == 'Account') {
                     Account account = queryAccountWithFields(recordIdObj);
                     Contact contact = queryPrimaryContact(recordIdObj);
@@ -151,6 +152,87 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
             return body;
         } catch (Exception e) {
             Logger.error('Error getting SMS template preview: ' + e.getMessage());
+            return 'Error loading preview: ' + e.getMessage();
+        }
+    }
+
+    /**
+     * @description Gets SMS template preview with merge fields resolved using a specific recipient.
+     *              This mirrors the email-preview pipeline by resolving the recipient first via
+     *              RI_EmailPreviewHelper and then passing that Contact into RI_FieldMerger.
+     * @param templateId The ID of the SMS template
+     * @param recordId The ID of the record (Policy/Account/etc.) driving the automation
+     * @param recipientType The configured recipient type (e.g., Primary Contact)
+     * @return String The preview of the SMS with merge fields resolved against that recipient
+     */
+    @SuppressWarnings(
+        'PMD.AvoidDeeplyNestedIfStmts, PMD.CognitiveComplexity, PMD.CyclomaticComplexity, PMD.NcssMethodCount, PMD.StdCyclomaticComplexity'
+    )
+    public static String getSMSTemplatePreviewWithRecipient(String templateId, String recordId, String recipientType) {
+        try {
+            if (String.isBlank(templateId)) {
+                return 'No template selected';
+            }
+
+            Map<String, String> templateData = getSMSTemplateById(templateId);
+            String body = templateData.get('body');
+
+            if (String.isBlank(body)) {
+                return 'Template body not found';
+            }
+
+            if (String.isBlank(recordId)) {
+                return body;
+            }
+
+            Id recordIdObj = (Id) recordId;
+            String objectType = recordIdObj.getSObjectType().getDescribe().getName();
+
+            // Resolve recipient using the same helper as email previews
+            Id recipientId = RI_EmailPreviewHelper.getRecipientForEmailTemplate(recordId, recipientType);
+            Contact recipientContact = null;
+
+            if (recipientId != null && recipientId.getSObjectType() == Contact.SObjectType) {
+                // Load contact with all mergeable fields
+                if (Schema.sObjectType.Contact.isAccessible()) {
+                    Map<String, String> contactFields = RI_CommAutomationFieldDefinitions.getFieldsForObject('Contact');
+                    Set<String> fieldNames = contactFields.keySet();
+                    List<String> queryFields = new List<String>(fieldNames);
+                    String contactQuery =
+                        'SELECT ' +
+                        String.join(queryFields, ', ') +
+                        ' FROM Contact WHERE Id = :recipientId LIMIT 1';
+                    List<Contact> contacts = Database.query(contactQuery);
+                    if (!contacts.isEmpty()) {
+                        recipientContact = contacts[0];
+                    }
+                }
+            }
+
+            // Fallback to primary contact logic if we couldn't resolve recipient contact
+            if (objectType == 'VRNA__Policy__c') {
+                VRNA__Policy__c policy = queryPolicyWithRelationships(recordIdObj);
+                if (policy == null) {
+                    return body;
+                }
+                if (recipientContact == null && policy.VRNA__Account__c != null) {
+                    recipientContact = queryPrimaryContact(policy.VRNA__Account__c);
+                }
+                body = RI_FieldMerger.mergeTemplate(body, recipientContact, null, policy, null);
+            } else if (objectType == 'Account') {
+                Account account = queryAccountWithFields(recordIdObj);
+                if (account == null) {
+                    return body;
+                }
+                if (recipientContact == null) {
+                    recipientContact = queryPrimaryContact(recordIdObj);
+                }
+                body = RI_FieldMerger.mergeTemplate(body, recipientContact, null, null, account);
+            }
+
+            return body;
+        } catch (Exception e) {
+            Logger.error('Error getting SMS template preview with recipient: ' + e.getMessage());
             return 'Error loading preview: ' + e.getMessage();
         }
     }
@@ -228,7 +310,7 @@ public with sharing class RI_CommAutomationSMSTemplateHelper {
             'SELECT ' +
             String.join(queryFields, ', ') +
             ' FROM Contact WHERE AccountId = :accountId AND Email != NULL ' +
-            'ORDER BY CreatedDate ASC LIMIT 1';
+            'ORDER BY CreatedDate DESC LIMIT 1';
 
         List<Contact> contacts = Database.query(query);
         return contacts.isEmpty() ? null : contacts[0];

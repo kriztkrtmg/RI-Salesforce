@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Target_Market__c</fullName>
+    <externalId>false</externalId>
+    <label>Target Market</label>
+    <description>Describes the target market or customer segment for this employee.</description>
+    <inlineHelpText>Describe the specific customer segments, demographics, industries, or market types you focus on. Examples: small businesses, commercial property owners, specific industries, geographic regions, etc.</inlineHelpText>
+    <length>2000</length>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>4</visibleLines>
+</CustomField>

@@ -1,8 +1,9 @@
 /**
  * @description Helper class for Communication Automation records operations
  * @author Binod Mishra
+ * @date 2025
  */
-@SuppressWarnings('PMD.ApexSOQLInjection, PMD.NcssMethodCount')
+@SuppressWarnings('PMD.ApexSOQLInjection, PMD.NcssMethodCount, PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity')
 public with sharing class RI_CommAutomationRecordsHelper {
     /**
      * @description Returns up to maxRecords records for the given automation using its target object and where clause
@@ -15,15 +16,8 @@ public with sharing class RI_CommAutomationRecordsHelper {
         Integer maxRecords
     ) {
         try {
-            if (String.isBlank(automationId)) {
+            if (String.isBlank(automationId) || !Schema.sObjectType.Communication_Automation__c.isAccessible()) {
                 Logger.warn('getAutomationRecords: automationId is blank, returning empty list');
-                return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
-            }
-
-            if (!Schema.sObjectType.Communication_Automation__c.isAccessible()) {
-                Logger.warn(
-                    'getAutomationRecords: Communication_Automation__c is not accessible, returning empty list'
-                );
                 return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
             }
 
@@ -38,7 +32,6 @@ public with sharing class RI_CommAutomationRecordsHelper {
             }
 
             String targetObject = automation.Target_Object__c;
-            String whereClause = automation.Where_Clause__c;
 
             if (String.isBlank(targetObject)) {
                 Logger.warn(
@@ -49,6 +42,38 @@ public with sharing class RI_CommAutomationRecordsHelper {
                 return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
             }
 
+            // Use the same query building logic as record count to ensure consistency
+            // This ensures we get the exact same records that the count shows
+            List<SObject> baseRecords = RI_CommunicationAutomationDataHelper.buildRecordsQueryForAutomation(automation);
+
+            Logger.info('Base records found (same as count query): ' + baseRecords.size());
+
+            // For lifecycle record lists we do not apply producer-eligibility filtering.
+            // Always apply user activation filtering so record lists reflect which
+            // producers/users have actually subscribed to the automation.
+            Boolean skipProducerFilter = true;
+            Boolean bypassUserFilter = false;
+
+            List<sObject> userFilteredRecords = RI_CommAutomationRecordFilterUtil.applyFilters(
+                automation,
+                baseRecords,
+                skipProducerFilter,
+                bypassUserFilter
+            );
+            Logger.info('Records found after applying automation filters: ' + userFilteredRecords.size());
+
+            // Now we need to query these records again with full fields for display
+            // Extract IDs from filtered records
+            Set<Id> recordIds = new Set<Id>();
+            for (sObject record : userFilteredRecords) {
+                recordIds.add(record.Id);
+            }
+
+            if (recordIds.isEmpty()) {
+                return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
+            }
+
+            // Query records with full fields for display, using the same IDs
             SchemaInfo schemaInfo = buildSchemaInfo(targetObject);
             if (schemaInfo == null) {
                 Logger.warn(
@@ -60,28 +85,32 @@ public with sharing class RI_CommAutomationRecordsHelper {
             }
 
             String selectFields = buildSelectFields(schemaInfo, targetObject);
-            String processedWhereClause = processWhereClause(whereClause);
-            String soql = buildSOQL(targetObject, selectFields, processedWhereClause, limitSize);
+
+            // Build ID list string for SOQL IN clause
+            List<String> idStrings = new List<String>();
+            for (Id recordId : recordIds) {
+                idStrings.add('\'' + String.escapeSingleQuotes(String.valueOf(recordId)) + '\'');
+            }
+            String idList = String.join(idStrings, ',');
+
+            String soql =
+                'SELECT ' +
+                selectFields +
+                ' FROM ' +
+                targetObject +
+                ' WHERE Id IN (' +
+                idList +
+                ') LIMIT ' +
+                limitSize;
+
+            Logger.info('SOQL Query for record list: ' + soql);
 
             List<sObject> records = Database.query(soql);
+            Logger.info('Records queried with full fields: ' + records.size());
 
-            // Debug logging
-            Logger.info('SOQL Query: ' + soql);
-            Logger.info('Records found before skipped filter: ' + records.size());
-
-            // Filter out records that should be skipped based on Skipped_Automation__c records
-            // Use optimized filtering to avoid individual SOQL queries
-            Date currentExecutionDate = Date.today();
-            List<sObject> filteredRecords = RI_SkippedAutomationHandler.filterSkippedRecordsOptimized(
-                automation.Id,
-                records,
-                currentExecutionDate
-            );
-
-            // Debug logging
-            Logger.info('Records found after skipped filter: ' + filteredRecords.size());
-
-            return buildAutomationRecords(filteredRecords, targetObject, schemaInfo);
+            // Records are already filtered (skipped, producer eligibility, user activation)
+            // Just need to convert to display format
+            return buildAutomationRecords(records, targetObject, schemaInfo);
         } catch (Exception e) {
             Logger.error('Error getting automation records: ' + e.getMessage(), e);
             return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
@@ -93,12 +122,19 @@ public with sharing class RI_CommAutomationRecordsHelper {
      * @param targetObject The target object API name (e.g., VRNA__Policy__c)
      * @param whereClause The where clause to filter records (without the WHERE keyword)
      * @param maxRecords Optional max number of records to return (defaults to 200)
+     * @param targetAgencies Comma-separated agency names for filtering
+     * @param targetProducers Comma-separated producer IDs for filtering
+     * @param ownerId Owner ID for default producer filtering
      * @return List<RI_CommAutomationWrapperHelper.AutomationListRecord> List of matching records
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static List<RI_CommAutomationWrapperHelper.AutomationListRecord> getAutomationRecords(
         String targetObject,
         String whereClause,
-        Integer maxRecords
+        Integer maxRecords,
+        String targetAgencies,
+        String targetProducers,
+        Id ownerId
     ) {
         try {
             if (String.isBlank(targetObject)) {
@@ -108,6 +144,32 @@ public with sharing class RI_CommAutomationRecordsHelper {
 
             Integer limitSize = calculateLimitSize(maxRecords);
 
+            RI_CommAutomationValidationHelper.ValidationPreviewQuery previewQuery = RI_CommAutomationValidationHelper.buildValidationPreviewQuery(
+                targetObject,
+                whereClause,
+                targetAgencies,
+                targetProducers,
+                ownerId,
+                1000
+            );
+
+            List<sObject> records = Database.query(previewQuery.recordQuery);
+            Logger.info('Records found before eligibility/activation filters (validation): ' + records.size());
+
+            // For validation record previews, we bypass both producer-eligibility and
+            // user-activation filters. We want to show raw matching records for the
+            // condition + targeting only.
+            if (records.isEmpty()) {
+                return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
+            }
+
+            // Extract IDs from filtered records
+            Set<Id> recordIds = new Set<Id>();
+            for (sObject record : records) {
+                recordIds.add(record.Id);
+            }
+
+            // Query records with full fields for display
             SchemaInfo schemaInfo = buildSchemaInfo(targetObject);
             if (schemaInfo == null) {
                 Logger.warn(
@@ -118,17 +180,36 @@ public with sharing class RI_CommAutomationRecordsHelper {
                 return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
             }
 
-            String selectFields = buildSelectFields(schemaInfo, targetObject);
-            String processedWhereClause = processWhereClause(whereClause);
-            String soql = buildSOQL(targetObject, selectFields, processedWhereClause, limitSize);
+            String fullSelectFields = buildSelectFields(schemaInfo, targetObject);
 
-            List<sObject> records = Database.query(soql);
+            // Build ID list string for SOQL IN clause
+            List<String> idStrings = new List<String>();
+            for (Id recordId : recordIds) {
+                idStrings.add('\'' + String.escapeSingleQuotes(String.valueOf(recordId)) + '\'');
+            }
+            String idList = String.join(idStrings, ',');
 
-            // For condition validation, we don't filter out skipped records
-            // since we want to show all records that match the condition
-            return buildAutomationRecords(records, targetObject, schemaInfo);
+            String fullRecordQuery =
+                'SELECT ' +
+                fullSelectFields +
+                ' FROM ' +
+                targetObject +
+                ' WHERE Id IN (' +
+                idList +
+                ') LIMIT ' +
+                limitSize;
+            Logger.info('Validation record list SOQL (full fields): ' + fullRecordQuery);
+
+            List<sObject> fullRecords = Database.query(fullRecordQuery);
+            Logger.info('Records queried with full fields: ' + fullRecords.size());
+
+            Logger.info('Validation record list returning ' + fullRecords.size() + ' records');
+            Logger.saveLog();
+
+            return buildAutomationRecords(fullRecords, targetObject, schemaInfo);
         } catch (Exception e) {
             Logger.error('Error getting automation records by condition: ' + e.getMessage(), e);
+            Logger.saveLog();
             return new List<RI_CommAutomationWrapperHelper.AutomationListRecord>();
         }
     }
@@ -150,7 +231,17 @@ public with sharing class RI_CommAutomationRecordsHelper {
     private static Communication_Automation__c loadAutomation(String automationId) {
         try {
             return [
-                SELECT Id, Name, Target_Object__c, Where_Clause__c
+                SELECT
+                    Id,
+                    Name,
+                    Target_Object__c,
+                    Where_Clause__c,
+                    Type__c,
+                    Owner.Profile.Name,
+                    Target_Agencies__c,
+                    Target_Producers__c,
+                    OwnerId,
+                    Job_Id__c
                 FROM Communication_Automation__c
                 WHERE Id = :automationId
                 LIMIT 1
@@ -208,10 +299,14 @@ public with sharing class RI_CommAutomationRecordsHelper {
                 'VRNA__Account__r.Name',
                 'VRNA__Issuing_Carrier__r.Name',
                 'VRNA__Primary_Producer__r.Name',
-                'VRNA__Account_Manager__r.Name'
+                'VRNA__Account_Manager__r.Name',
+                // Ensure ID fields needed for producer filtering are included
+                'VRNA__House__c',
+                'VRNA__Account_Manager__c',
+                'VRNA__Primary_Producer__c'
             };
 
-            // Add relationship fields that aren't already included
+            // Add fields that aren't already included
             for (String field : additionalFields) {
                 if (!dynamicFields.contains(field)) {
                     dynamicFields += ', ' + field;
@@ -224,30 +319,23 @@ public with sharing class RI_CommAutomationRecordsHelper {
             List<String> additionalFields = new List<String>{
                 'VRNA__Primary_Producer__r.Name',
                 'VRNA__Account_Manager__r.Name',
-                'Owner.Name'
+                'Owner.Name',
+                // Ensure ID field needed for producer filtering is included
+                'VRNA__Primary_Producer__c'
             };
 
-            // Add relationship fields that aren't already included
+            // Add fields that aren't already included
             for (String field : additionalFields) {
                 if (!dynamicFields.contains(field)) {
                     dynamicFields += ', ' + field;
                 }
             }
+
+            // Debug: Log final field list for Account queries
+            Logger.info('Account Query Fields: ' + dynamicFields);
         }
 
         return dynamicFields;
-    }
-
-    /**
-     * @description Processes the where clause with dynamic date tokens
-     * @param whereClause The original where clause
-     * @return String The processed where clause
-     */
-    private static String processWhereClause(String whereClause) {
-        if (String.isNotBlank(whereClause)) {
-            return RI_CommunicationAutomationUtils.processDynamicDates(whereClause);
-        }
-        return whereClause;
     }
 
     /**
@@ -349,5 +437,11 @@ public with sharing class RI_CommAutomationRecordsHelper {
             this.hasName = hasName;
             this.hasSubject = hasSubject;
         }
+    }
+
+    private static Boolean shouldBypassUserFilter(Communication_Automation__c automation) {
+        // Deprecated: user activation filtering is always applied now so that
+        // counts and record lists respect which users have subscribed.
+        return false;
     }
 }

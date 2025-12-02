@@ -1,12 +1,14 @@
 /**
  * @description Handler class for SMS Automation operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommSMSAutomations {
     /**
      * @description Updates SMS automation records
      * @param automationId The automation ID
      * @param automationData The automation data
+     * @date 2025
      */
     public static void updateSMSAutomations(
         String automationId,
@@ -25,7 +27,6 @@ public with sharing class RI_CommSMSAutomations {
             ];
 
             processSMSAutomationLogic(existingSMS, automationData, automationId);
-            // Note: We don't delete existing records when automation is disabled - they remain for future use
         } catch (Exception e) {
             Logger.error('Error updating SMS automations: ' + e.getMessage(), e);
             return;
@@ -37,6 +38,7 @@ public with sharing class RI_CommSMSAutomations {
      * @param existingSMS List of existing SMS automation records
      * @param automationData The automation data
      * @param automationId The automation ID
+     * @date 2025
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void processSMSAutomationLogic(
@@ -53,8 +55,21 @@ public with sharing class RI_CommSMSAutomations {
         } else if (existingSMS.isEmpty() && automationData.enableSMS && String.isNotBlank(automationData.smsTemplate)) {
             RI_CommAutoRelatedRecordHandler.createSMSAutomation(automationData, automationId, smsRecords);
         }
+        deleteSMSAutomations(existingSMS, automationData.enableSMS);
         if (!smsRecords.isEmpty()) {
             insert smsRecords;
+        }
+    }
+    /**
+     * @description Deletes the SMS automation if the enableSMS flag is false
+     * @param existingSMS List of existing SMS automation records
+     * @param enableSMS The enableSMS flag
+     * @date 2025
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static void deleteSMSAutomations(List<SMS_Automation__c> existingSMS, Boolean enableSMS) {
+        if (!existingSMS.isEmpty() && !enableSMS && Schema.sObjectType.SMS_Automation__c.isDeletable()) {
+            delete existingSMS;
         }
     }
 }

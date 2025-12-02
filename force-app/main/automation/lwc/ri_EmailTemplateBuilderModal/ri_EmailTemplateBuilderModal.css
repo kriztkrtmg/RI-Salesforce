@@ -35,11 +35,17 @@
     visibility: visible;
 }
 
+/* Backdrop blur effect */
+.backdrop-blur {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
 .template-builder-slider {
     position: fixed !important;
     top: 0 !important;
     right: 0 !important;
-    width: 1200px !important;
+    width: 1400px !important;
     height: 100vh !important;
     background: white;
     z-index: 10001 !important;
@@ -59,9 +65,10 @@
 }
 
 .slider-header {
+    position: relative;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    justify-content: flex-start;
+    align-items: flex-start;
     padding: 1rem;
     border-bottom: 1px solid #dddbda;
     background: #f3f2f2;
@@ -69,6 +76,16 @@
 
 .slider-header h2 {
     margin: 0;
+}
+
+.slider-header-text {
+    padding-right: 3rem;
+}
+
+.slider-close-button {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
 }
 
 .slider-content {

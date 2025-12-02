@@ -794,7 +794,7 @@ export default class RiAccountSelectionFlow extends NavigationMixin(LightningEle
         // Check if policy form is valid
         const policyFormElement = this.getPolicyFormElement();
         if (!policyFormElement || !policyFormElement.validate()) {
-            this.showToast('Error', 'Please fill out all required policy fields', 'error');
+            // Field-level validation errors are already displayed, no need for toast
             return false;
         }
 

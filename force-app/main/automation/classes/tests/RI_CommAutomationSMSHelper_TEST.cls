@@ -9,8 +9,8 @@ private class RI_CommAutomationSMSHelper_TEST {
      */
     @isTest
     static void testSendBulkSMSMessagesBackwardCompatibility() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         // Create SMS details using constructor
@@ -44,8 +44,8 @@ private class RI_CommAutomationSMSHelper_TEST {
      */
     @isTest
     static void testSendBulkSMSMessagesWithWrappers() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         // Create SMS detail wrappers
@@ -110,8 +110,8 @@ private class RI_CommAutomationSMSHelper_TEST {
      */
     @isTest
     static void testPrepareSMSMessagesForRecord() {
-        // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        // Create test data using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         Contact testContact = new Contact(
@@ -123,29 +123,28 @@ private class RI_CommAutomationSMSHelper_TEST {
         );
         insert testContact;
 
-        SMS_Template__c template = new SMS_Template__c(Name = 'Test SMS Template', Body__c = 'Hello {!Account.Name}');
+        SMS_Template__c template = RI_TestUtility.createSMSTemplate('Test SMS Template', 'Hello [!Account.Name]');
         insert template;
 
-        Communication_Automation__c automation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'Account',
-            Is_Active__c = true,
-            Lifecycle_Stage__c = 'Onboarding',
-            Execution_Time__c = Datetime.newInstance(2025, 1, 1, 9, 0, 0),
-            Schedule_Frequency__c = 'Daily'
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'Account'
         );
+        automation.Execution_Time__c = Datetime.newInstance(2025, 1, 1, 9, 0, 0);
         insert automation;
 
-        SMS_Automation__c smsAuto = new SMS_Automation__c(
-            Communication_Automation__c = automation.Id,
-            SMS_Template__c = template.Id,
-            Recipient_Type__c = 'Contact Phone'
-        );
+        SMS_Automation__c smsAuto = RI_TestUtility.createSMSAutomation(automation.Id, template.Id);
+        smsAuto.Recipient_Type__c = 'Contact Phone';
         insert smsAuto;
 
         // Query automation with related records
         automation = [
-            SELECT Id, Name, Target_Object__c, (SELECT Id, SMS_Template__c, Recipient_Type__c FROM SMS_Automations__r)
+            SELECT
+                Id,
+                Job_Id__c,
+                Name,
+                Target_Object__c,
+                (SELECT Id, SMS_Template__c, Recipient_Type__c FROM SMS_Automations__r)
             FROM Communication_Automation__c
             WHERE Id = :automation.Id
         ];
@@ -186,19 +185,16 @@ private class RI_CommAutomationSMSHelper_TEST {
         Account testAccount = new Account(Name = 'Test Account');
         insert testAccount;
 
-        Communication_Automation__c automation = new Communication_Automation__c(
-            Name = 'Test Automation',
-            Target_Object__c = 'Account',
-            Is_Active__c = true,
-            Lifecycle_Stage__c = 'Onboarding',
-            Execution_Time__c = Datetime.newInstance(2025, 1, 1, 9, 0, 0),
-            Schedule_Frequency__c = 'Daily'
+        Communication_Automation__c automation = RI_TestUtility.createCommunicationAutomation(
+            'Test Automation',
+            'Account'
         );
+        automation.Execution_Time__c = Datetime.newInstance(2025, 1, 1, 9, 0, 0);
         insert automation;
 
         // Query automation with no SMS automations
         automation = [
-            SELECT Id, Name, Target_Object__c, (SELECT Id FROM SMS_Automations__r)
+            SELECT Id, Job_Id__c, Name, Target_Object__c, (SELECT Id FROM SMS_Automations__r)
             FROM Communication_Automation__c
             WHERE Id = :automation.Id
         ];

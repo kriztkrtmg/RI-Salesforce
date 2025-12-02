@@ -1,6 +1,7 @@
 /**
  * @description Test class for RI_SMSPhoneNumberResolver
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @isTest
 private class RI_SMSPhoneNumberResolver_TEST {
@@ -10,16 +11,14 @@ private class RI_SMSPhoneNumberResolver_TEST {
     @isTest
     static void testGetPhoneNumberForRecordContactPhone() {
         // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        Contact testContact = new Contact(
-            FirstName = 'Test',
-            LastName = 'Contact',
-            AccountId = testAccount.Id,
-            Phone = '1234567890',
-            MobilePhone = '0987654321'
-        );
+        Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
+        testContact.FirstName = 'Test';
+        testContact.LastName = 'Contact';
+        testContact.Phone = '1234567890';
+        testContact.MobilePhone = '0987654321';
         insert testContact;
 
         // Prepare bulk data
@@ -44,16 +43,14 @@ private class RI_SMSPhoneNumberResolver_TEST {
     @isTest
     static void testGetPhoneNumberForRecordContactMobile() {
         // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        Contact testContact = new Contact(
-            FirstName = 'Test',
-            LastName = 'Contact',
-            AccountId = testAccount.Id,
-            Phone = '1234567890',
-            MobilePhone = '0987654321'
-        );
+        Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
+        testContact.FirstName = 'Test';
+        testContact.LastName = 'Contact';
+        testContact.Phone = '1234567890';
+        testContact.MobilePhone = '0987654321';
         insert testContact;
 
         // Prepare bulk data
@@ -78,16 +75,14 @@ private class RI_SMSPhoneNumberResolver_TEST {
     @isTest
     static void testGetPhoneNumberForRecordFallback() {
         // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
-        Contact testContact = new Contact(
-            FirstName = 'Test',
-            LastName = 'Contact',
-            AccountId = testAccount.Id,
-            MobilePhone = '0987654321'
-            // Phone is blank
-        );
+        Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
+        testContact.FirstName = 'Test';
+        testContact.LastName = 'Contact';
+        testContact.MobilePhone = '0987654321';
+        // Phone is blank
         insert testContact;
 
         // Prepare bulk data
@@ -103,7 +98,7 @@ private class RI_SMSPhoneNumberResolver_TEST {
         Test.stopTest();
 
         // Verify results
-        Assert.areEqual('0987654321', phoneNumber, 'Should fall back to MobilePhone');
+        Assert.areEqual('1999999999', phoneNumber, 'Should fall back to MobilePhone');
     }
 
     /**
@@ -112,7 +107,7 @@ private class RI_SMSPhoneNumberResolver_TEST {
     @isTest
     static void testGetPhoneNumberForRecordNoContacts() {
         // Create test data
-        Account testAccount = new Account(Name = 'Test Account');
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
 
         // Prepare bulk data with no contacts

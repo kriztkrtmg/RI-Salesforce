@@ -2,7 +2,9 @@
  * @description Helper class for collecting bulk data for automation processing
  *              Handles bulk data collection for email, task, and other automation types
  * @author Renegade
+ * @date 2025
  */
+@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_CommAutomationBulkDataCollector {
     /**
      * @description Collects all IDs and data needed for the entire scope in bulk
@@ -116,7 +118,12 @@ public with sharing class RI_CommAutomationBulkDataCollector {
         RI_CommAutomationDataBuilder.BulkDataIds ids
     ) {
         if (requirements.needsAccountContacts) {
-            bulkData.put('accountContactsMap', RI_CommAutomationDataBuilder.buildAccountContactsMap(ids.accountIds));
+            RI_CommAutomationDataBuilder.AccountContactsData contactsData = RI_CommAutomationDataBuilder.buildAccountContactsData(
+                ids.accountIds
+            );
+
+            bulkData.put('accountContactsMap', contactsData.accountContactsMap);
+            bulkData.put('contactByIdMap', contactsData.contactByIdMap);
         }
     }
 
@@ -187,7 +194,7 @@ public with sharing class RI_CommAutomationBulkDataCollector {
      * @param automation The automation configuration
      * @param ids The collected IDs
      */
-    @SuppressWarnings('PMD.ExcessiveParameterList')
+    @SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
     private static void buildRecipientRecords(
         Map<String, Object> bulkData,
         BulkDataRequirements requirements,
@@ -197,25 +204,26 @@ public with sharing class RI_CommAutomationBulkDataCollector {
     ) {
         if (requirements.needsEmailTemplates) {
             Logger.info('Building recipient records map for bulk data');
-            Map<String, Object> recipientRecordsMap = RI_CommAutomationDataBuilder.buildRecipientRecordsMap(
-                scope,
-                automation,
-                (Map<Id, List<Contact>>) bulkData.get('accountContactsMap')
+            // Build a per-record recipient map so we can resolve the correct
+            // recipient for each record without looping at send time.
+            Map<Id, Map<String, Object>> recipientRecordsByRecordId = new Map<Id, Map<String, Object>>();
+            for (sObject record : scope) {
+                if (record == null || record.get('Id') == null) {
+                    continue;
+                }
+                Map<String, Object> perRecordMap = RI_CommAutomationEmailTemplateHelper.buildRecipientRecordsForTarget(
+                    record,
+                    automation,
+                    bulkData
+                );
+                if (perRecordMap != null && !perRecordMap.isEmpty()) {
+                    recipientRecordsByRecordId.put((Id) record.get('Id'), perRecordMap);
+                }
+            }
+            bulkData.put('recipientRecordsByRecordId', recipientRecordsByRecordId);
+            Logger.info(
+                'Added recipientRecordsByRecordId to bulk data for ' + recipientRecordsByRecordId.size() + ' records'
             );
-
-            // Add the entire recipient records map to bulk data for custom merge
-            bulkData.put('recipientRecordsMap', recipientRecordsMap);
-            Logger.info('Added recipientRecordsMap to bulk data with keys: ' + recipientRecordsMap.keySet());
-
-            // Also add individual recipient records for backward compatibility
-            if (recipientRecordsMap.containsKey('recipientContact')) {
-                bulkData.put('recipientContact', recipientRecordsMap.get('recipientContact'));
-                Logger.info('Added recipient contact to bulk data');
-            }
-            if (recipientRecordsMap.containsKey('recipientUser')) {
-                bulkData.put('recipientUser', recipientRecordsMap.get('recipientUser'));
-                Logger.info('Added recipient user to bulk data');
-            }
         }
     }
 
@@ -254,6 +262,7 @@ public with sharing class RI_CommAutomationBulkDataCollector {
     /**
      * @description Inner class to hold bulk data requirements
      * @author Renegade
+     * @date 2025
      */
     public class BulkDataRequirements {
         public Set<String> requiredUserTypes;

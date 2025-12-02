@@ -1,6 +1,17 @@
+/**
+ * @description Service class for making inbound lead form API callouts
+ * @author Tridev Rai
+ * @group Default
+ */
 public with sharing class RI_InboundLeadFormService {
 	public static final String INBOUND_LEADS_ENDPOINT = '/precis/impl/api/v1/inboundleads';
 	static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
+	
+	/**
+	 * @description Makes a POST callout to create an inbound lead form
+	 * @param requestWrapper The request payload containing inbound lead form details
+	 * @return RI_InboundLeadFormPostResponse containing the created lead form response
+	 */
 	public static RI_InboundLeadFormPostResponse makeInboundLeadFormPostCallout(
 		RI_InboundLeadFormPostRequest requestWrapper
 	) {
@@ -12,7 +23,8 @@ public with sharing class RI_InboundLeadFormService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive'
+				'Connection' => 'keep-alive',
+				'Authorization' => getToken()
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
@@ -26,6 +38,11 @@ public with sharing class RI_InboundLeadFormService {
 		return responseWrapper.data;
 	}
 
+	/**
+	 * @description Makes a PUT callout to update an inbound lead form
+	 * @param requestWrapper The request payload containing inbound lead form update details
+	 * @return RI_InboundLeadFormPutResponse containing the updated lead form response
+	 */
 	public static RI_InboundLeadFormPutResponse makeInboundLeadFormPutCallout(
 		RI_InboundLeadFormPutRequest requestWrapper
 	) {
@@ -39,7 +56,8 @@ public with sharing class RI_InboundLeadFormService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive'
+				'Connection' => 'keep-alive',
+				'Authorization' => getToken()
 			}
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
@@ -49,16 +67,26 @@ public with sharing class RI_InboundLeadFormService {
 		return responseWrapper.data;
 	}
 
+	/**
+	 * @description Returns the Bearer token for Renegade API authentication
+	 * @return The Bearer token string
+	 */
 	static String getToken() {
 		return 'Bearer ' + RI_RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
 	}
 
+	/**
+	 * @description Response wrapper class for POST callout responses
+	 */
 	public class PostResponseWrapper {
 		public String status;
 		public String message;
 		public RI_InboundLeadFormPostResponse data;
 	}
 
+	/**
+	 * @description Response wrapper class for PUT callout responses
+	 */
 	public class PutResponseWrapper {
 		public String status;
 		public String message;

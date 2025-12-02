@@ -1,12 +1,14 @@
 /**
  * @description Handler class for Email Automation operations
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommEmailAutomations {
     /**
      * @description Updates email automation records
      * @param automationId The automation ID
      * @param automationData The automation data
+     * @date 2025
      */
     public static void updateEmailAutomations(
         String automationId,
@@ -36,6 +38,7 @@ public with sharing class RI_CommEmailAutomations {
      * @param existingEmails List of existing email automation records
      * @param automationData The automation data
      * @param automationId The automation ID
+     * @date 2025
      */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void processEmailAutomationLogic(
@@ -56,8 +59,28 @@ public with sharing class RI_CommEmailAutomations {
         ) {
             createEmailAutomation(automationData, automationId);
         }
+        deleteEmailAutomations(existingEmails, automationData.enableEmail);
     }
 
+    /**
+     * @description Deletes the email automation if the enableEmail flag is false
+     * @param existingEmails List of existing email automation records
+     * @param enableEmail The enableEmail flag
+     * @date 2025
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static void deleteEmailAutomations(List<Email_Automation__c> existingEmails, Boolean enableEmail) {
+        if (!existingEmails.isEmpty() && !enableEmail && Schema.sObjectType.Email_Automation__c.isDeletable()) {
+            delete existingEmails;
+        }
+    }
+
+    /**
+     * @description Updates the email automation fields
+     * @param existingEmails List of existing email automation records
+     * @param automationData The automation data
+     * @date 2025
+     */
     private static void updateEmailAutomationFields(
         List<Email_Automation__c> existingEmails,
         RI_CommAutomationWrapperHelper.AutomationData automationData
@@ -71,6 +94,12 @@ public with sharing class RI_CommEmailAutomations {
         update existingEmail;
     }
 
+    /**
+     * @description Creates the email automation
+     * @param automationData The automation data
+     * @param automationId The automation ID
+     * @date 2025
+     */
     @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void createEmailAutomation(
         RI_CommAutomationWrapperHelper.AutomationData automationData,

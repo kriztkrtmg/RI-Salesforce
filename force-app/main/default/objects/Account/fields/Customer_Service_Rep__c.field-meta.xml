@@ -18,7 +18,7 @@
             <operation>equals</operation>
             <value>True</value>
         </filterItems>
-        <isOptional>false</isOptional>
+        <isOptional>true</isOptional>
     </lookupFilter>
     <referenceTo>User</referenceTo>
     <relationshipName>Accounts_CSR</relationshipName>

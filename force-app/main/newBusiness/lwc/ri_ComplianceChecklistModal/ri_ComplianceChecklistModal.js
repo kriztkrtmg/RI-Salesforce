@@ -195,6 +195,22 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         filterLogic: "1 AND 2"
     };
 
+    subProducerFilterCriteria = {
+        criteria: [
+            {
+                fieldPath: "RecordType.DeveloperName",
+                operator: "eq",
+                value: "Employee"
+            },
+            {
+                fieldPath: "VRNA__Vendor_Type__c",
+                operator: "eq",
+                value: "Sub-Producer"
+            }
+        ],
+        filterLogic: "1 AND 2"
+    };
+
     // Add new getter methods for conditional visibility
     get showOfferedAutoPay() {
         return this.department === 'Personal' && this.payMode === 'Manual' && this.billingType === 'Direct';

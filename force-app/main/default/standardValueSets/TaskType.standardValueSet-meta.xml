@@ -271,4 +271,19 @@
         <default>false</default>
         <label>Prospect Follow-up</label>
     </standardValue>
+    <standardValue>
+        <fullName>Compliance Audit</fullName>
+        <default>false</default>
+        <label>Compliance Audit</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Failed Policy Audit</fullName>
+        <default>false</default>
+        <label>Failed Policy Audit</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Audit Requirement</fullName>
+        <default>false</default>
+        <label>Audit Requirement</label>
+    </standardValue>
 </StandardValueSet>

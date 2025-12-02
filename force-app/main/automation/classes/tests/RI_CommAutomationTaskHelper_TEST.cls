@@ -11,17 +11,14 @@ private class RI_CommAutomationTaskHelper_TEST {
         );
         insert testQueue;
 
-        // Create test account
-        Account testAccount = new Account(Name = 'Test Account', Automated_Insured_Communication__c = true);
+        // Create test account using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        testAccount.Automated_Insured_Communication__c = true;
         insert testAccount;
 
-        // Create test contact
-        Contact testContact = new Contact(
-            AccountId = testAccount.Id,
-            FirstName = 'Test',
-            LastName = 'Contact',
-            Email = 'test@example.com'
-        );
+        // Create test contact using RI_TestUtility
+        Contact testContact = RI_TestUtility.createContactFromAccount(testAccount);
+        testContact.Email = 'test@example.com';
         insert testContact;
 
         // Create test user for producer
@@ -78,45 +75,41 @@ private class RI_CommAutomationTaskHelper_TEST {
         testAccount.VRNA__Account_Manager__c = accountManagerUser.Id;
         update testAccount;
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-            Name = 'Test Policy',
-            VRNA__Account__c = testAccount.Id,
-            VRNA__Primary_Producer__c = producerUser.Id,
-            VRNA__Account_Manager__c = accountManagerUser.Id,
-            Customer_Service_Representative__c = csrUser.Id,
-            OwnerId = UserInfo.getUserId()
-        );
+        // Create test policy using RI_TestUtility
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
+        testPolicy.Name = 'Test Policy';
+        testPolicy.VRNA__Primary_Producer__c = producerUser.Id;
+        testPolicy.VRNA__Account_Manager__c = accountManagerUser.Id;
+        testPolicy.Customer_Service_Representative__c = csrUser.Id;
+        testPolicy.OwnerId = UserInfo.getUserId();
         insert testPolicy;
 
-        // Create test automation
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Task Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Execution_Time__c = Datetime.now().addDays(1),
-            Lifecycle_Stage__c = 'Prospective'
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Task Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Lifecycle_Stage__c = 'Prospective';
         insert testAutomation;
 
-        // Create test task automation
-        Task_Automation__c testTaskAuto = new Task_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Task_Subject__c = 'Test Task',
-            Task_Type__c = 'Call',
-            Task_Priority__c = 'High',
-            Assignee_Type__c = 'Primary Producer',
-            Task_Description__c = 'Test task description',
-            Assignee_Queue__c = null,
-            Due_Date_Literal__c = 'TODAY',
-            Dynamic_Days__c = 2
-        );
+        // Create test task automation using RI_TestUtility
+        Task_Automation__c testTaskAuto = RI_TestUtility.createTaskAutomation(testAutomation.Id);
+        testTaskAuto.Task_Priority__c = 'High';
+        testTaskAuto.Assignee_Type__c = 'Primary Producer';
+        testTaskAuto.Assignee_Queue__c = null;
+        testTaskAuto.Due_Date_Literal__c = 'TODAY';
+        testTaskAuto.Dynamic_Days__c = 2;
         insert testTaskAuto;
     }
 
     @isTest
     static void testProcessTaskAutomationWithNoTaskAutomations() {
         // Get test data
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
 
         // Delete task automation to test no tasks scenario
         List<Task_Automation__c> taskAutos = [
@@ -628,5 +621,49 @@ private class RI_CommAutomationTaskHelper_TEST {
 
         // The method should handle exceptions gracefully and return a valid list
         System.assert(recordTypeOptions != null, 'Should return proper list type');
+    }
+
+    @isTest
+    static void testInsertBulkTasksSuccess() {
+        // Use an existing account from setup as WhatId
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+
+        String subject = 'Bulk Task ' + System.currentTimeMillis();
+        List<Task> tasksToInsert = new List<Task>{
+            new Task(
+                Subject = subject,
+                Status = 'Not Started',
+                Priority = 'Normal',
+                OwnerId = UserInfo.getUserId(),
+                WhatId = acc.Id,
+                ActivityDate = Date.today().addDays(1)
+            )
+        };
+
+        Test.startTest();
+        Boolean result = RI_CommAutomationTaskHelper.insertBulkTasks(tasksToInsert);
+        Test.stopTest();
+
+        System.assertEquals(true, result, 'insertBulkTasks should return true on successful insert');
+
+        List<Task> insertedTasks = [
+            SELECT Id, Subject, WhatId, OwnerId
+            FROM Task
+            WHERE Subject = :subject
+        ];
+        System.assertEquals(1, insertedTasks.size(), 'Exactly one bulk task should be inserted');
+        System.assertEquals(acc.Id, insertedTasks[0].WhatId, 'Inserted task should be related to the expected account');
+    }
+
+    @isTest
+    static void testInsertBulkTasksNullAndEmpty() {
+        // Null list should be treated as a no-op and return true
+        Test.startTest();
+        Boolean resultNull = RI_CommAutomationTaskHelper.insertBulkTasks(null);
+        Boolean resultEmpty = RI_CommAutomationTaskHelper.insertBulkTasks(new List<Task>());
+        Test.stopTest();
+
+        System.assertEquals(true, resultNull, 'Null task list should be treated as successful no-op');
+        System.assertEquals(true, resultEmpty, 'Empty task list should be treated as successful no-op');
     }
 }

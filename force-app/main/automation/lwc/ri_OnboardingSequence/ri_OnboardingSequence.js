@@ -12,6 +12,7 @@ export default class RiOnboardingSequence extends LightningElement {
     @track error;
     @track showPreviewModal = false;
     @track selectedAutomation = null;
+    @track selectedChannel = null; // 'email', 'sms', 'task'
     @track showAddAutomationModal = false;
     @track showRescheduleModal = false;
     @track newExecutionDateTime = '';
@@ -22,12 +23,51 @@ export default class RiOnboardingSequence extends LightningElement {
     @track isTriggering = false;
     @track selectedAutomationForTrigger = null;
     @track triggerReason = '';
+    @track currentEstTime = '';
+    estTimeInterval;
 
     // All automations in a single list
     @track allAutomations = [];
 
     connectedCallback() {
+        this.updateCurrentEstTime();
+        // Update EST time every second
+        this.estTimeInterval = setInterval(() => {
+            this.updateCurrentEstTime();
+        }, 1000);
         this.loadAutomations();
+    }
+
+    disconnectedCallback() {
+        // Clear interval when component is destroyed
+        if (this.estTimeInterval) {
+            clearInterval(this.estTimeInterval);
+        }
+    }
+
+    updateCurrentEstTime() {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+        
+        const parts = formatter.formatToParts(now);
+        const month = parts.find(p => p.type === 'month').value;
+        const day = parts.find(p => p.type === 'day').value;
+        const year = parts.find(p => p.type === 'year').value;
+        const hour = parts.find(p => p.type === 'hour').value;
+        const minute = parts.find(p => p.type === 'minute').value;
+        const second = parts.find(p => p.type === 'second').value;
+        const dayPeriod = parts.find(p => p.type === 'dayPeriod').value;
+        
+        this.currentEstTime = `${month}/${day}/${year} ${hour}:${minute}:${second} ${dayPeriod} EST`;
     }
 
     renderedCallback() {
@@ -65,12 +105,9 @@ export default class RiOnboardingSequence extends LightningElement {
         getRecordAutomations({ recordId: this.recordId })
             .then(result => {
                 if (result && result.length > 0) {
-                    // Automations found, continue processing
-                } else {
-                    // No automations found, continue with empty array
+                    this.automations = result || [];
+                    this.processAutomations();
                 }
-                this.automations = result || [];
-                this.processAutomations();
                 this.loading = false;
             })
             .catch(error => {
@@ -98,40 +135,72 @@ export default class RiOnboardingSequence extends LightningElement {
                 // Handle null or invalid execution time
                 let executionDate = null;
                 let formattedExecutionDateTime = '';
+                let displayExecutionTime = '';
+                let timelineDate = null;
                 
                 // Check for executionTime (from Apex controller)
-                if (automation.executionTime) {
-                    executionDate = new Date(automation.executionTime);
+                if (automation.nextExecutionTime) {
+                    executionDate = new Date(automation.nextExecutionTime);
                     // Check if the date is valid
                     if (isNaN(executionDate.getTime())) {
                         executionDate = null;
                     } else {
-                        // Format to show both date and time (e.g., "Dec 15, 2024, 2:30 PM")
+                        // Format to show both date and time in EST for internal use
                         const dateStr = executionDate.toLocaleDateString('en-US', {
+                            timeZone: 'America/New_York',
                             month: 'short',
                             day: 'numeric',
                             year: 'numeric'
                         });
                         const timeStr = executionDate.toLocaleTimeString('en-US', {
+                            timeZone: 'America/New_York',
                             hour: 'numeric',
                             minute: '2-digit',
                             hour12: true
                         });
-                        formattedExecutionDateTime = `${dateStr}, ${timeStr}`;
+                        formattedExecutionDateTime = `${dateStr}, ${timeStr} EST`;
+                        // For card display we only want the time
+                        displayExecutionTime = `${timeStr} EST`;
+                        // Build timeline-style date object for left calendar
+                        const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+                        const month = monthNames[executionDate.getMonth()];
+                        const day = executionDate.getDate().toString().padStart(2, '0');
+                        timelineDate = { month, day };
                     }
                 } else if (automation.formattedExecutionDate) {
                     // Fallback to original property if executionTime is not available
                     formattedExecutionDateTime = automation.formattedExecutionDate;
+                    // Try to extract just the time portion if possible
+                    const parts = automation.formattedExecutionDate.split(',');
+                    if (parts.length >= 2) {
+                        displayExecutionTime = parts[parts.length - 1].trim();
+                    } else {
+                        displayExecutionTime = automation.formattedExecutionDate;
+                    }
                 }
                 
                 
                 // Create a new object with computed properties
+                const fullDescription = automation.isReschedule
+                    ? automation.rescheduleReason
+                    : (automation.description || automation.appliesTo || 'No description');
+                const isStandard = automation.automationType === 'System Automation';
+                const baseCanManage = automation.isAdmin === true || automation.isOwner === true;
+                // For standard automations, disable management actions even for admin/owner
+                const canManageOnboarding = baseCanManage && !isStandard;
                 const enhancedAutomation = {
                     ...automation,
                     isEnabled: automation.isOnboardingEnabled, // Use the onboarding status
                     formattedExecutionDateTime: formattedExecutionDateTime,
+                    displayExecutionTime: displayExecutionTime,
                     executionDate: executionDate, // Store for sorting
-                    displayDescription: automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description')
+                    displayDescription: this.truncateDescription(fullDescription),
+                    fullDescription: fullDescription,
+                    canManageOnboarding,
+                    manageDisabled: !canManageOnboarding,
+                    isStandard: isStandard,
+                    toggleDisabled: !canManageOnboarding,
+                    timelineDate
                 };
                 
                 this.allAutomations.push(enhancedAutomation);
@@ -142,6 +211,7 @@ export default class RiOnboardingSequence extends LightningElement {
                     ...automation,
                     isEnabled: automation.isOnboardingEnabled || true, // Default to true if not set
                     formattedExecutionDateTime: automation.formattedExecutionDate || '',
+                    displayExecutionTime: automation.formattedExecutionDate || '',
                     executionDate: null,
                     displayDescription: automation.isReschedule ? automation.rescheduleReason : (automation.description || automation.appliesTo || 'No description')
                 };
@@ -154,8 +224,15 @@ export default class RiOnboardingSequence extends LightningElement {
 
 
     handleToggleAutomation(event) {
-        const automationId = event.target.dataset.id;
-        const isEnabled = event.target.checked;
+        // For the custom toggle, the dataset lives on the LWC element, not the inner div
+        const source = event.currentTarget || event.target;
+        const automationId = source && source.dataset ? source.dataset.id : null;
+
+        // Support both lightning-input toggle and custom toggle events
+        const isEnabled =
+            event.detail && typeof event.detail.checked === 'boolean'
+                ? event.detail.checked
+                : event.target.checked;
 
         // Find automation details for confirmation
         const automation =
@@ -167,11 +244,18 @@ export default class RiOnboardingSequence extends LightningElement {
             return;
         }
 
+        // Do not allow toggling for System Automations (toggle is already disabled in the template)
+        if (automation.automationType === 'System Automation') {
+            // No toast/message, just ignore any events that might fire
+            this.updateAutomationStatus(automationId, automation.isOnboardingEnabled);
+            return;
+        }
+
         // Show detailed confirmation
         const confirmed = this.showOnboardingToggleConfirmation(automation, isEnabled);
         if (!confirmed) {
-            // Revert UI toggle if cancelled
-            event.target.checked = !isEnabled;
+            // Revert UI toggle if cancelled (restore previous onboarding state)
+            this.updateAutomationStatus(automationId, !isEnabled);
             return;
         }
 
@@ -182,17 +266,21 @@ export default class RiOnboardingSequence extends LightningElement {
             recordId: this.recordId,
             isEnabled: isEnabled
         })
-            .then(() => {
-                this.showToast('Success', `Automation ${isEnabled ? 'enabled' : 'disabled'} successfully`, 'success');
+            .then(async () => {
+                this.showToast(
+                    'Success',
+                    `Automation ${isEnabled ? 'enabled' : 'disabled'} successfully`,
+                    'success'
+                );
 
-                // Update only the specific automation locally (no full reload)
-                this.updateAutomationStatus(automationId, isEnabled);
+                // Reload from server so onboarding status reflects current skipped automation state
+                await this.loadAutomations();
                 this.loading = false;
             })
             .catch(error => {
                 this.showToast('Error', error.body?.message || 'Error updating automation', 'error');
-                // Revert the toggle on error
-                event.target.checked = !isEnabled;
+                // Revert the toggle on error (restore previous onboarding state)
+                this.updateAutomationStatus(automationId, !isEnabled);
                 this.loading = false;
             })
             .finally(() => {
@@ -255,22 +343,26 @@ export default class RiOnboardingSequence extends LightningElement {
         }, 0);
     }
 
-    handlePreview(event) {
-        const automationId = event.target.dataset.id;
+    handleClosePreview() {
+        this.showPreviewModal = false;
+        this.selectedAutomation = null;
+        this.selectedChannel = null;
+    }
+
+    handleChannelClick(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const channelType = event.currentTarget.dataset.channel; // 'email' | 'sms' | 'task'
+
         const automation = this.allAutomations.find(a => a.id === automationId);
-        
+
         if (!automation) {
             this.showToast('Error', 'Automation not found', 'error');
             return;
         }
 
         this.selectedAutomation = automation;
+        this.selectedChannel = channelType;
         this.showPreviewModal = true;
-    }
-
-    handleClosePreview() {
-        this.showPreviewModal = false;
-        this.selectedAutomation = null;
     }
 
     toggleAutomationDetails(event) {
@@ -297,27 +389,68 @@ export default class RiOnboardingSequence extends LightningElement {
         const automationId = event.currentTarget.dataset.id;
         const automation = this.allAutomations.find(a => a.id === automationId);
         
-        if (automation) {
-            this.selectedAutomationForReschedule = automation;
-            this.showRescheduleModal = true;
-            
-            // Close the dropdown
-            automation.showDropdown = false;
-            this.allAutomations = [...this.allAutomations];
+        if (!automation) {
+            return;
         }
+
+        if (!automation.canManageOnboarding) {
+            this.showToast('Permission Denied', 'Only admins or the automation owner can reschedule this automation.', 'warning');
+            return;
+        }
+
+        this.selectedAutomationForReschedule = automation;
+        this.showRescheduleModal = true;
+        
+        // Close the dropdown
+        automation.showDropdown = false;
+        this.allAutomations = [...this.allAutomations];
     }
 
     handleTriggerNow(event) {
         const automationId = event.currentTarget.dataset.id;
         const automation = this.allAutomations.find(a => a.id === automationId);
         
-        if (automation) {
+        if (!automation) {
+            return;
+        }
+
+        if (!automation.canManageOnboarding) {
+            this.showToast('Permission Denied', 'Only admins or the automation owner can run this automation now.', 'warning');
+            return;
+        }
+
+        this.selectedAutomationForTrigger = automation;
+        this.showTriggerModal = true;
+        
+        // Close the dropdown
+        automation.showDropdown = false;
+        this.allAutomations = [...this.allAutomations];
+    }
+
+    handleOnboardingMenuSelect(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const action = event.detail.value;
+        const automation = this.allAutomations.find(a => a.id === automationId);
+
+        if (!automation) {
+            return;
+        }
+
+        if (!automation.canManageOnboarding) {
+            this.showToast(
+                'Permission Denied',
+                'Only admins or the automation owner can manage this automation.',
+                'warning'
+            );
+            return;
+        }
+
+        if (action === 'reschedule') {
+            this.selectedAutomationForReschedule = automation;
+            this.showRescheduleModal = true;
+        } else if (action === 'run-now') {
             this.selectedAutomationForTrigger = automation;
             this.showTriggerModal = true;
-            
-            // Close the dropdown
-            automation.showDropdown = false;
-            this.allAutomations = [...this.allAutomations];
         }
     }
 
@@ -510,8 +643,8 @@ export default class RiOnboardingSequence extends LightningElement {
                 const automationId = this.selectedAutomationForTrigger.id;
                 this.handleCloseTriggerModal();
                 
-                // Turn OFF the toggle after immediate trigger
-                this.turnOffToggle(automationId);
+                // Turn OFF the toggle in the data model so UI updates without full refresh
+                this.updateAutomationStatus(automationId, false);
             })
             .catch(error => {
                 console.error('Error triggering automation:', error);
@@ -531,8 +664,8 @@ export default class RiOnboardingSequence extends LightningElement {
             });
             this.showToast('Success', 'Automation triggered successfully!', 'success');
             
-            // Turn OFF the toggle after immediate trigger
-            this.turnOffToggle(automation.id);
+            // Turn OFF the toggle in the data model so UI updates without full refresh
+            this.updateAutomationStatus(automation.id, false);
         } catch (error) {
             console.error('Error triggering automation:', error);
             this.showToast('Error', error.body?.message || 'Failed to trigger automation', 'error');
@@ -610,5 +743,16 @@ export default class RiOnboardingSequence extends LightningElement {
         
         // Reload the automations list
         this.loadAutomations();
+    }
+
+    // Truncate description to 50 characters
+    truncateDescription(description) {
+        if (!description) {
+            return '';
+        }
+        if (description.length > 50) {
+            return description.substring(0, 50) + '...';
+        }
+        return description;
     }
 }

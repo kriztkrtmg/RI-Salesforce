@@ -57,9 +57,6 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND CCV_Policy__c = false ' +
             'AND Tag__c IN :filteredTags ';
 
-        if (!hasAllDataAccess()) {
-            queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
-        }
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
             params.initialPremiumMinimumFilter,
@@ -113,10 +110,6 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND CCV_Policy__c = false ' +
             'AND Tag__c IN :filteredTags ';
 
-        if (!hasAllDataAccess()) {
-            queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
-        }
-
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
             params.initialPremiumMinimumFilter,
@@ -150,10 +143,6 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND Tag__c IN :VALID_TAG_TYPES ' +
             'AND CCV_Policy__c = false ';
 
-        if (!hasAllDataAccess()) {
-            whereClause += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
-        }
-
         // Query for total premium
         String totalPremiumQuery =
             'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium, Count(Id) totalOpportunities FROM VRNA__Policy__c WHERE ' +
@@ -177,17 +166,5 @@ public with sharing class RI_PolicyPipelineQueryService {
             'totalOpportunities' => totalOpportunities,
             'tagCounts' => tagCounts
         };
-    }
-
-    /**
-     * @description Checks if the current user has all data access via custom permission
-     * @return Boolean true if user has unrestricted access, false otherwise
-     */
-    private static Boolean hasAllDataAccess() {
-        // Check for custom permission
-        if (FeatureManagement.checkPermission('RNG_Pipeline_All_Data_Access')) {
-            return true;
-        }
-        return false;
     }
 }

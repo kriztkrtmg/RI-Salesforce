@@ -1,6 +1,7 @@
 /**
  * @description Contains Policy field options for automation condition builder
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_PolicyFieldOptions extends RI_FieldOptionsBase {
     /**
@@ -11,7 +12,6 @@ public with sharing class RI_PolicyFieldOptions extends RI_FieldOptionsBase {
         return new List<String>{
             'VRNA__Status__c',
             'VRNA__House__c',
-            'CCV_Policy__c',
             'VRNA__Effective_Date__c',
             'VRNA__Expiration_Date__c',
             'VRNA__Primary_Producer__c',
@@ -26,7 +26,10 @@ public with sharing class RI_PolicyFieldOptions extends RI_FieldOptionsBase {
             'VRNA__Account__c',
             'Account_Tier__c',
             'VRNA__Target_Premium__c',
-            'VRNA__Initial_Premium_Amount__c'
+            'VRNA__Initial_Premium_Amount__c',
+            'VRNA__Date_First_Written__c',
+            'VRNA__Agency_Business_Type__c',
+            'VRNA__Carrier_Business_Type__c'
         };
     }
 

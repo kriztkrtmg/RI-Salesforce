@@ -1,25 +1,19 @@
 /**
  * @description Test class for RI_UserFolderUtility
- * @author Renegade
+ * @author Binod Mishra
+ * @date 2025
  */
 @IsTest
 public class RI_UserFolderUtility_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test user
-        User testUser = new User(
-            FirstName = 'Test',
-            LastName = 'User',
-            Email = 'testuser@test.com',
-            Username = 'testuser@test.com.test',
-            Alias = 'tuser',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            LocaleSidKey = 'en_US',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1]
-            .Id
-        );
+        // Create test user with unique username
+        Profile standardProfile = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        String uniqueUsername = 'testuser' + System.now().getTime() + '@test.com.test';
+        User testUser = RI_TestUtility.createUser('Test', 'User', standardProfile.Id, false);
+        testUser.Email = 'testuser@test.com';
+        testUser.Username = uniqueUsername;
+        testUser.Alias = 'tuser';
         insert testUser;
     }
 
@@ -92,9 +86,6 @@ public class RI_UserFolderUtility_TEST {
 
             Assert.areEqual(1, folders.size(), 'Folder should exist');
             String folderName = folders[0].Name;
-
-            // Log the folder name for debugging
-            System.debug('Found folder: ' + folderName);
 
             // Verify it's an Email folder
             Assert.areEqual('Email', folders[0].Type, 'Should be an Email folder');
@@ -227,8 +218,6 @@ public class RI_UserFolderUtility_TEST {
 
             Assert.areEqual(1, folders.size(), 'Should return a valid folder');
             // The folder name will vary, but method should execute without errors
-            System.debug('Expected folder name: ' + expectedFolderName);
-            System.debug('Actual folder name: ' + folders[0].Name);
         }
     }
 

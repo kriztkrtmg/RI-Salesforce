@@ -982,6 +982,7 @@
     <tabs>New_Business_Flow</tabs>
     <tabs>Inbound_Lead_Form__c</tabs>
     <tabs>Renewal_Pipeline</tabs>
+    <tabs>Lifecycle_Automation_Tab</tabs>
     <tabs>standard-Account</tabs>
     <tabs>standard-Contact</tabs>
     <tabs>Partner__c</tabs>
@@ -990,6 +991,7 @@
     <tabs>VRNA__Claims__c</tabs>
     <tabs>Carrier_Login_Management</tabs>
     <tabs>Request__c</tabs>
+    <tabs>Quote_Assist__c</tabs>
     <tabs>Website_Lead_Assignment__c</tabs>
     <tabs>standard-report</tabs>
     <tabs>standard-Dashboard</tabs>

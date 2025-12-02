@@ -1,6 +1,6 @@
 /**
  * @description Test class for RI_CommAutomationBatchProcessor
- * @author Renegade
+ * @author Binod Mishra
  * @date 2025
  */
 @IsTest
@@ -38,47 +38,35 @@ private class RI_CommAutomationBatchProcessor_TEST {
         );
         insert producerUser;
 
-        // Create test policy
-        VRNA__Policy__c testPolicy = new VRNA__Policy__c(
-            Name = 'Test Policy',
-            VRNA__Account__c = testAccount.Id,
-            VRNA__Primary_Producer__c = producerUser.Id,
-            OwnerId = UserInfo.getUserId()
-        );
+        // Create test policy using RI_TestUtility
+        VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
+        testPolicy.Name = 'Test Policy';
+        testPolicy.VRNA__Primary_Producer__c = producerUser.Id;
+        testPolicy.OwnerId = UserInfo.getUserId();
         insert testPolicy;
 
-        // Create test automation
-        Communication_Automation__c testAutomation = new Communication_Automation__c(
-            Name = 'Test Batch Automation',
-            Target_Object__c = 'VRNA__Policy__c',
-            Where_Clause__c = 'Id != null',
-            Lifecycle_Stage__c = 'Onboarding',
-            Schedule_Frequency__c = 'Daily',
-            Execution_Time__c = DateTime.now().addDays(1),
-            Is_Active__c = true
+        // Create test automation using RI_TestUtility
+        Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+            'Test Batch Automation',
+            'VRNA__Policy__c'
         );
+        testAutomation.Where_Clause__c = 'Id != null';
         insert testAutomation;
 
-        // Create email automation
-        Email_Automation__c emailAuto = new Email_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Email_Template__c = RI_TestUtility.getFakeId(EmailTemplate.SObjectType),
-            Sender_Type__c = 'DoNotReply',
-            Recipient_Type__c = 'Primary Contact',
-            Contact_Field__c = 'Email'
+        // Create email automation using RI_TestUtility
+        Email_Automation__c emailAuto = RI_TestUtility.createEmailAutomation(
+            testAutomation.Id,
+            RI_TestUtility.getFakeId(EmailTemplate.SObjectType)
         );
+        emailAuto.Contact_Field__c = 'Email';
         insert emailAuto;
 
-        // Create task automation
-        Task_Automation__c taskAuto = new Task_Automation__c(
-            Communication_Automation__c = testAutomation.Id,
-            Task_Subject__c = 'Test Task',
-            Task_Description__c = 'Test Description',
-            Assignee_Type__c = 'CSR',
-            Task_Priority__c = 'Normal',
-            Task_Type__c = 'Call',
-            Dynamic_Days__c = 1
-        );
+        // Create task automation using RI_TestUtility
+        Task_Automation__c taskAuto = RI_TestUtility.createTaskAutomation(testAutomation.Id);
+        taskAuto.Task_Subject__c = 'Test Task';
+        taskAuto.Task_Description__c = 'Test Description';
+        taskAuto.Assignee_Type__c = 'CSR';
+        taskAuto.Dynamic_Days__c = 1;
         insert taskAuto;
     }
 
@@ -91,6 +79,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Name,
                 Target_Object__c,
                 Where_Clause__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -142,6 +131,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Id,
                 Name,
                 Target_Object__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -208,6 +198,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Id,
                 Name,
                 Target_Object__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -250,6 +241,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Id,
                 Name,
                 Target_Object__c,
+                Job_Id__c,
                 (
                     SELECT
                         Id,
@@ -298,6 +290,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Id,
                 Name,
                 Target_Object__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -324,6 +317,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Id,
                 Name,
                 Target_Object__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r
@@ -343,6 +337,7 @@ private class RI_CommAutomationBatchProcessor_TEST {
                 Id,
                 Name,
                 Target_Object__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r

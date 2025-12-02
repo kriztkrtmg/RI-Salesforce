@@ -153,7 +153,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Internal Audit</stringValue>
+                <stringValue>Compliance Audit</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -222,7 +222,7 @@
         <inputAssignments>
             <field>Type</field>
             <value>
-                <stringValue>Internal Audit</stringValue>
+                <stringValue>Compliance Audit</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -243,7 +243,7 @@
         <connector>
             <targetReference>Existing_Compliance_task_present</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>2 AND (1 OR 3)</filterLogic>
         <filters>
             <field>Subject</field>
             <operator>Contains</operator>
@@ -256,6 +256,13 @@
             <operator>EqualTo</operator>
             <value>
                 <elementReference>TriggeringPolicyRecord.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Compliance Audit</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>

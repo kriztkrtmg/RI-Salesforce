@@ -22,6 +22,10 @@ export default class RiSmsTemplateBuilder extends LightningElement {
     @track searchTerm = ''; // Track search term for merge fields
     dropPosition = null; // Store the drop position for merge field insertion
     lastCursorPosition = null; // Store the last cursor position in the editor
+    
+    // AI Composer state
+    @track showAIComposer = false;
+    @track aiImproveMode = false;
 
     connectedCallback() {
         this.connected = true;
@@ -103,6 +107,8 @@ export default class RiSmsTemplateBuilder extends LightningElement {
 
     handleTemplateNameChange(event) {
         this.templateName = event.target.value;
+        // Clear validation error when user starts typing
+        this.clearFieldErrorByDataId('template-name', 'template-name-error');
     }
 
     handleTemplateDescriptionChange(event) {
@@ -112,6 +118,8 @@ export default class RiSmsTemplateBuilder extends LightningElement {
 
     handleContentChange(event) {
         this.smsContent = event.target.textContent || event.target.innerText || '';
+        // Clear validation error when user starts typing
+        this.clearFieldErrorByDataId('sms-content', 'sms-content-error');
     }
 
     handleEditorMouseUp(event) {
@@ -716,6 +724,17 @@ export default class RiSmsTemplateBuilder extends LightningElement {
         return Math.ceil(charCount / 160);
     }
 
+    get showCharacterWarning() {
+        return this.characterCount > 160;
+    }
+
+    get characterWarningMessage() {
+        if (this.characterCount > 160) {
+            return `This message will be sent as ${this.smsSegments} SMS segments and may incur additional charges.`;
+        }
+        return '';
+    }
+
     get previewSmsContent() {
         if (!this.smsContent) {
             return 'Your SMS message will appear here...';
@@ -728,8 +747,9 @@ export default class RiSmsTemplateBuilder extends LightningElement {
     }
 
     async handleSaveTemplate() {
-        if (this.isSaveDisabled) {
-            this.showToast('Error', 'Please fill in all required fields', 'error');
+        // Validate form
+        const validationResult = this.validateTemplate();
+        if (!validationResult) {
             return;
         }
 
@@ -750,8 +770,6 @@ export default class RiSmsTemplateBuilder extends LightningElement {
                 category: folder
             });
 
-            this.showToast('Success', 'SMS template created successfully!', 'success');
-            
             // Dispatch event to parent component
             this.dispatchEvent(new CustomEvent('templaterefreshed', {
                 detail: { 
@@ -767,6 +785,52 @@ export default class RiSmsTemplateBuilder extends LightningElement {
         } finally {
             this.isLoading = false;
         }
+    }
+
+    // AI Composer handlers
+    handleOpenAIComposer() {
+        const editor = this.template.querySelector('.sms-editor');
+        const currentContent = editor ? editor.textContent : '';
+        
+        // Determine if we're in improve mode (if editor has content)
+        this.aiImproveMode = currentContent && currentContent.trim() !== '';
+        this.showAIComposer = true;
+    }
+
+    handleCloseAIComposer() {
+        this.showAIComposer = false;
+        this.aiImproveMode = false;
+    }
+
+    handleAIGenerate(event) {
+        const { aiContent } = event.detail;
+        
+        // Set the SMS content in the editor
+        const editor = this.template.querySelector('.sms-editor');
+        if (editor && aiContent) {
+            // Convert HTML line breaks to text for SMS
+            const textContent = aiContent
+                .replace(/<br\s*\/?>/gi, '\n')
+                .replace(/<\/p>/gi, '\n')
+                .replace(/<p[^>]*>/gi, '')
+                .replace(/<[^>]+>/g, '')
+                .trim();
+            
+            editor.textContent = textContent;
+            this.smsContent = textContent;
+            
+            // Trigger input event to update character count
+            const inputEvent = new Event('input', { bubbles: true });
+            editor.dispatchEvent(inputEvent);
+        }
+        
+        this.handleCloseAIComposer();
+        this.showToast('Success', 'AI content applied to template', 'success');
+    }
+
+    get currentSmsDraft() {
+        const editor = this.template.querySelector('.sms-editor');
+        return editor ? editor.textContent : '';
     }
 
     getProcessedSmsContent() {
@@ -816,14 +880,9 @@ export default class RiSmsTemplateBuilder extends LightningElement {
                         const fieldValue = node.getAttribute('data-field');
                         if (fieldValue) {
                             console.log('Processing merge field pill with fieldValue:', fieldValue);
-                            // Check if field value already contains merge field syntax
-                            if (fieldValue.startsWith('{!') && fieldValue.endsWith('}')) {
-                                // Already has merge field syntax, use as-is
-                                content += fieldValue;
-                            } else {
-                                // Convert field value to proper merge field syntax {!Object.Field__c}
-                                content += `{!${fieldValue}}`;
-                            }
+                            // Field value already contains merge field syntax [!Object.Field__c]
+                            // No need to wrap it, use as-is
+                            content += fieldValue;
                         }
                     }
                 }
@@ -834,6 +893,56 @@ export default class RiSmsTemplateBuilder extends LightningElement {
             console.error('Error processing SMS content:', error);
             // Fallback to simple text content
             return editor.textContent || this.smsContent;
+        }
+    }
+
+    validateTemplate() {
+        let isValid = true;
+        
+        // Validate template name
+        if (!this.templateName || !this.templateName.trim()) {
+            this.setFieldErrorByDataId('template-name', 'template-name-error', 'Template name is required');
+            isValid = false;
+        } else {
+            this.clearFieldErrorByDataId('template-name', 'template-name-error');
+        }
+        
+        // Validate SMS content
+        if (!this.smsContent || !this.smsContent.trim()) {
+            this.setFieldErrorByDataId('sms-content', 'sms-content-error', 'SMS content is required');
+            isValid = false;
+        } else {
+            this.clearFieldErrorByDataId('sms-content', 'sms-content-error');
+        }
+        
+        return isValid;
+    }
+
+    setFieldErrorByDataId(fieldDataId, errorDataId, message) {
+        const field = this.template.querySelector(`[data-id="${fieldDataId}"]`);
+        const errorDiv = this.template.querySelector(`[data-id="${errorDataId}"]`);
+        
+        if (field) {
+            field.classList.add('slds-has-error');
+        }
+        
+        if (errorDiv) {
+            errorDiv.textContent = message;
+            errorDiv.classList.add('slds-text-color_error');
+        }
+    }
+
+    clearFieldErrorByDataId(fieldDataId, errorDataId) {
+        const field = this.template.querySelector(`[data-id="${fieldDataId}"]`);
+        const errorDiv = this.template.querySelector(`[data-id="${errorDataId}"]`);
+        
+        if (field) {
+            field.classList.remove('slds-has-error');
+        }
+        
+        if (errorDiv) {
+            errorDiv.textContent = '';
+            errorDiv.classList.remove('slds-text-color_error');
         }
     }
 

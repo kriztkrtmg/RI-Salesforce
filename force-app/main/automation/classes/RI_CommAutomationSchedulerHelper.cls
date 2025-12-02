@@ -2,6 +2,7 @@
  * @description Helper class for RI_CommAutomationScheduler
  *              Contains methods for automation loading, query building, and data collection
  * @author Binod Mishra
+ * @date 2025
  */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_CommAutomationSchedulerHelper {
@@ -40,12 +41,16 @@ public with sharing class RI_CommAutomationSchedulerHelper {
             Logger.info('Processed Where Clause: ' + whereClause);
         }
 
+        // Apply agency/producer filters
+        whereClause = RI_CommAutomationEligibilityHelper.applyAgencyProducerFilters(whereClause, automation);
+        Logger.info('Where Clause with Target Filters: ' + whereClause);
+
         // Build the base query with dynamic fields
         String fieldList = RI_CommAutomationDataBuilder.buildDynamicFieldList(targetObject);
 
         // Note: Critical Policy fields are now included in SAFE_SYSTEM_FIELDS in RI_CommAutomationFieldBuilder
 
-        String baseQuery = 'SELECT ' + String.escapeSingleQuotes(fieldList);
+        String baseQuery = 'SELECT ' + fieldList;
 
         // Append communication flags to WHERE clause for relevant objects
         String finalWhereClause = appendCommunicationFlags(whereClause, targetObject);
@@ -70,14 +75,11 @@ public with sharing class RI_CommAutomationSchedulerHelper {
      * @param automationId The ID of the automation
      * @return DateTime The next execution time from the job, or null if not found
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     public static DateTime getNextExecutionTimeFromJob(Id automationId) {
         try {
             // Query for the scheduled job for this automation
             String jobNamePattern = 'Communication Automation - % (' + automationId + ')';
-
-            if (!Schema.sObjectType.CronTrigger.isAccessible()) {
-                return null;
-            }
             List<CronTrigger> triggers = [
                 SELECT Id, NextFireTime, CronJobDetail.Name, State
                 FROM CronTrigger
@@ -87,12 +89,17 @@ public with sharing class RI_CommAutomationSchedulerHelper {
 
             if (!triggers.isEmpty()) {
                 DateTime nextFireTime = triggers[0].NextFireTime;
+                Logger.info('getNextExecutionTimeFromJob - Next fire time: ' + nextFireTime);
                 return nextFireTime;
             } else {
+                Logger.info('getNextExecutionTimeFromJob - No next fire time found');
                 return null;
             }
         } catch (Exception e) {
+            Logger.error('getNextExecutionTimeFromJob - Error querying CronTrigger: ' + e.getMessage(), e);
             return null;
+        } finally {
+            Logger.saveLog();
         }
     }
 
@@ -140,7 +147,8 @@ public with sharing class RI_CommAutomationSchedulerHelper {
             }
             when 'VRNA__Policy__c' {
                 conditions.add('VRNA__Account__r.Automated_Insured_Communication__c = TRUE');
-                // conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
+                conditions.add('Related_Branch__r.Insured_Communication__c = TRUE');
+                conditions.add('CCV_Policy__c = FALSE');
             }
         }
         if (Test.isRunningTest()) {

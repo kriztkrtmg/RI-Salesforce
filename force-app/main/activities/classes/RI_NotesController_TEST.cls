@@ -515,11 +515,18 @@ private class RI_NotesController_TEST {
             }
         }
 
-        // Should see shared UW notes and direct policy notes
-        System.assert(visibleTestNotes >= 2, 'Agent should see at least our 2 visible test notes');
+        // Should see shared UW notes, direct policy notes, and notes they created themselves
+        System.assert(
+            visibleTestNotes >= 3,
+            'Agent should see at least our 3 visible test notes (shared, policy note, and note they created)'
+        );
         System.assert(visibleNoteNames.contains('UW Note - Shared'), 'Agent should see shared UW note');
         System.assert(visibleNoteNames.contains('Policy Note'), 'Agent should see direct policy note');
-        System.assert(!visibleNoteNames.contains('UW Note - Not Shared'), 'Agent should not see unshared UW note');
+        // Agent can now see "UW Note - Not Shared" because they created it (CreatedById logic)
+        System.assert(
+            visibleNoteNames.contains('UW Note - Not Shared'),
+            'Agent should see unshared UW note because they created it'
+        );
     }
 
     /**
@@ -725,8 +732,13 @@ private class RI_NotesController_TEST {
         Integer agentVisibleCount = countTestNotes(agentNotes, policy.Id, submission.Id);
         Integer uwVisibleCount = countTestNotes(uwNotes, policy.Id, submission.Id);
 
-        // Agent should see only the shared note
-        System.assertEquals(1, agentVisibleCount, 'Agent should see only shared note');
+        // Agent should see both notes because they created them (CreatedById logic)
+        // and the shared note is also visible
+        System.assertEquals(
+            2,
+            agentVisibleCount,
+            'Agent should see both notes: one shared explicitly, and one they created themselves'
+        );
         // UW should see both notes
         System.assertEquals(2, uwVisibleCount, 'UW should see both notes');
     }

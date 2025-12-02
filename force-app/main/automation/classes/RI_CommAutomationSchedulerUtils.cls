@@ -2,8 +2,9 @@
  * @description Helper class for RI_CommAutomationScheduler
  *              Contains methods for scheduling and utility functions
  * @author Binod Mishra
+ * @date 2025
  */
-public with sharing class RI_CommAutomationSchedulerUtils {
+public without sharing class RI_CommAutomationSchedulerUtils {
     /**
      * @description Schedules an automation based on its frequency and execution time
      * @param automation The automation to schedule
@@ -26,11 +27,6 @@ public with sharing class RI_CommAutomationSchedulerUtils {
                     automation.Execution_Time__c +
                     ')'
             );
-
-            // Special handling for "Once" automations with past execution times
-            if (automation.Schedule_Frequency__c == 'Once' && automation.Execution_Time__c <= DateTime.now()) {
-                return null;
-            }
 
             // Remove any existing schedule for this automation
             removeAutomationSchedule(automation.Id);
@@ -58,14 +54,10 @@ public with sharing class RI_CommAutomationSchedulerUtils {
      * @description Removes the schedule for a specific automation
      * @param automationId The ID of the automation
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     public static void removeAutomationSchedule(Id automationId) {
         try {
             String jobNamePattern = 'Communication Automation - % (' + automationId + ')';
-
-            // Get all jobs for this automation regardless of state
-            if (!Schema.sObjectType.CronTrigger.isAccessible()) {
-                return;
-            }
 
             List<CronTrigger> existingJobs = [
                 SELECT Id, CronJobDetail.Name, State, CronJobDetailId
@@ -103,20 +95,19 @@ public with sharing class RI_CommAutomationSchedulerUtils {
             return null;
         }
 
-        Integer hour = automation.Next_Execution_Time__c.hour();
-        Integer minute = automation.Next_Execution_Time__c.minute();
+        // Use Next_Execution_Time__c if set, otherwise fall back to Execution_Time__c
+        DateTime executionTime = automation.Next_Execution_Time__c != null
+            ? automation.Next_Execution_Time__c
+            : automation.Execution_Time__c;
+
+        Integer hour = executionTime.hour();
+        Integer minute = executionTime.minute();
 
         if (automation.Schedule_Frequency__c == 'Once') {
             // For "Once" frequency, we need to schedule it for the specific date and time
-            Integer year = automation.Next_Execution_Time__c.year();
-            Integer month = automation.Next_Execution_Time__c.month();
-            Integer day = automation.Next_Execution_Time__c.day();
-
-            // Check if the execution time is in the future
-            DateTime now = DateTime.now();
-            if (automation.Next_Execution_Time__c <= now) {
-                return null;
-            }
+            Integer year = executionTime.year();
+            Integer month = executionTime.month();
+            Integer day = executionTime.day();
 
             String cronExpression = '0 ' + minute + ' ' + hour + ' ' + day + ' ' + month + ' ? ' + year;
             return cronExpression;
@@ -131,7 +122,7 @@ public with sharing class RI_CommAutomationSchedulerUtils {
             return cronExpression;
         } else if (automation.Schedule_Frequency__c == 'Monthly') {
             // Run once per month on the same day
-            Integer day = automation.Next_Execution_Time__c.day();
+            Integer day = executionTime.day();
             String cronExpression = '0 ' + minute + ' ' + hour + ' ' + day + ' * ?';
             return cronExpression;
         } else if (automation.Schedule_Frequency__c == 'On Demand') {
@@ -175,8 +166,15 @@ public with sharing class RI_CommAutomationSchedulerUtils {
                 Schema.sObjectType.Communication_Automation__c.isUpdateable()
             ) {
                 DateTime nextExecution = RI_CommAutomationSchedulerHelper.getNextExecutionTimeFromJob(automation.Id);
-                automation.Next_Execution_Time__c = nextExecution;
-                update automation;
+                if (nextExecution != null) {
+                    automation.Next_Execution_Time__c = nextExecution;
+                    update automation;
+                } else {
+                    Logger.info(
+                        'scheduleJobAndUpdateAutomation - No next execution time returned for automation: ' +
+                        automation.Id
+                    );
+                }
             }
 
             return jobId;

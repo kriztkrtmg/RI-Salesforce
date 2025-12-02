@@ -44,10 +44,13 @@
                                         <strong>Subject:</strong>
                                         {previewEmailSubject}
                                     </div>
-                                    <div class="email-body slds-m-top_medium">
-                                        <lightning-formatted-rich-text
-                                            value={previewEmailContent}
-                                        ></lightning-formatted-rich-text>
+                                    <div class="email-body slds-m-top_medium" lwc:dom="manual"></div>
+
+                                    <!-- Test Email Section -->
+                                    <div class="slds-m-top_large test-email-section">
+                                        <lightning-layout vertical-align="end">
+
+                                        </lightning-layout>
                                     </div>
                                 </div>
                             </template>
@@ -149,6 +152,15 @@
                 </div>
 
                 <footer class="slds-modal__footer">
+                    <lightning-layout-item padding="horizontal-small">
+                        <lightning-button
+                            label={testEmailButtonLabel}
+                            variant="brand-outline"
+                            title="Send a test email to your own email address using the Do Not Reply org-wide email."
+                            onclick={handleSendTestEmail}
+                            disabled={isSendTestDisabled}
+                        ></lightning-button>
+                    </lightning-layout-item>
                     <lightning-button
                         variant="neutral"
                         label="Close"
@@ -156,7 +168,7 @@
                     ></lightning-button>
                 </footer>
             </div>
-        </section>
-        <div class="slds-backdrop slds-backdrop_open"></div>
-    </template>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open backdrop-blur"></div>
+        </template>
 </template>

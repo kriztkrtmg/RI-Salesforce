@@ -247,6 +247,14 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
             inputField.setCustomValidity('');
             inputField.reportValidity();
         }
+        
+        // Re-validate dependent fields when effective date changes
+        if (this.expirationDate) {
+            this.validateDateField('expirationDate');
+        }
+        if (this.dateBound) {
+            this.validateDateField('dateBound');
+        }
     }
 
     /**
@@ -260,6 +268,9 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
             inputField.setCustomValidity('');
             inputField.reportValidity();
         }
+        
+        // Real-time validation
+        this.validateDateField('expirationDate');
     }
 
     /**
@@ -315,12 +326,14 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
             isValid = false;
         }
 
-        // Validate date range
+        // Validate date range - Expiration Date must be greater than Effective Date
         if (this.effectiveDate && this.expirationDate) {
             const effectiveDate = new Date(this.effectiveDate);
+            effectiveDate.setHours(0, 0, 0, 0);
             const expirationDate = new Date(this.expirationDate);
+            expirationDate.setHours(0, 0, 0, 0);
 
-            if (expirationDate < effectiveDate) {
+            if (expirationDate <= effectiveDate) {
                 this.showErrorMessage(
                     'expirationDate',
                     'Expiration date must be greater than Effective date'
@@ -510,12 +523,14 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
             isValid = false;
         }
 
-        // Validate date range
+        // Validate date range - Expiration Date must be greater than Effective Date
         if (this.effectiveDate && this.expirationDate) {
             const effectiveDate = new Date(this.effectiveDate);
+            effectiveDate.setHours(0, 0, 0, 0);
             const expirationDate = new Date(this.expirationDate);
+            expirationDate.setHours(0, 0, 0, 0);
 
-            if (expirationDate < effectiveDate) {
+            if (expirationDate <= effectiveDate) {
                 this.showErrorMessage(
                     'expirationDate',
                     'Expiration date must be greater than Effective date'
@@ -718,6 +733,109 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
             inputField.setCustomValidity('');
             inputField.reportValidity();
         }
+        
+        // Real-time validation
+        this.validateDateField('dateBound');
+    }
+
+    /**
+     * Normalize a date (remove time component)
+     * @param {string|Date} date - The date to normalize
+     * @returns {Date} - Normalized date with time set to midnight
+     */
+    normalizeDate(date) {
+        const d = new Date(date);
+        d.setHours(0, 0, 0, 0);
+        return d;
+    }
+
+    /**
+     * Format a date for display
+     * @param {Date} date - The date to format
+     * @returns {string} - Formatted date string
+     */
+    formatDate(date) {
+        return date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        });
+    }
+
+    /**
+     * Main date validation method - validates and shows errors in real-time
+     * @param {string} fieldName - The name of the date field to validate
+     */
+    validateDateField(fieldName) {
+        const value = fieldName === 'expirationDate' ? this.expirationDate : 
+                     fieldName === 'dateBound' ? this.dateBound : null;
+        
+        if (!value) return true; // Empty handled elsewhere
+
+        const fieldValue = this.normalizeDate(value);
+        const today = this.normalizeDate(new Date());
+        let errorMessage = '';
+
+        switch (fieldName) {
+            case 'expirationDate':
+                errorMessage = this.validateExpirationDate(fieldValue);
+                break;
+            case 'dateBound':
+                errorMessage = this.validateDateBound(fieldValue, today);
+                break;
+            default:
+                return true; // No validation rule for other fields
+        }
+
+        const isValid = !errorMessage;
+        if (isValid) {
+            const inputField = this.template.querySelector(`[data-id="${fieldName}"]`);
+            if (inputField) {
+                inputField.setCustomValidity('');
+                inputField.reportValidity();
+            }
+        } else {
+            this.showErrorMessage(fieldName, errorMessage);
+        }
+
+        return isValid;
+    }
+
+    /**
+     * Specific rule: expirationDate must be > effectiveDate
+     * @param {Date} expirationDate - The expiration date to validate
+     * @returns {string} - Error message if invalid, empty string if valid
+     */
+    validateExpirationDate(expirationDate) {
+        if (!this.effectiveDate) return '';
+        const effective = this.normalizeDate(this.effectiveDate);
+        if (expirationDate <= effective) {
+            return 'Expiration date must be greater than Effective date';
+        }
+        return '';
+    }
+
+    /**
+     * Specific rule: dateBound must not be after effectiveDate or in future
+     * @param {Date} boundDate - The bound date to validate
+     * @param {Date} today - Today's date (normalized)
+     * @returns {string} - Error message if invalid, empty string if valid
+     */
+    validateDateBound(boundDate, today) {
+        // Check if after effective date
+        if (this.effectiveDate) {
+            const effective = this.normalizeDate(this.effectiveDate);
+            if (boundDate > effective) {
+                return `Value must be ${this.formatDate(effective)} or earlier.`;
+            }
+        }
+
+        // Check if in the future
+        if (boundDate > today) {
+            return `Value must be ${this.formatDate(today)} or earlier.`;
+        }
+
+        return '';
     }
 
     /**
@@ -771,16 +889,45 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
             isValid = false;
         }
 
-        // Validate date range
+        // Validate date range - Expiration Date must be greater than Effective Date
         if (this.effectiveDate && this.expirationDate) {
             const effectiveDate = new Date(this.effectiveDate);
+            effectiveDate.setHours(0, 0, 0, 0);
             const expirationDate = new Date(this.expirationDate);
+            expirationDate.setHours(0, 0, 0, 0);
 
-            if (expirationDate < effectiveDate) {
+            if (expirationDate <= effectiveDate) {
                 this.showErrorMessage(
                     'expirationDate',
                     'Expiration date must be greater than Effective date'
                 );
+                isValid = false;
+            }
+        }
+
+        // Validate Date Bound - must not be after Effective Date and not in the future
+        if (this.dateBound) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const boundDate = new Date(this.dateBound);
+            boundDate.setHours(0, 0, 0, 0);
+
+            // Check if after effective date
+            if (this.effectiveDate) {
+                const effectiveDate = new Date(this.effectiveDate);
+                effectiveDate.setHours(0, 0, 0, 0);
+                
+                if (boundDate > effectiveDate) {
+                    const effectiveDateFormatted = effectiveDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    this.showErrorMessage('dateBound', `Value must be ${effectiveDateFormatted} or earlier.`);
+                    isValid = false;
+                }
+            }
+
+            // Check if in the future
+            if (boundDate > today) {
+                const todayFormatted = today.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                this.showErrorMessage('dateBound', `Value must be ${todayFormatted} or earlier.`);
                 isValid = false;
             }
         }

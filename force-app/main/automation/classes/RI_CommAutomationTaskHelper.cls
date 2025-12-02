@@ -3,6 +3,7 @@
  * This class handles the creation and assignment of tasks based on automation configurations,
  * including support for various assignee types (Record Owner, Primary Producer, Account Manager, CSR, Queue).
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationTaskHelper {
     /**
@@ -92,6 +93,32 @@ public with sharing class RI_CommAutomationTaskHelper {
         } catch (Exception e) {
             Logger.error('Error inserting bulk tasks: ' + e.getMessage());
             return false;
+        }
+    }
+
+    /**
+     * @description Inserts a list of tasks in bulk and returns detailed results
+     * @param tasksToInsert List of Task objects to insert
+     * @return Database.SaveResult[] Array of save results for logging
+     */
+    public static Database.SaveResult[] insertBulkTasksWithResults(List<Task> tasksToInsert) {
+        try {
+            if (tasksToInsert == null || tasksToInsert.isEmpty()) {
+                return new List<Database.SaveResult>(); // No tasks to insert
+            }
+
+            if (!Schema.sObjectType.Task.isCreateable()) {
+                Logger.error('Insufficient permissions to create tasks');
+                return new List<Database.SaveResult>();
+            }
+
+            // Bulk insert all tasks with allOrNone=false to get results for all
+            Database.SaveResult[] results = Database.insert(tasksToInsert, false);
+
+            return results;
+        } catch (Exception e) {
+            Logger.error('Error inserting bulk tasks with results: ' + e.getMessage());
+            return new List<Database.SaveResult>();
         }
     }
 

@@ -4342,6 +4342,10 @@
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>
+        <tab>Lifecycle_Automation_Tab</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
         <tab>Inbound_Lead_Form__c</tab>
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
@@ -4351,6 +4355,10 @@
     </tabVisibilities>
     <tabVisibilities>
         <tab>Partner__c</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>Quote_Assist__c</tab>
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>

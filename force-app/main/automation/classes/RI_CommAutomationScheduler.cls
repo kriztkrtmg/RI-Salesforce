@@ -2,6 +2,7 @@
  * @description Scheduler for Communication Automation
  *              Handles scheduling and batch processing of a single communication automation
  * @author Binod Mishra
+ * @date 2025
  */
 public with sharing class RI_CommAutomationScheduler implements Schedulable, Database.Batchable<sObject>, Database.Stateful {
     private Id automationId; // The automation to process
@@ -58,6 +59,7 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
             // Build the query for target records
             String targetQuery = RI_CommAutomationSchedulerHelper.buildTargetQuery(this.automation);
             Logger.info('Built target query: ' + targetQuery);
+            Logger.saveLog();
 
             return Database.getQueryLocator(targetQuery);
         } catch (Exception e) {
@@ -83,7 +85,9 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
             this.recordsFailed += result.recordsFailed;
         } catch (Exception e) {
             Logger.error('Error in execute method: ' + e.getMessage(), e);
-            return;
+        } finally {
+            // Persist detailed processing logs for this batch execution
+            Logger.saveLog();
         }
     }
 
@@ -94,6 +98,17 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
     public void finish(Database.BatchableContext context) {
         try {
             if (this.automation != null) {
+                // Deactivate skipped automation records that match today's execution date
+                // This ensures records are not blocked for the next scheduled run
+                try {
+                    RI_SkippedAutomationHelper.deactivateSkippedRecordsForExecutionDate(
+                        this.automation.Id,
+                        Date.today()
+                    );
+                } catch (Exception e) {
+                    Logger.error('Error deactivating skipped records: ' + e.getMessage(), e);
+                }
+
                 // Update the automation's last execution time
                 this.automation.Last_Execution_Time__c = DateTime.now();
 

@@ -18,36 +18,26 @@ private class RI_CommAutomationDataHelper_TEST {
             VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
             insert testPolicy;
 
-            // Create test automation
-            Communication_Automation__c testAutomation = new Communication_Automation__c();
-            testAutomation.Name = 'Test Data Helper Automation';
-            testAutomation.Target_Object__c = 'VRNA__Policy__c';
-            testAutomation.Lifecycle_Stage__c = 'Onboarding';
-            testAutomation.Schedule_Frequency__c = 'Daily';
-            testAutomation.Execution_Time__c = DateTime.now().addDays(1);
-            testAutomation.Is_Active__c = true;
+            // Create test automation using RI_TestUtility
+            Communication_Automation__c testAutomation = RI_TestUtility.createCommunicationAutomation(
+                'Test Data Helper Automation',
+                'VRNA__Policy__c'
+            );
             testAutomation.Where_Clause__c = 'Id = \'' + testPolicy.Id + '\'';
             insert testAutomation;
 
-            // Create existing related records
-            Email_Automation__c existingEmail = new Email_Automation__c();
-            existingEmail.Communication_Automation__c = testAutomation.Id;
+            // Create existing related records using RI_TestUtility
+            Email_Automation__c existingEmail = RI_TestUtility.createEmailAutomation(testAutomation.Id, null);
             existingEmail.Email_Template__c = 'old-template-id';
-            existingEmail.Sender_Type__c = 'DoNotReply';
-            existingEmail.Recipient_Type__c = 'Primary Contact';
             existingEmail.Contact_Field__c = 'Primary_Contact__c';
             insert existingEmail;
 
             // SMS automation requires SMS_Template__c which we can't create in tests
             // Skipping SMS automation creation for now
 
-            Task_Automation__c existingTask = new Task_Automation__c();
-            existingTask.Communication_Automation__c = testAutomation.Id;
+            Task_Automation__c existingTask = RI_TestUtility.createTaskAutomation(testAutomation.Id);
             existingTask.Task_Subject__c = 'Old Task';
             existingTask.Task_Description__c = 'Old task description';
-            existingTask.Task_Type__c = 'Call';
-            existingTask.Task_Priority__c = 'Normal';
-            existingTask.Assignee_Type__c = 'Primary Producer';
             insert existingTask;
         }
     }
@@ -55,7 +45,7 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testUpdateRelatedAutomationsWithAllTypes() {
         Communication_Automation__c testAutomation = [
-            SELECT Id
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -124,7 +114,7 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testUpdateRelatedAutomationsWithEmailOnly() {
         Communication_Automation__c testAutomation = [
-            SELECT Id
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -165,13 +155,13 @@ private class RI_CommAutomationDataHelper_TEST {
             FROM Task_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(1, tasks.size(), 'Should keep existing task automation for reuse');
+        System.assertEquals(0, tasks.size(), 'Should delete existing task automation when disabled');
     }
 
     @IsTest
     static void testUpdateRelatedAutomationsWithSMSOnly() {
         Communication_Automation__c testAutomation = [
-            SELECT Id
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -198,7 +188,7 @@ private class RI_CommAutomationDataHelper_TEST {
             FROM Email_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(1, emails.size(), 'Should keep existing email automation for reuse');
+        System.assertEquals(0, emails.size(), 'Should delete existing email automation when disabled');
 
         // SMS automation creation depends on SMS_Template__c which we can't provide in tests
         // The method should handle this gracefully without throwing exceptions
@@ -209,13 +199,13 @@ private class RI_CommAutomationDataHelper_TEST {
             FROM Task_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(1, tasks.size(), 'Should keep existing task automation for reuse');
+        System.assertEquals(0, tasks.size(), 'Should delete existing task automation when disabled');
     }
 
     @IsTest
     static void testUpdateRelatedAutomationsWithTaskOnly() {
         Communication_Automation__c testAutomation = [
-            SELECT Id
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -243,7 +233,7 @@ private class RI_CommAutomationDataHelper_TEST {
             FROM Email_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(1, emails.size(), 'Should keep existing email automation for reuse');
+        System.assertEquals(0, emails.size(), 'Should delete existing email automation when disabled');
 
         List<SMS_Automation__c> sms = [
             SELECT Id
@@ -263,7 +253,7 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testUpdateRelatedAutomationsWithNoTypes() {
         Communication_Automation__c testAutomation = [
-            SELECT Id
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -279,13 +269,13 @@ private class RI_CommAutomationDataHelper_TEST {
         RI_CommunicationAutomationDataHelper.updateRelatedAutomations(testAutomation.Id, automationData);
         Test.stopTest();
 
-        // Verify existing records are kept for reuse when all types are disabled
+        // Verify existing records are deleted when all types are disabled
         List<Email_Automation__c> emails = [
             SELECT Id
             FROM Email_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(1, emails.size(), 'Should keep existing email automation for reuse');
+        System.assertEquals(0, emails.size(), 'Should delete existing email automation when disabled');
 
         List<SMS_Automation__c> sms = [
             SELECT Id
@@ -299,13 +289,13 @@ private class RI_CommAutomationDataHelper_TEST {
             FROM Task_Automation__c
             WHERE Communication_Automation__c = :testAutomation.Id
         ];
-        System.assertEquals(1, tasks.size(), 'Should keep existing task automation for reuse');
+        System.assertEquals(0, tasks.size(), 'Should delete existing task automation when disabled');
     }
 
     @IsTest
     static void testUpdateRelatedAutomationsWithNullData() {
         Communication_Automation__c testAutomation = [
-            SELECT Id
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -322,7 +312,16 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testGetRecordCountForAutomation() {
         Communication_Automation__c testAutomation = [
-            SELECT Id, Target_Object__c, Where_Clause__c
+            SELECT
+                Id,
+                Target_Object__c,
+                Where_Clause__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -339,7 +338,16 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testGetRecordCountForAutomationWithComplexWhereClause() {
         Communication_Automation__c testAutomation = [
-            SELECT Id, Target_Object__c, Where_Clause__c
+            SELECT
+                Id,
+                Target_Object__c,
+                Where_Clause__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -360,7 +368,16 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testGetRecordCountForAutomationWithEmptyWhereClause() {
         Communication_Automation__c testAutomation = [
-            SELECT Id, Target_Object__c, Where_Clause__c
+            SELECT
+                Id,
+                Target_Object__c,
+                Where_Clause__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1
@@ -381,7 +398,16 @@ private class RI_CommAutomationDataHelper_TEST {
     @IsTest
     static void testGetRecordCountForAutomationWithNullWhereClause() {
         Communication_Automation__c testAutomation = [
-            SELECT Id, Target_Object__c, Where_Clause__c
+            SELECT
+                Id,
+                Target_Object__c,
+                Where_Clause__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                Type__c,
+                OwnerId,
+                Owner.Name,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             WHERE Name = 'Test Data Helper Automation'
             LIMIT 1

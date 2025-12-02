@@ -7,11 +7,12 @@
 **/
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import { NavigationMixin } from 'lightning/navigation';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 import sendPortalLinks from '@salesforce/apex/RI_PolicyPipelineExtractor.sendPortalLinks';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
-export default class RenewalPipelineTable extends LightningElement {
+export default class RenewalPipelineTable extends NavigationMixin(LightningElement) {
     @api policies
     @api loading
     @api isQuickFiltersCollapsed
@@ -73,8 +74,14 @@ export default class RenewalPipelineTable extends LightningElement {
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
+            'Submission to Carrier(s)': [
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' },
+                { label: 'Mark as Lost', eventName: 'markaslost' }
+            ],
             'Non-Renewed': [
-                { label: 'Remarket', eventName: 'remarket' }
+                { label: 'Remarket', eventName: 'remarket' },
+                { label: 'Send Portal Link', eventName: 'sendportallink' }
             ]
         };
     }
@@ -247,7 +254,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
             const result = {
                 ...policy,
-                nextBestActions: this.getNextBestActions(policy.VRNA__Status__c),
+                nextBestActions: this.getNextBestActions(policy.VRNA__Status__c, policy),
                 premiumDisplay: 'premium-cell', // This is required for the custom cell to work
                 premiumAmount: formattedPremium,
                 premiumChange: formattedChange,
@@ -261,7 +268,16 @@ export default class RenewalPipelineTable extends LightningElement {
         return processed;
     }
 
-    getNextBestActions(stage) {
+    getNextBestActions(stage, policy) {
+        // For Non-Renewed policies with a superseded policy, show only "View Superseded Policy"
+        if (stage === 'Non-Renewed' && policy?.VRNA__Superseded_By__c) {
+            return [
+                { label: 'View Superseded Policy', eventName: 'viewsuperseded', supersededPolicyId: policy.VRNA__Superseded_By__c },
+                { label: 'Send Portal Link', eventName: 'sendportallink' }
+            ];
+        }
+        
+        // For other cases, return the default actions for the stage
         return this.actionMap[stage] || this.defaultActions;
     }
 
@@ -294,6 +310,13 @@ export default class RenewalPipelineTable extends LightningElement {
                 break;
             case 'remarket':
                 this.handleOpenRemarketModal();
+                break;
+            case 'viewsuperseded':
+                // Get the policy from the row to find the superseded policy ID
+                const policy = this.policies.find(p => p.Id === event.detail.rowId);
+                if (policy?.VRNA__Superseded_By__c) {
+                    this.handleViewSupersededPolicy(policy.VRNA__Superseded_By__c, event.detail.rowId);
+                }
                 break;
         }
     }
@@ -369,6 +392,20 @@ export default class RenewalPipelineTable extends LightningElement {
     handleOpenRemarketModal() {
         this.modals.remarket = true;
         logInteraction({ actionName: 'Remarket Button', apiPath: 'Renewal_Pipeline', description: 'Remarket button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleViewSupersededPolicy(supersededPolicyId, currentPolicyId) {
+        // Navigate to the superseded policy record page
+        this[NavigationMixin.GenerateUrl]({
+            type: 'standard__recordPage',
+            attributes: {
+                recordId: supersededPolicyId,
+                objectApiName: 'VRNA__Policy__c',
+                actionName: 'view'
+            }
+        }).then(url => {
+            window.open(url, "_blank");
+        });
     }
 
     handleCloseRemarketModal() {

@@ -12,6 +12,9 @@ export default class RI_AutomationRecordsModal extends LightningElement {
     @api targetObject;
     @api whereClause;
     @api recordId;
+    @api targetAgencies;
+    @api targetProducers;
+    @api ownerId;
 
     @track recordsList = [];
     @track isLoadingRecords = false;
@@ -20,28 +23,19 @@ export default class RI_AutomationRecordsModal extends LightningElement {
     get isPolicyObject() {
         // Check both targetObject and first record to determine if it's a Policy
         const isPolicyByTarget = this.targetObject === 'VRNA__Policy__c';
-        const isPolicyByRecord = this.recordsList.length > 0 && 
-            (this.recordsList[0].objectApiName === 'VRNA__Policy__c' || 
-             this.recordsList[0].additionalFields?.PolicyName);
-        return isPolicyByTarget || isPolicyByRecord;
+        return isPolicyByTarget;
     }
 
     // Computed property to determine if current automation targets Account
     get isAccountObject() {
         const isAccountByTarget = this.targetObject === 'Account';
-        const isAccountByRecord = this.recordsList.length > 0 && 
-            (this.recordsList[0].objectApiName === 'Account' || 
-             this.recordsList[0].additionalFields?.AccountName);
-        return isAccountByTarget || isAccountByRecord;
+        return isAccountByTarget;
     }
 
     // Computed property to determine if current automation targets Contact
     get isContactObject() {
         const isContactByTarget = this.targetObject === 'Contact';
-        const isContactByRecord = this.recordsList.length > 0 && 
-            (this.recordsList[0].objectApiName === 'Contact' || 
-             this.recordsList[0].additionalFields?.FirstName);
-        return isContactByTarget || isContactByRecord;
+        return isContactByTarget;
     }
 
     // Handle modal open
@@ -65,12 +59,16 @@ export default class RI_AutomationRecordsModal extends LightningElement {
                     automationId: this.automationId, 
                     maxRecords: 200 
                 });
-            } else if (this.targetObject && this.whereClause) {
+            } else if (this.targetObject && this.whereClause && this.whereClause.trim() !== '') {
                 // Load records for validation (new automation)
+                // Only load if whereClause is not empty
                 records = await getAutomationRecordsForValidation({ 
                     targetObject: this.targetObject, 
                     whereClause: this.whereClause,
-                    maxRecords: 200 
+                    maxRecords: 200,
+                    targetAgencies: this.targetAgencies || null,
+                    targetProducers: this.targetProducers || null,
+                    ownerId: this.ownerId || null
                 });
             }
             

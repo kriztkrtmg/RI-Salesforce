@@ -5,7 +5,9 @@
  * @author Binod Mishra
  * @date 2025-01-27
  */
-@SuppressWarnings('PMD.ExcessivePublicCount, PMD.ExcessiveParameterList')
+@SuppressWarnings(
+    'PMD.ExcessivePublicCount, PMD.ExcessiveParameterList, PMD.CyclomaticComplexity, PMD.StdCyclomaticComplexity'
+)
 public with sharing class RI_OnboardingSequenceController {
     /**
      * @description Gets all active communication automations that apply to a specific record
@@ -24,7 +26,16 @@ public with sharing class RI_OnboardingSequenceController {
             List<Communication_Automation__c> automations = RI_OnboardingSequenceHelper.getActiveAutomationsForObjectType(
                 objectType
             );
-            return RI_OnboardingSequenceHelper.buildRecordAutomationsList(automations, record, objectType);
+
+            // Only show automations whose primary producer (derived from the record)
+            // has explicitly subscribed to the automation via user activation.
+            List<Communication_Automation__c> subscribedAutomations = RI_OnboardingSequenceHelper.filterAutomationsByUserSubscription(
+                automations,
+                record,
+                objectType
+            );
+
+            return RI_OnboardingSequenceHelper.buildRecordAutomationsList(subscribedAutomations, record, objectType);
         } catch (Exception e) {
             throw new AuraHandledException('Error loading automations: ' + e.getMessage());
         }
@@ -168,11 +179,9 @@ public with sharing class RI_OnboardingSequenceController {
             if (objectType == 'VRNA__Policy__c') {
                 VRNA__Policy__c policy = RI_CommAutomationSMSTemplateHelper.queryPolicyWithRelationships(recordIdObj);
                 Contact contact = RI_CommAutomationSMSTemplateHelper.queryPrimaryContact(policy.VRNA__Account__c);
-                Account account = policy.getSObject('VRNA__Account__r') != null
-                    ? (Account) policy.getSObject('VRNA__Account__r')
-                    : null;
-                bodyContent = RI_FieldMerger.mergeTemplate(bodyContent, contact, null, policy, account);
-                subjectContent = RI_FieldMerger.mergeTemplate(subjectContent, contact, null, policy, account);
+                // Don't extract standalone Account from Policy - all Account fields come through Policy relationship
+                bodyContent = RI_FieldMerger.mergeTemplate(bodyContent, contact, null, policy, null);
+                subjectContent = RI_FieldMerger.mergeTemplate(subjectContent, contact, null, policy, null);
             } else if (objectType == 'Account') {
                 Account account = RI_CommAutomationSMSTemplateHelper.queryAccountWithFields(recordIdObj);
                 Contact contact = RI_CommAutomationSMSTemplateHelper.queryPrimaryContact(recordIdObj);
@@ -189,6 +198,79 @@ public with sharing class RI_OnboardingSequenceController {
         populatePreviewMetadata(preview, recordId, recipientType, senderType);
 
         return preview;
+    }
+
+    /**
+     * @description Custom exception type for onboarding automation operations.
+     */
+    public class AutomationException extends Exception {
+    }
+
+    /**
+     * @description Sends a one-off test email using already-prepared content from the preview.
+     *              Subject and body are passed in from the LWC (after merge), and the email
+     *              is sent to the currently logged-in user's email address using the
+     *              Do Not Reply org-wide email address when available.
+     * @param subject The email subject to use (may be null/blank)
+     * @param htmlBody The HTML body to send (already merged), optional
+     * @param textBody The plain-text body to send if htmlBody is blank, optional
+     * @return String The email address the test message was sent to.
+     */
+    @AuraEnabled
+    @SuppressWarnings('PMD.ApexCRUDViolation, PMD.NcssMethodCount, PMD.StdCyclomaticComplexity')
+    public static String sendTestAutomationEmail(String subject, String htmlBody, String textBody) {
+        try {
+            String currentUserEmail = UserInfo.getUserEmail();
+            if (String.isBlank(currentUserEmail)) {
+                throw new AutomationException('Current user does not have an email address configured.');
+            }
+
+            // Fallbacks for missing content
+            String finalSubject = String.isNotBlank(subject) ? subject : 'Test Email';
+            String finalHtmlBody = htmlBody;
+            String finalTextBody = textBody;
+
+            if (String.isBlank(finalHtmlBody) && String.isBlank(finalTextBody)) {
+                finalTextBody = 'This is a test email.';
+            }
+
+            Messaging.SingleEmailMessage msg = new Messaging.SingleEmailMessage();
+            msg.setToAddresses(new List<String>{ currentUserEmail });
+            msg.setSubject(finalSubject);
+            if (String.isNotBlank(finalHtmlBody)) {
+                msg.setHtmlBody(finalHtmlBody);
+            } else if (String.isNotBlank(finalTextBody)) {
+                msg.setPlainTextBody(finalTextBody);
+            }
+            msg.setSaveAsActivity(false);
+
+            // Optionally set DoNotReply org-wide email address if available
+            try {
+                if (Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
+                    List<OrgWideEmailAddress> owes = [
+                        SELECT Id
+                        FROM OrgWideEmailAddress
+                        WHERE Address = 'donotreply@renegadeinsurance.com' AND IsVerified = TRUE
+                        LIMIT 1
+                    ];
+                    if (!owes.isEmpty()) {
+                        msg.setOrgWideEmailAddressId(owes[0].Id);
+                    }
+                }
+            } catch (Exception e) {
+                Logger.warn('Unable to set DoNotReply org-wide email for test send: ' + e.getMessage());
+            }
+
+            if (!Test.isRunningTest()) {
+                Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ msg });
+            }
+
+            // Return the email address the test was sent to
+            return currentUserEmail;
+        } catch (Exception e) {
+            Logger.error('Error sending test email: ' + e.getMessage(), e);
+            throw new AutomationException('Error sending test email: ' + e.getMessage());
+        }
     }
 
     /**
@@ -262,6 +344,14 @@ public with sharing class RI_OnboardingSequenceController {
         public Boolean isReschedule;
         @AuraEnabled
         public String rescheduleReason;
+        @AuraEnabled
+        public DateTime nextExecutionTime;
+
+        // Owner information
+        @AuraEnabled
+        public Id ownerId;
+        @AuraEnabled
+        public String ownerName;
 
         // SMS configuration
         @AuraEnabled
@@ -302,6 +392,16 @@ public with sharing class RI_OnboardingSequenceController {
         public Boolean hasSMS;
         @AuraEnabled
         public Boolean hasTask;
+
+        // Automation type (Custom/Standard)
+        @AuraEnabled
+        public String automationType;
+
+        // User-context flags
+        @AuraEnabled
+        public Boolean isAdmin;
+        @AuraEnabled
+        public Boolean isOwner;
     }
 
     /**
