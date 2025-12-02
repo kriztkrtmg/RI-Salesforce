@@ -32,6 +32,39 @@ export default class Ri_LeadBankClaimModal extends LightningElement {
         }
     }
 
+    get formattedAssignWindow() {
+        if (!this.leadDetails.assignedWindow) {
+            return '';
+        }
+        try {
+            const date = new Date(this.leadDetails.assignedWindow);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: '2-digit'
+            });
+        } catch (e) {
+            return this.leadDetails.assignedWindow;
+        }
+    }
+
+    get formattedTargetPremium() {
+        if (!this.leadDetails.targetPremium) {
+            return '';
+        }
+        try {
+            const amount = parseFloat(this.leadDetails.targetPremium);
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        } catch (e) {
+            return this.leadDetails.targetPremium;
+        }
+    }
+
     async handleClaim() {
         this.clearError();
         this.isLoading = true;
@@ -102,7 +135,9 @@ export default class Ri_LeadBankClaimModal extends LightningElement {
                 riskState: this.actionRow.riskState,
                 effectiveDate: this.actionRow.Effective_Date__c,
                 referralSource: this.actionRow.ReferralSource,
-                targetPremium: this.actionRow.targetPremium
+                targetPremium: this.actionRow.targetPremium,
+                department: this.actionRow.department,
+                assignedWindow: this.actionRow.assignedWindow
             };
         }
     }

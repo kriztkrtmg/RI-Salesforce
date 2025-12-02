@@ -10,6 +10,11 @@ import checkLeadAdminAccess from '@salesforce/apex/RI_LeadBankPipelineController
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import USER_ID from '@salesforce/user/Id';
+import { createCacheUtils, getCurrentUserId } from 'c/genericCacheUtils';
+import saveUserFilters from '@salesforce/apex/RI_PipelineCacheController.saveUserFilters';
+import loadUserFilters from '@salesforce/apex/RI_PipelineCacheController.loadUserFilters';
+import clearUserFilters from '@salesforce/apex/RI_PipelineCacheController.clearUserFilters';
+import getCacheStats from '@salesforce/apex/RI_PipelineCacheController.getCacheStats';
 
 const DEFAULT_PAGE_SIZE = 25;
 const DEFAULT_FILTERS = {
@@ -23,10 +28,19 @@ const DEFAULT_FILTERS = {
     lobFilter: [],
     riskStateFilter: [],
     tagFilter: [],
-    statusFilter: []
+    statusFilter: [],
+    ownership: null // Will be set based on user permissions
 };
 
 export default class Ri_LeadPipelineLandingPage extends NavigationMixin(LightningElement) {
+    // Create cache utilities for this pipeline
+    cacheUtils = createCacheUtils({
+        saveUserFilters,
+        loadUserFilters,
+        clearUserFilters,
+        getCacheStats
+    }, 'LeadPipeline');
+
     // @track leads = [];
     @track summary = {};
     @track loading = false;
@@ -186,15 +200,28 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     }
 
     connectedCallback() {
-        this.checkPermission().then(() => {
-            this.init();
+        this.loadPersistedFilters().then(() => {
+            this.checkPermission().then(() => {
+                this.init();
+            }).catch(error => {
+                console.error('Permission check error:', error);
+                // Workaround: Default to non-admin access if permission check fails
+                // This allows the component to load even if permission check has issues
+                this.hasLeadAdminAccess = false;
+                this.filters.ownership = 'assigned';
+                this.init();
+            });
         }).catch(error => {
-            console.error('Permission check error:', error);
-            // Workaround: Default to non-admin access if permission check fails
-            // This allows the component to load even if permission check has issues
-            this.hasLeadAdminAccess = false;
-            this.filters.ownership = 'assigned';
+            console.error('Error loading persisted filters:', error);
+            // Fallback to default behavior if filter loading fails
+            this.checkPermission().then(() => {
+                this.init();
+            }).catch(permError => {
+                console.error('Permission check error:', permError);
+                this.hasLeadAdminAccess = false;
+                this.filters.ownership = 'assigned';
             this.init();
+            });
         });
     }
 
@@ -202,12 +229,18 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         try {
             this.hasLeadAdminAccess = await checkLeadAdminAccess();
             console.log('hasLeadAdminAccess', this.hasLeadAdminAccess);
-            this.filters.ownership = this.hasLeadAdminAccess ? 'unassigned' : 'assigned';
+            // Only set ownership if it's not already set from persisted filters
+            if (!this.filters.ownership) {
+                this.filters.ownership = this.hasLeadAdminAccess ? 'unassigned' : 'assigned';
+            }
         } catch (error) {
             // Workaround: Log error but don't throw - default to non-admin access
             console.warn('Permission check failed, defaulting to non-admin access:', error.body?.message || error.message);
             this.hasLeadAdminAccess = false;
-            this.filters.ownership = 'assigned';
+            // Only set ownership if it's not already set from persisted filters
+            if (!this.filters.ownership) {
+                this.filters.ownership = 'assigned';
+            }
         }
     }
 
@@ -395,6 +428,10 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
     async handleSearch(event) {
         const { searchTerm } = event.detail;
         this.filters.searchTerm = searchTerm;
+        
+        // Persist filters to cache
+        await this.persistFilters();
+        
         await this.resetToFirstPageAndRefresh();
     }
 
@@ -430,6 +467,10 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         
         // Update active filter sections
         this.activeFilterSections = this.getActiveFilterSections();
+        
+        // Persist filters to cache
+        await this.persistFilters();
+        
         await this.resetToFirstPageAndRefresh();
     }
 
@@ -449,6 +490,10 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
 			sortBy: event.detail.sortBy,
 			sortDirection: event.detail.sortDirection
 		};
+        
+        // Persist filters to cache
+        await this.persistFilters();
+        
         await this.resetToFirstPageAndRefresh();
     }
 
@@ -456,6 +501,10 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
         // Reset to default filters based on user role
         this.filters = { ...DEFAULT_FILTERS };
         this.activeFilterSections = [];
+        
+        // Clear persisted filters from cache
+        await this.clearPersistedFilters();
+        
         await this.resetToFirstPageAndRefresh();
     }
 
@@ -545,5 +594,58 @@ export default class Ri_LeadPipelineLandingPage extends NavigationMixin(Lightnin
                 actionName: 'view'
             }
         });
+    }
+
+    /**
+     * @description Loads and merges filters from multiple sources (URL, Platform Cache, localStorage, defaults)
+     * Priority: URL > Platform Cache > localStorage > defaults
+     */
+    async loadPersistedFilters() {
+        try {
+            const userId = getCurrentUserId();
+            
+            // Load filters from different sources using cross-browser loading
+            const crossBrowserFilters = await this.cacheUtils.loadFiltersCrossBrowser(userId);
+            
+            // Merge filters with priority
+            this.filters = this.cacheUtils.mergeFilters(this.filters, crossBrowserFilters);
+            
+            // Update active filter sections if we have filters
+            if (this.hasActiveFilters) {
+                this.activeFilterSections = this.getActiveFilterSections();
+            }
+            
+        } catch (error) {
+            console.error('Error loading persisted filters:', error);
+            // Fallback to default filters
+            this.filters = { ...DEFAULT_FILTERS };
+        }
+    }
+
+    /**
+     * @description Persists current filters to Platform Cache, localStorage
+     */
+    async persistFilters() {
+        try {
+            const userId = getCurrentUserId();
+            // Use cross-browser persistence (Platform Cache + localStorage)
+            await this.cacheUtils.persistFiltersCrossBrowser(this.filters, userId);
+        } catch (error) {
+            console.error('Error persisting filters:', error);
+        }
+    }
+
+    /**
+     * @description Clears all persisted filters from Platform Cache, localStorage
+     */
+    async clearPersistedFilters() {
+        try {
+            const userId = getCurrentUserId();
+            
+            // Use cross-browser clearing (Platform Cache + localStorage)
+            await this.cacheUtils.clearFiltersCrossBrowser(userId);
+        } catch (error) {
+            console.error('Error clearing persisted filters:', error);
+        }
     }
 }
