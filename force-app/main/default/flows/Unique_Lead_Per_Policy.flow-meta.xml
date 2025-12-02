@@ -582,14 +582,6 @@
                                             &lt;td align=&quot;left&quot;
                                                 style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
                                                 &lt;div
-                                                    style=&quot;font-family:NoirNo1, sans-serif;font-size:18px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
-                                                    You&apos;ve Got a New Lead!&lt;/div&gt;
-                                            &lt;/td&gt;
-                                        &lt;/tr&gt;
-                                        &lt;tr&gt;
-                                            &lt;td align=&quot;left&quot;
-                                                style=&quot;font-size:0px;padding:10px 25px;word-break:break-word;&quot;&gt;
-                                                &lt;div
                                                     style=&quot;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;&quot;&gt;
                                                     Hello {!Get_Assigned_User.FirstName},&lt;/div&gt;
                                             &lt;/td&gt;

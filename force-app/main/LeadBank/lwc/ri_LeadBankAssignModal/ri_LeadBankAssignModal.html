@@ -31,15 +31,9 @@
                         <div class="detail-value">{leadDetails.accountName}</div>
                     </div>
                 </template>
-                <template if:true={leadDetails.policyName}>
-                    <div class="detail-item">
-                        <div class="detail-label">Policy:</div>
-                        <div class="detail-value">{leadDetails.policyName}</div>
-                    </div>
-                </template>
                 <template if:true={leadDetails.policyType}>
                     <div class="detail-item">
-                        <div class="detail-label">Product (LOB):</div>
+                        <div class="detail-label">Policy / Coverage Type:</div>
                         <div class="detail-value">{leadDetails.policyType}</div>
                     </div>
                 </template>
@@ -75,7 +69,7 @@
                     object-api-name="User"
                     onchange={handleUserSelect}
                     value={selectedUserId}
-                    filter={accountManagerFilterCriteria}
+                    filter={activeUserFilterCriteria}
                     required>
                 </lightning-record-picker>
             </div>
@@ -91,7 +85,7 @@
                     name="assignWindowDate">
                 </lightning-input>
                 <div class="field-help-text">
-                    Select the date by which this lead should be assigned
+                    Select the date by which this lead should be claimed
                 </div>
             </div>
         </div>

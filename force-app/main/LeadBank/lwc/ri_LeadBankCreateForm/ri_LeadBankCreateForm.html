@@ -2,7 +2,7 @@
     <div class="lead-form-container">
         <div class="form-header">
             <h2 class="form-title">New Lead</h2>
-            <p class="required-info">* = Required Information</p>
+            <p class="required-info"><span class="asterisk">*</span> = Required Information</p>
         </div>
         
         <div class="form-content">
@@ -148,7 +148,7 @@
                             </lightning-input>
 
                             <lightning-input 
-                                label="FEIN/SS" 
+                                label="FEIN/SSN" 
                                 value={formData.fein}
                                 onchange={handleInputChange}
                                 name="fein"
@@ -316,15 +316,13 @@
             <lightning-button 
                 label="Cancel" 
                 onclick={handleCancel}
-                variant="neutral"
-                class="footer-button">
+                variant="neutral">
             </lightning-button>
             <lightning-button 
                 label="Save" 
                 onclick={handleSave}
                 variant="brand"
-                disabled={isSaveDisabled}
-                class="footer-button save-button">
+                disabled={isSaveDisabled}>
             </lightning-button>
         </div>
         

@@ -27,6 +27,11 @@
     text-align: right;
 }
 
+.asterisk {
+    color: #c23934;
+    font-weight: bold;
+}
+
 .form-content {
     padding: 2rem;
     max-height: 70vh;
@@ -115,21 +120,13 @@
 }
 
 .form-footer {
-    padding: 1rem 2rem 1.5rem 2rem;
+    padding: 1rem;
     border-top: 1px solid #e5e5e5;
     display: flex;
     justify-content: flex-end;
-    gap: 1rem;
+    gap: 10px;
     background-color: #fafafa;
     border-radius: 0 0 8px 8px;
-}
-
-.footer-button {
-    min-width: 100px;
-}
-
-.save-button {
-    min-width: 120px;
 }
 
 /* Responsive design */

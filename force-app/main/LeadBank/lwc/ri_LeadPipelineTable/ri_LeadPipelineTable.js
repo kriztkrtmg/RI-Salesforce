@@ -34,15 +34,15 @@ const ADMIN_UNASSIGNED_COLUMNS = [
     { label: 'Risk State', fieldName: 'riskState', type: 'text', sortable: false },
     { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date', sortable: true },
     { label: 'Email', fieldName: 'email', type: 'email', sortable: false },
+    { label: 'Phone', fieldName: 'phone', type: 'phone', sortable: false },
     { 
         label: 'Target Premium', 
         fieldName: 'targetPremium', 
         type: 'currency', 
         sortable: true, 
         typeAttributes: { currencyCode: 'USD' }, 
-        cellAttributes: { alignment: 'left' }
+        cellAttributes: { alignment: 'right' }
     },
-    { label: 'Phone', fieldName: 'phone', type: 'phone', sortable: false },
     { label: 'Added Date', fieldName: 'createdDate', type: 'date', sortable: true },
     { label: 'Source', fieldName: 'ReferralSource', type: 'text', sortable: false },
     { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: false },
@@ -99,7 +99,7 @@ const ADMIN_ASSIGNED_COLUMNS = [
         type: 'currency', 
         sortable: true, 
         typeAttributes: { currencyCode: 'USD' }, 
-        cellAttributes: { alignment: 'left' }
+        cellAttributes: { alignment: 'right' }
     },
     { label: 'Phone', fieldName: 'phone', type: 'phone', sortable: false },
     { label: 'Added Date', fieldName: 'createdDate', type: 'date', sortable: true },
@@ -171,7 +171,7 @@ const USER_ASSIGNED_COLUMNS = [
         type: 'currency', 
         sortable: true, 
         typeAttributes: { currencyCode: 'USD' }, 
-        cellAttributes: { alignment: 'left' }
+        cellAttributes: { alignment: 'right' }
     },
     {
         label: 'Assigned Window',
@@ -227,7 +227,7 @@ const USER_CLAIMED_COLUMNS = [
         type: 'currency', 
         sortable: true, 
         typeAttributes: { currencyCode: 'USD' }, 
-        cellAttributes: { alignment: 'left' }
+        cellAttributes: { alignment: 'right' }
     },
     { label: 'Phone', fieldName: 'phone', type: 'phone', sortable: false },
     // Added Date hidden for non-admin claimed view

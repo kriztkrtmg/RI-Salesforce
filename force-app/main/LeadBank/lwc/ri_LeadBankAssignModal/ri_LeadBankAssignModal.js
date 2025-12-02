@@ -19,7 +19,7 @@ export default class Ri_LeadBankAssignModal extends LightningElement {
     @track error = null;
     errorTimeout = null;
     
-    get accountManagerFilterCriteria() {
+    get activeUserFilterCriteria() {
         return {
             criteria: [
                 {
