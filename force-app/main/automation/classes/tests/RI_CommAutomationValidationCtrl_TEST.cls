@@ -16,7 +16,7 @@ private class RI_CommAutomationValidationCtrl_TEST {
             'Test Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         insert testAutomation;
 
         // Create email automation using RI_TestUtility
@@ -31,7 +31,10 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
             'VRNA__Policy__c',
-            ''
+            '',
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -44,8 +47,11 @@ private class RI_CommAutomationValidationCtrl_TEST {
         Test.startTest();
 
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
-            'InvalidObject__c',
-            'Id != null'
+            'Account',
+            'Name != null',
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -59,7 +65,10 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
             'VRNA__Policy__c',
-            'InvalidField__c = \'Value\''
+            'invalidField__c = true',
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -72,6 +81,9 @@ private class RI_CommAutomationValidationCtrl_TEST {
         Test.startTest();
 
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
+            null,
+            null,
+            null,
             null,
             null
         );
@@ -87,7 +99,10 @@ private class RI_CommAutomationValidationCtrl_TEST {
 
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationController.validateCondition(
             'VRNA__Policy__c',
-            'Status__c = \'Active\' AND CreatedDate = TODAY'
+            'Id = null',
+            null,
+            null,
+            null
         );
 
         Test.stopTest();

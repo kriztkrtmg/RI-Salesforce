@@ -4,7 +4,7 @@
  * @author Binod Mishra
  * @date 2025
  */
-@SuppressWarnings('PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessiveParameterList,PMD.CognitiveComplexity,PMD.CyclomaticComplexity')
 public with sharing class RI_CommAutomationEmailHelperUtils {
     /**
      * @description Determines the email recipient based on automation configuration
@@ -64,19 +64,24 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
         switch on targetObject {
             when 'Account' {
                 List<Contact> contacts = accountContactsMap.get(targetRecord.Id);
-                if (contacts != null && !contacts.isEmpty()) {
+                if (contacts != null && !contacts.isEmpty() && contacts[0].Email != null) {
                     return contacts[0].Id;
                 }
             }
             when 'Contact' {
-                return (Id) targetRecord.get('Id');
+                Contact contact = (Contact) targetRecord;
+                if (String.isNotBlank(contact.Email)) {
+                    return contact.Id;
+                }
             }
             when 'VRNA__Policy__c' {
                 Id accountId = (Id) targetRecord.get('VRNA__Account__c');
                 if (
                     accountId != null &&
                     accountContactsMap.containsKey(accountId) &&
-                    accountContactsMap.get(accountId) != null
+                    accountContactsMap.get(accountId) != null &&
+                    accountContactsMap.get(accountId).size() > 0 &&
+                    String.isNotBlank(accountContactsMap.get(accountId)[0].Email)
                 ) {
                     return accountContactsMap.get(accountId)[0].Id;
                 }
@@ -176,13 +181,25 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
                     return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
                 }
                 when 'PrimaryProducer' {
-                    return getPrimaryProducerSender(targetRecord, targetObject, orgWideEmailMap, producerUserMap);
+                    return getPrimaryProducerSender(
+                        email,
+                        targetRecord,
+                        targetObject,
+                        orgWideEmailMap,
+                        producerUserMap
+                    );
                 }
                 when 'AccountManager' {
-                    return getAccountManagerSender(targetRecord, targetObject, orgWideEmailMap, accountManagerUserMap);
+                    return getAccountManagerSender(
+                        email,
+                        targetRecord,
+                        targetObject,
+                        orgWideEmailMap,
+                        accountManagerUserMap
+                    );
                 }
                 when 'Owner' {
-                    return getOwnerSender(targetRecord, orgWideEmailMap);
+                    return getOwnerSender(email, targetRecord, orgWideEmailMap);
                 }
                 when else {
                     return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
@@ -190,13 +207,13 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
             }
         } catch (Exception e) {
             Logger.warn('Error setting email sender: ' + e.getMessage());
-            // Return null instead of trying to access potentially null orgWideEmailMap
-            return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
+            return orgWideEmailMap != null ? orgWideEmailMap.get('donotreply@renegadeinsurance.com') : null;
         }
     }
 
     /**
      * @description Gets primary producer sender
+     * @param email The email message to configure
      * @param targetRecord The target record
      * @param targetObject The target object type
      * @param orgWideEmailMap Map of org-wide email addresses
@@ -204,6 +221,7 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
      * @return Id The org-wide email address ID for the producer
      */
     private static Id getPrimaryProducerSender(
+        Messaging.SingleEmailMessage email,
         sObject targetRecord,
         String targetObject,
         Map<String, Id> orgWideEmailMap,
@@ -220,16 +238,37 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
             }
         }
 
-        if (producerId != null && producerUserMap != null && producerUserMap.containsKey(producerId)) {
-            User producer = producerUserMap.get(producerId);
-            return orgWideEmailMap.get(producer.Email);
-        }
-
-        return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
+        return getProducerSender(email, producerId, orgWideEmailMap, producerUserMap);
     }
 
     /**
+     * @description Gets producer sender
+     * @param email The email message to configure
+     * @param producerId The producer ID
+     * @param orgWideEmailMap Map of org-wide email addresses
+     * @param producerUserMap Map of producer users
+     * @return Id The org-wide email address ID for the producer
+     */
+    private static Id getProducerSender(
+        Messaging.SingleEmailMessage email,
+        Id producerId,
+        Map<String, Id> orgWideEmailMap,
+        Map<Id, User> producerUserMap
+    ) {
+        if (producerId != null && producerUserMap != null && producerUserMap.containsKey(producerId)) {
+            User producer = producerUserMap.get(producerId);
+            if (producer != null && String.isNotBlank(producer.Email) && orgWideEmailMap.containsKey(producer.Email)) {
+                email.setReplyTo(producer.Email);
+                return orgWideEmailMap.get(producer.Email);
+            } else if (String.isNotBlank(producer.Email)) {
+                email.setReplyTo(producer.Email);
+            }
+        }
+        return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
+    }
+    /**
      * @description Gets account manager sender
+     * @param email The email message to configure
      * @param targetRecord The target record
      * @param targetObject The target object type
      * @param orgWideEmailMap Map of org-wide email addresses
@@ -237,6 +276,7 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
      * @return Id The org-wide email address ID for the account manager
      */
     private static Id getAccountManagerSender(
+        Messaging.SingleEmailMessage email,
         sObject targetRecord,
         String targetObject,
         Map<String, Id> orgWideEmailMap,
@@ -252,30 +292,63 @@ public with sharing class RI_CommAutomationEmailHelperUtils {
             }
         }
 
+        return getAccountManagerSender(email, accountManagerId, orgWideEmailMap, accountManagerUserMap);
+    }
+
+    /**
+     * @description Gets account manager sender
+     * @param email The email message to configure
+     * @param accountManagerId The account manager ID
+     * @param orgWideEmailMap Map of org-wide email addresses
+     * @param accountManagerUserMap Map of account manager users
+     * @return Id The org-wide email address ID for the account manager
+     */
+    private static Id getAccountManagerSender(
+        Messaging.SingleEmailMessage email,
+        Id accountManagerId,
+        Map<String, Id> orgWideEmailMap,
+        Map<Id, User> accountManagerUserMap
+    ) {
         if (
             accountManagerId != null &&
             accountManagerUserMap != null &&
             accountManagerUserMap.containsKey(accountManagerId)
         ) {
             User accountManager = accountManagerUserMap.get(accountManagerId);
-            return orgWideEmailMap.get(accountManager.Email);
+            if (
+                accountManager != null &&
+                String.isNotBlank(accountManager.Email) &&
+                orgWideEmailMap.containsKey(accountManager.Email)
+            ) {
+                email.setReplyTo(accountManager.Email);
+                return orgWideEmailMap.get(accountManager.Email);
+            } else if (String.isNotBlank(accountManager.Email)) {
+                email.setReplyTo(accountManager.Email);
+            }
         }
-
         return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
     }
 
     /**
      * @description Gets owner sender
+     * @param email The email message to configure
      * @param targetRecord The target record
      * @param orgWideEmailMap Map of org-wide email addresses
      * @return Id The org-wide email address ID for the owner
      */
-    private static Id getOwnerSender(sObject targetRecord, Map<String, Id> orgWideEmailMap) {
+    private static Id getOwnerSender(
+        Messaging.SingleEmailMessage email,
+        sObject targetRecord,
+        Map<String, Id> orgWideEmailMap
+    ) {
         Id ownerId = (Id) targetRecord.get('OwnerId');
         if (ownerId != null && Schema.sObjectType.User.isAccessible()) {
             User owner = [SELECT Id, Email FROM User WHERE Id = :ownerId LIMIT 1];
-            if (owner != null && String.isNotBlank(owner.Email)) {
+            if (owner != null && String.isNotBlank(owner.Email) && orgWideEmailMap.containsKey(owner.Email)) {
+                email.setReplyTo(owner.Email);
                 return orgWideEmailMap.get(owner.Email);
+            } else if (String.isNotBlank(owner.Email)) {
+                email.setReplyTo(owner.Email);
             }
         }
         return orgWideEmailMap.get('donotreply@renegadeinsurance.com');

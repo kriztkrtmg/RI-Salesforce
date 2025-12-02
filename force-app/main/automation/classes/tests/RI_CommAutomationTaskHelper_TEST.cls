@@ -105,7 +105,11 @@ private class RI_CommAutomationTaskHelper_TEST {
     @isTest
     static void testProcessTaskAutomationWithNoTaskAutomations() {
         // Get test data
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
 
         // Delete task automation to test no tasks scenario
         List<Task_Automation__c> taskAutos = [
@@ -617,5 +621,49 @@ private class RI_CommAutomationTaskHelper_TEST {
 
         // The method should handle exceptions gracefully and return a valid list
         System.assert(recordTypeOptions != null, 'Should return proper list type');
+    }
+
+    @isTest
+    static void testInsertBulkTasksSuccess() {
+        // Use an existing account from setup as WhatId
+        Account acc = [SELECT Id FROM Account LIMIT 1];
+
+        String subject = 'Bulk Task ' + System.currentTimeMillis();
+        List<Task> tasksToInsert = new List<Task>{
+            new Task(
+                Subject = subject,
+                Status = 'Not Started',
+                Priority = 'Normal',
+                OwnerId = UserInfo.getUserId(),
+                WhatId = acc.Id,
+                ActivityDate = Date.today().addDays(1)
+            )
+        };
+
+        Test.startTest();
+        Boolean result = RI_CommAutomationTaskHelper.insertBulkTasks(tasksToInsert);
+        Test.stopTest();
+
+        System.assertEquals(true, result, 'insertBulkTasks should return true on successful insert');
+
+        List<Task> insertedTasks = [
+            SELECT Id, Subject, WhatId, OwnerId
+            FROM Task
+            WHERE Subject = :subject
+        ];
+        System.assertEquals(1, insertedTasks.size(), 'Exactly one bulk task should be inserted');
+        System.assertEquals(acc.Id, insertedTasks[0].WhatId, 'Inserted task should be related to the expected account');
+    }
+
+    @isTest
+    static void testInsertBulkTasksNullAndEmpty() {
+        // Null list should be treated as a no-op and return true
+        Test.startTest();
+        Boolean resultNull = RI_CommAutomationTaskHelper.insertBulkTasks(null);
+        Boolean resultEmpty = RI_CommAutomationTaskHelper.insertBulkTasks(new List<Task>());
+        Test.stopTest();
+
+        System.assertEquals(true, resultNull, 'Null task list should be treated as successful no-op');
+        System.assertEquals(true, resultEmpty, 'Empty task list should be treated as successful no-op');
     }
 }

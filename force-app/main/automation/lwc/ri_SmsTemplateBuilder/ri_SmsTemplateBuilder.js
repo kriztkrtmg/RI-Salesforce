@@ -770,8 +770,6 @@ export default class RiSmsTemplateBuilder extends LightningElement {
                 category: folder
             });
 
-            this.showToast('Success', 'SMS template created successfully!', 'success');
-            
             // Dispatch event to parent component
             this.dispatchEvent(new CustomEvent('templaterefreshed', {
                 detail: { 

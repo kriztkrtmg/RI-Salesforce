@@ -7,13 +7,15 @@ export default class RI_BasicInfoSection extends LightningElement {
     @api executionTime = '';
     @api isActive = false;
     @api description = '';
+    @api ownerId = '';
     @api userTimezone = '';
+    @api showBackButton = false;
     @api lifecycleStageError = '';
     @api executionTimeError = '';
     @api showExecutionTime = false;
     
-    @track isExpanded = true; // Always expanded as it's the first section
-    @api isEditing = false; // Track if we're in edit/clone mode
+    @track isExpanded = false;
+    @api isEditing = false;
     @track currentEstTime = '';
     estTimeInterval;
     
@@ -62,7 +64,7 @@ export default class RI_BasicInfoSection extends LightningElement {
     }
     
     get accordionIcon() {
-        return this.isExpanded ? 'utility:down' : 'utility:right';
+        return this.isExpanded ? 'utility:collapse_all' : 'utility:expand_all';
     }
     
     get contentClass() {
@@ -132,8 +134,12 @@ export default class RI_BasicInfoSection extends LightningElement {
             detail: { value: event.detail.value }
         }));
     }
-
+    
     handleNext() {
         this.dispatchEvent(new CustomEvent('navigatenext'));
+    }
+
+    handleBack() {
+        this.dispatchEvent(new CustomEvent('navigateback'));
     }
 }

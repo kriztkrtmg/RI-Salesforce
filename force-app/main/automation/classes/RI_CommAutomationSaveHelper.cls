@@ -21,8 +21,8 @@ public with sharing class RI_CommAutomationSaveHelper {
             // Insert the automation
             insert automation;
 
-            // Schedule the automation if it's active and not on-demand
-            RI_CommAutomationSaveUtil.scheduleAutomationIfActive(automation, automationData);
+            // Create self activation when owner matches current user
+            RI_CommAutomationSaveUtil.createSelfActivationRecord(automation.Id, automation.OwnerId);
 
             // Create and insert related automation records
             List<SObject> relatedRecords = RI_CommAutomationRelatedRecordsHelper.createRelatedRecords(
@@ -30,6 +30,16 @@ public with sharing class RI_CommAutomationSaveHelper {
                 automationData
             );
             RI_CommAutomationRelatedRecordsHelper.insertRelatedRecords(relatedRecords);
+
+            // Schedule the automation if it's active and not on-demand
+            String jobId = RI_CommAutomationSaveUtil.scheduleAutomationIfActive(automation, automationData);
+
+            if (String.isBlank(jobId)) {
+                return automation.Id;
+            }
+
+            automation.Job_Id__c = jobId;
+            update automation;
 
             return automation.Id;
         } catch (AuraHandledException e) {
@@ -72,6 +82,12 @@ public with sharing class RI_CommAutomationSaveHelper {
 
             // Update the automation record
             update existingAutomation;
+
+            // Ensure owner has an active user-activation when the automation itself is active.
+            // This keeps scheduler/user filters in sync when the owner turns automation back on via edit.
+            if (existingAutomation.Is_Active__c) {
+                RI_CommAutomationSaveUtil.createSelfActivationRecord(existingAutomation.Id, existingAutomation.OwnerId);
+            }
 
             // Handle scheduling changes
             RI_CommAutomationSchedulingHelper.handleSchedulingUpdate(existingAutomation, automationData);

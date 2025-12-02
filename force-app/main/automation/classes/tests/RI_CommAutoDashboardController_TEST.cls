@@ -47,7 +47,7 @@ private class RI_CommAutoDashboardController_TEST {
     @IsTest
     static void testGetAutomationRecordCountsForSection() {
         // Get the test automation ID
-        Communication_Automation__c testAutomation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c testAutomation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -78,7 +78,7 @@ private class RI_CommAutoDashboardController_TEST {
 
     @IsTest
     static void testGetSkippedAutomationRecords() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -95,7 +95,7 @@ private class RI_CommAutoDashboardController_TEST {
 
     @IsTest
     static void testGetSkippedAutomationRecordsWithNullDates() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -112,7 +112,7 @@ private class RI_CommAutoDashboardController_TEST {
 
     @IsTest
     static void testGetSkippedAutomationRecordsWithBlankDates() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -144,7 +144,7 @@ private class RI_CommAutoDashboardController_TEST {
 
     @IsTest
     static void testGetAutomationRecords() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -160,7 +160,7 @@ private class RI_CommAutoDashboardController_TEST {
 
     @IsTest
     static void testGetAutomationRecordsWithNullMaxRecords() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -195,7 +195,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
             'VRNA__Status__c = \'Active\'',
-            100
+            100,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -210,6 +213,9 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
             'VRNA__Status__c = \'Active\'',
+            null,
+            null,
+            null,
             null
         );
 
@@ -225,7 +231,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'InvalidObject__c',
             'VRNA__Status__c = \'Active\'',
-            100
+            100,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -240,7 +249,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
             'InvalidField__c = \'InvalidValue\'',
-            100
+            100,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -253,6 +265,9 @@ private class RI_CommAutoDashboardController_TEST {
         Test.startTest();
 
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
+            null,
+            null,
+            null,
             null,
             null,
             null
@@ -342,7 +357,7 @@ private class RI_CommAutoDashboardController_TEST {
 
     @IsTest
     static void testGetAutomationRecordsWithZeroMaxRecords() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -363,7 +378,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
             'VRNA__Status__c = \'Active\'',
-            0
+            0,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -378,7 +396,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'VRNA__Policy__c',
             'VRNA__Status__c = \'Active\'',
-            100
+            100,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -397,7 +418,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'Account',
             'Name LIKE \'%Test%\'',
-            100
+            100,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -412,7 +436,10 @@ private class RI_CommAutoDashboardController_TEST {
         List<RI_CommAutomationWrapperHelper.AutomationListRecord> result = RI_CommAutomationDashboardController.getAutomationRecordsForValidation(
             'Contact',
             'FirstName = \'Test\'',
-            100
+            100,
+            null,
+            null,
+            null
         );
 
         Test.stopTest();
@@ -422,7 +449,7 @@ private class RI_CommAutoDashboardController_TEST {
 
     @IsTest
     static void testGetSkippedAutomationRecordsWithFutureDates() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 
@@ -439,7 +466,7 @@ private class RI_CommAutoDashboardController_TEST {
 
     @IsTest
     static void testGetSkippedAutomationRecordsWithPastDates() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
 

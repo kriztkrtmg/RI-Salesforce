@@ -31,8 +31,7 @@ public with sharing class RI_CancellationPipelineQueryService {
         // Add all other filters
         queryBuilder.addAllFilters(params);
 
-        queryBuilder.addUserAccessFilter()
-            .addOrderBy(
+        queryBuilder.addOrderBy(
                 RI_PipelineSortingUtils.buildOrderByClause(
                     params.sortBy,
                     params.sortDirection,
@@ -65,8 +64,6 @@ public with sharing class RI_CancellationPipelineQueryService {
 
         // Add all other filters
         queryBuilder.addAllFilters(params);
-
-        queryBuilder.addUserAccessFilter();
 
         String query = queryBuilder.build();
         return Database.countQuery(query);
@@ -133,8 +130,6 @@ public with sharing class RI_CancellationPipelineQueryService {
         // Add all other filters
         queryBuilder.addAllFilters(params);
 
-        queryBuilder.addUserAccessFilter();
-
         // Add saved tag filter
         queryBuilder.conditions.add('Cancellation_Tag__c = \'Saved\'');
 
@@ -163,8 +158,6 @@ public with sharing class RI_CancellationPipelineQueryService {
 
         // Add all other filters
         queryBuilder.addAllFilters(params);
-
-        queryBuilder.addUserAccessFilter();
 
         // Add pending cancellation status filter
         queryBuilder.conditions.add('VRNA__Status__c = \'Pending Cancellation\'');
@@ -195,8 +188,6 @@ public with sharing class RI_CancellationPipelineQueryService {
         // Add all other filters
         queryBuilder.addAllFilters(params);
 
-        queryBuilder.addUserAccessFilter();
-
         // Add lost tag filter
         queryBuilder.conditions.add('Cancellation_Tag__c = \'Lost\'');
 
@@ -225,7 +216,6 @@ public with sharing class RI_CancellationPipelineQueryService {
 
         // Add all other filters
         queryBuilder.addAllFilters(params);
-        queryBuilder.addUserAccessFilter();
         queryBuilder.conditions.add('Cancellation_Tag__c IN (\'Not Started\', \'In Progress\', \'Saved\', \'Lost\')');
 
         String query = queryBuilder.build();
@@ -275,8 +265,6 @@ public with sharing class RI_CancellationPipelineQueryService {
         // Add all other filters
         supersedingQueryBuilder.addAllFilters(params);
 
-        supersedingQueryBuilder.addUserAccessFilter();
-
         // Add saved tag filter and superseding policy conditions
         supersedingQueryBuilder.conditions.add('Cancellation_Tag__c = \'Saved\'');
         supersedingQueryBuilder.conditions.add('VRNA__Superseded_By__c != null');
@@ -303,8 +291,6 @@ public with sharing class RI_CancellationPipelineQueryService {
 
         // Add all other filters
         reinstatementQueryBuilder.addAllFilters(params);
-
-        reinstatementQueryBuilder.addUserAccessFilter();
 
         // Add saved tag filter and reinstatement conditions
         reinstatementQueryBuilder.conditions.add('Cancellation_Tag__c = \'Saved\'');
@@ -343,8 +329,6 @@ public with sharing class RI_CancellationPipelineQueryService {
         // Add all other filters
         queryBuilder.addAllFilters(params);
 
-        queryBuilder.addUserAccessFilter();
-
         // Add lost tag and non-null premium filters
         queryBuilder.conditions.add('Cancellation_Tag__c = \'Lost\'');
         queryBuilder.conditions.add('VRNA__Initial_Premium_Amount__c != null');
@@ -373,8 +357,6 @@ public with sharing class RI_CancellationPipelineQueryService {
 
         // Add all other filters
         queryBuilder.addAllFilters(params);
-
-        queryBuilder.addUserAccessFilter();
 
         // Add pending cancellation status and non-null premium filters
         queryBuilder.conditions.add('VRNA__Status__c = \'Pending Cancellation\'');
@@ -526,27 +508,6 @@ public with sharing class RI_CancellationPipelineQueryService {
         }
 
         /**
-         * @description Adds user access filter to restrict data based on user permissions
-         * @return QueryBuilder This instance for method chaining
-         */
-        public QueryBuilder addUserAccessFilter() {
-            if (!hasAllDataAccess()) {
-                conditions.add(
-                    '(OwnerId = \'' +
-                        USER_ID +
-                        '\' OR VRNA__Account_Manager__c = \'' +
-                        USER_ID +
-                        '\' OR Customer_Service_Representative__c = \'' +
-                        USER_ID +
-                        '\' OR VRNA__Primary_Producer__c = \'' +
-                        USER_ID +
-                        '\')'
-                );
-            }
-            return this;
-        }
-
-        /**
          * @description Sets the ORDER BY clause for the query
          * @param orderBy String containing the order by clause
          * @return QueryBuilder This instance for method chaining
@@ -594,17 +555,5 @@ public with sharing class RI_CancellationPipelineQueryService {
 
             return query;
         }
-    }
-
-    /**
-     * @description Checks if the current user has all data access via custom permission
-     * @return Boolean true if user has unrestricted access, false otherwise
-     */
-    private static Boolean hasAllDataAccess() {
-        // Check for custom permission
-        if (FeatureManagement.checkPermission('RNG_Pipeline_All_Data_Access')) {
-            return true;
-        }
-        return false;
     }
 }

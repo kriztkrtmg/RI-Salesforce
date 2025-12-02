@@ -39,7 +39,11 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
     @IsTest
     static void testLoadAutomationWithValidId() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [
+            SELECT Id, Job_Id__c, Type__c, OwnerId, Owner.Name, Owner.Profile.Name
+            FROM Communication_Automation__c
+            LIMIT 1
+        ];
 
         Test.startTest();
         Communication_Automation__c result = RI_CommAutomationSchedulerHelper.loadAutomation(automation.Id);
@@ -76,7 +80,16 @@ private class RI_CommAutomationSchedulerHelper_TEST {
     @IsTest
     static void testBuildTargetQueryWithValidAutomation() {
         Communication_Automation__c automation = [
-            SELECT Id, Name, Target_Object__c, Where_Clause__c
+            SELECT
+                Id,
+                Job_Id__c,
+                Name,
+                Target_Object__c,
+                Where_Clause__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                OwnerId,
+                Owner.Profile.Name
             FROM Communication_Automation__c
             LIMIT 1
         ];
@@ -182,7 +195,7 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
     @IsTest
     static void testCollectBulkDataWithValidScope() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
         List<sObject> scope = new List<sObject>{ policy };
 
@@ -196,7 +209,7 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
     @IsTest
     static void testCollectBulkDataWithEmptyScope() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
         List<sObject> scope = new List<sObject>();
 
         Test.startTest();
@@ -208,7 +221,7 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
     @IsTest
     static void testCollectBulkDataWithNullScope() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
         Map<String, Object> bulkData = RI_CommAutomationSchedulerHelper.collectBulkData(null, automation);
@@ -219,7 +232,7 @@ private class RI_CommAutomationSchedulerHelper_TEST {
 
     @IsTest
     static void testGetNextExecutionTimeFromJobWithValidId() {
-        Communication_Automation__c automation = [SELECT Id FROM Communication_Automation__c LIMIT 1];
+        Communication_Automation__c automation = [SELECT Id, Job_Id__c FROM Communication_Automation__c LIMIT 1];
 
         Test.startTest();
         DateTime result = RI_CommAutomationSchedulerHelper.getNextExecutionTimeFromJob(automation.Id);

@@ -29,15 +29,25 @@ public with sharing class RI_CommAutomationLoader {
     }
 
     /**
-     * @description Validates schema access for all required objects
+     * @description Validates schema access for the core automation objects.
+     *              We intentionally do NOT require access to setup objects such as OrgWideEmailAddress
+     *              so that standard users with access to automation metadata can still execute
+     *              immediate and scheduled automations.
      * @return Boolean True if all required objects are accessible
      */
     private static Boolean validateSchemaAccess() {
-        return Schema.sObjectType.Communication_Automation__c.isAccessible() &&
+        Boolean hasAccess =
+            Schema.sObjectType.Communication_Automation__c.isAccessible() &&
             Schema.sObjectType.Email_Automation__c.isAccessible() &&
             Schema.sObjectType.SMS_Automation__c.isAccessible() &&
-            Schema.sObjectType.Task_Automation__c.isAccessible() &&
-            Schema.sObjectType.OrgWideEmailAddress.isAccessible();
+            Schema.sObjectType.Task_Automation__c.isAccessible();
+
+        if (!hasAccess) {
+            Logger.warn('validateSchemaAccess - missing access to one or more core automation objects');
+            Logger.saveLog();
+        }
+
+        return hasAccess;
     }
 
     /**
@@ -57,9 +67,15 @@ public with sharing class RI_CommAutomationLoader {
                 Execution_Time__c,
                 Is_Active__c,
                 Description__c,
+                OwnerId,
+                Owner.Profile.Name,
                 Where_Clause__c,
                 Last_Execution_Time__c,
                 Next_Execution_Time__c,
+                Target_Agencies__c,
+                Target_Producers__c,
+                Type__c,
+                Job_Id__c,
                 (
                     SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                     FROM Email_Automations__r

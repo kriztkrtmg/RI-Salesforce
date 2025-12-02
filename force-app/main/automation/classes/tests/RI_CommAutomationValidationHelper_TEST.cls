@@ -16,7 +16,7 @@ private class RI_CommAutomationValidationHelper_TEST {
             'Test Automation',
             'VRNA__Policy__c'
         );
-        testAutomation.Where_Clause__c = 'Status__c = \'Active\'';
+        testAutomation.Where_Clause__c = 'VRNA__Status__c = \'New\'';
         insert testAutomation;
 
         // Create email automation using RI_TestUtility
@@ -27,13 +27,16 @@ private class RI_CommAutomationValidationHelper_TEST {
 
     @IsTest
     static void testValidateCondition() {
-        String validWhereClause = 'Status__c = \'Active\'';
+        String validWhereClause = 'VRNA__Status__c = \'New\'';
         String targetObject = 'VRNA__Policy__c';
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             validWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -48,8 +51,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             emptyWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -59,13 +65,16 @@ private class RI_CommAutomationValidationHelper_TEST {
 
     @IsTest
     static void testValidateConditionWithInvalidObject() {
-        String whereClause = 'Status__c = \'Active\'';
+        String whereClause = 'VRNA__Status__c = \'New\'';
         String invalidObject = 'InvalidObject__c';
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            invalidObject,
             whereClause,
-            invalidObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -80,8 +89,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             invalidWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -91,13 +103,16 @@ private class RI_CommAutomationValidationHelper_TEST {
 
     @IsTest
     static void testValidateConditionWithComplexWhereClause() {
-        String complexWhereClause = 'Status__c = \'Active\' AND CreatedDate = TODAY';
+        String complexWhereClause = 'VRNA__Status__c = \'New\' AND CreatedDate = TODAY';
         String targetObject = 'VRNA__Policy__c';
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             complexWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -109,6 +124,9 @@ private class RI_CommAutomationValidationHelper_TEST {
     static void testValidateConditionWithNullValues() {
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            null,
+            null,
+            null,
             null,
             null
         );
@@ -125,8 +143,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             specialWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -141,8 +162,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             dateWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -157,8 +181,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             booleanWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -168,13 +195,16 @@ private class RI_CommAutomationValidationHelper_TEST {
 
     @IsTest
     static void testValidateConditionWithMultipleConditions() {
-        String multipleWhereClause = 'Status__c = \'Active\' AND Name LIKE \'%Test%\'';
+        String multipleWhereClause = 'VRNA__Status__c = \'New\' AND Name LIKE \'%Test%\'';
         String targetObject = 'VRNA__Policy__c';
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             multipleWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -189,8 +219,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             nestedWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -200,13 +233,16 @@ private class RI_CommAutomationValidationHelper_TEST {
 
     @IsTest
     static void testValidateConditionWithInvalidSyntax() {
-        String invalidSyntax = 'Status__c = Active'; // Missing quotes
+        String invalidSyntax = 'VRNA__Status__c = Active'; // Missing quotes
         String targetObject = 'VRNA__Policy__c';
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             invalidSyntax,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -221,8 +257,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             invalidOperator,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -232,13 +271,16 @@ private class RI_CommAutomationValidationHelper_TEST {
 
     @IsTest
     static void testValidateConditionWithEmptyObject() {
-        String whereClause = 'Status__c = \'Active\'';
+        String whereClause = 'VRNA__Status__c = \'New\'';
         String emptyObject = '';
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            emptyObject,
             whereClause,
-            emptyObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -253,8 +295,11 @@ private class RI_CommAutomationValidationHelper_TEST {
 
         Test.startTest();
         RI_CommAutomationWrapperHelper.ConditionValidationResult result = RI_CommAutomationValidationHelper.validateCondition(
+            targetObject,
             whitespaceWhereClause,
-            targetObject
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -265,7 +310,7 @@ private class RI_CommAutomationValidationHelper_TEST {
     @IsTest
     static void testCheckDuplicateAutomation() {
         String targetObject = 'VRNA__Policy__c';
-        String whereClause = 'Status__c = \'Active\'';
+        String whereClause = 'VRNA__Status__c = \'New\'';
         String lifecycleStage = 'Onboarding';
         Boolean enableEmail = true;
         Boolean enableSMS = false;
@@ -280,7 +325,10 @@ private class RI_CommAutomationValidationHelper_TEST {
             enableEmail,
             enableSMS,
             enableTask,
-            excludeAutomationId
+            excludeAutomationId,
+            null,
+            null,
+            null
         );
         Test.stopTest();
 
@@ -292,6 +340,9 @@ private class RI_CommAutomationValidationHelper_TEST {
         Test.startTest();
         try {
             Map<String, Object> result = RI_CommAutomationValidationHelper.checkDuplicateAutomation(
+                null,
+                null,
+                null,
                 null,
                 null,
                 null,
@@ -320,7 +371,10 @@ private class RI_CommAutomationValidationHelper_TEST {
                 false,
                 false,
                 false,
-                ''
+                '',
+                null,
+                null,
+                null
             );
             // If we get here, the method handled empty values gracefully
             System.assertNotEquals(null, result, 'Method should handle empty values');

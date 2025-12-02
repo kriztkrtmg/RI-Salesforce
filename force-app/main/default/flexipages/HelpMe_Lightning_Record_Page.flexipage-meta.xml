@@ -227,7 +227,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Resolved_By__c</fieldItem>
                 <identifier>RecordResolved_By_cField</identifier>

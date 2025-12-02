@@ -1,10 +1,14 @@
 import { LightningElement, api, track } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getSMSTemplatePreview from '@salesforce/apex/RI_CommAutomationSMSTemplateHelper.getSMSTemplatePreview';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
+import sendTestAutomationEmail from '@salesforce/apex/RI_OnboardingSequenceController.sendTestAutomationEmail';
+import getSampleRecordIdForAutomation from '@salesforce/apex/RI_CommAutomationDashboardController.getSampleRecordIdForAutomation';
 
 export default class RI_AutomationPreview extends LightningElement {
     @api showModal = false;
     @api recordId = null;
+    @api selectedChannel = null; // 'email', 'sms', 'task', or null for all
     
     _automation = null;
     @track smsTemplateBody = '';
@@ -35,7 +39,15 @@ export default class RI_AutomationPreview extends LightningElement {
     @track previewSenderType = '';
     @track isLoading = false;
 
+    // Test email state (always sent to current user)
+    @track isSendingTestEmail = false;
+
     get hasEmail() {
+        // If a specific channel is selected, only show that channel
+        if (this.selectedChannel && this.selectedChannel !== 'email') {
+            return false;
+        }
+        
         // Check for both data structures: relationship fields or flattened properties
         if (this.automation && this.automation.Email_Automations__r && this.automation.Email_Automations__r.length > 0) {
             return true;
@@ -44,6 +56,11 @@ export default class RI_AutomationPreview extends LightningElement {
     }
 
     get hasTask() {
+        // If a specific channel is selected, only show that channel
+        if (this.selectedChannel && this.selectedChannel !== 'task') {
+            return false;
+        }
+        
         // Check for both data structures: relationship fields or flattened properties
         if (this.automation && this.automation.Task_Automations__r && this.automation.Task_Automations__r.length > 0) {
             return true;
@@ -52,6 +69,11 @@ export default class RI_AutomationPreview extends LightningElement {
     }
 
     get hasSMS() {
+        // If a specific channel is selected, only show that channel
+        if (this.selectedChannel && this.selectedChannel !== 'sms') {
+            return false;
+        }
+        
         // Check for both data structures: relationship fields or flattened properties
         if (this.automation && this.automation.SMS_Automations__r && this.automation.SMS_Automations__r.length > 0) {
             return true;
@@ -210,13 +232,27 @@ export default class RI_AutomationPreview extends LightningElement {
             return;
         }
 
-        // For regular automation data, fetch template preview with merge fields resolved
+        // For regular automation data, fetch template preview with merge fields resolved.
         const templateId = this.smsAutomation?.SMS_Template__c;
-        if (templateId && this.recordId) {
+        if (templateId) {
             try {
+                // Prefer explicit recordId if provided (e.g., onboarding context); otherwise
+                // reuse the same sample-record logic used for email preview so that SMS
+                // preview is also merged against a real record.
+                let previewRecordId = this.recordId;
+                if (!previewRecordId && this.automation && this.automation.Id) {
+                    try {
+                        previewRecordId = await getSampleRecordIdForAutomation({
+                            automationId: this.automation.Id
+                        });
+                    } catch (e) {
+                        // Fallback silently if no sample record is available.
+                    }
+                }
+
                 const templatePreview = await getSMSTemplatePreview({ 
                     templateId: templateId, 
-                    recordId: this.recordId 
+                    recordId: previewRecordId 
                 });
                 this.smsTemplateBody = templatePreview || '';
                 this.smsTemplateName = this.automation.smsTemplateName || '';
@@ -259,6 +295,21 @@ export default class RI_AutomationPreview extends LightningElement {
         return 'Unknown';
     }
 
+    get isSendTestDisabled() {
+        // Disable if there is no email channel, no template, or while loading/sending
+        return (
+            !this.hasEmail ||
+            !this.emailAutomation ||
+            !this.emailAutomation.Email_Template__c ||
+            this.isLoading ||
+            this.isSendingTestEmail
+        );
+    }
+
+    get testEmailButtonLabel() {
+        return this.isSendingTestEmail ? 'Sending Test…' : 'Send Test Email';
+    }
+
     connectedCallback() {
         // Email preview will be loaded by the setter when automation data is available
         // This ensures we don't load it twice
@@ -292,9 +343,23 @@ export default class RI_AutomationPreview extends LightningElement {
 
         this.isLoading = true;
         try {
+            // Prefer explicit recordId when provided (e.g., onboarding sequence preview).
+            // Otherwise, for lifecycle/global previews, use a sample record that matches
+            // the automation's criteria so merge fields resolve meaningfully.
+            let previewRecordId = this.recordId;
+            if (!previewRecordId && this.automation && this.automation.Id) {
+                try {
+                    previewRecordId = await getSampleRecordIdForAutomation({
+                        automationId: this.automation.Id
+                    });
+                } catch (e) {
+                    // Fallback silently if no sample record is available
+                }
+            }
+
             const result = await getEmailTemplatePreview({
                 templateId: this.emailAutomation.Email_Template__c,
-                recordId: this.recordId, // Use the actual record ID for proper recipient resolution
+                recordId: previewRecordId,
                 recipientType: this.emailAutomation.Recipient_Type__c || 'Primary Contact',
                 senderType: this.emailAutomation.Sender_Type__c || 'DoNotReply'
             });
@@ -331,6 +396,46 @@ export default class RI_AutomationPreview extends LightningElement {
         const previewContainer = this.template.querySelector('.email-body');
         if (previewContainer && htmlContent) {
             previewContainer.innerHTML = htmlContent;
+        }
+    }
+
+    async handleSendTestEmail() {
+        if (!this.emailAutomation || !this.emailAutomation.Email_Template__c) {
+            return;
+        }
+
+        this.isSendingTestEmail = true;
+        try {
+            const userEmail = await sendTestAutomationEmail({
+                subject: this.previewEmailSubject || 'Test Email',
+                htmlBody: this.previewEmailContent || null,
+                textBody: null
+            });
+
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Test email sent',
+                    message: userEmail
+                        ? `A test email has been sent to ${userEmail}.`
+                        : 'A test email has been sent to your user email address.',
+                    variant: 'success'
+                })
+            );
+        } catch (error) {
+            console.error('Error sending test email:', error);
+            const message =
+                error?.body?.message ||
+                error?.message ||
+                'Failed to send test email';
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message,
+                    variant: 'error'
+                })
+            );
+        } finally {
+            this.isSendingTestEmail = false;
         }
     }
 

@@ -1,0 +1,575 @@
+<template>
+    <div class="automation-layout">
+        <!-- Left Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">Lifecycle Automation</h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <!-- Dynamic Lifecycle Stages -->
+                <template for:each={lifecycleStages} for:item="stage">
+                    <div key={stage.value} class="nav-item-group">
+                        <template if:true={stage.isActive}>
+                            <div
+                                class="nav-item active"
+                                onclick={handleLifecycleClick}
+                                data-lifecycle={stage.value}
+                            >
+                                <span class="nav-item-label">{stage.label}</span>
+                                <span class="nav-item-count">{stage.count}</span>
+                            </div>
+                        </template>
+                        <template if:false={stage.isActive}>
+                            <div
+                                class="nav-item"
+                                onclick={handleLifecycleClick}
+                                data-lifecycle={stage.value}
+                            >
+                                <span class="nav-item-label">{stage.label}</span>
+                                <span class="nav-item-count">{stage.count}</span>
+                            </div>
+                        </template>
+
+                        <!-- Target Object Sub-items (shown when lifecycle is active) -->
+                        <template if:true={stage.isActive}>
+                            <template if:true={stage.targetObjects.length}>
+                                <div class="nav-subitems">
+                                    <template for:each={stage.targetObjects} for:item="targetObj">
+                                        <template if:true={targetObj.isActive}>
+                                            <div
+                                                key={targetObj.label}
+                                                class="nav-subitem active"
+                                                onclick={handleTargetObjectClick}
+                                                data-targetobject={targetObj.label}
+                                            >
+                                                <span class="nav-subitem-label">
+                                                    {targetObj.label}
+                                                </span>
+                                                <span class="nav-subitem-count">
+                                                    ({targetObj.count})
+                                                </span>
+                                            </div>
+                                        </template>
+                                        <template if:false={targetObj.isActive}>
+                                            <div
+                                                key={targetObj.label}
+                                                class="nav-subitem"
+                                                onclick={handleTargetObjectClick}
+                                                data-targetobject={targetObj.label}
+                                            >
+                                                <span class="nav-subitem-label">
+                                                    {targetObj.label}
+                                                </span>
+                                                <span class="nav-subitem-count">
+                                                    ({targetObj.count})
+                                                </span>
+                                            </div>
+                                        </template>
+                                    </template>
+                                </div>
+                            </template>
+                        </template>
+                    </div>
+                </template>
+            </nav>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Top Header Bar -->
+            <div class="header-bar">
+                <div class="header-left">
+                    <h1 class="page-title">
+                        Automated Sequence for "{selectedCategory}"
+                        <template if:true={selectedTargetObject}>
+                            <span class="page-subtitle">- {selectedTargetObject}</span>
+                        </template>
+                    </h1>
+
+                    <div class="filter-section">
+                        <lightning-button-menu
+                            alternative-text="Filter"
+                            variant="border-filled"
+                            onselect={handleFilterSelect}
+                            icon-name="utility:filterList"
+                            label={selectedFilterLabel}
+                            class="filter-dropdown"
+                        >
+                            <lightning-menu-item
+                                value="all"
+                                label={allFilterLabel}
+                                checked={isAllFilter}
+                            ></lightning-menu-item>
+                            <lightning-menu-item
+                                value="my-automations"
+                                label={myAutomationsFilterLabel}
+                                checked={isMyAutomationsFilter}
+                            ></lightning-menu-item>
+                            <lightning-menu-item
+                                value="custom"
+                                label={customFilterLabel}
+                                checked={isCustomFilter}
+                            ></lightning-menu-item>
+                            <lightning-menu-item
+                                value="library"
+                                label={libraryFilterLabel}
+                                checked={isLibraryFilter}
+                            ></lightning-menu-item>
+                            <lightning-menu-item
+                                value="standard"
+                                label={standardFilterLabel}
+                                checked={isStandardFilter}
+                            ></lightning-menu-item>
+                            <lightning-menu-item
+                                value="triggering-today"
+                                label={triggeringTodayFilterLabel}
+                                checked={isTodayFilter}
+                            ></lightning-menu-item>
+                            <lightning-menu-item
+                                value="active"
+                                label={activeFilterLabel}
+                                checked={isActiveFilter}
+                            ></lightning-menu-item>
+                            <lightning-menu-item
+                                value="inactive"
+                                label={inactiveFilterLabel}
+                                checked={isInactiveFilter}
+                            ></lightning-menu-item>
+                        </lightning-button-menu>
+                    </div>
+                    <template if:true={isAdmin}>
+                        <lightning-button
+                            label="Stop All"
+                            variant="neutral"
+                            icon-name="utility:stop"
+                            onclick={handleStopAll}
+                            disabled={isStoppingAll}
+                            class="stop-all-button"
+                        ></lightning-button>
+                    </template>
+                    <lightning-button
+                        icon-name="utility:refresh"
+                        variant="border-filled"
+                        title="Refresh"
+                        onclick={handleRefresh}
+                        class="refresh-button"
+                    ></lightning-button>
+                    <lightning-input
+                        type="search"
+                        value={searchQuery}
+                        onchange={handleSearchChange}
+                        placeholder="Search automations..."
+                        label="Search"
+                        variant="label-hidden"
+                        class="search-input"
+                    ></lightning-input>
+                </div>
+                <div class="header-right">
+                    <template if:true={canAddAutomation}>
+                        <lightning-button
+                            label="+ Automation"
+                            variant="brand"
+                            onclick={handleAddAutomation}
+                        ></lightning-button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Content Wrapper (Timeline + Workflow) -->
+            <div class="content-wrapper">
+                <!-- Loading Spinner -->
+                <template if:true={isLoadingAutomations}>
+                    <div class="slds-spinner_container">
+                        <lightning-spinner
+                            alternative-text="Loading automations..."
+                            size="medium"
+                        ></lightning-spinner>
+                    </div>
+                </template>
+
+                <!-- Timeline Section -->
+                <div class="timeline-section">
+                    <div class="timeline-line"></div>
+
+                    <!-- Dynamic Timeline Steps -->
+                    <template for:each={currentAutomations} for:item="automation" for:index="index">
+                        <div key={automation.Id} class="timeline-step-marker">
+                            <template if:true={automation.timelineDate}>
+                                <div class="bizday-label">
+                                    <div class="date-month">{automation.timelineDate.month}</div>
+                                    <div class="date-day">{automation.timelineDate.day}</div>
+                                </div>
+                            </template>
+                            <template if:false={automation.timelineDate}>
+                                <div class="bizday-label">{automation.formattedNextExecution}</div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Workflow Content -->
+                <div class="workflow-content">
+                    <template if:true={isLoadingCounts}>
+                        <lightning-spinner
+                            size="small"
+                            alternative-text="Loading automation counts"
+                            variant="brand"
+                        ></lightning-spinner>
+                    </template>
+                    <!-- Dynamic Automation Cards -->
+                    <template for:each={currentAutomations} for:item="automation">
+                        <div key={automation.Id} class="automation-card">
+                            <!-- Left: Date Section -->
+                            <div class="card-date-section">
+                                <template if:true={automation.timelineDate}>
+                                    <div class="date-month">{automation.timelineDate.month}</div>
+                                    <div class="date-day">{automation.timelineDate.day}</div>
+                                </template>
+                                <template if:false={automation.timelineDate}>
+                                    <div class="date-fallback">N/A</div>
+                                </template>
+                            </div>
+
+                            <!-- Vertical Divider -->
+                            <div class="card-divider"></div>
+
+                            <!-- Right: Automation Details -->
+                            <div class="card-details-section">
+                                <!-- Status Icon -->
+                                <div class={automation.statusIconCssClass}>
+                                    <lightning-icon
+                                        icon-name={automation.statusIconName}
+                                        size="x-small"
+                                    ></lightning-icon>
+                                </div>
+
+                                <!-- Title -->
+                                <div class="card-info">
+                                    <h4 class="card-title" title={automation.Description__c}>
+                                        {automation.Name}
+                                    </h4>
+                                    <template if:true={automation.Owner}>
+                                        <p class="card-owner">Owner: {automation.Owner.Name}</p>
+                                    </template>
+                                </div>
+
+                                <!-- Channels - Combined Pill -->
+                                <div class="card-channels">
+                                    <div class="channel-pill-combined">
+                                        <template if:true={automation.hasEmail}>
+                                            <div
+                                                class="channel-item clickable-channel"
+                                                data-id={automation.Id}
+                                                data-channel="email"
+                                                onclick={handleChannelClick}
+                                                title="Preview email template for this automation"
+                                            >
+                                                <lightning-icon
+                                                    icon-name="utility:email"
+                                                    size="xx-small"
+                                                    class="channel-icon"
+                                                ></lightning-icon>
+                                                <span class="channel-text">Email</span>
+                                            </div>
+                                            <template if:true={automation.hasSMS}>
+                                                <span class="channel-separator">|</span>
+                                            </template>
+                                            <template if:false={automation.hasSMS}>
+                                                <template if:true={automation.hasTask}>
+                                                    <span class="channel-separator">|</span>
+                                                </template>
+                                            </template>
+                                        </template>
+                                        <template if:true={automation.hasSMS}>
+                                            <div
+                                                class="channel-item clickable-channel"
+                                                data-id={automation.Id}
+                                                data-channel="sms"
+                                                onclick={handleChannelClick}
+                                                title="Preview SMS template for this automation"
+                                            >
+                                                <lightning-icon
+                                                    icon-name="utility:sms"
+                                                    size="xx-small"
+                                                    class="channel-icon"
+                                                ></lightning-icon>
+                                                <span class="channel-text">SMS</span>
+                                            </div>
+                                            <template if:true={automation.hasTask}>
+                                                <span class="channel-separator">|</span>
+                                            </template>
+                                        </template>
+                                        <template if:true={automation.hasTask}>
+                                            <div
+                                                class="channel-item clickable-channel"
+                                                data-id={automation.Id}
+                                                data-channel="task"
+                                                onclick={handleChannelClick}
+                                                title="Preview task details for this automation"
+                                            >
+                                                <lightning-icon
+                                                    icon-name="utility:task"
+                                                    size="xx-small"
+                                                    class="channel-icon"
+                                                ></lightning-icon>
+                                                <span class="channel-text">Task</span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- Pills Container -->
+                                <div class="pills-container">
+                                    <!-- Record Count Pill - Clickable -->
+                                    <template if:true={automation.Is_Active__c}>
+                                        <template if:true={automation.disableRecordList}>
+                                            <div
+                                                class="info-pill"
+                                                data-id={automation.Id}
+                                                data-name={automation.Name}
+                                                data-target-object={automation.Target_Object__c}
+                                                title="You do not have permission to view records for System Automations"
+                                            >
+                                                <template if:true={automation.recordCountLoaded}>
+                                                    <lightning-icon
+                                                        icon-name="utility:database"
+                                                        size="xx-small"
+                                                        class="pill-icon"
+                                                    ></lightning-icon>
+                                                    <span class="pill-text">{automation.recordCount}</span>
+                                                </template>
+                                                <template if:false={automation.recordCountLoaded}>
+                                                    <lightning-icon
+                                                        icon-name="utility:refresh"
+                                                        size="xx-small"
+                                                        class="pill-icon pill-loading-icon"
+                                                    ></lightning-icon>
+                                                </template>
+                                            </div>
+                                        </template>
+                                        <template if:false={automation.disableRecordList}>
+                                            <div
+                                                class="info-pill clickable"
+                                                data-id={automation.Id}
+                                                data-name={automation.Name}
+                                                data-target-object={automation.Target_Object__c}
+                                                onclick={handleOpenRecordsModal}
+                                                title="View records that currently match this automation"
+                                            >
+                                                <template if:true={automation.recordCountLoaded}>
+                                                    <lightning-icon
+                                                        icon-name="utility:database"
+                                                        size="xx-small"
+                                                        class="pill-icon"
+                                                    ></lightning-icon>
+                                                    <span class="pill-text">{automation.recordCount}</span>
+                                                </template>
+                                                <template if:false={automation.recordCountLoaded}>
+                                                    <lightning-icon
+                                                        icon-name="utility:refresh"
+                                                        size="xx-small"
+                                                        class="pill-icon pill-loading-icon"
+                                                    ></lightning-icon>
+                                                </template>
+                                            </div>
+                                        </template>
+                                    </template>
+                                    <template if:true={automation.showSubscriptionPill}>
+                                        <div
+                                            class="info-pill clickable"
+                                            data-id={automation.Id}
+                                            data-name={automation.Name}
+                                            onclick={handleOpenSubscribersModal}
+                                            title="Active user subscriptions"
+                                        >
+                                            <lightning-icon
+                                                icon-name="utility:groups"
+                                                size="xx-small"
+                                                class="pill-icon"
+                                            ></lightning-icon>
+                                            <span class="pill-text">{automation.subscriptionCount}</span>
+                                        </div>
+                                    </template>
+                                    <!-- History Pill (Admins and Agency Managers only) -->
+                                    <template if:true={canViewHistory}>
+                                        <div
+                                            class="info-pill clickable"
+                                            data-id={automation.Id}
+                                            data-name={automation.Name}
+                                            onclick={handleOpenLogHistoryModal}
+                                            title="View execution history"
+                                        >
+                                            <template if:true={automation.runCountLoaded}>
+                                                <lightning-icon
+                                                    icon-name="utility:send_log"
+                                                    size="xx-small"
+                                                    class="pill-icon"
+                                                ></lightning-icon>
+                                                <span class="pill-text">
+                                                    {automation.runCount}
+                                                </span>
+                                            </template>
+                                            <template if:false={automation.runCountLoaded}>
+                                                <lightning-icon
+                                                    icon-name="utility:refresh"
+                                                    size="xx-small"
+                                                    class="pill-icon pill-loading-icon"
+                                                ></lightning-icon>
+                                            </template>
+                                        </div>
+                                    </template>
+                                    <!-- Target Object Pill -->
+                                    <div class="info-pill target-pill" title="Primary target object for this automation">
+                                        <lightning-icon
+                                            icon-name="utility:campaign"
+                                            size="xx-small"
+                                            class="pill-icon"
+                                        ></lightning-icon>
+                                        <span class="pill-text">
+                                            {automation.targetObjectLabel}
+                                        </span>
+                                    </div>
+                                    <template if:true={automation.scheduleFrequencyLabel}>
+                                        <div class="info-pill" title="How often this automation is scheduled to run">
+                                            <lightning-icon
+                                                icon-name={automation.scheduleFrequencyIcon}
+                                                size="x-small"
+                                                class="pill-icon"
+                                            ></lightning-icon>
+                                            <span class="pill-text">
+                                                {automation.scheduleFrequencyLabel}
+                                            </span>
+                                        </div>
+                                    </template>
+                                    <template if:true={automation.automationTypeLabel}>
+                                        <div class="info-pill" title="Automation type (System Automation, Custom, or Library)">
+                                            <lightning-icon
+                                                icon-name={automation.automationTypeIcon}
+                                                size="xx-small"
+                                                class="pill-icon"
+                                            ></lightning-icon>
+                                            <span class="pill-text">
+                                                {automation.automationTypeLabel}
+                                            </span>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <!-- Schedule Date/Time -->
+                                <div class="card-schedule">
+                                    <template if:true={automation.formattedNextExecution}>
+                                        <div class="schedule-label">{automation.scheduleLabel}</div>
+                                        <div class="schedule-time">
+                                            {automation.formattedNextExecution}
+                                        </div>
+                                    </template>
+                                    <template if:false={automation.formattedNextExecution}>
+                                        <div class="schedule-label">Schedule</div>
+                                        <div class="schedule-time">Not scheduled</div>
+                                    </template>
+                                </div>
+
+                                <!-- Toggle and Actions -->
+                                <div class="card-toggle actions-group">
+                                    <c-ri-_-custom-toggle
+                                        checked={automation.Is_Active__c}
+                                        data-id={automation.Id}
+                                        onchange={handleToggleAutomation}
+                                        disabled={automation.disableToggle}
+                                        tooltip={automation.toggleTooltip}
+                                    ></c-ri-_-custom-toggle>
+                                    <div class="automation-menu-wrapper">
+                                        <lightning-button-menu
+                                            alternative-text="Automation Actions"
+                                            icon-name="utility:threedots_vertical"
+                                            menu-alignment="right"
+                                            class="automation-action-menu"
+                                            onselect={handleAutomationMenuSelect}
+                                            data-id={automation.Id}
+                                        >
+                                            <lightning-menu-item
+                                                value="edit"
+                                                label="Edit"
+                                                disabled={automation.disableEdit}
+                                            ></lightning-menu-item>
+                                            <lightning-menu-item
+                                                value="clone"
+                                                label="Clone"
+                                                disabled={automation.disableClone}
+                                            ></lightning-menu-item>
+                                            <lightning-menu-item
+                                                value="delete"
+                                                label="Delete"
+                                                disabled={automation.disableDelete}
+                                            ></lightning-menu-item>
+                                        </lightning-button-menu>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- No Automations Message -->
+                    <template if:false={currentAutomations.length}>
+                        <div class="slds-text-align_center slds-p-around_large">
+                            <lightning-icon icon-name="utility:info" size="large"></lightning-icon>
+                            <p class="slds-text-heading_small slds-m-top_medium">
+                                No automations found for this lifecycle stage
+                            </p>
+                            <p class="slds-text-body_small slds-m-top_small">
+                                Create your first automation to get started
+                            </p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Automation Modal -->
+    <c-ri-_-add-automation-modal
+        show-modal={showAddAutomationModal}
+        is-editing={isEditing}
+        editing-automation-id={editingAutomationId}
+        default-lifecycle-stage={selectedCategory}
+        default-target-object={selectedTargetObject}
+        onclose={handleCloseAddAutomationModal}
+        onautomationcreated={handleAutomationCreated}
+    ></c-ri-_-add-automation-modal>
+
+    <!-- Records Modal Component -->
+    <c-ri-_-automation-records-modal
+        show-modal={showRecordsModal}
+        automation-id={recordsModalAutomationId}
+        automation-name={recordsModalAutomationName}
+        target-object={targetObject}
+        onclose={handleCloseRecordsModal}
+    ></c-ri-_-automation-records-modal>
+
+    <c-ri_-automation-subscribers-modal
+        show-modal={showSubscribersModal}
+        automation-name={subscriberModalAutomationName}
+        subscribers={subscriberList}
+        is-loading={isLoadingSubscribers}
+        onclose={handleCloseSubscribersModal}
+    ></c-ri_-automation-subscribers-modal>
+
+    <!-- Automation Log History Modal -->
+    <c-ri_-automation-log-history-modal
+        show-modal={showLogHistoryModal}
+        automation-name={logHistoryModalAutomationName}
+        logs={logHistoryEntries}
+        is-loading={isLoadingLogs}
+        onclose={handleCloseLogHistoryModal}
+    ></c-ri_-automation-log-history-modal>
+
+    <!-- Automation Preview Component -->
+    <c-ri-_-automation-preview
+        show-modal={showPreviewModal}
+        automation={selectedAutomation}
+        record-id={recordId}
+        selected-channel={selectedChannel}
+        onclose={handleClosePreview}
+    ></c-ri-_-automation-preview>
+</template>

@@ -12,6 +12,9 @@ export default class RI_AutomationRecordsModal extends LightningElement {
     @api targetObject;
     @api whereClause;
     @api recordId;
+    @api targetAgencies;
+    @api targetProducers;
+    @api ownerId;
 
     @track recordsList = [];
     @track isLoadingRecords = false;
@@ -56,12 +59,16 @@ export default class RI_AutomationRecordsModal extends LightningElement {
                     automationId: this.automationId, 
                     maxRecords: 200 
                 });
-            } else if (this.targetObject && this.whereClause) {
+            } else if (this.targetObject && this.whereClause && this.whereClause.trim() !== '') {
                 // Load records for validation (new automation)
+                // Only load if whereClause is not empty
                 records = await getAutomationRecordsForValidation({ 
                     targetObject: this.targetObject, 
                     whereClause: this.whereClause,
-                    maxRecords: 200 
+                    maxRecords: 200,
+                    targetAgencies: this.targetAgencies || null,
+                    targetProducers: this.targetProducers || null,
+                    ownerId: this.ownerId || null
                 });
             }
             

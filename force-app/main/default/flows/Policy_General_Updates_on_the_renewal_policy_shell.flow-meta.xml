@@ -155,6 +155,13 @@
                 <stringValue>Account Review Follow-Up</stringValue>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Target_Premium__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c</elementReference>
+            </value>
+        </assignmentItems>
         <connector>
             <targetReference>Is_prior_policy_canceled</targetReference>
         </connector>
@@ -205,6 +212,14 @@
         </assignmentItems>
         <assignmentItems>
             <assignToReference>$Record.Initial_Amount_Collected__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Agency_Code__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.UW_Contact__c</assignToReference>
             <operator>Assign</operator>
         </assignmentItems>
         <connector>

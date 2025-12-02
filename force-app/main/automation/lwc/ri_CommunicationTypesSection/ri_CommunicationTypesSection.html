@@ -49,6 +49,8 @@
                             <div class="template-selection-container">
                                 <lightning-combobox
                                     label="Email Template (Select Lifecycle Stage first)"
+                                    field-level-help="Select the email template that will be sent when this automation runs."
+                                    data-id="emailTemplate"
                                     value={emailTemplateId}
                                     options={emailTemplateOptions}
                                     onchange={handleEmailTemplateChange}
@@ -92,6 +94,7 @@
                             
                             <lightning-combobox
                                 label="Recipient Type"
+                                field-level-help="Who should receive the email (e.g., Primary Contact, Account Email, custom contact field)."
                                 value={emailRecipientType}
                                 options={emailRecipientTypeOptions}
                                 onchange={handleEmailRecipientTypeChange}
@@ -99,6 +102,7 @@
                             
                             <lightning-combobox
                                 label="Sender Type"
+                                field-level-help="Controls which user or org-wide email address the message is sent from."
                                 value={emailSenderType}
                                 options={emailSenderTypeOptions}
                                 onchange={handleEmailSenderTypeChange}
@@ -107,6 +111,7 @@
                             <template if:true={showContactField}>
                                 <lightning-input
                                     label="Contact Field"
+                                    field-level-help="When using a custom recipient, specify the field on the record that contains the email address."
                                     value={emailContactField}
                                     onchange={handleEmailContactFieldChange}
                                     placeholder="Enter field API name or email address"
@@ -163,6 +168,8 @@
                             <div class="template-selection-container">
                                 <lightning-combobox
                                     label="SMS Template (Select Lifecycle Stage first)"
+                                    field-level-help="Select the SMS template that will be sent when this automation runs."
+                                    data-id="smsTemplate"
                                     value={smsTemplate}
                                     options={smsTemplateOptions}
                                     onchange={handleSMSTemplateChange}
@@ -206,6 +213,7 @@
                             
                             <lightning-combobox
                                 label="Recipient Type"
+                                field-level-help="Who should receive the SMS (e.g., Primary Contact mobile, Account phone)."
                                 value={smsRecipientType}
                                 options={smsRecipientTypeOptions}
                                 onchange={handleSMSRecipientTypeChange}
@@ -268,6 +276,7 @@
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-input
                                 label="Task Subject"
+                                field-level-help="Subject line for the created task. This will appear on the Task record."
                                 value={taskSubject}
                                 onchange={handleTaskSubjectChange}
                                 required={enableTask}
@@ -282,12 +291,14 @@
                             </template>
                             <lightning-combobox
                                 label="Task Type"
+                                field-level-help="Choose the type/category for the task (for reporting and workflows)."
                                 value={taskType}
                                 options={taskTypeOptions}
                                 onchange={handleTaskTypeChange}
                             ></lightning-combobox>
                             <lightning-combobox
                                 label="Priority"
+                                field-level-help="Priority of the task to help users focus on the most important work."
                                 value={taskPriority}
                                 options={taskPriorityOptions}
                                 onchange={handleTaskPriorityChange}
@@ -295,6 +306,7 @@
                             <div class="due-date-config-container">
                                 <lightning-button
                                     label={dueDateButtonLabel}
+                                    title="Configure when the task should be due (e.g., N days after trigger)."
                                     variant="neutral"
                                     onclick={handleOpenDueDateModal}
                                     class="due-date-button"
@@ -304,6 +316,7 @@
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-combobox
                                 label="Assignee Type"
+                                field-level-help="Decide whether the task is assigned to a specific user, queue, or follows another routing rule."
                                 value={taskAssigneeType}
                                 options={taskAssigneeTypeOptions}
                                 onchange={handleTaskAssigneeTypeChange}
@@ -313,6 +326,7 @@
                             <template if:true={showQueueSelection}>
                                 <lightning-combobox
                                     label="Select Queue"
+                                    field-level-help="If Assignee Type is Queue, pick which queue should own the task."
                                     value={taskAssigneeQueue}
                                     options={taskAssigneeQueueOptions}
                                     onchange={handleTaskAssigneeQueueChange}
@@ -323,6 +337,7 @@
                             </template>
                             <lightning-combobox
                                 label="Task Record Type"
+                                field-level-help="Optional: choose a specific Task Record Type for this automation."
                                 value={taskRecordType}
                                 options={taskRecordTypeOptions}
                                 onchange={handleTaskRecordTypeChange}
@@ -330,6 +345,7 @@
                             ></lightning-combobox>
                             <lightning-textarea
                                 label="Task Description"
+                                field-level-help="Detailed instructions or context for the user who will complete the task."
                                 value={taskDescription}
                                 onchange={handleTaskDescriptionChange}
                             ></lightning-textarea>

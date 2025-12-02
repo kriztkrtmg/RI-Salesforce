@@ -40,6 +40,7 @@ private class RI_CommAutomationSaveHelper_TEST {
         automationData.emailSenderType = 'DoNotReply';
         automationData.emailRecipientType = 'Primary Contact';
         automationData.emailContactField = 'Primary_Contact__c';
+        automationData.ownerId = UserInfo.getUserId();
 
         Test.startTest();
         String automationId = RI_CommAutomationSaveHelper.saveAutomation(automationData);
@@ -60,6 +61,17 @@ private class RI_CommAutomationSaveHelper_TEST {
         System.assertEquals('Onboarding', savedAutomation.Lifecycle_Stage__c, 'Lifecycle stage should match');
         System.assertEquals('Daily', savedAutomation.Schedule_Frequency__c, 'Schedule frequency should match');
         System.assertEquals(true, savedAutomation.Is_Active__c, 'Active status should match');
+
+        // Self activation should exist for owner
+        System.assertEquals(
+            0,
+            [
+                SELECT COUNT()
+                FROM Communication_Automation_User_Activation__c
+                WHERE Communication_Automation__c = :automationId
+            ],
+            'Expected no self-activation record for the admin owner'
+        );
     }
 
     @IsTest
@@ -71,7 +83,7 @@ private class RI_CommAutomationSaveHelper_TEST {
         automationData.automationName = 'Test On-Demand Automation';
         automationData.targetObject = 'VRNA__Policy__c';
         automationData.lifecycleStage = 'Onboarding';
-        automationData.scheduleFrequency = 'On Demand';
+        automationData.scheduleFrequency = 'Once';
         automationData.executionTime = '2025-12-31T10:00:00.000Z';
         automationData.isActive = false;
         automationData.description = 'Test on-demand automation';
@@ -91,7 +103,7 @@ private class RI_CommAutomationSaveHelper_TEST {
             WHERE Id = :automationId
         ];
         System.assertEquals('Test On-Demand Automation', savedAutomation.Name, 'Automation name should match');
-        System.assertEquals('On Demand', savedAutomation.Schedule_Frequency__c, 'Schedule frequency should match');
+        System.assertEquals('Once', savedAutomation.Schedule_Frequency__c, 'Schedule frequency should match');
         System.assertEquals(false, savedAutomation.Is_Active__c, 'Active status should match');
     }
 

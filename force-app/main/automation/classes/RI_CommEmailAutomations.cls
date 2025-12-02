@@ -58,11 +58,20 @@ public with sharing class RI_CommEmailAutomations {
             (String.isNotBlank(automationData.emailTemplateId) || String.isNotBlank(automationData.emailSenderType))
         ) {
             createEmailAutomation(automationData, automationId);
-        } else if (!existingEmails.isEmpty() && !automationData.enableEmail) {
-            // Delete existing email automation when disabled
-            if (Schema.sObjectType.Email_Automation__c.isDeletable()) {
-                delete existingEmails;
-            }
+        }
+        deleteEmailAutomations(existingEmails, automationData.enableEmail);
+    }
+
+    /**
+     * @description Deletes the email automation if the enableEmail flag is false
+     * @param existingEmails List of existing email automation records
+     * @param enableEmail The enableEmail flag
+     * @date 2025
+     */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
+    private static void deleteEmailAutomations(List<Email_Automation__c> existingEmails, Boolean enableEmail) {
+        if (!existingEmails.isEmpty() && !enableEmail && Schema.sObjectType.Email_Automation__c.isDeletable()) {
+            delete existingEmails;
         }
     }
 

@@ -87,9 +87,6 @@ public class RI_UserFolderUtility_TEST {
             Assert.areEqual(1, folders.size(), 'Folder should exist');
             String folderName = folders[0].Name;
 
-            // Log the folder name for debugging
-            System.debug('Found folder: ' + folderName);
-
             // Verify it's an Email folder
             Assert.areEqual('Email', folders[0].Type, 'Should be an Email folder');
         }
@@ -221,8 +218,6 @@ public class RI_UserFolderUtility_TEST {
 
             Assert.areEqual(1, folders.size(), 'Should return a valid folder');
             // The folder name will vary, but method should execute without errors
-            System.debug('Expected folder name: ' + expectedFolderName);
-            System.debug('Actual folder name: ' + folders[0].Name);
         }
     }
 

@@ -1,3 +1,7 @@
+.onboarding-container {
+    background-color: #ffffff;
+}
+
 .automation-section {
     margin-bottom: 1.5rem;
 }
@@ -27,43 +31,58 @@
     position: relative;
     display: flex;
     align-items: stretch;
-    padding: 1rem;
-    border: 1px solid #dddbda;
-    border-radius: 0.25rem;
-    margin-bottom: 0.5rem;
-    background-color: white;
-    min-height: 80px;
+    padding: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    background-color: #ffffff;
+    min-height: 60px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
 .automation-item:hover {
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-/* Toggle section */
-.toggle-section {
+/* Card Date Section (Left) */
+.card-date-section {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    margin-right: 1rem;
-    min-width: 60px;
-    gap: 0.5rem;
+    padding: 10px 25px;
+    background-color: #f8fafc;
+    min-width: 90px;
 }
 
-.toggle-separator {
-    width: 1px;
-    height: 3rem;
-    background-color: #dddbda;
-    margin-left: 0.25rem;
+.card-date-section .date-month {
+    font-size: 10px;
+    color: #94a3b8;
+    font-weight: 500;
+    text-align: center;
+    margin-bottom: 2px;
 }
 
-/* Separator line */
-.separator-line {
+.card-date-section .date-day {
+    font-size: 20px;
+    color: #000000;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1;
+}
+
+.date-fallback {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+/* Vertical Divider */
+.card-divider {
     width: 1px;
-    height: 100%;
-    background-color: #dddbda;
-    margin-right: 1rem;
-    flex-shrink: 0;
+    background-color: #cbd5e1;
+    align-self: stretch;
+    margin: 0;
 }
 
 /* Content section */
@@ -73,7 +92,7 @@
     align-items: center;
     flex-grow: 1;
     min-height: 100%;
-    padding: 0.5rem 0;
+    padding: 0.5rem 1rem;
 }
 
 .automation-info {
@@ -90,6 +109,7 @@
     display: flex;
     align-items: center;
     line-height: 1.2;
+    gap: 0.75rem;
 }
 
 .automation-types {
@@ -123,7 +143,7 @@
 }
 
 .automation-details {
-    font-size: 0.875rem;
+    font-size: 11px;
     color: #706e6b;
     display: flex;
     align-items: center;
@@ -146,9 +166,162 @@
     color: #706e6b;
 }
 
+.lifecycle-label {
+    font-weight: 500;
+    color: #4b5563;
+}
+
 .automation-actions {
     display: flex;
     align-items: center;
+    margin-left: 0.75rem;
+}
+
+.card-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 50px;
+}
+
+.automation-menu-wrapper {
+    position: relative;
+    display: flex;
+}
+
+.automation-action-menu {
+    --slds-c-button-color-border: transparent;
+    --slds-c-button-text-color: #64748b;
+    --slds-c-button-color-border-hover: transparent;
+    --slds-c-button-color-background-hover: #f1f5f9;
+}
+
+.automation-action-menu:hover {
+    --slds-c-button-text-color: #1e293b;
+}
+
+.automation-owner {
+    margin-left: 0.75rem;
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+.automation-channels {
+    margin-top: 0.25rem;
+}
+
+.channel-pill-combined {
+    display: inline-flex;
+    align-items: center;
+    background-color: #f9fafb;
+    border: 1px solid #d8dce6;
+    border-radius: 14px;
+    padding: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    margin-right: 0.75rem;
+}
+
+.channel-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    transition: all 0.2s ease;
+}
+
+.channel-separator {
+    color: #d8dce6;
+    font-size: 14px;
+    font-weight: 300;
+    padding: 0 2px;
+    user-select: none;
+}
+
+.channel-icon {
+    color: #6b7280;
+    transition: color 0.2s ease;
+}
+
+.channel-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    transition: color 0.2s ease;
+}
+
+.channel-item.clickable-channel {
+    cursor: pointer;
+}
+
+.channel-item.clickable-channel:hover {
+    background-color: #e0e7ff;
+}
+
+.channel-item.clickable-channel:hover .channel-icon,
+.channel-item.clickable-channel:hover .channel-text {
+    color: #3b82f6;
+}
+
+/* Pills & schedule styling aligned with lifecycle automation */
+.pills-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.info-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background-color: #f8f9fb;
+    border: 1px solid #d8dce6;
+    border-radius: 14px;
+    padding: 4px 12px;
+    white-space: nowrap;
+}
+
+.info-pill .pill-icon {
+    color: #6b7280;
+}
+
+.info-pill .pill-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.info-pill.target-pill {
+    background-color: #f8f9fb;
+    border-color: #d8dce6;
+}
+
+.info-pill.target-pill .pill-icon,
+.info-pill.target-pill .pill-text {
+    color: #6b7280;
+}
+
+.card-schedule {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 140px;
+}
+
+.schedule-label {
+    font-size: 9px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin-bottom: 2px;
+}
+
+.schedule-time {
+    font-size: 11px;
+    color: #1e293b;
+    font-weight: 500;
 }
 
 

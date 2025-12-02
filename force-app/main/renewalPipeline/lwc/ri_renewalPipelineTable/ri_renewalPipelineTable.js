@@ -272,7 +272,8 @@ export default class RenewalPipelineTable extends NavigationMixin(LightningEleme
         // For Non-Renewed policies with a superseded policy, show only "View Superseded Policy"
         if (stage === 'Non-Renewed' && policy?.VRNA__Superseded_By__c) {
             return [
-                { label: 'View Superseded Policy', eventName: 'viewsuperseded', supersededPolicyId: policy.VRNA__Superseded_By__c }
+                { label: 'View Superseded Policy', eventName: 'viewsuperseded', supersededPolicyId: policy.VRNA__Superseded_By__c },
+                { label: 'Send Portal Link', eventName: 'sendportallink' }
             ];
         }
         

@@ -153,15 +153,40 @@ public with sharing class RI_CommAutomationDataBuilder {
     }
 
     /**
-     * @description Builds account contacts map
-     * @param accountIds Set of account IDs
-     * @return Map<Id, List<Contact>> Map of account IDs to their contacts
+     * @description Container for account contact-related maps
+     * @author Binod Mishra
+     * @date 2025
      */
-    public static Map<Id, List<Contact>> buildAccountContactsMap(Set<Id> accountIds) {
+    public class AccountContactsData {
+        /** @description Map of account IDs to their contacts */
+        public Map<Id, List<Contact>> accountContactsMap;
+        /** @description Flat map of Contact IDs to Contact records */
+        public Map<Id, Contact> contactByIdMap;
+
+        /**
+         * @description Constructor for AccountContactsData
+         * @param accountContactsMap Map of account IDs to their contacts
+         * @param contactByIdMap Flat map of Contact IDs to Contact records
+         */
+        @SuppressWarnings('PMD.ExcessiveParameterList')
+        public AccountContactsData(Map<Id, List<Contact>> accountContactsMap, Map<Id, Contact> contactByIdMap) {
+            this.accountContactsMap = accountContactsMap;
+            this.contactByIdMap = contactByIdMap;
+        }
+    }
+
+    /**
+     * @description Builds account contacts data (both per-account and per-contact maps)
+     * @param accountIds Set of account IDs
+     * @return AccountContactsData Wrapper containing both maps
+     */
+    @SuppressWarnings('PMD.ApexSOQLInjection')
+    public static AccountContactsData buildAccountContactsData(Set<Id> accountIds) {
         Map<Id, List<Contact>> accountContactsMap = new Map<Id, List<Contact>>();
+        Map<Id, Contact> contactByIdMap = new Map<Id, Contact>();
 
         if (accountIds.isEmpty() || !Schema.sObjectType.Contact.isAccessible()) {
-            return accountContactsMap;
+            return new AccountContactsData(accountContactsMap, contactByIdMap);
         }
 
         String fieldList = buildDynamicFieldList('Contact');
@@ -171,7 +196,7 @@ public with sharing class RI_CommAutomationDataBuilder {
         }
         String query =
             'SELECT ' +
-            String.escapeSingleQuotes(fieldList) +
+            fieldList +
             ' FROM Contact WHERE AccountId IN :accountIds ORDER BY AccountId, CreatedDate DESC';
 
         Logger.info('buildAccountContactsMap: Executing query: ' + query);
@@ -183,9 +208,21 @@ public with sharing class RI_CommAutomationDataBuilder {
                 accountContactsMap.put(contact.AccountId, new List<Contact>());
             }
             accountContactsMap.get(contact.AccountId).add(contact);
+
+            // Populate flat map at the same time to avoid an extra loop elsewhere
+            contactByIdMap.put(contact.Id, contact);
         }
 
-        return accountContactsMap;
+        return new AccountContactsData(accountContactsMap, contactByIdMap);
+    }
+
+    /**
+     * @description Builds account contacts map (legacy API)
+     * @param accountIds Set of account IDs
+     * @return Map<Id, List<Contact>> Map of account IDs to their contacts
+     */
+    public static Map<Id, List<Contact>> buildAccountContactsMap(Set<Id> accountIds) {
+        return buildAccountContactsData(accountIds).accountContactsMap;
     }
 
     /**
