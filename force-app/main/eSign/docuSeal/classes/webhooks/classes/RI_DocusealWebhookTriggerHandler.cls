@@ -1,7 +1,7 @@
 /**
  * @description       : Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
- * @last modified on  : 11-26-2025
+ * @last modified on  : 12-01-2025
  **/
 @SuppressWarnings('PMD.CognitiveComplexity,PMD.CyclomaticComplexity,PMD.StdCyclomaticComplexity')
 public without sharing class RI_DocusealWebhookTriggerHandler {
@@ -9,7 +9,11 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
      * @description Handles webhook events after insert.
      * @param newEntries List of new Docuseal Webhook Entries.
      */
+    @SuppressWarnings('PMD.NcssMethodCount')
     public static void handleAfterInsert(List<Docuseal_Webhook_Entry__c> newEntries) {
+        if (newEntries == null || newEntries.isEmpty()) {
+            return;
+        }
         Logger.debug('@@handleAfterInsert called with ' + newEntries.size() + ' entries');
 
         // Separate entries by event type
@@ -253,16 +257,11 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
         String submissionId
     ) {
         try {
-            // Determine file extension from URL or default to .pdf
-            String fileExtension = '.pdf';
-            if (fileUrl.contains('.')) {
-                fileExtension = fileUrl.substring(fileUrl.lastIndexOf('.'));
-                // Remove query parameters if present
-                if (fileExtension.contains('?')) {
-                    fileExtension = fileExtension.substring(0, fileExtension.indexOf('?'));
-                }
+            if (String.isBlank(fileUrl)) {
+                Logger.error('@@File URL is blank');
+                return;
             }
-
+            String fileExtension = resolveFileExtension(fileUrl);
             String fullFileName = fileName + fileExtension;
 
             // Upload file to VDocs
@@ -274,47 +273,72 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 externalId
             );
 
-            if (uploadResponse != null && uploadResponse.getStatusCode() == 200) {
-                Logger.debug('@@File uploaded successfully: ' + fullFileName);
-                String responseBody = uploadResponse.getBody();
-                Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(responseBody);
-                String vDocId = (String) responseMap.get('docId');
-                Logger.debug('@@VDoc ID: ' + vDocId);
+            if (uploadResponse == null || uploadResponse.getStatusCode() != 200) {
+                Logger.error('@@File upload failed with status: ' + uploadResponse.getStatusCode());
+                return;
+            }
 
-                if (String.isBlank(vDocId)) {
-                    Logger.error('@@No VDoc ID found in response');
+            Logger.debug('@@File uploaded successfully: ' + fullFileName);
+            String responseBody = uploadResponse.getBody();
+            Map<String, Object> responseMap;
+            try {
+                responseMap = (Map<String, Object>) JSON.deserializeUntyped(responseBody);
+            } catch (JSONException e) {
+                Logger.error('@@Failed to parse VDocs response: ' + e.getMessage());
+                return;
+            }
+            String vDocId = (String) responseMap.get('docId');
+            Logger.debug('@@VDoc ID: ' + vDocId);
+
+            if (String.isBlank(vDocId)) {
+                Logger.error('@@No VDoc ID found in response');
+                return;
+            }
+
+                // Update Document_Item with VDoc ID (happens asynchronously after status update)
+                // Query for items that were just completed and don't have a VDoc ID yet
+                List<Document_Item__c> items = [
+                    SELECT Id
+                    FROM Document_Item__c
+                    WHERE
+                        ESign_Submission_ID__c = :submissionId
+                        AND VDocs_Document_ID__c = null
+                    ORDER BY LastModifiedDate DESC
+                    LIMIT 1
+                ];
+
+                if (items.isEmpty()) {
+                    Logger.error('@@No Document_Item found for submission: ' + submissionId);
                     return;
                 }
+                items[0].VDocs_Document_ID__c = vDocId;
+                items[0].Uploaded_File_Name__c = fullFileName;
+                items[0].Status__c = 'E-Sign Completed';
+                update items[0];
+                Logger.debug('@@Updated Document_Item with VDoc ID: ' + items[0].Id);
 
-                 // Update Document_Item with VDoc ID (happens asynchronously after status update)
-                 // Query for items that were just completed and don't have a VDoc ID yet
-                 List<Document_Item__c> items = [
-                     SELECT Id
-                     FROM Document_Item__c
-                     WHERE
-                         ESign_Submission_ID__c = :submissionId
-                         AND VDocs_Document_ID__c = null
-                     ORDER BY LastModifiedDate DESC
-                     LIMIT 1
-                 ];
-
-                 if (items.isEmpty()) {
-                     Logger.error('@@No Document_Item found for submission: ' + submissionId);
-                     return;
-                 }
-                 items[0].VDocs_Document_ID__c = vDocId;
-                 items[0].Uploaded_File_Name__c = fullFileName;
-                 items[0].Status__c = 'E-Sign Completed';
-                 update items[0];
-                 Logger.debug('@@Updated Document_Item with VDoc ID: ' + items[0].Id);
-            } else {
-                Logger.error('@@File upload failed with status: ' + uploadResponse.getStatusCode());
-            }
         } catch (Exception e) {
             Logger.error('@@Error uploading file to VDocs: ' + e.getMessage());
         } finally {
             Logger.saveLog();
         }
+    }
+
+    /**
+     * @description Resolves the file extension from the file URL
+     * @param fileUrl File URL from DocuSeal
+     * @return String File extension
+     */
+    private static String resolveFileExtension(String fileUrl) {
+        String extension = '.pdf';
+        if (!fileUrl.contains('.')) {
+            return extension;
+        }
+        extension = fileUrl.substring(fileUrl.lastIndexOf('.'));
+        if (extension.contains('?')) {
+            extension = extension.substring(0, extension.indexOf('?'));
+        }
+        return extension;
     }
 
     /**

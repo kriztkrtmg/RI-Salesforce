@@ -1194,7 +1194,10 @@ export default class Ri_documentManager extends LightningElement {
             if (!this.submittersByDocId.has(tempId)) {
                 try {
                     const submitters = await getESignSubmitters({ submissionId: documentData.eSignSubmissionId });
-
+                    if (!submitters || !Array.isArray(submitters)) {
+                        this.submittersByDocId.set(tempId, []);
+                        return;
+                    }
                     // Process submitters to add display properties
                     const processedSubmitters = submitters.map(sub => {
                         return {

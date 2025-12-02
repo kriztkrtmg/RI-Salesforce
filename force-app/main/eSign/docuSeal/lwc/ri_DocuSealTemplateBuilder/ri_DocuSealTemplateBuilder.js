@@ -344,7 +344,6 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         if(success){
             this.showToast('Success',
                 `eSign request for ${details.template.name.split('-')[1]} ${details.submitters[0].status} successfully to ${details.submitters[0].email} .`, 'success');
-            console.log('@@Submission will be logged via webhook: ' + details.id);
             // this.logSubmission(details);
             this.closeModal();
         }

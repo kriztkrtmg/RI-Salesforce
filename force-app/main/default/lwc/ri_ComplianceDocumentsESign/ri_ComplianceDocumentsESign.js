@@ -320,7 +320,6 @@ export default class RiComplianceDocumentsESign extends LightningElement {
     async handleSignerClose(details, success = false, error = null) {
         if (success) {
             // Log submission
-            console.log('@@Submission will be logged via webhook: ' + details.id);
             // await this.logSubmission(details);
 
             // Dispatch event to parent to update document status

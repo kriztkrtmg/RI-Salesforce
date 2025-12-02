@@ -569,7 +569,24 @@ global without sharing class RI_DocusealWebhookHandler {
      * @param templateName Template name
      * @param isAccount Whether the submission is for an account
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void insertESignSubmissions(SubmissionDetails submitter, String templateName, Boolean isAccount) {
+        // Check for existing ESign_Submission__c to prevent duplicates
+        // One record per submitter (Submission_ID__c + Recipient_Email__c combination)
+        List<ESign_Submission__c> existingSubmissions = [
+            SELECT Id
+            FROM ESign_Submission__c
+            WHERE Submission_ID__c = :submitter.id
+            AND Recipient_Email__c = :submitter.email
+            LIMIT 1
+        ];
+
+        if (!existingSubmissions.isEmpty()) {
+            Logger.debug('@@Skipping ESign_Submission__c creation - record already exists for Submission_ID__c: ' + submitter.id + ' and Recipient_Email__c: ' + submitter.email);
+            Logger.saveLog();
+            return;
+        }
+
         ESign_Submission__c newSubmission = new ESign_Submission__c();
         try {
             if (isAccount) {
