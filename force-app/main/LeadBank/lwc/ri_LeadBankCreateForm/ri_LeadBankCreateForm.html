@@ -86,6 +86,11 @@
                             message-when-value-missing="Lead Source is required"
                             class="form-field">
                         </lightning-combobox>
+                        <template if:true={fieldErrors.leadSource}>
+                            <div class="slds-form-element__help slds-text-color_error slds-m-top_x-small">
+                                {fieldErrors.leadSource}
+                            </div>
+                        </template>
 
                         <template if:true={isSelectedPartner}>
                             <lightning-record-picker
@@ -237,6 +242,11 @@
                             message-when-value-missing="Last Name is required"
                             class="form-field">
                         </lightning-input>
+                        <template if:true={fieldErrors.lastName}>
+                            <div class="slds-form-element__help slds-text-color_error slds-m-top_x-small">
+                                {fieldErrors.lastName}
+                            </div>
+                        </template>
 
                         <template if:true={isPersonal}>
                             <lightning-input 
@@ -296,6 +306,11 @@
                             message-when-value-missing="Email is required"
                             class="form-field">
                         </lightning-input>
+                        <template if:true={fieldErrors.email}>
+                            <div class="slds-form-element__help slds-text-color_error slds-m-top_x-small">
+                                {fieldErrors.email}
+                            </div>
+                        </template>
                     </div>
                 </div>
             </div>

@@ -1,6 +1,6 @@
 /**
  * @description       : Component for creating new Lead records
- * @author            : Auto-generated
+ * @author            : Sumee
  * @group             : Lead Bank
  */
 import { LightningElement, track, wire } from 'lwc';
@@ -543,6 +543,14 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
         let isValid = true;
         const errors = { ...this.fieldErrors };
         
+        // Clear previous format validation errors
+        Object.keys(errors).forEach(key => {
+            if (key !== 'naics') { // Keep NAICS error as it's custom
+                errors[key] = '';
+            }
+        });
+        
+        // Use native Lightning validation for required fields
         inputs.forEach(input => {
             if (!input.checkValidity()) {
                 input.reportValidity();
@@ -550,73 +558,43 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
             }
         });
 
-        // Additional validation with inline error messages
+        // Only add custom error messages for format/validation issues (not required field checks)
         if (this.isPersonal) {
-            if (!this.formData.firstName) {
-                errors.firstName = 'First Name is required';
-                isValid = false;
-            }
-            if (!this.formData.lastName) {
-                errors.lastName = 'Last Name is required';
-                isValid = false;
-            }
-            if (!this.formData.email) {
-                errors.email = 'Email is required';
-                isValid = false;
-            }
-            if (!this.formData.homePhone) {
-                errors.homePhone = 'Phone is required';
-                isValid = false;
-            } else if (!this.isValidPhone(this.formData.homePhone)) {
+            // Format validation only (required is handled by native validation)
+            if (this.formData.homePhone && !this.isValidPhone(this.formData.homePhone)) {
                 errors.homePhone = 'Please enter a valid ten-digit phone number';
                 isValid = false;
             }
-            // Validate mobile phone if provided
             if (this.formData.mobilePhone && !this.isValidPhone(this.formData.mobilePhone)) {
                 errors.mobilePhone = 'Please enter a valid ten-digit phone number';
+                isValid = false;
+            }
+            if (this.formData.email && !this.isValidEmail(this.formData.email)) {
+                errors.email = 'Please enter a valid email address';
                 isValid = false;
             }
         } else {
-            if (!this.formData.companyName) {
-                errors.companyName = 'Company Name is required';
-                isValid = false;
-            }
-            if (!this.formData.firstName) {
-                errors.firstName = 'First Name is required';
-                isValid = false;
-            }
-            if (!this.formData.lastName) {
-                errors.lastName = 'Last Name is required';
-                isValid = false;
-            }
-            if (!this.formData.email) {
-                errors.email = 'Email is required';
-                isValid = false;
-            }
-            if (!this.formData.businessPhone) {
-                errors.businessPhone = 'Business Phone is required';
-                isValid = false;
-            } else if (!this.isValidPhone(this.formData.businessPhone)) {
+            // Format validation only (required is handled by native validation)
+            if (this.formData.businessPhone && !this.isValidPhone(this.formData.businessPhone)) {
                 errors.businessPhone = 'Please enter a valid ten-digit phone number';
                 isValid = false;
             }
-            // Validate mobile phone if provided
             if (this.formData.mobilePhone && !this.isValidPhone(this.formData.mobilePhone)) {
                 errors.mobilePhone = 'Please enter a valid ten-digit phone number';
                 isValid = false;
             }
-            // Validate NAICS for commercial
+            if (this.formData.email && !this.isValidEmail(this.formData.email)) {
+                errors.email = 'Please enter a valid email address';
+                isValid = false;
+            }
+            // Validate NAICS for commercial (custom validation, no native component)
             if (!this.formData.naics || !this.formData.naics.naicsCode) {
                 errors.naics = 'NAICS code is required for Commercial policies';
                 isValid = false;
             }
         }
 
-        if (!this.formData.leadSource) {
-            errors.leadSource = 'Lead Source is required';
-            isValid = false;
-        }
-
+        // Custom validation for conditional required fields (not handled by native)
         if (this.formData.leadSource === "Referral Partner" && !this.formData.selectedPartnerId) {
             errors.leadSource = 'Please select a Referral Partner';
             isValid = false;
@@ -624,35 +602,6 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
 
         if (this.formData.leadSource === "Customer Referral" && !this.formData.selectedCustomerId) {
             errors.leadSource = 'Please select a Customer';
-            isValid = false;
-        }
-
-        // Validate policy fields
-        if (!this.formData.policyCoverageType) {
-            errors.policyCoverageType = 'Policy/Coverage Type is required';
-            isValid = false;
-        }
-
-        if (!this.formData.effectiveDate) {
-            errors.effectiveDate = 'Effective Date is required';
-            isValid = false;
-        }
-        
-        // Validate address fields
-        if (!this.formData.address?.street) {
-            errors.addressStreet = 'Street Address is required';
-            isValid = false;
-        }
-        if (!this.formData.address?.city) {
-            errors.addressCity = 'City is required';
-            isValid = false;
-        }
-        if (!this.formData.address?.state) {
-            errors.addressState = 'State is required';
-            isValid = false;
-        }
-        if (!this.formData.address?.postalCode) {
-            errors.addressPostalCode = 'ZIP Code is required';
             isValid = false;
         }
 
