@@ -170,3 +170,25 @@
     margin-top: 0.25rem;
     display: block;
 }
+
+/* Error container for modal errors */
+.error-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background-color: #fef7f7;
+    border-left: 4px solid #c23934;
+    border-radius: 0.25rem;
+    margin-bottom: 1rem;
+}
+
+.error-icon {
+    flex-shrink: 0;
+}
+
+.error-message {
+    font-size: 0.875rem;
+    color: #c23934;
+    font-weight: 500;
+}

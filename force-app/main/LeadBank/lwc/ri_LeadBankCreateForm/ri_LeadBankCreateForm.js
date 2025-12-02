@@ -62,6 +62,7 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
     @track duplicateAccount = null;
     @track duplicatePolicies = [];
     @track isCheckingDuplicate = false;
+    errorTimeout = null;
 
     get lobOptions() {
         return [
@@ -277,6 +278,15 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
                     errors.email = '';
                 }
                 break;
+            case 'homePhone':
+            case 'businessPhone':
+            case 'mobilePhone':
+                if (value && !this.isValidPhone(value)) {
+                    errors[fieldName] = 'Please enter a valid ten-digit phone number';
+                } else {
+                    errors[fieldName] = '';
+                }
+                break;
             case 'targetPremium':
                 if (value && (isNaN(value) || parseFloat(value) < 0)) {
                     errors.targetPremium = 'Please enter a valid positive number';
@@ -409,7 +419,7 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
         }
 
         this.isLoading = true;
-        this.error = null;
+        this.clearError();
 
         try {
             // Prepare account data in the format expected by RI_QuickProposal.createAccountOrPolicy
@@ -477,8 +487,8 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
             }));
 
         } catch (error) {
-            this.error = error.body?.message || error.message;
-            this.showToast('Error', 'Failed to create lead: ' + (error.body?.message || error.message), 'error');
+            const errorMessage = error.body?.message || error.message || 'Failed to create lead';
+            this.setError(errorMessage);
         } finally {
             this.isLoading = false;
         }
@@ -519,6 +529,14 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
             if (!this.formData.homePhone) {
                 errors.homePhone = 'Phone is required';
                 isValid = false;
+            } else if (!this.isValidPhone(this.formData.homePhone)) {
+                errors.homePhone = 'Please enter a valid ten-digit phone number';
+                isValid = false;
+            }
+            // Validate mobile phone if provided
+            if (this.formData.mobilePhone && !this.isValidPhone(this.formData.mobilePhone)) {
+                errors.mobilePhone = 'Please enter a valid ten-digit phone number';
+                isValid = false;
             }
         } else {
             if (!this.formData.companyName) {
@@ -539,6 +557,14 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
             }
             if (!this.formData.businessPhone) {
                 errors.businessPhone = 'Business Phone is required';
+                isValid = false;
+            } else if (!this.isValidPhone(this.formData.businessPhone)) {
+                errors.businessPhone = 'Please enter a valid ten-digit phone number';
+                isValid = false;
+            }
+            // Validate mobile phone if provided
+            if (this.formData.mobilePhone && !this.isValidPhone(this.formData.mobilePhone)) {
+                errors.mobilePhone = 'Please enter a valid ten-digit phone number';
                 isValid = false;
             }
         }
@@ -596,6 +622,19 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
         return emailRegex.test(email);
     }
 
+    isValidPhone(phone) {
+        if (!phone || phone.trim() === '') {
+            return true; // Empty phone is valid (not required unless specified)
+        }
+        
+        // Remove formatting characters: (, ), -, and spaces
+        const cleaned = phone.replace(/[()-\s]/g, '');
+        
+        // Check if it's exactly 10 digits and contains only numbers
+        const phoneRegex = /^[0-9]{10}$/;
+        return phoneRegex.test(cleaned);
+    }
+
     showToast(title, message, variant) {
         const event = new ShowToastEvent({
             title: title,
@@ -603,5 +642,34 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
             variant: variant
         });
         this.dispatchEvent(event);
+    }
+
+    setError(message) {
+        this.error = message;
+        // Auto-clear error after 7 seconds
+        if (this.errorTimeout) {
+            clearTimeout(this.errorTimeout);
+        }
+        this.errorTimeout = setTimeout(() => {
+            this.clearError();
+        }, 7000);
+        
+        // Scroll to top to show error
+        this.scrollToTop();
+    }
+
+    clearError() {
+        this.error = null;
+        if (this.errorTimeout) {
+            clearTimeout(this.errorTimeout);
+            this.errorTimeout = null;
+        }
+    }
+
+    scrollToTop() {
+        const formContent = this.template.querySelector('.form-content');
+        if (formContent) {
+            formContent.scrollTop = 0;
+        }
     }
 }

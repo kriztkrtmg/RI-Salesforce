@@ -6,6 +6,14 @@
         </div>
         
         <div class="form-content">
+            <!-- Error Message - Show at top for visibility -->
+            <template if:true={error}>
+                <div class="error-container">
+                    <lightning-icon icon-name="utility:error" size="small" variant="error" class="error-icon"></lightning-icon>
+                    <span class="error-message">{error}</span>
+                </div>
+            </template>
+
             <!-- Duplicate Warning - Show at top for visibility -->
             <template if:true={hasDuplicate}>
                 <div class="slds-box slds-theme_warning slds-m-bottom_medium duplicate-warning-box">
@@ -146,6 +154,11 @@
                                 message-when-value-missing="Business Phone is required"
                                 class="form-field">
                             </lightning-input>
+                            <template if:true={fieldErrors.businessPhone}>
+                                <div class="slds-form-element__help slds-text-color_error slds-m-top_x-small">
+                                    {fieldErrors.businessPhone}
+                                </div>
+                            </template>
 
                             <lightning-input 
                                 label="FEIN/SSN" 
@@ -195,6 +208,11 @@
                                 message-when-value-missing="Phone is required"
                                 class="form-field">
                             </lightning-input>
+                            <template if:true={fieldErrors.homePhone}>
+                                <div class="slds-form-element__help slds-text-color_error slds-m-top_x-small">
+                                    {fieldErrors.homePhone}
+                                </div>
+                            </template>
 
                             <lightning-input 
                                 label="Mobile Phone" 
@@ -204,6 +222,11 @@
                                 name="mobilePhone"
                                 class="form-field">
                             </lightning-input>
+                            <template if:true={fieldErrors.mobilePhone}>
+                                <div class="slds-form-element__help slds-text-color_error slds-m-top_x-small">
+                                    {fieldErrors.mobilePhone}
+                                </div>
+                            </template>
                         </template>
 
                         <template if:true={isCommercial}>
@@ -215,6 +238,11 @@
                                 name="mobilePhone"
                                 class="form-field">
                             </lightning-input>
+                            <template if:true={fieldErrors.mobilePhone}>
+                                <div class="slds-form-element__help slds-text-color_error slds-m-top_x-small">
+                                    {fieldErrors.mobilePhone}
+                                </div>
+                            </template>
                         </template>
 
                         <lightning-input 

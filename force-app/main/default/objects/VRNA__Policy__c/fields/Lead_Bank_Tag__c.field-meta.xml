@@ -7,9 +7,15 @@
   BEGINS(RecordType.DeveloperName, &quot;Written_&quot;),
   &quot;Won&quot;,
   IF(
-    AND( 
-      VRNA__Effective_Date__c &gt;= TODAY(), 
-      (VRNA__Effective_Date__c - TODAY()) &lt;= 5
+    OR(
+      AND(
+        VRNA__Effective_Date__c &gt;= TODAY(),
+        (VRNA__Effective_Date__c - TODAY()) &lt;= 5
+      ),
+      AND(
+        VRNA__Effective_Date__c &lt; TODAY(),
+        (TODAY() - VRNA__Effective_Date__c) &lt;= 5
+      )
     ),
     &quot;Urgent&quot;,
     IF(
