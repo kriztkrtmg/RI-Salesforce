@@ -7,7 +7,7 @@
     <referenceTo>Account</referenceTo>
     <relationshipLabel>Prior Issuing Carrier</relationshipLabel>
     <relationshipName>Prior_Issuing_Carrier</relationshipName>
-    <trackHistory>true</trackHistory>
+    <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Lookup</type>
 </CustomField>
