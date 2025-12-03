@@ -1,0 +1,77 @@
+<template>
+    <!-- Custom Consent Modal -->
+    <template if:true={shouldShowConsentModal}>
+        <div class="custom-modal-backdrop" role="dialog" aria-labelledby="consent-modal-heading" aria-modal="true">
+            <div class="custom-modal-container" role="dialog" tabindex="-1" aria-labelledby="consent-modal-heading" aria-modal="true">
+                <div class="custom-modal-content">
+                    <header class="custom-modal-header">
+                        <h2 id="consent-modal-heading" class="custom-modal-title">Screenshot Consent</h2>
+                    </header>
+                    <div class="custom-modal-body">
+                        <p class="slds-text-align_center">
+                            A screenshot will be captured to help our support team understand your issue.
+                        </p>
+                    </div>
+                    <footer class="custom-modal-footer">
+                        <lightning-button 
+                            variant="brand" 
+                            label="OK" 
+                            onclick={handleConsentOk}
+                            disabled={isSubmitting}
+                            class="slds-float_right">
+                        </lightning-button>
+                    </footer>
+                </div>
+            </div>
+        </div>
+    </template>
+    <!-- Main Form -->
+    <div class={formContainerClass}>
+        <lightning-record-edit-form 
+            object-api-name={objectApiName}
+            onsubmit={handleSubmit}
+            onsuccess={handleSuccess}
+            onerror={handleError}
+>
+            <lightning-messages></lightning-messages>
+            
+            <lightning-input-field 
+                field-name="Area__c" 
+                required>
+            </lightning-input-field>
+            
+            <lightning-input-field 
+                field-name="Priority__c" 
+                required>
+            </lightning-input-field>
+            
+            <lightning-input-field 
+                field-name="Subject__c" 
+                required>
+            </lightning-input-field>
+            
+            <lightning-input-field 
+                field-name="Ticket_Details__c" 
+                required>
+            </lightning-input-field>
+            
+            <div class="slds-float_right slds-m-top_medium">
+                <lightning-button 
+                    type="button" 
+                    label="Submit without Screenshot" 
+                    variant="brand"
+                    onclick={handleSubmitWithoutScreenshotDirect}
+                    disabled={isSubmitting}
+                    class="slds-m-right_small">
+                </lightning-button>
+                <lightning-button 
+                    type="button" 
+                    label="Submit" 
+                    variant="brand"
+                    onclick={handleSaveClick}
+                    disabled={isSubmitting}>
+                </lightning-button>
+            </div>
+        </lightning-record-edit-form>
+    </div>
+</template>
