@@ -209,6 +209,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Won_Carrier_Selected__c</fieldItem>
                 <identifier>RecordWon_Carrier_Selected_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Quote_Assist_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Quote Hand-off</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-191dcad1-abec-44d8-b36c-62c71e14b53d</name>

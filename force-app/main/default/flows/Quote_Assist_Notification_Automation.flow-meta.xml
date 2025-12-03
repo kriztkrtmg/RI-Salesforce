@@ -415,6 +415,15 @@
     </decisions>
     <environments>Default</environments>
     <formulas>
+        <name>assignedTo</name>
+        <dataType>String</dataType>
+        <expression>IF(
+ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),  
+{!$Record.Owner:User.FirstName} + &apos; &apos; + {!$Record.Owner:User.LastName}, 
+&apos;Quote Assist Team&apos;
+)</expression>
+    </formulas>
+    <formulas>
         <name>completedContextText</name>
         <dataType>String</dataType>
         <expression>IF(ISPICKVAL({!$Record.Status__c}, &apos;Completed - Back To Agent&apos;), &apos;successfully quoted&apos;, IF(ISPICKVAL({!$Record.Status__c}, &apos;Completed - Won&apos;), &apos;successfully bound and issued&apos;, &apos;lost&apos;))</expression>
@@ -448,6 +457,18 @@
         <name>policyLink</name>
         <dataType>String</dataType>
         <expression>LEFT({!$Api.Enterprise_Server_URL_510}, FIND( &apos;/services&apos;, {!$Api.Enterprise_Server_URL_510})) &amp; {!$Record.Policy__c}</expression>
+    </formulas>
+    <formulas>
+        <name>successText</name>
+        <dataType>String</dataType>
+        <expression>IF(
+    OR(
+        TEXT({!$Record.Status__c}) = &quot;Completed - Back to Agent&quot;,
+        TEXT({!$Record.Status__c}) = &quot;Completed - Won&quot;
+    ),
+    &quot;Completed&quot;,
+    &quot;Unsuccessful&quot;
+)</expression>
     </formulas>
     <interviewLabel>Quote Assist Notification Automation {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Quote Assist Notification Automation</label>
@@ -644,12 +665,12 @@
     <textTemplates>
         <name>completionLostEmailBody</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi {!$Record.Quote_Assist_Requested_By__r.FirstName} &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Quote_Assist_Requested_By__r.LastName},&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;We’ve completed the review of your {!$Record.Quote_Assist_Type__c} request for &lt;strong&gt;{!$Record.Policy__r.VRNA__Account__r.Name}&lt;/strong&gt;, but unfortunately, we were &lt;strong&gt;not able to obtain the required quotes&lt;/strong&gt; from the carriers at this time.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Our team explored the available options thoroughly, but the carriers were unable to provide a quote based on the information and underwriting requirements for this risk.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;If you’d like to explore alternative options, adjust the submission details, or provide additional documentation, you’re welcome to submit another {!$Record.Quote_Assist_Type__c} request. We’re here to support you and help you find the best possible solution for your client.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank you for your patience and for partnering with the Quote Assist team.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Best Regards,&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Quote Assist Team&lt;/strong&gt;&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hi {!$Record.Quote_Assist_Requested_By__r.FirstName} &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Quote_Assist_Requested_By__r.LastName},&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank you for submitting a {!$Record.Quote_Assist_Type__c} request for &lt;strong&gt;{!$Record.Policy__r.VRNA__Account__r.Name}&lt;/strong&gt;, but unfortunately, we were not able to fulfill your request at this time.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Please review the underlying reason:&lt;/p&gt;&lt;p&gt;{!$Record.Comments__c}&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;If you have any questions or need help, we&apos;re here to support you.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank you for your patience and for partnering with us.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Best Regards,&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!assignedTo}&lt;/span&gt;&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>completionLostEmailSubject</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Your {!$Record.Quote_Assist_Type__c} Request Has Been Completed</text>
+        <text>Unsuccessful {!$Record.Quote_Assist_Type__c} Request for {!$Record.Policy__r.VRNA__Account__r.Name}</text>
     </textTemplates>
     <textTemplates>
         <name>completionNotificationBackToAgentBody</name>
@@ -659,12 +680,12 @@
     <textTemplates>
         <name>completionNotificationLostBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>The policy for {!$Record.Policy__r.VRNA__Account__r.Name} has been lost. You can now review the final policy details.</text>
+        <text>The policy for {!$Record.Policy__r.VRNA__Account__r.Name} cannot be quoted or has been lost. You can now review the final policy details.</text>
     </textTemplates>
     <textTemplates>
         <name>completionNotificationTitle</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>{!$Record.Quote_Assist_Type__c} Completed</text>
+        <text>{!$Record.Quote_Assist_Type__c} {!successText}</text>
     </textTemplates>
     <textTemplates>
         <name>completionNotificationWonBody</name>

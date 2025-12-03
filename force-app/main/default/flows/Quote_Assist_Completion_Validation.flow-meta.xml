@@ -35,12 +35,22 @@
         </connector>
     </assignments>
     <customErrors>
+        <name>Cannot_change_to_Complete_Lost</name>
+        <label>Cannot change to Complete - Lost</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Almost done! Please comment the reason why this request is not fulfilled.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
         <name>Cannot_Complete_Quote_Hand_off</name>
         <label>Cannot Complete Quote Hand-off</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <customErrorMessages>
-            <errorMessage>Almost done! Please submit, renew, or rewrite the policy, and be sure to check "Documents Attached?", "Proposal Added?", and "Won Carrier Selected?" boxes, to move forward.</errorMessage>
+            <errorMessage>Almost done! Please submit, renew, or rewrite the policy, and be sure to check &quot;Documents Attached?&quot;, &quot;Proposal Added?&quot;, and &quot;Won Carrier Selected?&quot; boxes, to move forward.</errorMessage>
             <isFieldError>false</isFieldError>
         </customErrorMessages>
     </customErrors>
@@ -50,10 +60,39 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <customErrorMessages>
-            <errorMessage>You're almost there! Please add a proposal with the status "Received From Carrier" and check the "Documents Attached?" and "Proposal Added?" boxes to continue.</errorMessage>
+            <errorMessage>You&apos;re almost there! Please add a proposal with the status &quot;Received From Carrier&quot; and check the &quot;Documents Attached?&quot; and &quot;Proposal Added?&quot; boxes to continue.</errorMessage>
             <isFieldError>false</isFieldError>
         </customErrorMessages>
     </customErrors>
+    <decisions>
+        <name>Has_comment</name>
+        <label>Has comment?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Cannot_change_to_Complete_Lost</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Commented</defaultConnectorLabel>
+        <rules>
+            <name>Commented</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Comments__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Comments__c</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <label>Commented</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Propopsal_Received_From_Carrier</name>
         <label>Propopsal Received From Carrier?</label>
@@ -65,12 +104,26 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_Received</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>Loop_Through_Proposed_Carriers.Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Received from Carrier</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Through_Proposed_Carriers.Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Proposed to Insured</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Through_Proposed_Carriers.Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Won</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -85,12 +138,12 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Valid_For_Quote_Hand_off_Completion</targetReference>
+            <targetReference>Has_comment</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>Quote Hand-off</defaultConnectorLabel>
+        <defaultConnectorLabel>Lost</defaultConnectorLabel>
         <rules>
             <name>Quote_Assist</name>
-            <conditionLogic>1 AND 2 AND (3 OR 4)</conditionLogic>
+            <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.Status__c</leftValueReference>
                 <operator>IsChanged</operator>
@@ -112,17 +165,39 @@
                     <stringValue>Completed - Back to Agent</stringValue>
                 </rightValue>
             </conditions>
-            <conditions>
-                <leftValueReference>$Record.Status__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>Completed - Lost</stringValue>
-                </rightValue>
-            </conditions>
             <connector>
                 <targetReference>Loop_Through_Proposed_Carriers</targetReference>
             </connector>
             <label>Quote Assist</label>
+        </rules>
+        <rules>
+            <name>Quote_Hand_off</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Status__c</leftValueReference>
+                <operator>IsChanged</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Quote_Assist_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Quote Hand-off</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Completed - Won</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Valid_For_Quote_Hand_off_Completion</targetReference>
+            </connector>
+            <label>Quote Hand-off</label>
         </rules>
     </decisions>
     <decisions>
@@ -136,7 +211,7 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
-            <conditionLogic>1 AND 2 AND (3 OR 4 OR 5) AND 6</conditionLogic>
+            <conditionLogic>1 AND 2 AND (3 OR 4 OR 5 OR 6) AND 7</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.Proposal_Added__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -170,6 +245,13 @@
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Pending</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Policy__r.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>Written</stringValue>
                 </rightValue>
             </conditions>
             <conditions>

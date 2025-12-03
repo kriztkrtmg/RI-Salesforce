@@ -460,22 +460,22 @@
     <textTemplates>
         <name>reminderEmailBody</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;reminderEmailBody&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hi,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;This is a reminder that the deadline for the {!$Record.Quote_Assist_Type__c} request for {!$Record.Policy__r.VRNA__Account__r.Name} is approaching [{!$Record.Complete_Quote_By__c}].&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Please ensure the market review and quote preparation are completed within the required timeframe.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Submission Details:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Submitted By: &lt;/strong&gt;{!$Record.Quote_Assist_Requested_By__r.FirstName} &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Quote_Assist_Requested_By__r.LastName}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Policy Coverage: &lt;/strong&gt;{!$Record.Policy__r.VRNA__Policy_Type__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Risk State: &lt;/strong&gt;{!$Record.Policy__r.VRNA__Policy_Issuing_State_picklist__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Description of Assistance Needed: &lt;/strong&gt;{!$Record.Quote_Assist_Reason__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Complete Request By: &lt;/strong&gt;{!$Record.Complete_Quote_By__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority: &lt;/strong&gt;{!$Record.Priority__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;If a quote cannot be secured, please provide the reason (e.g., no market appetite, missing documents, underwriting restriction) so we can communicate appropriately with the agent.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank your for your attention and timely support.&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>reminderEmailSubject</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>reminderEmailSubject</text>
+        <text>Reminder - {!$Record.Quote_Assist_Type__c} Request Needs Your Attention</text>
     </textTemplates>
     <textTemplates>
         <name>reminderNotificationBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>reminderNotificationBody</text>
+        <text>The quote deadline for {!$Record.Policy__r.VRNA__Account__r.Name} is approaching on {!$Record.Complete_Quote_By__c}. Please finalize the quote or provide an update if there are any issues.</text>
     </textTemplates>
     <textTemplates>
         <name>reminderNotificationTitle</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>reminderNotificationTitle</text>
+        <text>{!$Record.Quote_Assist_Type__c} Request Needs Your Attention</text>
     </textTemplates>
     <variables>
         <name>recipientEmailsForReminder</name>
