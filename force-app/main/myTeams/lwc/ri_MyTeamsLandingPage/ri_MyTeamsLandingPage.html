@@ -1,0 +1,50 @@
+<template>
+    <template if:true={isLoading}>
+        <div class="loading-overlay">
+            <c-loading-status
+              is-loading={isLoading}
+              message="Loading My Teams..."
+            ></c-loading-status>
+        </div>
+    </template>
+    <div class="my-teams-container">
+        <div class="my-teams-header">
+            <div class="my-teams-header-left">
+                <div class="header-image">
+                    <lightning-icon icon-name="utility:buyer_group_qualifier" size="medium"></lightning-icon>
+                </div>
+                <div>
+                    <div class="header-title">My Teams</div>
+                    <div class="header-description">{headerDescription}</div>
+                </div>
+            </div>
+            <div class="my-teams-header-right">
+                <lightning-icon icon-name="utility:people" size="x-small"></lightning-icon>
+                {totalMembers} Members
+            </div>
+        </div>
+        <div class="my-teams-content">
+            <div class="content-header">
+                <div class="content-header-left">
+                    <div class="content-title">{userViewTitle}</div>
+                    <div class="content-description">{userViewDescription}</div>
+                </div>
+                <div class="content-header-right"></div>
+            </div>
+            <div class="content-datatable">
+                This is for datatable.
+                <lightning-datatable
+                    key-field="Id"
+                    data={filteredData}
+                    columns={columns}>
+                </lightning-datatable>
+            </div>
+        </div>
+    </div>
+    <!-- Error Handling -->
+    <template if:true={errorInfo}>
+        <div class="slds-text-color_error slds-p-around_medium">
+            Error loading my teams: {errorInfo.body.message}
+        </div>
+    </template>
+</template>
