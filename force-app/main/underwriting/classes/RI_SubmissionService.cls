@@ -83,6 +83,17 @@ public with sharing class RI_SubmissionService {
         Decimal targetPremium = (Decimal) data.get('targetPremium');
         policy.VRNA__Target_Premium__c = targetPremium;
         policy.VRNA__Status__c = 'Submission to Underwriters';
+        if (policy.VRNA__Prior_Expired_Policy__c == null) {
+            Id priorAgencyCarrierId = (Id) data.get('priorAgencyCarrierId');
+            Decimal expiringPremium = RI_DataParser.parseDecimal(data.get('expiringPremium'));
+            if (expiringPremium != null) {
+                policy.Prior_Initial_Premium_Amount__c = expiringPremium;
+            }
+            if (priorAgencyCarrierId != null) {
+                policy.Prior_Issuing_Carrier__c = priorAgencyCarrierId;
+            }
+        }
+
         update policy;
     }
 
