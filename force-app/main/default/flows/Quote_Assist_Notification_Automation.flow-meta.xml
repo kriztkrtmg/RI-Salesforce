@@ -9,8 +9,10 @@
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
-            <name>recipientAddresses</name>
-            <value/>
+            <name>emailAddressesArray</name>
+            <value>
+                <elementReference>recipientEmailsForAssignment</elementReference>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>senderType</name>
@@ -108,8 +110,10 @@
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
-            <name>recipientAddresses</name>
-            <value/>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.Quote_Assist_Requested_By__r.Email</elementReference>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>senderType</name>
@@ -132,13 +136,13 @@
         <inputParameters>
             <name>emailSubject</name>
             <value>
-                <elementReference>emailBody</elementReference>
+                <elementReference>emailSubject</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
             <name>emailBody</name>
             <value>
-                <elementReference>emailSubject</elementReference>
+                <elementReference>emailBody</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -424,11 +428,6 @@ ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),
 )</expression>
     </formulas>
     <formulas>
-        <name>completedContextText</name>
-        <dataType>String</dataType>
-        <expression>IF(ISPICKVAL({!$Record.Status__c}, &apos;Completed - Back To Agent&apos;), &apos;successfully quoted&apos;, IF(ISPICKVAL({!$Record.Status__c}, &apos;Completed - Won&apos;), &apos;successfully bound and issued&apos;, &apos;lost&apos;))</expression>
-    </formulas>
-    <formulas>
         <name>emailBody</name>
         <dataType>String</dataType>
         <expression>IF(ISPICKVAL({!$Record.Status__c}, &apos;Completed - Back To Agent&apos;), {!completionBackToAgentEmailBody}, IF(ISPICKVAL({!$Record.Status__c}, &apos;Completed - Won&apos;), {!completionWonEmailBody}, {!completionLostEmailBody}))</expression>
@@ -437,11 +436,6 @@ ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),
         <name>emailSubject</name>
         <dataType>String</dataType>
         <expression>IF(ISPICKVAL({!$Record.Status__c}, &apos;Completed - Back To Agent&apos;), {!completionBackToAgentEmailSubject}, IF(ISPICKVAL({!$Record.Status__c}, &apos;Completed - Won&apos;), {!completionWonEmailSubject}, {!completionLostEmailSubject}))</expression>
-    </formulas>
-    <formulas>
-        <name>exclamationContext</name>
-        <dataType>String</dataType>
-        <expression>IF(OR(ISPICKVAL({!$Record.Status__c}, &apos;Completed - Won&apos;), ISPICKVAL({!$Record.Status__c}, &apos;Completed - Back To Agent&apos;)),&apos;Congratulations!&apos;, &apos;&apos;)</expression>
     </formulas>
     <formulas>
         <name>IsNew</name>

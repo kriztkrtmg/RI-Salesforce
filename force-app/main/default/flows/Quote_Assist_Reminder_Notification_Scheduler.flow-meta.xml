@@ -9,8 +9,10 @@
         <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
-            <name>recipientAddresses</name>
-            <value/>
+            <name>emailAddressesArray</name>
+            <value>
+                <elementReference>recipientEmailsForReminder</elementReference>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>senderType</name>
