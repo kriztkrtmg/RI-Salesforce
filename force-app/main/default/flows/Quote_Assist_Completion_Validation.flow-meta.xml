@@ -436,12 +436,6 @@
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
-    <textTemplates>
-        <name>QuoteHandOffError</name>
-        <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>Please do this
-Please do that</text>
-    </textTemplates>
     <variables>
         <name>proposalReceivedFromCarrier</name>
         <dataType>Boolean</dataType>
