@@ -109,7 +109,8 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         markAsLost: false,
         rewrite: false,
         submitRewrite: false,
-        communication: false
+        communication: false,
+        quoteAssist: false
     };
     @track recordTypeIds = {
         pl: null,
@@ -231,10 +232,12 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         return {
             'Saved': [
                 { label: 'Explore Markets', eventName: 'exploremarket' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' }
             ],
             'Lost': [
                 { label: 'Explore Markets', eventName: 'exploremarket' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' }
             ],
             'In Progress': [
@@ -242,6 +245,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
                 { label: 'Rewrite', eventName: 'rewrite' },
                 { label: 'Submit Rewrite', eventName: 'submitrewrite' },
                 { label: 'Explore Markets', eventName: 'exploremarket' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
@@ -250,6 +254,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
                 { label: 'Rewrite', eventName: 'rewrite' },
                 { label: 'Submit Rewrite', eventName: 'submitrewrite' },
                 { label: 'Explore Markets', eventName: 'exploremarket' },
+                { label: 'Quote Assist', eventName: 'quoteassist' },
                 { label: 'Send Portal Link', eventName: 'sendportallink' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ]
@@ -372,6 +377,9 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
                 break;
             case 'communication':
                 this.handleOpenCommunicationModal(rowId);
+                break;
+            case 'quoteassist':
+                this.handleOpenQuoteAssistModal(rowId);
                 break;
             default:
                 console.warn('Unknown eventName:', eventName);
@@ -542,6 +550,16 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     handleCloseCommunicationModal() {
         this.modals.communication = false;
+    }
+
+    handleOpenQuoteAssistModal(rowId) {
+        this.rowId = rowId;
+        this.modals.quoteAssist = true;
+        logInteraction({ actionName: 'Quote Assist Button', apiPath: 'Cancellation_Pipeline', description: 'Quote Assist button clicked on the cancellation pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseQuoteAssistModal() {
+        this.modals.quoteAssist = false;
     }
 
     async handleSendPortalLink(rowId) {
