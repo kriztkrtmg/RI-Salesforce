@@ -641,7 +641,6 @@ ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),
 &lt;p&gt;Related documents, if present, are available on the policy page.&lt;/p&gt;
 &lt;p&gt;Please review the request by clicking &lt;a href=&quot;{!quoteAssistLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;strong&gt;here&lt;/strong&gt;&lt;/a&gt; and proceed with quoting/binding as per the need. If you need additional information, please reach out directly to the submitting agent.&lt;/p&gt;
 &lt;p&gt;Thank you for your prompt attention.&lt;/p&gt;
-&lt;p&gt;Best Regards,&lt;br /&gt;{!$Record.Quote_Assist_Requested_By__r.FirstName} {!$Record.Quote_Assist_Requested_By__r.LastName}&lt;/p&gt;
         </text>
     </textTemplates>
     <textTemplates>
