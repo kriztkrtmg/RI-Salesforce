@@ -3,7 +3,7 @@
     <fullName>Page_URL__c</fullName>
     <description>Full page URL where the HelpMe ticket was created</description>
     <externalId>false</externalId>
-    <inlineHelpText>The complete URL of the page where the user was when they created this HelpMe ticket</inlineHelpText>
+    <inlineHelpText>Full page URL where the HelpMe ticket was created</inlineHelpText>
     <label>Page URL</label>
     <length>255</length>
     <required>false</required>
