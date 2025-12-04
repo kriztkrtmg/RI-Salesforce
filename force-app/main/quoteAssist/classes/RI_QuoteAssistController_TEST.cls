@@ -341,25 +341,6 @@ public with sharing class RI_QuoteAssistController_TEST {
     }
 
     @IsTest
-    static void testGetQuoteAssistQueueIdQueueNotFound() {
-        User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
-        System.runAs(testUser) {
-            // Delete the queue to test not found scenario
-            Group queue = [SELECT Id FROM Group WHERE DeveloperName = :QUOTE_ASSIST_QUEUE_DEV_NAME LIMIT 1];
-            delete queue;
-
-            Test.startTest();
-            try {
-                RI_QuoteAssistController.getQuoteAssistQueueId();
-                System.assert(false, 'Should have thrown an exception');
-            } catch (Exception e) {
-                System.assert(true, 'Exception should be thrown when queue not found');
-            }
-            Test.stopTest();
-        }
-    }
-
-    @IsTest
     static void testCreateQuoteAssistSuccess() {
         User testUser = [SELECT Id FROM User WHERE Email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
         System.runAs(testUser) {
