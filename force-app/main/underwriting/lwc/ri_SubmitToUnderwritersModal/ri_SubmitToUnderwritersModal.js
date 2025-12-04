@@ -338,7 +338,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
           this.priorAgencyCarrierId =
             data.Prior_Issuing_Carrier__c || null;
           this.expiringPremium =
-            data.Prior_Initial_Premium_Amount__c ?? '';
+            data.Prior_Policy_Initial_Premium_Amount__c ?? '';
         }
       })
       .catch(err => {
