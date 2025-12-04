@@ -82,9 +82,11 @@ public without sharing class RI_BillingCompanyService {
         // Handle UW Contact - always set (either to the new value or null to clear)
         policy.UW_Contact__c = uwContactId;
 
-        // Handle Billed via Broker - always set to true or false
-        // The checkbox UI always provides a boolean value (true or false), never null
-        policy.Billed_Via_Broker__c = billedViaBroker;
+        // Handle Billed via Broker - only set if a value is provided (not null)
+        // Checkbox fields cannot be set to null, so we only update when a boolean value is provided
+        if (billedViaBroker != null) {
+            policy.Billed_Via_Broker__c = billedViaBroker;
+        }
 
         // Update with user mode to respect field-level security
         Database.update(policy, AccessLevel.USER_MODE);

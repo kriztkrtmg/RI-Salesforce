@@ -1,7 +1,17 @@
+/**
+ * @description Service class for making document request API callouts
+ * @author Tridev Rai
+ * @group Document Request
+ */
 public with sharing class RI_DocumentRequestService {
 	public static final String DOCUMENT_REQUEST_ENDPOINT = '/precis/impl/api/v1/outboundleads/documents';
 	static Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
 
+	/**
+	 * @description Makes a POST callout to request documents
+	 * @param requestWrapper The request payload containing document request details
+	 * @return ResponseWrapper containing the document request response
+	 */
 	public static ResponseWrapper makeDocumentRequestCallout(RI_DocumentRequestPayload requestWrapper) {
 		RI_HttpCalloutUtilityParams params = new RI_HttpCalloutUtilityParams();
 		params.setUrlOrNamedCredential(settings.Renegade_Base_URL__c + DOCUMENT_REQUEST_ENDPOINT);
@@ -11,7 +21,8 @@ public with sharing class RI_DocumentRequestService {
 				'Content-Type' => 'application/json',
 				'Accept' => '*/*',
 				'Accept-Encoding' => 'gzip, deflate, br',
-				'Connection' => 'keep-alive'
+				'Connection' => 'keep-alive',
+				'Authorization' => getToken()
 			}
 		);
 
@@ -32,12 +43,19 @@ public with sharing class RI_DocumentRequestService {
 		return resWrapper;
 	}
 
+	/**
+	 * @description Returns the Bearer token for Renegade API authentication
+	 * @return The Bearer token string
+	 */
 	static String getToken() {
 		String accessToken =
 			'Bearer ' + RI_RenegadeAuthCalloutService.getTokenForLabel(System.Label.Renegade_Cache_Name);
 		return accessToken;
 	}
 
+	/**
+	 * @description Response wrapper class for document request API responses
+	 */
 	public class ResponseWrapper {
 		public Integer status;
 		public String httpStatus;
