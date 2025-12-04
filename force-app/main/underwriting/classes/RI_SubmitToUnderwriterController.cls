@@ -72,7 +72,7 @@ public with sharing class RI_SubmitToUnderwriterController {
                 VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__r.Name,
                 Prior_Issuing_Carrier__c,
                 Prior_Issuing_Carrier__r.Name,
-                Prior_Initial_Premium_Amount__c,
+                Prior_Policy_Initial_Premium_Amount__c,
                 VRNA__Account__r.BillingAddress,
                 VRNA__Account__r.ShippingAddress,
                 Risk_Address__c,

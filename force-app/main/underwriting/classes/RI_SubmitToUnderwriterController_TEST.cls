@@ -266,7 +266,7 @@ private class RI_SubmitToUnderwriterController_TEST {
                         Phone__c,
                         OwnerId,
                         Policy__r.Prior_Issuing_Carrier__c,
-                        Policy__r.Prior_Initial_Premium_Amount__c
+                        Policy__r.Prior_Policy_Initial_Premium_Amount__c
                     FROM Underwriting_Submission__c
                     WHERE Policy__c = :policy.Id
                     ORDER BY CreatedDate DESC
@@ -294,7 +294,7 @@ private class RI_SubmitToUnderwriterController_TEST {
                 );
                 System.assertEquals(
                     5000,
-                    submission.Policy__r.Prior_Initial_Premium_Amount__c,
+                    submission.Policy__r.Prior_Policy_Initial_Premium_Amount__c,
                     'Prior initial premium amount should match'
                 );
                 // Verify Schedule records were created (VRNA__Schedule__c)

@@ -10721,7 +10721,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>VRNA__Policy__c.Prior_Initial_Premium_Amount__c</field>
+        <field>VRNA__Policy__c.Prior_Policy_Initial_Premium_Amount__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
