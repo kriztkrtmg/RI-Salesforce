@@ -104,7 +104,7 @@ public with sharing class RI_QuoteAssistController_TEST {
             Quote_Assist__c completedQuoteAssist = new Quote_Assist__c(
                 Policy__c = writtenActivePolicy.Id,
                 Quote_Assist_Type__c = QUOTE_ASSIST_TYPE,
-                Status__c = 'Completed - Won',
+                Status__c = 'Completed - Back to Agent',
                 Quote_Assist_Reason__c = 'Test reason',
                 Needed_In_Days__c = 5
             );
@@ -451,12 +451,31 @@ public with sharing class RI_QuoteAssistController_TEST {
 
             // Update existing quote assist to completed status
             Quote_Assist__c existingQA = [
-                SELECT Id
+                SELECT Id, Quote_Assist_Requested_By__c
                 FROM Quote_Assist__c
                 WHERE Policy__c = :testPolicy.Id AND Status__c = 'In Progress'
                 LIMIT 1
             ];
-            existingQA.Status__c = 'Completed - Won';
+
+            // Ensure Quote_Assist_Requested_By__c is set to avoid flow notification errors
+            if (existingQA.Quote_Assist_Requested_By__c == null) {
+                existingQA.Quote_Assist_Requested_By__c = testUser.Id;
+            }
+
+            // Create a Proposed_Carrier__c record with "Received from Carrier" status
+            // This is required by the validation rule to complete the Quote Assist
+            Account carrierAccount = RI_TestUtility.createCarrierAccount('Test Carrier for Quote Assist');
+            Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c(
+                Policy__c = testPolicy.Id,
+                Carrier_Name__c = carrierAccount.Id,
+                Status__c = 'Received from Carrier',
+                Premium__c = 1000
+            );
+            insert proposedCarrier;
+
+            existingQA.Status__c = 'Completed - Back to Agent';
+            existingQA.Documents_Attached__c = true;
+            existingQA.Proposal_Added__c = true;
             update existingQA;
 
             Map<String, Object> quoteAssistData = new Map<String, Object>{
