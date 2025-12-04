@@ -2,30 +2,9 @@ import { LightningElement, track } from 'lwc';
 import USER_ID from '@salesforce/user/Id';
 import getTeamMembersForUser from '@salesforce/apex/RI_MyTeamsController.getTeamMembersForUser';
 
-const columns = [
-    { label: 'Agency', fieldName: 'agencyName', sortable: true },
-    { label: 'Member Name', fieldName: 'userName', sortable: true },
-    { label: 'Member Role', fieldName: 'memberRole', sortable: true },
-    { label: 'Email', fieldName: 'producerEmail', sortable: true },
-    { label: 'Target Premium', fieldName: 'targetPremium', sortable: true },
-    { label: 'Goal Month', fieldName: 'goalMonthLabel', sortable: true },
-    { label: 'Goal Year', fieldName: 'goalYear', sortable: true },
-];
-
-const MONTH_LABELS = {
-    '1': 'January',
-    '2': 'February',
-    '3': 'March',
-    '4': 'April',
-    '5': 'May',
-    '6': 'June',
-    '7': 'July',
-    '8': 'August',
-    '9': 'September',
-    '10': 'October',
-    '11': 'November',
-    '12': 'December'
-};
+const DT = new Date();
+const CURRENT_MONTH_LABEL = DT.toLocaleString('en-US', { month: 'long' });
+const CURRENT_YEAR = DT.getFullYear();
 
 export default class Ri_MyTeamsLandingPage extends LightningElement {
 
@@ -34,13 +13,13 @@ export default class Ri_MyTeamsLandingPage extends LightningElement {
     @track totalMembers = 0;
     isLoading = true;
     errorInfo;
-    
+    currentMonthLabel = CURRENT_MONTH_LABEL;
+    currentYear = CURRENT_YEAR;
     userId = USER_ID;
+
     headerDescription = '';
     userViewTitle = '';
     userViewDescription = '';
-
-    columns = columns;
 
     connectedCallback() {
         this.init();
@@ -84,17 +63,19 @@ export default class Ri_MyTeamsLandingPage extends LightningElement {
             return {
                 // Member info
                 id: record.Id,
-                userName: record.User__r ? record.User__r.Name : 'No User',
+                userName: record.User__r ? record.User__r.Name : '',
                 agencyName: record.Agency__r ? record.Agency__r.Name : '',
                 producerEmail: record.User__r ? record.User__r.Email : '',
                 memberRole: record.Agency_Member_Role__c,
+                status: record.Active_Status__c,
                 // Goal info
                 hasGoal: !!goal,
                 goalId: goal ? goal.Id : null,
-                targetPremium: goal ? goal.Target_Premium__c : null,
-                goalMonthValue: goal ? goal.Goal_Month__c : null,
-                goalMonthLabel: goal ? MONTH_LABELS[goal.Goal_Month__c] : null,
-                goalYear: goal ? goal.Goal_Year__c : null
+                goalMonth: goal ? goal.Goal_Month__c : null,
+                goalYear: goal ? goal.Goal_Year__c : null,
+                targetPremium: (goal && goal.Target_Premium__c) || 0,
+                acquiredPremium: (goal && goal.Accumulated_Sum_Of_Premium__c) || 0,
+                acquiredPartners: (goal && goal.Acquired_Number_Of_Partners__c) || 0,
             };
         });
     }

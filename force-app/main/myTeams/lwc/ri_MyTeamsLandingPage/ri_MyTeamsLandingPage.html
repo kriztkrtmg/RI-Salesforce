@@ -29,15 +29,17 @@
                     <div class="content-title">{userViewTitle}</div>
                     <div class="content-description">{userViewDescription}</div>
                 </div>
-                <div class="content-header-right"></div>
+                <div class="content-header-right">
+                    {currentMonthLabel}, {currentYear}
+                    <lightning-icon icon-name="utility:field_date_calc" size="small"></lightning-icon>
+                </div>
             </div>
             <div class="content-datatable">
-                This is for datatable.
-                <lightning-datatable
-                    key-field="Id"
-                    data={filteredData}
-                    columns={columns}>
-                </lightning-datatable>
+                <c-ri-_-my-teams-goal-table
+                    table-data={filteredData}
+                    is-loading={isLoading}
+                    is-manager={isManager}
+                ></c-ri-_-my-teams-goal-table>
             </div>
         </div>
     </div>

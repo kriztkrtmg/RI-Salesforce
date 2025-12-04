@@ -1,0 +1,13 @@
+.action-button {
+    padding: 7px 16px;
+    border: 1px solid #d8d8d8;
+    border-radius: 5px;
+    background-color: #232A40;
+    cursor: pointer;
+    font-size: 13px;
+    color: #fff;
+}
+
+.action-button:hover {
+    background-color: #333F66;
+}

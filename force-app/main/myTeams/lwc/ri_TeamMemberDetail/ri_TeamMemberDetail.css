@@ -1,0 +1,17 @@
+.team-member-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    width: 100%;
+    text-align: left;
+}
+
+.name {
+    color: #181818;
+    display: block;
+}
+
+.email {
+    color: #706e6b;
+    display: block;
+}

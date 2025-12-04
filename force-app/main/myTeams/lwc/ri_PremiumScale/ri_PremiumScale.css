@@ -1,0 +1,44 @@
+:host {
+    display: block;
+    width: 100%;
+}
+
+.premium-scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 0.25rem 0.5rem;
+}
+
+.premium-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.premium-values {
+    font-size: 12px;
+    font-weight: 600;
+    color: #232a40;
+}
+
+.premium-percentage {
+    font-size: 12px;
+    font-weight: 400;
+    color: #6b7280;
+}
+
+.progress-bar-container {
+    width: 100%;
+    height: 10px;
+    border-radius: 4px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}

@@ -1,0 +1,13 @@
+<template>
+    <template if:true={shouldShowPremiumScale}>
+        <div class="premium-scale">
+            <div class="premium-header">
+                <span class="premium-values">${acquiredPremiumFormatted} / ${targetPremiumFormatted}</span>
+                <span class="premium-percentage">{progressPercentageFormatted}</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" style={progressBarStyle}></div>
+            </div>
+        </div>
+    </template>
+</template>

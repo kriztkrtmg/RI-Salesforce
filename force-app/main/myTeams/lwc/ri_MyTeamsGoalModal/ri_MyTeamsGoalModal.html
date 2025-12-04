@@ -1,0 +1,25 @@
+<template>
+    <div class="goal-modal-container">
+        <div class="goal-header">
+            <div class="goal-header-title">{modalTitle}</div>
+            <div class="goal-header-date">{currentMonth}, {currentYear}</div>
+        </div>
+        <div class="goal-modal-body">
+            <div class="goal-modal-content">
+                <lightning-combobox
+                    name="targetPremium"
+                    label="Monthly New Business Goal ($)"
+                    placeholder="Set Target Premium"
+                    options={targetPremiumOptions}
+                    value={targetPremium}
+                    onchange={handleTargetPremiumChange}
+                    required>
+                </lightning-combobox>
+            </div>
+            <div class="goal-footer">
+                <button class="btn btn-cancel" onclick={handleCancel}>Cancel</button>
+                <button class="btn btn-primary" onclick={handleSave}>Save Goals</button>
+            </div>
+        </div>
+    </div>
+</template>

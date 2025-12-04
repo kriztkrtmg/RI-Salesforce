@@ -62,7 +62,7 @@ public with sharing class RI_MyTeamsController {
 
         if (!agencyIds.isEmpty()) {
             members = [
-                SELECT Id, Name, User__r.Name, User__r.Email, Agency__r.Name, Agency_Member_Role__c
+                SELECT Id, Name, User__r.Name, User__r.Email, Agency__r.Name, Agency_Member_Role__c, Active_Status__c
                 FROM Agency_Member__c
                 WHERE
                     Agency__c IN :agencyIds
@@ -81,7 +81,14 @@ public with sharing class RI_MyTeamsController {
             String currentMonth = String.valueOf(Date.today().month());
 
             List<Goal__c> goals = [
-                SELECT Id, Agency_Member__c, Target_Premium__c, Goal_Month__c, Goal_Year__c
+                SELECT
+                    Id,
+                    Agency_Member__c,
+                    Target_Premium__c,
+                    Goal_Month__c,
+                    Goal_Year__c,
+                    Acquired_Number_Of_Partners__c,
+                    Accumulated_Sum_Of_Premium__c
                 FROM Goal__c
                 WHERE Agency_Member__c IN :memberIds AND Goal_Year__c = :currentYear AND Goal_Month__c = :currentMonth
             ];
