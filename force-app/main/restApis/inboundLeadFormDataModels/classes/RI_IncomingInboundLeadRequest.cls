@@ -68,6 +68,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
     public List<String> interestedProducts = new List<String>();
 
+    private Boolean populateAssignedToForLeadBank = false;
+
     public class NaicsCodeInfo {
         public String code, description, title;
     }
@@ -254,6 +256,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
             );
             if (websiteLeadAssignmentSettings.size() > 0) {
                 agentUser = RI_UserHelper.getUserById(websiteLeadAssignmentSettings[0].Lead_Assignee__c);
+                this.populateAssignedToForLeadBank = true;
             } else {
                 agentUser = RI_UserHelper.getUserByEmailAddress(agentEmail);
             }
@@ -603,6 +606,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
                 policy.VRNA__Branch__c = account.Branch__c;
             } else {
                 policy.VRNA__Branch__c = 'Platform';
+            }
+
+            if (this.populateAssignedToForLeadBank) {
+                policy.Lead_Assigned_To__c = account.OwnerId;
             }
 
             policy.VRNA__Address_1__c = account.ShippingStreet;
