@@ -6,34 +6,32 @@
     <formula>IF(
         ISBLANK(Needed_In_Days__c),
         NULL,
-        
-        /* Step 1: Adjust start date if it falls on weekend */
+        /* adjust start if weekend */
         DATEVALUE(
-            CASE(
-                WEEKDAY(DATEVALUE(CreatedDate)),
-                7, CreatedDate + 2,  /* Saturday → Monday */
-                1, CreatedDate + 1,  /* Sunday → Monday */
-                CreatedDate            /* Weekday → keep */
-            )
+          CASE(
+            WEEKDAY(DATEVALUE(CreatedDate)),
+            7, CreatedDate + 2, /* Sat -> Mon */
+            1, CreatedDate + 1, /* Sun -> Mon */
+            CreatedDate
+          )
         )
         +
-    
-        /* Step 2: Add business days, skipping weekends */
+        /* add business days + 2 days for each full weekend crossed */
         (
-            /* Base Needed_In_Days__c */
-            Needed_In_Days__c
-            /* Add 2 days for every full weekend crossed in the span */
-            + 2 * FLOOR( 
-                (Needed_In_Days__c + 
-                 CASE(WEEKDAY(DATEVALUE(CreatedDate)),
-                      7, 0,  /* Saturday start counted as Monday already */
-                      1, 0,  /* Sunday start counted as Monday already */
-                      0     /* Weekday start → no offset */
-                 )
-                ) / 5
+          Needed_In_Days__c
+          + 2 * FLOOR(
+              ( Needed_In_Days__c
+                + CASE(
+                    WEEKDAY(DATEVALUE(CreatedDate)),
+                    7, 0,  /* was weekend: already shifted to Monday, no offset */
+                    1, 0,
+                    /* weekday start: offset = WEEKDAY - 2 */
+                    WEEKDAY(DATEVALUE(CreatedDate)) - 2
+                  )
+              ) / 5
             )
         )
-    )</formula>
+      )</formula>
     <inlineHelpText>The date the quote assist request is expected to be completed by</inlineHelpText>
     <label>Complete Quote By</label>
     <required>false</required>
