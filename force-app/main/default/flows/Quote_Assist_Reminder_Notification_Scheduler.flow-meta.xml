@@ -52,9 +52,6 @@
         </inputParameters>
         <inputParameters>
             <name>useLineBreaks</name>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
     </actionCalls>
@@ -96,7 +93,7 @@
         <inputParameters>
             <name>targetId</name>
             <value>
-                <elementReference>$Record.Policy__c</elementReference>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
@@ -269,6 +266,11 @@
         <name>isDeadlineTomorrow</name>
         <dataType>Boolean</dataType>
         <expression>{!$Record.Complete_Quote_By__c} = {!tomorrowDate}</expression>
+    </formulas>
+    <formulas>
+        <name>quoteAssistLink</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Api.Enterprise_Server_URL_510}, FIND( &apos;/services&apos;, {!$Api.Enterprise_Server_URL_510})) &amp; {!$Record.Id}</expression>
     </formulas>
     <formulas>
         <name>tomorrowDate</name>
@@ -462,7 +464,21 @@
     <textTemplates>
         <name>reminderEmailBody</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;This is a reminder that the deadline for the {!$Record.Quote_Assist_Type__c} request for {!$Record.Policy__r.VRNA__Account__r.Name} is approaching [{!$Record.Complete_Quote_By__c}].&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Please ensure the market review and quote preparation are completed within the required timeframe.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Submission Details:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Submitted By: &lt;/strong&gt;{!$Record.Quote_Assist_Requested_By__r.FirstName} &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Quote_Assist_Requested_By__r.LastName}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Policy Coverage: &lt;/strong&gt;{!$Record.Policy__r.VRNA__Policy_Type__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Risk State: &lt;/strong&gt;{!$Record.Policy__r.VRNA__Policy_Issuing_State_picklist__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Description of Assistance Needed: &lt;/strong&gt;{!$Record.Quote_Assist_Reason__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Complete Request By: &lt;/strong&gt;{!$Record.Complete_Quote_By__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority: &lt;/strong&gt;{!$Record.Priority__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;If a quote cannot be secured, please provide the reason (e.g., no market appetite, missing documents, underwriting restriction) so we can communicate appropriately with the agent.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank your for your attention and timely support.&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hi,&lt;/p&gt;
+&lt;p&gt;This is a reminder that the deadline for the {!$Record.Quote_Assist_Type__c} request for {!$Record.Policy__r.VRNA__Account__r.Name} is approaching [{!$Record.Complete_Quote_By__c}].&lt;/p&gt;
+&lt;p&gt;Please ensure the market review and quote preparation are completed within the required timeframe.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Submission Details:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+    &lt;li&gt;&lt;strong&gt;Submitted By: &lt;/strong&gt;{!$Record.Quote_Assist_Requested_By__r.FirstName} {!$Record.Quote_Assist_Requested_By__r.LastName}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Policy Coverage: &lt;/strong&gt;{!$Record.Policy__r.VRNA__Policy_Type__c}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Risk State: &lt;/strong&gt;{!$Record.Policy__r.VRNA__Policy_Issuing_State_picklist__c}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Description of Assistance Needed: &lt;/strong&gt;{!$Record.Quote_Assist_Reason__c}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Complete Request By: &lt;/strong&gt;{!$Record.Complete_Quote_By__c}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Priority: &lt;/strong&gt;{!$Record.Priority__c}&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;If a quote cannot be secured, please provide the reason (e.g., no market appetite, missing documents, underwriting restriction) so we can communicate appropriately with the agent. You can view the request &lt;a href=&quot;{!quoteAssistLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;&lt;strong&gt;here&lt;/strong&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Thank you for your attention and timely support.&lt;/p&gt;
+        </text>
     </textTemplates>
     <textTemplates>
         <name>reminderEmailSubject</name>

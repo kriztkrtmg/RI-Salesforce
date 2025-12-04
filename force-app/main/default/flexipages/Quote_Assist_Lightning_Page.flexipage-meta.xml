@@ -63,7 +63,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Policy__c</fieldItem>
                 <identifier>RecordPolicy_cField</identifier>
@@ -73,7 +73,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Quote_Assist_Requested_By__c</fieldItem>
                 <identifier>RecordQuote_Assist_Requested_By_cField</identifier>
@@ -83,7 +83,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Needed_In_Days__c</fieldItem>
                 <identifier>RecordNeeded_In_Days_cField</identifier>
@@ -117,7 +117,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Quote_Assist_Type__c</fieldItem>
                 <identifier>RecordQuote_Assist_Type_cField</identifier>
@@ -137,7 +137,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Quote_Assist_Reason__c</fieldItem>
                 <identifier>RecordQuote_Assist_Reason_cField</identifier>
@@ -147,7 +147,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Carriers_Requested__c</fieldItem>
                 <identifier>RecordCarriers_Requested_cField</identifier>

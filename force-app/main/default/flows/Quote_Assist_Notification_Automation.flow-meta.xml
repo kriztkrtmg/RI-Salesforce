@@ -52,9 +52,6 @@
         </inputParameters>
         <inputParameters>
             <name>useLineBreaks</name>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
     </actionCalls>
@@ -96,7 +93,7 @@
         <inputParameters>
             <name>targetId</name>
             <value>
-                <elementReference>$Record.Policy__c</elementReference>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
@@ -153,9 +150,6 @@
         </inputParameters>
         <inputParameters>
             <name>useLineBreaks</name>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
     </actionCalls>
@@ -197,7 +191,7 @@
         <inputParameters>
             <name>targetId</name>
             <value>
-                <elementReference>$Record.Policy__c</elementReference>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
@@ -453,6 +447,11 @@ ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),
         <expression>LEFT({!$Api.Enterprise_Server_URL_510}, FIND( &apos;/services&apos;, {!$Api.Enterprise_Server_URL_510})) &amp; {!$Record.Policy__c}</expression>
     </formulas>
     <formulas>
+        <name>quoteAssistLink</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Api.Enterprise_Server_URL_510}, FIND( &apos;/services&apos;, {!$Api.Enterprise_Server_URL_510})) &amp; {!$Record.Id}</expression>
+    </formulas>
+    <formulas>
         <name>successText</name>
         <dataType>String</dataType>
         <expression>IF(
@@ -629,7 +628,21 @@ ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),
     <textTemplates>
         <name>assignmentEmailBody</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new {!$Record.Quote_Assist_Type__c} request has been submitted by an agent and requires your review.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Request Details:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Submitted By: &lt;/strong&gt;{!$Record.Quote_Assist_Requested_By__r.FirstName} &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Quote_Assist_Requested_By__r.LastName}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Policy Coverage: &lt;/strong&gt;{!$Record.Policy__r.VRNA__Policy_Type__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Risk State: &lt;/strong&gt;{!$Record.Policy__r.VRNA__Policy_Issuing_State_picklist__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Description of Assistance Needed: &lt;/strong&gt;{!$Record.Quote_Assist_Reason__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Complete Request By: &lt;/strong&gt;{!$Record.Complete_Quote_By__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Related documents, if present, are available on the policy page.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Please review the request and proceed with quoting/binding as per the need. If you need additional information, please reach out directly to the submitting agent.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank you for your prompt attention.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Best Regards,&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Quote_Assist_Requested_By__r.FirstName} {!$Record.Quote_Assist_Requested_By__r.LastName}&lt;/span&gt;&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hi,&lt;/p&gt;
+&lt;p&gt;A new {!$Record.Quote_Assist_Type__c} request has been submitted by an agent and requires your review.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Request Details:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+    &lt;li&gt;&lt;strong&gt;Submitted By:&lt;/strong&gt; {!$Record.Quote_Assist_Requested_By__r.FirstName} {!$Record.Quote_Assist_Requested_By__r.LastName}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Policy Coverage:&lt;/strong&gt; {!$Record.Policy__r.VRNA__Policy_Type__c}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Risk State:&lt;/strong&gt; {!$Record.Policy__r.VRNA__Policy_Issuing_State_picklist__c}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Description of Assistance Needed:&lt;/strong&gt; {!$Record.Quote_Assist_Reason__c}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Complete Request By:&lt;/strong&gt; {!$Record.Complete_Quote_By__c}&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Related documents, if present, are available on the policy page.&lt;/p&gt;
+&lt;p&gt;Please review the request by clicking &lt;a href=&quot;{!quoteAssistLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;strong&gt;here&lt;/strong&gt;&lt;/a&gt; and proceed with quoting/binding as per the need. If you need additional information, please reach out directly to the submitting agent.&lt;/p&gt;
+&lt;p&gt;Thank you for your prompt attention.&lt;/p&gt;
+&lt;p&gt;Best Regards,&lt;br /&gt;{!$Record.Quote_Assist_Requested_By__r.FirstName} {!$Record.Quote_Assist_Requested_By__r.LastName}&lt;/p&gt;
+        </text>
     </textTemplates>
     <textTemplates>
         <name>assignmentEmailSubject</name>
@@ -649,7 +662,14 @@ ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),
     <textTemplates>
         <name>completionBackToAgentEmailBody</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi {!$Record.Quote_Assist_Requested_By__r.FirstName} &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Quote_Assist_Requested_By__r.LastName},&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Great news - your {!$Record.Quote_Assist_Type__c} request for {!$Record.Policy__r.VRNA__Account__r.Name} has been completed! &lt;/span&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255); font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, sans-serif; font-size: 16px;&quot;&gt;🎉&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Our team has reviewed your submission and prepared the quote details you need to move forward confidently with your client. Feel free to present this quote to your client or request adjustments if needed. For more details: click &lt;/span&gt;&lt;a href=&quot;{!policyLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;here&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;If you&apos;d like additional carrier options or revisions, just submit another {!$Record.Quote_Assist_Type__c} request - we&apos;re here to help you close more business.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Congratulations on getting your quote ready to go!&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Thank you for partnering with the Quote Assist team.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Best Regards,&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Quote Assist Team&lt;/strong&gt;&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hi {!$Record.Quote_Assist_Requested_By__r.FirstName} {!$Record.Quote_Assist_Requested_By__r.LastName},&lt;/p&gt;
+&lt;p&gt;Great news — your {!$Record.Quote_Assist_Type__c} request for {!$Record.Policy__r.VRNA__Account__r.Name} has been completed! 🎉&lt;/p&gt;
+&lt;p&gt;Our team has reviewed your submission and prepared the quote details you need to move forward confidently with your client. Feel free to present this quote to your client or request adjustments if needed. For policy details, click &lt;a href=&quot;{!policyLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;strong&gt;here&lt;/strong&gt;&lt;/a&gt;!&lt;/p&gt;
+&lt;p&gt;If you&apos;d like additional carrier options or revisions, just submit another {!$Record.Quote_Assist_Type__c} request — we&apos;re here to help you close more business.&lt;/p&gt;
+&lt;p&gt;Congratulations on getting your quote ready to go!&lt;/p&gt;
+&lt;p&gt;Thank you for partnering with the Quote Assist team.&lt;/p&gt;
+&lt;p&gt;Best Regards,&lt;br /&gt;&lt;strong&gt;Quote Assist Team&lt;/strong&gt;&lt;/p&gt;
+        </text>
     </textTemplates>
     <textTemplates>
         <name>completionBackToAgentEmailSubject</name>
@@ -659,7 +679,13 @@ ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),
     <textTemplates>
         <name>completionLostEmailBody</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi {!$Record.Quote_Assist_Requested_By__r.FirstName} &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Quote_Assist_Requested_By__r.LastName},&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank you for submitting a {!$Record.Quote_Assist_Type__c} request for &lt;strong&gt;{!$Record.Policy__r.VRNA__Account__r.Name}&lt;/strong&gt;, but unfortunately, we were not able to fulfill your request at this time.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Please review the underlying reason:&lt;/p&gt;&lt;p&gt;{!$Record.Comments__c}&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;If you have any questions or need help, we&apos;re here to support you.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank you for your patience and for partnering with us.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Best Regards,&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!assignedTo}&lt;/span&gt;&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hi {!$Record.Quote_Assist_Requested_By__r.FirstName} {!$Record.Quote_Assist_Requested_By__r.LastName},&lt;/p&gt;
+&lt;p&gt;Thank you for submitting a {!$Record.Quote_Assist_Type__c} request for &lt;strong&gt;{!$Record.Policy__r.VRNA__Account__r.Name}&lt;/strong&gt;, but unfortunately, we were not able to fulfill your request at this time. For policy details, click &lt;a href=&quot;{!policyLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;strong&gt;here&lt;/strong&gt;&lt;/a&gt;!&lt;/p&gt;
+&lt;p&gt;Please review the underlying reason: &lt;br /&gt;{!$Record.Comments__c}&lt;/p&gt;
+&lt;p&gt;If you have any questions or need help, we&apos;re here to support you.&lt;/p&gt;
+&lt;p&gt;Thank you for your patience and for partnering with us.&lt;/p&gt;
+&lt;p&gt;Best Regards,&lt;br /&gt;{!assignedTo}&lt;/p&gt;
+        </text>
     </textTemplates>
     <textTemplates>
         <name>completionLostEmailSubject</name>
@@ -689,7 +715,22 @@ ISPICKVAL({!$Record.Quote_Assist_Type__c}, &apos;Quote Hand-off&apos;),
     <textTemplates>
         <name>completionWonEmailBody</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi {!$Record.Quote_Assist_Requested_By__r.FirstName} &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Quote_Assist_Requested_By__r.LastName},&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Great news - your {!$Record.Quote_Assist_Type__c} request for {!$Record.Policy__r.VRNA__Account__r.Name} has been fully completed! &lt;/span&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255); font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, sans-serif; font-size: 16px;&quot;&gt;🎉&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;The policy is now bound and issued, and everything is ready for you to move forward confidently with your client.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Policy Summary:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Client: &lt;/strong&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Policy__r.VRNA__Account__r.Name}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Line of Business: &lt;/strong&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Policy__r.VRNA__Policy_Type__c}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Carrier: &lt;/strong&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Policy__r.VRNA__Issuing_Carrier__r.Name}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Bound Premium: &lt;/strong&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Policy__r.VRNA__Initial_Premium_Amount__c}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Effective Date: &lt;/strong&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Policy__r.VRNA__Effective_Date__c}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Policy Number: &lt;/strong&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Policy__r.VRNA__Policy_Number__c}&lt;/span&gt;&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;If you need anything else - endorsements, document uploads, or additional quotes - we&apos;re here to support you.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Congratulations on getting this policy across the finish line!&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Best Regards,&lt;/span&gt;&lt;/p&gt;&lt;p&gt;{!$Record.Owner:User.FirstName} &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Owner:User.LastName}&lt;/span&gt;&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hi {!$Record.Quote_Assist_Requested_By__r.FirstName} {!$Record.Quote_Assist_Requested_By__r.LastName},&lt;/p&gt;
+&lt;p&gt;Great news — your {!$Record.Quote_Assist_Type__c} request for {!$Record.Policy__r.VRNA__Account__r.Name} has been fully completed! 🎉&lt;/p&gt;
+&lt;p&gt;The policy is now bound and issued, and everything is ready for you to move forward confidently with your client.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Policy Summary:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+    &lt;li&gt;&lt;strong&gt;Client:&lt;/strong&gt; {!$Record.Policy__r.VRNA__Account__r.Name}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Line of Business:&lt;/strong&gt; {!$Record.Policy__r.VRNA__Policy_Type__c}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Carrier:&lt;/strong&gt; {!$Record.Policy__r.VRNA__Issuing_Carrier__r.Name}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Bound Premium:&lt;/strong&gt; {!$Record.Policy__r.VRNA__Initial_Premium_Amount__c}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Effective Date:&lt;/strong&gt; {!$Record.Policy__r.VRNA__Effective_Date__c}&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Policy Number:&lt;/strong&gt; {!$Record.Policy__r.VRNA__Policy_Number__c}&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;If you need anything else — endorsements, document uploads, or additional quotes — we&apos;re here to support you.&lt;/p&gt;
+&lt;p&gt;Congratulations on getting this policy across the finish line. For policy details, click &lt;a href=&quot;{!policyLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;strong&gt;here&lt;/strong&gt;&lt;/a&gt;!&lt;/p&gt;
+&lt;p&gt;Best Regards,&lt;br /&gt;{!$Record.Owner:User.FirstName} {!$Record.Owner:User.LastName}&lt;/p&gt;
+        </text>
     </textTemplates>
     <textTemplates>
         <name>completionWonEmailSubject</name>
