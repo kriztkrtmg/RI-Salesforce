@@ -3,12 +3,10 @@
     <fullName>Page_URL__c</fullName>
     <description>Full page URL where the HelpMe ticket was created</description>
     <externalId>false</externalId>
-    <inlineHelpText>Full page URL where the HelpMe ticket was created</inlineHelpText>
+    <inlineHelpText>The complete URL of the page where the user was when they created this HelpMe ticket</inlineHelpText>
     <label>Page URL</label>
-    <length>255</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
-    <type>Text</type>
-    <unique>false</unique>
+    <type>Url</type>
 </CustomField>
