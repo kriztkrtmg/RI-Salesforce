@@ -189,6 +189,7 @@ private class RI_SubmitToUnderwriterController_TEST {
         System.runAs(user1) {
             // Given
             VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c, OwnerId FROM VRNA__Policy__c LIMIT 1];
+            Account carrierAccount = [SELECT Id FROM Account WHERE Name = 'Test Carrier' LIMIT 1];
             String submissionReason = 'Agent Needs Guidance';
             String coverageLimits = 'General Liability: $1M per occurrence, $2M aggregate';
             Decimal targetPremium = 4800.00;
@@ -207,6 +208,8 @@ private class RI_SubmitToUnderwriterController_TEST {
             data.put('numberOfLocations', 2);
             data.put('dba', 'Test DBA');
             data.put('federalTaxID', '12-3456789');
+            data.put('priorAgencyCarrierId', carrierAccount.Id);
+            data.put('expiringPremium', 5000);
 
             // Add test risk locations
             List<Map<String, Object>> riskLocations = new List<Map<String, Object>>();
@@ -261,7 +264,9 @@ private class RI_SubmitToUnderwriterController_TEST {
                         Submitted_By__c,
                         Email__c,
                         Phone__c,
-                        OwnerId
+                        OwnerId,
+                        Policy__r.Prior_Issuing_Carrier__c,
+                        Policy__r.Prior_Policy_Initial_Premium_Amount__c
                     FROM Underwriting_Submission__c
                     WHERE Policy__c = :policy.Id
                     ORDER BY CreatedDate DESC
@@ -282,7 +287,16 @@ private class RI_SubmitToUnderwriterController_TEST {
                 );
                 System.assertEquals(policy.VRNA__Account__c, submission.Account__c, 'Account should match');
                 System.assertEquals('Unclaimed', submission.Status__c, 'Status should be Unclaimed');
-
+                System.assertEquals(
+                    carrierAccount.Id,
+                    submission.Policy__r.Prior_Issuing_Carrier__c,
+                    'Prior issuing carrier should match'
+                );
+                System.assertEquals(
+                    5000,
+                    submission.Policy__r.Prior_Policy_Initial_Premium_Amount__c,
+                    'Prior initial premium amount should match'
+                );
                 // Verify Schedule records were created (VRNA__Schedule__c)
                 List<VRNA__Schedule__c> schedules = [
                     SELECT
