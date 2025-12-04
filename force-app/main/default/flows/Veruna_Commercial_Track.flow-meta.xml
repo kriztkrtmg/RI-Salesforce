@@ -2228,7 +2228,7 @@ IF(
             <fieldText>Commercial Line of Business</fieldText>
             <fieldType>DropdownBox</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>false</isRequired>
+            <isRequired>true</isRequired>
         </fields>
         <fields>
             <name>QF_Target_Premium</name>
