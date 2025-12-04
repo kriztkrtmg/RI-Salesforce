@@ -65,6 +65,9 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
     @track duplicatePolicies = [];
     @track isCheckingDuplicate = false;
     errorTimeout = null;
+    
+    // Name validation regex - only letters, space, hyphen, apostrophe
+    nameRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]*$/;
 
     get lobOptions() {
         return [
@@ -232,7 +235,17 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
 
     handleInputChange(event) {
         const fieldName = event.target.name || event.target.dataset.field;
-        const value = event.target.value;
+        let value = event.target.value;
+        
+        // Name field validation - filter invalid characters in real-time
+        if (fieldName === 'firstName' || fieldName === 'lastName') {
+            // Only allow valid characters
+            if (value && !this.nameRegex.test(value)) {
+                // Remove invalid characters immediately
+                value = value.split('').filter(char => this.nameRegex.test(char)).join('');
+                event.target.value = value;
+            }
+        }
         
         if (fieldName === 'leadSource') {
             if (value === "Referral Partner") {
@@ -274,6 +287,14 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
         const errors = { ...this.fieldErrors };
         
         switch(fieldName) {
+            case 'firstName':
+            case 'lastName':
+                if (value && !this.nameRegex.test(value)) {
+                    errors[fieldName] = 'Only letters, spaces, hyphens (-), and apostrophes (\') are allowed.';
+                } else {
+                    errors[fieldName] = '';
+                }
+                break;
             case 'email':
                 if (value && !this.isValidEmail(value)) {
                     errors.email = 'Please enter a valid email address';
@@ -559,6 +580,16 @@ export default class Ri_LeadBankCreateForm extends LightningElement {
         });
 
         // Only add custom error messages for format/validation issues (not required field checks)
+        // Name validation
+        if (this.formData.firstName && !this.nameRegex.test(this.formData.firstName)) {
+            errors.firstName = 'Only letters, spaces, hyphens (-), and apostrophes (\') are allowed.';
+            isValid = false;
+        }
+        if (this.formData.lastName && !this.nameRegex.test(this.formData.lastName)) {
+            errors.lastName = 'Only letters, spaces, hyphens (-), and apostrophes (\') are allowed.';
+            isValid = false;
+        }
+        
         if (this.isPersonal) {
             // Format validation only (required is handled by native validation)
             if (this.formData.homePhone && !this.isValidPhone(this.formData.homePhone)) {

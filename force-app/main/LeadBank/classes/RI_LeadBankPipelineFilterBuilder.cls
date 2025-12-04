@@ -22,9 +22,42 @@ public class RI_LeadBankPipelineFilterBuilder {
      * @return String Base WHERE clause condition
      */
     public static String buildBaseWhereClause() {
-        return '((VRNA__Account__r.VRNA__Referral_Source__c = \'Renegade Website\' ' +
+        return '((((VRNA__Account__r.VRNA__Referral_Source__c = \'Renegade Website\' ' +
+            'AND Creation_Source__c = \'Customer Onboarding\') ' +
             'AND VRNA__Status__c IN (\'Pre-Qualification\', \'Quoting\')) ' +
-            'OR Creation_Source__c = \'Lead Bank\')';
+            'OR Creation_Source__c = \'Lead Bank\') ' +
+            'AND CCV_Policy__c = false)';
+    }
+
+    /**
+     * @description Builds record type filter condition based on category
+     *
+     * Scenarios:
+     * - Admin Unassigned: Only Prospective record types (no Written)
+     * - Admin Assigned: Prospective + Written (exclude Written from Remarket/renewals)
+     * - User Assigned: Prospective + Written (exclude Written from Remarket/renewals)
+     * - User Claimed: Prospective + Written (exclude Written from Remarket/renewals)
+     *
+     * To exclude Written from Remarket: Written policies must have VRNA__Prior_Expired_Policy__c = null
+     * (If Prior_Expired_Policy is not null, it means the policy is a renewal/remarket, not a new lead)
+     *
+     * @param category Category filter value ('assigned', 'claimed', 'unassigned')
+     * @param whereClauses List to add conditions to
+     */
+    public static void buildRecordTypeCondition(String category, List<String> whereClauses) {
+        // For "unassigned" category: only Prospective record types
+        if (category == 'unassigned') {
+            whereClauses.add('RecordType.DeveloperName LIKE \'Prospective%\'');
+        } else {
+            // For "assigned" and "claimed" categories: Prospective + Written record types
+            // BUT: Exclude Written policies that are renewals/remarkets (have Prior_Expired_Policy)
+            // This ensures we only show "new" Written policies from Lead Bank/Renegade Website,
+            // not second-term policies that originated from Remarket
+            whereClauses.add(
+                '(RecordType.DeveloperName LIKE \'Prospective%\' OR ' +
+                '(RecordType.DeveloperName LIKE \'Written%\' AND VRNA__Prior_Expired_Policy__c = null))'
+            );
+        }
     }
 
     /**
@@ -230,6 +263,9 @@ public class RI_LeadBankPipelineFilterBuilder {
 
         // Base filter
         whereClauses.add(buildBaseWhereClause());
+
+        // Record type condition (conditional based on category)
+        buildRecordTypeCondition(category, whereClauses);
 
         // Ownership conditions
         OwnershipFilterParams ownershipParams = new OwnershipFilterParams();
