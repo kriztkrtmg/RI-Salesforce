@@ -6,6 +6,19 @@
     opacity: 0 !important;
 }
 
+.screen-capture-hidden {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    position: fixed !important;
+    left: -9999px !important;
+    top: -9999px !important;
+    width: 0 !important;
+    height: 0 !important;
+    z-index: -1 !important;
+    opacity: 0 !important;
+}
+
 /* Custom Modal - matches LWC component width (600px) */
 .custom-modal-backdrop {
     position: fixed;

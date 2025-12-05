@@ -4,6 +4,7 @@ import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
 import { EnclosingUtilityId, minimize } from 'lightning/platformUtilityBarApi';
 import USER_ID from '@salesforce/user/Id';
 import FORM_FACTOR from '@salesforce/client/formFactor';
+import { parseBrowser, detectOSFromUA, getDeviceType } from './browserUtils';
 
 export default class Helpmev1 extends NavigationMixin(LightningElement) {
     @api recordId;
@@ -16,20 +17,20 @@ export default class Helpmev1 extends NavigationMixin(LightningElement) {
     // Metadata (hidden from form but saved to record)
     pageUrl = '';
     contextObjectLabel = '';
-    browserInfo = '';
+    browserInfoObject = null;
     screenshotData = null;
     
     @wire(EnclosingUtilityId) utilityId;
     
     @wire(CurrentPageReference)
     wiredPageRef({ data, error }) {
-        if (data) {
-            this.pageRef = data;
-            // Re-capture metadata when page reference is available
-            this.captureMetadata();
-        }
         if (error) {
             console.error('Error getting page reference:', error);
+            return;
+        }
+        if (data && this.pageRef !== data) {
+            this.pageRef = data;
+            this.captureMetadata?.();
         }
     }
 
@@ -64,10 +65,9 @@ export default class Helpmev1 extends NavigationMixin(LightningElement) {
 
         // 2. Extract object label from URL ONLY if it ends with /view (no query params)
         this.contextObjectLabel = this.extractObjectLabelFromUrl();
-    
-        // 3. Capture browser and device information
-        this.browserInfo = this.getBrowserAndDeviceInfo();
-        
+
+        // 3. Build browser info object (browser name, version, OS, device type, screen resolution)
+        this.browserInfoObject = this.buildBrowserInfo();
     }
 
     /**
@@ -79,30 +79,8 @@ export default class Helpmev1 extends NavigationMixin(LightningElement) {
         fields.Status__c = 'New';
         fields.Page_URL__c = this.pageUrl;
         fields.Context_Object__c = this.contextObjectLabel;
-        
-        // Get browser info as object and format as plain text
-        const browserInfo = this.getBrowserAndDeviceInfoObject();
+        const browserInfo = this.browserInfoObject || this.buildBrowserInfo();
         fields.Browser_Info__c = this.formatBrowserInfoAsText(browserInfo);
-    }
-
-    /**
-     * Get comprehensive browser and device information as object (not JSON string)
-     * @returns {object} - Object containing browser and device information
-     */
-    getBrowserAndDeviceInfoObject() {
-        const ua = navigator.userAgent;
-        const browserInfo = this.getBrowserInfoFromUA(ua);
-        const os = this.getOSFromUA(ua);
-        const deviceType = this.getDeviceType();
-        const screenResolution = `${window.screen?.width || 0} × ${window.screen?.height || 0}`;
-        
-        return {
-            browser: browserInfo.browser,
-            browserVersion: browserInfo.version,
-            os: os,
-            deviceType: deviceType,
-            screenResolution: screenResolution
-        };
     }
 
     /**
@@ -116,6 +94,21 @@ export default class Helpmev1 extends NavigationMixin(LightningElement) {
                `OS: ${browserInfo.os}\n` +
                `Device Type: ${browserInfo.deviceType}\n` +
                `Screen Resolution: ${browserInfo.screenResolution}`;
+    }
+
+    buildBrowserInfo() {
+        const ua = navigator.userAgent;
+        const browserInfo = parseBrowser(ua);
+        const os = detectOSFromUA(ua);
+        const deviceType = getDeviceType(FORM_FACTOR, window.screen?.width || window.innerWidth || 0);
+        const screenResolution = `${window.screen?.width || 0} × ${window.screen?.height || 0}`;
+        return {
+            browser: browserInfo.browser,
+            browserVersion: browserInfo.version,
+            os,
+            deviceType,
+            screenResolution,
+        };
     }
 
     /**
@@ -149,172 +142,18 @@ export default class Helpmev1 extends NavigationMixin(LightningElement) {
             return null;
         }
     }
-    /**
-     * Get comprehensive browser and device information
-     * Captures userAgent once and extracts all information in a single pass
-     * @returns {string} - JSON string of browser and device information
-     */
-    getBrowserAndDeviceInfo() {
-        // Capture userAgent once
-        const ua = navigator.userAgent;
-        
-        // Extract browser info
-        const browserInfo = this.getBrowserInfoFromUA(ua);
-        
-        // Extract OS info
-        const os = this.getOSFromUA(ua);
-        
-        // Get device type (uses FORM_FACTOR, not userAgent)
-        const deviceType = this.getDeviceType();
-        
-        // Get screen resolution
-        const screenResolution = `${window.screen?.width || 0} × ${window.screen?.height || 0}`;
-        
-        const info = {
-            browser: browserInfo.browser,
-            browserVersion: browserInfo.version,
-            os: os,
-            deviceType: deviceType,
-            screenResolution: screenResolution,
-            userAgent: ua,
-            timestamp: new Date().toISOString()
-        };
-        
-        return JSON.stringify(info, null, 2);
-    }
-
-    /**
-     * Get browser name and version from user agent string
-     * @param {string} ua - User agent string
-     * @returns {{browser: string, version: string}} - Browser info object
-     */
-    getBrowserInfoFromUA(ua) {
-        let browser = "Unknown";
-        let version = "Unknown";
-
-        // Edge (Chromium) - must check first since it contains "Chrome"
-        if (ua.includes("Edg/")) {
-            browser = "Edge";
-            version = ua.match(/Edg\/(\d+)/)?.[1] || "Unknown";
-            return { browser, version };
-        }
-
-        // Opera
-        if (ua.includes("OPR/")) {
-            browser = "Opera";
-            version = ua.match(/OPR\/(\d+)/)?.[1] || "Unknown";
-            return { browser, version };
-        }
-
-        // Chrome (not Edge or Opera)
-        if (ua.includes("Chrome/") && !ua.includes("Edg/") && !ua.includes("OPR/")) {
-            browser = "Chrome";
-            version = ua.match(/Chrome\/(\d+)/)?.[1] || "Unknown";
-            return { browser, version };
-        }
-
-        // Firefox
-        if (ua.includes("Firefox/")) {
-            browser = "Firefox";
-            version = ua.match(/Firefox\/(\d+)/)?.[1] || "Unknown";
-            return { browser, version };
-        }
-
-        // Safari (Safari version comes from "Version/")
-        if (ua.includes("Safari/") && !ua.includes("Chrome")) {
-            browser = "Safari";
-            version = ua.match(/Version\/(\d+)/)?.[1] || "Unknown";
-            return { browser, version };
-        }
-
-        // Internet Explorer
-        if (ua.includes("MSIE ")) {
-            browser = "Internet Explorer";
-            version = ua.match(/MSIE (\d+)/)?.[1] || "Unknown";
-            return { browser, version };
-        }
-
-        if (ua.includes("Trident/")) {
-            browser = "Internet Explorer";
-            version = ua.match(/rv:(\d+)/)?.[1] || "Unknown";
-            return { browser, version };
-        }
-
-        return { browser, version };
-    }
-
-    /**
-     * Get OS from user agent string
-     * @param {string} ua - User agent string
-     * @returns {string} - Operating system name
-     */
-    getOSFromUA(ua) {
-        if (ua.includes('Win')) return 'Windows';
-        if (ua.includes('Mac') && !ua.includes('iPhone') && !ua.includes('iPad')) return 'macOS';
-        if (ua.includes('Linux') && !ua.includes('Android')) return 'Linux';
-        if (ua.includes('Android')) return 'Android';
-        if (/iPad|iPhone|iPod/.test(ua)) return 'iOS';
-        if (ua.includes('CrOS')) return 'Chrome OS';
-        return 'Unknown';
-    }
-
-    /**
-     * Detect browser name (backward compatibility)
-     * @returns {string} - Browser name
-     */
-    getBrowserName() {
-        return this.getBrowserInfoFromUA(navigator.userAgent).browser;
-    }
-
-    /**
-     * Detect browser version (backward compatibility)
-     * @returns {string} - Browser version
-     */
-    getBrowserVersion() {
-        return this.getBrowserInfoFromUA(navigator.userAgent).version;
-    }
-
-    /**
-     * Detect operating system (backward compatibility)
-     * @returns {string} - Operating system name
-     */
-    getOS() {
-        return this.getOSFromUA(navigator.userAgent);
-    }
-
-    getDeviceType() {
-        switch (FORM_FACTOR?.toLowerCase()) {
-            case 'large':
-                return 'Desktop';
-            case 'medium':
-                return 'Tablet';
-            case 'small':
-                return 'Mobile';
-            default: {
-                // Fallback to screen width if FORM_FACTOR is unavailable
-                const width = window.screen?.width || window.innerWidth;
-                if (width >= 1024) return 'Desktop';
-                if (width >= 768) return 'Tablet';
-                return 'Mobile';
-            }
-        }
+    get screenshotComponent() {
+        // Tag for bundle folder "ri_screenCapture" is <c-ri_screen-capture>
+        return this.template.querySelector('c-ri_screen-capture');
     }
 
     createScreenshotHtml(base64Image) {
-        if (!base64Image) {
+        const component = this.screenshotComponent;
+        if (!component) {
+            console.error('Screenshot component not found');
             return '';
         }
-        
-        // Ensure base64 string doesn't have data URI prefix
-        let cleanBase64 = base64Image;
-        if (base64Image.startsWith('data:image')) {
-            cleanBase64 = base64Image.substring(base64Image.indexOf(',') + 1);
-        }
-        
-        // Create HTML with embedded base64 image
-        return '<img src="data:image/png;base64,' + cleanBase64 + '" ' +
-               'alt="HelpMe Screenshot" ' +
-               'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px;"/>';
+        return component.createScreenshotHtml(base64Image);
     }
 
     /**
@@ -512,181 +351,35 @@ export default class Helpmev1 extends NavigationMixin(LightningElement) {
     /**
      * Handle Submit with Screenshot
      */
-    async handleSubmitWithScreenshot() {
-        await this.submitForm({ 
-            withScreenshot: true, 
-            validate: true, 
-            closeModal: false 
-        });
-    }
+    async handleSubmitWithScreenshot() {await this.submitForm({ withScreenshot: true,  validate: true, closeModal: false });}
 
     /**
      * Handle Submit without Screenshot (direct from main form, bypasses modal)
      */
-    handleSubmitWithoutScreenshotDirect() {
-        this.submitForm({ 
-            withScreenshot: false, 
-            validate: false, 
-            closeModal: false 
-        });
-    }
+    handleSubmitWithoutScreenshotDirect() {this.submitForm({ withScreenshot: false, validate: true, closeModal: false });}
 
     /**
      * Handle Submit without Screenshot (from consent modal)
      */
-    handleSubmitWithoutScreenshot() {
-        this.submitForm({ 
-            withScreenshot: false, 
-            validate: true, 
-            closeModal: true 
-        });
-    }
+    handleSubmitWithoutScreenshot() {this.submitForm({ withScreenshot: false, validate: true, closeModal: true });}
 
-    /**
-     * Capture screenshot using native browser
-     */
     async captureScreenshot() {
-        try {
-            // Use native screen capture API only
-            if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
-                return await this.captureScreenNative();
-            } else {
-                throw new Error('Native screen capture API is not supported in this browser');
-            }
-        } catch (error) {
-            console.error('Screenshot capture error:', error);
-            throw new Error('Unable to take screenshot: ' + error.message);
+        const component = await this.waitForScreenCaptureComponent();
+        if (!component) {
+            throw new Error('Screen capture component not available');
         }
+        return await component.captureScreenshot();
     }
 
-    /**
-     * Capture screenshot using native getDisplayMedia API
-     * Includes Safari fallback using video element
-     */
-    async captureScreenNative() {
-        try {       
-            // Request screen capture permission
-            const stream = await navigator.mediaDevices.getDisplayMedia({
-                video: {
-                    // Request current window dimensions for better quality
-                    width: { ideal: window.innerWidth, max: window.screen.width },
-                    height: { ideal: window.innerHeight, max: window.screen.height },
-                    frameRate: { ideal: 30, max: 30 }
-                },
-                audio: false, // We don't need audio
-                preferCurrentTab: true // Hint to prefer current tab (Chrome/Edge support)
-            });
-    
-            const track = stream.getVideoTracks()[0];
-    
-            // Check if ImageCapture and grabFrame are supported (Safari doesn't support grabFrame)
-            const hasImageCapture = 'ImageCapture' in window;
-            const hasGrabFrame = hasImageCapture && ImageCapture.prototype.grabFrame;
-    
-            let canvas;
-    
-            if (hasGrabFrame) {
-                // Use ImageCapture.grabFrame() for Chrome, Edge, Firefox
-                try {
-                    const imageCapture = new ImageCapture(track);
-                    const bitmap = await imageCapture.grabFrame();
-                    
-                    // Convert bitmap to canvas
-                    canvas = document.createElement('canvas');
-                    canvas.width = bitmap.width;
-                    canvas.height = bitmap.height;
-                    canvas.getContext('2d').drawImage(bitmap, 0, 0);
-                } catch (grabFrameError) {
-                    console.warn('grabFrame() failed, falling back to video element method:', grabFrameError);
-                    // Fall through to video element method
-                    canvas = await this.captureFrameFromVideo(track);
-                }
-            } else {
-                // Safari fallback: Use video element to capture frame
-                canvas = await this.captureFrameFromVideo(track);
-            }
-    
-            // Stop all tracks to release resources
-            stream.getTracks().forEach(t => t.stop());
-    
-            // Convert to base64 (remove data:image/png;base64, prefix)
-            return canvas.toDataURL('image/png').split(',')[1];
-    
-        } catch (error) {
-            // If user cancels the permission prompt, throw a specific error
-            if (error.name === 'NotAllowedError' || error.name === 'AbortError') {
-                throw new Error('Screen capture was cancelled by user');
-            }
-            throw error;
+    async waitForScreenCaptureComponent(maxAttempts = 10, interval = 100) {
+        for (let i = 0; i < maxAttempts; i++) {
+            if (this.screenshotComponent) return this.screenshotComponent;
+            await new Promise(r => setTimeout(r, interval));
         }
+        // Return whatever is available (may be undefined)
+        return this.screenshotComponent;
     }
-
-    /**
-     * Capture frame from video track using video element (Safari fallback)
-     * @param {MediaStreamTrack} track - Video track from getDisplayMedia
-     * @returns {Promise<HTMLCanvasElement>} - Canvas with captured frame
-     */
-    async captureFrameFromVideo(track) {
-        return new Promise((resolve, reject) => {
-            try {
-                // Create video element
-                const video = document.createElement('video');
-                video.autoplay = true;
-                video.playsInline = true;
-                video.muted = true;
-                
-                // Create stream from track
-                const stream = new MediaStream([track]);
-                video.srcObject = stream;
-                
-                // Wait for video to be ready
-                video.onloadedmetadata = () => {
-                    // Set video dimensions
-                    video.width = video.videoWidth;
-                    video.height = video.videoHeight;
-                    
-                    // Wait a bit for video to start playing
-                    video.onplaying = () => {
-                        // Small delay to ensure frame is ready
-                        setTimeout(() => {
-                            try {
-                                // Create canvas and draw video frame
-                                const canvas = document.createElement('canvas');
-                                canvas.width = video.videoWidth;
-                                canvas.height = video.videoHeight;
-                                const ctx = canvas.getContext('2d');
-                                ctx.drawImage(video, 0, 0);
-                                
-                                // Clean up
-                                video.srcObject = null;
-                                stream.getTracks().forEach(t => t.stop());
-                                
-                                resolve(canvas);
-                            } catch (error) {
-                                video.srcObject = null;
-                                stream.getTracks().forEach(t => t.stop());
-                                reject(error);
-                            }
-                        }, 100);
-                    };
-                    
-                    // Start playing
-                    video.play().catch(reject);
-                };
-                
-                video.onerror = (error) => {
-                    video.srcObject = null;
-                    stream.getTracks().forEach(t => t.stop());
-                    reject(new Error('Video element error: ' + error.message));
-                };
-                
-            } catch (error) {
-                reject(error);
-            }
-        });
-    }
-
-
+    
     async handleSuccess(event) {
         // Reset submission flags
         this.isSubmitting = false;
@@ -696,11 +389,9 @@ export default class Helpmev1 extends NavigationMixin(LightningElement) {
         const recordId = event?.detail?.id;
         const recordName = event?.detail?.fields?.Name?.value || '';
     
-        // Screenshot is already saved in Screenshot__c field during form submission
         // Reset input fields
         this.recordId = null;
-        this.template.querySelectorAll('lightning-input-field')
-            .forEach(field => field?.reset?.());
+        this.template.querySelectorAll('lightning-input-field').forEach(field => field?.reset?.());
     
         this.showToast({
             title: 'Success',
@@ -791,16 +482,12 @@ export default class Helpmev1 extends NavigationMixin(LightningElement) {
         this.showConsentModal = false;
     
         // Reset all lightning-input-field components (LDS controls)
-        this.template.querySelectorAll('lightning-input-field')
-            .forEach(field => field?.reset?.());
+        this.template.querySelectorAll('lightning-input-field').forEach(field => field?.reset?.());
     
         // Reset lightning-record-edit-form (full form reset)
         const editForm = this.template.querySelector('lightning-record-edit-form');
         editForm?.reset?.();
-    
-        // Reset any native <form> element inside (if present)
-        editForm?.template?.querySelector('form')?.reset?.();
-    
+  
         // Capture metadata again
         this.captureMetadata();
     }
