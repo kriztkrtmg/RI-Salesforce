@@ -28,7 +28,8 @@ export default class Ri_MyTeamsGoalDataTable extends LightningDatatable {
                 standardCellLayout: true,
                 typeAttributes: [
                     'agencyMemberId',
-                    'hasGoal'
+                    'hasGoal',
+                    'actionButtons'
                 ]
             }
         }

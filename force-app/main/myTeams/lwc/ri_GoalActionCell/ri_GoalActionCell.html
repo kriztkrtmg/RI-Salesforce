@@ -1,7 +1,17 @@
 <template>
-    <button
+    <!-- <button
         class="action-button"
         onclick={handleSetGoals}>
         Set Goals
-    </button>
+    </button> -->
+    <div class="action-container">
+        <button class="action-btn" onclick={handleMainButtonClick}>{ActionButtonLabel}</button>
+        <template if:true={hasDropDownActions}>
+            <lightning-button-menu alternative-text="Show menu" onselect={handleMenuSelect} menu-alignment="right" variant="bare">
+                <template for:each={dropDownActions} for:item="item">
+                    <lightning-menu-item key={item.label} value={item.label} label={item.label}></lightning-menu-item>
+                </template>
+            </lightning-button-menu>
+        </template>
+    </div>
 </template>

@@ -2,21 +2,23 @@
     <div class="slds-is-relative">
         <c-ri-_-my-teams-goal-data-table
             key-field="Id"
-            data={tableData}
+            data={processedData}
             columns={columns}
             hide-checkbox-column={hideCheckbox}
-            onsetgoals={handleSetGoals}>
+            onactionevent={handleActionEvent}>
         </c-ri-_-my-teams-goal-data-table>
     </div>
 
     <c-ri-_-dialog-modal
-        is-open={modals.setGoalsModal}
-        onclosemodal={handleCloseSetGoalsModal}
+        is-open={isGoalsModalOpen}
+        onclosemodal={handleCloseGoalsModal}
         size="xsmall">
         <c-ri-_-my-teams-goal-modal
+            method-mode={currentMethodMode}
             selected-members={selectedMembers}
-            onclosemodal={handleCloseSetGoalsModal}
-            onsavegoals={handleSaveGoals}
+            onclosemodal={handleCloseGoalsModal}
+            onconfirmaction={handleConfirmAction}
         ></c-ri-_-my-teams-goal-modal>
     </c-ri-_-dialog-modal>
+
 </template>

@@ -13,12 +13,25 @@ const CURRENT_YEAR = DT.getFullYear();
 
 export default class Ri_MyTeamsGoalModal extends LightningElement {
     @api selectedMembers;
+    @api methodMode;
     currentMonthValue = CURRENT_MONTH;
     currentMonth = CURRENT_MONTH;
     currentYear = CURRENT_YEAR;
-
     targetPremiumOptions = [];
     @track targetPremium;
+    @track deleteConfirmed = false;
+
+    get isDeleteGoal() {
+        return this.methodMode === 'deletegoal';
+    }
+
+    get showCombobox() {
+        return this.methodMode === 'setgoal' || this.methodMode === 'editgoal';
+    }
+
+    get comboboxLabel() {
+        return this.methodMode === 'setgoal' ? 'Set Monthly New Business Goal ($)' : 'Update Monthly New Business Goal ($)';
+    }
 
     @wire(getObjectInfo, { objectApiName: GOAL_OBJECT })
     goalObjectInfo;
@@ -34,40 +47,71 @@ export default class Ri_MyTeamsGoalModal extends LightningElement {
                 label: item.label,
                 value: item.value
             }));
-            if (this.targetPremiumOptions.length > 0) {
-                this.targetPremium = this.targetPremiumOptions[0].value;
-            }
         } else if (error) {
             console.error('Error fetching picklist values:', error);
         }
     }
 
     get modalTitle() {
+        const baseTitle = this.getBaseTitle();
+
         if (!this.selectedMembers || this.selectedMembers.length === 0) {
-            return 'Set Goals';
+            return baseTitle;
         }
 
         if (this.selectedMembers.length === 1) {
             const member = this.selectedMembers[0];
-            return `Set Goals for ${member.userName} (${member.memberRole})`;
+            return `${baseTitle} for ${member.userName} (${member.memberRole})`;
         }
 
-        return `Set Goals for ${this.selectedMembers.length} Members`;
+        return `${baseTitle} for ${this.selectedMembers.length} Members`;
+    }
+
+    get isButtonDisabled() {
+        // For set/edit, require targetPremium selection
+        if (this.showCombobox) {
+            return !this.targetPremium;
+        }
+        // For delete, require checkbox confirmation
+        if (this.isDeleteGoal) {
+            return !this.deleteConfirmed;
+        }
+        return false;
+    }
+
+    getBaseTitle() {
+        switch(this.methodMode) {
+            case 'setgoal':
+                return 'Set Goals';
+            case 'editgoal':
+                return 'Update Goals';
+            case 'deletegoal':
+                return 'Delete Goals';
+            default:
+                return 'Set Goals';
+        }
+    }
+
+    get modalButtonText() {
+        return this.getBaseTitle()
     }
 
     handleTargetPremiumChange(event) {
         this.targetPremium = event.target.value;
     }
 
+    handleDeleteConfirmChange(event) {
+        this.deleteConfirmed = event.target.checked;
+    }
+
     handleCancel() {
         this.dispatchEvent(new CustomEvent('closemodal'));
     }
 
-    async handleSave() {
+    async handleConfirm() {
         if (!this.selectedMembers || this.selectedMembers.length === 0) {
             return;
         }
-        
         // Build request payload for each selected member
         const goalRequests = this.selectedMembers.map(member => ({
             agencyMemberId: member.id,
@@ -76,8 +120,11 @@ export default class Ri_MyTeamsGoalModal extends LightningElement {
             hasGoal: member.hasGoal
         }));
 
-        this.dispatchEvent(new CustomEvent('savegoals', {
-            detail: { goalRequests }
+        this.dispatchEvent(new CustomEvent('confirmaction', {
+            detail: {
+                goalRequests: goalRequests,
+                methodMode: this.methodMode
+            }
         }));
     }
 }

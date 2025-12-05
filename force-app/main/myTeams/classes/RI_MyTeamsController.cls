@@ -102,10 +102,19 @@ public with sharing class RI_MyTeamsController {
     }
 
     @AuraEnabled
-    public static void saveGoals(List<Map<String, Object>> goalRequests) {
+    public static void goalAction(List<Map<String, Object>> goalRequests, String methodMode) {
+        if (methodMode == 'setgoal') {
+            saveGoals(goalRequests);
+        } else if (methodMode == 'editgoal') {
+            updateGoals(goalRequests);
+        } else if (methodMode == 'deletegoal') {
+            deleteGoals(goalRequests);
+        }
+    }
+
+    private static void saveGoals(List<Map<String, Object>> goalRequests) {
         List<Goal__c> goalsToInsert = new List<Goal__c>();
         List<Goal__c> goalsToUpdate = new List<Goal__c>();
-        System.debug('goalRequests: ' + goalRequests);
 
         String currentYear = String.valueOf(Date.today().year());
         String currentMonth = String.valueOf(Date.today().month());
@@ -138,6 +147,38 @@ public with sharing class RI_MyTeamsController {
 
         if (!goalsToUpdate.isEmpty()) {
             update goalsToUpdate;
+        }
+    }
+
+    private static void updateGoals(List<Map<String, Object>> goalRequests) {
+        List<Goal__c> goalsToUpdate = new List<Goal__c>();
+        for (Map<String, Object> req : goalRequests) {
+            String goalId = (String) req.get('goalId');
+            String targetPremium = (String) req.get('targetPremium');
+            Boolean hasGoal = (Boolean) req.get('hasGoal');
+
+            if (hasGoal == true && String.isNotBlank(goalId)) {
+                // UPDATE existing goal
+                Goal__c existingGoal = new Goal__c(Id = goalId, Target_Premium__c = targetPremium);
+                goalsToUpdate.add(existingGoal);
+            }
+        }
+        if (!goalsToUpdate.isEmpty()) {
+            update goalsToUpdate;
+        }
+    }
+
+    private static void deleteGoals(List<Map<String, Object>> goalRequests) {
+        List<Goal__c> goalsToDelete = new List<Goal__c>();
+        for (Map<String, Object> req : goalRequests) {
+            String goalId = (String) req.get('goalId');
+            Boolean hasGoal = (Boolean) req.get('hasGoal');
+            if (hasGoal == true && String.isNotBlank(goalId)) {
+                goalsToDelete.add(new Goal__c(Id = goalId));
+            }
+        }
+        if (!goalsToDelete.isEmpty()) {
+            delete goalsToDelete;
         }
     }
 }

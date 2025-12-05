@@ -1,6 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import saveGoals from '@salesforce/apex/RI_MyTeamsController.saveGoals';
+import goalAction from '@salesforce/apex/RI_MyTeamsController.goalAction';
 
 const BASE_COLUMNS = [
     { label: 'Agency', fieldName: 'agencyName', sortable: true },
@@ -31,12 +31,14 @@ const BASE_COLUMNS = [
 
 const ACTION_COLUMN = {
     label: "Actions",
-    fieldName: "setGoalAction",
     type: "goalAction",
-    fixedWidth: 130,
+    wrapText: true,
+    hideDefaultActions: true,
+    fixedWidth: 160,
     typeAttributes: {
         agencyMemberId: { fieldName: 'id' },
-        hasGoal: { fieldName: 'hasGoal' }
+        hasGoal: { fieldName: 'hasGoal' },
+        actionButtons: { fieldName: 'setGoalAction' }
 
     }
 };
@@ -47,9 +49,8 @@ export default class Ri_MyTeamsGoalTable extends LightningElement {
     @api isManager;
 
     @track selectedMembers;
-    @track modals = {
-        setGoalsModal: false
-    }
+    @track isGoalsModalOpen = false;
+    @track currentMethodMode;
 
     get hideCheckbox() {
         return !this.isManager;
@@ -62,44 +63,61 @@ export default class Ri_MyTeamsGoalTable extends LightningElement {
         return BASE_COLUMNS;
     }
 
-    handleSetGoals(event) {
-        const { agencyMemberId } = event.detail;
+    handleActionEvent(event) {
+        event.stopPropagation();
+        const { agencyMemberId, eventName } = event.detail;
         const memberData = this.tableData.find(record => record.id === agencyMemberId);
         this.selectedMembers = [memberData];
-        this.modals.setGoalsModal = true;
+        this.openGoalsModal(eventName);
     }
 
-    handleCloseSetGoalsModal() {
-        this.modals.setGoalsModal = false;
-        this.selectedMembers = [];
+    openGoalsModal(eventName) {
+        this.currentMethodMode = eventName;
+        this.isGoalsModalOpen = true;
     }
 
-    async handleSaveGoals(event) {
-        const { goalRequests } = event.detail;
-        console.log('goalRequests:', JSON.stringify(goalRequests));
+    handleCloseGoalsModal() {
+        this.isGoalsModalOpen = false;
+        this.currentMethodMode = null;
+    }
+
+    async handleConfirmAction(event) {
+        const { goalRequests, methodMode } = event.detail;
         try {
-            await saveGoals({ goalRequests: goalRequests });
+            await goalAction({ goalRequests: goalRequests, methodMode: methodMode });
             this.dispatchEvent(new ShowToastEvent({
                 title: 'Success',
-                message: 'Goals set successfully!',
+                message: `Goals ${methodMode === 'setgoal' ? 'set' : methodMode === 'editgoal' ? 'updated' : 'deleted'} successfully!`,
                 variant: 'success'
             }));
-            this.handleCloseSetGoalsModal();
+            this.handleCloseGoalsModal();
             this.dispatchEvent(new CustomEvent('refreshdata'));
         } catch (error) {
-            console.error('Error saving goals:', error);
+            console.error(`Error ${methodMode === 'setgoal' ? 'saving' : methodMode === 'editgoal' ? 'updating' : 'deleting'} goals:`, error);
             this.dispatchEvent(new ShowToastEvent({
                 title: 'Error',
                 message: error.body?.message || 'Failed to save goals',
                 variant: 'error'
             }));
-        }   
+        }
     }
 
-    // get processedData() {
-    //     if (!this.tableData) return [];
-    //     return this.tableData.map(data => ({
-    //         ...data
-    //     }));
-    // }
+    get processedData() {
+        return this.tableData.map(data => ({
+            ...data,
+            setGoalAction: this.getNextBestActions(data),
+        }));
+    }
+
+    getNextBestActions(data) {
+        if(data.hasGoal) {
+            return [
+                { label: 'Update Goal', eventName: 'editgoal' },
+                { label: 'Delete Goal', eventName: 'deletegoal' }
+            ];
+        }
+        return [
+            { label: 'Set Goal', eventName: 'setgoal' }
+        ];
+    }
 }

@@ -6,19 +6,47 @@
         </div>
         <div class="goal-modal-body">
             <div class="goal-modal-content">
-                <lightning-combobox
-                    name="targetPremium"
-                    label="Monthly New Business Goal ($)"
-                    placeholder="Set Target Premium"
-                    options={targetPremiumOptions}
-                    value={targetPremium}
-                    onchange={handleTargetPremiumChange}
-                    required>
-                </lightning-combobox>
+                <template if:true={showCombobox}>
+                    <lightning-combobox
+                        name="targetPremium"
+                        label={comboboxLabel}
+                        placeholder='Select Target Premium'
+                        options={targetPremiumOptions}
+                        value={targetPremium}
+                        onchange={handleTargetPremiumChange}
+                        required>
+                    </lightning-combobox>
+                </template>
+                <!-- Confirmation message for Delete mode -->
+                
             </div>
+            <template if:true={isDeleteGoal}>
+                <div class="delete-confirmation-text">Are you sure you want to delete the goals for {currentMonth}, {currentYear}?</div>
+                <div class="delete-checkbox-container">
+                    <lightning-input 
+                        type="checkbox" 
+                        label="I understand that this action cannot be undone."
+                        checked={deleteConfirmed}
+                        onchange={handleDeleteConfirmChange}>
+                    </lightning-input>
+                </div>
+            </template>
             <div class="goal-footer">
-                <button class="btn btn-cancel" onclick={handleCancel}>Cancel</button>
-                <button class="btn btn-primary" onclick={handleSave}>Save Goals</button>
+                <div class="btn-cancel">
+                    <lightning-button
+                        label="Cancel"
+                        variant="neutral"
+                        onclick={handleCancel}
+                    ></lightning-button>
+                </div>
+                <div class="btn-primary">
+                    <lightning-button
+                        label={modalButtonText}
+                        variant="brand"
+                        onclick={handleConfirm}
+                        disabled={isButtonDisabled}
+                    ></lightning-button>
+                </div>
             </div>
         </div>
     </div>

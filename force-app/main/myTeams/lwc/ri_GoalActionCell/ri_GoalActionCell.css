@@ -1,13 +1,22 @@
-.action-button {
-    padding: 7px 16px;
-    border: 1px solid #d8d8d8;
-    border-radius: 5px;
-    background-color: #232A40;
-    cursor: pointer;
-    font-size: 13px;
-    color: #fff;
+/* Container for action buttons */
+.action-container {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
 }
 
-.action-button:hover {
+/* Main action button styling */
+.action-btn {
+    background-color: #232A40;
+    color: #fff;
+    border: 1px solid #d8d8d8;
+    padding: 7px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+    min-width: 110px;
+}
+
+.action-btn:hover {
     background-color: #333F66;
 }
