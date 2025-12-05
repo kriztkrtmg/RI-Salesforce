@@ -45,6 +45,10 @@ export default class Ri_MyTeamsLandingPage extends LightningElement {
         }        
     }
 
+    handleRefreshData() {
+        this.init();
+    }
+
     setUserViewTitleAndDescription() {
         if (this.isManager) {
             this.userViewTitle = 'Agency Owner View:';

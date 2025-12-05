@@ -1,4 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import saveGoals from '@salesforce/apex/RI_MyTeamsController.saveGoals';
 
 const BASE_COLUMNS = [
     { label: 'Agency', fieldName: 'agencyName', sortable: true },
@@ -70,6 +72,28 @@ export default class Ri_MyTeamsGoalTable extends LightningElement {
     handleCloseSetGoalsModal() {
         this.modals.setGoalsModal = false;
         this.selectedMembers = [];
+    }
+
+    async handleSaveGoals(event) {
+        const { goalRequests } = event.detail;
+        console.log('goalRequests:', JSON.stringify(goalRequests));
+        try {
+            await saveGoals({ goalRequests: goalRequests });
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Success',
+                message: 'Goals set successfully!',
+                variant: 'success'
+            }));
+            this.handleCloseSetGoalsModal();
+            this.dispatchEvent(new CustomEvent('refreshdata'));
+        } catch (error) {
+            console.error('Error saving goals:', error);
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Error',
+                message: error.body?.message || 'Failed to save goals',
+                variant: 'error'
+            }));
+        }   
     }
 
     // get processedData() {

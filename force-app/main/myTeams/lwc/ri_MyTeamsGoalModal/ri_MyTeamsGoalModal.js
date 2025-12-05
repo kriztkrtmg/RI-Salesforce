@@ -13,6 +13,7 @@ const CURRENT_YEAR = DT.getFullYear();
 
 export default class Ri_MyTeamsGoalModal extends LightningElement {
     @api selectedMembers;
+    currentMonthValue = CURRENT_MONTH;
     currentMonth = CURRENT_MONTH;
     currentYear = CURRENT_YEAR;
 
@@ -62,9 +63,21 @@ export default class Ri_MyTeamsGoalModal extends LightningElement {
         this.dispatchEvent(new CustomEvent('closemodal'));
     }
 
-    handleSave() {
-        console.log('Save Goals');
-        console.log(this.selectedMembers);
-        console.log(this.targetPremium);
+    async handleSave() {
+        if (!this.selectedMembers || this.selectedMembers.length === 0) {
+            return;
+        }
+        
+        // Build request payload for each selected member
+        const goalRequests = this.selectedMembers.map(member => ({
+            agencyMemberId: member.id,
+            goalId: member.goalId,
+            targetPremium: this.targetPremium,
+            hasGoal: member.hasGoal
+        }));
+
+        this.dispatchEvent(new CustomEvent('savegoals', {
+            detail: { goalRequests }
+        }));
     }
 }

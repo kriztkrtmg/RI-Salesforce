@@ -100,4 +100,44 @@ public with sharing class RI_MyTeamsController {
 
         return new TeamMembersResult(members, isManager, memberGoalsMap);
     }
+
+    @AuraEnabled
+    public static void saveGoals(List<Map<String, Object>> goalRequests) {
+        List<Goal__c> goalsToInsert = new List<Goal__c>();
+        List<Goal__c> goalsToUpdate = new List<Goal__c>();
+        System.debug('goalRequests: ' + goalRequests);
+
+        String currentYear = String.valueOf(Date.today().year());
+        String currentMonth = String.valueOf(Date.today().month());
+
+        for (Map<String, Object> req : goalRequests) {
+            String agencyMemberId = (String) req.get('agencyMemberId');
+            String goalId = (String) req.get('goalId');
+            String targetPremium = (String) req.get('targetPremium');
+            Boolean hasGoal = (Boolean) req.get('hasGoal');
+
+            if (hasGoal == true && String.isNotBlank(goalId)) {
+                // UPDATE existing goal
+                Goal__c existingGoal = new Goal__c(Id = goalId, Target_Premium__c = targetPremium);
+                goalsToUpdate.add(existingGoal);
+            } else {
+                // CREATE new goal
+                Goal__c newGoal = new Goal__c(
+                    Agency_Member__c = agencyMemberId,
+                    Target_Premium__c = targetPremium,
+                    Goal_Year__c = currentYear,
+                    Goal_Month__c = currentMonth
+                );
+                goalsToInsert.add(newGoal);
+            }
+        }
+
+        if (!goalsToInsert.isEmpty()) {
+            insert goalsToInsert;
+        }
+
+        if (!goalsToUpdate.isEmpty()) {
+            update goalsToUpdate;
+        }
+    }
 }
