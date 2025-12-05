@@ -206,9 +206,14 @@ const USER_CLAIMED_COLUMNS = [
     },
     {
         label: 'Policy',
-        fieldName: 'Name',
-        type: 'text',
+        fieldName: 'policyUrl',
+        type: 'url',
+        initialWidth: 150,
         sortable: false,
+        typeAttributes: {
+            label: { fieldName: 'Name' },
+            target: '_blank'
+        }
     },
     {
         label: 'Department',

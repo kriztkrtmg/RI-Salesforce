@@ -19,12 +19,16 @@ public class RI_LeadBankPipelineFilterBuilder {
     }
     /**
      * @description Builds the base WHERE clause for Lead Bank pipeline queries
+     * Note: Both Lead Bank and Renegade Website policies should show
+     * regardless of status changes (Pre-Qualification → Quoting → Proposal → Written Sold)
+     * - Renegade Website: Must have Is_Lead_Bank__c = true
+     * - Lead Bank: Identified by Creation_Source__c = 'Lead Bank' (no Is_Lead_Bank__c check needed)
      * @return String Base WHERE clause condition
      */
     public static String buildBaseWhereClause() {
-        return '((((VRNA__Account__r.VRNA__Referral_Source__c = \'Renegade Website\' ' +
-            'AND Creation_Source__c = \'Customer Onboarding\') ' +
-            'AND VRNA__Status__c IN (\'Pre-Qualification\', \'Quoting\')) ' +
+        return '(((VRNA__Account__r.VRNA__Referral_Source__c = \'Renegade Website\' ' +
+            'AND Is_Lead_Bank__c = true) ' +
+            'OR  ( Creation_Source__c = \'Customer Onboarding\' AND VRNA__Account__r.Creation_Source__c = \'Customer Onboarding\' ) ' +
             'OR Creation_Source__c = \'Lead Bank\') ' +
             'AND CCV_Policy__c = false)';
     }
@@ -47,7 +51,9 @@ public class RI_LeadBankPipelineFilterBuilder {
     public static void buildRecordTypeCondition(String category, List<String> whereClauses) {
         // For "unassigned" category: only Prospective record types
         if (category == 'unassigned') {
-            whereClauses.add('RecordType.DeveloperName LIKE \'Prospective%\'');
+            whereClauses.add(
+                'RecordType.DeveloperName LIKE \'Prospective%\' AND VRNA__Status__c IN (\'Pre-Qualification\', \'Quoting\')'
+            );
         } else {
             // For "assigned" and "claimed" categories: Prospective + Written record types
             // BUT: Exclude Written policies that are renewals/remarkets (have Prior_Expired_Policy)
