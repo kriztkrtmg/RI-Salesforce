@@ -149,21 +149,23 @@
                                 class="form-field">
                             </lightning-input>
 
-                            <lightning-input 
-                                label="Business Phone" 
-                                type="tel"
-                                value={formData.businessPhone}
-                                onchange={handleInputChange}
-                                name="businessPhone"
-                                required
-                                message-when-value-missing="Business Phone is required"
-                                class="form-field">
-                            </lightning-input>
-                            <template if:true={fieldErrors.businessPhone}>
-                                <div class="slds-form-element__help slds-text-color_error">
-                                    {fieldErrors.businessPhone}
-                                </div>
-                            </template>
+                            <div>
+                                <lightning-input 
+                                    label="Business Phone" 
+                                    type="tel"
+                                    value={formData.businessPhone}
+                                    onchange={handleInputChange}
+                                    name="businessPhone"
+                                    required
+                                    message-when-value-missing="Business Phone is required"
+                                    class="form-field">
+                                </lightning-input>
+                                <template if:true={fieldErrors.businessPhone}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {fieldErrors.businessPhone}
+                                    </div>
+                                </template>
+                            </div>
 
                             <lightning-input 
                                 label="FEIN/SSN" 
@@ -254,7 +256,8 @@
                         </template>
 
                         <template if:true={isPersonal}>
-                            <lightning-input 
+                            <div>
+                                <lightning-input 
                                 label="Phone" 
                                 type="tel"
                                 value={formData.homePhone}
@@ -269,8 +272,11 @@
                                     {fieldErrors.homePhone}
                                 </div>
                             </template>
+                            </div>
+                           
 
-                            <lightning-input 
+                            <div>
+                                <lightning-input 
                                 label="Mobile Phone" 
                                 type="tel"
                                 value={formData.mobilePhone}
@@ -283,39 +289,45 @@
                                     {fieldErrors.mobilePhone}
                                 </div>
                             </template>
+                            </div>
+                            
                         </template>
 
                         <template if:true={isCommercial}>
-                            <lightning-input 
-                                label="Mobile Phone" 
-                                type="tel"
-                                value={formData.mobilePhone}
-                                onchange={handleInputChange}
-                                name="mobilePhone"
-                                class="form-field">
-                            </lightning-input>
+                            <div>
+                                <lightning-input 
+                                    label="Mobile Phone" 
+                                    type="tel"
+                                    value={formData.mobilePhone}
+                                    onchange={handleInputChange}
+                                    name="mobilePhone"
+                                    class="form-field">
+                               </lightning-input>
                             <template if:true={fieldErrors.mobilePhone}>
                                 <div class="slds-form-element__help slds-text-color_error">
                                     {fieldErrors.mobilePhone}
                                 </div>
                             </template>
+                            </div>  
                         </template>
 
-                        <lightning-input 
-                            label="Email" 
-                            type="text"
-                            value={formData.email}
-                            onchange={handleInputChange}
-                            name="email"
-                            required
-                            message-when-value-missing="Email is required"
-                            class="form-field">
-                        </lightning-input>
-                        <template if:true={fieldErrors.email}>
-                            <div class="slds-form-element__help slds-text-color_error">
-                                {fieldErrors.email}
+                            <div>
+                                <lightning-input 
+                                    label="Email" 
+                                    type="text"
+                                    value={formData.email}
+                                    onchange={handleInputChange}
+                                    name="email"
+                                    required
+                                    message-when-value-missing="Email is required"
+                                    class="form-field">
+                                </lightning-input>
+                                <template if:true={fieldErrors.email}>
+                                    <div class="slds-form-element__help slds-text-color_error">
+                                        {fieldErrors.email}
+                                    </div>
+                                </template>
                             </div>
-                        </template>
                     </div>
                 </div>
             </div>
