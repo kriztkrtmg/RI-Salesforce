@@ -1,0 +1,125 @@
+<!--
+  @description Features Showcase Component - Unified interface for all major features
+  @author Auto-generated
+  @date 2025
+-->
+<template>
+    <div class="features-showcase-container">
+        <!-- Showcase View: Main grid of feature cards -->
+        <template if:true={isShowcaseView}>
+            <div class="showcase-view-wrapper">
+            <!-- Header Section -->
+            <div class="slds-p-around_large showcase-header">
+                <div class="slds-text-align_center">
+                    <lightning-badge label="All-in-One Platform" class="platform-badge"></lightning-badge>
+                    <h1 class="slds-text-heading_large slds-m-top_small slds-m-bottom_x-small main-heading">
+                        Powerful Features At Your Fingertips
+                    </h1>
+                    <p class="slds-text-body_regular slds-text-color_weak subtitle">
+                        Access all your essential tools and workflows from a single, unified interface
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature Cards Grid -->
+            <div class="slds-grid slds-wrap slds-gutters slds-p-around_large cards-container">
+                <template for:each={features} for:item="feature">
+                    <div key={feature.id} 
+                         class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3 feature-card-wrapper">
+                        <div class="feature-card" 
+                             data-feature-id={feature.id}
+                             role="button"
+                             tabindex="0"
+                             aria-label={feature.ariaLabel}
+                             onclick={handleCardClick}
+                             onkeydown={handleCardKeyDown}>
+                            <div class="feature-card-content">
+                                <!-- Icon with gradient background -->
+                                <div class={feature.iconContainerClass}>
+                                    <lightning-icon icon-name={feature.iconName} 
+                                                   alternative-text={feature.title}
+                                                   size="medium"
+                                                   class="feature-icon">
+                                    </lightning-icon>
+                                </div>
+                                <!-- Text content -->
+                                <div class="feature-text-content">
+                                    <h3 class="slds-text-heading_small feature-title">{feature.title}</h3>
+                                    <p class="slds-text-body_small slds-text-color_weak feature-description">
+                                        {feature.description}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Footer Stats Section -->
+            <div class="slds-grid slds-wrap slds-gutters slds-p-around_large stats-footer">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 stat-item">
+                    <div class="stat-number gradient-text-purple">6+</div>
+                    <div class="stat-label">Features</div>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 stat-item">
+                    <div class="stat-number gradient-text-blue">∞</div>
+                    <div class="stat-label">Possibilities</div>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 stat-item">
+                    <div class="stat-number gradient-text-green">24/7</div>
+                    <div class="stat-label">Available</div>
+                </div>
+            </div>
+            </div>
+        </template>
+
+        <!-- Feature View: Individual feature component -->
+        <template if:true={isFeatureView}>
+            <div class="feature-view-container">
+                <!-- Feature Component Container -->
+                <template if:true={currentFeature}>
+                    <div class="slds-p-around_large feature-component-wrapper">
+                        <div class="feature-component-container">
+                            <!-- Policy Pipelines -->
+                            <template if:true={isPolicyPipelines}>
+                                <c-ri-_-consolidated-policy-pipeline></c-ri-_-consolidated-policy-pipeline>
+                            </template>
+                            <!-- Quick Submission -->
+                            <template if:true={isQuickSubmission}>
+                                <c-ri-_-quick-_-submission></c-ri-_-quick-_-submission>
+                            </template>
+                            <!-- Renewal Pipeline -->
+                            <template if:true={isRenewalPipeline}>
+                                <c-ri-_renewal-pipeline-landing-page></c-ri-_renewal-pipeline-landing-page>
+                            </template>
+                            <!-- Lifecycle Automation -->
+                            <template if:true={isLifecycleAutomation}>
+                                <c-ri-_-lifecycle-automation-layout></c-ri-_-lifecycle-automation-layout>
+                            </template>
+                            <!-- Communication Automation -->
+                            <template if:true={isCommunicationAutomation}>
+                                <c-ri-_-communication-automation-layout></c-ri-_-communication-automation-layout>
+                            </template>
+                            <!-- Placeholder for features without embedded components (New Business Flow) -->
+                            <template if:true={isNewBusinessFlow}>
+                                <div class="slds-text-align_center slds-p-around_xx-large placeholder-container">
+                                    <lightning-icon icon-name="utility:info" 
+                                                   size="large" 
+                                                   class="slds-m-bottom_medium">
+                                    </lightning-icon>
+                                    <p class="slds-text-heading_medium slds-m-bottom_small">
+                                        {currentFeature.title}
+                                    </p>
+                                    <p class="slds-text-body_regular slds-text-color_weak">
+                                        This feature is available in a separate tab. Please use the navigation menu to access it.
+                                    </p>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </div>
+</template>
+

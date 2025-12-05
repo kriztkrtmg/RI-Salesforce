@@ -1,0 +1,46 @@
+<!--
+  @description Platform Hub Wrapper - Static navigation with embedded features showcase
+  @author Auto-generated
+  @date 2025
+-->
+<template>
+    <div class="hub-container">
+        <!-- Navigation Bar - Only shown when a feature is selected -->
+        <template if:true={selectedFeature}>
+            <nav class="navigation-bar" role="navigation" aria-label="Feature navigation">
+                <div class="navigation-content">
+                    <div class="breadcrumb">
+                        <a
+                            href="#"
+                            onclick={handleBackToShowcase}
+                            class="breadcrumb-home-link"
+                            aria-label="Return to Platform Hub"
+                        >
+                            <lightning-icon
+                                icon-name="utility:home"
+                                size="xx-small"
+                                class="breadcrumb-home-icon"
+                                alternative-text="Home"
+                            ></lightning-icon>
+                            <span class="breadcrumb-home-text">Platform Hub</span>
+                        </a>
+                        <lightning-icon
+                            icon-name="utility:chevronright"
+                            size="xx-small"
+                            class="breadcrumb-divider"
+                            alternative-text="Separator"
+                        ></lightning-icon>
+                        <span class="breadcrumb-active" aria-current="page">
+                            {selectedFeature.title}
+                        </span>
+                    </div>
+                </div>
+            </nav>
+        </template>
+
+        <!-- Main Content Area - Scrollable -->
+        <main class={contentClass} role="main">
+            <c-features-showcase onfeatureselected={handleFeatureSelected}></c-features-showcase>
+        </main>
+    </div>
+</template>
