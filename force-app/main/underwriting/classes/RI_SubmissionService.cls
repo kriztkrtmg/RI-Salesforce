@@ -87,7 +87,7 @@ public with sharing class RI_SubmissionService {
             Id priorAgencyCarrierId = (Id) data.get('priorAgencyCarrierId');
             Decimal expiringPremium = RI_DataParser.parseDecimal(data.get('expiringPremium'));
             if (expiringPremium != null) {
-                policy.Prior_Initial_Premium_Amount__c = expiringPremium;
+                policy.Prior_Policy_Initial_Premium_Amount__c = expiringPremium;
             }
             if (priorAgencyCarrierId != null) {
                 policy.Prior_Issuing_Carrier__c = priorAgencyCarrierId;

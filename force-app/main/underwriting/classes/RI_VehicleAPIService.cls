@@ -62,7 +62,7 @@ public with sharing class RI_VehicleAPIService {
         }
 
         String endpoint =
-            '/precis/impl/api/v1/vehicles/body-types?year=' +
+            '/precis/impl/api/v1/vehicles/attributes?year=' +
             EncodingUtil.urlEncode(year, 'UTF-8') +
             '&make=' +
             EncodingUtil.urlEncode(make, 'UTF-8') +
