@@ -10,39 +10,101 @@
         /* Step 1: Adjust start date if it falls on weekend */
         /* Step 2: Calculate end date by adding business days */
         /* Step 3: Adjust end date if it falls on weekend */
-        LET(
-            AdjustedStart, 
+        CASE(
+            WEEKDAY(
+                DATEVALUE(
+                    CASE(
+                        WEEKDAY(DATEVALUE(CreatedDate)),
+                        7, CreatedDate + 2,  /* Saturday → Monday */
+                        1, CreatedDate + 1,  /* Sunday → Monday */
+                        CreatedDate            /* Weekday → keep */
+                    )
+                )
+                +
+                (
+                    /* Base Needed_In_Days__c */
+                    Needed_In_Days__c
+                    /* Add 2 days for every full weekend crossed in the span */
+                    + 2 * FLOOR( 
+                        (Needed_In_Days__c + 
+                         CASE(WEEKDAY(DATEVALUE(CreatedDate)),
+                              7, 0,  /* Saturday start counted as Monday already */
+                              1, 0,  /* Sunday start counted as Monday already */
+                              0     /* Weekday start → no offset */
+                         )
+                        ) / 5
+                    )
+                )
+            ),
+            /* If calculated end is Saturday (7), add 2 days to get Monday */
+            7,
             DATEVALUE(
                 CASE(
                     WEEKDAY(DATEVALUE(CreatedDate)),
-                    7, CreatedDate + 2,  /* Saturday → Monday */
-                    1, CreatedDate + 1,  /* Sunday → Monday */
-                    CreatedDate            /* Weekday → keep */
+                    7, CreatedDate + 2,
+                    1, CreatedDate + 1,
+                    CreatedDate
                 )
-            ),
-            CalculatedEnd,
-            AdjustedStart
+            )
             +
             (
-                /* Base Needed_In_Days__c */
                 Needed_In_Days__c
-                /* Add 2 days for every full weekend crossed in the span */
                 + 2 * FLOOR( 
                     (Needed_In_Days__c + 
                      CASE(WEEKDAY(DATEVALUE(CreatedDate)),
-                          7, 0,  /* Saturday start counted as Monday already */
-                          1, 0,  /* Sunday start counted as Monday already */
-                          0     /* Weekday start → no offset */
+                          7, 0,
+                          1, 0,
+                          0
                      )
                     ) / 5
                 )
-            ),
-            /* Final adjustment: Move weekend end dates to Monday */
-            CASE(
-                WEEKDAY(CalculatedEnd),
-                7, CalculatedEnd + 2,  /* Saturday → Monday */
-                1, CalculatedEnd + 1,  /* Sunday → Monday */
-                CalculatedEnd            /* Weekday → keep */
+            )
+            + 2,
+            /* If calculated end is Sunday (1), add 1 day to get Monday */
+            1,
+            DATEVALUE(
+                CASE(
+                    WEEKDAY(DATEVALUE(CreatedDate)),
+                    7, CreatedDate + 2,
+                    1, CreatedDate + 1,
+                    CreatedDate
+                )
+            )
+            +
+            (
+                Needed_In_Days__c
+                + 2 * FLOOR( 
+                    (Needed_In_Days__c + 
+                     CASE(WEEKDAY(DATEVALUE(CreatedDate)),
+                          7, 0,
+                          1, 0,
+                          0
+                     )
+                    ) / 5
+                )
+            )
+            + 1,
+            /* Otherwise, keep the calculated end date (weekday) */
+            DATEVALUE(
+                CASE(
+                    WEEKDAY(DATEVALUE(CreatedDate)),
+                    7, CreatedDate + 2,
+                    1, CreatedDate + 1,
+                    CreatedDate
+                )
+            )
+            +
+            (
+                Needed_In_Days__c
+                + 2 * FLOOR( 
+                    (Needed_In_Days__c + 
+                     CASE(WEEKDAY(DATEVALUE(CreatedDate)),
+                          7, 0,
+                          1, 0,
+                          0
+                     )
+                    ) / 5
+                )
             )
         )
     )</formula>
