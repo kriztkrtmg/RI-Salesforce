@@ -8,15 +8,6 @@
             <meta name="viewport" content="width=device-width, initial-scale=1" />
 
             <style type="text/css">
-                @font-face {
-                    font-family: "NoirNo1";
-                    src: url("https://customer.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
-                        url("https://customer.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
-                        url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
-                    font-weight: 400;
-                    font-style: normal;
-                    font-display: swap;
-                }
                 .email-table {
                     width: 100%;
                     background-color: white;
@@ -31,7 +22,7 @@
                     word-break: break-word;
                 }
                 .email-text {
-                    font-family: 'NoirNo1', sans-serif;
+                    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
                     font-size: 14px;
                     font-weight: 400;
                     line-height: 1.6;
