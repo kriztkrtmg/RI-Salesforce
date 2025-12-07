@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="REMINDER: Documents Still Needed" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="Reminder: Documents Needed" recipientType="Contact" relatedToType="VRNA__Policy__c">
     <messaging:htmlEmailBody>
 <html>
 <head>

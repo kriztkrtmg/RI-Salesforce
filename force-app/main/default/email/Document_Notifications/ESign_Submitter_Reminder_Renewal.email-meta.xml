@@ -5,7 +5,7 @@
     <encodingKey>UTF-8</encodingKey>
     <name>ESign Submitter Reminder Renewal</name>
     <style>none</style>
-    <subject>REMINDER: Your Signature is Needed</subject>
+    <subject>Reminder: Signature Needed</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>

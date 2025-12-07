@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="REMINDER: Your Signature is Needed" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="Reminder: Signature Needed" recipientType="Contact" relatedToType="VRNA__Policy__c">
     <messaging:htmlEmailBody>
 <html>
 <head>

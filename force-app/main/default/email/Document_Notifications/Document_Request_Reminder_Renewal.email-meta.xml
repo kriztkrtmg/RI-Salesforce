@@ -5,7 +5,7 @@
     <encodingKey>UTF-8</encodingKey>
     <name>Document Request Reminder Renewal</name>
     <style>none</style>
-    <subject>REMINDER: Documents Still Needed</subject>
+    <subject>Reminder: Documents Needed</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>

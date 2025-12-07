@@ -1,8 +1,8 @@
 <!--
-  @description       :
+  @description       : Email Footer for Renegade Email Templates - Left Aligned
   @author            : Arijeet
-  @group             :
-  @last modified on  : 12-07-2025
+  @group             : Renegade Email Templates
+  @last modified on  : 12-08-2025
   @last modified by  : Arijeet
 -->
 <apex:component access="global">

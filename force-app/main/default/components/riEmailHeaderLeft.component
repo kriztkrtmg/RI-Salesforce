@@ -1,3 +1,11 @@
+<!--
+  @description       : Email Header for Renegade Email Templates - Left Aligned
+  @author            : Arijeet
+  @group             : Renegade Email Templates
+  @last modified on  : 12-08-2025
+  @last modified by  : Arijeet
+-->
+
 <apex:component access="global">
   <apex:attribute name="RIEmailHeader" description="Renegade Email Header - Left Aligned" type="String" default="Image" />
 

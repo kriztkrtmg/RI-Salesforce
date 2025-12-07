@@ -5,7 +5,7 @@
     <encodingKey>UTF-8</encodingKey>
     <name>Document Request Notification Renewal</name>
     <style>none</style>
-    <subject>Action Required: Documents Needed</subject>
+    <subject>Documents Needed for Your Policy</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>

@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Action Required: Documents Needed" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="Documents Needed for Your Policy" recipientType="Contact" relatedToType="VRNA__Policy__c">
     <messaging:htmlEmailBody>
 <html>
 <head>
