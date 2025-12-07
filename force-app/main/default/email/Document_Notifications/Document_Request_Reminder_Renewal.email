@@ -1,0 +1,130 @@
+<messaging:emailTemplate subject="Reminder: Documents Needed" recipientType="Contact" relatedToType="VRNA__Policy__c">
+    <messaging:htmlEmailBody>
+<html>
+    <head>
+        <title>REMINDER: Documents Still Needed</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+        <style type="text/css">
+            .email-table {
+                width: 100%;
+                background-color: white;
+                border-spacing: 0;
+            }
+            .email-row {
+                padding: 0;
+                text-align: center;
+            }
+            .email-content {
+                padding: 10px 25px;
+                word-break: break-word;
+            }
+            .email-text {
+                font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                font-size: 14px;
+                font-weight: 400;
+                line-height: 1.6;
+                color: black;
+                margin: 0;
+                text-align: left;
+            }
+            @media screen and (max-width: 600px) {
+                .email-content {
+                    padding: 10px 15px;
+                }
+                .email-text {
+                    font-size: 12px;
+                }
+            }
+        </style>
+    </head>
+    <body style="word-spacing: normal; background-color: white;">
+        <div style="text-align: left;">
+            <c:riEmailHeaderLeft />
+        </div>
+
+        <div>
+            <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" class="email-table">
+                <tbody>
+                    <tr class="email-row">
+                        <td>
+                            <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width: 100%;">
+                                <tbody>
+                                    <tr>
+                                        <td class="email-content" align="left">
+                                            <p class="email-text">
+                                                Hi {!recipient.FirstName},
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="email-content" align="left">
+                                            <p class="email-text">
+                                                This is a friendly reminder that Renegade Insurance is still waiting for documents for your policy.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="email-content" align="left">
+                                            <p class="email-text">
+                                                Please log in to our <a href="{!$Label.Insured_App_Base_URL}" target="_blank">customer portal</a> to view pending document requests under pending tasks and submit them as soon as possible to avoid delays in processing.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="email-content" align="left">
+                                            <p class="email-text">
+                                                <strong>Policy Details:</strong><br/>
+                                                Policy Type: {!relatedTo.VRNA__Policy_Type__c}<br/>
+                                                Effective Date:&nbsp;<apex:outputText value="{0,date,MMM dd, yyyy}"><apex:param value="{!relatedTo.VRNA__Effective_Date__c}" /></apex:outputText>
+                                                <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Issuing_Carrier__r.Name))}">
+                                                    <br/>Issuing Carrier: {!relatedTo.VRNA__Issuing_Carrier__r.Name}
+                                                </apex:outputPanel>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="email-content" align="left">
+                                            <p class="email-text">
+                                                <strong>Please submit these documents as soon as possible to avoid delays in processing your request.</strong>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="email-content" align="left">
+                                            <p class="email-text">
+                                                If you have any questions or need assistance,  please contact us by replying to this email.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="email-content" align="left">
+                                            <p class="email-text">
+                                                Thank you for your cooperation!
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="email-content" align="left">
+                                            <p class="email-text">
+                                                Best regards,<br/>
+                                                {!relatedTo.VRNA__Account_Manager__r.Name}
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div>
+            <c:riEmailFooterLeft />
+        </div>
+    </body>
+</html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>
