@@ -132,8 +132,8 @@
         </div>
 
             <div>
-                <c:riEmailFooter />
-    </div>
+                <c:riEmailFooterLeft />
+            </div>
 </body>
 </html>
     </messaging:htmlEmailBody>
