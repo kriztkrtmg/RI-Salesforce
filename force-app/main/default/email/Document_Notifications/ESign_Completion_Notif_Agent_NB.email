@@ -1,0 +1,112 @@
+<messaging:emailTemplate subject="Customer E-Signature Completed" recipientType="User" relatedToType="VRNA__Policy__c">
+    <messaging:htmlEmailBody>
+        <html>
+        <head>
+            <title>Customer E-Signature Completed</title>
+            <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+            <style type="text/css">
+                @font-face {
+                    font-family: "NoirNo1";
+                    src: url("https://customer.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
+                        url("https://customer.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
+                        url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
+                    font-weight: 400;
+                    font-style: normal;
+                    font-display: swap;
+                }
+                .email-table {
+                    width: 100%;
+                    background-color: white;
+                    border-spacing: 0;
+                }
+                .email-row {
+                    padding: 0;
+                    text-align: center;
+                }
+                .email-content {
+                    padding: 10px 25px;
+                    word-break: break-word;
+                }
+                .email-text {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    margin: 0;
+                    text-align: left;
+                }
+                @media screen and (max-width: 600px) {
+                    .email-content {
+                        padding: 10px 15px;
+                    }
+                    .email-text {
+                        font-size: 12px;
+                    }
+                }
+            </style>
+        </head>
+        <body style="word-spacing: normal; background-color: white;">
+            <div style="text-align: left;">
+                <c:riEmailHeaderLeft />
+            </div>
+
+            <div>
+                <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" class="email-table">
+                    <tbody>
+                        <tr class="email-row">
+                            <td>
+                                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width: 100%;">
+                                    <tbody>
+                                        <tr>
+                                            <td class="email-content" align="left">
+                                                <p class="email-text">
+                                                    Hi {!recipient.FirstName},
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="email-content" align="left">
+                                                <p class="email-text">
+                                                    Great news! Your customer has completed the e-signature request for <apex:outputLink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)}/{!relatedTo.Id}" style="color:#007bff;text-decoration:underline;">{!relatedTo.Name}</apex:outputLink>.
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="email-content" align="left">
+                                                <p class="email-text">
+                                                    <strong>Customer:</strong> {!relatedTo.VRNA__Account__r.Name}<br/>
+                                                    <strong>Policy Type:</strong> {!relatedTo.VRNA__Policy_Type__c}<br/>
+                                                    <strong>Effective Date:</strong>&nbsp;<apex:outputText value="{0,date,MMM dd, yyyy}"><apex:param value="{!relatedTo.VRNA__Effective_Date__c}" /></apex:outputText>
+                                                    <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Issuing_Carrier__r.Name))}">
+                                                        <br/><strong>Issuing Carrier:</strong> {!relatedTo.VRNA__Issuing_Carrier__r.Name}
+                                                    </apex:outputPanel>
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="email-content" align="left">
+                                                <p class="email-text">
+                                                    <apex:outputLink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)}/{!relatedTo.Id}" style="color:#007bff;text-decoration:underline;">View policy and documents</apex:outputLink>
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div>
+                <c:riEmailFooterLeft />
+            </div>
+        </body>
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>
+
