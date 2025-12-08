@@ -1,0 +1,28 @@
+<!--
+  @description       : Email Footer for Renegade Email Templates - Left Aligned
+  @author            : Arijeet
+  @group             : Renegade Email Templates
+  @last modified on  : 12-08-2025
+  @last modified by  : Arijeet
+-->
+<apex:component access="global">
+    <apex:attribute name="RIEmailFooter" description="Renegade Email Footer - Left Aligned" type="String" default="Image" />
+
+    <div style="padding: 20px 25px;">
+        <table style="width: 100%; border: 0;  background-color: #cbebfb;" role="presentation">
+            <tr>
+                <!-- Logo Column -->
+                <td style="width: 95px; padding: 10px 0px 10px 10px;">
+                    <img src="https://insured.s3.amazonaws.com/templates/email/static/logo_rgi_thumb_medium.png"
+                        alt="Renegade Logo" width="75"
+                        style="max-width: 100%; height: auto; display: block; border: 0; min-width: 75px;" />
+                </td>
+                <!-- Address Column -->
+                <td>
+                    <div style="font-family: NoirNo1, sans-serif; font-size: 14px; color: #646977; line-height: auto;">
+                        9450 SW Gemini Dr, PMB 47941, Beaverton, OR 97008 <br /> Renegade Insurance LLC </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</apex:component>
