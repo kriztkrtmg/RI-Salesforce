@@ -1,0 +1,151 @@
+/* Policy Basic Details - Enhanced Visual Design */
+
+.policy-container {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.section-divider {
+    border: none;
+    border-top: 1px solid #e5e5e5;
+    margin: 0.4rem 0;
+}
+
+.field-group {
+    margin-bottom: 1rem;
+}
+
+.field-label {
+    color: #706e6b;
+    font-size: 0.625rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.0625rem;
+    margin-bottom: 0.25rem;
+    display: block;
+}
+
+.field-value {
+    color: #080707;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.field-value-bold {
+    color: #080707;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.field-value a {
+    color: #0176d3;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.field-value a:hover {
+    color: #014486;
+    text-decoration: underline;
+}
+
+.policy-number-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    min-height: 1.5rem;
+}
+
+.policy-number-value {
+    color: #080707;
+    font-size: 0.75rem;
+    font-weight: 600;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: default;
+}
+
+.premium-value {
+    color: #2e844a;
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+.section-header {
+    color: #3e3e3c;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.375rem;
+    border-bottom: 2px solid #0176d3;
+    display: inline-block;
+}
+
+.address-section {
+    line-height: 1.6;
+}
+
+.link-icon {
+    margin-right: 0.25rem;
+    vertical-align: middle;
+}
+
+.copy-button-container {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+}
+
+.copy-button-container lightning-button-icon {
+    --slds-c-button-sizing-border: 0.25rem;
+    --slds-c-icon-color-foreground-default: #706e6b;
+}
+
+.copy-button-container lightning-button-icon::part(button) {
+    width: 1.125rem;
+    height: 1.125rem;
+    padding: 0;
+    min-width: 1.125rem;
+}
+
+.copy-button-container lightning-button-icon::part(icon) {
+    width: 0.625rem;
+    height: 0.625rem;
+}
+
+/* Removed grey background card styling */
+
+/* Status badge styling */
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Premium highlight */
+.premium-highlight {
+    background: linear-gradient(135deg, #f0f8f4 0%, #e8f5ed 100%);
+    padding: 0.5rem;
+    border-radius: 4px;
+    border-left: 3px solid #2e844a;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .field-group {
+        margin-bottom: 0.75rem;
+    }
+}
+

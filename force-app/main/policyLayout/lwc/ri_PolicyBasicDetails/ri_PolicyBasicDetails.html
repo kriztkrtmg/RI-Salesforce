@@ -6,160 +6,198 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <div class="slds-box slds-theme_default slds-p-around_small">
-        <!-- TODO: Until we add secondary actions, we will not show the policy header and use the native highlights panel first -->
-        <!-- <div class="slds-m-bottom_x-small slds-align-middle slds-grid slds-grid_vertical-align-center">
-            <div>
-                <lightning-icon icon-name="standard:entitlement_policy" size="medium" class="slds-m-right_x-small"></lightning-icon>
-            </div>
-            <div>
-                <small class="slds-text-body_x-small slds-text-color_weak">Policy #</small>
-                <div class="slds-text-heading_large slds-text-title_bold">{policyNumber}</div>
-            </div>
-        </div>
-        <hr class="slds-m-vertical_small"> -->
-        <div class="slds-grid slds-wrap">
-            <div class="slds-col slds-size_1-of-2">
-                <template if:true={isHousePolicy}>
-                    <div class="slds-text-title slds-m-bottom_xx-small">House Policy</div>
-                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">Yes</div>
-                </template>
-                <template if:false={isHousePolicy}>
-                    <div class="slds-text-title slds-m-bottom_xx-small">Primary Producer</div>
-                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
-                        <template if:true={primaryProducerUrl}>
-                            <a href={primaryProducerUrl} target="_blank">{getDisplayPrimaryProducer}</a>
+    <div class="policy-container slds-p-around_medium">
+        <div class="slds-grid slds-wrap slds-gutters">
+                <div class="slds-col slds-size_1-of-2">
+                    <div class="section-header">Team & Organization</div>
+                    <div class="field-group">
+                        <template if:true={isHousePolicy}>
+                            <span class="field-label">House Policy</span>
+                            <div class="field-value-bold">Yes</div>
                         </template>
-                        <template if:false={primaryProducerUrl}>
-                            {getDisplayPrimaryProducer}
+                        <template if:false={isHousePolicy}>
+                            <span class="field-label">Primary Producer</span>
+                            <div class="field-value">
+                                <template if:true={primaryProducerUrl}>
+                                    <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
+                                    <a href={primaryProducerUrl} target="_blank">{getDisplayPrimaryProducer}</a>
+                                </template>
+                                <template if:false={primaryProducerUrl}>
+                                    {getDisplayPrimaryProducer}
+                                </template>
+                            </div>
                         </template>
                     </div>
-                </template>
-                <div class="slds-text-title slds-m-bottom_xx-small">Account Manager</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
-                    <template if:true={accountManagerUrl}>
-                        <a href={accountManagerUrl} target="_blank">{getDisplayAccountManager}</a>
-                    </template>
-                    <template if:false={accountManagerUrl}>
-                        {getDisplayAccountManager}
-                    </template>
-                </div>
-                <div class="slds-text-title slds-m-bottom_xx-small">Customer Service Representative</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
-                    <template if:true={csrUrl}>
-                        <a href={csrUrl} target="_blank">{getDisplayCsr}</a>
-                    </template>
-                    <template if:false={csrUrl}>
-                        {getDisplayCsr}
-                    </template>
-                </div>
-                <div class="slds-text-title slds-m-bottom_xx-small">Department / Branch</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayDepartment} / {getDisplayBranch}</div>
-                <template if:true={showOldProducer}>
-                    <div class="slds-text-title slds-m-bottom_xx-small">Old Producer</div>
-                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayOldProducer}</div>
-                </template>
-            </div>
-            <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Policy Number</div>
-                <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-bottom_x-small">
-                    <div class="slds-text-heading_small slds-text-title_bold">{getDisplayPolicyNumber}</div>
-                    <template if:true={hasPolicyNumber}>
-                        <lightning-button-icon
-                            icon-name="utility:copy"
-                            variant="border-filled"
-                            alternative-text="Copy Policy Number"
-                            title="Copy Policy Number"
-                            onclick={copyPolicyNumber}
-                            class="slds-m-left_x-small">
-                        </lightning-button-icon>
-                    </template>
-                </div>
-
-                <div class="slds-text-title slds-m-bottom_xx-small">Current Premium</div>
-                <div class="slds-text-title slds-m-bottom_x-small">
-                    <template if:true={hasCurrentAnnualPremium}>
-                        <lightning-formatted-number
-                            value={currentAnnualPremium}
-                            format-style="currency"
-                            currency-code="USD"
-                            class="slds-text-heading_small slds-text-title_bold">
-                        </lightning-formatted-number>
-                    </template>
-                    <template if:false={hasCurrentAnnualPremium}>
-                        <div class="slds-text-heading_small slds-text-title_bold">--</div>
+                    <div class="field-group">
+                        <span class="field-label">Account Manager</span>
+                        <div class="field-value">
+                            <template if:true={accountManagerUrl}>
+                                <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
+                                <a href={accountManagerUrl} target="_blank">{getDisplayAccountManager}</a>
+                            </template>
+                            <template if:false={accountManagerUrl}>
+                                {getDisplayAccountManager}
+                            </template>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">CSR</span>
+                        <div class="field-value">
+                            <template if:true={csrUrl}>
+                                <lightning-icon icon-name="standard:user" size="xx-small" class="link-icon"></lightning-icon>
+                                <a href={csrUrl} target="_blank">{getDisplayCsr}</a>
+                            </template>
+                            <template if:false={csrUrl}>
+                                {getDisplayCsr}
+                            </template>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Department</span>
+                        <div class="field-value-bold">{getDisplayDepartment}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Agency</span>
+                        <div class="field-value-bold">{getDisplayAgency}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Branch</span>
+                        <div class="field-value-bold">{getDisplayBranch}</div>
+                    </div>
+                    <template if:true={showOldProducer}>
+                        <div class="field-group">
+                            <span class="field-label">Old Producer</span>
+                            <div class="field-value-bold">{getDisplayOldProducer}</div>
+                        </div>
                     </template>
                 </div>
-                <div class="slds-text-title slds-m-bottom_xx-small">Expiration Date</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayExpiry}</div>
-                <div class="slds-text-title slds-m-bottom_xx-small">Record Type</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayRecordType}</div>
-                <div class="slds-text-title slds-m-bottom_xx-small">Status</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayStatus}</div>
-            </div>
-        </div>
-        <hr class="slds-m-vertical_x-small">
-        <div class="slds-grid slds-wrap">
-            <div class="slds-col slds-size_1-of-2">
-                <small class="slds-text-body_x-small slds-text-color_weak">Prior Policy</small>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
-                    <template if:true={priorPolicyUrl}>
-                        <a href={priorPolicyUrl} target="_blank">{getDisplayPriorPolicyName}</a>
-                    </template>
-                    <template if:false={priorPolicyUrl}>
-                        &mdash;
-                    </template>
-                </div>
-            </div>
-            <div class="slds-col slds-size_1-of-2">
-                <small class="slds-text-body_x-small slds-text-color_weak">Superseded By</small>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
-                <template if:true={supersededPolicyUrl}>
-                    <a href={supersededPolicyUrl} target="_blank">{getDisplaySupersededPolicyName}</a>
-                    </template>
-                    <template if:false={supersededPolicyUrl}>
-                        &mdash;
-                    </template>
-                </div>
-            </div>
-        </div>
-        <hr class="slds-m-vertical_x-small">
-        <div class="slds-grid slds-wrap">
-            <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Risk Address</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
-                    {getRiskStreetAndCity}<br>{getRiskStateAndZip}<br>{getRiskAddressCountry}
-                </div>
-            </div>
-            <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Risk State</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayRiskState}</div>
-            </div>
-        </div>
-        <hr class="slds-m-vertical_x-small">
-        <div class="slds-grid slds-wrap">
-            <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Issuing Carrier</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
-                    <template if:true={issuingCarrierUrl}>
-                        <a href={issuingCarrierUrl} target="_blank">{getDisplayIssuingCarrier}</a>
-                    </template>
-                    <template if:false={issuingCarrierUrl}>
-                        {getDisplayIssuingCarrier}
-                    </template>
+                <div class="slds-col slds-size_1-of-2">
+                    <div class="section-header">Policy Information</div>
+                    <div class="field-group">
+                        <span class="field-label">Policy Number</span>
+                        <div class="policy-number-section">
+                            <div class="policy-number-value">{getDisplayPolicyNumber}</div>
+                            <template if:true={hasPolicyNumber}>
+                                <div class="copy-button-container">
+                                    <lightning-button-icon
+                                        icon-name="utility:copy"
+                                        variant="border-filled"
+                                        size="x-small"
+                                        alternative-text="Copy Policy Number"
+                                        title="Copy Policy Number"
+                                        onclick={copyPolicyNumber}>
+                                    </lightning-button-icon>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Current Premium</span>
+                        <template if:true={hasCurrentAnnualPremium}>
+                            <div class="premium-highlight">
+                                <lightning-formatted-number
+                                    value={currentAnnualPremium}
+                                    format-style="currency"
+                                    currency-code="USD"
+                                    class="premium-value">
+                                </lightning-formatted-number>
+                            </div>
+                        </template>
+                        <template if:false={hasCurrentAnnualPremium}>
+                            <div class="field-value">--</div>
+                        </template>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Effective Date</span>
+                        <div class="field-value-bold">{getDisplayEffectiveDate}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Expiration Date</span>
+                        <div class="field-value-bold">{getDisplayExpiry}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Status</span>
+                        <div class="field-value-bold">{getDisplayStatus}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Record Type</span>
+                        <div class="field-value-bold">{getDisplayRecordType}</div>
+                    </div>
                 </div>
             </div>
-            <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Billing Company</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
-                    <template if:true={billingCompanyUrl}>
-                        <a href={billingCompanyUrl} target="_blank">{getDisplayBillingCompany}</a>
-                    </template>
-                    <template if:false={billingCompanyUrl}>
-                        {getDisplayBillingCompany}
-                    </template>
+            <hr class="section-divider">
+            <div class="slds-grid slds-wrap slds-gutters">
+                <div class="slds-col slds-size_1-of-2">
+                    <div class="field-group">
+                        <span class="field-label">Prior Policy</span>
+                        <div class="field-value">
+                            <template if:true={priorPolicyUrl}>
+                                <lightning-icon icon-name="standard:file" size="xx-small" class="link-icon"></lightning-icon>
+                                <a href={priorPolicyUrl} target="_blank">{getDisplayPriorPolicyName}</a>
+                            </template>
+                            <template if:false={priorPolicyUrl}>
+                                &mdash;
+                            </template>
+                        </div>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-2">
+                    <div class="field-group">
+                        <span class="field-label">Superseded By</span>
+                        <div class="field-value">
+                            <template if:true={supersededPolicyUrl}>
+                                <lightning-icon icon-name="standard:file" size="xx-small" class="link-icon"></lightning-icon>
+                                <a href={supersededPolicyUrl} target="_blank">{getDisplaySupersededPolicyName}</a>
+                            </template>
+                            <template if:false={supersededPolicyUrl}>
+                                &mdash;
+                            </template>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
+            <hr class="section-divider">
+            <div class="slds-grid slds-wrap slds-gutters">
+                <div class="slds-col slds-size_1-of-2">
+                    <div class="section-header">Risk Information</div>
+                    <div class="field-group">
+                        <span class="field-label">Risk Address</span>
+                        <div class="field-value address-section">
+                            {getRiskStreetAndCity}<br>{getRiskStateAndZip}<br>{getRiskAddressCountry}
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Risk State</span>
+                        <div class="field-value-bold">{getDisplayRiskState}</div>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-2">
+                    <div class="section-header">Carrier & Billing</div>
+                    <div class="field-group">
+                        <span class="field-label">Issuing Carrier</span>
+                        <div class="field-value">
+                            <template if:true={issuingCarrierUrl}>
+                                <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
+                                <a href={issuingCarrierUrl} target="_blank">{getDisplayIssuingCarrier}</a>
+                            </template>
+                            <template if:false={issuingCarrierUrl}>
+                                {getDisplayIssuingCarrier}
+                            </template>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Billing Company</span>
+                        <div class="field-value">
+                            <template if:true={billingCompanyUrl}>
+                                <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
+                                <a href={billingCompanyUrl} target="_blank">{getDisplayBillingCompany}</a>
+                            </template>
+                            <template if:false={billingCompanyUrl}>
+                                {getDisplayBillingCompany}
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
     </div>
 </template>

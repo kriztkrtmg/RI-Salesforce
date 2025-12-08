@@ -6,6 +6,7 @@ import NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.Name';
 import RECORDTYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordType.Name';
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 import CURRENT_ANNUAL_PREMIUM_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Current_Annual_Premium__c';
+import EFFECTIVE_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Effective_Date__c';
 import EXPIRY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
 import RISK_CATEGORY_FIELD from '@salesforce/schema/VRNA__Policy__c.Risk_Category__c';
 import ACCOUNT_MANAGER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account_Manager__r.Name';
@@ -17,6 +18,7 @@ import CSR_FIELD from '@salesforce/schema/VRNA__Policy__c.Customer_Service_Repre
 import CSR_ID_FIELD from '@salesforce/schema/VRNA__Policy__c.Customer_Service_Representative__c';
 import BRANCH_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Branch__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
+import AGENCY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency__c';
 import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
 import POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Number__c';
 import PRIOR_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__c';
@@ -36,6 +38,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
     recordType;
     status;
     currentAnnualPremium;
+    effectiveDate;
     expiry;
     riskCategory;
     accountManager;
@@ -44,6 +47,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
     csrId;
     branch;
     department;
+    agency;
     primaryProducer;
     primaryProducerId;
     oldProducer;
@@ -69,6 +73,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
         RECORDTYPE_FIELD,
         STATUS_FIELD,
         CURRENT_ANNUAL_PREMIUM_FIELD,
+        EFFECTIVE_DATE_FIELD,
         EXPIRY_FIELD,
         RISK_CATEGORY_FIELD,
         ACCOUNT_MANAGER_FIELD,
@@ -80,6 +85,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
         CSR_ID_FIELD,
         BRANCH_FIELD,
         DEPARTMENT_FIELD,
+        AGENCY_FIELD,
         RISK_STATE_FIELD,
         POLICY_NUMBER_FIELD,
         PRIOR_POLICY_NUMBER_FIELD,
@@ -103,6 +109,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.recordType = getFieldValue(data, RECORDTYPE_FIELD);
             this.status = getFieldValue(data, STATUS_FIELD);
             this.currentAnnualPremium = getFieldValue(data, CURRENT_ANNUAL_PREMIUM_FIELD);
+            this.effectiveDate = getFieldValue(data, EFFECTIVE_DATE_FIELD);
             this.expiry = getFieldValue(data, EXPIRY_FIELD);
             this.riskCategory = getFieldValue(data, RISK_CATEGORY_FIELD);
             this.accountManager = getFieldValue(data, ACCOUNT_MANAGER_FIELD);
@@ -114,6 +121,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.csrId = getFieldValue(data, CSR_ID_FIELD);
             this.branch = getFieldValue(data, BRANCH_FIELD);
             this.department = getFieldValue(data, DEPARTMENT_FIELD);
+            this.agency = getFieldValue(data, AGENCY_FIELD);
             this.riskState = getFieldValue(data, RISK_STATE_FIELD);
             this.policyNumber = getFieldValue(data, POLICY_NUMBER_FIELD);
             this.priorPolicyId = getFieldValue(data, PRIOR_POLICY_NUMBER_FIELD);
@@ -135,6 +143,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.recordType = '';
             this.status = '';
             this.currentAnnualPremium = '';
+            this.effectiveDate = '';
             this.expiry = '';
             this.riskCategory = '';
             this.accountManager = '';
@@ -145,6 +154,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.csrId = '';
             this.branch = '';
             this.department = '';
+            this.agency = '';
             this.riskState = '';
             this.policyNumber = '';
             this.priorPolicyId = '';
@@ -213,6 +223,10 @@ export default class RiPolicyBasicDetails extends LightningElement {
         return this.department || '--';
     }
 
+    get getDisplayAgency() {
+        return this.agency || '--';
+    }
+
     get getDisplayBranch() {
         return this.branch || '--';
     }
@@ -231,6 +245,10 @@ export default class RiPolicyBasicDetails extends LightningElement {
 
     get hasCurrentAnnualPremium() {
         return this.currentAnnualPremium !== null && this.currentAnnualPremium !== '';
+    }
+
+    get getDisplayEffectiveDate() {
+        return this.effectiveDate || '--';
     }
 
     get getDisplayExpiry() {
