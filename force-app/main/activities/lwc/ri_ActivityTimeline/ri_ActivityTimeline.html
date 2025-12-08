@@ -1,5 +1,5 @@
 <template>
-    <lightning-card title="Activity Timeline">
+    <lightning-card>
         <c-loading-status
             is-loading={isLoading}
             message="Loading activities..."
@@ -18,8 +18,8 @@
             </div>
 
             <!-- Add New Button and Filter Tags -->
-            <div class="slds-grid slds-gutters slds-m-bottom_medium slds-grid_vertical-align-center">
-                <div class="slds-col slds-no-flex">
+            <div class="add-new-and-filter-tags">
+                <div class="add-new-button">
                     <div class="custom-dropdown">
                         <button class="custom-dropdown-button" onclick={toggleDropdown}>
                             <lightning-icon icon-name="utility:add" size="x-small" class="button-icon"></lightning-icon>
@@ -53,15 +53,19 @@
                         </template>
                     </div>
                 </div>
-                <div class="slds-col filter-tags-container">
-                    <lightning-icon icon-name="utility:filterList" size="x-small" class="filter-icon"></lightning-icon>
-                    <span class="filter-label">Filter:</span>
-                    <span class="filter-tag task-tag" data-type="Tasks" onclick={filterByTags}>Tasks</span>
-                    <span class="filter-tag event-tag" data-type="Events" onclick={filterByTags}>Events</span>
-                    <span class="filter-tag call-tag" data-type="Calls" onclick={filterByTags}>Calls</span>
-                    <span class="filter-tag email-tag" data-type="Emails" onclick={filterByTags}>Emails</span>
-                    <span class="filter-tag sms-tag" data-type="SMS" onclick={filterByTags}>SMS</span>
-                    <span class="filter-tag note-tag" data-type="Notes" onclick={filterByTags}>Notes</span>
+                <div class="filter-tags-container">
+                    <span class="filter-label-and-icon">
+                        <lightning-icon icon-name="utility:filterList" size="x-small" class="filter-icon"></lightning-icon>
+                        <span class="filter-label">Filter:</span>
+                    </span>
+                    <span class="filter-tags-section">
+                        <span class="filter-tag task-tag" data-type="Tasks" onclick={filterByTags}>Tasks</span>
+                        <span class="filter-tag event-tag" data-type="Events" onclick={filterByTags}>Events</span>
+                        <span class="filter-tag call-tag" data-type="Calls" onclick={filterByTags}>Calls</span>
+                        <span class="filter-tag email-tag" data-type="Emails" onclick={filterByTags}>Emails</span>
+                        <span class="filter-tag sms-tag" data-type="SMS" onclick={filterByTags}>SMS</span>
+                        <span class="filter-tag note-tag" data-type="Notes" onclick={filterByTags}>Notes</span>
+                    </span>
                 </div>
             </div>
             <!-- Timeline Groups -->
