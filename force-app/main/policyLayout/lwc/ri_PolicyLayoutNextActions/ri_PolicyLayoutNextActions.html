@@ -6,21 +6,20 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <div>
-        <div class="button-group-header">
-            <lightning-helptext
-                content="Highlighted action buttons are the recommended next steps for this policy’s lifecycle."
-                class="next-actions-tooltip"></lightning-helptext>
-        </div>
-        <template if:true={actions.length}>
-            <div class="button-group-spread" role="group">
+    <div class="next-actions-container">
+        <div class="button-group-spread">
+            <template if:true={actions.length}>
                 <template for:each={actions} for:item="action">
                     <lightning-button key={action.eventName} class="rounded-button" variant={action.variant}
                         label={action.label} data-event-name={action.eventName}
                         onclick={handleActionClick}></lightning-button>
                 </template>
-            </div>
-        </template>
+            </template>
+        </div>
+        <lightning-helptext
+            content="Highlighted action buttons are the recommended next steps for this policy’s lifecycle."
+            class="next-actions-tooltip">
+        </lightning-helptext>
     </div>
 
     <!-- Explore Markets Modal -->
