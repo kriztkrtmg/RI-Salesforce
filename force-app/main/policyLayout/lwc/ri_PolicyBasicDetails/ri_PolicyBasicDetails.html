@@ -26,12 +26,33 @@
                 </template>
                 <template if:false={isHousePolicy}>
                     <div class="slds-text-title slds-m-bottom_xx-small">Primary Producer</div>
-                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayPrimaryProducer}</div>
+                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
+                        <template if:true={primaryProducerUrl}>
+                            <a href={primaryProducerUrl} target="_blank">{getDisplayPrimaryProducer}</a>
+                        </template>
+                        <template if:false={primaryProducerUrl}>
+                            {getDisplayPrimaryProducer}
+                        </template>
+                    </div>
                 </template>
                 <div class="slds-text-title slds-m-bottom_xx-small">Account Manager</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayAccountManager}</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
+                    <template if:true={accountManagerUrl}>
+                        <a href={accountManagerUrl} target="_blank">{getDisplayAccountManager}</a>
+                    </template>
+                    <template if:false={accountManagerUrl}>
+                        {getDisplayAccountManager}
+                    </template>
+                </div>
                 <div class="slds-text-title slds-m-bottom_xx-small">Customer Service Representative</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayCsr}</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
+                    <template if:true={csrUrl}>
+                        <a href={csrUrl} target="_blank">{getDisplayCsr}</a>
+                    </template>
+                    <template if:false={csrUrl}>
+                        {getDisplayCsr}
+                    </template>
+                </div>
                 <div class="slds-text-title slds-m-bottom_xx-small">Department / Branch</div>
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayDepartment} / {getDisplayBranch}</div>
                 <template if:true={showOldProducer}>
@@ -41,7 +62,19 @@
             </div>
             <div class="slds-col slds-size_1-of-2">
                 <div class="slds-text-title slds-m-bottom_xx-small">Policy Number</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayPolicyNumber}</div>
+                <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-bottom_x-small">
+                    <div class="slds-text-heading_small slds-text-title_bold">{getDisplayPolicyNumber}</div>
+                    <template if:true={hasPolicyNumber}>
+                        <lightning-button-icon
+                            icon-name="utility:copy"
+                            variant="border-filled"
+                            alternative-text="Copy Policy Number"
+                            title="Copy Policy Number"
+                            onclick={copyPolicyNumber}
+                            class="slds-m-left_x-small">
+                        </lightning-button-icon>
+                    </template>
+                </div>
 
                 <div class="slds-text-title slds-m-bottom_xx-small">Current Premium</div>
                 <div class="slds-text-title slds-m-bottom_x-small">
@@ -92,10 +125,39 @@
         </div>
         <hr class="slds-m-vertical_x-small">
         <div class="slds-grid slds-wrap">
-            <div class="slds-col slds-size_2-of-2">
+            <div class="slds-col slds-size_1-of-2">
                 <div class="slds-text-title slds-m-bottom_xx-small">Risk Address</div>
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
                     {getRiskStreetAndCity}<br>{getRiskStateAndZip}<br>{getRiskAddressCountry}
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-2">
+                <div class="slds-text-title slds-m-bottom_xx-small">Risk State</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayRiskState}</div>
+            </div>
+        </div>
+        <hr class="slds-m-vertical_x-small">
+        <div class="slds-grid slds-wrap">
+            <div class="slds-col slds-size_1-of-2">
+                <div class="slds-text-title slds-m-bottom_xx-small">Issuing Carrier</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
+                    <template if:true={issuingCarrierUrl}>
+                        <a href={issuingCarrierUrl} target="_blank">{getDisplayIssuingCarrier}</a>
+                    </template>
+                    <template if:false={issuingCarrierUrl}>
+                        {getDisplayIssuingCarrier}
+                    </template>
+                </div>
+            </div>
+            <div class="slds-col slds-size_1-of-2">
+                <div class="slds-text-title slds-m-bottom_xx-small">Billing Company</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
+                    <template if:true={billingCompanyUrl}>
+                        <a href={billingCompanyUrl} target="_blank">{getDisplayBillingCompany}</a>
+                    </template>
+                    <template if:false={billingCompanyUrl}>
+                        {getDisplayBillingCompany}
+                    </template>
                 </div>
             </div>
         </div>
