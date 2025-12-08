@@ -1,6 +1,18 @@
 import { LightningElement, api } from 'lwc';
 
 export default class RiScreenCapture extends LightningElement {
+    downscaleCanvas(srcCanvas, maxWidth = 1280, maxHeight = 720) {
+        const scale = Math.min(maxWidth / srcCanvas.width, maxHeight / srcCanvas.height, 1);
+        if (scale === 1) return srcCanvas;
+        const w = Math.round(srcCanvas.width * scale);
+        const h = Math.round(srcCanvas.height * scale);
+        const dst = document.createElement('canvas');
+        dst.width = w;
+        dst.height = h;
+        dst.getContext('2d').drawImage(srcCanvas, 0, 0, w, h);
+        return dst;
+    }
+
     @api
     async captureScreenshot() {
         try {
@@ -64,7 +76,13 @@ export default class RiScreenCapture extends LightningElement {
                 canvas = await this.captureFrameFromVideo(track);
             }
 
-            return canvas.toDataURL('image/png').split(',')[1];
+            // Optional compression: downscale + JPEG quality
+            const scaled = this.downscaleCanvas(canvas, 1024, 576);
+            const quality = 0.5; // 0–1, lower = smaller
+            const dataUrl = scaled.toDataURL('image/jpeg', quality);
+            const base64 = dataUrl.split(',')[1];
+
+            return base64;
         } finally {
             stream.getTracks().forEach(t => t.stop());
         }
