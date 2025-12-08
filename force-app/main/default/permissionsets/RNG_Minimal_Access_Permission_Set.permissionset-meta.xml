@@ -1145,6 +1145,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_QuoteAssistController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_QuoteAddress</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -10708,6 +10712,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.VRNA__Prior_Agency_Carrier__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Prior_Issuing_Carrier__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Prior_Policy_Initial_Premium_Amount__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

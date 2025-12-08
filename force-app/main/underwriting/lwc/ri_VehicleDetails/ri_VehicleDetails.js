@@ -1,6 +1,10 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getVRNABaseURL from '@salesforce/apex/RI_VehicleAPIService.getVRNABaseURL';
+import getVehicleYearsApex from '@salesforce/apex/RI_VehicleAPIService.getVehicleYears';
+import getVehicleMakesApex from '@salesforce/apex/RI_VehicleAPIService.getVehicleMakes';
+import getVehicleModelsApex from '@salesforce/apex/RI_VehicleAPIService.getVehicleModels';
+import getVehicleBodyTypesApex from '@salesforce/apex/RI_VehicleAPIService.getVehicleBodyTypes';
 
 const VIN_LENGTH = 17;
 const DEFAULT_DELAY = 200;
@@ -44,30 +48,16 @@ export default class Ri_VehicleDetails extends LightningElement {
     }
 
     async loadVehicleYears() {
-        
         try {
             this.isLoading = true;
-            
-            const response = await fetch(`${this.baseUrl}/precis/impl/api/v1/vehicles/years`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            });
-            
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            
-            const data = await response.json();
-            
-            if (data.status === 200 && data.data) {
-                this.vehicleYears = data.data.map(item => ({
-                    label: item.name,
-                    value: item.code
-                }));
+
+            const data = await getVehicleYearsApex();
+
+            if (data && Array.isArray(data)) {
+                // Apex already returns a list of { label, value } maps
+                this.vehicleYears = data;
             } else {
-                throw new Error('Invalid response format from VRNA API');
+                throw new Error('Invalid response format from VRNA Apex service');
             }
         } catch (error) {
             console.error('Error loading vehicle years:', error);
@@ -221,7 +211,6 @@ export default class Ri_VehicleDetails extends LightningElement {
     }
 
     async loadVehicleMakes(year) {
-        
         if (!year) {
             console.warn('Year is required for loading makes');
             return;
@@ -229,27 +218,13 @@ export default class Ri_VehicleDetails extends LightningElement {
 
         try {
             this.isLoading = true;
-            
-            const response = await fetch(`${this.baseUrl}/precis/impl/api/v1/vehicles/makes?year=${encodeURIComponent(year)}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            });
-            
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            
-            const data = await response.json();
-            
-            if (data.status === 200 && data.data) {
-                this.vehicleMakes = data.data.map(item => ({
-                    label: item.name,
-                    value: item.code
-                }));
+
+            const data = await getVehicleMakesApex({ year });
+
+            if (data && Array.isArray(data)) {
+                this.vehicleMakes = data;
             } else {
-                throw new Error('Invalid response format from VRNA API');
+                throw new Error('Invalid response format from VRNA Apex service');
             }
         } catch (error) {
             console.error('Error loading vehicle makes:', error);
@@ -260,7 +235,6 @@ export default class Ri_VehicleDetails extends LightningElement {
     }
 
     async loadVehicleModels(year, make) {
-        
         if (!year || !make) {
             console.warn('Year and make are required for loading models');
             return;
@@ -268,27 +242,13 @@ export default class Ri_VehicleDetails extends LightningElement {
 
         try {
             this.isLoading = true;
-            
-            const response = await fetch(`${this.baseUrl}/precis/impl/api/v1/vehicles/models?year=${encodeURIComponent(year)}&make=${encodeURIComponent(make)}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            });
-            
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            
-            const data = await response.json();
-            
-            if (data.status === 200 && data.data) {
-                this.vehicleModels = data.data.map(item => ({
-                    label: item.name,
-                    value: item.code
-                }));
+
+            const data = await getVehicleModelsApex({ year, make });
+
+            if (data && Array.isArray(data)) {
+                this.vehicleModels = data;
             } else {
-                throw new Error('Invalid response format from VRNA API');
+                throw new Error('Invalid response format from VRNA Apex service');
             }
         } catch (error) {
             console.error('Error loading vehicle models:', error);
@@ -299,7 +259,6 @@ export default class Ri_VehicleDetails extends LightningElement {
     }
 
     async loadVehicleBodyTypes(year, make, model) {
-        
         if (!year || !make || !model) {
             console.warn('Year, make, and model are required for loading body types');
             return;
@@ -307,27 +266,17 @@ export default class Ri_VehicleDetails extends LightningElement {
 
         try {
             this.isLoading = true;
-            
-            const response = await fetch(`${this.baseUrl}/precis/impl/api/v1/vehicles/attributes?year=${encodeURIComponent(year)}&make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            });
-            
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            
-            const data = await response.json();
-            
-            if (data.status === 200 && data.data) {
-                this.vehicleBodies = data.data.map(item => ({
-                    label: item.name,  // Use the full name like "HATCHBACK 4 Front 1.5L Gas"
-                    value: item.name   // Use name as value too since it contains the full description
+
+            const data = await getVehicleBodyTypesApex({ year, make, model });
+
+            if (data && Array.isArray(data)) {
+                // Apex returns label/value; we want the full description as both label and value
+                this.vehicleBodies = data.map(item => ({
+                    label: item.label,
+                    value: item.label
                 }));
             } else {
-                throw new Error('Invalid response format from VRNA API');
+                throw new Error('Invalid response format from VRNA Apex service');
             }
         } catch (error) {
             console.error('Error loading vehicle body types:', error);

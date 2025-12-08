@@ -67,12 +67,50 @@
             <fieldInstance>
                 <fieldItem>Record.Policy__r.VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c</fieldItem>
                 <identifier>RecordPolicy_rVRNA_Prior_Expired_Policy_rVRNA_Issuing_Carrier_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Policy__r.VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__r.Name}</leftValue>
+                        <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldItem>Record.Policy__r.VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c</fieldItem>
                 <identifier>RecordPolicy_rVRNA_Prior_Expired_Policy_rVRNA_Initial_Premium_Amount_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Policy__r.VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c}</leftValue>
+                        <operator>GT</operator>
+                        <rightValue>0</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Policy__r.Prior_Issuing_Carrier__c</fieldItem>
+                <identifier>RecordPolicy_rPrior_Issuing_Carrier_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Policy__r.Prior_Issuing_Carrier__r.Name}</leftValue>
+                        <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Policy__r.Prior_Policy_Initial_Premium_Amount__c</fieldItem>
+                <identifier>RecordPolicy_rPrior_Policy_Initial_Premium_Amount_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Policy__r.Prior_Policy_Initial_Premium_Amount__c}</leftValue>
+                        <operator>GT</operator>
+                        <rightValue>0</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-1xye5uik8b</name>
