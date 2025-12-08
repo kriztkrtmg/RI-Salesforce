@@ -80,7 +80,9 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
         // Filter out renew/renewalpreparation if not a renewal record
         let filteredActions = allActions;
         // Add "Mark as Lost" button if record type contains "Written"
-        if (this.recordType && !this.recordType.includes('Written')) {
+        if (this.recordType && 
+            this.recordType.includes('Written') &&
+            this.status !== 'Not Written (Not Sold)') {
             filteredActions.push({ label: 'Mark as Lost', eventName: 'markaslost' });
         }
         if (!this.isRenewalRecord) {
@@ -191,10 +193,12 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
             this.handleCloseMarkAsLostModal();
             this.showToast(
                 'Success',
-                'Policies marked as lost successfully',
+                'Policies marked as lost successfully. Reloading page...',
                 'success'
             );
-            window.location.reload();
+            setTimeout(() => {
+                window.location.reload();
+            }, 3000);
         }).catch((error) => {
             this.showToast(
                 'Error',
