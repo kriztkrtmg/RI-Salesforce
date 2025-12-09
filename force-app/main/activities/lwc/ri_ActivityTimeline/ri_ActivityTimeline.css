@@ -341,3 +341,8 @@
     border-top: 1px solid #e5e7eb;
     background-color: #fafafa;
 }
+
+.timeline-scroll {
+    max-height: 400px;
+    overflow-y: auto;
+}

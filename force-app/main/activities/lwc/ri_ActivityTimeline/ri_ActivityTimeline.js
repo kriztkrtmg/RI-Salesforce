@@ -26,6 +26,7 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     isLoading = false;
     isRefreshing = false; // Flag to prevent multiple rapid refreshes
     lastRefreshTime = 0; // Track last refresh time
+    shouldScrollToBottom = false; // Flag to auto-scroll after "Show More"
     
     // Modal flags
     @track showCallModal = false;
@@ -46,6 +47,16 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
         // Clean up event listener
         if (this.messageHandler) {
             window.removeEventListener('message', this.messageHandler);
+        }
+    }
+
+    renderedCallback() {
+        if (this.shouldScrollToBottom) {
+            this.shouldScrollToBottom = false;
+            const container = this.template.querySelector('.timeline-scroll');
+            if (container) {
+                container.scrollTop = container.scrollHeight;
+            }
         }
     }
 
@@ -200,6 +211,7 @@ export default class ActivityTimeline extends NavigationMixin(LightningElement) 
     handleShowMore() {
         this.visibleCount += PAGE_SIZE;
         this.groupActivities();
+        this.shouldScrollToBottom = true;
     }
 
     decorateActivity(activity) {

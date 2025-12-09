@@ -1,9 +1,6 @@
 <template>
     <lightning-card>
-        <c-loading-status
-            is-loading={isLoading}
-            message="Loading activities..."
-        ></c-loading-status>
+        <c-loading-status is-loading={isLoading} message="Loading activities..."></c-loading-status>
         <div class="slds-p-around_medium">
             <!-- Search Bar -->
             <div class="search-container slds-m-bottom_medium">
@@ -22,31 +19,74 @@
                 <div class="add-new-button">
                     <div class="custom-dropdown">
                         <button class="custom-dropdown-button" onclick={toggleDropdown}>
-                            <lightning-icon icon-name="utility:add" size="x-small" class="button-icon"></lightning-icon>
+                            <lightning-icon
+                                icon-name="utility:add"
+                                size="x-small"
+                                class="button-icon"
+                            ></lightning-icon>
                             <span class="button-text">Add New</span>
                             <span class="button-divider"></span>
-                            <lightning-icon icon-name="utility:chevrondown" size="x-small" class="chevron-icon"></lightning-icon>
+                            <lightning-icon
+                                icon-name="utility:chevrondown"
+                                size="x-small"
+                                class="chevron-icon"
+                            ></lightning-icon>
                         </button>
                         <template if:true={showDropdown}>
                             <div class="custom-dropdown-menu">
-                                <div class="dropdown-item" data-value="task" onclick={handleMenuSelect}>
-                                    <lightning-icon icon-name="standard:task" size="small"></lightning-icon>
+                                <div
+                                    class="dropdown-item"
+                                    data-value="task"
+                                    onclick={handleMenuSelect}
+                                >
+                                    <lightning-icon
+                                        icon-name="standard:task"
+                                        size="small"
+                                    ></lightning-icon>
                                     <span>Task</span>
                                 </div>
-                                <div class="dropdown-item" data-value="event" onclick={handleMenuSelect}>
-                                    <lightning-icon icon-name="standard:event" size="small"></lightning-icon>
+                                <div
+                                    class="dropdown-item"
+                                    data-value="event"
+                                    onclick={handleMenuSelect}
+                                >
+                                    <lightning-icon
+                                        icon-name="standard:event"
+                                        size="small"
+                                    ></lightning-icon>
                                     <span>Event</span>
                                 </div>
-                                <div class="dropdown-item" data-value="call" onclick={handleMenuSelect}>
-                                    <lightning-icon icon-name="standard:call" size="small"></lightning-icon>
+                                <div
+                                    class="dropdown-item"
+                                    data-value="call"
+                                    onclick={handleMenuSelect}
+                                >
+                                    <lightning-icon
+                                        icon-name="standard:call"
+                                        size="small"
+                                    ></lightning-icon>
                                     <span>Call</span>
                                 </div>
-                                <div class="dropdown-item" data-value="email" onclick={handleMenuSelect}>
-                                    <lightning-icon icon-name="standard:email" size="small"></lightning-icon>
+                                <div
+                                    class="dropdown-item"
+                                    data-value="email"
+                                    onclick={handleMenuSelect}
+                                >
+                                    <lightning-icon
+                                        icon-name="standard:email"
+                                        size="small"
+                                    ></lightning-icon>
                                     <span>Email</span>
                                 </div>
-                                <div class="dropdown-item" data-value="note" onclick={handleMenuSelect}>
-                                    <lightning-icon icon-name="standard:note" size="small"></lightning-icon>
+                                <div
+                                    class="dropdown-item"
+                                    data-value="note"
+                                    onclick={handleMenuSelect}
+                                >
+                                    <lightning-icon
+                                        icon-name="standard:note"
+                                        size="small"
+                                    ></lightning-icon>
                                     <span>Note</span>
                                 </div>
                             </div>
@@ -55,231 +95,257 @@
                 </div>
                 <div class="filter-tags-container">
                     <span class="filter-label-and-icon">
-                        <lightning-icon icon-name="utility:filterList" size="x-small" class="filter-icon"></lightning-icon>
+                        <lightning-icon
+                            icon-name="utility:filterList"
+                            size="x-small"
+                            class="filter-icon"
+                        ></lightning-icon>
                         <span class="filter-label">Filter:</span>
                     </span>
                     <span class="filter-tags-section">
-                        <span class="filter-tag task-tag" data-type="Tasks" onclick={filterByTags}>Tasks</span>
-                        <span class="filter-tag event-tag" data-type="Events" onclick={filterByTags}>Events</span>
-                        <span class="filter-tag call-tag" data-type="Calls" onclick={filterByTags}>Calls</span>
-                        <span class="filter-tag email-tag" data-type="Emails" onclick={filterByTags}>Emails</span>
-                        <span class="filter-tag sms-tag" data-type="SMS" onclick={filterByTags}>SMS</span>
-                        <span class="filter-tag note-tag" data-type="Notes" onclick={filterByTags}>Notes</span>
+                        <span class="filter-tag task-tag" data-type="Tasks" onclick={filterByTags}>
+                            Tasks
+                        </span>
+                        <span
+                            class="filter-tag event-tag"
+                            data-type="Events"
+                            onclick={filterByTags}
+                        >
+                            Events
+                        </span>
+                        <span class="filter-tag call-tag" data-type="Calls" onclick={filterByTags}>
+                            Calls
+                        </span>
+                        <span
+                            class="filter-tag email-tag"
+                            data-type="Emails"
+                            onclick={filterByTags}
+                        >
+                            Emails
+                        </span>
+                        <span class="filter-tag sms-tag" data-type="SMS" onclick={filterByTags}>
+                            SMS
+                        </span>
+                        <span class="filter-tag note-tag" data-type="Notes" onclick={filterByTags}>
+                            Notes
+                        </span>
                     </span>
                 </div>
             </div>
             <!-- Timeline Groups -->
             <template if:true={groupedActivities}>
-                <div class="timeline-outer">
-                    <template for:each={groupedActivities} for:item="group">
-                        <div key={group.label} class="timeline-group">
-                            <div class="timeline-group-header">
-                                <span class="timeline-group-title">{group.label}</span>
-                            </div>
-                            <div class="timeline-container">
-                                <template for:each={group.activities} for:item="activity">
-                                    <div key={activity.id} class="timeline-item">
-                                        <div class="timeline-dot">
-                                            <lightning-icon
-                                                icon-name={activity.iconName}
-                                                size="small"
-                                                class="activity-icon"
-                                            ></lightning-icon>
-                                        </div>
-                                        <div class="timeline-content">
-                                            <div
-                                                class="timeline-header"
-                                                onclick={toggleActivity}
-                                                data-id={activity.id}
-                                            >
-                                                <div class="header-main">
-                                                    <div class="activity-subject">
-                                                        <a href={activity.link} target="_blank">
-                                                            {activity.subject}
-                                                        </a>
-                                                    </div>
-                                                    <div class="activity-context">
-                                                        <template if:true={activity.isTask}>
-                                                            <span class="activity-status">
-                                                               Status: {activity.status}
-                                                            </span>
-                                                        </template>
-                                                        <template if:true={activity.isEvent}>
-                                                            <span class="activity-status">
-                                                                Status: {activity.status}
-                                                            </span>
-                                                        </template>
-                                                        <template if:true={activity.isEmail}>
-                                                            <span class="activity-status">
-                                                                Status: {activity.status}
-                                                            </span>
-                                                        </template>
-                                                        <template if:true={activity.isNote}>
-                                                            <span class="activity-status">
-                                                                Priority: {activity.priority}
-                                                            </span>
-                                                        </template>
-                                                    </div>
-                                                </div>
-                                                <div class="header-right">
-                                                    <span class="activity-date">
-                                                        {activity.displayDateTime}
-                                                    </span>
-                                                    <lightning-icon
-                                                        icon-name={activity.chevronIcon}
-                                                        size="x-small"
-                                                        class="chevron"
-                                                    ></lightning-icon>
-                                                </div>
+                <div class="timeline-scroll slds-scrollable_y">
+                    <div class="timeline-outer">
+                        <template for:each={groupedActivities} for:item="group">
+                            <div key={group.label} class="timeline-group">
+                                <div class="timeline-group-header">
+                                    <span class="timeline-group-title">{group.label}</span>
+                                </div>
+                                <div class="timeline-container">
+                                    <template for:each={group.activities} for:item="activity">
+                                        <div key={activity.id} class="timeline-item">
+                                            <div class="timeline-dot">
+                                                <lightning-icon
+                                                    icon-name={activity.iconName}
+                                                    size="small"
+                                                    class="activity-icon"
+                                                ></lightning-icon>
                                             </div>
-                                            <template if:true={activity.open}>
-                                                <div class="timeline-card">
-                                                    <template if:true={activity.isTask}>
-                                                        <div>
-                                                            <b>Due:</b>
-                                                            &nbsp;{activity.DueDateFormatted}
-                                                        </div>
-                                                        <div>
-                                                            <b>Related To:</b>
-                                                            <a
-                                                                href={activity.relatedToLink}
-                                                                target="_blank"
-                                                            >
-                                                            &nbsp;{activity.relatedToName}
+                                            <div class="timeline-content">
+                                                <div
+                                                    class="timeline-header"
+                                                    onclick={toggleActivity}
+                                                    data-id={activity.id}
+                                                >
+                                                    <div class="header-main">
+                                                        <div class="activity-subject">
+                                                            <a href={activity.link} target="_blank">
+                                                                {activity.subject}
                                                             </a>
                                                         </div>
-                                                        <div>
-                                                            <b>Assigned To:</b>
-                                                            <a
-                                                                href={activity.assignedToLink}
-                                                                target="_blank"
-                                                            >
-                                                                &nbsp;{activity.assignedToName}
-                                                            </a>
+                                                        <div class="activity-context">
+                                                            <template if:true={activity.isTask}>
+                                                                <span class="activity-status">
+                                                                    Status: {activity.status}
+                                                                </span>
+                                                            </template>
+                                                            <template if:true={activity.isEvent}>
+                                                                <span class="activity-status">
+                                                                    Status: {activity.status}
+                                                                </span>
+                                                            </template>
+                                                            <template if:true={activity.isEmail}>
+                                                                <span class="activity-status">
+                                                                    Status: {activity.status}
+                                                                </span>
+                                                            </template>
+                                                            <template if:true={activity.isNote}>
+                                                                <span class="activity-status">
+                                                                    Priority: {activity.priority}
+                                                                </span>
+                                                            </template>
                                                         </div>
-                                                        <div>
-                                                            <b>Status:</b>
-                                                            &nbsp;{activity.status}
-                                                        </div>
-                                                        <div>
-                                                            <b>Priority:</b>
-                                                            &nbsp;{activity.priority}
-                                                        </div>
-                                                    </template>
-                                                    <template if:true={activity.isEvent}>
-                                                        <div>
-                                                            <b>Start:</b>
-                                                            &nbsp;{activity.StartDateTimeFormatted}
-                                                        </div>
-                                                        <div>
-                                                            <b>End:</b>
-                                                            &nbsp;{activity.EndDateTimeFormatted}
-                                                        </div>
-                                                        <div>
-                                                            <b>Related To:</b>
-                                                            <a
-                                                                href={activity.relatedToLink}
-                                                                target="_blank"
-                                                            >
-                                                                &nbsp;{activity.relatedToName}
-                                                            </a>
-                                                        </div>
-                                                        <div>
-                                                            <b>Assigned To:</b>
-                                                            <a
-                                                                href={activity.assignedToLink}
-                                                                target="_blank"
-                                                            >
-                                                                &nbsp;{activity.assignedToName}
-                                                            </a>
-                                                        </div>
-                                                        <div>
-                                                            <b>Description:</b>
-                                                            &nbsp;{activity.description}
-                                                        </div>
-                                                        <template if:true={activity.docLink}>
+                                                    </div>
+                                                    <div class="header-right">
+                                                        <span class="activity-date">
+                                                            {activity.displayDateTime}
+                                                        </span>
+                                                        <lightning-icon
+                                                            icon-name={activity.chevronIcon}
+                                                            size="x-small"
+                                                            class="chevron"
+                                                        ></lightning-icon>
+                                                    </div>
+                                                </div>
+                                                <template if:true={activity.open}>
+                                                    <div class="timeline-card">
+                                                        <template if:true={activity.isTask}>
                                                             <div>
-                                                                <b>Document:</b>
+                                                                <b>Due:</b>
+                                                                &nbsp;{activity.DueDateFormatted}
+                                                            </div>
+                                                            <div>
+                                                                <b>Related To:</b>
                                                                 <a
-                                                                    href={activity.docLink}
+                                                                    href={activity.relatedToLink}
                                                                     target="_blank"
                                                                 >
-                                                                    View Document
+                                                                    &nbsp;{activity.relatedToName}
                                                                 </a>
                                                             </div>
+                                                            <div>
+                                                                <b>Assigned To:</b>
+                                                                <a
+                                                                    href={activity.assignedToLink}
+                                                                    target="_blank"
+                                                                >
+                                                                    &nbsp;{activity.assignedToName}
+                                                                </a>
+                                                            </div>
+                                                            <div>
+                                                                <b>Status:</b>
+                                                                &nbsp;{activity.status}
+                                                            </div>
+                                                            <div>
+                                                                <b>Priority:</b>
+                                                                &nbsp;{activity.priority}
+                                                            </div>
                                                         </template>
-                                                    </template>
-                                                    <template if:true={activity.isEmail}>
-                                                        <div>
-                                                            <b>Sent:</b>
-                                                            &nbsp;{activity.CreatedDateFormatted}
-                                                        </div>
-                                                        <div>
-                                                            <b>From:</b>
-                                                            &nbsp;{activity.fromName}
-                                                        </div>
-                                                        <div>
-                                                            <b>To:</b>
-                                                            &nbsp;{activity.toName}
-                                                        </div>
-                                                        <div>
-                                                            <b>Subject:</b>
-                                                            &nbsp;{activity.subject}
-                                                        </div>
-                                                        <div>
-                                                            <b>Status:</b>
-                                                            &nbsp;{activity.status}
-                                                        </div>
-                                                        <div>
-                                                            <b>Related To:</b>
-                                                            <a
-                                                                href={activity.relatedToLink}
-                                                                target="_blank"
-                                                            >
-                                                                &nbsp;{activity.relatedToName}
-                                                            </a>
-                                                        </div>
-                                                        <div>
-                                                            <b>Description:</b>
-                                                            &nbsp;{activity.description}
-                                                        </div>
-                                                    </template>
-                                                    <template if:true={activity.isNote}>
-                                                        <div>
-                                                            <b>Priority:</b>
-                                                            &nbsp;{activity.priority}
-                                                        </div>
-                                                        <div>
-                                                            <b>Assigned To:</b>
-                                                            <a
-                                                                href={activity.assignedToLink}
-                                                                target="_blank"
-                                                            >
-                                                                &nbsp;{activity.assignedToName}
-                                                            </a>
-                                                        </div>
-                                                        <div>
-                                                            <b>Related To:</b>
-                                                            <a
-                                                                href={activity.relatedToLink}
-                                                                target="_blank"
-                                                            >
-                                                                &nbsp;{activity.relatedToName}
-                                                            </a>
-                                                        </div>
-                                                        <div>
-                                                            <b>Content:</b>
-                                                            &nbsp;{activity.sanitizedDescription}
-                                                        </div>
-                                                    </template>
-                                                </div>
-                                            </template>
+                                                        <template if:true={activity.isEvent}>
+                                                            <div>
+                                                                <b>Start:</b>
+                                                                &nbsp;{activity.StartDateTimeFormatted}
+                                                            </div>
+                                                            <div>
+                                                                <b>End:</b>
+                                                                &nbsp;{activity.EndDateTimeFormatted}
+                                                            </div>
+                                                            <div>
+                                                                <b>Related To:</b>
+                                                                <a
+                                                                    href={activity.relatedToLink}
+                                                                    target="_blank"
+                                                                >
+                                                                    &nbsp;{activity.relatedToName}
+                                                                </a>
+                                                            </div>
+                                                            <div>
+                                                                <b>Assigned To:</b>
+                                                                <a
+                                                                    href={activity.assignedToLink}
+                                                                    target="_blank"
+                                                                >
+                                                                    &nbsp;{activity.assignedToName}
+                                                                </a>
+                                                            </div>
+                                                            <div>
+                                                                <b>Description:</b>
+                                                                &nbsp;{activity.description}
+                                                            </div>
+                                                            <template if:true={activity.docLink}>
+                                                                <div>
+                                                                    <b>Document:</b>
+                                                                    <a
+                                                                        href={activity.docLink}
+                                                                        target="_blank"
+                                                                    >
+                                                                        View Document
+                                                                    </a>
+                                                                </div>
+                                                            </template>
+                                                        </template>
+                                                        <template if:true={activity.isEmail}>
+                                                            <div>
+                                                                <b>Sent:</b>
+                                                                &nbsp;{activity.CreatedDateFormatted}
+                                                            </div>
+                                                            <div>
+                                                                <b>From:</b>
+                                                                &nbsp;{activity.fromName}
+                                                            </div>
+                                                            <div>
+                                                                <b>To:</b>
+                                                                &nbsp;{activity.toName}
+                                                            </div>
+                                                            <div>
+                                                                <b>Subject:</b>
+                                                                &nbsp;{activity.subject}
+                                                            </div>
+                                                            <div>
+                                                                <b>Status:</b>
+                                                                &nbsp;{activity.status}
+                                                            </div>
+                                                            <div>
+                                                                <b>Related To:</b>
+                                                                <a
+                                                                    href={activity.relatedToLink}
+                                                                    target="_blank"
+                                                                >
+                                                                    &nbsp;{activity.relatedToName}
+                                                                </a>
+                                                            </div>
+                                                            <div>
+                                                                <b>Description:</b>
+                                                                &nbsp;{activity.description}
+                                                            </div>
+                                                        </template>
+                                                        <template if:true={activity.isNote}>
+                                                            <div>
+                                                                <b>Priority:</b>
+                                                                &nbsp;{activity.priority}
+                                                            </div>
+                                                            <div>
+                                                                <b>Assigned To:</b>
+                                                                <a
+                                                                    href={activity.assignedToLink}
+                                                                    target="_blank"
+                                                                >
+                                                                    &nbsp;{activity.assignedToName}
+                                                                </a>
+                                                            </div>
+                                                            <div>
+                                                                <b>Related To:</b>
+                                                                <a
+                                                                    href={activity.relatedToLink}
+                                                                    target="_blank"
+                                                                >
+                                                                    &nbsp;{activity.relatedToName}
+                                                                </a>
+                                                            </div>
+                                                            <div>
+                                                                <b>Content:</b>
+                                                                &nbsp;{activity.sanitizedDescription}
+                                                            </div>
+                                                        </template>
+                                                    </div>
+                                                </template>
+                                            </div>
                                         </div>
-                                    </div>
-                                </template>
+                                    </template>
+                                </div>
                             </div>
-                        </div>
-                    </template>
+                        </template>
+                    </div>
                 </div>
             </template>
             <template if:false={groupedActivities}>
@@ -299,17 +365,36 @@
 
     <!-- Modal for Call -->
     <template if:true={showCallModal}>
-        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-03" class="slds-modal slds-fade-in-open slds-modal_large">
+        <section
+            role="dialog"
+            tabindex="-1"
+            aria-modal="true"
+            aria-labelledby="modal-heading-03"
+            class="slds-modal slds-fade-in-open slds-modal_large"
+        >
             <div class="slds-modal__container">
-                <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" onclick={closeModal}>
-                    <lightning-icon icon-name="utility:close" alternative-text="Close" size="small"></lightning-icon>
+                <button
+                    class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                    onclick={closeModal}
+                >
+                    <lightning-icon
+                        icon-name="utility:close"
+                        alternative-text="Close"
+                        size="small"
+                    ></lightning-icon>
                     <span class="slds-assistive-text">Close</span>
                 </button>
                 <div class="slds-modal__header">
-                    <h1 id="modal-heading-03" class="slds-modal__title slds-hyphenate">Make a Call</h1>
+                    <h1 id="modal-heading-03" class="slds-modal__title slds-hyphenate">
+                        Make a Call
+                    </h1>
                 </div>
                 <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-3">
-                    <c-ri_-call record-id={recordId} object-api-name={objectApiName} oncloseparentmodal={closeModal}></c-ri_-call>
+                    <c-ri_-call
+                        record-id={recordId}
+                        object-api-name={objectApiName}
+                        oncloseparentmodal={closeModal}
+                    ></c-ri_-call>
                 </div>
             </div>
         </section>
@@ -318,14 +403,29 @@
 
     <!-- Modal for Email -->
     <template if:true={showEmailModal}>
-        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-04" class="slds-modal slds-fade-in-open slds-modal_large">
+        <section
+            role="dialog"
+            tabindex="-1"
+            aria-modal="true"
+            aria-labelledby="modal-heading-04"
+            class="slds-modal slds-fade-in-open slds-modal_large"
+        >
             <div class="slds-modal__container">
-                <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" onclick={closeModal}>
-                    <lightning-icon icon-name="utility:close" alternative-text="Close" size="small"></lightning-icon>
+                <button
+                    class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                    onclick={closeModal}
+                >
+                    <lightning-icon
+                        icon-name="utility:close"
+                        alternative-text="Close"
+                        size="small"
+                    ></lightning-icon>
                     <span class="slds-assistive-text">Close</span>
                 </button>
                 <div class="slds-modal__header">
-                    <h1 id="modal-heading-04" class="slds-modal__title slds-hyphenate">Compose Email</h1>
+                    <h1 id="modal-heading-04" class="slds-modal__title slds-hyphenate">
+                        Compose Email
+                    </h1>
                 </div>
                 <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-4">
                     <c-ri_-send-email record-id={recordId} embedded-mode></c-ri_-send-email>
@@ -337,17 +437,35 @@
 
     <!-- Modal for Note -->
     <template if:true={showNoteModal}>
-        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-05" class="slds-modal slds-fade-in-open slds-modal_large">
+        <section
+            role="dialog"
+            tabindex="-1"
+            aria-modal="true"
+            aria-labelledby="modal-heading-05"
+            class="slds-modal slds-fade-in-open slds-modal_large"
+        >
             <div class="slds-modal__container">
-                <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" onclick={closeModal}>
-                    <lightning-icon icon-name="utility:close" alternative-text="Close" size="small"></lightning-icon>
+                <button
+                    class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                    onclick={closeModal}
+                >
+                    <lightning-icon
+                        icon-name="utility:close"
+                        alternative-text="Close"
+                        size="small"
+                    ></lightning-icon>
                     <span class="slds-assistive-text">Close</span>
                 </button>
                 <div class="slds-modal__header">
                     <h1 id="modal-heading-05" class="slds-modal__title slds-hyphenate">Add Note</h1>
                 </div>
                 <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-5">
-                    <c-ri_-notes record-id={recordId} object-api-name={objectApiName} modal-mode oncloseparentmodal={closeModal}></c-ri_-notes>
+                    <c-ri_-notes
+                        record-id={recordId}
+                        object-api-name={objectApiName}
+                        modal-mode
+                        oncloseparentmodal={closeModal}
+                    ></c-ri_-notes>
                 </div>
             </div>
         </section>
