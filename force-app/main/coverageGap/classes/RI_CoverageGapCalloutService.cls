@@ -61,18 +61,37 @@ public with sharing class RI_CoverageGapCalloutService {
 
             try {
                 HTTPResponse res = http.send(req);
-                Logger.info('Coverage Gap API Response for policy ' + policyId + ': ' + res.getBody());
+                Integer statusCode = res.getStatusCode();
+                
+                // Validate HTTP status codes
+                if (statusCode >= 200 && statusCode < 300) {
+                    // Success status codes (200-299)
+                    Logger.info('Coverage Gap API Response for policy ' + policyId + ': ' + res.getBody());
 
-                RI_CoverageGapResponse parsedResponse = (RI_CoverageGapResponse) JSON.deserialize(
-                    res.getBody(),
-                    RI_CoverageGapResponse.class
-                );
+                    RI_CoverageGapResponse parsedResponse = (RI_CoverageGapResponse) JSON.deserialize(
+                        res.getBody(),
+                        RI_CoverageGapResponse.class
+                    );
 
-                if (parsedResponse != null && parsedResponse.data != null) {
-                    responses.add(parsedResponse.data);
-                    Logger.info('Coverage Gap Analysis completed for policy: ' + policyId);
+                    if (parsedResponse != null && parsedResponse.data != null) {
+                        responses.add(parsedResponse.data);
+                        Logger.info('Coverage Gap Analysis completed for policy: ' + policyId);
+                    } else {
+                        Logger.warn('Parsed response missing data for policy: ' + policyId);
+                    }
+                } else if (statusCode >= 400 && statusCode < 500) {
+                    // Client error status codes (400-499)
+                    String errorType = getClientErrorType(statusCode);
+                    Logger.error('Coverage Gap API returned client error for policy ' + policyId + ': ' + errorType + ' (Status: ' + statusCode + ') - Response: ' + res.getBody());
+                    continue;
+                } else if (statusCode >= 500 && statusCode < 600) {
+                    // Server error status codes (500-599)
+                    Logger.error('Coverage Gap API returned server error for policy ' + policyId + ': Server Error (Status: ' + statusCode + ') - Response: ' + res.getBody());
+                    continue;
                 } else {
-                    Logger.warn('Parsed response missing data for policy: ' + policyId);
+                    // Other status codes (1xx, 3xx, etc.)
+                    Logger.error('Coverage Gap API returned unexpected status code for policy ' + policyId + ': ' + statusCode + ' - Response: ' + res.getBody());
+                    continue;
                 }
             } catch (Exception ex) {
                 Logger.error('Error calling Coverage Gap API for policy ' + policyId + ': ' + ex.getMessage());
@@ -80,5 +99,42 @@ public with sharing class RI_CoverageGapCalloutService {
         }
 
         return responses;
+    }
+
+    /**
+     * @description Returns a descriptive error type string for client error status codes
+     * @param statusCode HTTP status code
+     * @return String Descriptive error type
+     */
+    private static String getClientErrorType(Integer statusCode) {
+        switch on statusCode {
+            when 400 {
+                return 'Bad Request';
+            }
+            when 401 {
+                return 'Unauthorized';
+            }
+            when 403 {
+                return 'Forbidden';
+            }
+            when 404 {
+                return 'Not Found';
+            }
+            when 408 {
+                return 'Request Timeout';
+            }
+            when 409 {
+                return 'Conflict';
+            }
+            when 422 {
+                return 'Unprocessable Entity';
+            }
+            when 429 {
+                return 'Too Many Requests';
+            }
+            when else {
+                return 'Client Error';
+            }
+        }
     }
 }

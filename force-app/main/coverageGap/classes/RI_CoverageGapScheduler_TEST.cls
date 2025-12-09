@@ -457,6 +457,14 @@ private class RI_CoverageGapScheduler_TEST {
 	 */
 	@IsTest
 	static void testSchedulableExecution() {
+		// Create Kaleidoscope credentials for the scheduler to work
+		RI_Kaleidoscope_Creds__c setting = new RI_Kaleidoscope_Creds__c(
+			url__c = 'https://qa-api.example.com/',
+			username__c = 'user',
+			password__c = 'user'
+		);
+		insert setting;
+
 		Test.startTest();
 		RI_CoverageGapScheduler scheduler = new RI_CoverageGapScheduler(new Set<Id>());
 		scheduler.execute(null);

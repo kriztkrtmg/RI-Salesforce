@@ -103,14 +103,26 @@ public with sharing class RI_VehicleQueryService {
         List<VRNA__PL_Vehicle__c> vehicles
     ) {
         Map<Id, List<VRNA__PL_Vehicle__c>> result = new Map<Id, List<VRNA__PL_Vehicle__c>>();
-        for (VRNA__PL_Vehicle__c v : vehicles) {
-            for (Id pid : policyToVehicleIds.keySet()) {
-                if (policyToVehicleIds.get(pid).contains(v.Id)) {
-                    if (!result.containsKey(pid)) {
-                        result.put(pid, new List<VRNA__PL_Vehicle__c>());
-                    }
-                    result.get(pid).add(v);
+        if (policyToVehicleIds.isEmpty() || vehicles.isEmpty()) {
+            return result;
+        }
+        // Step 1: Create a lookup map for O(1) vehicle retrieval
+        Map<Id, VRNA__PL_Vehicle__c> vehicleMap = new Map<Id, VRNA__PL_Vehicle__c>(vehicles);
+        // Step 2: Loop through each policy and its vehicle IDs
+        for (Id policyId : policyToVehicleIds.keySet()) {
+            Set<Id> vehicleIds = policyToVehicleIds.get(policyId);
+            if (vehicleIds == null || vehicleIds.isEmpty()) {
+                continue;
+            }
+            List<VRNA__PL_Vehicle__c> policyVehicles = new List<VRNA__PL_Vehicle__c>();
+            for (Id vehicleId : vehicleIds) {
+                VRNA__PL_Vehicle__c vehicle = vehicleMap.get(vehicleId);
+                if (vehicle != null) {
+                    policyVehicles.add(vehicle);
                 }
+            }
+            if (!policyVehicles.isEmpty()) {
+                result.put(policyId, policyVehicles);
             }
         }
         return result;

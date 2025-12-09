@@ -26,7 +26,7 @@ public with sharing class RI_ScheduleQueryService {
 			FROM VRNA__Policy_PL_Schedule_Item_Junction__c
 			WHERE VRNA__Policy__c IN :policyIds
 		]) {
-			if (junction.VRNA__PL_Schedule__c != null) {
+			if (junction.VRNA__Policy__c != null && junction.VRNA__PL_Schedule__c != null) {
 				if (!policyToScheduleIds.containsKey(junction.VRNA__Policy__c)) {
 					policyToScheduleIds.put(junction.VRNA__Policy__c, new Set<Id>());
 				}
@@ -115,14 +115,21 @@ public with sharing class RI_ScheduleQueryService {
 		];
 		Logger.info('Found ' + allSchedules.size() + ' schedule records');
 
+		Map<Id, VRNA__PL_Schedule__c> scheduleById = new Map<Id, VRNA__PL_Schedule__c>();
 		for (VRNA__PL_Schedule__c sched : allSchedules) {
-			for (Id policyId : policyToScheduleIds.keySet()) {
-				if (policyToScheduleIds.get(policyId).contains(sched.Id)) {
-					if (!policyToSchedules.containsKey(policyId)) {
-						policyToSchedules.put(policyId, new List<VRNA__PL_Schedule__c>());
-					}
-					policyToSchedules.get(policyId).add(sched);
+			scheduleById.put(sched.Id, sched);
+		}
+		for (Id policyId : policyToScheduleIds.keySet()) {
+			List<VRNA__PL_Schedule__c> policySchedules = new List<VRNA__PL_Schedule__c>();
+			
+			for (Id schedId : policyToScheduleIds.get(policyId)) {
+				VRNA__PL_Schedule__c sched = scheduleById.get(schedId);
+				if (sched != null) {
+					policySchedules.add(sched);
 				}
+			}
+			if (!policySchedules.isEmpty()) {
+				policyToSchedules.put(policyId, policySchedules);
 			}
 		}
 

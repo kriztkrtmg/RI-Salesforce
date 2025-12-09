@@ -2,10 +2,12 @@
  * @author: Davleen Kaur
  * @date: 2025-09-18
  * @description This class is used to process coverage gap analysis for policies in batches.
+ *              It processes a specific set of policy IDs provided via constructor.
  */
-@SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
-public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Database.Stateful, Schedulable, Database.AllowsCallouts {
+@SuppressWarnings('PMD.ExcessiveParameterList')
+public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Database.Stateful, Database.AllowsCallouts {
 	private Set<Id> policyIds;
+	private RI_Kaleidoscope_Creds__c settings;
 	public static final String ERROR_MESSAGE = 'Coverage gap analysis API settings not configured';
 
 	/**
@@ -24,8 +26,19 @@ public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Dat
 	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
 		Logger.info('Coverage Gap Analysis Batch Start Method Invoked');
 		if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+			Logger.error('VRNA__Policy__c is not accessible. Cannot proceed with batch execution.');
+			Logger.saveLog();
 			return null;
 		}
+		
+		// Validate settings once at the beginning of batch execution
+		this.settings = validateSettings();
+		if (this.settings == null) {
+			Logger.error('Batch execution aborted due to missing or invalid Kaleidoscope settings.');
+			Logger.saveLog();
+			return null;
+		}
+		
 		return Database.getQueryLocator(
 			[
 				SELECT
@@ -42,7 +55,6 @@ public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Dat
 					VRNA__Account__r.BillingPostalCode,
 					Name,
 					VRNA__Account__r.Name,
-					VRNA__Department__c,
 					VRNA__Policy_Type__c,
 					VRNA__Effective_Date__c,
 					VRNA__Expiration_Date__c,
@@ -50,37 +62,8 @@ public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Dat
 					VRNA__Account__r.ShippingCity,
 					VRNA__Account__r.ShippingState,
 					VRNA__Account__r.ShippingPostalCode,
-					Pay_Mode__c,
-					Payment_Type__c,
-					VRNA__Billing_Frequency__c,
-					VRNA__Billing_Type__c,
 					VRNA__Target_Premium__c,
-					Owner.Name,
-					VRNA__Primary_Producer__r.Name,
-					VRNA__Primary_Producer__r.Email,
-					VRNA__Primary_Producer__r.Phone,
-					VRNA__Account_Manager__r.Name,
-					VRNA__Account_Manager__r.Email,
-					VRNA__Account_Manager__r.Phone,
-					VRNA__Account_Manager__r.IsActive,
-					VRNA__Cancellation_Reason__c,
-					VRNA__Cancellation_Date__c,
-					VRNA__Billing_Company__r.Name,
-					VRNA__Billing_Company__r.BillingStreet,
-					VRNA__Billing_Company__r.BillingCity,
-					VRNA__Billing_Company__r.BillingState,
-					VRNA__Billing_Company__r.BillingPostalCode,
-					VRNA__Billing_Company__r.ShippingStreet,
-					VRNA__Billing_Company__r.ShippingCity,
-					VRNA__Billing_Company__r.ShippingState,
-					VRNA__Billing_Company__r.ShippingPostalCode,
-					VRNA__Billing_Company__r.Mailing_Address__Street__s,
-					VRNA__Billing_Company__r.Mailing_Address__PostalCode__s,
-					VRNA__Billing_Company__r.Mailing_Address__StateCode__s,
-					VRNA__Billing_Company__r.Mailing_Address__City__s,
-					VRNA__Billing_Company__r.Payment_Link__c,
 					RecordType.Name,
-					RecordType.DeveloperName,
 					Policy_Term__c,
 					VRNA__Issuing_Carrier__r.Name,
 					VRNA__Address_1__c,
@@ -88,9 +71,7 @@ public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Dat
 					VRNA__City__c,
 					VRNA__State_txt__c,
 					VRNA__Postal_Code__c,
-					VRNA__Annualized_Premium__c,
-					Customer_Service_Representative__r.Name,
-					Customer_Service_Representative__r.IsActive
+					VRNA__Annualized_Premium__c
 				FROM VRNA__Policy__c
 				WHERE Id IN :policyIds
 			]
@@ -110,12 +91,17 @@ public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Dat
 
 		RI_CoverageQueryService queryService = new RI_CoverageQueryService();
 
+		// Use bulk method to avoid N+1 query problem
+		Map<Id, RI_PolicyDetailsResponse> policyDetailsMap = queryService.getPolicyDetailsBulk(policies);
+
 		Map<Id, String> coverageRequestBodies = new Map<Id, String>();
 		for (VRNA__Policy__c p : policies) {
-            RI_PolicyDetailsResponse details = queryService.getPolicyDetails(p);
-            String jsonBody = RI_CoverageMapper.buildCoverageJson(details);
-            coverageRequestBodies.put(p.Id, jsonBody);
-        }
+			if (policyDetailsMap.containsKey(p.Id)) {
+				RI_PolicyDetailsResponse details = policyDetailsMap.get(p.Id);
+				String jsonBody = RI_CoverageMapper.buildCoverageJson(details);
+				coverageRequestBodies.put(p.Id, jsonBody);
+			}
+		}
 
 		if (coverageRequestBodies.size() > 0) {
 			performCallouts(coverageRequestBodies);
@@ -132,8 +118,7 @@ public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Dat
 	public void performCallouts(Map<Id, String> coverageRequestBodies) {
 		Logger.info('Calling coverage gap analysis for ' + coverageRequestBodies.size() + ' policies.');
 
-		RI_Kaleidoscope_Creds__c settings = validateSettings();
-		List<RI_CoverageGapResponse.Data> responses = RI_CoverageGapCalloutService.callOut(coverageRequestBodies, settings);
+		List<RI_CoverageGapResponse.Data> responses = RI_CoverageGapCalloutService.callOut(coverageRequestBodies, this.settings);
 
 		if (responses == null || responses.isEmpty()) {
 			Logger.warn('No responses received from Kaleidoscope.');
@@ -149,6 +134,12 @@ public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Dat
 			return;
 		}
 
+		if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+			Logger.error('VRNA__Policy__c is not updateable. Cannot update policy records.');
+			Logger.saveLog();
+			return;
+		}
+
 		Logger.info('Updating ' + policiesToUpdate.size() + ' policy record(s).');
 		List<Database.SaveResult> results = Database.update(policiesToUpdate, false);
 		handleSaveResults(results);
@@ -158,8 +149,7 @@ public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Dat
 
 	/**
 	 * @description Validates that Kaleidoscope settings are configured.
-	 * @return RI_Kaleidoscope_Creds__c The validated settings.
-	 * @throws AuraHandledException if settings are missing or invalid.
+	 * @return RI_Kaleidoscope_Creds__c The validated settings, or null if settings are missing or invalid.
 	*/
 	private RI_Kaleidoscope_Creds__c validateSettings() {
 		RI_Kaleidoscope_Creds__c settings = RI_Kaleidoscope_Creds__c.getOrgDefaults();
@@ -168,12 +158,12 @@ public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Dat
 			String.isBlank(settings.password__c) || 
 			String.isBlank(settings.url__c)) {
 			Logger.error(
-				'Missing credentials in RI_Kaleidoscope_Creds__c. username__c=' +
+				ERROR_MESSAGE + ' Missing credentials in RI_Kaleidoscope_Creds__c. username__c=' +
 					settings?.username__c +
 					', password__c=' +
 					settings?.password__c
 			);
-			throw new AuraHandledException(ERROR_MESSAGE);
+			return null;
 		}
 		return settings;
 	}
@@ -187,7 +177,7 @@ public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Dat
 		List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
 
 		for (RI_CoverageGapResponse.Data response : responses) {
-			if (String.isBlank(response.policy_id)) {
+			if (response == null || String.isBlank(response.policy_id)) {
 				Logger.warn('Skipped response due to missing policy_id: ' + JSON.serialize(response));
 				continue;
 			}
@@ -220,12 +210,11 @@ public class RI_CoverageGapScheduler implements Database.Batchable<SObject>, Dat
 		Logger.info('RI_CoverageGapScheduler: Finished batch execution.');
 		Logger.saveLog();
 	}
-
 	/**	
 	 * @description Schedulable method to execute the batch.
 	 * @param sc - The context of the schedulable execution.
 	 */
 	public void execute(SchedulableContext sc) {
-		Database.executeBatch(this, 100);
+		Database.executeBatch(this, 20);
 	}
 }
