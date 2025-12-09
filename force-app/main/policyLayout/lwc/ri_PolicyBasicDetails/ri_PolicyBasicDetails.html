@@ -9,7 +9,60 @@
     <div class="policy-container slds-p-around_medium">
         <div class="slds-grid slds-wrap slds-gutters">
                 <div class="slds-col slds-size_1-of-2">
-                    <div class="section-header">Team & Organization</div>
+                    <div class="section-header">Policy Information</div>
+                    <div class="field-group">
+                        <span class="field-label">Policy Number</span>
+                        <div class="policy-number-section">
+                            <div class="policy-number-value">{getDisplayPolicyNumber}</div>
+                            <template if:true={hasPolicyNumber}>
+                                <div class="copy-button-container">
+                                    <lightning-button-icon
+                                        icon-name="utility:copy"
+                                        variant="border-filled"
+                                        size="x-small"
+                                        alternative-text="Copy Policy Number"
+                                        title="Copy Policy Number"
+                                        onclick={copyPolicyNumber}>
+                                    </lightning-button-icon>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Current Premium</span>
+                        <template if:true={hasCurrentAnnualPremium}>
+                            <div class="premium-highlight">
+                                <lightning-formatted-number
+                                    value={currentAnnualPremium}
+                                    format-style="currency"
+                                    currency-code="USD"
+                                    class="premium-value">
+                                </lightning-formatted-number>
+                            </div>
+                        </template>
+                        <template if:false={hasCurrentAnnualPremium}>
+                            <div class="field-value">--</div>
+                        </template>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Effective Date</span>
+                        <div class="field-value-bold">{getDisplayEffectiveDate}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Expiration Date</span>
+                        <div class="field-value-bold">{getDisplayExpiry}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Status</span>
+                        <div class="field-value-bold">{getDisplayStatus}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Record Type</span>
+                        <div class="field-value-bold">{getDisplayRecordType}</div>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-2">
+                    <div class="section-header"></div>
                     <div class="field-group">
                         <template if:true={isHousePolicy}>
                             <span class="field-label">House Policy</span>
@@ -70,59 +123,6 @@
                             <div class="field-value-bold">{getDisplayOldProducer}</div>
                         </div>
                     </template>
-                </div>
-                <div class="slds-col slds-size_1-of-2">
-                    <div class="section-header">Policy Information</div>
-                    <div class="field-group">
-                        <span class="field-label">Policy Number</span>
-                        <div class="policy-number-section">
-                            <div class="policy-number-value">{getDisplayPolicyNumber}</div>
-                            <template if:true={hasPolicyNumber}>
-                                <div class="copy-button-container">
-                                    <lightning-button-icon
-                                        icon-name="utility:copy"
-                                        variant="border-filled"
-                                        size="x-small"
-                                        alternative-text="Copy Policy Number"
-                                        title="Copy Policy Number"
-                                        onclick={copyPolicyNumber}>
-                                    </lightning-button-icon>
-                                </div>
-                            </template>
-                        </div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Current Premium</span>
-                        <template if:true={hasCurrentAnnualPremium}>
-                            <div class="premium-highlight">
-                                <lightning-formatted-number
-                                    value={currentAnnualPremium}
-                                    format-style="currency"
-                                    currency-code="USD"
-                                    class="premium-value">
-                                </lightning-formatted-number>
-                            </div>
-                        </template>
-                        <template if:false={hasCurrentAnnualPremium}>
-                            <div class="field-value">--</div>
-                        </template>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Effective Date</span>
-                        <div class="field-value-bold">{getDisplayEffectiveDate}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Expiration Date</span>
-                        <div class="field-value-bold">{getDisplayExpiry}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Status</span>
-                        <div class="field-value-bold">{getDisplayStatus}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Record Type</span>
-                        <div class="field-value-bold">{getDisplayRecordType}</div>
-                    </div>
                 </div>
             </div>
             <hr class="section-divider">
