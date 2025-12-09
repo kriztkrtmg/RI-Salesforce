@@ -11,16 +11,22 @@
                     </header>
                     <div class="custom-modal-body">
                         <p class="slds-text-align_center">
-                            A screenshot will be captured to help our support team understand your issue.
+                            A screenshot will be captured to help our support team understand your issue. Do you want to take a screenshot?
                         </p>
                     </div>
                     <footer class="custom-modal-footer">
                         <lightning-button 
                             variant="brand" 
-                            label="OK" 
-                            onclick={handleConsentOk}
+                            label="No" 
+                            onclick={handleConsentNo}
                             disabled={isSubmitting}
-                            class="slds-float_right">
+                            class="slds-m-right_small">
+                        </lightning-button>
+                        <lightning-button 
+                            variant="brand" 
+                            label="Yes" 
+                            onclick={handleConsentYes}
+                            disabled={isSubmitting}>
                         </lightning-button>
                     </footer>
                 </div>
@@ -58,14 +64,6 @@
             </lightning-input-field>
             
             <div class="slds-float_right slds-m-top_medium">
-                <lightning-button 
-                    type="button" 
-                    label="Submit without Screenshot" 
-                    variant="brand"
-                    onclick={handleSubmitWithoutScreenshotDirect}
-                    disabled={isSubmitting}
-                    class="slds-m-right_small">
-                </lightning-button>
                 <lightning-button 
                     type="button" 
                     label="Submit" 

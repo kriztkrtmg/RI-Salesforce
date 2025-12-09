@@ -194,12 +194,19 @@ export default class Helpmev1 extends NavigationMixin(LightningElement) {
     }
 
     /**
-     * Handle OK button in consent modal - proceed with screenshot capture
+     * Handle consent modal "Yes" - proceed with screenshot capture
      */
-    handleConsentOk() {
-        // Close modal and proceed with screenshot capture
+    handleConsentYes() {
         this.showConsentModal = false;
         this.handleSubmitWithScreenshot();
+    }
+
+    /**
+     * Handle consent modal "No" - submit without screenshot
+     */
+    handleConsentNo() {
+        this.showConsentModal = false;
+        this.handleSubmitWithoutScreenshot();
     }
 
     /**
@@ -352,11 +359,6 @@ export default class Helpmev1 extends NavigationMixin(LightningElement) {
      * Handle Submit with Screenshot
      */
     async handleSubmitWithScreenshot() {await this.submitForm({ withScreenshot: true,  validate: true, closeModal: false });}
-
-    /**
-     * Handle Submit without Screenshot (direct from main form, bypasses modal)
-     */
-    handleSubmitWithoutScreenshotDirect() {this.submitForm({ withScreenshot: false, validate: true, closeModal: false });}
 
     /**
      * Handle Submit without Screenshot (from consent modal)

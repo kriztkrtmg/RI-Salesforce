@@ -213,6 +213,47 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Browser_Info__c</fieldItem>
                 <identifier>RecordBrowser_Info_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.Profile.Name}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>RNG Producer</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Page_URL__c</fieldItem>
+                <identifier>RecordPage_URL_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.Profile.Name}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>RNG Producer</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Context_Object__c</fieldItem>
+                <identifier>RecordContext_Object_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.Profile.Name}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>RNG Producer</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-69102b78-04e5-4d52-9bb5-e33ed720d941</name>
@@ -261,26 +302,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Resolution_Details__c</fieldItem>
                 <identifier>RecordResolution_Details_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Page_URL__c</fieldItem>
-                <identifier>RecordPage_URL_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Context_Object__c</fieldItem>
-                <identifier>RecordContext_Object_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-9959930a-e2a2-436b-ad1b-b148a4eff8c6</name>
