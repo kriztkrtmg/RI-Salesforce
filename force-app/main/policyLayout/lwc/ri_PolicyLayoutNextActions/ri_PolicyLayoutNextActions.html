@@ -6,21 +6,26 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <div class="next-actions-container">
-        <div class="button-group-spread">
-            <template if:true={actions.length}>
+    <template if:true={actions.length}>
+        <div class="next-actions-container">
+            <div class="button-group-spread">
                 <template for:each={actions} for:item="action">
-                    <lightning-button key={action.eventName} class="rounded-button" variant={action.variant}
-                        label={action.label} data-event-name={action.eventName}
-                        onclick={handleActionClick}></lightning-button>
+                    <lightning-button
+                        key={action.eventName}
+                        class="rounded-button"
+                        variant={action.variant}
+                        label={action.label}
+                        data-event-name={action.eventName}
+                        onclick={handleActionClick}>
+                    </lightning-button>
                 </template>
-            </template>
+            </div>
+            <lightning-helptext
+                content="Highlighted action buttons are the recommended next steps for this policy’s lifecycle."
+                class="next-actions-tooltip">
+            </lightning-helptext>
         </div>
-        <lightning-helptext
-            content="Highlighted action buttons are the recommended next steps for this policy’s lifecycle."
-            class="next-actions-tooltip">
-        </lightning-helptext>
-    </div>
+    </template>
 
     <!-- Explore Markets Modal -->
     <c-popup-modal is-open={modals.exploreMarkets} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
