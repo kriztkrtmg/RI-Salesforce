@@ -166,6 +166,17 @@ export default class RiAccountBasicDetails extends LightningElement {
         return this.description || '--';
     }
 
+    get getTruncatedDescription() {
+        if (!this.description || this.description === '--') {
+            return '--';
+        }
+        const descStr = String(this.description);
+        if (descStr.length > 30) {
+            return descStr.substring(0, 30) + '...';
+        }
+        return descStr;
+    }
+
     get getDisplayNaicsCode() {
         return this.naicsCode || '--';
     }
