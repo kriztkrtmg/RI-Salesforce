@@ -168,6 +168,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@api isNewBusinessFlow = false;
 	@track successMessage;
 	@track errorMessage;
+	messageTimeoutId = null;
 
 	/*get hasPermission() {
 		return true;
@@ -1738,6 +1739,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.comments = "";
 		this.recommendedQuote = false;
 		this.selectedCarrierAccountId = "";
+		this.selectedBillingCompanyAccountId = "";
 		this.selectedAccountId = "";
 		this.isRecommended = false;
 		this.emailBodyHtml = "";
@@ -2195,12 +2197,28 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	showToast(title, message, variant) {
 		// If in new business flow, set internal messages instead of toast
 		if (this.isNewBusinessFlow) {
+			// Clear any existing timeout
+			if (this.messageTimeoutId) {
+				clearTimeout(this.messageTimeoutId);
+				this.messageTimeoutId = null;
+			}
+			
 			if (variant === 'success') {
 				this.successMessage = message;
 				this.errorMessage = null;
+				// Clear success message after 3 seconds
+				this.messageTimeoutId = setTimeout(() => {
+					this.successMessage = null;
+					this.messageTimeoutId = null;
+				}, 3000);
 			} else if (variant === 'error') {
 				this.errorMessage = message;
 				this.successMessage = null;
+				// Clear error message after 5 seconds
+				this.messageTimeoutId = setTimeout(() => {
+					this.errorMessage = null;
+					this.messageTimeoutId = null;
+				}, 5000);
 			}
 		} else {
 			// Use toast for other contexts
@@ -2490,6 +2508,11 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	}
 
 	clearMessages() {
+		// Clear any existing timeout
+		if (this.messageTimeoutId) {
+			clearTimeout(this.messageTimeoutId);
+			this.messageTimeoutId = null;
+		}
 		this.successMessage = null;
 		this.errorMessage = null;
 	}
