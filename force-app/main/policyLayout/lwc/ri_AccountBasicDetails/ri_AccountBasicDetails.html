@@ -6,117 +6,135 @@
 -->
 <template>
     <div class="account-container slds-p-around_medium">
-        <div class="slds-grid slds-wrap slds-gutters">
-            <!-- Left Column -->
-            <div class="slds-col slds-size_1-of-2">
-                <template if:true={isBusinessAccount}>
-                    <div class="section-header">Account Information</div>
-                    <div class="field-group">
-                        <span class="field-label">Tier</span>
-                        <div class="field-value-bold">{getDisplayTier}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Account</span>
-                        <div class="field-value">
-                            <template if:true={accountUrl}>
-                                <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
-                                <a href={accountUrl} target="_blank">{getDisplayAccountName}</a>
-                            </template>
-                            <template if:false={accountUrl}>
-                                {getDisplayAccountName}
-                            </template>
-                        </div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Email</span>
-                        <div class="field-value-bold">{getDisplayEmail}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Phone</span>
-                        <div class="field-value-bold">{getDisplayPhone}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Physical Address</span>
-                        <div class="field-value address-section">{getShippingAddress}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Type</span>
-                        <div class="field-value-bold">{getDisplayType}</div>
-                    </div>
-                </template>
-                <template if:false={isBusinessAccount}>
-                    <div class="section-header">Account Information</div>
-                    <div class="field-group">
-                        <span class="field-label">Tier</span>
-                        <div class="field-value-bold">{getDisplayTier}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Account</span>
-                        <div class="field-value">
-                            <template if:true={accountUrl}>
-                                <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
-                                <a href={accountUrl} target="_blank">{getDisplayAccountName}</a>
-                            </template>
-                            <template if:false={accountUrl}>
-                                {getDisplayAccountName}
-                            </template>
-                        </div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Email</span>
-                        <div class="field-value-bold">{getDisplayEmail}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Type</span>
-                        <div class="field-value-bold">{getDisplayType}</div>
-                    </div>
-                </template>
+        <template if:true={isBusinessAccount}>
+            <!-- Headers Row -->
+            <div class="headers-row">
+                <div class="section-header">Account Information</div>
+                <div class="section-header">Business Information</div>
             </div>
-            <!-- Right Column -->
-            <div class="slds-col slds-size_1-of-2">
-                <template if:true={isBusinessAccount}>
-                    <div class="section-header">Business Information</div>
-                    <div class="field-group">
-                        <span class="field-label">DBA</span>
-                        <div class="field-value-bold">{getDisplayDBA}</div>
+            <div class="fields-grid">
+                <!-- Row 1: Tier | DBA -->
+                <div class="field-group">
+                    <span class="field-label">Tier</span>
+                    <div class="field-value-bold">{getDisplayTier}</div>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">DBA</span>
+                    <div class="field-value-bold">{getDisplayDBA}</div>
+                </div>
+                
+                <!-- Row 2: Account | Description -->
+                <div class="field-group">
+                    <span class="field-label">Account</span>
+                    <div class="field-value">
+                        <template if:true={accountUrl}>
+                            <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
+                            <a href={accountUrl} target="_blank">{getDisplayAccountName}</a>
+                        </template>
+                        <template if:false={accountUrl}>
+                            {getDisplayAccountName}
+                        </template>
                     </div>
-                    <div class="field-group">
-                        <span class="field-label">Description of Operations</span>
-                        <div class="field-value description-text" title={getDisplayDescription}>{getTruncatedDescription}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">NAICS Code</span>
-                        <div class="field-value-bold">{getDisplayNaicsCode}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">NAICS Description</span>
-                        <div class="field-value-bold">{getDisplayNaicsDescription}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">NAICS Industry</span>
-                        <div class="field-value-bold">{getDisplayNaicsIndustry}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">SIC</span>
-                        <div class="field-value-bold">{getDisplaySic}</div>
-                    </div>
-                </template>
-                <template if:false={isBusinessAccount}>
-                    <div class="section-header"></div>
-                    <div class="field-group">
-                        <span class="field-label">Phone</span>
-                        <div class="field-value-bold">{getDisplayPhone}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">(First) Named Insured</span>
-                        <div class="field-value-bold">{getDisplayNamedInsured}</div>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Physical Address</span>
-                        <div class="field-value address-section">{getShippingAddress}</div>
-                    </div>
-                </template>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">Description of Operations</span>
+                    <div class="field-value description-text" title={getDisplayDescription}>{getTruncatedDescription}</div>
+                </div>
+                
+                <!-- Row 3: Email | NAICS Code -->
+                <div class="field-group">
+                    <span class="field-label">Email</span>
+                    <div class="field-value-bold">{getDisplayEmail}</div>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">NAICS Code</span>
+                    <div class="field-value-bold">{getDisplayNaicsCode}</div>
+                </div>
+                
+                <!-- Row 4: Phone | NAICS Description -->
+                <div class="field-group">
+                    <span class="field-label">Phone</span>
+                    <div class="field-value-bold">{getDisplayPhone}</div>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">NAICS Description</span>
+                    <div class="field-value-bold">{getDisplayNaicsDescription}</div>
+                </div>
+                
+                <!-- Row 5: Type | NAICS Industry -->
+                <div class="field-group">
+                    <span class="field-label">Type</span>
+                    <div class="field-value-bold">{getDisplayType}</div>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">NAICS Industry</span>
+                    <div class="field-value-bold">{getDisplayNaicsIndustry}</div>
+                </div>
+                
+                <!-- Row 6: Address | SIC -->
+                <div class="field-group">
+                    <span class="field-label">Physical Address</span>
+                    <div class="field-value-bold address-section">{getShippingAddress}</div>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">SIC</span>
+                    <div class="field-value-bold">{getDisplaySic}</div>
+                </div>
             </div>
-        </div>
+        </template>
+        <template if:false={isBusinessAccount}>
+            <!-- Non-Business Account - similar grid structure -->
+            <div class="headers-row">
+                <div class="section-header">Account Information</div>
+                <div class="section-header-empty"></div>
+            </div>
+            
+            <div class="fields-grid">
+                <!-- Row 1: Tier | Phone -->
+                <div class="field-group">
+                    <span class="field-label">Tier</span>
+                    <div class="field-value-bold">{getDisplayTier}</div>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">Phone</span>
+                    <div class="field-value-bold">{getDisplayPhone}</div>
+                </div>
+                
+                <!-- Row 2: Account | Named Insured -->
+                <div class="field-group">
+                    <span class="field-label">Account</span>
+                    <div class="field-value">
+                        <template if:true={accountUrl}>
+                            <lightning-icon icon-name="standard:account" size="xx-small" class="link-icon"></lightning-icon>
+                            <a href={accountUrl} target="_blank">{getDisplayAccountName}</a>
+                        </template>
+                        <template if:false={accountUrl}>
+                            {getDisplayAccountName}
+                        </template>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">(First) Named Insured</span>
+                    <div class="field-value-bold">{getDisplayNamedInsured}</div>
+                </div>
+                
+                <!-- Row 3: Email | Address -->
+                <div class="field-group">
+                    <span class="field-label">Email</span>
+                    <div class="field-value-bold">{getDisplayEmail}</div>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">Physical Address</span>
+                    <div class="field-value-bold address-section">{getShippingAddress}</div>
+                </div>
+                
+                <!-- Row 4: Type | Empty -->
+                <div class="field-group">
+                    <span class="field-label">Type</span>
+                    <div class="field-value-bold">{getDisplayType}</div>
+                </div>
+                <div class="field-group"></div>
+            </div>
+        </template>
     </div>
 </template>
