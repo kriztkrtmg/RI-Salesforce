@@ -116,11 +116,10 @@
                         options={priorityOptions}
                         value={newNotePriority}
                         onchange={handlePriorityChange}
-                        message-when-value-missing={priorityError}
+                        required
+                        data-id="priority"
+                        message-when-value-missing="Please select a priority"
                     ></lightning-combobox>
-                    <div class="slds-form-element__help slds-text-color_error" if:true={priorityError}>
-                        {priorityError}
-                    </div>
                 </div>
 
                 <!-- Content Section -->
