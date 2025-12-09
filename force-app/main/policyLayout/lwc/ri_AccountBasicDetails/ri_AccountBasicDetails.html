@@ -36,12 +36,12 @@
                         <div class="field-value-bold">{getDisplayPhone}</div>
                     </div>
                     <div class="field-group">
-                        <span class="field-label">(First) Named Insured</span>
-                        <div class="field-value-bold">{getDisplayNamedInsured}</div>
-                    </div>
-                    <div class="field-group">
                         <span class="field-label">Physical Address</span>
                         <div class="field-value address-section">{getShippingAddress}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Type</span>
+                        <div class="field-value-bold">{getDisplayType}</div>
                     </div>
                 </template>
                 <template if:false={isBusinessAccount}>
@@ -65,6 +65,10 @@
                     <div class="field-group">
                         <span class="field-label">Email</span>
                         <div class="field-value-bold">{getDisplayEmail}</div>
+                    </div>
+                    <div class="field-group">
+                        <span class="field-label">Type</span>
+                        <div class="field-value-bold">{getDisplayType}</div>
                     </div>
                 </template>
             </div>

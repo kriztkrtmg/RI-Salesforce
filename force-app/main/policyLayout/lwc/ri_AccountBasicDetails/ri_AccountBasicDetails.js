@@ -17,6 +17,7 @@ import SHIPPING_CITY_FIELD from '@salesforce/schema/Account.ShippingCity';
 import SHIPPING_STATE_FIELD from '@salesforce/schema/Account.ShippingState';
 import SHIPPING_POSTAL_CODE_FIELD from '@salesforce/schema/Account.ShippingPostalCode';
 import SHIPPING_COUNTRY_FIELD from '@salesforce/schema/Account.ShippingCountry';
+import TYPE_FIELD from '@salesforce/schema/Account.Type';
 
 // Business Information fields
 import DBA_FIELD from '@salesforce/schema/Account.VRNA__D_B_A__c';
@@ -34,6 +35,7 @@ export default class RiAccountBasicDetails extends LightningElement {
     accountName;
     recordTypeName;
     tier;
+    type;
     email;
     phone;
     namedInsured;
@@ -68,6 +70,7 @@ export default class RiAccountBasicDetails extends LightningElement {
         ACCOUNT_ID_FIELD,
         ACCOUNT_RECORD_TYPE_FIELD,
         TIER_FIELD,
+        TYPE_FIELD,
         EMAIL_FIELD,
         PHONE_FIELD,
         NAMED_INSURED_FIELD,
@@ -88,6 +91,7 @@ export default class RiAccountBasicDetails extends LightningElement {
             this.accountId = getFieldValue(data, ACCOUNT_ID_FIELD);
             this.recordTypeName = getFieldValue(data, ACCOUNT_RECORD_TYPE_FIELD);
             this.tier = getFieldValue(data, TIER_FIELD);
+            this.type = getFieldValue(data, TYPE_FIELD);
             this.email = getFieldValue(data, EMAIL_FIELD);
             this.phone = getFieldValue(data, PHONE_FIELD);
             this.namedInsured = getFieldValue(data, NAMED_INSURED_FIELD);
@@ -138,6 +142,10 @@ export default class RiAccountBasicDetails extends LightningElement {
 
     get getDisplayEmail() {
         return this.email || '--';
+    }
+
+    get getDisplayType() {
+        return this.type || '--';
     }
 
     get getDisplayPhone() {
